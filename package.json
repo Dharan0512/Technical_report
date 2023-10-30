@@ -1,0 +1,17 @@
+{
+	"name": "NIYA-V2-REACT",
+	"version": "1.0.0",
+	"description": "Niya V2 frontend application using reactJS & nodeJS",
+	"private": true,
+	"scripts": {
+		"build": "tsc && zip -r dist/dist.zip dist",
+		"test": "echo \"No test specified\"",
+		"start": "node dist/index.js"
+	},
+	"author": "",
+	"license": "ISC",
+	"dependencies": {},
+	"devDependencies": {
+		"typescript": "^3.6.3"
+	}
+}
