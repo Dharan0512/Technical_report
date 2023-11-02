@@ -1,4 +1,4 @@
-# **CI / CD Pipeline**
+# **CI / CD Pipeline check**
 
 ## - General information regarding [Continuous Integration & Continuous Deployment](https://cmacgm.atlassian.net/wiki/spaces/CICD/pages/2115764225/Continuous+Integration+Continuous+Deployment)
 
