@@ -1,0 +1,86 @@
+import React from 'react'
+import moment from 'moment/moment'
+
+const formatedDates = () => {
+  return (
+    <div>formatedDates</div>
+  )
+}
+
+export const formatISOdate = (inputDate)=>{
+    const convertedDate = moment().utc(inputDate).format()
+    return convertedDate
+}
+
+export const formatUTC = (date)=>{
+  const currentTime = new Date()
+  const utcDate = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), currentTime.getHours(), currentTime.getMinutes(), currentTime.getSeconds()));
+  // console.log("formatutc",date,utcDate)
+  return utcDate.toISOString()
+}
+
+// get date format to yyyy-mm-dd
+export const formatFeatures = (date)=>{
+  const currentDate = moment(date).format("yyyy-MM-DD")
+  return currentDate.toString()
+}
+
+// is today date is later to true or false
+export const compareDates = (selectedDate,target)=>{
+  const dateA = moment(selectedDate,"YYYY-MM-DD")
+  const dateB = moment(target,"DD-MMM-YYYY")
+  
+  const isCheck = dateA.isBefore(dateB)
+  // console.log("compareDates",selectedDate,target,isCheck)
+  return isCheck 
+}
+
+
+// used in roadmap filters
+export const getPreviousDate = (value, type)=>{
+  let date
+   if(type === "month"){
+     date = moment().subtract(value,"months").calendar()
+  }
+  if(type === "year"){
+     date = moment().subtract(value,"year").calendar()
+  }
+  if(type === "day"){
+     date = moment().subtract(value,"days").calendar()
+  }
+  if(type === "CurrentYearOfFirstDay"){
+     date = moment().startOf('year')
+  }
+  if(type === "CurrentYearOfLastDay"){
+     date = moment().endOf('year')
+  }
+
+  return moment(date).format("yyyy-MM-DD")
+}
+
+export const getNextDate = (value, type)=>{
+  let date
+    if(type === "month"){
+     date = moment().add(value,"months").calendar()
+  }
+  if(type === "NextYearOfFirstDay"){
+     date = moment().add(1,"year").startOf('year')
+  }
+  if(type === "NextYearOfLastDay"){
+     date = moment().add(1,"year").endOf('year')
+  }
+  
+  return moment(date).format("yyyy-MM-DD")
+}
+
+export const formatDate = (date)=>{
+  return moment(date).format("yyyy-MM-DD")
+}
+
+export const formatMonth = (date)=>{
+  const parsedDate = moment(date,"DD-MMM-YYYY")
+  return parsedDate.format("DD-MM-YYYY")
+}
+
+
+export default formatedDates

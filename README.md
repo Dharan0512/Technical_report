@@ -1,9 +1,22 @@
-# **CI / CD Pipeline check**
+# Niya v2
 
-## - General information regarding [Continuous Integration & Continuous Deployment](https://cmacgm.atlassian.net/wiki/spaces/CICD/pages/2115764225/Continuous+Integration+Continuous+Deployment)
+Niya V2 is the modernized version of Niya v1 with powerful UI using React and NodeJS. The applications are decoupled and backend operations are using DotNet Microservices.
 
-## - [General pipeline documentation](https://cmacgm.atlassian.net/wiki/spaces/CICD/pages/2014511315/CI+CD+Pipelines)
+## NodeJS
 
-## - [Pipeline configuration](https://cmacgm.atlassian.net/wiki/spaces/CICD/pages/2014511315/CI+CD+Pipelines#Common-pipeline-configurations) available to all pipelines
+To update
 
-## - [Specific pipeline configuration](https://cmacgm.atlassian.net/wiki/spaces/CICD/pages/2014511315/CI+CD+Pipelines#Javascript-&-typescript) only available for Typescript
+## React
+
+To update
+
+***
+
+## Links
+
+- [ ] [Architecture] (https://docs.gitlab.com/ee/ci/quick_start/index.html)
+- [ ] [Jenkins Build](https://docs.gitlab.com/ee/ci/quick_start/index.html)
+- [ ] [Jenkins Deploy](https://docs.gitlab.com/ee/ci/quick_start/index.html)
+- [ ] [SonarQube](https://docs.gitlab.com/ee/ci/quick_start/index.html)
+
+***

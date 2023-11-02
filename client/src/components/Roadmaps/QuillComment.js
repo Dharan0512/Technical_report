@@ -1,0 +1,72 @@
+import React, { useState } from 'react'
+import { useAppContext } from '../../context/appContext'
+import EditComment from '../Common/EditComment'
+import { useRoadmapContext } from '../../context/roadmapContext/roadmapContext'
+const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
+    const [isHover, setIsHover] = useState(false)
+    const [isModal, setIsModal] = useState(false)
+    // const {isLoading, editRoadmapComments} = useAppContext()
+    const {isLoading, editRoadmapComments,isCommentLoading} = useRoadmapContext()
+   
+    const handleIsHover = ()=>{
+        setIsHover(true)
+    }
+    const handleIsHoverOut=()=>{
+        setIsHover(false)
+    }
+    const handleEditComment=()=>{
+      setIsModal(true) 
+    }
+    const handleCloseModal=()=>{
+      setIsModal(false)
+    }
+    
+  return (
+    <>
+      {/* <div className="list-group list-group-flush list-group-hoverable"> */}
+      {
+      isCommentLoading? <h1>...Loading</h1>:
+        <div className="list-group-item" onMouseOver={handleIsHover} onMouseOut={handleIsHoverOut} key={id}>
+          <div className="row align-items-center">
+            <div className={`col-auto  ${desc[100]=="<" ? "mb-3":""}`}>
+                <span className={`badge bg-${color}`}></span>
+            </div>
+            <div className={`col-auto ${desc[100]=="<" ? "mb-3":""}`}>
+                <span className="avatar">{avatar}</span>
+            </div>
+            <div className="col text-truncate" key={id}>
+              <span>
+               <a className='text-reset'>{<b>{name}</b>}</a>&nbsp;
+              </span>
+               <span className='text-muted'>
+                &nbsp;
+                &nbsp;
+               {dates}
+               </span>
+               {
+                isHover && (
+                    <a style={{float: "right"}} className={`${type==="GEN"?"quillEdit":"quillEditNone"}`} onClick={handleEditComment}>Edit</a>
+                    )
+               }
+               {isModal && <EditComment onClose={handleCloseModal} comment={desc} date={dates} id={id}/>}
+              <div className="d-block text-muted text-truncate" key={id}>
+                {desc[0]==='<'?
+                 <span
+                 dangerouslySetInnerHTML={{
+                   __html: `${desc}`,
+                  }}
+                  />
+                  :
+                  desc
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </>
+  );
+}
+
+
+export default QuillComment
