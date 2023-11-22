@@ -13,6 +13,7 @@ import authToken from "./modules/middleware/auth.js";
 import winston, { exceptions } from "winston";
 import { customMorganStream,logger } from "./logger.js";
 import fn from "./helpers/functions.js"
+import GetSecret from "./helpers/secretManager.js";
 dotenv.config();
 const localhost = "127.0.0.1";
 const hostServer = "10.30.99.160";
@@ -129,13 +130,13 @@ app.get("/api", async (req, res) => {
 
 const retrieverAuthToken = async (req, res, next) => {
   let credientals = {
-    grant_type: process.env.grant_type,
+    grant_type: "client_credentials",
 
-    client_id: process.env.client_id,
+    client_id: "beapp-niya",
 
-    client_secret: process.env.client_secret,
+    client_secret: "pZOPkjV9zZwrvoghrq7rLwQlrK0pb7X1oX3NDI53VDlIjEWCZG5OFS9GOiFEPO47JY",
 
-    scope: process.env.scope,
+    scope: "customerprofile:read:fe customerpayment:read:be niyaemail:read:be niyaemail:write:be niyaecustomers:read:be niyaecustomers:write:be",
   };
 
   try {
@@ -566,7 +567,7 @@ app.get("/api/projects/milestones",async(req, res)=>{
           "Content-Type":"application/json",
           Authorization: `Bearer ${tokenResponse.access_token}`
         },
-
+        
       },{
         httpsAgents: {rejectUnauthorized: false}
       }).then((response)=>{

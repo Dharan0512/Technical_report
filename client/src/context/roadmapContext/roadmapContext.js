@@ -111,7 +111,7 @@ export const initialState = {
 
 const localhost = "http://localhost:4000/api";
 const REACT_APP_API_URL = "http://10.30.99.160:4000/api"
-const axiosInstance = axios.create({baseURL: REACT_APP_API_URL})
+const axiosInstance = axios.create({baseURL: localhost})
 const RoadmapContext = React.createContext();
 const RoadmapProvider = ({ children }) => {
   const [state, dispatch] = useReducer(roadmapReducer, initialState);

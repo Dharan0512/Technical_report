@@ -21,6 +21,7 @@
   "author": "Nithin Prathapan",
   "license": "ISC",
   "dependencies": {
+    "aws-sdk": "^2.1501.0",
     "axios": "^1.4.0",
     "cors": "^2.8.5",
     "cross-env": "^7.0.3",
@@ -32,9 +33,11 @@
     "http-proxy-middleware": "^2.0.6",
     "jwt-decode": "^3.1.2",
     "moment": "^2.29.4",
+    "node-cache": "^5.1.2",
     "passport": "^0.6.0",
     "passport-oauth2": "^1.7.0",
     "passport-oauth2-refresh": "^2.2.0",
+    "polly-js": "^1.8.3",
     "react-datepicker": "^4.15.0",
     "winston": "^3.10.0"
   },
