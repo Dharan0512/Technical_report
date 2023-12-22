@@ -668,8 +668,9 @@ const NewEnrichmentForm = ({ onClose }) => {
                             <>
                             <tr
                               key={index}
-                              data-target={`order${index}`}
+                              data-target={`.order${index}`}
                               data-toggle="collapse"
+                              // data-target="#collapseExample"
                             >
                               <td>
                                 <input type="radio" />
@@ -695,8 +696,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                                   onClick={(e) =>
                                     handleViewEnrichmentPartners(e)
                                   }
-                                  data-toggle="collapse"
-                                  data-target="#collapseExample"
+                                 
                                   // aria-expanded="false"
                                   // aria-controls="collapseExample"
                                 >
@@ -704,33 +704,29 @@ const NewEnrichmentForm = ({ onClose }) => {
                                 </Button>
                               </td>
                                 </tr>
-                                <tr id="collapseExample" class="collapse out">
-                                {viewPlatformProductsState
-                                  && platformInformationById.authorizedApis.map(
+                                <tr className="collapse order0 d-flex">
+                                  {viewPlatformProductsState
+                                    && platformInformationById.authorizedApis.map(
                                     (platform, index) => {
                                       console.log(
                                         "platformInformation products details",
                                           platform.name
                                         );
                                         return (
-                                        <td className="d-inline-flex flex-column">
                                           <div
                                             key={index}
-                                            className={`order${index} badges-list ${
-                                              index > 0 ? "mt-1" : ""
-                                            }`}
+                                            className={`badges-list`}
                                           >
                                             <span className="badge bg-blue text-blue-fg">
                                               {platform.name}
                                             </span>
                                           </div>
-                                        </td>
                                         );
                                       }
                                     )
                                   }
                                 </tr>
-                                </>
+                              </>
                           );
                         })}
                       </tbody>
