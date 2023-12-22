@@ -105,11 +105,10 @@ export const initialState = {
   roadmapDataList: [],
   roadmapDataListCount: 0,
   showGanttError: ""
-
-
+  
 };
 
-const localhost = "http://localhost:4000/api";
+const localhost = "http://localhost:4000";
 const REACT_APP_API_URL = "http://10.30.99.160:4000/api"
 const axiosInstance = axios.create({baseURL: localhost})
 const RoadmapContext = React.createContext();
@@ -616,7 +615,7 @@ const RoadmapProvider = ({ children }) => {
     }
   };
 
-  // Project list filters : Partners & Platform
+  // TODO: Project list filters : Partners & Platform
   const ProjectSearchFilter = async (query, type) => {
     // console.log("searchFilter", query, type);
     dispatch({ type: GET_PROJECTLIST_FILTEROPTION_BEGIN });
@@ -644,7 +643,7 @@ const RoadmapProvider = ({ children }) => {
     dispatch({ type: GET_PROJECTLIST_DATA_BEGIN });
     try {
       const response = await axios
-        .get(roadmapProjectListApi.optionProjectData(REACT_APP_API_URL, urlId), {
+        .get(roadmapProjectListApi.optionProjectData(localhost, urlId), {
           params: query,
         })
         .then((res) => {

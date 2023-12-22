@@ -2,11 +2,18 @@
 * CMA CGM Bootstrap5 Theme 2023
 * https://gitlab.cma-cgm.com/ecom-pro-services-chennai/cma-cgm-bootstrap-5-ui-react
 */
+/* @import './Home/CustomNav.scss'; */
 
 @font-face {
   font-family: Antonio-Bold;
   font-weight: 100 !important;
   src: local("Antonio-Bold"), url(../fonts/Antonio-Bold.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: Nico Moji;
+  font-weight: 1000 !important;
+  src: local("Nico-Moji"), url(../fonts/Nico-Moji.ttf.woff) format("woff");
 }
 
 @font-face {
@@ -94,6 +101,7 @@ body {
   font-family: var(--tblr-body-font-family);
   font-weight: normal;
   width: 100% !important;
+  flex-direction: column;
 }
 
 *::-webkit-scrollbar-track {
@@ -110,6 +118,20 @@ body {
 h2 {
   font-family: Antonio-Bold;
 } */
+
+.niya-logo{
+  margin-top: 14%;
+}
+
+.navbar-brand-image {
+  cursor: pointer;
+  color: rgb(248, 243, 243);
+  font-family: 'nico moji';
+  font-size: x-large;
+  font-weight: bold;
+  padding-left: 45%;
+}
+
 
 /* TEXT */
 .text-primary {
@@ -145,11 +167,12 @@ h1 {
 /** NAVIGATION MENU **/
 .navbar {
   padding: 0;
+  background-color: var(--theme-blue);
 }
 
-.navbar-light {
+/* .navbar-light {
   box-shadow: 0px 5px 21px -5px #cdd1e1;
-}
+} */
 
 .navbar-brand-image {
   height: 2.5rem;
@@ -202,7 +225,7 @@ h1 {
   font-size: var(--bs-nav-link-font-size);
 }
 
-.dropdown-menu:before {
+/* .dropdown-menu:before {
   content: "";
   position: absolute;
   top: -0.25rem;
@@ -217,7 +240,7 @@ h1 {
   border-color: inherit;
   z-index: -1;
   clip: rect(0px, 9px, 9px, 0px);
-}
+} */
 
 .navbar-nav-end .dropdown-menu:before {
   right: 0.75rem;
@@ -237,12 +260,13 @@ h1 {
 /** LAYOUT **/
 .page-wrapper {
   height: auto;
-  min-height: 95vh;
+  /* min-height: 95vh; */
 }
 
 .footer {
   background-color: var(--theme-blue);
   color: var(--theme-white);
+  padding: 1.4rem 0;
 }
 
 /** BUTTON **/

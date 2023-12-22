@@ -4,7 +4,7 @@ import { useQuill } from 'react-quilljs'
 import "quill/dist/quill.snow.css"
 import Date_Picker from './DatePicker'
 import { useRoadmapContext } from '../../context/roadmapContext/roadmapContext'
-import { SuccessAlert, ErrorAlert } from './Alert'
+import { ErrorAlert } from './Alert'
 import striptags from 'striptags'
 
 const EditComment = ({onClose, comment, date, id}) => {

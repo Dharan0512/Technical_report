@@ -1,0 +1,247 @@
+import {
+  DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN,
+  DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR,
+  DISPLAY_ALL_ENRICHMENT_REQUEST,
+  HANDLE_COLUMN_CHANGE,
+  HANDLE_COLUMN_CHANGE_DEFAULT,
+  HANDLE_COLUMN_DRAG_CHANGE,
+  HANDLE_LOADER,
+  HANDLE_ENRICHMENT_FILTER,
+  HANDLE_ENRICHMENT_FILTER_CLEAR,
+  GET_PROJECTLIST_FILTEROPTION_BEGIN,
+  GET_PROJECTLIST_FILTEROPTION,
+  GET_ENRICHMENT_FILTER_OPTION_BEGIN,
+  GET_ENRICHMENT_FILTER_OPTION,
+  GET_ENRICHMENT_FILTER_OPTION_ERROR,
+  HANDLE_ENRICHMENT_FORM,
+  HANDLE_ENRICHMENT_FORM_CLEAR,
+  GET_PLATFORMLIST_DETAILS_FILL,
+  GET_PLATFORMLIST_DETAILS_FILL_ERROR,
+  GET_PLATFORMLIST_DETAILS_FILL_CLEAR,
+  GET_PLATFORM_DETAILS_USING_ID,
+  GET_PLATFORM_DETAILS_USING_ID_BEGIN,
+  GET_PLATFORM_DETAILS_USING_ID_ERROR,
+  GET_PLATFORMLIST_DETAILS_FILL_BEGIN,
+} from "./enrichmentAction";
+
+const enrichmentReducer = (state, action) => {
+  // get all roadmaps details
+  if (action.type === DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN) {
+    return {
+      ...state,
+    };
+  }
+
+  if (action.type === DISPLAY_ALL_ENRICHMENT_REQUEST) {
+    return {
+      ...state,
+      getAllEnrichmentData: action.payload.data.data,
+      getAllEnrichmentDataCount: action.payload.data.count,
+      enrichmentTableLoading: false,
+    };
+  }
+
+  if (action.type === DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR) {
+    return {
+      ...state,
+    };
+  }
+
+  if (action.type === HANDLE_LOADER) {
+    return {
+      ...state,
+      enrichmentTableLoading: true,
+    };
+  }
+
+  if (action.type === HANDLE_ENRICHMENT_FILTER) {
+    return {
+      ...state,
+      enrichmentListQuery: {
+        ...state.enrichmentListQuery,
+        [action.payload.type]: action.payload.value,
+      },
+    };
+  }
+
+  if (action.type === HANDLE_ENRICHMENT_FILTER_CLEAR) {
+    let queryList = { ...state.projectListQuery };
+
+    if (action.payload.type in queryList) {
+      queryList = Object.keys(queryList).reduce((acc, key) => {
+        if (key !== action.payload.type) {
+          acc[key] = queryList[key];
+        }
+        return acc;
+      }, {});
+    }
+    return {
+      ...state,
+      enrichmentListQuery: queryList,
+    };
+  }
+
+
+
+  // column filter
+
+  if (action.type === HANDLE_COLUMN_CHANGE) {
+    // const editEnrichment = action.viewEnrichmentColumn
+    // editEnrichment[action.name] = action.value
+    console.log("reduer", action.value);
+    return {
+      ...state,
+      viewEnrichmentColumn: action.value,
+    };
+  }
+
+
+
+  if (action.type === HANDLE_COLUMN_DRAG_CHANGE) {
+    // const editEnrichment = action.viewEnrichmentColumn
+    // editEnrichment[action.name] = action.value
+    console.log("reduer for drag", action.value);
+    return {
+      ...state,
+      DragDropEnrichmentColumn: action.value,
+    };
+  }
+
+
+
+  if (action.type === HANDLE_COLUMN_CHANGE_DEFAULT) {
+    const defaultEnrichmentColumn = {
+      id: true,
+      projectLeads: true,
+      // projectteams: true,
+      customerName: true,
+      platformName: true,
+      loaScope: true,
+      status: true,
+      loaCreationDate: true,
+      updatedAt: true,
+      view: true,
+    };
+    return {
+      ...state,
+      viewEnrichmentColumn: defaultEnrichmentColumn,
+    };
+  }
+
+
+  if (action.type === GET_PROJECTLIST_FILTEROPTION_BEGIN) {
+    return {
+      ...state,
+      isProjectFilterLoading: true,
+    };
+  }
+
+
+  if (action.type === GET_PROJECTLIST_FILTEROPTION) {
+    console.log("action", action.payload.partnerFilter);
+    return {
+      ...state,
+      isProjectFilterLoading: false,
+      projectFilterPartner: action.payload.partnerFilter,
+    };
+  }
+
+  if(action.type === GET_ENRICHMENT_FILTER_OPTION){
+  
+    return{
+      ...state,
+      loaScopeFilterOption: action.payload.loaScopeOption,
+      statusFilterOption: action.payload.statusOption,
+    }
+  }
+
+  if(action.type === HANDLE_ENRICHMENT_FORM){
+    console.log("settter reducer",action,action.payload.value,action.payload.type)
+    return{
+      ...state,
+      newEnrichmentForm:{
+        ...state.newEnrichmentForm,
+        customerDetails: {
+          name: action.payload.name,
+          bpcode: action.payload.value,
+        }
+      },
+      setter:{
+        ...state.setter,
+        name: action.payload.name,
+        bpcode:action.payload.value
+      }
+    }
+  }
+
+  if(action.type === HANDLE_ENRICHMENT_FORM_CLEAR){
+    let queryList = {...state.newEnrichmentForm}
+    let setterList = {...state.setter}
+    console.log("action.type",action.payload.type,setterList,queryList)
+
+    if (action.payload.type in setterList) {
+      setterList = Object.keys(setterList).reduce((acc, key) => {
+        console.log("setterList",acc,key)
+        if(action.payload.type === "name"){
+          acc[key] = setterList[key] 
+        }else{
+          if (key !== action.payload.type) {
+            acc[key] = setterList[key];
+          }
+        }
+        return acc;
+      }, {});
+    }
+
+    return {
+      ...state,
+      newEnrichmentForm: queryList,
+      setter : setterList,
+    };
+  }
+  
+  if(action.type === GET_PLATFORMLIST_DETAILS_FILL_BEGIN){
+    return{
+      ...state,
+      isPlatformListLoading: false,
+    }
+  }
+
+  if(action.type === GET_PLATFORMLIST_DETAILS_FILL){
+    console.log("state of platform data",action.payload)
+    return{
+      ...state,
+      isPlatformListLoading: true,
+      // platformDetailsFill:action.payload.plaformDetailsList,
+      platformDetailsList:action.payload.platformDetailsList,
+      platformDetailsCount: action.payload.platformDetailsCount
+    }
+  }
+
+  if( action.type === GET_PLATFORMLIST_DETAILS_FILL_CLEAR){
+    return{
+      ...state,
+      platformDetailsFill: []
+    }
+  }
+
+  if(action.type === GET_PLATFORMLIST_DETAILS_FILL_ERROR){
+    console.log("state of error",action.payload)
+    return{
+      ...state,
+      showAlert: true, 
+      alertMsg: action.payload.alertMsg
+    }
+  }
+  
+  if(action.type === GET_PLATFORM_DETAILS_USING_ID){
+    console.log("state of using ID",action.payload.platformInformation)
+    return{
+      ...state,
+      isProductDetailLoading: true,
+      platformInformationById: action.payload.platformInformation
+    }
+  }
+};
+
+export default enrichmentReducer;

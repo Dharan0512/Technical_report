@@ -1,0 +1,347 @@
+import React,{useContext,useReducer} from 'react'
+
+import {
+     HANDLE_COLUMN_CHANGE,
+     HANDLE_COLUMN_CHANGE_DEFAULT,
+     HANDLE_COLUMN_DRAG_CHANGE,
+     DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN,
+     DISPLAY_ALL_ENRICHMENT_REQUEST,
+     DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR,
+     HANDLE_LOADER,
+     HANDLE_ENRICHMENT_FILTER,
+     HANDLE_ENRICHMENT_FILTER_CLEAR,
+     GET_PROJECTLIST_FILTEROPTION_BEGIN,
+     GET_PROJECTLIST_FILTEROPTION,
+     GET_ENRICHMENT_FILTER_OPTION_BEGIN,
+     GET_ENRICHMENT_FILTER_OPTION,
+     GET_ENRICHMENT_FILTER_OPTION_ERROR,
+     HANDLE_ENRICHMENT_FORM_CLEAR,
+     HANDLE_ENRICHMENT_FORM,
+     GET_PLATFORMLIST_DETAILS_FILL,
+     GET_PLATFORMLIST_DETAILS_FILL_CLEAR,
+     GET_PLATFORMLIST_DETAILS_FILL_ERROR,
+
+     GET_PLATFORM_DETAILS_USING_ID_BEGIN,
+     GET_PLATFORM_DETAILS_USING_ID,
+     GET_PLATFORM_DETAILS_USING_ID_ERROR,
+    } from './enrichmentAction'
+import enrichmentReducer from "./enrichmentReducer"
+import axios from "axios";
+import { enrichmentApi, enrichmentFilterListApi } from '../../api/enrichment';
+import { commonfilterListApi } from '../../api/common';
+
+export const initialState = {
+    // main usage for headers,filter columns, edited context reducer
+    viewEnrichmentColumn: {
+        id: true,
+        projectLeads: true,
+        // projectteams: true, 
+        customerName: true,
+        platformName: true,
+        loaScope: true,
+        status: true,
+        loaCreationDate: true,
+        updatedAt: true,
+        view: true,
+    },
+    DragDropEnrichmentColumn: ['Id', 'customerName', 'platformName', 'loaScope', 'status', 'requestedDate', 'updatedAt'],
+    getAllEnrichmentData: [],
+    getAllEnrichmentDataCount: 0,
+    enrichmentTableLoading: true,
+    enrichmentListQuery:{},
+    isProjectFilterLoading: false,
+    projectFilterPartner: [],
+    // projectFilterPlaform: [],
+    loaScopeFilterOption: [],
+    statusFilterOption: [],
+    setter:{},
+    newEnrichmentForm:{customerDetails:{},platform:{},},
+    platformDetailsFill:[],
+    platformDetailsList: [],
+    showAlert : false,
+    isPlatformListLoading: false,
+    alertMsg : "",
+    platformInformationById: [],
+    platformDetailsCount: 0,
+    isProductDetailLoading: false, 
+}
+
+
+
+const localhost = "http://localhost:4000";
+const REACT_APP_API_URL = "http://10.30.99.160:4000/api"
+const axiosInstance = axios.create({baseURL: localhost})
+
+
+const EnrichmentContext = React.createContext();
+
+const EnrichmentProvider = ({children})=>{
+    const [state, dispatch] = useReducer(enrichmentReducer,initialState);
+    console.log("setter",state.setter,state.newEnrichmentForm)
+    /* 
+        get all enrichment request
+    */ 
+    const displayAllEnrichmentRequest = async (query={},range="0-19") => {
+        // console.log("enrichmentList viewer",query,range)
+        dispatch({
+            type: DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN,
+        });
+
+        try {
+            // Make the API request
+            const response = await axiosInstance.get(
+                // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+                enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+            );
+            let data = response.data
+            console.log("response enrichment",data.data,query,range)
+            dispatch({
+                type: DISPLAY_ALL_ENRICHMENT_REQUEST,
+                payload: {
+                    data
+                },
+            });
+
+        } catch (error) {
+            console.error("Error fetching enrichment request:", error);
+
+            // dispatch({
+            //     type: DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR,
+            //     payload: {
+            //     },
+            // });
+        }
+
+
+    };
+
+    const displayEnrichmentDataSuccess = ()=>{
+        dispatch({
+            ...state,
+            type: HANDLE_LOADER
+        })
+    }
+
+    /*
+     * enrichment filter
+     */
+    const handleChangeFilter = ({ value, type }) => {
+        console.log("handle change filter context","value:",value,"type",type)
+        if (value !== "" && value !== "-") {
+            dispatch({ type: HANDLE_ENRICHMENT_FILTER, payload: { ...state, type, value } });
+        } else {
+            dispatch({ type: HANDLE_ENRICHMENT_FILTER_CLEAR, payload: { ...state, type, value } });
+        } 
+    };
+
+    const handleChangeNewFormInput = async ({value,type})=>{
+        console.log("value",value,type)
+        if(value !== "" && value !== "-") {
+            dispatch({ type: HANDLE_ENRICHMENT_FORM, payload: { ...state, type, value } });
+        }else{
+            dispatch({ type: HANDLE_ENRICHMENT_FORM_CLEAR, payload: { ...state,type, value } });
+        }
+    }
+
+    /** custom column start */
+    const handleColumnChange = ({name})=>{
+        console.log("handleChange col",name)
+        dispatch({
+            ...state,
+            type: HANDLE_COLUMN_CHANGE,
+            value: name,
+        })
+    }
+
+    const handleColumnDragChange = ({name})=>{
+        console.log("handleChange col",name)
+        dispatch({
+            ...state,
+            type: HANDLE_COLUMN_DRAG_CHANGE,
+            value: name,
+        })
+    }
+    
+    const handleColumnChangeDefault = ()=>{
+        dispatch({
+            ...state,
+            type: HANDLE_COLUMN_CHANGE_DEFAULT
+        })
+    }
+
+    /** custom column end*/
+    /*  Filters */
+    const ProjectSearchFilter = async (query, type) => {
+        dispatch({ type: GET_PROJECTLIST_FILTEROPTION_BEGIN });
+    try {
+        if(type==="Platform"){
+        const filterResponse = await axiosInstance.get(
+            commonfilterListApi.optionPartnerSearchFilter(query, type));
+        const partnerFilter = filterResponse.data;
+      dispatch({
+        type: GET_PROJECTLIST_FILTEROPTION,
+        payload: {
+          ...state,
+          partnerFilter,
+        },
+      });
+    }else{
+        const filterResponse = await axiosInstance.get(
+            commonfilterListApi.optionSearchFilter(query, type));
+         const partnerFilter = filterResponse.data;
+         
+         console.log("searchFilter", query, type, partnerFilter, filterResponse);
+         dispatch({
+             type: GET_PROJECTLIST_FILTEROPTION,
+             payload: {
+                 ...state,
+                 partnerFilter,
+                },
+            });
+        }
+            // console.log(filterResponse.data, "filterResponse");
+    } catch (error) {
+      console.log("error", error);
+    }
+  };
+
+const enrichmentFilterListOption = async ()=>{
+        // dispatch({type: GET_ENRICHMENT_FILTER_OPTION_BEGIN});
+        try{
+            const [LoaScopeOption,StatusOption] = await Promise.all([
+                axiosInstance.get(enrichmentFilterListApi.optionLoaScopeFilter()),
+                axiosInstance.get(enrichmentFilterListApi.optionStatusFilter())
+            ]);
+            const loaScopeOption = LoaScopeOption.data.data;
+            const statusOption = StatusOption.data.data;
+
+            dispatch({
+                type: GET_ENRICHMENT_FILTER_OPTION,
+                payload:{
+                    ...state,
+                    loaScopeOption,
+                    statusOption
+                }
+            })
+        }catch(error){
+            console.log("err",error)
+        }
+}
+
+const getPlatformDetails = async (query)=>{
+    console.log("query context",query)
+
+    try {
+        // bpcode
+        const getPlatformDetails = await axiosInstance.get(enrichmentFilterListApi.optionPlatformDetailsList(query.value,"bpcode")) 
+        const platformDetailsList = getPlatformDetails.data.platformDetails;
+        const platformDetailsCount = getPlatformDetails.data.count
+        console.log("getPlatformDetails",getPlatformDetails)
+        if(getPlatformDetails.data.count > 0 && getPlatformDetails.status === 200){
+        dispatch({
+           type: GET_PLATFORMLIST_DETAILS_FILL,
+           payload:{
+                ...state,
+                platformDetailsList,
+                platformDetailsCount
+           }
+        })
+        // throw the msg as create a partnercode in niya.
+        }else if(getPlatformDetails.data.count===0 ){ //name contains
+        const getPlatformDetails = await axiosInstance.get(enrichmentFilterListApi.optionPlatformDetailsList(query.label,"name")) 
+
+        const platformDetailsList = getPlatformDetails.data.platformDetails;
+        const platformDetailsCount = getPlatformDetails.data.count
+
+
+        if(getPlatformDetails.data.count > 0 && getPlatformDetails.status === 200){
+            
+            dispatch({
+           type: GET_PLATFORMLIST_DETAILS_FILL,
+           payload:{
+                ...state,
+                platformDetailsList,
+                platformDetailsCount
+           }
+        })
+        }
+        console.log("getPlatform data found",getPlatformDetails.data.count,getPlatformDetails.data.platformDetails)
+      
+    }else if(getPlatformDetails.data.count === 0 && platformDetailsList.length > 0){
+        // if the nameContains & bpcode data not found.
+            dispatch({
+                type: GET_PLATFORMLIST_DETAILS_FILL_ERROR,
+                payload:{
+                ...state,
+                alertMsg: "Create partner code in niya"
+           }
+        })
+        console.log("getPlatform data not found",getPlatformDetails.data.count,getPlatformDetails.data.platformDetails)
+    }
+    } catch (error) {
+        console.log("error",error) 
+    }
+}
+
+const getPlatformDetailsWithName = async (query)=>{
+     const getPlatformDetails = await axiosInstance.get(enrichmentFilterListApi.optionPlatformDetailsList(query.label,"name")) 
+     console.log("getPlatfromDetails with name",getPlatformDetails.data.platformDetails)
+     const platformDetailsList = getPlatformDetails.data.platformDetails;
+     const platformDetailsCount = getPlatformDetails.data.count
+            dispatch({
+                type: GET_PLATFORMLIST_DETAILS_FILL,
+                payload:{
+                    ...state,
+                    platformDetailsList,
+                    platformDetailsCount
+                }
+            })
+}
+
+const displayPlatformDetailsById = async (id)=>{
+    try {
+         const response = await axiosInstance.get(
+            enrichmentApi.getPlaformDetailsByCID(id));
+        console.log("platformInformationById-context",response.data)
+        const platformInformation = response.data;
+        dispatch({
+            type: GET_PLATFORM_DETAILS_USING_ID,
+            payload: {
+            ...state,
+            platformInformation,
+        },
+        })
+    } catch (error) {
+       console.log("error",error) 
+    }
+}
+
+    return(
+        <EnrichmentContext.Provider value={{
+            ...state,
+            handleColumnChange,
+            handleColumnChangeDefault,
+            handleColumnDragChange,
+            displayAllEnrichmentRequest,
+            displayEnrichmentDataSuccess,
+            handleChangeFilter,
+            handleChangeNewFormInput,
+            ProjectSearchFilter,
+            // filter
+            enrichmentFilterListOption,
+            getPlatformDetails,
+            // view products
+            displayPlatformDetailsById,
+            getPlatformDetailsWithName
+
+        }}>
+            {children}
+        </EnrichmentContext.Provider>
+    )
+}
+
+export const useEnrichmentContext = ()=>{
+    return useContext(EnrichmentContext)
+}
+
+export {EnrichmentProvider} 

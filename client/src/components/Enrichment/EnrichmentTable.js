@@ -1,0 +1,430 @@
+import React, { useState, useEffect } from "react";
+import { Button, Card, Collapse, Table } from "react-bootstrap";
+import roadmapList from "../../utils/roadmapList.json";
+import TableHead from "../Common/Tables/TableHead";
+import {
+  IconAdjustmentsAlt,
+  IconEye,
+  IconPlaylistAdd,
+} from "@tabler/icons-react";
+import EnrichmentFilter from "./EnrichmentFilter";
+import CustomColumnModal from "./CustomColumnModal";
+import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
+import NewEnrichmentForm from "./NewEnrichmentForm";
+import { usePagination } from "../../CustomHooks/usePagination";
+import ScrollBar from "react-perfect-scrollbar";
+
+const EnrichmentTable = () => {
+  const {
+    viewEnrichmentColumn,
+    handleColumnChangeDefault,
+    handleColumnDragChange,
+    displayAllEnrichmentRequest,
+    getAllEnrichmentData,
+    getAllEnrichmentDataCount,
+    enrichmentTableLoading,
+    displayEnrichmentDataSuccess,
+    enrichmentListQuery,
+  } = useEnrichmentContext();
+
+  const [tableData, setTableData] = useState([]);
+  const [isDefaultColumn, setDefualtColumn] = useState(true);
+  const [isCustomColumn, setCustomColumn] = useState(false);
+  const [isModal, setIsModal] = useState(false);
+  const [isNewFormModal, setNewFormModal] = useState(false);
+  const [apiTrigger, setApiTrigger] = useState(false);
+
+  // pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [range, setRange] = useState("0-24");
+  const totalCount = getAllEnrichmentDataCount;
+  // const totalCount = 13;
+  const pageSize = 25;
+  const paginationRange = usePagination({ totalCount, pageSize, currentPage });
+
+  const headData1 = Object.entries(viewEnrichmentColumn).filter(
+    (ele, index) => {
+      console.log("inside map", ele[1] === true);
+      if (ele[1] === true && ele[0] !== undefined) {
+        return ele[0];
+      }
+    }
+  );
+
+  const headerConstant = Object.entries(viewEnrichmentColumn).filter(
+    (ele, index) => {
+      console.log("inside map", ele[1] === true);
+      
+        if (ele[1] === true && ele[0] !== undefined) {
+          switch (ele[0]) {
+            case "projectLeads":
+              return (ele[0] = "lead");
+            case "customerName":
+              return (ele[0] = "customer Name");
+            case "platformName":
+              return (ele[0] = "platform Name");
+            case "loaScope":
+              return (ele[0] = "loa scope");
+            case "loaCreationDate":
+              return (ele[0] = "loa Date");
+            default:
+              return ele[0];
+          }
+      }
+    }
+  );
+
+  const handleDefaultColumn = (e) => {
+    if (isDefaultColumn === true && isCustomColumn === false) {
+      return null;
+    } else {
+      handleColumnChangeDefault();
+      setDefualtColumn(e);
+      setCustomColumn(!e);
+    }
+    // console.log("handleDefaultColumn", e);
+  };
+
+  const handleCustomColumn = (e) => {
+    if (isCustomColumn === true && isDefaultColumn === false) {
+      return null;
+    } else {
+      setCustomColumn(e);
+      setDefualtColumn(!e);
+      // console.log("handleCustomColumn", e);
+    }
+  };
+
+  const handleModel = () => {
+    setIsModal(true);
+  };
+
+  const handleNewFormModel = () => {
+    setNewFormModal(true);
+  };
+  const handleCloseModal = () => {
+    setIsModal(false);
+    setNewFormModal(false);
+  };
+
+  const handleLeads = (data) => {
+    return data.map((char, index) => {
+      if (data.length >= 2) {
+        if (index <= 1) {
+          return (
+            <>
+              <span className="avatar avatar-sm round icon-eye">
+                {`${char[0][0]}...`}
+              </span>
+            </>
+          );
+        }
+      } else {
+        return (
+          <>
+            <span className="avatar avatar-sm round">
+              {`${char[0][0]}&nsbp;`}
+            </span>
+          </>
+        );
+      }
+    });
+  };
+
+  // table header column and td column data mapping
+  const TableDataMapping = () => {
+    const finalData = [];
+    const headerValue = headData1;
+
+    console.log(
+      "getAllEnrichmentData inside TableData",
+      getAllEnrichmentData.length
+    );
+    if (getAllEnrichmentData.length === 0) {
+      console.log("what in finalData", finalData);
+      setTableData(finalData);
+    } else {
+      getAllEnrichmentData.forEach((data) => {
+        const combinedObject = {};
+
+        headerValue.forEach((header, index) => {
+          const property = header instanceof Array ? header[0] : header;
+
+          if (data.hasOwnProperty(property)) {
+            combinedObject[property] = data[property];
+          }
+          // console.log("header property", property, combinedObject);
+        });
+
+        if (Object.keys(combinedObject).length > 0) {
+          finalData.push(combinedObject);
+        }
+        setTableData(finalData);
+      });
+    }
+    console.log("TableDataMapping", finalData);
+    displayEnrichmentDataSuccess();
+  };
+  const fetchDataFromApi = async ({ rangeValue }) => {
+    // Replace this with your API endpoint for fetching Gantt chart data
+    displayAllEnrichmentRequest(enrichmentListQuery, rangeValue);
+  };
+  const handlePageControlClick = (e) => {
+    const switcher = e.target.className;
+    let newPage = currentPage;
+
+    if (switcher.indexOf("previousPage") > -1) {
+      newPage = currentPage - 1;
+    } else {
+      newPage = currentPage + 1;
+    }
+
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = (newPage - 1) * 25;
+      upperBound = newPage * 25 - 1;
+    }
+
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    fetchDataFromApi({ rangeValue: rangeStr });
+  };
+
+  const handlePageClick = (e) => {
+    const pageValue = parseInt(e.target.value);
+    if (!isNaN(pageValue)) {
+      let lowerBound;
+      let upperBound;
+      if (pageValue) {
+        lowerBound = (pageValue - 1) * 25;
+        upperBound = pageValue * 25 - 1;
+      }
+
+      let rangeStr = `${lowerBound}-${upperBound}`;
+      setRange(rangeStr);
+
+      setCurrentPage(pageValue);
+      fetchDataFromApi({ rangeValue: rangeStr });
+    }
+  };
+
+  useEffect(() => {
+    TableDataMapping();
+  }, [
+    viewEnrichmentColumn,
+    enrichmentTableLoading,
+    range,
+    currentPage,
+    enrichmentListQuery,
+  ]);
+
+  useEffect(() => {
+    displayAllEnrichmentRequest(enrichmentListQuery, range);
+    console.log("enrichmentListQuery", enrichmentListQuery);
+  }, [enrichmentListQuery]);
+
+  return (
+    <div>
+      {isModal && <CustomColumnModal onClose={handleCloseModal} />}
+      {isNewFormModal && <NewEnrichmentForm onClose={handleCloseModal} />}
+      <div className="d-flex flex-row filtertable justify-content-end ">
+        <div className="d-flex  me-auto">
+          <div className="filter-btn mt-1">
+            <Button variant="danger" onClick={() => handleNewFormModel()}>
+              <IconPlaylistAdd size={22} /> &nbsp; New Enrichment Request
+            </Button>{" "}
+          </div>
+        </div>
+        <div className="d-flex">
+          <Button
+            variant={isDefaultColumn ? "warning" : "secondary"}
+            onClick={() => handleDefaultColumn(!isDefaultColumn)}
+          >
+            DEFAULT
+          </Button>
+          <Button
+            variant={isCustomColumn ? "danger" : "secondary"}
+            onClick={() => handleCustomColumn(!isCustomColumn)}
+          >
+            CUSTOM
+          </Button>
+        </div>
+        <div>
+          <Button
+            variant="light"
+            size="sm"
+            disabled={!isCustomColumn}
+            onClick={() => handleModel()}
+          >
+            <IconAdjustmentsAlt />
+          </Button>
+        </div>
+      </div>
+      {/* <EnrichmentFilter/> */}
+      <div className="row">
+        <div className="col-sm-12">
+          <Table
+            id="enrichTable"
+            className="table card-table table-vcenter table-hover dataTable"
+            role="grid"
+            aria-describedby="ProjectsTable_info"
+            cellPadding={0}
+            cellSpacing={0}
+            border={0}
+          >
+            <thead>
+              <tr role="row">
+                {/* async code */}
+                {headerConstant.map((tdata, index) => {
+                  return (
+                    <>
+                      <th
+                        scope="col"
+                        className="text-center sorting"
+                        tabIndex="0"
+                        key={index}
+                        // aria-controls="ProjectsTable"
+                        // aria-label="Lead: activate to sort column ascending"
+                        style={{ width: "33.1719px", fontSize: "14px" }}
+                      >
+                        {tdata[0].length > 1 ? `${tdata[0].toUpperCase()}` : " "}
+                      </th>
+                    </>
+                  );
+                })}
+              </tr>
+            </thead>
+            {tableData.length === 0 ? (
+              <tbody>
+                <tr>
+                  {/*headData1 is async code  */}
+                  {headData1.map((item, index) => {
+                    console.log("headDatalenght", headData1.length);
+                    return(
+                    <td key={index} className="px-2" style={{zIndex: 1}}>
+                      {index === Math.floor(headData1.length/2)?<div>No Data Found</div> : (<div></div>)}
+                    </td>
+                    )
+                  })}
+                </tr>
+              </tbody>
+            ) : 
+            (
+              //render with body
+              // <div className="renderTables" style={{ height: '400px', overflowY: 'scroll' }}>
+              // {/* <div className="renderTables" style={{ height: '400px', overflowY: 'scroll' }}> */}
+              <tbody id="renderTable"  >
+                {/*tableData is async code  */}
+                {tableData.map((data, index) => (
+                  <React.Fragment key={index}>
+                    <tr
+                      className={`pointer-cursor ${
+                        index % 2 === 0 ? "odd" : "even"
+                      }`}
+                    >
+                  {/*headData1 is async code  */}
+                      {headData1.map((column, colIndex) => {
+                        // console.log("headData1col",column,headData1.lastIndexOf)
+                        if (column[0] === "projectLeads") {
+                          return (
+                            <React.Fragment key={colIndex}>
+                              <td
+                                className="text-center  border-end "
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                title={`${data[column[0]]}`}
+                              >
+                                <div className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center">
+                                  {handleLeads(data[column[0]].split(","))}
+                                </div>
+                              </td>
+                          </React.Fragment>
+                          );
+                        } else if (column[0] === "view") {
+                          return (
+                            <React.Fragment key={colIndex}>
+                              <td
+                                className="text-center border-end"
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                title="view page"
+                              >
+                                <IconEye className="icon-eye" />
+                              </td>
+                            </React.Fragment>
+                          );
+                        } else {
+                          return (
+                            <React.Fragment key={colIndex}>
+                              <td className="text-center border-end">
+                                {/* <span className="avatar avatar-sm round"> */}
+                                {`${data[column[0]]}`}
+                                {/* </span> */}
+                              </td>
+                            </React.Fragment>
+                          );
+                        }
+                      })}
+                    </tr>
+                  </React.Fragment>
+                ))}
+              </tbody>
+              // {/* </div> */}
+            )
+            }
+          </Table>
+          
+          <div className="d-flex  justify-content-between pagination-ui">
+            {/* pagination */}
+            <div className="mb-3" style={{ alignSelf: "flex-end" }}>{`Showing ${
+              currentPage === 1
+                ? tableData.length === 0
+                  ? 0
+                  : currentPage
+                : (currentPage - 1) * 25 + 1
+            } to ${
+              currentPage * 25 - 1 >= totalCount ? totalCount : currentPage * 25
+            } of ${totalCount} Entries`}</div>
+
+            <div className="pagination-container">
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage previousPage"
+                  onClick={handlePageControlClick}
+                  disabled={currentPage === 1}
+                >
+                  {"<<"}
+                </button>
+              </div>
+              <div className="pagination-pages">
+                {paginationRange.map((page, index) => (
+                  <input
+                    key={index}
+                    type="button"
+                    value={page}
+                    className={`pagination-button pageNumber ${
+                      page === currentPage ? "active" : ""
+                    }`}
+                    onClick={(e) => handlePageClick(e)}
+                  />
+                ))}
+              </div>
+              <button
+                className="pagination-button switchPage nextPage"
+                onClick={handlePageControlClick}
+                disabled={paginationRange.length === currentPage}
+              >
+                {">>"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default EnrichmentTable;

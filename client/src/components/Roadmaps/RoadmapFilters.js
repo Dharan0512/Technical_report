@@ -343,7 +343,6 @@ const RoadmapFilters = () => {
       // console.log("newValueeeee",newValue,type)
       handleChange(newValue, type);
     }
-
   };
   const handleSortBy = (newValue, type) => {
     if (type.action === "clear") {
@@ -412,9 +411,7 @@ const RoadmapFilters = () => {
 
   return (
     <Card className="mt-1">
-      {/* <Container className="custom-container project-list"> */}
       <Row>
-        <Col>Team</Col>
         {/* <Col>Milestone</Col> */}
         <Col>Plaform</Col>
         <Col>Partner</Col>
@@ -423,7 +420,6 @@ const RoadmapFilters = () => {
         <Col xs={2} style={{ display: "inline-block", width: "3%" }}></Col>
         {/* <Col xs={2} style={{ display: "inline-block", width: "20%" }}></Col> */}
       </Row>
-
       <Row>
         <Col>
           <Select
@@ -618,9 +614,8 @@ const RoadmapFilters = () => {
             />
             </Col>
           </>
-        )}
+ )}
       </Row>
-      {/* </Container> */}
     </Card>
   );
 };

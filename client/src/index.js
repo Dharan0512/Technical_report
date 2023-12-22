@@ -1,18 +1,40 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import './index.css';
-import App from './App';
-import reportWebVitals from './reportWebVitals';
-import { AppProvider } from './context/appContext';
-import { RoadmapProvider } from './context/roadmapContext/roadmapContext';
-
-const root = ReactDOM.createRoot(document.getElementById('root'));
+import React,{Profiler} from "react";
+import ReactDOM from "react-dom/client";
+import "./index.css";
+import App from "./App";
+import Apps from "./Apps";
+import reportWebVitals from "./reportWebVitals";
+import { AppProvider } from "./context/appContext";
+import { RoadmapProvider } from "./context/roadmapContext/roadmapContext";
+import { BrowserRouter } from "react-router-dom";
+import { LoginProvider } from "./context/loginContext/loginContext";
+import { EnrichmentProvider } from "./context/enrichmentContext/enrichmentContext";
+  const onRender = (
+    id,
+    phase,
+    actualDuration,
+    baseDuration,
+    startTime,
+    commitTime
+  ) => {
+    console.log(`${id} (${phase}) - Render time: ${actualDuration} ms`);
+  };
+const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
     <AppProvider>
-      <RoadmapProvider>
-        <App />
-      </RoadmapProvider>
+      <LoginProvider>
+        <EnrichmentProvider>
+          <RoadmapProvider>
+            {/* <Apps/> */}
+            <BrowserRouter>
+            <Profiler id="root" onRender={onRender}>
+              <App />
+            </Profiler>
+            </BrowserRouter>
+          </RoadmapProvider>
+        </EnrichmentProvider>
+      </LoginProvider>
     </AppProvider>
   </React.StrictMode>
 );

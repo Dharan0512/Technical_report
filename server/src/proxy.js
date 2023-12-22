@@ -14,6 +14,9 @@ import winston, { exceptions } from "winston";
 import { customMorganStream,logger } from "./logger.js";
 import fn from "./helpers/functions.js"
 import GetSecret from "./helpers/secretManager.js";
+
+import enrichmentRoutes  from "./modules/enrichment/enrichment.routes.js"
+
 dotenv.config();
 const localhost = "127.0.0.1";
 const hostServer = "10.30.99.160";
@@ -106,7 +109,10 @@ app.use(morgan('combined',{stream: customMorganStrea}))
 // DEV Server
 app.use(cors());
 // app.use(authToken)
-app.get("/api", async (req, res) => {
+
+app.use("/api",enrichmentRoutes)
+
+app.get("/apis", async (req, res) => {
   // logger.info('API request received',{path: req.path, method: req.method})
   try {
     const response = await axios.post(
@@ -631,9 +637,9 @@ app.get("/api/projects/messagetypes",async(req, res)=>{
 // })
 
 // Partners and platform fitlers,
-app.get('/api/projects/partners',async(req,res)=>{
+app.get('/api/platform/partners',async(req,res)=>{
   const query = req.query
-  // console.log("partner filter param",query)
+  console.log("partner filter param",query)
   try {
     const tokenResponse = await retrieverAuthToken() 
     // console.log("token",tokenResponse)
@@ -649,9 +655,11 @@ app.get('/api/projects/partners',async(req,res)=>{
       httpsAgents: {rejectUnauthorized: false}
      }
      ).then((response)=>{
+      console.log("response",response)
         res.status(response.status).json(response.data)
      })
     } catch (error) {
+      console.log("err",error)
       res.status(error.response.status).json(error.data)
     }
   } catch (error) {
@@ -797,22 +805,23 @@ app.get("/api/projects/:id", async(req,res)=>{
   try {
    const tokenResponse = await retrieverAuthToken() 
    try {
-    const apiProjectList = await axios.get(formatUrl,{
-      range: 0-5,
-      params: query,
-      headers:{
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${tokenResponse.access_token}`
-      }
-    },{
-      httpsAgents: {rejectUnauthorized: false}
-    }).then((response)=>{
-      res.status(response.status).json(response.data)
-    }) 
-   } catch (error) {
+     const apiProjectList = await axios.get(formatUrl,{
+       range: 0-5,
+       params: query,
+       headers:{
+         "Content-Type": "application/json",
+         Authorization: `Bearer ${tokenResponse.access_token}`
+        }
+      },{
+        httpsAgents: {rejectUnauthorized: false}
+      }).then((response)=>{
+        res.status(response.status).json(response.data)
+      }) 
+      console.log("token:",apiProjectList)
+    } catch (error) {
       // console.log("api err",error) 
       res.status(error.response.status).json(error.data)
-   }
+    }
   } catch (error) {
     // console.log("proxy err",error)
     res.status(500).json({ error: "An internal server error occurred." });

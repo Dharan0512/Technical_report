@@ -46,7 +46,6 @@ const Step1 = ({ FormData, setFormData, FormLabel, setFormLabel }) => {
       order: id.order,
     })),
   ];
-  const ProjectPartner = [defaultOption];
   const ProjectPriorities = [
     defaultOption,
     ...projectFilterPriorites.map((id) => {

@@ -9,8 +9,9 @@ import {
   useParams,
   useSearchParams,
   useLocation,
-  Navigate
+  Navigate,
 } from "react-router-dom";
+import CustomNav from "./components/Common/VerticalNav";
 // import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import WebFont from "webfontloader";
 import { ReactNotifications } from "react-notifications-component";
@@ -20,23 +21,99 @@ import "@tabler/core/dist/css/tabler-flags.min.css";
 import "react-notifications-component/dist/theme.css";
 import "react-datepicker/dist/react-datepicker.css";
 
+
 import logo from "./assets/images/cmacgm-bluelogo.png";
 import niyaLogo from "./assets/images/logo-niya.png";
 
+import {
+  IconArrowBadgeDownFilled,
+  IconArrowBadgeUpFilled,
+  IconBrandNetflix,
+  IconRoad,
+  IconServer2,
+  IconUsersGroup,
+  IconCloudComputing,
+  IconWebhook,
+  Icon24Hours,
+} from "@tabler/icons-react";
+
+
 // HTML Components
-import { Image, Nav, Navbar, NavDropdown, Card } from "react-bootstrap";
+import {
+  Image,
+  Nav,
+  Navbar,
+  NavDropdown,
+  Card,
+  Container,
+} from "react-bootstrap";
 
 // Styles
-import "./assets/css/cma-cgm-theme-2023.css";
+import "./assets/css/required-2023.css";
+import "./assets/css/cma-cgm-theme-2024.css";
+// import "./assets/css/cma-cgm-theme-2023.css";
 
 // Pages
 import ViewRoadmap from "./pages/roadmap/ViewRoadmap";
 import CreateRoadmapForm from "./pages/roadmap/CreateRoadmapForm";
 import RoadmapGanttChart from "./pages/roadmap/RoadmapGanttChart";
+import Enrichment from "./pages/enrichment/Enrichment";
+import Login from "./components/Common/Login";
 
 function App() {
+  const location = useLocation();
+  const [isHovered, setIsHovered] = useState(false);
   const [currentMenuItem, setCurrentMenuItem] = useState("");
   const [isMenuVisible, setIsMenuVisible] = useState(true);
+
+    const [isDropdownOpen, setDropdownOpen] = useState(false); // dropdown arrow
+  const [isRoadmapDropdownOpen, setRoadmapDropdownOpen] = useState(false);
+  const [isProjectsDropdownOpen, setProjectsDropdownOpen] = useState(false);
+  const [isPartnersDropdownOpen, setPartnersDropdownOpen] = useState(false);
+  const [isCustomerDropdownOpen, setCustomerDropdownOpen] = useState(false);
+  const [isEnrichmentDropdownOpen, setEnrichmentDropdownOpen] = useState(false);
+  const [isL3DropdownOpen, setL3DropdownOpen] = useState(false);
+
+  const handleRoadmapDropdownToggle = () => {
+    setRoadmapDropdownOpen(!isRoadmapDropdownOpen);
+  };
+
+  const handleProjectsDropdownToggle = () => {
+    setProjectsDropdownOpen(!isProjectsDropdownOpen);
+  };
+
+  const handlePartnersDropdownToggle = () => {
+    setPartnersDropdownOpen(!isPartnersDropdownOpen);
+  };
+
+  const handleCustomerDropdownToggle = () => {
+    setCustomerDropdownOpen(!isCustomerDropdownOpen);
+  };
+
+  const handleEnrichmentDropdownToggle = () => {
+    setEnrichmentDropdownOpen(!isEnrichmentDropdownOpen);
+  };
+
+  const handleL3DropdownToggle = () => {
+    setL3DropdownOpen(!isL3DropdownOpen);
+  };
+
+  const handleDropdownToggle = (e) => {
+    console.log("item", e);
+    setDropdownOpen(!isDropdownOpen);
+  };
+  // const location = useLocation();
+  // const [useSearchParams, setSearchParams] = useSearchParams();
+
+  // Function to handle mouse enter event
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+  };
+
   // const location = useLocation();
   // const [useSearchParams, setSearchParams] = useSearchParams();
 
@@ -46,11 +123,6 @@ function App() {
 
   useEffect(() => {
     const path = window.location.pathname;
-    if (path === "/projects/roadmaps/") {
-      setIsMenuVisible(false);
-    } else {
-      setIsMenuVisible(true);
-    }
   }, [isMenuVisible]);
   useEffect(() => {
     const path = window.location.pathname;
@@ -68,23 +140,24 @@ function App() {
         ],
       },
     });
-  }, []);
+
+    console.log("location.pathname",location.pathname)
+  },[]);
+
+
   return (
-    <BrowserRouter>
+    <>
       <div className="page" id="page">
+        {/* header */}
         <header
           className="navbar navbar-expand-md navbar-light d-print-none"
           id="nav-top"
         >
-          <div className="container-xl">
-            <button
-              className="navbar-toggler"
-              type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#navbar-menu"
-            >
-              <span className="navbar-toggler-icon"></span>
-            </button>
+            {/* new font logo */}
+          <div className="nav">
+            {/* <span className="niya-logo">
+              <span className="navbar-brand-image">Niya</span>
+            </span> */}
             <h1 className="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
               <a href=".">
                 <Image
@@ -94,82 +167,338 @@ function App() {
                 />
               </a>
             </h1>
-
-            {isMenuVisible && (
-              <Navbar.Collapse id="basic-navbar-nav ">
-                <Nav className="me-auto ">
-                  {/* <Nav.Link as={Link} className="niya-logo"  to={"/react"} 
-                    onClick={() => handleMenuItemClick("roadmaps")}
-                    active
-                >
-                <span className="mt-1 ">
-                 GANTT CHART
-                </span>
-                </Nav.Link> */}
-                  {/* <NavDropdown
-                  title="Roadmaps"
-                  id="basic-nav-dropdown"
-                  className={currentMenuItem === "roadmaps" ? "active" : ""}
-                  > */}
-                  {/* <NavDropdown.Item
-                    as={Link}
-                    to={"/projects/roadmaps"}
-                    onClick={() => handleMenuItemClick("roadmaps")}
-                    >
-                    Manage Roadmaps
-                  </NavDropdown.Item> */}
-                  {/* <NavDropdown.Item
-                    as={Link}
-                    to={"/projects/roadmaps/create"}
-                    onClick={() => handleMenuItemClick("roadmaps")}
-                    >
-                    New Roadmaps
-                  </NavDropdown.Item> */}
-                  {/* <NavDropdown.Divider /> */}
-                  {/* <NavDropdown.Item as={Link} to={"/projects/roadmapsreports"}  onClick={() => handleMenuItemClick("roadmaps")}>Reports</NavDropdown.Item> */}
-                  {/* <NavDropdown.Item
-                    as={Link}
-                    to={{pathname:"/projects/roadmaps/show/:id "}}
-                    onClick={() => handleMenuItemClick("roadmaps")}
-                    >
-                    View Roadmaps
-                  </NavDropdown.Item> */}
-                  {/* </NavDropdown> */}
-                </Nav>
-              </Navbar.Collapse>
-            )}
           </div>
-        </header>
-        <div className="page-wrapper vh-100">
-          <ReactNotifications />
-          <Routes>
-            <Route
-              exact
-              path="/projects/roadmaps/show/:id"
-              element={<ViewRoadmap />}
-            />
-            <Route
-              exact
-              path="/projects/roadmaps/create"
-              element={<CreateRoadmapForm />}
-            />
-            {/* for now this is priority */}
-            {/* <Route path="/" element={<Navigate to="/react" />}/> */}
-            <Route exact path="/roadmaps" element={<RoadmapGanttChart />} />
-            <Route path="*" element={<Navigate to="/roadmaps" />} />
-            {/* </Route> */}
-            </Routes>
-          {/* footer */}
-          <footer className="footer d-print-none" style={{ "flex-shrink": 0 }}>
-            <div className="container-xl">
-              <div className="row text-left align-items-center flex-row-reverse">
-                <div className="col-12">&copy; eCommerce Department</div>
+          <div className="page-wrapper">
+            <div id="wrapper" className={`toggled `}>
+              
+              {/* Sidebar */}
+              <Navbar
+                defaultChecked={"/home"}
+                className="navbar navbar-inverse fixed-top col-md-3 col-lg-2"
+                id="sidebar-wrapper"
+                role="navigation"
+                style={{ width: isHovered === true ? 220 : 60 }}
+                onMouseEnter={() => handleMouseEnter()}
+                onMouseLeave={() => handleMouseLeave()}
+              >
+                <Nav className="nav sidebar-nav flex-column dropdown-title">
+              
+                  <Nav.Link
+                    as={Link}
+                    active={location.pathname === "/home"}
+                    to="/login"
+                  >
+                    <IconBrandNetflix />
+                    <span>Dashboard</span>
+                  </Nav.Link>
+
+                  {/* Roadmap modules */}
+                  <NavDropdown
+                    active={false}
+                    title={
+                      <span
+                        className={`dropdown-arrow d-flex align-items-start`}
+                      >
+                        <span>
+                          <IconRoad />
+                        </span>
+                        <span>Roadmap</span>{" "}
+                        <span className={`dropdown-arrow justify-content-end`}>
+                          {isRoadmapDropdownOpen ? (
+                            <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
+                          ) : (
+                            <IconArrowBadgeDownFilled className="icon-arrow-Badge" />
+                          )}
+                        </span>
+                      </span>
+                    }
+                    show={isRoadmapDropdownOpen}
+                    onToggle={handleRoadmapDropdownToggle}
+                    id="basic-nav-dropdown"
+                    className={`dropdown dropdown-navbar animated`}
+                  >
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/roadmaps"
+                      className={
+                        location.pathname === "/pictures" ? "active" : ""
+                      }
+                    >
+                      Manage Roadmaps
+                    </NavDropdown.Item>
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/newroadmaps"
+                      className={
+                        location.pathname === "/roadmaps" ? "active" : ""
+                      }
+                    >
+                      New Roadmaps
+                    </NavDropdown.Item>
+                  </NavDropdown>
+                  {/* project modules */}
+                  <NavDropdown
+                    active={false}
+                    title={
+                      <span
+                        className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
+                      >
+                        <span>
+                          <IconServer2 />
+                        </span>
+
+                        <span>Projects</span>
+                        <span className={`dropdown-arrow justify-content-end`}>
+                          {isProjectsDropdownOpen ? (
+                            <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
+                          ) : (
+                            <IconArrowBadgeDownFilled className="icon-arrow-Badge" />
+                          )}
+                        </span>
+                      </span>
+                    }
+                    show={isProjectsDropdownOpen}
+                    onToggle={handleProjectsDropdownToggle}
+                    id="basic-nav-dropdown"
+                    className={`dropdown dropdown-navbar animated `}
+                  >
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/projects"
+                      className={
+                        location.pathname === "/projects" ? "active" : ""
+                      }
+                    >
+                      Manage Projects
+                    </NavDropdown.Item>
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/newprojects"
+                      className={
+                        location.pathname === "/newprojects" ? "active" : ""
+                      }
+                    >
+                      New Projects
+                    </NavDropdown.Item>
+                  </NavDropdown>
+                  {/* project modules end */}
+
+                  {/* Partners modules */}
+                  <NavDropdown
+                    title={
+                      <span
+                        className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
+                      >
+                        <span>
+                          <IconUsersGroup />
+                        </span>
+
+                        <span>Partners</span>
+                        <span className={`dropdown-arrow justify-content-end`}>
+                          {isPartnersDropdownOpen ? (
+                            <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
+                          ) : (
+                            <IconArrowBadgeDownFilled className="icon-arrow-Badge" />
+                          )}
+                        </span>
+                      </span>
+                    }
+                    show={isPartnersDropdownOpen}
+                    onToggle={handlePartnersDropdownToggle}
+                    id="basic-nav-dropdown"
+                    className={`dropdown dropdown-navbar animated `}
+                  >
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/projects"
+                      className={
+                        location.pathname === "/projects" ? "active" : ""
+                      }
+                    >
+                      Manage Partners
+                    </NavDropdown.Item>
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/newprojects"
+                      className={
+                        location.pathname === "/newprojects" ? "active" : ""
+                      }
+                    >
+                      New Partners
+                    </NavDropdown.Item>
+                  </NavDropdown>
+                  {/* Partners modules end*/}
+
+                  {/* Customer onboarding modules */}
+                  <NavDropdown
+                  active={false}
+                    title={
+                      <span
+                        className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
+                      >
+                        <span>
+                          <IconCloudComputing />
+                        </span>
+                        <span>Cust. Onboarding</span>{" "}
+                        <span className={`dropdown-arrow justify-content-end`}>
+                          {isCustomerDropdownOpen ? (
+                            <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
+                          ) : (
+                            <IconArrowBadgeDownFilled className="icon-arrow-Badge" />
+                          )}
+                        </span>
+                      </span>
+                    }
+                    show={isCustomerDropdownOpen}
+                    onToggle={handleCustomerDropdownToggle}
+                    id="basic-nav-dropdown"
+                    className={`dropdown dropdown-navbar animated `}
+                  >
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/projects"
+                      className={
+                        location.pathname === "/projects" ? "active" : ""
+                      }
+                    >
+                      Manage Onboarding
+                    </NavDropdown.Item>
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/newprojects"
+                      className={
+                        location.pathname === "/newprojects" ? "active" : ""
+                      }
+                    >
+                      New Onboarding
+                    </NavDropdown.Item>
+                  </NavDropdown>
+                  {/* Customer onboarding modules end */}
+
+                  {/* Enrichment onboarding modules */}
+                  <NavDropdown
+                    active={`${location.pathname === "/enrichment"  ? true : false}`}
+                    title={
+                      <span
+                        className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
+                      >
+                        <span>
+                          <IconWebhook />
+                        </span>
+                        <span>API Enrichment</span>
+                        <span className={`dropdown-arrow justify-content-end`}>
+                          {isEnrichmentDropdownOpen ? (
+                            <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
+                          ) : (
+                            <IconArrowBadgeDownFilled className="icon-arrow-Badge" />
+                          )}
+                        </span>
+                      </span>
+                    }
+                    show={isEnrichmentDropdownOpen}
+                    onToggle={handleEnrichmentDropdownToggle}
+                    id={`basic-nav-dropdown `}
+                    // className={`dropdown dropdown-navbar animated `}
+                    className={
+                      ` dropdown dropdown-navbar animated `
+                      }
+                  >
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/enrichment"
+                      // className={
+                      //   location.pathname === "/projects" ? "active" : ""
+                      // }
+                    >
+                      Manage Onboarding
+                    </NavDropdown.Item>
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/newprojects"
+                      // className={
+                      //   location.pathname === "/newprojects" ? "active" : ""
+                      // }
+                    >
+                      New Onboarding
+                    </NavDropdown.Item>
+                  </NavDropdown>
+                  {/* enrichement onboarding modules end */}
+
+                  {/* L3 support modules */}
+                  <NavDropdown
+                  // active={`${location.pathname === "/projects" || location.pathname === "newprojects" ? true : false}`}
+                    title={
+                      <span
+                        className={`dropdown-arrow d-flex justify-content-between align-items-center`}
+                      >
+                        <span>
+                          <Icon24Hours />
+                        </span>
+                        <span>L3 support</span>
+                        <span className={`dropdown-arrow justify-content-end`}>
+                          {isL3DropdownOpen ? (
+                            <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
+                          ) : (
+                            <IconArrowBadgeDownFilled className="icon-arrow-Badge" />
+                          )}
+                        </span>
+                      </span>
+                    }
+                    show={isL3DropdownOpen}
+                    onToggle={handleL3DropdownToggle}
+                    id="basic-nav-dropdown"
+                    className={`dropdown dropdown-navbar animated `}
+                  >
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/projects"
+                      className={
+                        location.pathname === "/projects" ? "active" : ""
+                      }
+                    >
+                      Manage Onboarding
+                    </NavDropdown.Item>
+                    <NavDropdown.Item
+                      as={Link}
+                      to="/newprojects"
+                      className={
+                        location.pathname === "/newprojects" ? "active" : ""
+                      }
+                    >
+                      New Onboarding
+                    </NavDropdown.Item>
+                  </NavDropdown>
+                  {/* l3 support modules end */}
+                </Nav>
+              </Navbar>
+
+              {/* Page Content */}
+              <div id="page-content-wrapper">
+                <div className="page-begin ">
+                  <div className="row">
+                    <div className="col-md-9 col-lg-11 col-lg-offset-2">
+                      <Routes>
+                        {/* enrichment route */}
+                        <Route
+                          exact
+                          path={"/login"}
+                          element={<Login/>}
+                        />
+                        <Route
+                          exact
+                          path={"/enrichment"}
+                          element={<Enrichment />}
+                        />
+                      </Routes>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          </footer>
-        </div>
+          </div>
+        </header>
       </div>
-    </BrowserRouter>
+      </>
   );
 }
 
