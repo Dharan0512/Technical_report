@@ -13,6 +13,7 @@ import { useEnrichmentContext } from "../../context/enrichmentContext/enrichment
 import NewEnrichmentForm from "./NewEnrichmentForm";
 import { usePagination } from "../../CustomHooks/usePagination";
 import ScrollBar from "react-perfect-scrollbar";
+import { Link } from "react-router-dom";
 
 const EnrichmentTable = () => {
   const {
@@ -352,7 +353,11 @@ const EnrichmentTable = () => {
                                 data-bs-placement="top"
                                 title="view page"
                               >
-                                <IconEye className="icon-eye" />
+                                <Link to={`/enrichment/show/${data.id}`}>
+                                {/* <a href={`http://localhost:3000/enrichment/show/${data.id}`} target="_blank"> */}
+                                  <IconEye className="icon-eye" />
+                                {/* </a> */}
+                                </Link>
                               </td>
                             </React.Fragment>
                           );

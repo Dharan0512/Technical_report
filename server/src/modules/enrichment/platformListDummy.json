@@ -1,0 +1,101 @@
+{
+	"platformDetails": [
+		{
+			"id": "620f8d8aefb3740001d77eaa",
+			"name": "BlueCompany",
+			"status": "Deactivated",
+			"authorizedApis": [
+				{
+					"apiName": "referential.event.v1",
+					"activationDate": "2022-02-18"
+				},
+				{
+					"apiName": "referential.location.v3",
+					"activationDate": "2022-02-18"
+				},
+				{
+					"apiName": "referential.shipping.company.v1",
+					"activationDate": "2022-02-18"
+				},
+				{
+					"apiName": "referential.vessel.v1",
+					"activationDate": "2022-02-18"
+				},
+				{
+					"apiName": "vesseloperation.commerciallines.v1",
+					"activationDate": "2022-02-18"
+				},
+				{
+					"apiName": "vesseloperation.proforma.v2",
+					"activationDate": "2022-02-18"
+				},
+				{
+					"apiName": "vesseloperation.route.v2",
+					"activationDate": "2022-02-18"
+				},
+				{
+					"apiName": "vesseloperation.voyage.v2",
+					"activationDate": "2022-02-18"
+				}
+			],
+			"contacts": []
+		},
+		{
+			"id": "61dee8f8e0c9460001a767e0",
+			"name": "BlueXTrade",
+			"status": "Active",
+			"applicativePartnerCode": "0006711169",
+			"authorizedApis": [
+				{
+					"apiName": "shipping.shipment.shippinginstruction.v1",
+					"activationDate": "2022-01-12"
+				},
+				{
+					"apiName": "shipping.bookingrequest.v1",
+					"activationDate": "2022-01-12"
+				},
+				{
+					"apiName": "referential.location.v3",
+					"activationDate": "2022-01-12"
+				},
+				{
+					"apiName": "referential.shipping.company.v1",
+					"activationDate": "2022-01-12"
+				},
+				{
+					"apiName": "referential.packaging.v2",
+					"activationDate": "2022-01-12"
+				},
+				{
+					"apiName": "referential.goodscodification.v2",
+					"activationDate": "2022-01-12"
+				},
+				{
+					"apiName": "vesseloperation.route.v2",
+					"activationDate": "2022-01-12"
+				}
+			],
+			"contacts": [
+				{
+					"name": "aloha.hsu",
+					"email": "aloha.hsu@bluextrade.com",
+					"role": "Commercial"
+				}
+			]
+		},
+		{
+			"id": "64d611cf267f6c39d22ebc79",
+			"name": "Blume Global",
+			"status": "Active",
+			"businessPartnerCode": "",
+			"authorizedApis": [
+				{
+					"apiName": "technical.blume.eagle.v1",
+					"activationDate": "2023-08-11"
+				}
+			],
+			"contacts": []
+		}
+	],
+	"count": 3
+}

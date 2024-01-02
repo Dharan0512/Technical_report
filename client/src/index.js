@@ -9,6 +9,7 @@ import { RoadmapProvider } from "./context/roadmapContext/roadmapContext";
 import { BrowserRouter } from "react-router-dom";
 import { LoginProvider } from "./context/loginContext/loginContext";
 import { EnrichmentProvider } from "./context/enrichmentContext/enrichmentContext";
+
   const onRender = (
     id,
     phase,

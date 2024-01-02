@@ -14,13 +14,14 @@ import {
 import CustomNav from "./components/Common/VerticalNav";
 // import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import WebFont from "webfontloader";
-import { ReactNotifications } from "react-notifications-component";
+
 import "bootstrap/dist/css/bootstrap.css";
 import "@tabler/core/dist/css/tabler.css";
 import "@tabler/core/dist/css/tabler-flags.min.css";
-import "react-notifications-component/dist/theme.css";
 import "react-datepicker/dist/react-datepicker.css";
 
+import { ReactNotifications } from "react-notifications-component";
+import "react-notifications-component/dist/theme.css";
 
 import logo from "./assets/images/cmacgm-bluelogo.png";
 import niyaLogo from "./assets/images/logo-niya.png";
@@ -59,6 +60,7 @@ import CreateRoadmapForm from "./pages/roadmap/CreateRoadmapForm";
 import RoadmapGanttChart from "./pages/roadmap/RoadmapGanttChart";
 import Enrichment from "./pages/enrichment/Enrichment";
 import Login from "./components/Common/Login";
+import ViewEnrichmentPage from "./pages/enrichment/ViewEnrichmentPage";
 
 function App() {
   const location = useLocation();
@@ -66,13 +68,15 @@ function App() {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
   const [isMenuVisible, setIsMenuVisible] = useState(true);
 
-    const [isDropdownOpen, setDropdownOpen] = useState(false); // dropdown arrow
+  const [isDropdownOpen, setDropdownOpen] = useState(false); // dropdown arrow
   const [isRoadmapDropdownOpen, setRoadmapDropdownOpen] = useState(false);
   const [isProjectsDropdownOpen, setProjectsDropdownOpen] = useState(false);
   const [isPartnersDropdownOpen, setPartnersDropdownOpen] = useState(false);
   const [isCustomerDropdownOpen, setCustomerDropdownOpen] = useState(false);
   const [isEnrichmentDropdownOpen, setEnrichmentDropdownOpen] = useState(false);
   const [isL3DropdownOpen, setL3DropdownOpen] = useState(false);
+
+  const {id} = useParams(); // to use view enrichment page
 
   const handleRoadmapDropdownToggle = () => {
     setRoadmapDropdownOpen(!isRoadmapDropdownOpen);
@@ -148,6 +152,7 @@ function App() {
   return (
     <>
       <div className="page" id="page">
+        
         {/* header */}
         <header
           className="navbar navbar-expand-md navbar-light d-print-none"
@@ -168,9 +173,10 @@ function App() {
               </a>
             </h1>
           </div>
+          </header>
           <div className="page-wrapper">
             <div id="wrapper" className={`toggled `}>
-              
+             <ReactNotifications/>
               {/* Sidebar */}
               <Navbar
                 defaultChecked={"/home"}
@@ -185,7 +191,7 @@ function App() {
               
                   <Nav.Link
                     as={Link}
-                    active={location.pathname === "/home"}
+                    active={window.location.pathname === "/login" ? true: false}
                     to="/login"
                   >
                     <IconBrandNetflix />
@@ -377,7 +383,7 @@ function App() {
 
                   {/* Enrichment onboarding modules */}
                   <NavDropdown
-                    active={`${location.pathname === "/enrichment"  ? true : false}`}
+                    active={window.location.pathname === "/enrichment"  ? true : false}
                     title={
                       <span
                         className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
@@ -489,6 +495,11 @@ function App() {
                           path={"/enrichment"}
                           element={<Enrichment />}
                         />
+                        <Route
+                          exact
+                          path={"/enrichment/show/:id"}
+                          element={<ViewEnrichmentPage ids={id}/>}
+                        />
                       </Routes>
                     </div>
                   </div>
@@ -496,7 +507,7 @@ function App() {
               </div>
             </div>
           </div>
-        </header>
+        {/* </header> */}
       </div>
       </>
   );

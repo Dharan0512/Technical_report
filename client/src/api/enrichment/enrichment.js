@@ -8,6 +8,12 @@ export const enrichmentApi = {
    getAllenrichmentDummy : (urlId)=>{
     return `/api/apienrichmentdummy`
    },
+   createNewEnrichment: ()=>{
+    return `/api/apienrichment/request`
+   },
+   getEnrichmentById: (id)=>{
+    return `/api/apienrichment/requests/${id}`
+   }
 
 }
 

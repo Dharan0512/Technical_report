@@ -19,10 +19,8 @@ const {roadmapInformation} = useRoadmapContext()
     <div style={{ textAlign: "left" }}>
       <ol style={{ display: "inline-block", marginLeft: 0, marginTop: "30px" }}>
         {dataProps.map((data, index) => {
-          // const flag = roadmapInformation.region;
           const flagIcon = Array(flag);
           const flagLength = data.region?.split(",").length
-          // console.log("flags",flag,flagIcon,flagLength)
           return (
             <h1
               className={`breadcrumb-item ${data.isActive ? "active" : ""} ${

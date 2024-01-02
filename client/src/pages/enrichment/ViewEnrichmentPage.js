@@ -1,0 +1,53 @@
+import React, { useEffect } from "react";
+import { useParams } from "react-router-dom";
+import ViewEnrichTitle from "../../components/Enrichment/ViewEnrichTitle";
+import { Row, Col, Container } from "react-bootstrap";
+import { CustomerApCode, DataExtraction, EnrichmentInformationCard, ThridPartyDetails } from "../../components/Enrichment/ViewEnrichmentCards";
+import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
+const ViewEnrichmentPage = ({ ids }) => {
+  const { id } = useParams();
+  const {getEnrichmentRequestById,getEnrichmentIdData} = useEnrichmentContext()
+  const {customerName,} = getEnrichmentIdData
+  console.log("getEnrichmentIdData",getEnrichmentIdData)
+  useEffect(()=>{
+    getEnrichmentRequestById(id)
+  },[])
+  return (
+    // list all the collections of components
+    /*
+    components list
+    * title - card
+    * Enrichment Information - card
+    * Data extraction - card
+    * Cusotmer AP Code - card 
+    * Thrid Party Details - card
+    * Products To enrich - table = {modals}
+    */
+    <>
+      {/*grid system  */}
+
+      <div>
+          <ViewEnrichTitle title={customerName} id={id}/>
+      </div>
+      <div className="grid-container">
+        <div className="grid-1" style={{display: "inline-grid"}}>
+          <EnrichmentInformationCard title={"ENRICHMENT INFORMATION"} />
+        </div>
+        <div className="grid-2" style={{display: "inline-grid"}}>
+          <CustomerApCode title={"CUSTOMER AP CODE"}/>
+        </div>
+        <div className="grid-3" style={{display: "inline-grid"}}>
+          <ThridPartyDetails title={"THIRD PARTY DETAILS"}/>
+        </div>
+        <div className="grid-4">
+          <DataExtraction title={"DATA EXTRACTION"}/>
+        </div>
+        <div className="grid-5" style={{display: "inline-grid"}}>
+          <EnrichmentInformationCard title={"PRODUCT DETAILS"} />
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default ViewEnrichmentPage;

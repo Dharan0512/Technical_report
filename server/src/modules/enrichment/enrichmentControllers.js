@@ -106,6 +106,7 @@ const getEnrichmentLoaStatusFilterOption = async (req, res)=>{
 
 const getPlaformDetails = async(req, res)=>{
   const query = req.query
+  // const query = {nameContains: 'BLU'} 
   console.log("query:",query)
   try {
      const response = await retrieverAuthToken(); 
@@ -147,6 +148,51 @@ const getPlaformDetailsWithClientID = async(req, res)=>{
   }
 }
 
+const createNewEnrichmentRequest = async (req, res)=>{
+  const body = JSON.stringify(req.body);
+  console.log("body",body)
+  try {
+    const tokenResponse = await retrieverAuthToken();
+    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/request`,body,
+    {
+      headers:{
+        //  "Content-Type": "application/x-www-form-urlencoded",
+         "Content-Type": "application/json",
+         Authorization: `Bearer ${tokenResponse.access_token}`
+      },
+      httpsAgent: false
+      
+    })
+    console.log("apiResponse",apiResponse)
+     res.status(apiResponse.status).json(apiResponse.data);
+  } catch (error) {
+    console.log("apiResponse err",error.response.data.errors)
+    res.status(400).json(error.response.data.errors) 
+  }
+}
+
+
+const getViewEnrichmentById = async (req, res)=>{
+  const queryId = req.params.id
+  console.log("qeury",queryId)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests/${queryId}`,{
+      headers:{
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("response",apiResponse.data)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    console.log("error",error.response.data.errors)
+    res.status(400).json(error) 
+  }
+}
+
 
 const getEnrichmentRequestDummy = async(req, res)=>{
   const filePath = path.join(path.dirname("server/src/modules/enrichment/enrichment.json"),'enrichmentDummy.json');
@@ -181,5 +227,13 @@ const getEnrichmentRequestDummy = async(req, res)=>{
 
 
 
-export {getEnrichmentRequest,getEnrichmentRequestDummy,getEnrichmentStatusFilterOption,getEnrichmentLoaStatusFilterOption,
-getPlaformDetails,getPlaformDetailsWithClientID}
+export {
+  getEnrichmentRequest,
+  getEnrichmentRequestDummy,
+  getEnrichmentStatusFilterOption,
+  getEnrichmentLoaStatusFilterOption,
+  getPlaformDetails,
+  getPlaformDetailsWithClientID,
+  createNewEnrichmentRequest,
+  getViewEnrichmentById
+}

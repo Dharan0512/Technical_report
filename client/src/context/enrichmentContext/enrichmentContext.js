@@ -24,6 +24,13 @@ import {
      GET_PLATFORM_DETAILS_USING_ID_BEGIN,
      GET_PLATFORM_DETAILS_USING_ID,
      GET_PLATFORM_DETAILS_USING_ID_ERROR,
+
+     CREATE_NEW_ENRICHMENT_REQ,
+     CREATE_NEW_ENRICHMENT_REQ_ERROR,
+     HANDLE_ALERT,
+
+     GET_ENRICHMENT_ID_DATA,
+     GET_ENRICHMENT_ID_DATA_ERROR
     } from './enrichmentAction'
 import enrichmentReducer from "./enrichmentReducer"
 import axios from "axios";
@@ -64,6 +71,7 @@ export const initialState = {
     platformInformationById: [],
     platformDetailsCount: 0,
     isProductDetailLoading: false, 
+    getEnrichmentIdData: []
 }
 
 
@@ -77,7 +85,6 @@ const EnrichmentContext = React.createContext();
 
 const EnrichmentProvider = ({children})=>{
     const [state, dispatch] = useReducer(enrichmentReducer,initialState);
-    console.log("setter",state.setter,state.newEnrichmentForm)
     /* 
         get all enrichment request
     */ 
@@ -114,6 +121,13 @@ const EnrichmentProvider = ({children})=>{
 
 
     };
+
+    const handleShowAlert = ()=>{
+        dispatch({
+            ...state,
+            type: HANDLE_ALERT
+        })
+    }
 
     const displayEnrichmentDataSuccess = ()=>{
         dispatch({
@@ -266,7 +280,7 @@ const getPlatformDetails = async (query)=>{
         })
         }
         console.log("getPlatform data found",getPlatformDetails.data.count,getPlatformDetails.data.platformDetails)
-      
+
     }else if(getPlatformDetails.data.count === 0 && platformDetailsList.length > 0){
         // if the nameContains & bpcode data not found.
             dispatch({
@@ -281,6 +295,19 @@ const getPlatformDetails = async (query)=>{
     } catch (error) {
         console.log("error",error) 
     }
+}
+
+
+const getPlatformDetailsClear = ()=>{
+    console.log("platform clear is working")
+    const count = 0
+    dispatch({
+        type: GET_PLATFORMLIST_DETAILS_FILL_CLEAR,
+        payload:{
+            ...state,
+            count
+        }
+    })
 }
 
 const getPlatformDetailsWithName = async (query)=>{
@@ -316,6 +343,53 @@ const displayPlatformDetailsById = async (id)=>{
     }
 }
 
+const createNewEnrichmentRequest = async (data)=>{
+    try {
+       const response = await axiosInstance.post(
+            enrichmentApi.createNewEnrichment(),data
+       )
+       const responseData = response.data;
+       console.log("response context",responseData,response)
+    //    dispatch
+        if(response.status === 201){
+            dispatch({
+                type: CREATE_NEW_ENRICHMENT_REQ,
+                payload: {
+                    ...state,
+                }
+            })
+        }
+    } catch (error) {
+        console.log("error context",error)
+        const errorMsg = error.response.data
+         dispatch({
+                type: CREATE_NEW_ENRICHMENT_REQ_ERROR,
+                payload: {
+                    ...state,
+                    errorMsg
+                }
+            })
+        handleShowAlert()
+    }
+}
+
+const getEnrichmentRequestById = async (id)=>{
+    try {
+       const response = await axiosInstance.get(
+        enrichmentApi.getEnrichmentById(id)
+       )
+       const data = response.data
+       dispatch({
+        type: GET_ENRICHMENT_ID_DATA,
+        payload:{
+            data
+        }
+       })
+    } catch (error) {
+        console.log("error context",error)
+    }
+}
+
     return(
         <EnrichmentContext.Provider value={{
             ...state,
@@ -330,10 +404,14 @@ const displayPlatformDetailsById = async (id)=>{
             // filter
             enrichmentFilterListOption,
             getPlatformDetails,
+            getPlatformDetailsClear,
             // view products
             displayPlatformDetailsById,
-            getPlatformDetailsWithName
-
+            getPlatformDetailsWithName,
+            // create enrichment req
+            createNewEnrichmentRequest,
+            handleShowAlert,
+            getEnrichmentRequestById
         }}>
             {children}
         </EnrichmentContext.Provider>

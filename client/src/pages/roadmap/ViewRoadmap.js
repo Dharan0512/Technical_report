@@ -44,13 +44,13 @@ const ViewRoadmap = () => {
   }
 
   
-   useEffect(()=>{
-    // Alert call 
-    if(showAlert || showCommentAlert || showStatusAlert){
-        // console.log('alertType',alertType)
-        Alert(alertType,"Message",alertText,2000)
-    }
-  },[showAlert, showCommentAlert,showStatusAlert])
+  //  useEffect(()=>{
+  //   // Alert call 
+  //   if(showAlert || showCommentAlert || showStatusAlert){
+  //       // console.log('alertType',alertType)
+  //       Alert(alertType,"Message",alertText,2000)
+  //   }
+  // },[showAlert, showCommentAlert,showStatusAlert])
 
   return (
     <>

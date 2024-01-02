@@ -22,6 +22,12 @@ import {
   GET_PLATFORM_DETAILS_USING_ID_BEGIN,
   GET_PLATFORM_DETAILS_USING_ID_ERROR,
   GET_PLATFORMLIST_DETAILS_FILL_BEGIN,
+
+  CREATE_NEW_ENRICHMENT_REQ,
+  CREATE_NEW_ENRICHMENT_REQ_ERROR,
+
+  HANDLE_ALERT,
+  GET_ENRICHMENT_ID_DATA
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -221,7 +227,8 @@ const enrichmentReducer = (state, action) => {
   if( action.type === GET_PLATFORMLIST_DETAILS_FILL_CLEAR){
     return{
       ...state,
-      platformDetailsFill: []
+      platformDetailsFill: [],
+      platformDetailsCount: action.payload.count
     }
   }
 
@@ -240,6 +247,34 @@ const enrichmentReducer = (state, action) => {
       ...state,
       isProductDetailLoading: true,
       platformInformationById: action.payload.platformInformation
+    }
+  }
+  if(action.type === CREATE_NEW_ENRICHMENT_REQ){
+    console.log("state of using ID",action.payload)
+    return{
+      ...state,
+      showAlert: true,
+      alertMsg: "New Enrichment Request Created"
+    }
+  }
+  if(action.type === CREATE_NEW_ENRICHMENT_REQ_ERROR){
+    return{
+      ...state,
+      showAlert: true,
+      alertMsg: action.payload.errorMsg
+    }
+  }
+
+  if(action.type === HANDLE_ALERT ){
+    return{
+      ...state,
+      showAlert: false
+    }
+  }
+  if(action.type === GET_ENRICHMENT_ID_DATA){
+    return{
+      ...state,
+      getEnrichmentIdData: action.payload.data
     }
   }
 };

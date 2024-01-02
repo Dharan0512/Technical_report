@@ -25,6 +25,10 @@ export const formatFeatures = (date)=>{
   return currentDate.toString()
 }
 
+export const formatDateForNewEnrichmentLOA = (date)=>{
+  const currentDate = moment(date).format("DD-MM-YYYY")
+  return currentDate.toString()
+}
 // is today date is later to true or false
 export const compareDates = (selectedDate,target)=>{
   const dateA = moment(selectedDate,"YYYY-MM-DD")

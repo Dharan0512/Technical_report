@@ -79,11 +79,11 @@ const Login = () => {
     </div>
   )
 
-  useEffect(()=>{
-    if (showAlert && alertText === 'User Logged in Successfully') {
-        setIsSubmitted(true);
-      }
-  },[alertText,showAlert])
+  // useEffect(()=>{
+  //   if (showAlert && alertText === 'User Logged in Successfully') {
+  //       setIsSubmitted(true);
+  //     }
+  // },[alertText,showAlert])
 
   return (
     <>

@@ -29,14 +29,15 @@ const retrieverAuthToken = async (req, res, next) => {
 
 const getPartnersAndPlatformFiltersOption = async (req, res)=>{
     const query = req.query
+    // const query = {nameContains: 'BLU'} 
   console.log("partner filter param",query)
   
   try {
     const tokenResponse = await retrieverAuthToken() 
     console.log("token",tokenResponse)
     try {
-    //  const PartnerFilter = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/${query.filterType}/partners/${query.filter}?withPartnerCode=Y`,
-     const PartnerFilter = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/${query.filterType}/partners/${query.filter}`,
+     const PartnerFilter = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/${query.filterType}/partners/${query.filter}?withPartnerCode=Y`,
+    //  const PartnerFilter = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/${query.filterType}/partners/${query.filter}`,
      {
       headers: {
         "Content-Type": "application/json",

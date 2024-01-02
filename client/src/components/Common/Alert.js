@@ -1,18 +1,19 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useAppContext } from "../../context/appContext";
 import { Store } from 'react-notifications-component'
 import { useRoadmapContext } from "../../context/roadmapContext/roadmapContext";
 import { duration } from "moment";
+import "react-notifications-component/dist/theme.css";
 
-// const Alert = () => {
-//   const { alertType, alertText } = useAppContext();
-//   return <div className={`alert alert-${alertType}`}>{alertText}</div>;
-// };
-
-// export default Alert;
 
 export const Alert = (type="info", title, message, duration)=>{
   
+  const validTypes = ['success', 'danger', 'info', 'default', 'warning'];
+
+  if (!validTypes.includes(type)) {
+    console.error(`Invalid notification type: ${type}`);
+    return;
+  }
   Store.addNotification({
     title: title,
     message: message,
@@ -23,8 +24,8 @@ export const Alert = (type="info", title, message, duration)=>{
     animationOut: ["animate_animated", "animate_fadeOut"],
     dismiss: {
       duration: duration,
-      onScreen: true,
-      showIcon: true
+      onScreen: false,
+      showIcon: true,
     },
     width: 350
     // content: () => (
@@ -57,4 +58,9 @@ export const NewAlert = ()=>{
   // return <div className={`alert alert-${alertType}`}>{alertText}</div>;
   const duration = 2000
   return Alert(alertType,"Message",alertText,duration)
+}
+
+export const CustomAlert = ({alertType,alertMessage,alertText,alertDuration})=>{
+  console.log("custom Alert logs")
+  return Alert(alertType,alertMessage,alertText,alertDuration);
 }

@@ -1,11 +1,23 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Modal, Row, Col, Button, Form, Table } from "react-bootstrap";
+import {
+  Modal,
+  Row,
+  Col,
+  Button,
+  Form,
+  Table,
+  Pagination,
+} from "react-bootstrap";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import { IconCircleXFilled } from "@tabler/icons-react";
-import Select from "react-select";
-import { Alert, InfoAlert } from "../Common/Alert";
+import Select, { components } from "react-select";
+import { Alert, CustomAlert } from "../Common/Alert";
 import ExistingPartnerModal from "./ExistingPartnerModal";
-
+import { formatDateForNewEnrichmentLOA } from "../../utils/formatedDates";
+import {
+  DropdownIndicatorCustoms,
+  noOptionsMessageCustoms,
+} from "../../utils/reactSelectCustoms";
 const NewEnrichmentForm = ({ onClose }) => {
   const {
     handleColumnChange,
@@ -28,26 +40,55 @@ const NewEnrichmentForm = ({ onClose }) => {
     isPlatformListLoading,
     platformDetailsList,
     isProductDetailLoading,
+    createNewEnrichmentRequest,
+    handleShowAlert,
+    getPlatformDetailsClear
   } = useEnrichmentContext();
+
   const [stepCount, setStepCount] = useState(0);
   const [isModal, setIsModal] = useState(false);
   const [isExistingFormModal, setExisitingFormModal] = useState(false);
+  const [noProducts, setNoProducts] = useState(false)
   const [suggestions, setSuggestions] = useState([]);
   const [nameLabel, setNameLabel] = useState({});
   const [platformName, setPlatformNameLabel] = useState([]);
+  const [loaScopeLabel, setScopeLabel] = useState([]);
   const [filterType, setFilterType] = useState(null);
   const [inputValue, setInputValue] = useState("");
   const [viewPlatformProductsState, setViewPlatformProductsState] =
     useState(false);
-  const dupEnrichmentColumn = viewEnrichmentColumn;
+
+  const [throwAlert, setThrowAlert] = useState(false);
+
+  const [loaSignedDate, setLoaSignedDate] = useState("");
+  const [loaCreationDate, setLoaCreationDate] = useState("");
+
+  // handle radio
+  const [selectedPlatform, setSelectedPlatform] = useState(null);
+  const [expandedRow, setExpandedRow] = useState(null);
+
+  const handleRowClick = (index) => {
+    setExpandedRow(expandedRow === index ? null : index);
+  };
 
   const handleCloseModal = () => {
     setExisitingFormModal(false);
   };
 
-  const handleViewEnrichmentPartners = (e) => {
+  const handleViewEnrichmentPartners = (e, index) => {
     displayPlatformDetailsById(e.target.id);
+    handleRowClick(index);
   };
+
+  const ITEMS_PER_PAGE = 5;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const indexOfLastItem = currentPage * ITEMS_PER_PAGE;
+  const indexOfFirstItem = indexOfLastItem - ITEMS_PER_PAGE;
+  const currentItems = platformDetailsList?.slice(
+    indexOfFirstItem,
+    indexOfLastItem
+  );
 
   const [formData, setFormData] = useState({
     customerDetails: {
@@ -80,6 +121,8 @@ const NewEnrichmentForm = ({ onClose }) => {
     userId: 1001,
   });
 
+  // pagination:
+
   const handleChange = (e) => {
     const name = e.target.name;
     const value = e.target.checked;
@@ -92,13 +135,56 @@ const NewEnrichmentForm = ({ onClose }) => {
       });
     }
   };
+
+  const checkMandatoryFields1 = () => {
+    return (
+      formData.customerDetails.name &&
+      formData.representativeDetails.name &&
+      formData.representativeDetails.email &&
+      formData.loaDetails.scope &&
+      formData.loaDetails.signedDate &&
+      formData.loaDetails.creationDate
+    );
+  };
+
+  const checkMandatoryFields2 = () => {
+    return (
+      formData.platform.name &&
+      formData.platform.apCode &&
+      formData.platform.clientCockpitId
+    );
+  };
+
+  const checkMandatoryFields = () => {
+    return true;
+  };
+
   const handleEditorSubmit = (e) => {
+    // e.preventDefault();
+
     if (stepCount <= 1) {
-      setStepCount((prev) => {
-        return prev + 1;
-      });
+      const mandatoryFieldsFilled = checkMandatoryFields();
+      const mandatoryFieldsFilled2 = checkMandatoryFields();
+      if (mandatoryFieldsFilled && stepCount == 0) {
+        setStepCount((prev) => {
+          return prev + 1;
+        });
+      }else if(mandatoryFieldsFilled2 && stepCount == 1){
+        setStepCount((prev) => {
+          return prev + 1;
+        });
+      }else {
+        // customAlert("danger", "Error","Mandatory fields are not filled", 2000)
+        // set Alert message
+        console.log("throw message");
+        setThrowAlert(true);
+        setTimeout(() => {
+          setThrowAlert(false);
+        }, 3000);
+      }
     } else if (stepCount === 2) {
       // submit
+      createNewEnrichmentRequest(formData);
       // onClose()
     }
   };
@@ -114,23 +200,32 @@ const NewEnrichmentForm = ({ onClose }) => {
 
   const handleChanges = (newValue, type) => {
     console.log("handleChanges", newValue, type);
-    // handleChangeFilter({
-    //   value:
-    //     type.action === "clear"
-    //       ? ""
-    //       : type.name === "LoaScope" || type.name === "sort"
-    //       ? newValue.value
-    //       : typeof newValue.value === "number"
-    //       ? type.name === "CustomerName" || type.name === "PlatformName"
-    //         ? newValue.value
-    //         : newValue.label
-    //       : newValue.label,
-    //   type: type.name,
-    // });
+   
     handleChangeNewFormInput({
       value: type.action === "clear" ? "" : newValue.value,
       type: type.action === "clear" ? "name" : newValue.label,
     });
+  };
+
+  const customStyles = {
+    control: (provided, state) => ({
+      ...provided,
+      // borderRadius: "none"
+      height: "20px",
+    }),
+    indicatorSeparator: (provided) => ({
+      ...provided,
+      display: "none",
+    }),
+    singleValue: (provided) => ({
+      ...provided,
+      height: "20px", // Adjust the height of the selected value
+    }),
+    //  clearIndicator: (provided) => ({
+    //   ...provided,
+    //   height: '70px', // Adjust the height of the clear button
+    //   padding: '12px', // Adjust the padding for the clear button
+    // })
   };
 
   const handlePlaformDetailsList = (query) => {
@@ -189,9 +284,11 @@ const NewEnrichmentForm = ({ onClose }) => {
             ...formData,
             loaDetails: {
               ...formData.loaDetails,
-              scope: newValue > 0 ? parseInt(newValue) : parseInt(0),
+              scope:
+                newValue.value > 0 ? parseInt(newValue.value) : parseInt(0),
             },
           });
+          setScopeLabel(newValue);
           break;
         case "loaSignedDate":
           console.log("loaSigned Date working");
@@ -202,6 +299,7 @@ const NewEnrichmentForm = ({ onClose }) => {
               signedDate: newValue,
             },
           });
+          setLoaSignedDate(newValue);
           break;
         case "loaCreationDate":
           console.log("loaCreation Date working");
@@ -212,6 +310,7 @@ const NewEnrichmentForm = ({ onClose }) => {
               creationDate: newValue,
             },
           });
+          setLoaCreationDate(newValue);
           break;
         // page 2
         case "platformName":
@@ -226,14 +325,41 @@ const NewEnrichmentForm = ({ onClose }) => {
           });
           setPlatformNameLabel(newValue);
           console.log("is it running...", platformDetailsCount);
-
-          setTimeout(() => {
-            if (platformDetailsCount > 0) {
-              console.log("yes it is");
-              setExisitingFormModal(true);
-            }
-          }, 3000);
+          
+            setTimeout(() => {
+              if(platformDetailsCount === 0 ){
+                console.log("no data found",platformDetailsCount)
+                setNoProducts(true)
+              }
+              if (platformDetailsCount >0) {
+                console.log("yes it is",platformDetailsCount);
+                setExisitingFormModal(false);
+              }
+            }, 1000);
+          
           break;
+        case "platformDetails":
+          console.log("platformDetails...", newValue, type);
+          break;
+        case "platformProductDetails":
+          // authenticationapi
+          setFormData({
+            ...formData,
+            platform: {
+              ...formData.platform,
+              products: newValue.authorizedApis,
+              apCode: newValue.applicativePartnerCode,
+              email:
+                newValue.contacts.length > 1 ? newValue.contacts[0].email : "",
+              clientCockpitId: newValue.id,
+            },
+            projectTeamDetails: {
+              leads: "1001,1002",
+              teams: "1001,1002",
+            },
+          });
+          break;
+
         default:
           return 1;
       }
@@ -286,6 +412,13 @@ const NewEnrichmentForm = ({ onClose }) => {
             },
           });
           setPlatformNameLabel("");
+          setExisitingFormModal(false);
+          setNoProducts(false);
+          // getPlatformDetailsClear();
+          break;
+        case "loaScope":
+          setScopeLabel("");
+          break;
         default:
           return 1;
       }
@@ -299,12 +432,22 @@ const NewEnrichmentForm = ({ onClose }) => {
 
   const loaScopeOptionList = [
     ...loaScopeFilterOption.map((id) => {
+      console.log("loaScope", id);
       return {
         value: id.id,
         label: id.name,
       };
     }),
   ];
+
+  const handleRadioAndEnrichmentSelect = (e, index, id) => {
+    console.log("handle", e, index, id);
+    setSelectedPlatform(id);
+    handleViewEnrichmentPartners(e, index);
+    setTimeout(() => {
+      handleObjChange("platformProductDetails", platformInformationById);
+    }, 2000);
+  };
 
   useEffect(() => {
     if (inputValue.length >= 3) {
@@ -321,7 +464,9 @@ const NewEnrichmentForm = ({ onClose }) => {
       platformDetailsList,
       platformDetailsCount,
       "platformInformationById",
-      platformInformationById
+      platformInformationById,
+      "formData",
+      formData
     );
   }, [
     formData,
@@ -330,12 +475,17 @@ const NewEnrichmentForm = ({ onClose }) => {
     platformInformationById,
   ]);
 
-  useEffect(() => {
-    if (showAlert) {
-      Alert("info", "Message", alertMsg, 2000);
-    }
-  }, [showAlert]);
-
+  // useEffect(() => {
+  //   // if (showAlert) {
+  //   //   Alert("info", "Message", alertMsg, 2000);
+  //   // }
+  //   setTimeout(() => {
+  //     handleShowAlert(false);
+  //   }, 1000);
+  // }, [showAlert]);
+  useCallback(()=>{
+    console.log("callBack test",showAlert)
+  },[showAlert])
   useEffect(() => {
     console.log("call back check");
     if (isPlatformListLoading === true) {
@@ -344,10 +494,28 @@ const NewEnrichmentForm = ({ onClose }) => {
     if (isProductDetailLoading === true) {
       setViewPlatformProductsState(true);
     }
+    console.log("formData", formData);
   }, [platformDetailsCount, isPlatformListLoading, isProductDetailLoading]);
 
   return (
     <>
+      {/* <customAlert("danger", "Error","Mandatory fields are not filled", 2000)/> */}
+      {showAlert && (
+        <CustomAlert
+          alertType={"info"}
+          alertMessage={"Invalid Message"}
+          alertText={alertMsg}
+          alertDuration={2000}
+        />
+      )}
+      {throwAlert && (
+        <CustomAlert
+          alertType={"danger"}
+          alertMessage={"Error"}
+          alertText={"Mandatory fields are not filled"}
+          alertDuration={2000}
+        />
+      )}
       <Modal
         show
         onHide={onClose}
@@ -358,10 +526,10 @@ const NewEnrichmentForm = ({ onClose }) => {
       >
         <div className="d-flex mt-4 justify-content-between modal-head">
           <div></div>
-          <div className="justify-content-center">
+          <div className="justify-content-center mt-4">
             <h2>NEW ENRICHMENT</h2>
           </div>
-          <div className="ml-2">
+          <div className="ml-3 mt-4">
             <IconCircleXFilled
               onClick={() => onClose()}
               size={30}
@@ -372,7 +540,7 @@ const NewEnrichmentForm = ({ onClose }) => {
         <Modal.Body className="px-6">
           <Form>
             <Row className="mb-5">
-              <div class="steps steps-counter steps-lime">
+              <div className="steps steps-counter steps-lime">
                 <span
                   href="#"
                   className={`step-item ${stepCount === 0 ? "active" : ""}`}
@@ -383,13 +551,13 @@ const NewEnrichmentForm = ({ onClose }) => {
                   href="#"
                   className={`step-item ${stepCount === 1 ? "active" : ""}`}
                 >
-                  <label className="new-form">PLAFORM DETAILS</label>
+                  <label className="new-form">PLATFORM DETAILS</label>
                 </span>
                 <span
                   href="#"
                   className={`step-item ${stepCount === 2 ? "active" : ""}`}
                 >
-                  <label className="new-form">PRODUCT DETAILS</label>
+                  <label className="new-form">SUMMARY</label>
                 </span>
               </div>
             </Row>
@@ -399,6 +567,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                   <Col>
                     <label htmlFor="customerName" className="new-form">
                       Customer Name
+                      <span style={{ color: 'red' }}>&nbsp;*</span>
                     </label>
                   </Col>
                   <Col>
@@ -406,11 +575,11 @@ const NewEnrichmentForm = ({ onClose }) => {
                       Customer BP Code
                     </label>
                   </Col>
-                  <Col>
+                  {/* <Col>
                     <label htmlFor="officeRegNumber" className="new-form">
                       OfficeRegNumber
                     </label>
-                  </Col>
+                  </Col> */}
                 </Row>
                 <Row>
                   <Col>
@@ -430,7 +599,24 @@ const NewEnrichmentForm = ({ onClose }) => {
                         isSearchable
                         isClearable
                         required
-                        // value={setter.customerDetails.name}
+                        // noOptionsMessage={()=><div>Create</div>}
+                        styles={customStyles}
+                        components={{
+                          DropdownIndicator: DropdownIndicatorCustoms,
+                        }}
+                        noOptionsMessage={(props) => {
+                          const noOptions = suggestions.length === 0;
+                          return (
+                            noOptions && (
+                              <span className="d-flex justify-content-between">
+                                <i>No options found</i>{" "}
+                                <Button variant="primary" size="sm">
+                                  Create options
+                                </Button>
+                              </span>
+                            )
+                          );
+                        }}
                       />
                     </Form.Group>
                   </Col>
@@ -441,14 +627,14 @@ const NewEnrichmentForm = ({ onClose }) => {
                       id="bpcode"
                       name="partnersbpcode"
                       value={formData.customerDetails.bpCode}
-                      disabled={formData.customerDetails.bpCode}
+                      disabled={formData.customerDetails.bpCode || true}
                       onChange={(e) => {
                         handleChange("bpcode", e.target);
                       }}
                       required
                     />
                   </Col>
-                  <Col>
+                  {/* <Col>
                     <Form.Control
                       as={"input"}
                       className="form-inputbox"
@@ -460,13 +646,14 @@ const NewEnrichmentForm = ({ onClose }) => {
                       value={formData.customerDetails.officeRegNumber}
                       required
                     />
-                  </Col>
+                  </Col> */}
                 </Row>
                 <Row className="mt-5">
                   {/*first row*/}
                   <Col>
                     <label htmlFor="representativeName" className="new-form">
                       Representative Name
+                      <span style={{ color: 'red' }}>&nbsp;*</span>
                     </label>
                   </Col>
                   <Col>
@@ -509,6 +696,401 @@ const NewEnrichmentForm = ({ onClose }) => {
                   <Col>
                     <label htmlFor="loaScope" className="new-form">
                       LOA Scope
+                      <span style={{ color: 'red' }}>&nbsp;*</span>
+                    </label>
+                  </Col>
+                  <Col>
+                    <label htmlFor="loaSignedDate" className="new-form">
+                      LOA Signed Date
+                    </label>
+                  </Col>
+                  <Col>
+                    <label htmlFor="loaCreationDate" className="new-form">
+                      LOA Creation Date
+                    </label>
+                  </Col>
+                </Row>
+                <Row>
+                  {/*second row*/}
+                  <Col>
+                    <Select
+                      onChange={(newValue, type) =>
+                        handleObjChange("loaScope", newValue, type)
+                      }
+                      options={loaScopeOptionList}
+                      value={loaScopeLabel}
+                      placeholder={"Select."}
+                      name="LoaScope"
+                      isClearable
+                      isSearchable={false}
+                      required
+                      menuPlacement="top"
+                      styles={customStyles}
+                      components={{
+                        DropdownIndicator: DropdownIndicatorCustoms,
+                      }}
+                    />
+                  </Col>
+                  <Col>
+                    <Form.Control
+                      as={"input"}
+                      className="form-inputbox"
+                      id="loaSignedDate"
+                      type="date"
+                      name="loaSignedDate"
+                      onChange={(e) => {
+                        handleObjChange("loaSignedDate", e.target.value);
+                      }}
+                      // value={formData.loaDetails.signedDate}
+                      value={loaSignedDate}
+                      required
+                    />
+                  </Col>
+                  <Col>
+                    <Form.Control
+                      as={"input"}
+                      className="form-inputbox"
+                      id="loaCreationDate"
+                      type="date"
+                      name="loaCreationDate"
+                      onChange={(e) => {
+                        handleObjChange("loaCreationDate", e.target.value);
+                      }}
+                      // value={formData.loaDetails.creationDate}
+                      value={loaCreationDate}
+                      required
+                    />
+                  </Col>
+                </Row>
+              </div>
+            )}
+            {/* second step */}
+            {stepCount === 1 && (
+              <div className="second-step">
+                <Row>
+                  <Col>
+                    <label htmlFor="platformName" className="new-form">
+                      Name
+                      <span style={{ color: 'red' }}>&nbsp;*</span>
+                    </label>
+                  </Col>
+                </Row>
+                <Row>
+                  <Col>
+                    <Form.Group>
+                      <Select
+                        onChange={(newValue, type) =>
+                          handleObjChange("platformName", newValue, type)
+                        }
+                        onInputChange={(newValue, type) =>
+                          handleApiType(newValue, type, "Platform")
+                        }
+                        options={suggestions}
+                        value={platformName}
+                        placeholder={"Search..."}
+                        name="platformName"
+                        isSearchable
+                        isClearable
+                        required
+                        styles={customStyles}
+                        components={{
+                          DropdownIndicator: DropdownIndicatorCustoms,
+                        }}
+                        noOptionsMessage={(props) => {
+                          const { children, inputValue } = props;
+                          const noOptions = suggestions.length === 0;
+
+                          return (
+                            noOptions && (
+                              <span className="d-flex justify-content-between">
+                                <i>No options found</i>{" "}
+                                <Button
+                                  variant="primary"
+                                  size="sm"
+                                  href="https://niya.cma-cgm.com/login"
+                                  target="_blank"
+                                >
+                                  Create New Platform
+                                </Button>
+                              </span>
+                            )
+                          );
+                        }}
+                      />
+                    </Form.Group>
+                  </Col>
+                </Row>
+                <Row className="mt-5">
+                  {/* <label htmlFor="platformName" className="new-form">
+                      Contacts
+                    </label> */}
+                </Row>
+                <Row>
+                  {/* table for select contact details */}
+                  {noProducts && (
+                    <div className="d-flex justify-content-center">
+                        No Data Found...
+                    </div>
+                  )}
+                  {isExistingFormModal && (
+                    <div>
+
+                    <Table className="table-vcenter mt-3">
+                      <thead>
+                        <tr>
+                          <th></th>
+                          <th>NAME</th>
+                          <th>Platform Code</th>
+                          <th>Email</th>
+                          <th>Status</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {currentItems.map((platform, index) => (
+                          <React.Fragment key={index}>
+                            <tr
+                              key={index}
+                              onChange={() =>
+                                handleObjChange(
+                                  "platformDetails",
+                                  platform,
+                                  index
+                                )
+                              }
+                            >
+                              <td>
+                                <input
+                                  type="radio"
+                                  name={platform.name}
+                                  id={platform.id}
+                                  value={platform.id}
+                                  checked={selectedPlatform === platform.id}
+                                  onChange={
+                                    (e) =>
+                                      handleRadioAndEnrichmentSelect(
+                                        e,
+                                        index,
+                                        platform.id
+                                      )
+                                    // setSelectedPlatform(platform.id)
+                                  }
+                                />
+                              </td>
+                              <td>{platform.name}</td>
+                              <td>
+                                {platform.applicativePartnerCode
+                                  ? platform.applicativePartnerCode
+                                  : "-"}
+                              </td>
+                              {platform.contacts.length > 0 ? (
+                                platform.contacts.map((d, contactIndex) => (
+                                  <td key={contactIndex}>
+                                    {d.role === "Technical" ? d.email : "-"}
+                                  </td>
+                                ))
+                              ) : (
+                                <td>-</td>
+                              )}
+                              <td>{platform.status}</td>
+                              <td>
+                                <Button
+                                  id={platform.id}
+                                  className="btn btn-primary btn-sm"
+                                  onClick={(e) =>
+                                    handleViewEnrichmentPartners(e, index)
+                                  }
+                                >
+                                  Products
+                                </Button>
+                              </td>
+                            </tr>
+                            {viewPlatformProductsState &&
+                              expandedRow === index && (
+                                <tr key={`expanded_${index}`}>
+                                  <td colSpan="6">
+                                    <div className={`badges-list`}>
+                                      {platformInformationById.authorizedApis.map(
+                                        (platform, platformIndex) => (
+                                          <span
+                                            key={`expanded_${index}_${platformIndex}`}
+                                            className="badge bg-blue text-blue-fg"
+                                          >
+                                            {platform.name}
+                                          </span>
+                                        )
+                                      )}
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                          </React.Fragment>
+                        ))}
+                      </tbody>
+                        </Table>
+                      <div className="d-flex flex-end justify-content-end mx-2">
+                        {/* small pagination */}
+                        <div>
+                        {platformDetailsList.length > 5 && (
+                        // <tr>
+                        //   <td></td>
+                        //   <td></td>
+                        //   <td></td>
+                        //   <td></td>
+                        //   <td></td>
+                          <div>
+                            <Pagination>
+                              {[
+                                ...Array(
+                                  Math.ceil(
+                                    platformDetailsList.length / ITEMS_PER_PAGE
+                                  )
+                                ),
+                              ].map((_, index) => (
+                                <Pagination.Item
+                                  key={index + 1}
+                                  active={index + 1 === currentPage}
+                                  onClick={() => setCurrentPage(index + 1)}
+                                >
+                                  {index + 1}
+                                </Pagination.Item>
+                              ))}
+                            </Pagination>
+                          </div>
+                        // </tr>
+                        )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </Row>
+              </div>
+            )}
+            {/* at last page */}
+            {stepCount === 2 && (
+              <div className="first-step">
+                <Row>
+                  <Col>
+                    <label htmlFor="customerName" className="new-form">
+                      Customer Name
+                    </label>
+                  </Col>
+                  <Col>
+                    <label htmlFor="bpcode" className="new-form">
+                      Customer BP Code
+                    </label>
+                  </Col>
+                </Row>
+                <Row>
+                  <Col>
+                    <Form.Group>
+                      <Select
+                        // onChange={(newValue, type) => handleChanges(newValue, type)}
+                        onChange={(newValue, type) =>
+                          handleObjChange("name", newValue, type)
+                        }
+                        onInputChange={(newValue, meta) =>
+                          handleApiType(newValue, meta, "Partner")
+                        }
+                        options={suggestions}
+                        value={nameLabel}
+                        placeholder={"Search.."}
+                        name="customerName"
+                        isSearchable
+                        isClearable
+                        required
+                        isDisabled
+                        styles={customStyles}
+                        // value={setter.customerDetails.name}
+                        // components={{NoOptionsMessage}}
+                      />
+                    </Form.Group>
+                  </Col>
+                  <Col>
+                    <Form.Control
+                      // className="form-control"
+                      as={"input"}
+                      id="bpcode"
+                      name="partnersbpcode"
+                      value={formData.customerDetails.bpCode}
+                      disabled={formData.customerDetails.bpCode || true}
+                      onChange={(e) => {
+                        handleChange("bpcode", e.target);
+                      }}
+                      required
+                    />
+                  </Col>
+                </Row>
+                <Row className="mt-5">
+                  {/*first row*/}
+                  <Col>
+                    <label htmlFor="officeRegNumber" className="new-form">
+                      OfficeRegNumber
+                    </label>
+                  </Col>
+                  <Col>
+                    <label htmlFor="representativeName" className="new-form">
+                      Representative Name
+                    </label>
+                  </Col>
+                  <Col>
+                    <label htmlFor="representativeEmail" className="new-form">
+                      Representative Email
+                    </label>
+                  </Col>
+                </Row>
+                <Row>
+                  {/*second row*/}
+                  <Col>
+                    <Form.Control
+                      as={"input"}
+                      className="form-inputbox"
+                      id="officeRegNumber"
+                      name="officeRegNumber"
+                      onChange={(e) => {
+                        handleObjChange("officeRegNumber", e.target.value);
+                      }}
+                      value={formData.customerDetails.officeRegNumber}
+                      required
+                      disabled={
+                        formData.customerDetails.officeRegNumber || true
+                      }
+                    />
+                  </Col>
+                  <Col>
+                    <Form.Control
+                      as={"input"}
+                      className="form-inputbox"
+                      id="representativeName"
+                      name="representativeName"
+                      onChange={(e) => {
+                        handleObjChange("representativeName", e.target.value);
+                      }}
+                      value={formData.representativeDetails.name}
+                      disabled={formData.representativeDetails.name || true}
+                      required
+                    />
+                  </Col>
+                  <Col>
+                    <Form.Control
+                      as={"input"}
+                      className="form-inputbox"
+                      id="representativeEmail"
+                      name="representativeEmail"
+                      onChange={(e) => {
+                        handleObjChange("representativeEmail", e.target.value);
+                      }}
+                      value={formData.representativeDetails.email}
+                      disabled={formData.representativeDetails.email || true}
+                      required
+                    />
+                  </Col>
+                </Row>
+                <Row className="mt-5">
+                  {/*thrid row*/}
+                  <Col>
+                    <label htmlFor="loaScope" className="new-form">
+                      LOA Scope
                     </label>
                   </Col>
                   <Col>
@@ -533,7 +1115,11 @@ const NewEnrichmentForm = ({ onClose }) => {
                       placeholder={"Select."}
                       name="LoaScope"
                       isClearable
+                      value={loaScopeLabel}
                       isSearchable={false}
+                      required
+                      isDisabled
+                      styles={customStyles}
                     />
                   </Col>
                   <Col>
@@ -548,6 +1134,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                       }}
                       value={formData.loaDetails.signedDate}
                       required
+                      disabled={formData.loaDetails.signedDate || true}
                     />
                   </Col>
                   <Col>
@@ -561,199 +1148,114 @@ const NewEnrichmentForm = ({ onClose }) => {
                         handleObjChange("loaCreationDate", e.target.value);
                       }}
                       value={formData.loaDetails.creationDate}
+                      disabled={formData.loaDetails.creationDate || true}
                       required
                     />
                   </Col>
                 </Row>
-              </div>
-            )}
-            {/* second step */}
-            {stepCount === 1 && (
-              <div className="second-step">
-                <Row>
+                <Row className="mt-5">
+                  {/*thrid row*/}
                   <Col>
-                    <label htmlFor="platformName" className="new-form">
-                      Name
+                    <label htmlFor="loaScope" className="new-form">
+                      Third Party Name
+                    </label>
+                  </Col>
+                  <Col>
+                    <label htmlFor="loaSignedDate" className="new-form">
+                      Third Party Email
+                    </label>
+                  </Col>
+                  <Col>
+                    <label htmlFor="loaCreationDate" className="new-form">
+                      Third Party AP Code
                     </label>
                   </Col>
                 </Row>
                 <Row>
                   <Col>
-                    <Form.Group>
-                      <Select
-                        onChange={(newValue, type) =>
-                          handleObjChange("platformName", newValue, type)
-                        }
-                        onInputChange={(newValue, type) =>
-                          handleApiType(newValue, type, "Platform")
-                        }
-                        options={suggestions}
-                        value={platformName}
-                        placeholder={"Search..."}
-                        name="platformName"
-                        isSearchable
-                        isClearable
-                        required
-                      />
-                    </Form.Group>
-                  </Col>
-                  {/* <Col>
                     <Form.Control
-                      className="form-control"
                       as={"input"}
-                      type="email"
-                      id="email"
-                      name="platform"
-                      value={formData.platform.email}
+                      className="form-inputbox"
+                      id="thirdPartyName"
+                      name="thirdPartyName"
                       onChange={(e) => {
-                        handleChange("plaformEmail", e.target.value);
+                        handleObjChange("thirdPartyName", e.target.value);
                       }}
+                      value={formData.representativeDetails.name}
+                      disabled={formData.representativeDetails.name || true}
                       required
-                      // className="form-inputbox"
                     />
                   </Col>
                   <Col>
                     <Form.Control
-                      className="form-control"
                       as={"input"}
-                      type="email"
-                      id="apcode"
-                      name="apcode"
-                      value={formData.platform.apCode}
+                      className="form-inputbox"
+                      id="thirdPartyEmail"
+                      name="thirdPartyEmail"
                       onChange={(e) => {
-                        handleChange("apcode", e.target.value);
+                        handleObjChange("thirdPartyEmail", e.target.value);
                       }}
+                      value={formData.representativeDetails.email}
+                      disabled={formData.representativeDetails.email || true}
                       required
                     />
-                  </Col> */}
+                  </Col>
+                  <Col>
+                    <Form.Control
+                      as={"input"}
+                      className="form-inputbox"
+                      id="thirdPartyApCode"
+                      name="thirdPartyApCode"
+                      onChange={(e) => {
+                        handleObjChange("thirdPartyApCode", e.target.value);
+                      }}
+                      value={formData.platform.apCode}
+                      disabled={true}
+                      required
+                    />
+                  </Col>
                 </Row>
                 <Row className="mt-5">
-                  {/* <label htmlFor="platformName" className="new-form">
-                      Contacts
-                    </label> */}
+                  {/*fifth row*/}
+                  <Col>
+                    <label htmlFor="loaScope" className="new-form">
+                      Third Party products
+                    </label>
+                  </Col>
                 </Row>
                 <Row>
-                  {/* table for select contact details */}
-                  {isExistingFormModal && (
-                    <Table className="table-vcenter mt-3">
-                      <thead>
-                        <tr>
-                          <th></th>
-                          <th>NAME</th>
-                          <th>Platform Code</th>
-                          <th>Email</th>
-                          <th>Status</th>
-                          <th></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {/* {data.map((row) => (
-                          <React.Fragment key={row.id}>
-                            <tr onClick={() => handleRowClick(row.id)}>
-                              <td>{row.column1}</td>
-                              <td>{row.column2}</td>
-                            </tr>
-                            {expandedRow === row.id &&
-                              additionalData[row.id] && (
-                                <tr>
-                                  <td colSpan="2">
-                                    {additionalData[row.id].additionalColumn}
-                                  </td>
-                                </tr>
-                              )}
-                          </React.Fragment>
-                        ))} */}
-                        {platformDetailsList.map((platform, index) => {
-                          return (
-                            <>
-                            <tr
-                              key={index}
-                              data-target={`.order${index}`}
-                              data-toggle="collapse"
-                              // data-target="#collapseExample"
+                  <Col>
+                    {/* multiselectinput */}
+                    {/* BUG */}
+                    <div className={`badges-list`}>
+                      {platformInformationById.authorizedApis.map(
+                        (platform, platformIndex) => (
+                          // platform.name === "Routing Finder" ? (
+                          //   <span
+                          //   key={`${platformIndex}`}
+                          //   className="badge bg-blue text-blue-fg"
+                          //   >
+                          //       {platform.name}
+                          //     </span>
+                          //   ) :  platform.name === "Voyages" ?(
+
+                          //   <span key={`${platformIndex}`} className="badge bg-green text-blue-fg">
+                          //     {platform.name}
+                          //   </span>
+                          //   ):
+                          <h3>
+                            <span
+                              key={`${platformIndex}`}
+                              className="badge bg-blue text-blue-fg"
                             >
-                              <td>
-                                <input type="radio" />
-                              </td>
-                              <td>{platform.name}</td>
-                              <td>{platform.applicativePartnerCode}</td>
-                              {platform.contacts.map((d, index) => {
-                                console.log("contact", d.email, d.role);
-                                return (
-                                  <td>
-                                    <div>
-                                      {d.role === "Technical" ? d.email : "-"}
-                                    </div>
-                                  </td>
-                                );
-                              })}
-                              {/* <td>{platform.contacts[index].role === "Technical" ?platform.contacts[index].email: "-"}</td> */}
-                              <td>{platform.status}</td>
-                              <td>
-                                <Button
-                                  id={platform.id}
-                                  className="btn btn-primary btn-sm"
-                                  onClick={(e) =>
-                                    handleViewEnrichmentPartners(e)
-                                  }
-                                 
-                                  // aria-expanded="false"
-                                  // aria-controls="collapseExample"
-                                >
-                                  View
-                                </Button>
-                              </td>
-                                </tr>
-                                <tr className="collapse order0 d-flex">
-                                  {viewPlatformProductsState
-                                    && platformInformationById.authorizedApis.map(
-                                    (platform, index) => {
-                                      console.log(
-                                        "platformInformation products details",
-                                          platform.name
-                                        );
-                                        return (
-                                          <div
-                                            key={index}
-                                            className={`badges-list`}
-                                          >
-                                            <span className="badge bg-blue text-blue-fg">
-                                              {platform.name}
-                                            </span>
-                                          </div>
-                                        );
-                                      }
-                                    )
-                                  }
-                                </tr>
-                              </>
-                          );
-                        })}
-                      </tbody>
-                    </Table>
-                  )}
+                              {platform.name}
+                            </span>
+                          </h3>
+                        )
+                      )}
+                    </div>
+                  </Col>
                 </Row>
-                {/* <Row><h1>PRODUCT LIST</h1></Row> */}
-                {/* <Col className="d-flex">
-                  {viewPlatformProductsState &&
-                    platformInformationById.authorizedApis.map(
-                      (platform, index) => {
-                        console.log(
-                          "platformInformation products details",
-                          platform.name
-                        );
-                        return (
-                          <div
-                            key={index}
-                            className={`collaps order${index} badges-list`}
-                            id="collapseExample"
-                          >
-                            <span className="badge bg-blue text-blue-fg">{platform.name}</span>&nbsp;
-                          </div>
-                        );
-                      }
-                    )}
-                </Col> */}
               </div>
             )}
           </Form>

@@ -48,7 +48,7 @@ const Description = ({
           ) :  */}
           {/* ( */}
             <div className="d-flex mb-2">
-              <dt className={`col-${colsize}`}>{dt}:</dt>
+              <dt className={`col-${colsize}`}>{dt} :</dt>
               <dd className={`col-${12 - colsize}`}>
                 {cIcon ? (
                   <span className="d-flex flex-row">
@@ -126,15 +126,7 @@ const Description = ({
                     {link}
                   </a>
                 ) : null}
-                {/* {carrier && dd ?
-            <span className="d-flex flex-row"> */}
-                {/* {img.map((id)=>{
-                <ol><img className="w-5 mah-4" src={id}/></ol>
-              })} */}
-                {/* <img src={"https://niya.cma-cgm.com/images/logo/carrier-logo/icons/h25/0001.png"}></img>
-            </span>
-            :
-            null} */}
+               
               </dd>
             </div>
           {/* ) */}

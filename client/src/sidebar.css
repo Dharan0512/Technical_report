@@ -125,12 +125,25 @@ html { height: 100%;}
 
 #wrapper.toggled #page-content-wrapper {
     position: absolute;
-    margin-right: -220px;
+    /* margin-right: -220px; */
+    left: 97px;
 }
 
 /*-------------------------------*/
 /*     Sidebar nav styles        */
 /*-------------------------------*/
+
+header{
+  position: fixed !important;
+  position: -webkit-sticky !important;
+  top: 0;
+  width: 100%;
+  padding: 15px 0;
+  transition: background-color 0.5s, padding 1s;
+  z-index: 1;
+}
+
+
 .navbar {
  padding: 0;
  background-color: #ffffff;
@@ -147,7 +160,6 @@ html { height: 100%;}
     margin: 0;
     padding: 0;
     list-style: none;
-
 }
 
 .sidebar-nav li{
