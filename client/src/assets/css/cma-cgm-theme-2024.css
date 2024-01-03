@@ -170,7 +170,7 @@ body {
 
 .page-begin{
   /* margin-left: 3.9rem; */
-  margin: 5rem 0 0 0rem
+  margin: 4.1rem 0 0 0rem
 }
 
 
@@ -227,9 +227,17 @@ body {
   overflow-y: scroll !important;
 }
 
+.btn {
+    --tblr-btn-font-size: var(--tblr-body-font-size);
+    --tblr-btn-font-weight: normal;
+    --tblr-btn-border-radius: 0;
+    --tblr-btn-border-width: 0;
+}
+
 .table{
   /* --tblr-table-border-color: red; */
   border-collapse: collapse;
+  border-color: rgba(97, 104, 118, 0.16) !important;
 }
 
 .table, .table th {

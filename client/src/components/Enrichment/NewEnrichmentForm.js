@@ -18,6 +18,7 @@ import {
   DropdownIndicatorCustoms,
   noOptionsMessageCustoms,
 } from "../../utils/reactSelectCustoms";
+import { toast } from "react-toastify";
 const NewEnrichmentForm = ({ onClose }) => {
   const {
     handleColumnChange,
@@ -66,6 +67,8 @@ const NewEnrichmentForm = ({ onClose }) => {
   // handle radio
   const [selectedPlatform, setSelectedPlatform] = useState(null);
   const [expandedRow, setExpandedRow] = useState(null);
+
+  const notify = (str)=>{toast(str)}
 
   const handleRowClick = (index) => {
     setExpandedRow(expandedRow === index ? null : index);
@@ -161,10 +164,9 @@ const NewEnrichmentForm = ({ onClose }) => {
 
   const handleEditorSubmit = (e) => {
     // e.preventDefault();
-
     if (stepCount <= 1) {
-      const mandatoryFieldsFilled = checkMandatoryFields();
-      const mandatoryFieldsFilled2 = checkMandatoryFields();
+      const mandatoryFieldsFilled = checkMandatoryFields1();
+      const mandatoryFieldsFilled2 = checkMandatoryFields2();
       if (mandatoryFieldsFilled && stepCount == 0) {
         setStepCount((prev) => {
           return prev + 1;
@@ -174,18 +176,14 @@ const NewEnrichmentForm = ({ onClose }) => {
           return prev + 1;
         });
       }else {
-        // customAlert("danger", "Error","Mandatory fields are not filled", 2000)
-        // set Alert message
         console.log("throw message");
-        setThrowAlert(true);
-        setTimeout(() => {
-          setThrowAlert(false);
-        }, 3000);
+        notify("Mandatory fields are not filled")
+        // setThrowAlert(true);
       }
     } else if (stepCount === 2) {
       // submit
       createNewEnrichmentRequest(formData);
-      // onClose()
+      onClose();
     }
   };
 
@@ -326,16 +324,16 @@ const NewEnrichmentForm = ({ onClose }) => {
           setPlatformNameLabel(newValue);
           console.log("is it running...", platformDetailsCount);
           
-            setTimeout(() => {
-              if(platformDetailsCount === 0 ){
-                console.log("no data found",platformDetailsCount)
+            // setTimeout(() => {
+              if(platformDetailsList.length === 0 ){
+                console.log("no data found",platformDetailsList)
                 setNoProducts(true)
+              }else if (platformDetailsList.length > 0 && platformDetailsCount > 0) {
+                console.log("yes it is",platformDetailsCount,platformDetailsList);
+                setExisitingFormModal(true);
+                setNoProducts(false)
               }
-              if (platformDetailsCount >0) {
-                console.log("yes it is",platformDetailsCount);
-                setExisitingFormModal(false);
-              }
-            }, 1000);
+            // }, 2000);
           
           break;
         case "platformDetails":
@@ -411,10 +409,10 @@ const NewEnrichmentForm = ({ onClose }) => {
               name: "",
             },
           });
+          getPlatformDetailsClear();
           setPlatformNameLabel("");
           setExisitingFormModal(false);
           setNoProducts(false);
-          // getPlatformDetailsClear();
           break;
         case "loaScope":
           setScopeLabel("");
@@ -432,7 +430,6 @@ const NewEnrichmentForm = ({ onClose }) => {
 
   const loaScopeOptionList = [
     ...loaScopeFilterOption.map((id) => {
-      console.log("loaScope", id);
       return {
         value: id.id,
         label: id.name,
@@ -441,7 +438,7 @@ const NewEnrichmentForm = ({ onClose }) => {
   ];
 
   const handleRadioAndEnrichmentSelect = (e, index, id) => {
-    console.log("handle", e, index, id);
+    // console.log("handle", e, index, id);
     setSelectedPlatform(id);
     handleViewEnrichmentPartners(e, index);
     setTimeout(() => {
@@ -458,22 +455,22 @@ const NewEnrichmentForm = ({ onClose }) => {
     }
   }, [inputValue, isProjectFilterLoading]);
 
-  useEffect(() => {
-    console.log(
-      "useEffect",
-      platformDetailsList,
-      platformDetailsCount,
-      "platformInformationById",
-      platformInformationById,
-      "formData",
-      formData
-    );
-  }, [
-    formData,
-    platformDetailsCount,
-    isPlatformListLoading,
-    platformInformationById,
-  ]);
+  // useEffect(() => {
+  //   console.log(
+  //     "useEffect",
+  //     platformDetailsList,
+  //     platformDetailsCount,
+  //     "platformInformationById",
+  //     platformInformationById,
+  //     "formData",
+  //     formData
+  //   );
+  // }, [
+  //   formData,
+  //   platformDetailsCount,
+  //   isPlatformListLoading,
+  //   platformInformationById,
+  // ]);
 
   // useEffect(() => {
   //   // if (showAlert) {
@@ -483,13 +480,14 @@ const NewEnrichmentForm = ({ onClose }) => {
   //     handleShowAlert(false);
   //   }, 1000);
   // }, [showAlert]);
-  useCallback(()=>{
-    console.log("callBack test",showAlert)
-  },[showAlert])
+  // useCallback(()=>{
+  //   console.log("callBack test",showAlert)
+  // },[showAlert])
   useEffect(() => {
     console.log("call back check");
     if (isPlatformListLoading === true) {
       setExisitingFormModal(true);
+      setNoProducts(false)
     }
     if (isProductDetailLoading === true) {
       setViewPlatformProductsState(true);
@@ -832,7 +830,8 @@ const NewEnrichmentForm = ({ onClose }) => {
                         No Data Found...
                     </div>
                   )}
-                  {isExistingFormModal && (
+                  {(isExistingFormModal && noProducts === false) && (
+
                     <div>
 
                     <Table className="table-vcenter mt-3">

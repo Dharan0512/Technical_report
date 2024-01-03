@@ -25,6 +25,7 @@ import {
 
   CREATE_NEW_ENRICHMENT_REQ,
   CREATE_NEW_ENRICHMENT_REQ_ERROR,
+  CREATE_NEW_ENRICHMENT_REQ_DONE,
 
   HANDLE_ALERT,
   GET_ENRICHMENT_ID_DATA
@@ -228,7 +229,9 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       platformDetailsFill: [],
-      platformDetailsCount: action.payload.count
+      platformDetailsCount: action.payload.count,
+      platformDetailsList: [],
+      isPlatformListLoading: false
     }
   }
 
@@ -257,6 +260,14 @@ const enrichmentReducer = (state, action) => {
       alertMsg: "New Enrichment Request Created"
     }
   }
+
+  if(action.type === CREATE_NEW_ENRICHMENT_REQ_DONE){
+    return{
+      ...state,
+      showAlert: false,
+    }
+  }
+
   if(action.type === CREATE_NEW_ENRICHMENT_REQ_ERROR){
     return{
       ...state,

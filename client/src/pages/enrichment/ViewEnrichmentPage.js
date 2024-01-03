@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import ViewEnrichTitle from "../../components/Enrichment/ViewEnrichTitle";
 import { Row, Col, Container } from "react-bootstrap";
-import { CustomerApCode, DataExtraction, EnrichmentInformationCard, ThridPartyDetails } from "../../components/Enrichment/ViewEnrichmentCards";
+import { CustomerApCode, DataExtraction, EnrichmentInformationCard, ProductViewEnrichmentTable, ThridPartyDetails } from "../../components/Enrichment/ViewEnrichmentCards";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
@@ -43,7 +43,8 @@ const ViewEnrichmentPage = ({ ids }) => {
           <DataExtraction title={"DATA EXTRACTION"}/>
         </div>
         <div className="grid-5" style={{display: "inline-grid"}}>
-          <EnrichmentInformationCard title={"PRODUCT DETAILS"} />
+          {/* <EnrichmentInformationCard title={"PRODUCT DETAILS"} /> */}
+          <ProductViewEnrichmentTable title={"PRODUCTS TO ENRICH"}/>
         </div>
       </div>
     </>

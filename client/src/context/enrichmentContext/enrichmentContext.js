@@ -30,7 +30,8 @@ import {
      HANDLE_ALERT,
 
      GET_ENRICHMENT_ID_DATA,
-     GET_ENRICHMENT_ID_DATA_ERROR
+     GET_ENRICHMENT_ID_DATA_ERROR,
+     CREATE_NEW_ENRICHMENT_REQ_DONE
     } from './enrichmentAction'
 import enrichmentReducer from "./enrichmentReducer"
 import axios from "axios";
@@ -252,6 +253,7 @@ const getPlatformDetails = async (query)=>{
         const platformDetailsCount = getPlatformDetails.data.count
         console.log("getPlatformDetails",getPlatformDetails)
         if(getPlatformDetails.data.count > 0 && getPlatformDetails.status === 200){
+            // result with bpcode context
         dispatch({
            type: GET_PLATFORMLIST_DETAILS_FILL,
            payload:{
@@ -260,8 +262,10 @@ const getPlatformDetails = async (query)=>{
                 platformDetailsCount
            }
         })
+        console.log("getPlatform data found 1",platformDetailsCount,platformDetailsList)
         // throw the msg as create a partnercode in niya.
-        }else if(getPlatformDetails.data.count===0 ){ //name contains
+        }else if(getPlatformDetails.data.count===0 ){ 
+            // search with name contains
         const getPlatformDetails = await axiosInstance.get(enrichmentFilterListApi.optionPlatformDetailsList(query.label,"name")) 
 
         const platformDetailsList = getPlatformDetails.data.platformDetails;
@@ -269,7 +273,6 @@ const getPlatformDetails = async (query)=>{
 
 
         if(getPlatformDetails.data.count > 0 && getPlatformDetails.status === 200){
-            
             dispatch({
            type: GET_PLATFORMLIST_DETAILS_FILL,
            payload:{
@@ -309,6 +312,8 @@ const getPlatformDetailsClear = ()=>{
         }
     })
 }
+
+
 
 const getPlatformDetailsWithName = async (query)=>{
      const getPlatformDetails = await axiosInstance.get(enrichmentFilterListApi.optionPlatformDetailsList(query.label,"name")) 
@@ -358,6 +363,16 @@ const createNewEnrichmentRequest = async (data)=>{
                     ...state,
                 }
             })
+
+            setTimeout(()=>{
+            dispatch({
+                type: CREATE_NEW_ENRICHMENT_REQ_DONE,
+                payload: {
+                    ...state,
+                }
+            })
+                
+            },2000)
         }
     } catch (error) {
         console.log("error context",error)

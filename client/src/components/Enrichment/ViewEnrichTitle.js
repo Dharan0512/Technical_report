@@ -12,8 +12,8 @@ import {
 import { Link } from 'react-router-dom';
 const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = false, flag, visibleOption=true}) => {
   return (
-        <Card className='d-flex title-align' id='enrichmentPageTitle' style={{height: "100px"}}>
-            <div className='d-flex mt-5 mx-3 justify-content-between' >
+        <Card className='d-flex title-align' id='enrichmentPageTitle' style={{height: "80px"}}>
+            <div className='d-flex mt-4 mx-3 justify-content-between' >
               <div className='d-flex'>
                 <span>
                 <IconDeviceImacCode color='#BD0000' size={40}/>
@@ -24,7 +24,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
               </div>
             <div style={{marginLeft: "42%"}}>
                 <Link to={"/enrichment"}>
-                  <Button>Manage Enrichment</Button> 
+                  <Button className='btn'>Manage Enrichment</Button> 
                 </Link>
             </div>
             </div>

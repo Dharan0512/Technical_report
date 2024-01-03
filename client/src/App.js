@@ -23,6 +23,9 @@ import "react-datepicker/dist/react-datepicker.css";
 import { ReactNotifications } from "react-notifications-component";
 import "react-notifications-component/dist/theme.css";
 
+import { ToastContainer } from "react-toastify"
+import 'react-toastify/dist/ReactToastify.css'
+
 import logo from "./assets/images/cmacgm-bluelogo.png";
 import niyaLogo from "./assets/images/logo-niya.png";
 
@@ -176,6 +179,7 @@ function App() {
           </header>
           <div className="page-wrapper">
             <div id="wrapper" className={`toggled `}>
+             <ToastContainer/>
              <ReactNotifications/>
               {/* Sidebar */}
               <Navbar
@@ -215,6 +219,7 @@ function App() {
                           ) : (
                             <IconArrowBadgeDownFilled className="icon-arrow-Badge" />
                           )}
+                          
                         </span>
                       </span>
                     }
