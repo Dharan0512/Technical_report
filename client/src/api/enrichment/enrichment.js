@@ -13,6 +13,15 @@ export const enrichmentApi = {
    },
    getEnrichmentById: (id)=>{
     return `/api/apienrichment/requests/${id}`
+   },
+   createExistingAPCodeAPI: ()=>{
+    return `/api/apienrichment/apcode`
+   },
+   createNewAPCodeAPI: ()=>{
+    return `/api/apienrichment/apcode`
+   },
+   getAPCodeAPI: (apCode)=>{
+    return `/api/apienrichment/apcode/${apCode}`
    }
 
 }

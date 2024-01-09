@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button, Card, Table } from "react-bootstrap";
 import DescriptonList from "../Common/Description/DescriptonList";
 import Description from "../Common/Description/Description";
@@ -10,6 +10,7 @@ import {
   IconCircleCheckFilled,
 } from "@tabler/icons-react";
 import CreateAPCodeModal from "./CreateAPCodeModal";
+import SkeletonLoading from "../Common/SkeletonLoading";
 export const EnrichmentInformationCard = ({ title }) => {
   const { getEnrichmentIdData } = useEnrichmentContext();
   const {
@@ -55,13 +56,24 @@ export const EnrichmentInformationCard = ({ title }) => {
 };
 
 export const CustomerApCode = ({ title }) => {
-  const { getEnrichmentIdData } = useEnrichmentContext();
-  const { id, customerBpCode } = getEnrichmentIdData;
+  const { getEnrichmentIdData,displayAPDetails,displayCustomerAPCodeDetails } = useEnrichmentContext();
+  const { id, customerBpCode,customerApCode } = getEnrichmentIdData;
   const [showButton, setShowButton] = useState(false);
-
+  const [isInfo, setIsInfo] = useState(false)
+  
   const handleModal = ()=>{
     setShowButton(true)
   }
+  useEffect(()=>{
+    console.log("data",getEnrichmentIdData)
+    if(customerApCode && (isInfo === false)){
+      // displayAPDetails(customerApCode)
+      if(Object.keys(displayCustomerAPCodeDetails).length > 1){
+        setIsInfo(false) // set isInfo to false if data is not empty
+      }
+    }
+  },[customerApCode,displayCustomerAPCodeDetails])
+  
   return (
     <>
       <Card>
@@ -69,26 +81,40 @@ export const CustomerApCode = ({ title }) => {
           <h3 className="titles">{title}</h3>
         </Card.Title>
         <Card.Body>
-          {showButton ? (
-            // <DescriptonList>
-            //   <Description dt={"Customer AP Code"} dd={id} />
-            //   <Description
-            //     dt={"Applicative partner code"}
-            //     dd={customerBpCode}
-            //   />
-            //   <Description dt={"AP Created/Updated Date"} dd={customerBpCode} />
-            // </DescriptonList>
-            <CreateAPCodeModal onClose={()=>setShowButton(false)}/>
-          ) : (
-            <Button
+          {showButton && (
+            <>
+              <CreateAPCodeModal onClose={()=>setShowButton(false)}/>
+            </>
+          )} 
+          {isInfo ? (
+          <>
+            <DescriptonList>
+              <Description dt={"Customer AP Code"} dd={displayCustomerAPCodeDetails.code} />
+              <Description
+                dt={"Customer Name"}
+                dd={displayCustomerAPCodeDetails.label}
+              />
+              <Description dt={"Receiver ID"} dd={displayCustomerAPCodeDetails.receiverId} />
+            </DescriptonList>
+          </>
+          ):(
+            <>
+            {!id ? (
+              <SkeletonLoading count={3} height={16} width={"80%"} style={{marginTop: "10px"}} baseColor={"#f0f0f0"} highlightColor={"#e0e0e0"}/> 
+            ):(
+            <>
+              <Button
               variant="danger"
               size="md"
               style={{ borderRadius: "3px" }}
               onClick={() => handleModal()}
-            >
-              <IconSquareRoundedPlusFilled size={15} />
-              &nbsp;CREATE/ADD
-            </Button>
+              >
+                <IconSquareRoundedPlusFilled size={15} />
+                &nbsp;CREATE/ADD
+              </Button>
+            </>
+                )}
+            </>
           )}
         </Card.Body>
       </Card>
@@ -96,22 +122,13 @@ export const CustomerApCode = ({ title }) => {
   );
 };
 
-export const ThridPartyDetails = ({ title }) => {
+export const ThirdPartyDetails = ({ title }) => {
   const { getEnrichmentIdData } = useEnrichmentContext();
   const {
-    id,
-    customerName,
-    customerBpCode,
-    representativeEmail,
-    representativeName,
-    loaScope,
-    status,
-    createdAt,
-    updatedAt,
-    loaCreationDate,
-    loaSignedDate,
+    platformApCode,
+    platformName,
+    platformEmail,
   } = getEnrichmentIdData;
-  const [showButton, setShowButton] = useState(false);
   return (
     <>
       <Card>
@@ -122,27 +139,11 @@ export const ThridPartyDetails = ({ title }) => {
             </div> */}
         </Card.Title>
         <Card.Body>
-          {showButton ? (
-            // if the thirdparty apcode and thridparty name is already created then show the details
             <DescriptonList>
-              <Description dt={"Third Party AP Code"} dd={id} />
-              <Description dt={"Thrid Party Name"} dd={customerName} />
-              <Description dt={"Thrid Party E-mail"} dd={customerBpCode} />
+              <Description dt={"Third Party AP Code"} dd={platformApCode} />
+              <Description dt={"Thrid Party Name"} dd={platformName} />
+              <Description dt={"Thrid Party E-mail"} dd={platformEmail} />
             </DescriptonList>
-          ) : (
-            // new modal will pop up here
-            <>
-              <Button
-                variant="danger"
-                size="md"
-                style={{ borderRadius: "3px" }}
-                onClick={() => setShowButton(true)}
-              >
-                <IconSquareRoundedPlusFilled size={15} />
-                &nbsp;CREATE/ADD
-              </Button>
-            </>
-          )}
         </Card.Body>
       </Card>
     </>
@@ -215,7 +216,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
           </div> */}
     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
       <h3 className="titles" style={{ alignSelf: 'flex-start' }}>{title}</h3>
-      <div style={{ alignSelf: 'flex-end',marginRight: "20px" }}>
+      <div style={{ alignSelf: 'flex-end',marginRight: "10px" }}>
         <Button variant="primary">Notify</Button>
       </div>
     </div>

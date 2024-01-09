@@ -28,7 +28,11 @@ import {
   CREATE_NEW_ENRICHMENT_REQ_DONE,
 
   HANDLE_ALERT,
-  GET_ENRICHMENT_ID_DATA
+  GET_ENRICHMENT_ID_DATA,
+  EXISTING_AP_CODE_ERROR,
+  EXISTING_AP_CODE,
+  DISPLAY_AP_CODE,
+  DISPLAY_AP_CODE_ERROR
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -279,7 +283,8 @@ const enrichmentReducer = (state, action) => {
   if(action.type === HANDLE_ALERT ){
     return{
       ...state,
-      showAlert: false
+      showAlert: false,
+      alertMsg: ""
     }
   }
   if(action.type === GET_ENRICHMENT_ID_DATA){
@@ -288,6 +293,38 @@ const enrichmentReducer = (state, action) => {
       getEnrichmentIdData: action.payload.data
     }
   }
+
+  if(action.type === EXISTING_AP_CODE_ERROR){
+    return{
+      ...state,
+      showAlert: true,
+      alertMsg: action.payload.errorMsg
+    }
+  }
+
+  if(action.type === EXISTING_AP_CODE){
+    return{
+      ...state,
+      showAlert: true,
+      alertMsg: [action.payload.successMsg]
+    }
+  }
+
+  if(action.type === DISPLAY_AP_CODE){
+    return{
+      ...state,
+      displayCustomerAPCodeDetails: action.payload.data
+    }
+  }
+
+  if(action.type === DISPLAY_AP_CODE_ERROR){
+    return{
+      ...state,
+      showAlert: true,
+      alertMsg: action.payload.errorMsg
+    }
+  }
+
 };
 
 export default enrichmentReducer;

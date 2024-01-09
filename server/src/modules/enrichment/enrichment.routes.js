@@ -1,5 +1,5 @@
 import express from "express"
-import {getViewEnrichmentById, getEnrichmentRequest,getEnrichmentRequestDummy,getEnrichmentStatusFilterOption,getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest} from "./enrichmentControllers.js"
+import {  displayAPCodeDetails,createExistingApCode,getViewEnrichmentById, getEnrichmentRequest,getEnrichmentRequestDummy,getEnrichmentStatusFilterOption,getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest,createNewApCode} from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption } from "../common/commonApiControllers.js";
 const router = express.Router()
 
@@ -16,6 +16,14 @@ router.route("/apienrichment/clients/:id").get(getPlaformDetailsWithClientID)
 router.route("/apienrichment/request").post(createNewEnrichmentRequest)
 // get apienrichment reqeust by id
 router.route("/apienrichment/requests/:id").get(getViewEnrichmentById)
+
+// createApCode && existing AP code
+router.route("/apienrichment/apcode")
+.post(createNewApCode)
+.patch(createExistingApCode)
+
+// get apcode details
+router.route("/apienrichment/apcode/:id").get(displayAPCodeDetails)
 
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)

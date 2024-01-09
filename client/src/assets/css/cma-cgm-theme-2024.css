@@ -500,9 +500,9 @@ table{
 th{ position: sticky;}
 
 
-.table > :not(caption) > * > *{
+/* .table > :not(caption) > * > *{
   padding: 0.5rem 0.5rem;
-}
+} */
 
 #enrichTable{
   height: '200px' !important;
@@ -616,3 +616,20 @@ h2 {
 }
 
 
+/* add applicative partner code */
+.tabs-header {
+  border: blue;
+}
+
+.tab-item1>button {
+  /* border-color: red; */
+  border-radius: 10px 0px 0px 10px;
+  width: 100%;
+  margin-left: 9%;
+}
+.tab-item2>button {
+  /* border-color: red; */
+  border-radius: 0px 10px 10px 0px;
+  width: 100%;
+  margin-right: 15%;
+}

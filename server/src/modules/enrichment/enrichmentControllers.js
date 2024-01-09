@@ -225,7 +225,71 @@ const getEnrichmentRequestDummy = async(req, res)=>{
 }
 
 
+const createNewApCode = async(req, res)=>{
+  const body = JSON.stringify(req.body);
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/applicativePartners`,body,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("response",apiResponse.data)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
 
+    res.status(status).json(errorMsg)
+    
+  }
+}
+
+const createExistingApCode = async(req, res)=>{
+  const query = req.body;
+  console.log("req.body",req.body)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.patch(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/${query.id}/addExistingApCode`,query,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("response",apiResponse.data)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+
+    res.status(status).json(errorMsg)
+  }
+}
+
+const displayAPCodeDetails = async(req, res)=>{
+  const query = req.params
+  console.log("query",query)
+  try {
+    const response = await retrieverAuthToken() 
+    const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/applicativePartners/${query.id}`,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    console.log("error") 
+  }
+}
 
 export {
   getEnrichmentRequest,
@@ -235,5 +299,8 @@ export {
   getPlaformDetails,
   getPlaformDetailsWithClientID,
   createNewEnrichmentRequest,
-  getViewEnrichmentById
+  getViewEnrichmentById,
+  createNewApCode,
+  createExistingApCode,
+  displayAPCodeDetails
 }

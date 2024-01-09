@@ -9,7 +9,10 @@ import {
   Pagination,
 } from "react-bootstrap";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
-import { IconCircleXFilled } from "@tabler/icons-react";
+import { IconCircleXFilled,  IconAlertOctagonFilled,
+  IconAlertTriangleFilled,
+  IconInfoCircleFilled,
+  IconCircleCheckFilled } from "@tabler/icons-react";
 import Select, { components } from "react-select";
 import { Alert, CustomAlert } from "../Common/Alert";
 import ExistingPartnerModal from "./ExistingPartnerModal";
@@ -47,7 +50,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   } = useEnrichmentContext();
 
   const [stepCount, setStepCount] = useState(0);
-  const [isModal, setIsModal] = useState(false);
   const [isExistingFormModal, setExisitingFormModal] = useState(false);
   const [noProducts, setNoProducts] = useState(false)
   const [suggestions, setSuggestions] = useState([]);
@@ -56,8 +58,7 @@ const NewEnrichmentForm = ({ onClose }) => {
   const [loaScopeLabel, setScopeLabel] = useState([]);
   const [filterType, setFilterType] = useState(null);
   const [inputValue, setInputValue] = useState("");
-  const [viewPlatformProductsState, setViewPlatformProductsState] =
-    useState(false);
+  const [viewPlatformProductsState, setViewPlatformProductsState] = useState(false);
 
   const [throwAlert, setThrowAlert] = useState(false);
 
@@ -68,7 +69,25 @@ const NewEnrichmentForm = ({ onClose }) => {
   const [selectedPlatform, setSelectedPlatform] = useState(null);
   const [expandedRow, setExpandedRow] = useState(null);
 
-  const notify = (str)=>{toast(str)}
+  // errors
+   const [validated, setValidated] = useState(false);
+   const [information, setInformation] = useState({
+    blue: ["blue", <IconInfoCircleFilled />, "info message", "null"],
+    red: ["red", <IconAlertOctagonFilled />, "error message", "is-invalid"],
+    yellow: [
+      "orange",
+      <IconAlertTriangleFilled />,
+      "warning message",
+      "is-warning",
+    ],
+    green: ["green", <IconCircleCheckFilled />, "valid message", "null"],
+  });
+
+   
+  // alert
+  const notify = (message) => {
+    toast(message)
+  }
 
   const handleRowClick = (index) => {
     setExpandedRow(expandedRow === index ? null : index);
@@ -124,12 +143,6 @@ const NewEnrichmentForm = ({ onClose }) => {
     userId: 1001,
   });
 
-  // pagination:
-
-  const handleChange = (e) => {
-    const name = e.target.name;
-    const value = e.target.checked;
-  };
 
   const handlePreviousPage = (e) => {
     if (stepCount > 0) {
@@ -139,6 +152,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     }
   };
 
+  
   const checkMandatoryFields1 = () => {
     return (
       formData.customerDetails.name &&
@@ -183,6 +197,8 @@ const NewEnrichmentForm = ({ onClose }) => {
     } else if (stepCount === 2) {
       // submit
       createNewEnrichmentRequest(formData);
+      // async code
+      notify("Enrichment request created successfully")
       onClose();
     }
   };
@@ -234,8 +250,12 @@ const NewEnrichmentForm = ({ onClose }) => {
 
   const handleObjChange = (obj, newValue, type) => {
     console.log("name:", obj, newValue, type);
-    let updatedFormData = { ...formData };
     // -------------
+    const containSpecialChar = (inputValue)=>{
+      /[ `!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~]/.test(
+      inputValue
+    );
+    }
     if (newValue !== null && typeof newValue !== "undefined") {
       switch (obj) {
         case "name":
@@ -245,7 +265,7 @@ const NewEnrichmentForm = ({ onClose }) => {
             customerDetails: {
               ...formData.customerDetails,
               name: newValue.label,
-              bpCode: newValue.value,
+              bpCode:  newValue.value,
             },
           });
           setNameLabel(newValue);
@@ -260,6 +280,7 @@ const NewEnrichmentForm = ({ onClose }) => {
           });
           break;
         case "representativeName":
+          containSpecialChar(newValue)
           setFormData({
             ...formData,
             representativeDetails: {
@@ -341,6 +362,8 @@ const NewEnrichmentForm = ({ onClose }) => {
           break;
         case "platformProductDetails":
           // authenticationapi
+          const getProjectLead = newValue.authorizedApis.map(item => item.projectLead)
+          const projectLeadValues = getProjectLead.join(",")
           setFormData({
             ...formData,
             platform: {
@@ -352,7 +375,7 @@ const NewEnrichmentForm = ({ onClose }) => {
               clientCockpitId: newValue.id,
             },
             projectTeamDetails: {
-              leads: "1001,1002",
+              leads: projectLeadValues,
               teams: "1001,1002",
             },
           });
@@ -596,7 +619,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                         name="customerName"
                         isSearchable
                         isClearable
-                        required
+                        required={true}
                         // noOptionsMessage={()=><div>Create</div>}
                         styles={customStyles}
                         components={{
@@ -617,6 +640,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                         }}
                       />
                     </Form.Group>
+                    {validated  && <i>this field is required</i>}
                   </Col>
                   <Col>
                     <Form.Control
@@ -626,9 +650,9 @@ const NewEnrichmentForm = ({ onClose }) => {
                       name="partnersbpcode"
                       value={formData.customerDetails.bpCode}
                       disabled={formData.customerDetails.bpCode || true}
-                      onChange={(e) => {
-                        handleChange("bpcode", e.target);
-                      }}
+                      // onChange={(e) => {
+                      //   handleChange("bpcode", e.target);
+                      // }}
                       required
                     />
                   </Col>
@@ -1013,20 +1037,20 @@ const NewEnrichmentForm = ({ onClose }) => {
                       name="partnersbpcode"
                       value={formData.customerDetails.bpCode}
                       disabled={formData.customerDetails.bpCode || true}
-                      onChange={(e) => {
-                        handleChange("bpcode", e.target);
-                      }}
+                      // onChange={(e) => {
+                      //   handleChange("bpcode", e.target);
+                      // }}
                       required
                     />
                   </Col>
                 </Row>
                 <Row className="mt-5">
                   {/*first row*/}
-                  <Col>
+                  {/* <Col>
                     <label htmlFor="officeRegNumber" className="new-form">
                       OfficeRegNumber
                     </label>
-                  </Col>
+                  </Col> */}
                   <Col>
                     <label htmlFor="representativeName" className="new-form">
                       Representative Name
@@ -1040,7 +1064,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                 </Row>
                 <Row>
                   {/*second row*/}
-                  <Col>
+                  {/* <Col>
                     <Form.Control
                       as={"input"}
                       className="form-inputbox"
@@ -1055,7 +1079,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                         formData.customerDetails.officeRegNumber || true
                       }
                     />
-                  </Col>
+                  </Col> */}
                   <Col>
                     <Form.Control
                       as={"input"}

@@ -384,7 +384,7 @@ useEffect(()=>{
 
 
   return (
-    <Card className="mt-1">
+    <Card className="mt-3">
       <Row>
         {/* <Col>Milestone</Col> */}
         <Col>Partner</Col>

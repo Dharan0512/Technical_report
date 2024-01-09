@@ -31,7 +31,11 @@ import {
 
      GET_ENRICHMENT_ID_DATA,
      GET_ENRICHMENT_ID_DATA_ERROR,
-     CREATE_NEW_ENRICHMENT_REQ_DONE
+     CREATE_NEW_ENRICHMENT_REQ_DONE,
+     EXISTING_AP_CODE,
+     EXISTING_AP_CODE_ERROR,
+     DISPLAY_AP_CODE,
+     DISPLAY_AP_CODE_ERROR
     } from './enrichmentAction'
 import enrichmentReducer from "./enrichmentReducer"
 import axios from "axios";
@@ -72,7 +76,8 @@ export const initialState = {
     platformInformationById: [],
     platformDetailsCount: 0,
     isProductDetailLoading: false, 
-    getEnrichmentIdData: []
+    getEnrichmentIdData: [],
+    displayCustomerAPCodeDetails: {}
 }
 
 
@@ -314,7 +319,6 @@ const getPlatformDetailsClear = ()=>{
 }
 
 
-
 const getPlatformDetailsWithName = async (query)=>{
      const getPlatformDetails = await axiosInstance.get(enrichmentFilterListApi.optionPlatformDetailsList(query.label,"name")) 
      console.log("getPlatfromDetails with name",getPlatformDetails.data.platformDetails)
@@ -371,7 +375,6 @@ const createNewEnrichmentRequest = async (data)=>{
                     ...state,
                 }
             })
-                
             },2000)
         }
     } catch (error) {
@@ -405,6 +408,105 @@ const getEnrichmentRequestById = async (id)=>{
     }
 }
 
+
+// create AP code
+const createNewAPCode = async (data)=>{
+    console.log("createNewData",data)
+    
+    try {
+        const response = await axiosInstance.post(
+            enrichmentApi.createNewAPCodeAPI(),data
+        )
+        if(response.status === 200){
+            dispatch({
+                type: DISPLAY_AP_CODE,
+                payload: {
+                    ...state,
+                    successMsg: "AP code created successfully"
+                }
+            })
+        }
+        console.log("response",response)
+    } catch (error) {
+        const errorMsg = error.response.data
+        dispatch({
+                type: DISPLAY_AP_CODE_ERROR,
+                payload: {
+                    ...state,
+                    errorMsg
+                }
+            })
+        console.log("error",error)
+    }
+}
+
+// exisiting ap code
+const createExistingAPCode = async (data)=>{
+    console.log("data",data)
+    try {
+        const response = await axiosInstance.patch(
+            enrichmentApi.createExistingAPCodeAPI(),data
+        )
+        const successMsg = "AP code created successfully"
+        if(response.status === 200){
+            dispatch({
+                type: EXISTING_AP_CODE,
+                payload: {
+                    ...state,
+                    successMsg
+                }
+            })
+
+            setTimeout(()=>{
+                handleShowAlert()
+            },1000)
+        }
+        console.log("response",response)
+    } catch (error) {
+        console.log("error",error.response.data)
+        const errorMsg = error.response.data
+        dispatch({
+            type: EXISTING_AP_CODE_ERROR,
+            payload:{
+                ...state,
+                errorMsg
+            } 
+        })
+        setTimeout(()=>{
+            handleShowAlert()
+        },1000)
+    }
+}
+
+// get AP code
+const displayAPDetails = async (apcode)=>{
+    console.log("apcode",apcode)
+    try {
+       const response = await axiosInstance.get(enrichmentApi.getAPCodeAPI(apcode)) 
+        const data = response.data
+        if(response.status === 200){
+            dispatch({
+            type: DISPLAY_AP_CODE,
+                payload: {
+                    ...state,
+                    data
+                }
+            })
+        }
+        console.log("data 465",data)
+    } catch (error) {
+        const errorMsg = error.response.data
+        dispatch({
+            type: DISPLAY_AP_CODE_ERROR,
+            payload:{
+                ...state,
+                errorMsg
+            } 
+        })
+       console.log("error",error) 
+    }
+}
+
     return(
         <EnrichmentContext.Provider value={{
             ...state,
@@ -426,7 +528,10 @@ const getEnrichmentRequestById = async (id)=>{
             // create enrichment req
             createNewEnrichmentRequest,
             handleShowAlert,
-            getEnrichmentRequestById
+            getEnrichmentRequestById,
+            createExistingAPCode,
+            createNewAPCode,
+            displayAPDetails
         }}>
             {children}
         </EnrichmentContext.Provider>
