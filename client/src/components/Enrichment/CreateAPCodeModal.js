@@ -48,16 +48,18 @@ const CreateAPCodeModal = ({ onClose, data }) => {
           <div className="tab-container">
             <Row className=" d-flex tabs-header d-flex justify-content-center">
                 <Col className="tab-item1" id="1" name="1" onClick={(e)=>handleTabSelect(e)}>
-                 <Button variant={activeTab === "1"? "danger" : "secondary"} id="1" size="lg" className="btn-block">
-                  CREATE NEW 
+                 <Button variant={activeTab === "1"? "primary" : "secondary"} id="1" size="lg"
+                  className={activeTab === "1"? "tabs-header" : "btn-block btn-lg"}
+                  >
+                  CREATE NEW
                   </Button>
                 </Col>
                 <Col className="tab-item2" id="2" name="2" onClick={(e)=>handleTabSelect(e)}>
                   <Button
-                  variant={activeTab === "2"? "danger" : "secondary"}
+                  variant={activeTab === "2"? "primary" : "secondary"}
                   id="2"
                   size="lg"
-                  className="btn-block"
+                  className={activeTab === "2"? "tabs-header" : "btn-block"}
                   >
                    ADD EXISTING 
                   </Button>
@@ -90,79 +92,198 @@ const CreateAPCodeModal = ({ onClose, data }) => {
   );
 };
 
-const CreateNew = ()=>{
-  const {getEnrichmentIdData,createNewAPCode} = useEnrichmentContext();
-  const {customerName,id,platformName} = getEnrichmentIdData;
-  console.log("getEnrichment1",getEnrichmentIdData)
-  const [customerValue, setCustomerValue] = useState(customerName)
-  const [partnerValue, setPartnerValue] = useState(platformName?.length < 29 ? platformName+` APIAPP` : platformName?.slice(0,28)+` APIAPP`)
-  const [receiverId, setReceiverId] = useState(platformName.slice(0,10))
+/**
+ * Generates the function comment for the given function body.
+ *
+ * @return {void} No return value
+ */
+// const CreateNew = ()=>{
+//   const {getEnrichmentIdData,createNewAPCode} = useEnrichmentContext();
+//   const {customerName,id,platformName} = getEnrichmentIdData;
+//   const [customerValue, setCustomerValue] = useState(customerName)
+//   const [partnerValue, setPartnerValue] = useState(platformName?.length < 29 ? platformName+` APIAPP` : platformName?.slice(0,28)+` APIAPP`)
+//   const [receiverId, setReceiverId] = useState(platformName.slice(0,10))
+//   const [formData, setFormData] = useState({
+//     apDetails: {
+//       label: "B2B use only",
+//       receiverId: receiverId,
+//       name: partnerValue,
+//     },
+//     requestId: id, //enrichment request id
+//     userId: 1001,
+//     environment: "PRD"
+//   })
+
+//   const handleSubmit = (e)=>{
+//     e.preventDefault()
+//     console.log("customerValue",customerValue)
+//     console.log("partnerValue",partnerValue)
+//     console.log("receiverId",receiverId)
+//     setFormData({...formData,apDetails:{name: partnerValue,receiverId:receiverId,label:"B2B use only"}})
+//     createNewAPCode(formData)
+//   }
+
+//   useEffect(()=>{
+//     console.log('check the formData is changing')
+//   },[formData])
+
+//   return(
+//     <>
+//       <Row>
+//         <div>
+//           <label>
+//             Customer Name
+//             <span style={{ color: 'red' }}>&nbsp;*</span>
+//             </label>
+//           <Form.Control as={"input"} id="customerName" name="customerName" value={customerValue} onChange={(e)=>{setCustomerValue(e.target.value)}}>
+
+//           </Form.Control>
+//         </div>
+//         <div className="mt-3">
+//           <label>Applicative Partner Name
+//             <span style={{ color: 'red' }}>&nbsp;*</span>
+//           </label>
+//           <Form.Control as={"input"} id="applicativePartnerName" name="applicativePartnerName" value={partnerValue} onChange={(e)=>{setPartnerValue(e.target.value)}}>
+              
+//           </Form.Control>
+//           <label style={{color:"grey"}}>
+//             <i>APIAPP will be appened to the customer name (max: 35 character)</i>
+//           </label>
+
+//         </div>
+//         <div className="mt-3">
+//           <label>Receiver Id
+//             <span style={{ color: 'red' }}>&nbsp;*</span>
+//           </label>
+//           <Form.Control as={"input"} id="receiverId" name="receiverId" value={receiverId} onChange={(e)=>{setReceiverId(e.target.value)}}>
+
+//           </Form.Control>
+//           <label style={{color:"grey"}}>
+//             <i>Customer identifier (max: 10 character)</i>
+//           </label>
+//         </div>
+//         <div className="mt-4 d-flex justify-content-center" >
+//           <button className="btn btn-danger" onClick={(e)=>handleSubmit(e)}> Create New </button>
+//         </div>
+//       </Row>
+//     </>
+//   )
+// }
+
+const CreateNew = () => {
+  const { getEnrichmentIdData, createNewAPCode } = useEnrichmentContext();
+  const { customerName, id, platformName } = getEnrichmentIdData;
+
+  const [customerValue, setCustomerValue] = useState(customerName);
+  const [platformPrefix, setPlatformPrefix] = useState(
+    platformName?.slice(0, 28) || ''
+  );
+  const [receiverId, setReceiverId] = useState(platformName?.slice(0, 10) || '');
+  const [isSubmitted,setIsSubmitted] = useState(false)
+  const partnerValue =
+    platformPrefix.length < 29
+      ? `${platformPrefix} APIAPP`
+      : `${platformPrefix.slice(0, 28)} APIAPP`;
+
   const [formData, setFormData] = useState({
     apDetails: {
-      label: "B2B use only",
+      label: 'B2B use only',
       receiverId: receiverId,
       name: partnerValue,
-
     },
     requestId: id,
     userId: 1001,
-    environment: "PRD"
-  })
-  console.log("customerValue",customerValue)
+    environment: 'PRD',
+  });
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
 
-  const handleSubmit = (e)=>{
-    e.preventDefault()
-    console.log("customerValue",customerValue)
-    console.log("partnerValue",partnerValue)
-    console.log("receiverId",receiverId)
-    setFormData({...formData,apDetails:{name: partnerValue,receiverId:receiverId}})
-    createNewAPCode(formData)
-  }
+    setFormData((prevData) => ({
+      ...prevData,
+      apDetails: {
+        ...prevData.apDetails,
+        name: partnerValue,
+        receiverId: receiverId,
+        label: 'B2B use only',
+      },
+    }));
 
+    setIsSubmitted(true)
+    setTimeout(()=>{
+      setIsSubmitted(false)
+    },0)
+  };
 
-  return(
+  useEffect(() => {
+    console.log('Check if formData is changing:');
+    if(isSubmitted){
+      console.log('Check if formData is submited:', formData);
+      createNewAPCode(formData)
+    }
+  }, [formData]);
+
+  return (
     <>
       <Row>
         <div>
           <label>
             Customer Name
             <span style={{ color: 'red' }}>&nbsp;*</span>
-            </label>
-          <Form.Control as={"input"} id="customerName" name="customerName" value={customerValue} onChange={(e)=>{setCustomerValue(e.target.value)}}>
-
-          </Form.Control>
+          </label>
+          <Form.Control
+            as="input"
+            id="customerName"
+            name="customerName"
+            value={customerValue}
+            onChange={(e) => setCustomerValue(e.target.value)}
+          />
         </div>
+
         <div className="mt-3">
-          <label>Applicative Partner Name
+          <label>
+            Applicative Partner Name
             <span style={{ color: 'red' }}>&nbsp;*</span>
           </label>
-          <Form.Control as={"input"} id="applicativePartnerName" name="applicativePartnerName" Value={partnerValue} onChange={(e)=>{setPartnerValue(e.target.value)}}>
-              
-          </Form.Control>
-          <label style={{color:"grey"}}>
-            <i>APIAPP will be appened to the customer name (max: 35 character)</i>
+          <Form.Control
+            as="input"
+            id="applicativePartnerName"
+            name="applicativePartnerName"
+            value={platformPrefix}
+            onChange={(e) => setPlatformPrefix(e.target.value)}
+          />
+          <label style={{ color: 'grey' }}>
+            <i>APIAPP will be appended to the customer name (max: 35 characters)</i>
           </label>
-
         </div>
+
         <div className="mt-3">
-          <label>Receiver Id
+          <label>
+            Receiver Id
             <span style={{ color: 'red' }}>&nbsp;*</span>
           </label>
-          <Form.Control as={"input"} id="receiverId" name="receiverId" value={receiverId} onChange={(e)=>{setReceiverId(e.target.value)}}>
-
-          </Form.Control>
-          <label style={{color:"grey"}}>
-            <i>Customer identifier (max: 10 character)</i>
+          <Form.Control
+            as="input"
+            id="receiverId"
+            name="receiverId"
+            value={receiverId}
+            onChange={(e) => setReceiverId(e.target.value)}
+          />
+          <label style={{ color: 'grey' }}>
+            <i>Customer identifier (max: 10 characters)</i>
           </label>
         </div>
-        <div className="mt-4 d-flex justify-content-center" >
-          <button className="btn btn-danger" onClick={(e)=>handleSubmit(e)}> Create New </button>
+
+        <div className="mt-4 d-flex justify-content-center">
+          <button className="btn btn-danger" onClick={handleSubmit}>
+            Create New
+          </button>
         </div>
       </Row>
     </>
-  )
-}
+  );
+};
+
 
 const ExistingAPCodeCreation = ()=>{
   const [ApCode, setApCode] = useState("");
@@ -174,6 +295,7 @@ const ExistingAPCodeCreation = ()=>{
   const handleSubmit = (e)=>{
     e.preventDefault()
     createExistingAPCode({ApCode,id,userId})
+    // - if the request is successed close the modal otherwise stay there
     // onclose() 
   }
 

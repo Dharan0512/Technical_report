@@ -26,6 +26,9 @@ const ViewEnrichmentPage = ({ ids }) => {
     <>
       {/*grid system  */}
 
+      {/* <div style={{ textAlign: "right", float: "right", top: "0px",zIndex: "1"}}>
+        {"<<"}
+      </div> */}
       <div>
           <ViewEnrichTitle title={customerName} id={id}/>
       </div>

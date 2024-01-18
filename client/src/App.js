@@ -64,7 +64,7 @@ import RoadmapGanttChart from "./pages/roadmap/RoadmapGanttChart";
 import Enrichment from "./pages/enrichment/Enrichment";
 import Login from "./components/Common/Login";
 import ViewEnrichmentPage from "./pages/enrichment/ViewEnrichmentPage";
-
+import { useEnrichmentContext } from "./context/enrichmentContext/enrichmentContext";
 function App() {
   const location = useLocation();
   const [isHovered, setIsHovered] = useState(false);
@@ -78,7 +78,7 @@ function App() {
   const [isCustomerDropdownOpen, setCustomerDropdownOpen] = useState(false);
   const [isEnrichmentDropdownOpen, setEnrichmentDropdownOpen] = useState(false);
   const [isL3DropdownOpen, setL3DropdownOpen] = useState(false);
-
+  const {ClearEnrichmentData} = useEnrichmentContext() 
   const {id} = useParams(); // to use view enrichment page
 
   const handleRoadmapDropdownToggle = () => {
@@ -128,8 +128,15 @@ function App() {
     setCurrentMenuItem(item.toLowerCase());
   };
 
+  useEffect(()=>{
+    // clear all the data of array which is used to fetch from url.
+     ClearEnrichmentData()
+  },[id])
   useEffect(() => {
     const path = window.location.pathname;
+    console.log(
+      "path",path
+    )
   }, [isMenuVisible]);
   useEffect(() => {
     const path = window.location.pathname;

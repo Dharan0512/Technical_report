@@ -9,6 +9,8 @@ import {
   IconCircleCheck,
   IconCircleCheckFilled,
 } from "@tabler/icons-react";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 import CreateAPCodeModal from "./CreateAPCodeModal";
 import SkeletonLoading from "../Common/SkeletonLoading";
 export const EnrichmentInformationCard = ({ title }) => {
@@ -55,25 +57,163 @@ export const EnrichmentInformationCard = ({ title }) => {
   );
 };
 
+// export const CustomerApCode = ({ title }) => {
+//   const { getEnrichmentIdData,displayAPDetails,displayCustomerAPCodeDetails } = useEnrichmentContext();
+//   const { id, customerBpCode,customerApCode,platformName } = getEnrichmentIdData;
+//   const [showButton, setShowButton] = useState(false);
+//   const [isInfo, setIsInfo] = useState(false)
+
+//   const handleModal = ()=>{
+//     setShowButton(true)
+//   }
+//   useEffect(()=>{
+//     console.log("data",getEnrichmentIdData)
+//     if(customerApCode && (isInfo === false)){
+//       console.log("displayCustomer",displayCustomerAPCodeDetails)
+//       displayAPDetails(customerApCode)
+//       if(Object.keys(displayCustomerAPCodeDetails).length > 1){
+//         setIsInfo(true) // set isInfo to false if data is not empty
+//       }
+//     }
+//   },[customerApCode,displayCustomerAPCodeDetails])
+
+//   return (
+//     <>
+//       <Card>
+//         <Card.Title className="d-flex justify-content-start">
+//           <h3 className="titles">{title}</h3>
+//         </Card.Title>
+//         <Card.Body>
+//           {showButton && (
+//             <>
+//               <CreateAPCodeModal onClose={()=>setShowButton(false)}/>
+//             </>
+//           )}
+//           {isInfo ? (
+//           <>
+//             <DescriptonList>
+//               <Description dt={"Customer AP Code"} dd={displayCustomerAPCodeDetails.code} />
+//               <Description
+//                 dt={"Customer Name"}
+//                 dd={displayCustomerAPCodeDetails.label}
+//               />
+//               {/* <Description dt={"Receiver ID"} dd={platformName?.slice(0, 10) || ''} /> */}
+//               <Description dt={"Receiver ID"} dd={displayCustomerAPCodeDetails.receiverId} />
+//             </DescriptonList>
+//           </>
+//           ):(
+//             <>
+//             {!id && !displayCustomerAPCodeDetails.code && !isInfo ? (
+//               <SkeletonLoading count={3} height={16} width={"80%"} style={{marginTop: "10px"}} baseColor={"#f0f0f0"} highlightColor={"#e0e0e0"}/>
+//             ):(
+//             <>
+//               <Button
+//               variant="danger"
+//               size="md"
+//               style={{ borderRadius: "3px" }}
+//               onClick={() => handleModal()}
+//               >
+//                 <IconSquareRoundedPlusFilled size={15} />
+//                 &nbsp;CREATE/ADD
+//               </Button>
+//             </>
+//                 )}
+//             </>
+//           )}
+//         </Card.Body>
+//       </Card>
+//     </>
+//   );
+// };
+
 export const CustomerApCode = ({ title }) => {
-  const { getEnrichmentIdData,displayAPDetails,displayCustomerAPCodeDetails } = useEnrichmentContext();
-  const { id, customerBpCode,customerApCode } = getEnrichmentIdData;
+  const {
+    getEnrichmentIdData,
+    displayAPDetails,
+    displayCustomerAPCodeDetails,
+  } = useEnrichmentContext();
+  const { id, customerBpCode, customerApCode, platformName } =
+    getEnrichmentIdData;
   const [showButton, setShowButton] = useState(false);
-  const [isInfo, setIsInfo] = useState(false)
-  
-  const handleModal = ()=>{
-    setShowButton(true)
-  }
-  useEffect(()=>{
-    console.log("data",getEnrichmentIdData)
-    if(customerApCode && (isInfo === false)){
-      // displayAPDetails(customerApCode)
-      if(Object.keys(displayCustomerAPCodeDetails).length > 1){
-        setIsInfo(false) // set isInfo to false if data is not empty
+  const [isInfo, setIsInfo] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const handleModal = () => {
+    setShowButton(true);
+  };
+
+  useEffect(() => {
+    console.log("data", getEnrichmentIdData);
+    if(customerApCode && !isInfo) {
+      displayAPDetails(customerApCode);
+      console.log("displayCustomer", displayCustomerAPCodeDetails);
+      setIsLoading(true);
+      if(Object.keys(displayCustomerAPCodeDetails).length > 1) {
+        setIsInfo(true);
+        setIsLoading(false);
       }
     }
-  },[customerApCode,displayCustomerAPCodeDetails])
-  
+    // for display button
+    if(!customerApCode && customerBpCode){
+      setIsInfo(false);
+      setIsLoading(false);
+    }
+  }, [customerApCode, displayCustomerAPCodeDetails,customerBpCode]);
+
+  const renderLoading = () => {
+    if(isLoading) {
+      return (
+        <SkeletonLoading
+          count={3}
+          height={16}
+          width={"80%"}
+          style={{ marginTop: "10px" }}
+          baseColor={"#f1f0f0"}
+          highlightColor={"#e1e0e0"}
+        />
+      );
+    }
+    
+  };
+
+  const renderButton = ()=>{
+   if (true) {
+      return (
+        <Button
+          variant="danger"
+          size="md"
+          style={{ borderRadius: "4px" }}
+          onClick={handleModal}
+        >
+          <IconSquareRoundedPlusFilled size={15} />
+          &nbsp;CREATE/ADD
+        </Button>
+      );
+    } 
+  }
+  const renderDescription = () => {
+    if (!isInfo) {
+      return null;
+    }
+
+    return (
+      <DescriptonList>
+        <Description
+          dt={"Customer AP Code"}
+          dd={displayCustomerAPCodeDetails.code}
+        />
+        <Description
+          dt={"Customer Name"}
+          dd={displayCustomerAPCodeDetails.label}
+        />
+        <Description
+          dt={"Receiver ID"}
+          dd={displayCustomerAPCodeDetails.receiverId}
+        />
+      </DescriptonList>
+    );
+  };
+
   return (
     <>
       <Card>
@@ -82,40 +222,11 @@ export const CustomerApCode = ({ title }) => {
         </Card.Title>
         <Card.Body>
           {showButton && (
-            <>
-              <CreateAPCodeModal onClose={()=>setShowButton(false)}/>
-            </>
-          )} 
-          {isInfo ? (
-          <>
-            <DescriptonList>
-              <Description dt={"Customer AP Code"} dd={displayCustomerAPCodeDetails.code} />
-              <Description
-                dt={"Customer Name"}
-                dd={displayCustomerAPCodeDetails.label}
-              />
-              <Description dt={"Receiver ID"} dd={displayCustomerAPCodeDetails.receiverId} />
-            </DescriptonList>
-          </>
-          ):(
-            <>
-            {!id ? (
-              <SkeletonLoading count={3} height={16} width={"80%"} style={{marginTop: "10px"}} baseColor={"#f0f0f0"} highlightColor={"#e0e0e0"}/> 
-            ):(
-            <>
-              <Button
-              variant="danger"
-              size="md"
-              style={{ borderRadius: "3px" }}
-              onClick={() => handleModal()}
-              >
-                <IconSquareRoundedPlusFilled size={15} />
-                &nbsp;CREATE/ADD
-              </Button>
-            </>
-                )}
-            </>
+            <CreateAPCodeModal onClose={() => setShowButton(false)} />
           )}
+          {/* {isInfo ? renderDescription: renderButton()} */}
+          {isInfo && isLoading === false ? renderDescription()  
+            :  isLoading? renderLoading() : renderButton() }
         </Card.Body>
       </Card>
     </>
@@ -124,11 +235,19 @@ export const CustomerApCode = ({ title }) => {
 
 export const ThirdPartyDetails = ({ title }) => {
   const { getEnrichmentIdData } = useEnrichmentContext();
-  const {
-    platformApCode,
-    platformName,
-    platformEmail,
-  } = getEnrichmentIdData;
+  const { platformApCode, platformName, platformEmail } = getEnrichmentIdData;
+  const [isLoading, setIsLoading] = useState(true);
+  const renderContent = ()=>{
+    return(
+      <>
+        <DescriptonList>
+            <Description dt={"Third Party AP Code"} dd={platformApCode} />
+            <Description dt={"Thrid Party Name"} dd={platformName} />
+            <Description dt={"Thrid Party E-mail"} dd={platformEmail} />
+        </DescriptonList>
+      </>
+    )
+  }
   return (
     <>
       <Card>
@@ -139,11 +258,7 @@ export const ThirdPartyDetails = ({ title }) => {
             </div> */}
         </Card.Title>
         <Card.Body>
-            <DescriptonList>
-              <Description dt={"Third Party AP Code"} dd={platformApCode} />
-              <Description dt={"Thrid Party Name"} dd={platformName} />
-              <Description dt={"Thrid Party E-mail"} dd={platformEmail} />
-            </DescriptonList>
+          {renderContent()}
         </Card.Body>
       </Card>
     </>
@@ -214,12 +329,14 @@ export const ProductViewEnrichmentTable = ({ title }) => {
             <h3 className="titles">{title}</h3>
             <Button variant="primary" >Notify</Button>
           </div> */}
-    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-      <h3 className="titles" style={{ alignSelf: 'flex-start' }}>{title}</h3>
-      <div style={{ alignSelf: 'flex-end',marginRight: "10px" }}>
-        <Button variant="primary">Notify</Button>
-      </div>
-    </div>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <h3 className="titles" style={{ alignSelf: "flex-start" }}>
+              {title}
+            </h3>
+            <div style={{ alignSelf: "flex-end", marginRight: "10px" }}>
+              <Button variant="primary">Notify</Button>
+            </div>
+          </div>
         </Card.Title>
         <Card.Body>
           <Table className="table card-table table-vcenter table-hover table-bordered">
@@ -237,7 +354,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
             <tbody>
               <tr className="text-center">
                 <td>
-                  <IconCircleCheckFilled size={20} color="green" />
+                  {/* <IconCircleCheckFilled size={20} color="white"/> */}
+                  <FontAwesomeIcon icon={faCircleCheck} color="green" size="lg"/>
                 </td>
                 <td>BL Copy PDF</td>
                 <td>AK</td>

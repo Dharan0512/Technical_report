@@ -35,7 +35,10 @@ import {
      EXISTING_AP_CODE,
      EXISTING_AP_CODE_ERROR,
      DISPLAY_AP_CODE,
-     DISPLAY_AP_CODE_ERROR
+     DISPLAY_AP_CODE_ERROR,
+     CREATE_NEW_AP_CODE,
+     CREATE_NEW_AP_CODE_ERROR,
+     CLEAR_ENRICHMENT_DATA
     } from './enrichmentAction'
 import enrichmentReducer from "./enrichmentReducer"
 import axios from "axios";
@@ -412,41 +415,47 @@ const getEnrichmentRequestById = async (id)=>{
 // create AP code
 const createNewAPCode = async (data)=>{
     console.log("createNewData",data)
-    
+
     try {
         const response = await axiosInstance.post(
             enrichmentApi.createNewAPCodeAPI(),data
         )
+        const successMsg = "AP code created successfully"
         if(response.status === 200){
             dispatch({
-                type: DISPLAY_AP_CODE,
+                type: CREATE_NEW_AP_CODE,
                 payload: {
                     ...state,
-                    successMsg: "AP code created successfully"
+                    successMsg
                 }
             })
+            setTimeout(()=>{
+                handleShowAlert()
+            },1000)
         }
         console.log("response",response)
     } catch (error) {
         const errorMsg = error.response.data
         dispatch({
-                type: DISPLAY_AP_CODE_ERROR,
+                type:  DISPLAY_AP_CODE_ERROR,
                 payload: {
                     ...state,
                     errorMsg
                 }
             })
+            setTimeout(()=>{
+                handleShowAlert()
+            },1000)
         console.log("error",error)
     }
 }
 
 // exisiting ap code
-const createExistingAPCode = async (data)=>{
-    console.log("data",data)
+const createExistingAPCode = async (datas)=>{
     try {
-        const response = await axiosInstance.patch(
-            enrichmentApi.createExistingAPCodeAPI(),data
-        )
+        const response = await axiosInstance.patch(enrichmentApi.createExistingAPCodeAPI(),datas)
+            const data = response.data
+            console.log("data",data)
         const successMsg = "AP code created successfully"
         if(response.status === 200){
             dispatch({
@@ -456,15 +465,14 @@ const createExistingAPCode = async (data)=>{
                     successMsg
                 }
             })
-
             setTimeout(()=>{
                 handleShowAlert()
             },1000)
         }
         console.log("response",response)
     } catch (error) {
-        console.log("error",error.response.data)
-        const errorMsg = error.response.data
+        console.log("error",error)
+        const errorMsg = error
         dispatch({
             type: EXISTING_AP_CODE_ERROR,
             payload:{
@@ -507,6 +515,9 @@ const displayAPDetails = async (apcode)=>{
     }
 }
 
+const ClearEnrichmentData = ()=>{
+    dispatch({type: CLEAR_ENRICHMENT_DATA,payload:{...state}})
+}
     return(
         <EnrichmentContext.Provider value={{
             ...state,
@@ -531,7 +542,8 @@ const displayAPDetails = async (apcode)=>{
             getEnrichmentRequestById,
             createExistingAPCode,
             createNewAPCode,
-            displayAPDetails
+            displayAPDetails,
+            ClearEnrichmentData
         }}>
             {children}
         </EnrichmentContext.Provider>
