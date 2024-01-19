@@ -8,7 +8,7 @@ const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
   const {getEnrichmentRequestById,getEnrichmentIdData} = useEnrichmentContext()
   const {customerName} = getEnrichmentIdData
-  console.log("getEnrichmentIdData",getEnrichmentIdData)
+  // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{
     getEnrichmentRequestById(id)
   },[id])

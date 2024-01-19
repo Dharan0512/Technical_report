@@ -355,7 +355,7 @@ const EnrichmentTable = () => {
                               >
                                 <Link to={`/enrichment/show/${data.id}`}>
                                 {/* <a href={`http://localhost:3000/enrichment/show/${data.id}`} target="_blank"> */}
-                                  <IconEye className="icon-eye" />
+                                  <IconEye className="icon-eye"/>
                                 {/* </a> */}
                                 </Link>
                               </td>

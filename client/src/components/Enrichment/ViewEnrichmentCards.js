@@ -13,6 +13,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 import CreateAPCodeModal from "./CreateAPCodeModal";
 import SkeletonLoading from "../Common/SkeletonLoading";
+import { useParams } from "react-router-dom";
 export const EnrichmentInformationCard = ({ title }) => {
   const { getEnrichmentIdData } = useEnrichmentContext();
   const {
@@ -143,7 +144,7 @@ export const CustomerApCode = ({ title }) => {
   };
 
   useEffect(() => {
-    console.log("data", getEnrichmentIdData);
+    // console.log("data", getEnrichmentIdData);
     if(customerApCode && !isInfo) {
       displayAPDetails(customerApCode);
       console.log("displayCustomer", displayCustomerAPCodeDetails);
@@ -306,20 +307,36 @@ export const DataExtraction = ({ title }) => {
 };
 
 export const ProductViewEnrichmentTable = ({ title }) => {
-  const { getEnrichmentIdData } = useEnrichmentContext();
-  const {
-    id,
-    customerName,
-    customerBpCode,
-    representativeEmail,
-    representativeName,
-    loaScope,
-    status,
-    createdAt,
-    updatedAt,
-    loaCreationDate,
-    loaSignedDate,
-  } = getEnrichmentIdData;
+  const { getEnrichmentIdData,displayEnrichmentProducts,displayEnrichmentProductsList } = useEnrichmentContext();
+  const {id} = useParams()
+  // const {
+  //   id,
+  //   customerName,
+  //   customerBpCode,
+  //   representativeEmail,
+  //   representativeName,
+  //   loaScope,
+  //   status,
+  //   createdAt,
+  //   updatedAt,
+  //   loaCreationDate,
+  //   loaSignedDate,
+  // } = getEnrichmentIdData;
+
+  const MessageSetupButton = (label="", isDisabled=false,varient="primary")=>{
+    return(
+      <>
+          <Button variant={varient} size="sm" disabled={isDisabled}>
+            {label}
+          </Button>
+      </>
+    )
+  }
+  
+  console.log("displayEnrichmentProductsList",displayEnrichmentProductsList)
+  useEffect(()=>{
+    displayEnrichmentProducts(id)
+  },[id])
 
   return (
     <>
@@ -352,6 +369,33 @@ export const ProductViewEnrichmentTable = ({ title }) => {
               </tr>
             </thead>
             <tbody>
+              {displayEnrichmentProductsList.map((id)=>{
+                return (
+                  <tr className="text-center">
+                    <td>
+                      <FontAwesomeIcon icon={faCircleCheck} color="green" size="lg"/>
+                    </td>
+                    <td>
+                      {id.productName}
+                    </td>
+                    <td>
+                      {id.lead}
+                    </td>
+                    <td>
+                      {id.status}
+                    </td>
+                    <td>
+                      { id.isSetupRequired === "Y" ? id.prdMessageSetupAt === "" ? MessageSetupButton("Setup") : "view" : MessageSetupButton("Click",true) }
+                    </td>
+                    <td>
+                      {id.prdMessageSetupAt !== "" ? id.prdCustomerGroupingAt === "" ? MessageSetupButton("Clickme") : "view" : MessageSetupButton("Click",true,"danger")}
+                    </td>
+                    <td>
+                      {id.prdMessageSetupAt !== "" ? id.prdPartnerGroupingAt === "" ? MessageSetupButton("Clickme") : "view" : MessageSetupButton("Click",true,"danger")}
+                    </td>
+                  </tr>
+                )
+              })}
               <tr className="text-center">
                 <td>
                   {/* <IconCircleCheckFilled size={20} color="white"/> */}

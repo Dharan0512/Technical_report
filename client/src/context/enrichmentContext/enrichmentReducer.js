@@ -38,6 +38,9 @@ import {
   DISPLAY_AP_CODE,
   DISPLAY_AP_CODE_ERROR,
 
+  DISPLAY_ENRICHMENT_PRODUCTS_LIST,
+  DISPLAY_ENRICHMENT_PRODUCTS_LIST_ERROR,
+
   CLEAR_ENRICHMENT_DATA
 } from "./enrichmentAction";
 
@@ -339,6 +342,20 @@ const enrichmentReducer = (state, action) => {
       alertMsg: action.payload.errorMsg
     }
   }
+
+ if(action.type === DISPLAY_ENRICHMENT_PRODUCTS_LIST){
+   return{
+     ...state,
+     displayEnrichmentProductsList: action.payload.data.data,
+     displayEnrichmentProductsListCount: action.payload.data.count
+   }
+ }
+
+ if(action.type === DISPLAY_ENRICHMENT_PRODUCTS_LIST_ERROR){
+  return{
+    ...state,
+  }
+ }
 
 
   if(action.type === CLEAR_ENRICHMENT_DATA){

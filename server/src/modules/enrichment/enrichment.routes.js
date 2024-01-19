@@ -1,5 +1,5 @@
 import express from "express"
-import {  displayAPCodeDetails,createExistingApCode,getViewEnrichmentById, getEnrichmentRequest,getEnrichmentRequestDummy,getEnrichmentStatusFilterOption,getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest,createNewApCode} from "./enrichmentControllers.js"
+import { getProductsToEnrich, displayAPCodeDetails,createExistingApCode,getViewEnrichmentById, getEnrichmentRequest,getEnrichmentRequestDummy,getEnrichmentStatusFilterOption,getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest,createNewApCode} from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption } from "../common/commonApiControllers.js";
 const router = express.Router()
 
@@ -24,6 +24,12 @@ router.route("/apienrichment/apcode")
 
 // get apcode details
 router.route("/apienrichment/apcode/:id").get(displayAPCodeDetails)
+
+/*Products to enrich*/
+
+// - display products
+router.route("/apienrichment/products").get(getProductsToEnrich)
+
 
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)

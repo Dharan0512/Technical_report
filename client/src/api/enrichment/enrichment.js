@@ -22,6 +22,9 @@ export const enrichmentApi = {
    },
    getAPCodeAPI: (apCode)=>{
     return `/api/apienrichment/apcode/${apCode}`
+   },
+   getAPIEnrichmentProducts: ()=>{
+    return `/api/apienrichment/products`
    }
 
 }

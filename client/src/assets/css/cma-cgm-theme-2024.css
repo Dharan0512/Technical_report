@@ -636,3 +636,12 @@ h2 {
   margin-right: 15%;
 }
 
+.icon-eye:hover,.icon-eye:focus{
+  color: darkblue;
+  width: 30px;
+  height: 30px;
+  
+}
+.icon-eye{
+  transition: color 0.3s, width 0.2s, height 0.2s ;
+}

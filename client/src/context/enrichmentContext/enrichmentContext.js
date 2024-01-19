@@ -38,7 +38,9 @@ import {
      DISPLAY_AP_CODE_ERROR,
      CREATE_NEW_AP_CODE,
      CREATE_NEW_AP_CODE_ERROR,
-     CLEAR_ENRICHMENT_DATA
+     CLEAR_ENRICHMENT_DATA,
+     DISPLAY_ENRICHMENT_PRODUCTS_LIST,
+     DISPLAY_ENRICHMENT_PRODUCTS_LIST_ERROR
     } from './enrichmentAction'
 import enrichmentReducer from "./enrichmentReducer"
 import axios from "axios";
@@ -80,7 +82,9 @@ export const initialState = {
     platformDetailsCount: 0,
     isProductDetailLoading: false, 
     getEnrichmentIdData: [],
-    displayCustomerAPCodeDetails: {}
+    displayCustomerAPCodeDetails: {},
+    displayEnrichmentProductsList:[],
+    displayEnrichmentProductsListCount: 0,
 }
 
 
@@ -515,6 +519,31 @@ const displayAPDetails = async (apcode)=>{
     }
 }
 
+const displayEnrichmentProducts = async (id={})=>{
+    const range = "0-49"
+    // const id = 3
+    console.log("display context",id)
+    try {
+        const response = await axiosInstance.get(enrichmentApi.getAPIEnrichmentProducts(),{params: {id},headers:{range: range}})
+        const data = response.data
+        console.log("display context data",data)
+        if(response.status === 200){
+            dispatch({
+                type: DISPLAY_ENRICHMENT_PRODUCTS_LIST,
+                payload:{
+                    ...state,
+                    data
+                }
+            })
+        }
+    } catch (error) {
+        console.log("error",error)
+        const errorMsg = error.response.data
+        // const errorMsg = "error"
+        dispatch({ type: DISPLAY_ENRICHMENT_PRODUCTS_LIST_ERROR, payload: { ...state, errorMsg } })
+    }
+}
+
 const ClearEnrichmentData = ()=>{
     dispatch({type: CLEAR_ENRICHMENT_DATA,payload:{...state}})
 }
@@ -543,7 +572,8 @@ const ClearEnrichmentData = ()=>{
             createExistingAPCode,
             createNewAPCode,
             displayAPDetails,
-            ClearEnrichmentData
+            displayEnrichmentProducts,
+            ClearEnrichmentData,
         }}>
             {children}
         </EnrichmentContext.Provider>
