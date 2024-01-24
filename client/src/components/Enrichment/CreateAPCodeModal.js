@@ -13,11 +13,16 @@ import {
 import { IconCircleXFilled, IconClock } from "@tabler/icons-react";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import {toast} from "react-toastify"
+import { useParams } from "react-router-dom";
 // import GroupingSnippet from "./Grouping-Snippet.js";
 const notify = (str)=>{toast(str)}
+
+
 const CreateAPCodeModal = ({ onClose, data }) => {
   const [activeTab, setActiveTab] = useState("1");
-  const {showAlert,alertMsg} = useEnrichmentContext()
+  const {showAlert,alertMsg,displayAPDetails,getEnrichmentIdData,getEnrichmentRequestById} = useEnrichmentContext()
+  const {customerApCode} = getEnrichmentIdData;
+  const {id} = useParams()
   const handleTabSelect = (str)=>{
     setActiveTab(str.target.id)
   }
@@ -29,9 +34,12 @@ const CreateAPCodeModal = ({ onClose, data }) => {
     }
 
     if(alertMsg[0] === "AP code created successfully"){
+      getEnrichmentRequestById(id)
+      // displayAPDetails(customerApCode);
       onClose()
     }
   },[showAlert])
+
   return (
     <div>
       <Modal
@@ -71,19 +79,16 @@ const CreateAPCodeModal = ({ onClose, data }) => {
 
             </div>
             {/*  */}
-
             <div className="tab-content d-flex justify-content-center mt-4">
 
               {/* createNew  */}
               <div className={`tab-pane ${activeTab === "1"? "active" : ""}`} key={"1"}>
                 <CreateNew/>
               </div>
-
               {/* existing */}
               <div className={`tab-pane ${activeTab === "2"? "active" : ""}`} key={"2"}>
                 <ExistingAPCodeCreation/>
               </div>
-              {/* <ExistingAPCodeCreation/> */}
             </div>
           </div>
         </Modal.Body>
@@ -267,7 +272,7 @@ const CreateNew = () => {
             id="receiverId"
             name="receiverId"
             value={receiverId}
-            onChange={(e) => setReceiverId(e.target.value)}
+            onChange={(e) => setReceiverId(e.target.value.toLocaleUpperCase())}
           />
           <label style={{ color: 'grey' }}>
             <i>Customer identifier (max: 10 characters)</i>

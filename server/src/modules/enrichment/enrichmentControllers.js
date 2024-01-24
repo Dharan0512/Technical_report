@@ -242,9 +242,7 @@ const createNewApCode = async(req, res)=>{
   } catch (error) {
     const status = error.response.status
     const errorMsg = error.response.data.errors
-
     res.status(status).json(errorMsg)
-    
   }
 }
 
@@ -317,6 +315,29 @@ const getProductsToEnrich = async(req, res)=>{
   }
 }
 
+const acitvateMessageSetup = async(req, res)=>{
+  const body = JSON.stringify(req.body);
+      console.log("acitvateMessageSetup",body)
+  try {
+    const response = await retrieverAuthToken() 
+    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/messageSetup`,body,{
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      },
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+      // console.log("acitvateMessageSetup",error)
+    const status = error.response.status
+    const errorMsg = error.response.data.code
+    res.status(status).json(errorMsg)
+  }
+}
+
+
 export {
   getEnrichmentRequest,
   getEnrichmentRequestDummy,
@@ -329,5 +350,6 @@ export {
   createNewApCode,
   createExistingApCode,
   displayAPCodeDetails,
-  getProductsToEnrich
+  getProductsToEnrich,
+  acitvateMessageSetup
 }

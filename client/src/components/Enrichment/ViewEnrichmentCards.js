@@ -1,19 +1,35 @@
 import React, { useEffect, useState } from "react";
-import { Button, Card, Table } from "react-bootstrap";
+import { Button, Card, Dropdown, Table } from "react-bootstrap";
 import DescriptonList from "../Common/Description/DescriptonList";
 import Description from "../Common/Description/Description";
-import { IconChecks, IconSquareRoundedPlusFilled } from "@tabler/icons-react";
+import {
+  IconBellFilled,
+  IconBellRingingFilled,
+  IconChecks,
+  IconSquareRoundedPlusFilled,
+  IconDots,
+  IconCircleOff,
+  IconTrash,
+} from "@tabler/icons-react";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import {
   IconWorldDownload,
   IconCircleCheck,
   IconCircleCheckFilled,
 } from "@tabler/icons-react";
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCircleCheck } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCircleCheck } from "@fortawesome/free-solid-svg-icons";
 import CreateAPCodeModal from "./CreateAPCodeModal";
 import SkeletonLoading from "../Common/SkeletonLoading";
 import { useParams } from "react-router-dom";
+import { handleLeads, handleStatus } from "./utils";
+import { useHover } from "../../CustomHooks/useHover";
+import {toast} from "react-toastify"
+import { SetupLoader } from "../Common/utils";
+
+const notify = (message) => {
+        toast(message)
+  } 
 export const EnrichmentInformationCard = ({ title }) => {
   const { getEnrichmentIdData } = useEnrichmentContext();
   const {
@@ -133,7 +149,7 @@ export const CustomerApCode = ({ title }) => {
     displayAPDetails,
     displayCustomerAPCodeDetails,
   } = useEnrichmentContext();
-  const { id, customerBpCode, customerApCode, platformName } =
+  const { id, customerBpCode, customerApCode, platformName, setterLoader } =
     getEnrichmentIdData;
   const [showButton, setShowButton] = useState(false);
   const [isInfo, setIsInfo] = useState(false);
@@ -144,25 +160,30 @@ export const CustomerApCode = ({ title }) => {
   };
 
   useEffect(() => {
-    // console.log("data", getEnrichmentIdData);
-    if(customerApCode && !isInfo) {
+    console.log("customerAP code", isInfo, !isInfo);
+    if (customerApCode && !isInfo) {
       displayAPDetails(customerApCode);
       console.log("displayCustomer", displayCustomerAPCodeDetails);
       setIsLoading(true);
-      if(Object.keys(displayCustomerAPCodeDetails).length > 1) {
+      if (Object.keys(displayCustomerAPCodeDetails).length > 1) {
         setIsInfo(true);
         setIsLoading(false);
       }
     }
     // for display button
-    if(!customerApCode && customerBpCode){
+    if (!customerApCode && customerBpCode) {
       setIsInfo(false);
       setIsLoading(false);
     }
-  }, [customerApCode, displayCustomerAPCodeDetails,customerBpCode]);
+    // reload data
+    if (customerApCode && displayCustomerAPCodeDetails.code) {
+      setIsInfo(true)
+      setIsLoading(false)
+    }
+  }, [customerApCode, displayCustomerAPCodeDetails, customerBpCode,setterLoader]);
 
   const renderLoading = () => {
-    if(isLoading) {
+    if (isLoading || setterLoader) {
       return (
         <SkeletonLoading
           count={3}
@@ -174,11 +195,10 @@ export const CustomerApCode = ({ title }) => {
         />
       );
     }
-    
   };
 
-  const renderButton = ()=>{
-   if (true) {
+  const renderButton = () => {
+    if (true) {
       return (
         <Button
           variant="danger"
@@ -190,8 +210,8 @@ export const CustomerApCode = ({ title }) => {
           &nbsp;CREATE/ADD
         </Button>
       );
-    } 
-  }
+    }
+  };
   const renderDescription = () => {
     if (!isInfo) {
       return null;
@@ -215,6 +235,7 @@ export const CustomerApCode = ({ title }) => {
     );
   };
 
+  
   return (
     <>
       <Card>
@@ -226,8 +247,11 @@ export const CustomerApCode = ({ title }) => {
             <CreateAPCodeModal onClose={() => setShowButton(false)} />
           )}
           {/* {isInfo ? renderDescription: renderButton()} */}
-          {isInfo && isLoading === false ? renderDescription()  
-            :  isLoading? renderLoading() : renderButton() }
+          {isInfo && isLoading === false
+            ? renderDescription()
+            : isLoading || setterLoader === true
+            ? renderLoading()
+            : renderButton()}
         </Card.Body>
       </Card>
     </>
@@ -238,17 +262,17 @@ export const ThirdPartyDetails = ({ title }) => {
   const { getEnrichmentIdData } = useEnrichmentContext();
   const { platformApCode, platformName, platformEmail } = getEnrichmentIdData;
   const [isLoading, setIsLoading] = useState(true);
-  const renderContent = ()=>{
-    return(
+  const renderContent = () => {
+    return (
       <>
         <DescriptonList>
-            <Description dt={"Third Party AP Code"} dd={platformApCode} />
-            <Description dt={"Thrid Party Name"} dd={platformName} />
-            <Description dt={"Thrid Party E-mail"} dd={platformEmail} />
+          <Description dt={"Third Party AP Code"} dd={platformApCode} />
+          <Description dt={"Thrid Party Name"} dd={platformName} />
+          <Description dt={"Thrid Party E-mail"} dd={platformEmail} />
         </DescriptonList>
       </>
-    )
-  }
+    );
+  };
   return (
     <>
       <Card>
@@ -258,9 +282,7 @@ export const ThirdPartyDetails = ({ title }) => {
                 <Button variant='danger' size='sm' style={{borderRadius: "3px"}}><IconSquareRoundedPlusFilled size={15}/>&nbsp;CREATE/ADD</Button>
             </div> */}
         </Card.Title>
-        <Card.Body>
-          {renderContent()}
-        </Card.Body>
+        <Card.Body>{renderContent()}</Card.Body>
       </Card>
     </>
   );
@@ -307,51 +329,113 @@ export const DataExtraction = ({ title }) => {
 };
 
 export const ProductViewEnrichmentTable = ({ title }) => {
-  const { getEnrichmentIdData,displayEnrichmentProducts,displayEnrichmentProductsList } = useEnrichmentContext();
-  const {id} = useParams()
-  // const {
-  //   id,
-  //   customerName,
-  //   customerBpCode,
-  //   representativeEmail,
-  //   representativeName,
-  //   loaScope,
-  //   status,
-  //   createdAt,
-  //   updatedAt,
-  //   loaCreationDate,
-  //   loaSignedDate,
-  // } = getEnrichmentIdData;
+  const {
+    getEnrichmentIdData,
+    displayEnrichmentProducts,
+    displayEnrichmentProductsList,
+    messageSetupAPI,
+    displayCustomerAPCodeDetails,
+    showAlert,
+    alertMsg,
+    setterLoader
+  } = useEnrichmentContext();
+  const [isHovered, setIsHovered] = useState(false);
+  const [isSelected, setIsSelected] = useState(false);
+  const [selectedRow, setSelectedRow] = useState(null);
+  const [isHover, hoverProps] = useHover();
+  const { id } = useParams();
 
-  const MessageSetupButton = (label="", isDisabled=false,varient="primary")=>{
-    return(
+
+  const handleMessageSetupAPI = (req)=>{
+    if(displayCustomerAPCodeDetails.code){
+      messageSetupAPI({requestId: req.requestId, productId: req.productId, userId: 1001})
+    }else{
+      console.log("req",displayCustomerAPCodeDetails)
+      notify("Can't able to set message setup. Please create AP Code first")
+    }
+  }
+
+  const SetupButton = ({label = "", isDisabled = false, varient = "primary",req={},index,type}) => {
+    console.log("setup button card",req)
+    // setSelectedRow(()=>{index})
+    const handleButtonClick = ()=>{
+      setSelectedRow(index);
+      switch(type){
+        case 1:
+          handleMessageSetupAPI(req)
+          break;
+        case 2:
+          break;
+        case 3: 
+          break;
+      }
+    }
+    return (
       <>
-          <Button variant={varient} size="sm" disabled={isDisabled}>
-            {label}
-          </Button>
+        <Button
+          variant={varient}
+          size="xl"
+          className="btn btn-block"
+          disabled={isDisabled}
+          // onClick={()=>messageSetupAPI({requestId: req.requestId, productId: req.productId, userId: 1001})} 
+          onClick={handleButtonClick} 
+        >
+          {label}
+        </Button>
       </>
+    );
+  };
+
+  const handleLoader = ()=>{
+    return(
+      <SetupLoader/>
     )
   }
+
+  const handleChecks = () => {
+    return (
+      <>
+        <IconChecks color="green" />
+      </>
+    );
+  };
+
   
-  console.log("displayEnrichmentProductsList",displayEnrichmentProductsList)
+  console.log("displayEnrichmentProductsList", displayEnrichmentProductsList);
+
+  useEffect(() => {
+    displayEnrichmentProducts(id);
+  }, [id]);
+
   useEffect(()=>{
-    displayEnrichmentProducts(id)
-  },[id])
+     if(showAlert){
+      console.log("showAlert-card true",showAlert,alertMsg)
+      notify(alertMsg[0])
+      displayEnrichmentProducts(id)
+    }
+  },[showAlert])
+
 
   return (
     <>
       <Card>
         <Card.Title>
-          {/* <div>
-            <h3 className="titles">{title}</h3>
-            <Button variant="primary" >Notify</Button>
-          </div> */}
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <h3 className="titles" style={{ alignSelf: "flex-start" }}>
               {title}
             </h3>
-            <div style={{ alignSelf: "flex-end", marginRight: "10px" }}>
-              <Button variant="primary">Notify</Button>
+            <div
+              style={{ alignSelf: "flex-end", marginRight: "10px" }}
+              {...hoverProps}
+            >
+              <Button variant="primary">
+                Notify &nbsp;{" "}
+                {isHover ? (
+                  <IconBellRingingFilled size={20} />
+                ) : (
+                  <IconBellFilled size={20} />
+                )}
+              </Button>
             </div>
           </div>
         </Card.Title>
@@ -365,41 +449,103 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                 <th>STATUS</th>
                 <th>MESSAGE</th>
                 <th>CUSTOMER GROUPING</th>
-                <th>THRID PARTY GROUPING</th>
+                <th>3rd PARTY GROUPING</th>
+                <th style={{ width: "1px" }}></th>
               </tr>
             </thead>
             <tbody>
-              {displayEnrichmentProductsList.map((id)=>{
+              {displayEnrichmentProductsList.map((id,index) => {
+                console.log(
+                  "displayEnrichmentProducts",
+                  displayEnrichmentProductsList
+                );
                 return (
-                  <tr className="text-center">
+                  <tr className="text-center" key={index}>
                     <td>
-                      <FontAwesomeIcon icon={faCircleCheck} color="green" size="lg"/>
+                      <FontAwesomeIcon
+                        icon={faCircleCheck}
+                        color="green"
+                        size="lg"
+                      />
+                    </td>
+                    <td>{id.productName}</td>
+                    <td
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      title={id.lead}
+                    >
+                      {/* {id.lead} */}
+                      {handleLeads(id.lead.split(","))}
                     </td>
                     <td>
-                      {id.productName}
+                      {/* {id.status} */}
+                      {handleStatus(id.status)}
+                    </td>
+                    {/* message setup */}
+                    <td 
+                      className="text-center"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      title={`${id.prdMessageSetupAt}`}
+                    >
+                      { (setterLoader &&
+                       index === selectedRow)  ? handleLoader()  : (
+                        id.isSetupRequired === "Y" 
+                        ? id.prdMessageSetupAt === ""
+                        ? SetupButton({label: "Setup",req: id,index: index, type: 1})
+                        : handleChecks() 
+                        // : handleLoader()
+                        : SetupButton({label: "Setup", isDisabled: true})
+                        )}
+                    </td>
+                    {/* customer grouping*/}
+                    <td
+                      className="text-center"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      title={`${id.prdCustomerGroupingAt}`}
+                    >
+                      {/* {id.prdMessageSetupAt !== "" ? id.prdCustomerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L1",true,"danger")} */}
+                      {id.prdMessageSetupAt !== ""
+                        ? id.prdCustomerGroupingAt !== ""
+                          ? handleChecks()
+                          : id.prdMessageSetupAt
+                          ? SetupButton({label: "Group L1", isDisabled: false, varient: "danger", index: index})
+                          : SetupButton({label: "Group L1", isDisabled: true, varient: "danger"})
+                        : SetupButton({label: "Group L1",isDisabled:  true, varient: "danger"})}
+                    </td>
+                    {/* partner grouping*/}
+                    <td>
+                      {/* {id.prdMessageSetupAt !== "" ? id.prdPartnerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L2",true,"danger")} */}
+                      {id.prdMessageSetupAt !== ""
+                        ? id.prdPartnerGroupingAt !== ""
+                          ? handleChecks()
+                          : id.prdCustomerGroupingAt
+                          ? SetupButton({label: "Group L1", isDisabled: false, varient:"danger"})
+                          : SetupButton({label: "Group L2", isDisabled: true, varient: "danger"})
+                        : SetupButton({label: "Group L2",isDisabled: true, varient: "danger"})}
                     </td>
                     <td>
-                      {id.lead}
-                    </td>
-                    <td>
-                      {id.status}
-                    </td>
-                    <td>
-                      { id.isSetupRequired === "Y" ? id.prdMessageSetupAt === "" ? MessageSetupButton("Setup") : "view" : MessageSetupButton("Click",true) }
-                    </td>
-                    <td>
-                      {id.prdMessageSetupAt !== "" ? id.prdCustomerGroupingAt === "" ? MessageSetupButton("Clickme") : "view" : MessageSetupButton("Click",true,"danger")}
-                    </td>
-                    <td>
-                      {id.prdMessageSetupAt !== "" ? id.prdPartnerGroupingAt === "" ? MessageSetupButton("Clickme") : "view" : MessageSetupButton("Click",true,"danger")}
+                      <Dropdown>
+                        <Dropdown.Toggle variant="outline" id="dropdown-basic">
+                          <IconDots size={10} role="button" />
+                        </Dropdown.Toggle>
+                        <Dropdown.Menu style={{position: "relative", whiteSpace: "normal" }} className="small-width">
+                          <Dropdown.Item href="#" className="small-width"><IconCircleOff size={20} color="black"/>&nbsp;&nbsp;Block</Dropdown.Item>
+                          <Dropdown.Item href="#" className="small-width"><IconTrash size={20}/>&nbsp;&nbsp;Cancel</Dropdown.Item>
+                        </Dropdown.Menu>
+                      </Dropdown>
                     </td>
                   </tr>
-                )
+                );
               })}
-              <tr className="text-center">
+              {/* <tr className="text-center">
                 <td>
-                  {/* <IconCircleCheckFilled size={20} color="white"/> */}
-                  <FontAwesomeIcon icon={faCircleCheck} color="green" size="lg"/>
+                  <FontAwesomeIcon
+                    icon={faCircleCheck}
+                    color="green"
+                    size="lg"
+                  />
                 </td>
                 <td>BL Copy PDF</td>
                 <td>AK</td>
@@ -461,7 +607,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                     Group L2
                   </Button>
                 </td>
-              </tr>
+              </tr> */}
             </tbody>
           </Table>
         </Card.Body>

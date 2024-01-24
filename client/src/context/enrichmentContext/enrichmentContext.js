@@ -40,7 +40,12 @@ import {
      CREATE_NEW_AP_CODE_ERROR,
      CLEAR_ENRICHMENT_DATA,
      DISPLAY_ENRICHMENT_PRODUCTS_LIST,
-     DISPLAY_ENRICHMENT_PRODUCTS_LIST_ERROR
+     DISPLAY_ENRICHMENT_PRODUCTS_LIST_ERROR,
+
+     ACTIVATE_MESSAGE_SETUP_BEGIN,
+     ACTIVATE_MESSAGE_SETUP,
+     ACTIVATE_MESSAGE_SETUP_ERROR,
+     DISPLAY_AP_CODE_BEGIN
     } from './enrichmentAction'
 import enrichmentReducer from "./enrichmentReducer"
 import axios from "axios";
@@ -76,8 +81,9 @@ export const initialState = {
     platformDetailsFill:[],
     platformDetailsList: [],
     showAlert : false,
+    setterLoader: false,
     isPlatformListLoading: false,
-    alertMsg : "",
+    alertMsg : [],
     platformInformationById: [],
     platformDetailsCount: 0,
     isProductDetailLoading: false, 
@@ -450,6 +456,7 @@ const createNewAPCode = async (data)=>{
             setTimeout(()=>{
                 handleShowAlert()
             },1000)
+            
         console.log("error",error)
     }
 }
@@ -466,7 +473,7 @@ const createExistingAPCode = async (datas)=>{
                 type: EXISTING_AP_CODE,
                 payload: {
                     ...state,
-                    successMsg
+                    data
                 }
             })
             setTimeout(()=>{
@@ -494,6 +501,13 @@ const createExistingAPCode = async (datas)=>{
 const displayAPDetails = async (apcode)=>{
     console.log("apcode",apcode)
     try {
+         dispatch({
+            type: DISPLAY_AP_CODE_BEGIN,
+                payload: {
+                    ...state,
+                    
+                }
+            })
        const response = await axiosInstance.get(enrichmentApi.getAPCodeAPI(apcode)) 
         const data = response.data
         if(response.status === 200){
@@ -544,6 +558,40 @@ const displayEnrichmentProducts = async (id={})=>{
     }
 }
 
+// message setup api
+const messageSetupAPI = async (body)=>{
+    try {
+        dispatch({
+            type: ACTIVATE_MESSAGE_SETUP_BEGIN,
+            payload:{
+                ...state
+            }
+        })
+        const response = await axiosInstance.post(enrichmentApi.activateMessageSetup(),body)
+        const data = response.data
+        console.log("messageSetup context",data)
+        if(response.status === 200){
+            dispatch({
+                type: ACTIVATE_MESSAGE_SETUP,
+                payload:{
+                    ...state,
+                    data
+                }
+            })
+             setTimeout(()=>{
+                handleShowAlert()
+            },1000)
+        }
+    }catch (error) {
+        console.log("message setup error",error) 
+        const errorMsg = error.response.data
+        dispatch({type: ACTIVATE_MESSAGE_SETUP_ERROR,payload:{ ...state, errorMsg}})
+         setTimeout(()=>{
+                handleShowAlert()
+            },1000)
+    }
+}
+
 const ClearEnrichmentData = ()=>{
     dispatch({type: CLEAR_ENRICHMENT_DATA,payload:{...state}})
 }
@@ -574,6 +622,7 @@ const ClearEnrichmentData = ()=>{
             displayAPDetails,
             displayEnrichmentProducts,
             ClearEnrichmentData,
+            messageSetupAPI
         }}>
             {children}
         </EnrichmentContext.Provider>

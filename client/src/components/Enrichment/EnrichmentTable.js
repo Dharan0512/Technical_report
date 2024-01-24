@@ -14,6 +14,7 @@ import NewEnrichmentForm from "./NewEnrichmentForm";
 import { usePagination } from "../../CustomHooks/usePagination";
 import ScrollBar from "react-perfect-scrollbar";
 import { Link } from "react-router-dom";
+import { handleLeads, handleStatus } from "./utils";
 
 const EnrichmentTable = () => {
   const {
@@ -108,31 +109,37 @@ const EnrichmentTable = () => {
     setNewFormModal(false);
   };
 
-  const handleLeads = (data) => {
-    return data.map((char, index) => {
-      if (data.length >= 2) {
-        if (index <= 1) {
-          return (
-            <>
-              <span className="avatar avatar-sm round icon-eye">
-                {`${char[0][0]}...`}
-              </span>
-            </>
-          );
-        }
-      } else {
-        return (
-          <>
-            <span className="avatar avatar-sm round">
-              {`${char[0][0]}&nsbp;`}
-            </span>
-          </>
-        );
-      }
-    });
-  };
 
+//NOTE: changed to utils handleLeads 
+  // const handleLeads = (data) => {
+  //   return data.map((char, index) => {
+  //     if (data.length >= 2) {
+  //       if (index <= 1) {
+  //         return (
+  //           <>
+  //             <span className="avatar avatar-sm round icon-eye">
+  //               {`${char[0][0]}...`}
+  //             </span>
+  //           </>
+  //         );
+  //       }
+  //     } else {
+  //       return (
+  //         <>
+  //           <span className="avatar avatar-sm round">
+  //             {`${char[0][0]}&nsbp;`}
+  //           </span>
+  //         </>
+  //       );
+  //     }
+  //   });
+  // };
+
+  
   // table header column and td column data mapping
+ 
+
+ 
   const TableDataMapping = () => {
     const finalData = [];
     const headerValue = headData1;
@@ -328,7 +335,7 @@ const EnrichmentTable = () => {
                     >
                   {/*headData1 is async code  */}
                       {headData1.map((column, colIndex) => {
-                        // console.log("headData1col",column,headData1.lastIndexOf)
+                        console.log("headData1col",column,headData1.lastIndexOf(),data[column[0]],column[0] == "status")
                         if (column[0] === "projectLeads") {
                           return (
                             <React.Fragment key={colIndex}>
@@ -344,7 +351,17 @@ const EnrichmentTable = () => {
                               </td>
                           </React.Fragment>
                           );
-                        } else if (column[0] === "view") {
+                        }else if(column[0] == 'status'){
+                          return(
+                          <React.Fragment key={colIndex}>
+                            <td
+                              className="text-center border-end"
+                            >
+                              {handleStatus(data[column[0]])}
+                            </td>
+                          </React.Fragment>
+                          )
+                        }else if (column[0] === "view") {
                           return (
                             <React.Fragment key={colIndex}>
                               <td

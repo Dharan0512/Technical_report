@@ -229,9 +229,10 @@ body {
 
 .btn {
     --tblr-btn-font-size: var(--tblr-body-font-size);
-    --tblr-btn-font-weight: normal;
+    --tblr-btn-font-weight: bold;
     --tblr-btn-border-radius: 0;
-    --tblr-btn-border-width: 0;
+    --tblr-btn-border-width: 0px;
+    border-radius: 4px;
 }
 
 .table{
@@ -644,4 +645,13 @@ h2 {
 }
 .icon-eye{
   transition: color 0.3s, width 0.2s, height 0.2s ;
+}
+
+.dropdown-item.small-width {
+    padding-left: 20px;
+}
+
+.dropdown-menu.small-width{
+  min-width: 40px;
+  max-width: 100px;
 }

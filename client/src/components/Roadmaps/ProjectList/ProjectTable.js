@@ -123,7 +123,7 @@ const ProjectTable = ({ itemsPerPage, urlId }) => {
     }
     return(
       <>
-      {returnType==="icon"?icon:color}
+        {returnType==="icon"?icon:color}
       </>
     )
   }

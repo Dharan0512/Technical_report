@@ -93,7 +93,7 @@ const PartnerInformation = ({urlId}) => {
               <Description dt={"Global Account"} status={["red", partnerInformation.partnerGaFlag]} />
               ):(
                 <Description dt={"Global Account"} status={["green", partnerInformation.partnerGaFlag]} />
-                )
+              )
           }
         </DescriptonList>
       </Card.Body>

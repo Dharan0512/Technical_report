@@ -1,5 +1,5 @@
 import express from "express"
-import { getProductsToEnrich, displayAPCodeDetails,createExistingApCode,getViewEnrichmentById, getEnrichmentRequest,getEnrichmentRequestDummy,getEnrichmentStatusFilterOption,getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest,createNewApCode} from "./enrichmentControllers.js"
+import { acitvateMessageSetup, getProductsToEnrich, displayAPCodeDetails,createExistingApCode,getViewEnrichmentById, getEnrichmentRequest,getEnrichmentRequestDummy,getEnrichmentStatusFilterOption,getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest,createNewApCode} from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption } from "../common/commonApiControllers.js";
 const router = express.Router()
 
@@ -30,10 +30,12 @@ router.route("/apienrichment/apcode/:id").get(displayAPCodeDetails)
 // - display products
 router.route("/apienrichment/products").get(getProductsToEnrich)
 
+router.route("/apienrichment/messagesetup").post(acitvateMessageSetup)
 
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)
 
+// message setup
 
 
 export default router;

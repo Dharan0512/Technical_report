@@ -25,8 +25,10 @@ export const enrichmentApi = {
    },
    getAPIEnrichmentProducts: ()=>{
     return `/api/apienrichment/products`
+   },
+   activateMessageSetup: ()=>{
+     return  `/api/apienrichment/messagesetup`
    }
-
 }
 
 export const enrichmentFilterListApi = {

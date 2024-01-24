@@ -24,7 +24,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
               </div>
             <div style={{marginLeft: "42%"}}>
                 <Link to={"/enrichment"}>
-                  <Button className='btn'>Manage Enrichment</Button> 
+                  <Button className='btn btn-block' size='xl'>Manage Enrichment</Button> 
                 </Link>
             </div>
             </div>

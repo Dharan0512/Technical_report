@@ -35,13 +35,18 @@ import {
 
   EXISTING_AP_CODE_ERROR,
   EXISTING_AP_CODE,
+  DISPLAY_AP_CODE_BEGIN,
   DISPLAY_AP_CODE,
   DISPLAY_AP_CODE_ERROR,
 
   DISPLAY_ENRICHMENT_PRODUCTS_LIST,
   DISPLAY_ENRICHMENT_PRODUCTS_LIST_ERROR,
 
-  CLEAR_ENRICHMENT_DATA
+  CLEAR_ENRICHMENT_DATA,
+
+  ACTIVATE_MESSAGE_SETUP_BEGIN,
+  ACTIVATE_MESSAGE_SETUP_ERROR,
+  ACTIVATE_MESSAGE_SETUP
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -289,13 +294,7 @@ const enrichmentReducer = (state, action) => {
     }
   }
 
-  if(action.type === HANDLE_ALERT ){
-    return{
-      ...state,
-      showAlert: false,
-      alertMsg: ""
-    }
-  }
+ 
   if(action.type === GET_ENRICHMENT_ID_DATA){
     return{
       ...state,
@@ -307,7 +306,7 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       showAlert: true,
-      alertMsg: [action.payload.data]
+      alertMsg: [action.payload.successMsg]
     }
   }
 
@@ -324,13 +323,20 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       showAlert: true,
-      alertMsg: [action.payload.successMsg]
+      alertMsg: ["AP code created successfully"]
     }
   }
 
+  if(action.type === DISPLAY_AP_CODE_BEGIN){
+    return{
+      ...state,
+      setterLoader: true,
+    }
+  }
   if(action.type === DISPLAY_AP_CODE){
     return{
       ...state,
+      setterLoader: false,
       displayCustomerAPCodeDetails: action.payload.data
     }
   }
@@ -357,11 +363,43 @@ const enrichmentReducer = (state, action) => {
   }
  }
 
+ if(action.type === ACTIVATE_MESSAGE_SETUP_BEGIN){
+  return{
+    ...state,
+    setterLoader: true,
+  }
+ }
+ if(action.type === ACTIVATE_MESSAGE_SETUP){
+  return{
+    ...state,
+    showAlert: true,
+    setterLoader: false,
+    alertMsg: ["Enrichment Message Setup Completed"] 
+  }
+ }
+
+ if(action.type === ACTIVATE_MESSAGE_SETUP_ERROR){
+  return{
+    ...state,
+    showAlert: true,
+    setterLoader: false,
+    alertMsg: [action.payload.errorMsg]
+  }
+ }
+
 
   if(action.type === CLEAR_ENRICHMENT_DATA){
     return{
       ...state,
       displayCustomerAPCodeDetails: {}
+    }
+  }
+
+   if(action.type === HANDLE_ALERT ){
+    return{
+      ...state,
+      showAlert: false,
+      alertMsg: []
     }
   }
 };
