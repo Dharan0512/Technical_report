@@ -9,7 +9,8 @@ import {
   useParams,
   useSearchParams,
   useLocation,
-  Navigate,
+  useNavigate,
+  Outlet
 } from "react-router-dom";
 import CustomNav from "./components/Common/VerticalNav";
 // import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
@@ -39,6 +40,7 @@ import {
   IconCloudComputing,
   IconWebhook,
   Icon24Hours,
+  IconUser,
 } from "@tabler/icons-react";
 
 
@@ -50,6 +52,7 @@ import {
   NavDropdown,
   Card,
   Container,
+  Dropdown,
 } from "react-bootstrap";
 
 // Styles
@@ -65,8 +68,10 @@ import Enrichment from "./pages/enrichment/Enrichment";
 import Login from "./components/Common/Login";
 import ViewEnrichmentPage from "./pages/enrichment/ViewEnrichmentPage";
 import { useEnrichmentContext } from "./context/enrichmentContext/enrichmentContext";
+import { useLoginContext } from "./context/loginContext/loginContext";
 function App() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [isHovered, setIsHovered] = useState(false);
   const [currentMenuItem, setCurrentMenuItem] = useState("");
   const [isMenuVisible, setIsMenuVisible] = useState(true);
@@ -79,6 +84,7 @@ function App() {
   const [isEnrichmentDropdownOpen, setEnrichmentDropdownOpen] = useState(false);
   const [isL3DropdownOpen, setL3DropdownOpen] = useState(false);
   const {ClearEnrichmentData} = useEnrichmentContext() 
+  const {logoutUser} = useLoginContext()
   const {id} = useParams(); // to use view enrichment page
 
   const handleRoadmapDropdownToggle = () => {
@@ -121,6 +127,10 @@ function App() {
     setIsHovered(false);
   };
 
+  const removeUserFromLocalStorage = ()=>{
+    localStorage.removeItem("auth")
+    navigate("/login")
+  }
   // const location = useLocation();
   // const [useSearchParams, setSearchParams] = useSearchParams();
 
@@ -165,7 +175,7 @@ function App() {
         
         {/* header */}
         <header
-          className="navbar navbar-expand-md navbar-light d-print-none"
+          className="navbar navbar-expand-md navbar-light d-print-none justify-content-between"
           id="nav-top"
         >
             {/* new font logo */}
@@ -183,6 +193,17 @@ function App() {
               </a>
             </h1>
           </div>
+          {/* <div className="d-flex order-lg-2 ml-auto py-3"><h2>User</h2></div> */}
+            <div className="d-flex py-2 mt-2">
+              <Dropdown>
+                        <Dropdown.Toggle variant="outline" id="dropdown-basic">
+                              <IconUser/> <h2>User</h2> <IconArrowBadgeDownFilled className="mt-1"/>
+                        </Dropdown.Toggle>
+                        <Dropdown.Menu style={{position: "relative", whiteSpace: "normal" }} className="small-width">
+                          <Dropdown.Item href="#" className="small-width" onClick={removeUserFromLocalStorage}>Logout</Dropdown.Item>
+                        </Dropdown.Menu>
+                      </Dropdown>
+            </div>
           </header>
           <div className="page-wrapper">
             <div id="wrapper" className={`toggled `}>
@@ -424,15 +445,15 @@ function App() {
                     <NavDropdown.Item
                       as={Link}
                       to="/enrichment"
-                      // className={
-                      //   location.pathname === "/projects" ? "active" : ""
-                      // }
+                      className={
+                        location.pathname === "/enrichment" ? "active" : ""
+                      }
                     >
                       Manage Onboarding
                     </NavDropdown.Item>
                     <NavDropdown.Item
                       as={Link}
-                      to="/newprojects"
+                      to="/enrichment"
                       // className={
                       //   location.pathname === "/newprojects" ? "active" : ""
                       // }
@@ -512,6 +533,7 @@ function App() {
                           path={"/enrichment/show/:id"}
                           element={<ViewEnrichmentPage ids={id}/>}
                         />
+                        
                       </Routes>
                     </div>
                   </div>

@@ -1,20 +1,14 @@
 import React, { useEffect, useState } from "react";
 import {
   Modal,
-  Table,
   Button,
   Form,
-  Tab,
-  NavItem,
-  Nav,
   Row,
   Col
 } from "react-bootstrap";
-import { IconCircleXFilled, IconClock } from "@tabler/icons-react";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import {toast} from "react-toastify"
 import { useParams } from "react-router-dom";
-// import GroupingSnippet from "./Grouping-Snippet.js";
 const notify = (str)=>{toast(str)}
 
 

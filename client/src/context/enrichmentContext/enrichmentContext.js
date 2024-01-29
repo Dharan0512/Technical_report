@@ -1,4 +1,4 @@
-import React,{useContext,useReducer} from 'react'
+import React,{useContext,useReducer,useMemo} from 'react'
 
 import {
      HANDLE_COLUMN_CHANGE,
@@ -595,8 +595,8 @@ const messageSetupAPI = async (body)=>{
 const ClearEnrichmentData = ()=>{
     dispatch({type: CLEAR_ENRICHMENT_DATA,payload:{...state}})
 }
-    return(
-        <EnrichmentContext.Provider value={{
+
+const contextValue = useMemo(()=>({
             ...state,
             handleColumnChange,
             handleColumnChangeDefault,
@@ -623,7 +623,64 @@ const ClearEnrichmentData = ()=>{
             displayEnrichmentProducts,
             ClearEnrichmentData,
             messageSetupAPI
-        }}>
+}),[
+            state,
+            handleColumnChange,
+            handleColumnChangeDefault,
+            handleColumnDragChange,
+            displayAllEnrichmentRequest,
+            displayEnrichmentDataSuccess,
+            handleChangeFilter,
+            handleChangeNewFormInput,
+            ProjectSearchFilter,
+            // filter
+            enrichmentFilterListOption,
+            getPlatformDetails,
+            getPlatformDetailsClear,
+            // view products
+            displayPlatformDetailsById,
+            getPlatformDetailsWithName,
+            // create enrichment req
+            createNewEnrichmentRequest,
+            handleShowAlert,
+            getEnrichmentRequestById,
+            createExistingAPCode,
+            createNewAPCode,
+            displayAPDetails,
+            displayEnrichmentProducts,
+            ClearEnrichmentData,
+            messageSetupAPI
+])
+    return(
+        // <EnrichmentContext.Provider value={{
+        //     ...state,
+        //     handleColumnChange,
+        //     handleColumnChangeDefault,
+        //     handleColumnDragChange,
+        //     displayAllEnrichmentRequest,
+        //     displayEnrichmentDataSuccess,
+        //     handleChangeFilter,
+        //     handleChangeNewFormInput,
+        //     ProjectSearchFilter,
+        //     // filter
+        //     enrichmentFilterListOption,
+        //     getPlatformDetails,
+        //     getPlatformDetailsClear,
+        //     // view products
+        //     displayPlatformDetailsById,
+        //     getPlatformDetailsWithName,
+        //     // create enrichment req
+        //     createNewEnrichmentRequest,
+        //     handleShowAlert,
+        //     getEnrichmentRequestById,
+        //     createExistingAPCode,
+        //     createNewAPCode,
+        //     displayAPDetails,
+        //     displayEnrichmentProducts,
+        //     ClearEnrichmentData,
+        //     messageSetupAPI
+        // }}>
+        <EnrichmentContext.Provider value={contextValue}>
             {children}
         </EnrichmentContext.Provider>
     )

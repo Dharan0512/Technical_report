@@ -1,21 +1,170 @@
-import React from 'react'
-import { Modal } from 'react-bootstrap'
-const CustomerGroupingModal = () => {
+import { IconTrash } from '@tabler/icons-react'
+import { IconTrashFilled } from '@tabler/icons-react'
+import React,{useState, useEffect} from 'react'
+import { Col,Row, Modal, Button,Table } from 'react-bootstrap'
+import ReactPaginate from 'react-paginate'
+const CustomerGroupingModal = ({itemsPerPage,onClose}) => {
+  const [currentItems, setCurrentItems] = useState(null);
+  const [pageCount, setPageCount] = useState(0);
+  // Here we use item offsets; we could also use page offsets
+  // following the API or data you're working with.
+  const [itemOffset, setItemOffset] = useState(0);
+
+  const handlePageClick = (event) => {
+    const newOffset = (event.selected * itemsPerPage) % 15;
+    setItemOffset(newOffset);
+  };
+
+  const messageProductCount = 30;
+
+  useEffect(()=>{
+    const endOffset = itemOffset + itemsPerPage;
+    // setCurrentItems(.slice(itemOffset, endOffset));
+    setPageCount(Math.ceil(15 / itemsPerPage));
+  },[itemOffset,itemsPerPage])
   return (
-    <div>
-        <Modal show size='xl'>
-            <div class="d-flex mt-4 justify-content-between modal-head">
+    <>
+        <Modal show size='lg' onHide={onClose} fullscreen>
+            <div className="d-flex mt-2 justify-content-between">
           <div></div>
          {/* <div class="justify-content-center mt-4"><h2>Applicative partner </h2></div> */}
-         <div class="mt-4" onClick={()=>onClose()}><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-circle-x-filled" id="close-btn"><path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-6.489 5.8a1 1 0 0 0 -1.218 1.567l1.292 1.293l-1.292 1.293l-.083 .094a1 1 0 0 0 1.497 1.32l1.293 -1.292l1.293 1.292l.094 .083a1 1 0 0 0 1.32 -1.497l-1.292 -1.293l1.292 -1.293l.083 -.094a1 1 0 0 0 -1.497 -1.32l-1.293 1.292l-1.293 -1.292l-.094 -.083z" fill="currentColor" stroke-width="0"></path></svg></div></div>
+         <div className="mt-1" onClick={()=>onClose()}><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-circle-x-filled" id="close-btn"><path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-6.489 5.8a1 1 0 0 0 -1.218 1.567l1.292 1.293l-1.292 1.293l-.083 .094a1 1 0 0 0 1.497 1.32l1.293 -1.292l1.293 1.292l.094 .083a1 1 0 0 0 1.32 -1.497l-1.292 -1.293l1.292 -1.293l.083 -.094a1 1 0 0 0 -1.497 -1.32l-1.293 1.292l-1.293 -1.292l-.094 -.083z" fill="currentColor" stroke-width="0"></path></svg></div></div>
          <Modal.Body>
             {/* two seperate component */}
-            <div className="d-flex">
-                
-            </div>
+            <Row>
+            <Col xs={7}>
+                <h3>Existing Message Grouping</h3>
+              <div className="d-flex justify-content-between">
+                <div className='mt-4'>
+                  <Button variant='danger'>PRICIN</Button> 
+                </div>
+                <div className='justify-content-end'>
+                  <label>Search</label>
+                 <input type='text' className='form-inputbox form-control'></input>
+                </div>
+              </div>
+              {/* table */}
+              <Table className="table card-table table-vcenter table-hover table-bordered mt-4">
+                <thead>
+                  <tr className='text-center'>
+                    <th></th>
+                    <th>PARTNER CODE</th>
+                    <th>NAME</th>
+                    <th>ADDRESS</th>
+                    <th>TOWN</th>
+                    <th>COUNTRY</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <input type='checkbox' className='form-check-input'></input>
+                    </td>
+                    <td>0007006423</td>
+                    <td>GIVVEN LOGISTICS PRIVATE LIMITED</td>
+                    <td>NEW 15 OLD 7 RAKIAYAPA STREET</td>
+                    <td>CHENNAI</td>
+                    <td>IN</td>
+                    <td> 
+                      <div>
+                        <IconTrash role='button' size={20}/>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type='checkbox' className='form-check-input'></input>
+                    </td>
+                    <td>0007006423</td>
+                    <td>GIVVEN LOGISTICS PRIVATE LIMITED</td>
+                    <td>NEW 15 OLD 7 RAKIAYAPA STREET</td>
+                    <td>CHENNAI</td>
+                    <td>IN</td>
+                    <td> 
+                      <div>
+                        <IconTrash role='button' size={20}/>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <input type='checkbox' className='form-check-input'></input>
+                    </td>
+                    <td>0007006423</td>
+                    <td>GIVVEN LOGISTICS PRIVATE LIMITED</td>
+                    <td>NEW 15 OLD 7 RAKIAYAPA STREET</td>
+                    <td>CHENNAI</td>
+                    <td>IN</td>
+                    <td>
+                      <div>
+                        <IconTrash size={20} role='button'/>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </Table>
+              <div className='footer d-flex justify-content-between'>
+                <div>
+                  <div className="mb-1">
+                    {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${itemOffset + 20 >= messageProductCount ? messageProductCount : itemOffset + 20} of ${messageProductCount} entries` }
+                  </div>
+                </div>
+                <ReactPaginate 
+                  nextLabel="Next >" 
+                  onPageChnage={handlePageClick}
+                   pageRangeDisplayed={3}
+                marginPagesDisplayed={2}
+                pageCount={pageCount}
+                previousLabel="< Previous"
+                pageClassName="page-item"
+                pageLinkClassName="page-link"
+                previousClassName="page-item"
+                previousLinkClassName="page-link"
+                nextClassName="page-item"
+                nextLinkClassName="page-link"
+                breakLabel="..."
+                breakClassName="page-item"
+                breakLinkClassName="page-link"
+                containerClassName="pagination"
+                activeClassName="active"
+                renderOnZeroPageCount={null}
+                  />
+              </div>
+            </Col>
+            <Col xs={2} className='border-end' style={{marginLeft: "10px"}}>
+            </Col>
+            <Col xs={3} style={{marginLeft: "15px", flex: "1 0 auto"}}>
+                <h3>Customer Grouping</h3>
+                <i>Partner codes will be added to the selected messages</i>
+              <div className="d-flex justify-content-between mt-6">
+                <div>
+                  <h5>Message</h5>
+                </div>
+                <div><input type="radio"/>&nbsp;PRICIN</div>
+                <div></div>
+              </div>
+              <div className="d-flex justify-content-between mt-3">
+                <div className='mt-2'>
+                  <h5>Partner Code</h5>
+                </div>
+                <div>
+                  <Button variant='primary'>Search</Button>
+                </div>
+                <div></div>
+              </div>
+              <div className='mt-3'>
+                <textarea style={{width: "400px", height: "110px"}} className='form-control'></textarea>
+              </div>
+                <i>Comma Seperated Values</i>
+              <div className='mt-5'>
+                <Button variant='danger'>Skip & ADD Partners</Button>
+              </div>
+            </Col>
+            </Row>
          </Modal.Body>
         </Modal>
-    </div>
+    </>
   )
 }
 

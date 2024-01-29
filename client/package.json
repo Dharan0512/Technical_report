@@ -30,6 +30,7 @@
     "react-bootstrap": "^2.8.0",
     "react-date-picker": "^10.2.0",
     "react-dom": "^18.2.0",
+    "react-idle-timer": "^5.7.2",
     "react-loading-skeleton": "^3.3.1",
     "react-multistep": "^5.5.9",
     "react-notifications-component": "^4.0.1",

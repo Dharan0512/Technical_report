@@ -796,6 +796,12 @@ const NewEnrichmentForm = ({ onClose }) => {
                       <span style={{ color: 'red' }}>&nbsp;*</span>
                     </label>
                   </Col>
+                  <Col>
+                    <label htmlFor="platformName" className="new-form">
+                      BP Code 
+                      <span style={{ color: 'red' }}>&nbsp;*</span>
+                    </label>
+                  </Col>
                 </Row>
                 <Row>
                   <Col>
@@ -840,6 +846,24 @@ const NewEnrichmentForm = ({ onClose }) => {
                         }}
                       />
                     </Form.Group>
+                  </Col>
+                  <Col>
+                  <Form.Group>
+                    {/* NOTE: 
+                      what type of field is it? - text
+                      what should it be? - input
+                      how to handle it? 
+                        
+                    */}
+                    <Form.Control
+                      as={"input"}
+                      className="form-inputbox"
+                      id="bpcode"
+                      required
+                      placeholder="need to be complete"
+
+                    />
+                  </Form.Group>
                   </Col>
                 </Row>
                 <Row className="mt-5">

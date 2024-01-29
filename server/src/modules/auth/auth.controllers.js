@@ -1,4 +1,5 @@
 import axios from "axios";
+
 const LoggerPrefix = {
     CALLBACK: "CALLBACK",
     LOGOUT: "LOGOUT"
@@ -72,11 +73,62 @@ const generateAuthToken = async(req,res)=>{
   }
   return token
 }
+
+const retrieverAuthToken = async (req, res, next) => {
+  let credientals = {
+    grant_type: "client_credentials",
+
+    client_id: "beapp-niya",
+
+    client_secret: "pZOPkjV9zZwrvoghrq7rLwQlrK0pb7X1oX3NDI53VDlIjEWCZG5OFS9GOiFEPO47JY",
+
+    scope: "customerprofile:read:fe customerpayment:read:be niyaemail:read:be niyaemail:write:be niyaecustomers:read:be niyaecustomers:write:be",
+  };
+
+  try {
+    const apiResponse = await axios.post(
+      "https://auth-pre.cma-cgm.com/as/token.oauth2",
+      credientals,
+      {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+      }
+    );
+    return apiResponse.data;
+  } catch (error) {
+    return "can't fetch";
+  }
+};
+
+const ldapLoginApi = async(req, res)=>{
+  const body = JSON.stringify(req.body);
+
+  try {
+    const response = await  retrieverAuthToken();
+    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/management/v1/logins`,body,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("apiresponse",apiResponse.data)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log("err response",error)
+    res.status(status).json(errorMsg)
+  }
+} 
 // module.exports = {
 //     setRedirectURL,
 //     callback,
 //     generateAuthToken
 // }
 export {
-    generateAuthToken
+    generateAuthToken,
+    ldapLoginApi
 }

@@ -9,8 +9,10 @@ import {
     LOGIN_USER_BEGIN,
     LOGIN_USER_SUCCESS,
     LOGIN_USER_ERROR,
-    HANDLE_CHANGE
+    HANDLE_CHANGE,
+    LOGOUT_USER
 } from "./loginAction"
+import { RemoveUserFromLocalStorage } from "../../utils";
 // import loginAction
 
 const initialState = {
@@ -21,6 +23,9 @@ const initialState = {
     alertType: "",
     username: "",
     password: "",
+    isLogedIn: false,
+    userId: 0,
+    permissions: [],
 }
 
 const loginContext = React.createContext();
@@ -46,40 +51,40 @@ const LoginProvider = ({children})=>{
         dispatch({type: LOGIN_USER_BEGIN})
         try {
            const responseData = await axiosInstance.post(login.loginUrl(),{
-            "Username": user.username,
+            "username": user.username,
             "Password": user.password
            }).then((response)=>{
                 
-               console.log("login data",response.status, response.data.response.message)
+               console.log("login data",response.status, response.data.user)
                if(response.status === 200){
                    dispatch({
                        type: LOGIN_USER_SUCCESS,
-                       payload: {msg: response.data.response.message}
-                    })
-                }
-                else if(response.status === 400){
-                   dispatch({
-                       type: LOGIN_USER_SUCCESS,
-                       payload: {msg: response.data.description}
+                       payload: {res: response.data.user}
                     })
                 }
            }) 
         } catch (error) {
-            
+            console.log("error login context",error)
             dispatch({
                 type: LOGIN_USER_ERROR,
-                payload: {msg: error.response.data.msg} 
+                payload: {msg: error.response.data.errors} 
             })
         }
         clearAlert()
     }
 
+
+  const logoutUser = () => {
+    // dispatch({ type: LOGOUT_USER });
+    RemoveUserFromLocalStorage();
+  };
     return(
         <loginContext.Provider
             value={{
                 ...state,
                 handleChange,
-                loginUser
+                loginUser,
+                logoutUser
             }}
         >
             {children}

@@ -547,6 +547,7 @@ label.new-form{
 
 .modal-body,.modal-head,.modal-footer{
     margin: 10px 12% 2% 6% !important;
+    /* margin: 0.2% 2% 3% 2% !important; */
 }
 
 tr.collapse.in {
@@ -654,4 +655,11 @@ h2 {
 .dropdown-menu.small-width{
   min-width: 40px;
   max-width: 100px;
+}
+
+.modal-fullscreen {
+    width: 95vw;
+    max-width: 95%;
+    height: 92%;
+    margin: 1% 45px;
 }

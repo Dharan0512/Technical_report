@@ -18,11 +18,16 @@ const loginReducer = (state, action) =>{
     }
 
     if (action.type === LOGIN_USER_SUCCESS) {
+        console.log("reducer",action.payload.res,action.payload.res["id"])
         return {
             ...state,
             showAlert: true,
             alertType: "success",
-            alertText: action.payload.msg,
+            // alertText: "User Logged in Successfully",
+            isLogedIn: true, 
+            userId: action.payload.res.id,
+            permissions: action.payload.res.permission,
+            isLoading: false
         };
     }
 

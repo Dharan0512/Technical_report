@@ -26,6 +26,7 @@ import { handleLeads, handleStatus } from "./utils";
 import { useHover } from "../../CustomHooks/useHover";
 import {toast} from "react-toastify"
 import { SetupLoader } from "../Common/utils";
+import CustomerGroupingModal from "./CustomerGroupingModal";
 
 const notify = (message) => {
         toast(message)
@@ -343,6 +344,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   const [isSelected, setIsSelected] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
   const [isHover, hoverProps] = useHover();
+  const [isModal, setIsModal] = useState(false)
   const { id } = useParams();
 
 
@@ -355,6 +357,12 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     }
   }
 
+  const handleModal = ()=>{
+      setIsModal(true)
+    } 
+  const handleCloseModal = ()=>{
+    setIsModal(false)
+  }
   const SetupButton = ({label = "", isDisabled = false, varient = "primary",req={},index,type}) => {
     console.log("setup button card",req)
     // setSelectedRow(()=>{index})
@@ -365,6 +373,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
           handleMessageSetupAPI(req)
           break;
         case 2:
+          handleModal()
           break;
         case 3: 
           break;
@@ -372,6 +381,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     }
     return (
       <>
+      {(type === 2  && isModal) && <CustomerGroupingModal onClose={handleCloseModal}/>}
         <Button
           variant={varient}
           size="xl"
@@ -449,9 +459,9 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                 <th>STATUS</th>
                 <th>MESSAGE</th>
                 <th>CUSTOMER GROUPING</th>
-                <th>3rd PARTY GROUPING</th>
+                <th>THIRD PARTY GROUPING</th>
                 <th style={{ width: "1px" }}></th>
-              </tr>
+              </tr> 
             </thead>
             <tbody>
               {displayEnrichmentProductsList.map((id,index) => {
@@ -510,7 +520,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                         ? id.prdCustomerGroupingAt !== ""
                           ? handleChecks()
                           : id.prdMessageSetupAt
-                          ? SetupButton({label: "Group L1", isDisabled: false, varient: "danger", index: index})
+                          ? SetupButton({label: "Group L1", isDisabled: false, varient: "danger", index: index, type: 2})
                           : SetupButton({label: "Group L1", isDisabled: true, varient: "danger"})
                         : SetupButton({label: "Group L1",isDisabled:  true, varient: "danger"})}
                     </td>

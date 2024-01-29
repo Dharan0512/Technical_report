@@ -1,13 +1,14 @@
-const express = require('express');
-const passport = require('passport');
+import express from "express"
 const router = express.Router()
-const {setRedirectURL, callback} = require("./auth.controllers")
+import {ldapLoginApi} from  "../auth/auth.controllers.js"
 
-router.get("/callback", callback)
+// router.get("/callback", callback)
 
-router.get(
-    '/login',
-    setRedirectURL
-);
+// router.get(
+//     '/login',
+//     setRedirectURL,
+// );
 
-module.exports = router
+router.route("/login").post(ldapLoginApi);
+
+export default router;
