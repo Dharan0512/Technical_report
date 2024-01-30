@@ -661,5 +661,15 @@ h2 {
     width: 95vw;
     max-width: 95%;
     height: 92%;
-    margin: 1% 45px;
+    margin: 1% 50px;
+}
+
+@media only screen and (min-width: 1600px){
+.modal-fullscreen {
+    width: 86vw;
+    max-width: 96%;
+    height: 76%;
+    margin: 6% 7%;
+}
+  
 }

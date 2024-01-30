@@ -67,7 +67,7 @@ const LoginProvider = ({children})=>{
             console.log("error login context",error)
             dispatch({
                 type: LOGIN_USER_ERROR,
-                payload: {msg: error.response.data.errors} 
+                payload: {msg: error.response.data} 
             })
         }
         clearAlert()

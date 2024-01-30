@@ -1,20 +1,40 @@
 import React,{useEffect, useState} from 'react'
 import { Form }from "react-bootstrap"
+import { IconInfoCircleFilled, IconAlertOctagonFilled, IconAlertTriangleFilled, IconCheckCircleFilled, IconXCircleFilled, IconAlertCircleFilled, IconCircleCheckFilled } from '@tabler/icons-react'
 import {Link,useNavigate} from "react-router-dom"
+import {toast} from 'react-toastify'
+
 import "../../assets/css/Home/login.css"
 import { useLoginContext } from '../../context/loginContext/loginContext'
-import {toast} from 'react-toastify'
-const notify = (str)=>{toast(str)}
+import useIdleTimeout from '../../CustomHooks/useIdleTimeout'
+const notifyError = (str)=>{toast.error(str,{position: "top-center",theme:"colored"})}
 const Login = () => {
 
   const [values, setValues] = useState({username: "",password: ""});
   const [email, setEmail] = useState('');
-  const [isValidEmail, setIsValidEmail] = useState(true);
-  
+  const [isValidEmail, setIsValidEmail] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  // const {isIdle , setIdle, idleTimer}= useIdleTimeout({
+  //   onIdle: ()=>{
+  //     logoutUser()
+  //   },idleTime: 10
+  // }) 
   const [errorMessages, setErrorMessages] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
-  const {loginUser, handleChange, alertText,showAlert,isLogedIn} = useLoginContext() 
+  const [information, setInformation] = useState({
+    blue: ["blue", <IconInfoCircleFilled />, "info message", "null"],
+    red: ["red", <IconAlertOctagonFilled />, "error message", "is-invalid"],
+    yellow: [
+      "orange",
+      <IconAlertTriangleFilled />,
+      "warning message",
+      "is-warning",
+    ],
+    green: ["green", <IconCircleCheckFilled />, "valid message", "null"],
+  });
+
+  const {loginUser, handleChange, alertText,showAlert,isLogedIn, logoutUser} = useLoginContext() 
   let navigate = useNavigate();
   const errors = {
      uname: "invalid username",
@@ -26,12 +46,25 @@ const Login = () => {
         const inputEmail =  e.target.value;
         // handleChange({name: e.target.name, value: e.target.value})
         setEmail(inputEmail);
-        console.log("email",email,inputEmail)
+        console.log("email",email)
         setIsValidEmail(/^[\w\.-]+@[\w\.-]+\.\w+$/.test(inputEmail));
+        console.log("check if this is valid",isValidEmail)
+        if(isValidEmail){
+          setInformation({
+            ...information,
+            yellow: "Input should not contain special characters"
+          })
+        }
         setValues({ ...values, [e.target.name]: inputEmail });
       }else if(e.target.name === "password"){
         setValues({ ...values, [e.target.name]: e.target.value });
       }
+    };
+
+  const renderErrorMessage = (name) => {
+    return name === errors[name] && (
+      <div className='error'>{errors[name]}</div>
+    );
   };
 
   const handleSubmit = (e)=>{
@@ -46,11 +79,6 @@ const Login = () => {
         }
   } 
 
-  const renderErrorMessage = (name) => {
-  return name === errorMessages.name && (
-    <div className='error'>{errorMessages.message}</div>
-  );
-};
 
   const renderForm = (
     <div className='form'>
@@ -59,6 +87,8 @@ const Login = () => {
                 <label htmlFor='emailaddress'>Email address</label>
                 <input className='form-control' type="text" name='username' placeholder='enter email' onChange={handleChanges} value={values.username} required/>
                 {renderErrorMessage("uname")}
+                {/* {emailError && <div className='error'>{emailError}</div>} */}
+                {/* {emailError === "Invalid email format." && <div>{emailError}</div>} */}
             </div>
             <div className='input-container'>
                 <label htmlFor="password" >Password</label>
@@ -77,9 +107,18 @@ const Login = () => {
     console.log("login useEffect is working",showAlert,isLogedIn)
     if (showAlert && isLogedIn) {
         setIsSubmitted(true);
-        notify(alertText)
+        // notify("User Login Successfully");
         localStorage.setItem("auth","Active")
       }
+      if(showAlert && !isLogedIn){
+        console.log("login alertText",alertText)
+        // notify(alertText);
+        notifyError(alertText)
+      }
+      // if(alertText === "Invalid email format."){
+      //   setEmailError(alertText)
+      //   notifyError(alertText)
+      // }
   },[alertText,showAlert])
 
   return (

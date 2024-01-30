@@ -32,11 +32,12 @@ const loginReducer = (state, action) =>{
     }
 
     if (action.type === LOGIN_USER_ERROR) {
+        console.log("login context error",action.payload.msg)
         return {
             ...state,
             showAlert: true,
             alertType: "warning",
-            alertText: action.payload.msg,
+            alertText: action.payload.msg[0],
         };
     }
 

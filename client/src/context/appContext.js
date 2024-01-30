@@ -1,4 +1,4 @@
-import React, { useContext, useReducer, useState } from "react";
+import React, { useContext, useReducer} from "react";
 import { formatISOdate } from "../utils/formatedDates";
 import reducer from "./reducer";
 import axios from "axios";

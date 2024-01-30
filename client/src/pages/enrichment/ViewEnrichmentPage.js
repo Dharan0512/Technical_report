@@ -1,9 +1,11 @@
 import React, { useEffect } from "react";
 import { useParams } from "react-router-dom";
+
 import ViewEnrichTitle from "../../components/Enrichment/ViewEnrichTitle";
-import { Row, Col, Container } from "react-bootstrap";
 import { CustomerApCode, DataExtraction, EnrichmentInformationCard, ProductViewEnrichmentTable, ThirdPartyDetails } from "../../components/Enrichment/ViewEnrichmentCards";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
+
+
 const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
   const {getEnrichmentRequestById,getEnrichmentIdData} = useEnrichmentContext()

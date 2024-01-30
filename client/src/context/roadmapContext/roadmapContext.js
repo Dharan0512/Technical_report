@@ -1,7 +1,7 @@
 import React, { useContext, useReducer, useState } from "react";
+import axios from "axios";
 import { formatISOdate, formatUTC } from "../../utils/formatedDates";
 import { roadmapApi, roadmapProjectListApi } from "../../api/roadmap";
-import axios from "axios";
 import {
   DISPLAY_PARTNER_INFORMATION,
   DISPLAY_PARTNER_INFORMATION_BEGIN,

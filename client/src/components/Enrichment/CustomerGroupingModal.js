@@ -24,13 +24,30 @@ const CustomerGroupingModal = ({itemsPerPage,onClose}) => {
   },[itemOffset,itemsPerPage])
   return (
     <>
-        <Modal show size='lg' onHide={onClose} fullscreen>
+        <Modal show onHide={onClose} fullscreen>
+          {/* <Modal.Header> */}
+
             <div className="d-flex mt-2 justify-content-between">
-          <div></div>
+            <div>
+              <ul className='nav nav-tabs onboard'>
+                <li className='nav-item onboard'>
+                  <a className='nav-link active' href='#existing-partner-tab'><h3>EXISTING</h3></a>
+                </li>
+                <li className='nav-item onboard'>
+                  <a className='nav-link' href='#add-partner-tab'>ADD PARTNERS</a>
+                </li>
+              </ul>
+            </div>
          {/* <div class="justify-content-center mt-4"><h2>Applicative partner </h2></div> */}
          <div className="mt-1" onClick={()=>onClose()}><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-circle-x-filled" id="close-btn"><path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-6.489 5.8a1 1 0 0 0 -1.218 1.567l1.292 1.293l-1.292 1.293l-.083 .094a1 1 0 0 0 1.497 1.32l1.293 -1.292l1.293 1.292l.094 .083a1 1 0 0 0 1.32 -1.497l-1.292 -1.293l1.292 -1.293l.083 -.094a1 1 0 0 0 -1.497 -1.32l-1.293 1.292l-1.293 -1.292l-.094 -.083z" fill="currentColor" stroke-width="0"></path></svg></div></div>
+          {/* </Modal.Header> */}
          <Modal.Body>
             {/* two seperate component */}
+            <div className='tab-content'>
+                <div className='tab-pane' id='existing-partner-tab'>
+                  <h1>existing tab page</h1>
+                </div>
+              <div id='add-partner-tab' className='tab-pane active show'>
             <Row>
             <Col xs={7}>
                 <h3>Existing Message Grouping</h3>
@@ -162,6 +179,9 @@ const CustomerGroupingModal = ({itemsPerPage,onClose}) => {
               </div>
             </Col>
             </Row>
+            </div>
+               
+            </div>
          </Modal.Body>
         </Modal>
     </>
