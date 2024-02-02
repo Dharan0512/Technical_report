@@ -10,6 +10,7 @@ import {
   HANDLE_ENRICHMENT_FILTER_CLEAR,
   GET_PROJECTLIST_FILTEROPTION_BEGIN,
   GET_PROJECTLIST_FILTEROPTION,
+  GET_PROJECTLIST_BPCODE_FILTEROPTION,
   GET_ENRICHMENT_FILTER_OPTION_BEGIN,
   GET_ENRICHMENT_FILTER_OPTION,
   GET_ENRICHMENT_FILTER_OPTION_ERROR,
@@ -19,8 +20,12 @@ import {
   GET_PLATFORMLIST_DETAILS_FILL_ERROR,
   GET_PLATFORMLIST_DETAILS_FILL_CLEAR,
   GET_PLATFORM_DETAILS_USING_ID,
+  
   GET_PLATFORM_DETAILS_USING_ID_BEGIN,
+  GET_PLATFORM_DETAILS_USING_ID_DONE,
   GET_PLATFORM_DETAILS_USING_ID_ERROR,
+  GET_PLATFORM_DETAILS_USING_ID_CLEAR,
+
   GET_PLATFORMLIST_DETAILS_FILL_BEGIN,
 
   CREATE_NEW_ENRICHMENT_REQ,
@@ -170,6 +175,15 @@ const enrichmentReducer = (state, action) => {
       projectFilterPartner: action.payload.partnerFilter,
     };
   }
+  
+  if(action.type === GET_PROJECTLIST_BPCODE_FILTEROPTION){
+    return{
+      ...state,
+      isProjectFilterLoading: false,
+      projectFilterPartnerCode: action.payload.partnerFilter
+
+    }
+  }
 
   if(action.type === GET_ENRICHMENT_FILTER_OPTION){
   
@@ -228,7 +242,7 @@ const enrichmentReducer = (state, action) => {
   if(action.type === GET_PLATFORMLIST_DETAILS_FILL_BEGIN){
     return{
       ...state,
-      isPlatformListLoading: false,
+      isPlatformListLoading: true,
     }
   }
 
@@ -236,7 +250,7 @@ const enrichmentReducer = (state, action) => {
     console.log("state of platform data",action.payload)
     return{
       ...state,
-      isPlatformListLoading: true,
+      isPlatformListLoading: false,
       // platformDetailsFill:action.payload.plaformDetailsList,
       platformDetailsList:action.payload.platformDetailsList,
       platformDetailsCount: action.payload.platformDetailsCount
@@ -247,7 +261,8 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       platformDetailsFill: [],
-      platformDetailsCount: action.payload.count,
+      // platformDetailsCount: action.payload.count,
+      platformDetailsCount: null,
       platformDetailsList: [],
       isPlatformListLoading: false
     }
@@ -262,14 +277,39 @@ const enrichmentReducer = (state, action) => {
     }
   }
   
+  if(action.type === GET_PLATFORM_DETAILS_USING_ID_BEGIN){
+    return{
+      ...state,
+      isProductDetailLoading: true
+    }
+  }
+
+
   if(action.type === GET_PLATFORM_DETAILS_USING_ID){
-    console.log("state of using ID",action.payload.platformInformation)
+    console.log("state of using ID 289",action.payload.platformInformation)
     return{
       ...state,
       isProductDetailLoading: true,
       platformInformationById: action.payload.platformInformation
     }
   }
+
+  if(action.type === GET_PLATFORM_DETAILS_USING_ID_CLEAR){
+    return{
+      ...state,
+      isProductDetailLoading: false,
+      platformInformationById: action.payload.platformInformation
+    }
+  }
+
+  if(action.type === GET_PLATFORM_DETAILS_USING_ID_DONE){
+    return{
+      ...state,
+      isProductDetailLoading: false,
+    }
+  }
+
+
   if(action.type === CREATE_NEW_ENRICHMENT_REQ){
     console.log("state of using ID",action.payload)
     return{
@@ -301,6 +341,7 @@ const enrichmentReducer = (state, action) => {
       getEnrichmentIdData: action.payload.data
     }
   }
+
 
   if(action.type === CREATE_NEW_AP_CODE){
     return{

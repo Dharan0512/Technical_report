@@ -175,13 +175,14 @@ const CreateNew = () => {
 
   const [customerValue, setCustomerValue] = useState(customerName);
   const [platformPrefix, setPlatformPrefix] = useState(
-    platformName?.slice(0, 28) || ''
+    // platformName?.slice(0, 28) || ''
+    `${platformName.split(' ')[0]} ${customerValue.split(' ')[0]} APIAPP` 
   );
   const [receiverId, setReceiverId] = useState(platformName?.slice(0, 10) || '');
   const [isSubmitted,setIsSubmitted] = useState(false)
   const partnerValue =
     platformPrefix.length < 29
-      ? `${platformPrefix} APIAPP`
+      ? `${platformPrefix}`
       : `${platformPrefix.slice(0, 28)} APIAPP`;
 
   const [formData, setFormData] = useState({

@@ -335,7 +335,7 @@ const EnrichmentTable = () => {
                     >
                   {/*headData1 is async code  */}
                       {headData1.map((column, colIndex) => {
-                        console.log("headData1col",column,headData1.lastIndexOf(),data[column[0]],column[0] == "status")
+                        // console.log("headData1col",column,headData1.lastIndexOf(),data[column[0]],column[0] == "status")
                         if (column[0] === "projectLeads") {
                           return (
                             <React.Fragment key={colIndex}>

@@ -36,7 +36,40 @@ const getPartnersAndPlatformFiltersOption = async (req, res)=>{
     const tokenResponse = await retrieverAuthToken() 
     console.log("token",tokenResponse)
     try {
-     const PartnerFilter = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/${query.filterType}/partners/${query.filter}?withPartnerCode=Y`,
+    //  const PartnerFilter = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/${query.filterType}/partners/${query.filter}?withPartnerCode=Y`,
+      const PartnerFilter = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/${query.filterType}/partners?withPartnerCode=Y&PartnerName=${query.filter}`,
+    //  const PartnerFilter = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/${query.filterType}/partners/${query.filter}`,
+     {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokenResponse.access_token}`
+      }
+     },{
+      httpsAgents: {rejectUnauthorized: false}
+     }
+     ).then((response)=>{
+        // console.log("response",response)
+        res.status(response.status).json(response.data)
+     })
+    } catch (error) {
+      console.log("err",error.data)
+      res.status(error.response.status).json(error.data)
+    }
+  } catch (error) {
+    console.log("proxy err",error)
+  }
+}
+
+const getPartnersAndPlatformFiltersOptionWithBpCode = async (req, res)=>{
+    const query = req.query
+    // const query = {nameContains: 'BLU'} 
+  console.log("partner filter param",query)
+  
+  try {
+    const tokenResponse = await retrieverAuthToken() 
+    console.log("token",tokenResponse)
+    try {
+      const PartnerFilter = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/${query.filterType}/partners?withPartnerCode=Y&BpCode=${query.filter}`,
     //  const PartnerFilter = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/${query.filterType}/partners/${query.filter}`,
      {
       headers: {
@@ -62,6 +95,4 @@ const getPartnersAndPlatformFiltersOption = async (req, res)=>{
 
 
 
-
-
-export {getPartnersAndPlatformFiltersOption}
+export {getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode}

@@ -30,7 +30,6 @@ const retrieverAuthToken = async (req, res, next) => {
 };
 
 const getEnrichmentRequest = async (req, res)=>{
-    try {
         const response = await retrieverAuthToken();
         console.log("token",req.url, req.headers, req.query)
         const query = req.query;
@@ -47,13 +46,12 @@ const getEnrichmentRequest = async (req, res)=>{
                 httpsAgent: {rejectUnauthorized: false}
             }
             )
+            console.log("data",apiResponse.data)
             res.status(200).json(apiResponse.data)
         } catch (error) {
-            res.status(400).json(error)
+          // console.log("error",error.response.data.reason)
+            res.status(error.response.status).json(error.response.data.reason)
         }
-    } catch (error) {
-            res.status(500).json(error)
-    }
 }
 
 // status
@@ -141,7 +139,7 @@ const getPlaformDetailsWithClientID = async(req, res)=>{
         httpsAgent: {rejectUnauthorized: false}
       }
      )
-     console.log("response",apiResponse.data)
+     console.log("response----",apiResponse.data)
      res.status(200).json(apiResponse.data)
   } catch (error) {
     res.status(400).json(error)

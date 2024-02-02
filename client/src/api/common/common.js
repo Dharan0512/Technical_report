@@ -5,6 +5,9 @@ export const commonfilterListApi = {
      },
      optionPartnerSearchFilter: (query="*",type)=>{
           return `api/projects/partners?filter=${query}&filterType=${type}`
+     },
+     optionPartnerSearchFilterForBPcode: (query="*",type)=>{
+          return `api/projects/partners/code?filter=${query}&filterType=${type}`
      }
 }
 

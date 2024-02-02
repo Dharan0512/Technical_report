@@ -1,6 +1,6 @@
 import express from "express"
 import { acitvateMessageSetup, getProductsToEnrich, displayAPCodeDetails,createExistingApCode,getViewEnrichmentById, getEnrichmentRequest,getEnrichmentRequestDummy,getEnrichmentStatusFilterOption,getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest,createNewApCode} from "./enrichmentControllers.js"
-import { getPartnersAndPlatformFiltersOption } from "../common/commonApiControllers.js";
+import { getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode } from "../common/commonApiControllers.js";
 const router = express.Router()
 
 // router.get("/apienrichment",getEnrichmentRequest);
@@ -8,6 +8,8 @@ router.route("/apienrichment").get(getEnrichmentRequest);
 
 // filter option
 router.route("/projects/partners").get(getPartnersAndPlatformFiltersOption)
+// test for Bp code in filter
+router.route("/projects/partners/code").get(getPartnersAndPlatformFiltersOptionWithBpCode);
 router.route("/projects/loastatuses").get(getEnrichmentLoaStatusFilterOption)
 router.route("/projects/statuses").get(getEnrichmentStatusFilterOption)
 router.route("/apienrichment/clients").get(getPlaformDetails)

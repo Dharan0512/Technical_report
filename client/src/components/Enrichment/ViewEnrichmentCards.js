@@ -64,10 +64,10 @@ export const EnrichmentInformationCard = ({ title }) => {
             />
             <Description dt={"Loa Scope"} dd={loaScope} />
             <Description dt={"Status"} dd={status} />
-            <Description dt={"Requested Date"} dd={createdAt} />
-            <Description dt={"Enrichment Date"} dd={updatedAt} />
-            <Description dt={"Loa Creation Date"} dd={loaCreationDate} />
             <Description dt={"Loa Signed Date"} dd={loaSignedDate} />
+            <Description dt={"Loa Creation Date"} dd={loaCreationDate} />
+            <Description dt={"Requested Date"} dd={createdAt} />
+            {/* <Description dt={"Enrichment Date"} dd={updatedAt} /> */}
           </DescriptonList>
         </Card.Body>
       </Card>

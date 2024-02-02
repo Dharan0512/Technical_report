@@ -27,7 +27,7 @@ html { height: 100%;}
   min-height: 3.5rem !important;
   justify-content: normal;
   padding-left: 1.6em;
-  border-radius: 0px;
+  border-radius: 30px 0 0 30px;
 }
 
 .nav-link.nav {
@@ -131,7 +131,8 @@ html { height: 100%;}
 #wrapper.toggled #page-content-wrapper {
     position: absolute;
     /* margin-right: -220px; */
-    left: 97px;
+    /* left: 97px; */
+    margin-left: 6%
 }
 
 /*-------------------------------*/

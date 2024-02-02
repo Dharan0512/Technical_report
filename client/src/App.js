@@ -110,7 +110,7 @@ const App = () => {
     onIdle,
     onActive,
     onAction,
-    timeout: 1 * 60 * 1000,
+    timeout: 60 * 60 * 1000,
     // timeout: 10000,
     throttle: 500,
   });
