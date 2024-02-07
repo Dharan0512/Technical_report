@@ -28,6 +28,9 @@ export const enrichmentApi = {
    },
    activateMessageSetup: ()=>{
      return  `/api/apienrichment/messagesetup`
+   },
+   getGroupingLevelExisitingList: ()=>{
+     return `/api/apienrichment/existing/products`
    }
 }
 

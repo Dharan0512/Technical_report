@@ -617,7 +617,37 @@ h2 {
   grid-area: 2 / 2 / -1 / -1;
 }
 
+/* offcanvas */
+.offcanvas.offcanvas.sm {
+  width: 25% !important;
+}
+.offcanvas.offcanvas.df {
+  width: 31.5% !important;
+}
 
+.offcanvas.offcanvas.md {
+  width: 50% !important;
+}
+
+.offcanvas.offcanvas.lg {
+  width: 80% !important;
+}
+
+.offcanvas.offcanvas.xl {
+  width: 90% !important;
+}
+
+.offcanvas .hr {
+  margin: 0;
+}
+
+.offcanvas-backdrop {
+  z-index: 99 !important;
+}
+
+.index-1000{
+  z-index: 1000 !important;
+}
 /* add applicative partner code */
 .tabs-header {
   border: blue;
@@ -664,6 +694,19 @@ h2 {
     margin: 1% 50px;
 }
 
+.offcanvas-comments {
+    z-index: 9999;
+    position: 'absolute';
+    top: 0;
+    left: "66.7%";
+    opacity: 1;
+    transition: "left 3s ease-in-out 6s";
+    color: red;
+    cursor: pointer;
+    border-top-right-radius: 0px;
+    border-bottom-right-radius: 0px;
+}
+
 @media only screen and (min-width: 1600px){
 .modal-fullscreen {
     width: 86vw;
@@ -671,5 +714,14 @@ h2 {
     height: 76%;
     margin: 6% 7%;
 }
-  
+ 
+.offcanvas-comments {
+    z-index: 9999;
+    position: 'absolute';
+    top: 0;
+    /* left: "66.7%"; */
+    left: "80.7%";
+    opacity: 1;
+    transition: "left 3s ease-in-out 6s";
+}
 }

@@ -1,59 +1,167 @@
 import { IconTrash } from '@tabler/icons-react'
 import { IconTrashFilled } from '@tabler/icons-react'
 import React,{useState, useEffect} from 'react'
+import Select from "react-select";
 import { Col,Row, Modal, Button,Table } from 'react-bootstrap'
 import ReactPaginate from 'react-paginate'
+
 const CustomerGroupingModal = ({itemsPerPage,onClose}) => {
   const [currentItems, setCurrentItems] = useState(null);
   const [pageCount, setPageCount] = useState(0);
   // Here we use item offsets; we could also use page offsets
   // following the API or data you're working with.
   const [itemOffset, setItemOffset] = useState(0);
+  const customStyles = {
+    control: (provided, state) => ({
+      ...provided,
+      // borderRadius: "none"
+      height: "30px",
+      width: "240px"
+    }),
+    indicatorSeparator: (provided) => ({
+      ...provided,
+      display: "none",
+    }),
+    singleValue: (provided) => ({
+      ...provided,
+      height: "20px", // Adjust the height of the selected value
+    }),
+  };
 
   const handlePageClick = (event) => {
     const newOffset = (event.selected * itemsPerPage) % 15;
     setItemOffset(newOffset);
   };
-
+  
+  const partnerSelectionOptionList = [
+    {value: 1,label:"Partner Details"},
+    {value: 2,label:"UO Code"},
+    {value: 3,label:"Retreive from Product Group"},
+  ]
+  const [selectedPlatformOption, setSelectedPlatformOption] = useState(partnerSelectionOptionList[0]);
   const messageProductCount = 30;
+  
 
   useEffect(()=>{
     const endOffset = itemOffset + itemsPerPage;
     // setCurrentItems(.slice(itemOffset, endOffset));
     setPageCount(Math.ceil(15 / itemsPerPage));
   },[itemOffset,itemsPerPage])
+
   return (
     <>
         <Modal show onHide={onClose} fullscreen>
           {/* <Modal.Header> */}
-
-            <div className="d-flex mt-2 justify-content-between">
-            <div>
-              <ul className='nav nav-tabs onboard'>
-                <li className='nav-item onboard'>
-                  <a className='nav-link active' href='#existing-partner-tab'><h3>EXISTING</h3></a>
-                </li>
-                <li className='nav-item onboard'>
-                  <a className='nav-link' href='#add-partner-tab'>ADD PARTNERS</a>
-                </li>
-              </ul>
-            </div>
-         {/* <div class="justify-content-center mt-4"><h2>Applicative partner </h2></div> */}
-         <div className="mt-1" onClick={()=>onClose()}><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-circle-x-filled" id="close-btn"><path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-6.489 5.8a1 1 0 0 0 -1.218 1.567l1.292 1.293l-1.292 1.293l-.083 .094a1 1 0 0 0 1.497 1.32l1.293 -1.292l1.293 1.292l.094 .083a1 1 0 0 0 1.32 -1.497l-1.292 -1.293l1.292 -1.293l.083 -.094a1 1 0 0 0 -1.497 -1.32l-1.293 1.292l-1.293 -1.292l-.094 -.083z" fill="currentColor" stroke-width="0"></path></svg></div></div>
+          <div className="d-flex mt-2 justify-content-end">
+         <div className="mt-1" onClick={()=>onClose()}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-circle-x-filled" id="close-btn"><path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-6.489 5.8a1 1 0 0 0 -1.218 1.567l1.292 1.293l-1.292 1.293l-.083 .094a1 1 0 0 0 1.497 1.32l1.293 -1.292l1.293 1.292l.094 .083a1 1 0 0 0 1.32 -1.497l-1.292 -1.293l1.292 -1.293l.083 -.094a1 1 0 0 0 -1.497 -1.32l-1.293 1.292l-1.293 -1.292l-.094 -.083z" fill="currentColor" stroke-width="0"></path></svg>
+          </div>
+         </div>
           {/* </Modal.Header> */}
          <Modal.Body>
             {/* two seperate component */}
-            <div className='tab-content'>
-                <div className='tab-pane' id='existing-partner-tab'>
-                  <h1>existing tab page</h1>
-                </div>
-              <div id='add-partner-tab' className='tab-pane active show'>
             <Row>
             <Col xs={7}>
-                <h3>Existing Message Grouping</h3>
-              <div className="d-flex justify-content-between">
-                <div className='mt-4'>
-                  <Button variant='danger'>PRICIN</Button> 
+              <label htmlFor='customerName' className='new-form'>Search-by</label>
+              <div className="d-flex">
+                <Select
+                      options={partnerSelectionOptionList} 
+                      // value={selectedPlatform}
+                      defaultValue={partnerSelectionOptionList[0]}
+                      onChange={setSelectedPlatformOption}
+                      styles={customStyles}
+                      isSearchable={false}
+                    />
+              </div>
+              {/* components for table */}
+              <div className='mt-2'>
+                {
+                 selectedPlatformOption.value === 1 && (
+                <>
+                  <Row>
+                  <Col>
+                    <label htmlFor='customerName' className='new-form'>Customer Name</label>
+                  </Col>
+                  <Col>
+                    <label htmlFor='customerCountry' className='new-form'>Customer Country</label>
+                  </Col>
+                  </Row>
+                  <Row>
+                  <Col>
+                    <Select
+                      options={partnerSelectionOptionList} 
+                      // value={selectedPlatform}
+                      defaultValue={partnerSelectionOptionList[0]}
+                      onChange={setSelectedPlatformOption}
+                      styles={customStyles}
+                      isSearchable={false}
+                    />
+                  </Col>
+                  <Col>
+                    <Select
+                      options={partnerSelectionOptionList} 
+                      // value={selectedPlatform}
+                      defaultValue={partnerSelectionOptionList[0]}
+                      onChange={setSelectedPlatformOption}
+                      styles={customStyles}
+                      isSearchable={false}
+                    />
+                  </Col>
+                  </Row>
+                </>
+                 )
+                }
+                {
+                 selectedPlatformOption.value === 2 && (
+                <>
+                  <Row>
+                  <Col>
+                    <label htmlFor='customerName' className='new-form'>UO Code</label>
+                  </Col>
+                  </Row>
+                  <Row>
+                  <Col>
+                    <Select
+                      options={partnerSelectionOptionList} 
+                      // value={selectedPlatform}
+                      defaultValue={partnerSelectionOptionList[0]}
+                      onChange={setSelectedPlatformOption}
+                      styles={customStyles}
+                      isSearchable={false}
+                    />
+                  </Col>
+                  </Row>
+                </>
+                 )
+                }
+                {
+                 selectedPlatformOption.value === 3 && (
+                <>
+                  <Row>
+                  <Col>
+                    <label htmlFor='customerName' className='new-form'>Retreive from Product group</label>
+                  </Col>
+                  </Row>
+                  <Row>
+                  <Col>
+                    <Select
+                      options={partnerSelectionOptionList} 
+                      // value={selectedPlatform}
+                      defaultValue={partnerSelectionOptionList[0]}
+                      onChange={setSelectedPlatformOption}
+                      styles={customStyles}
+                      isSearchable={false}
+                    />
+                  </Col>
+                  </Row>
+                </>
+                 )
+                }
+              </div>
+              <div className="d-flex justify-content-between mt-2">
+                <div className='mt-4 d-flex justify-content-between'>
+                  <Button variant='success'>PRICING</Button>&nbsp;&nbsp;
+                  <Button variant='secondary'>BLPDFIN</Button> 
                 </div>
                 <div className='justify-content-end'>
                   <label>Search</label>
@@ -152,13 +260,14 @@ const CustomerGroupingModal = ({itemsPerPage,onClose}) => {
             <Col xs={2} className='border-end' style={{marginLeft: "10px"}}>
             </Col>
             <Col xs={3} style={{marginLeft: "15px", flex: "1 0 auto"}}>
-                <h3>Customer Grouping</h3>
+                <h2>Customer Grouping</h2>
                 <i>Partner codes will be added to the selected messages</i>
               <div className="d-flex justify-content-between mt-6">
                 <div>
                   <h5>Message</h5>
                 </div>
                 <div><input type="radio"/>&nbsp;PRICIN</div>
+                <div><input type="radio"/>&nbsp;BLPDFIN</div>
                 <div></div>
               </div>
               <div className="d-flex justify-content-between mt-3">
@@ -179,9 +288,7 @@ const CustomerGroupingModal = ({itemsPerPage,onClose}) => {
               </div>
             </Col>
             </Row>
-            </div>
                
-            </div>
          </Modal.Body>
         </Modal>
     </>

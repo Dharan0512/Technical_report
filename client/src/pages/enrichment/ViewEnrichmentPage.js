@@ -4,6 +4,8 @@ import { useParams } from "react-router-dom";
 import ViewEnrichTitle from "../../components/Enrichment/ViewEnrichTitle";
 import { CustomerApCode, DataExtraction, EnrichmentInformationCard, ProductViewEnrichmentTable, ThirdPartyDetails } from "../../components/Enrichment/ViewEnrichmentCards";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
+import { IconSquareRoundedArrowLeftFilled } from "@tabler/icons-react";
+import Comments from "../../components/Enrichment/Comments";
 
 
 const ViewEnrichmentPage = ({ ids }) => {
@@ -31,8 +33,13 @@ const ViewEnrichmentPage = ({ ids }) => {
       {/* <div style={{ textAlign: "right", float: "right", top: "0px",zIndex: "1"}}>
         {"<<"}
       </div> */}
-      <div>
+      <div className="d-flex">
+          <div className="col-12">
           <ViewEnrichTitle title={customerName} id={id}/>
+          </div>
+          <div className="col-12">
+            <Comments/>
+          </div>
       </div>
       <div className="grid-container">
         <div className="grid-1" style={{display: "inline-grid"}}>

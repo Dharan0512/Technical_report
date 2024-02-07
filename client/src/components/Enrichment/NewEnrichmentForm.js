@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Modal,
   Row,
@@ -20,9 +21,9 @@ import {
   IconClipboard,
   IconSearch,
 } from "@tabler/icons-react";
-import Select, { components } from "react-select";
-import { Alert, CustomAlert } from "../Common/Alert";
-import ExistingPartnerModal from "./ExistingPartnerModal";
+import Select from "react-select";
+import { CustomAlert } from "../Common/Alert";
+
 import {
   formatDateForNewEnrichmentLOA,
   getCurrentDate,
@@ -64,18 +65,23 @@ const NewEnrichmentForm = ({ onClose }) => {
     createNewEnrichmentRequest,
     handleShowAlert,
     getPlatformDetailsClear,
+    newEnrichmentRequestId,
+    isEnrichmentRequestLoading
   } = useEnrichmentContext();
 
+  const navigate = useNavigate();
   const [stepCount, setStepCount] = useState(0);
   const [isExistingFormModal, setExisitingFormModal] = useState(false);
   const [noProducts, setNoProducts] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
+  const [suggestionsBp,setSuggestionsBp] = useState([]);
   const [suggestionsBPCode, setSuggestionsBPCode] = useState([]);
   const [nameLabel, setNameLabel] = useState({});
   const [platformName, setPlatformNameLabel] = useState([]);
   const [platformCode, setPlatformCodeLabel] = useState([]);
   const [loaScopeLabel, setScopeLabel] = useState([]);
   const [filterType, setFilterType] = useState(null);
+  const [inputBpValue,setInputBpValue] =useState("")
   const [inputValue, setInputValue] = useState("");
   const [inputBPCodeValue, setInputBPCodeValue] = useState("");
   const inputRef = useRef(null);
@@ -90,7 +96,15 @@ const NewEnrichmentForm = ({ onClose }) => {
   // handle radio
   const [selectedPlatform, setSelectedPlatform] = useState(null);
   const [expandedRow, setExpandedRow] = useState(null);
+  
+  // step 2
 
+  const partnerSelectionOptionList = [
+    {value:"name",label:"Name"},
+    {value:"bpcode",label:"BP Code"}
+]
+  const [selectedPlatformOption, setSelectedPlatformOption] = useState(partnerSelectionOptionList[0]);
+  
   // errors
   const [validated, setValidated] = useState({
     name: false,
@@ -116,9 +130,13 @@ const NewEnrichmentForm = ({ onClose }) => {
   });
 
   // alert
-  const notify = (message) => {
+  const normalNotify = (message) => {
     toast(message);
   };
+  
+  const successNotify = (message)=>{
+    toast.success(message,{theme: "colored"});
+  }
 
   const updateValidation = (stateName, value) => {
     setValidated((prevState) => ({ ...prevState, [stateName]: value }));
@@ -235,20 +253,20 @@ const NewEnrichmentForm = ({ onClose }) => {
     } else {
       updateValidation("platformName", false);
     }
-    if (!validationCheck.apCode) {
-      updateValidation("platformApcode", true);
-    } else {
-      updateValidation("platformApcode", false);
-    }
+    // if (!validationCheck.apCode) {
+    //   updateValidation("platformApcode", true);
+    // } else {
+    //   updateValidation("platformApcode", false);
+    // }
     if (!validationCheck.clientCockpitId) {
       updateValidation("platformCockpitId", true);
     } else {
       updateValidation("platformCockpitId", false);
     }
-
+    console.log("formData",formData.platform)
     return (
       formData.platform.name &&
-      formData.platform.apCode &&
+      // formData.platform.apCode &&
       formData.platform.clientCockpitId
     );
   };
@@ -271,8 +289,8 @@ const NewEnrichmentForm = ({ onClose }) => {
   const handleEditorSubmit = async (e) => {
     // e.preventDefault();
     if (stepCount <= 1) {
-      const mandatoryFieldsFilled = checkMandatoryFields();
-      const mandatoryFieldsFilled2 = checkMandatoryFields();
+      const mandatoryFieldsFilled = checkMandatoryFields1();
+      const mandatoryFieldsFilled2 = checkMandatoryFields2();
       if (mandatoryFieldsFilled && stepCount == 0) {
         setStepCount((prev) => {
           return prev + 1;
@@ -283,7 +301,7 @@ const NewEnrichmentForm = ({ onClose }) => {
         });
       } else {
         console.log("throw message");
-        notify("Mandatory fields are not filled");
+        normalNotify("Mandatory fields are not filled");
         // setThrowAlert(true);
       }
     } else if (stepCount === 2) {
@@ -291,14 +309,23 @@ const NewEnrichmentForm = ({ onClose }) => {
       const newId = await createNewEnrichmentRequest(formData);
       console.log("newId", newId);
       // async code
-      notify("Enrichment request created successfully");
-      await onClose();
+      // notify("Enrichment request created successfully");
+      
     }
   };
 
   const handleApiType = (input, meta, type) => {
     setFilterType(type);
     setInputValue(input);
+    //get the additional details with get platform details list
+    if (input.length >= 3) {
+      ProjectSearchFilter(inputValue, filterType);
+    }
+  };
+
+  const handleApiTypeBp = (input, meta, type) => {
+    setFilterType(type);
+    setInputBpValue(input);
     //get the additional details with get platform details list
     if (input.length >= 3) {
       ProjectSearchFilter(inputValue, filterType);
@@ -325,10 +352,6 @@ const NewEnrichmentForm = ({ onClose }) => {
     });
   };
 
-  const partnerSelectionOptionList = [{
-    value:"red",
-    label:"blue"
-  },{value:"blue",label:"red"}]
   const customStyles = {
     control: (provided, state) => ({
       ...provided,
@@ -629,7 +652,7 @@ const NewEnrichmentForm = ({ onClose }) => {
       } else {
         setNoProducts(false);
         setExisitingFormModal(false);
-        notify("Enter BP Code for search products");
+        normalNotify("Enter BP Code for search products");
       }
     };
 
@@ -694,24 +717,11 @@ const NewEnrichmentForm = ({ onClose }) => {
             setExisitingFormModal(true);
             setNoProducts(false);
           }
-          // if (newValue !== "" && newValue.length === 9) {
-          //   handlePlaformDetailsListBPCode({ value: newValue, label: "" });
-          // } else {
-          //   console.log("call notify");
-          //   setNoProducts(false);
-          //   setExisitingFormModal(false);
-          //   notify("Enter BP Code for search products");
-          // }
-          // if (platformDetailsList.length > 0 && platformDetailsCount > 0) {
-          //   setExisitingFormModal(false);
-          //   setNoProducts(false);
-          // }
-
           break;
         case "platformDetails":
           console.log("platformDetails...", newValue, type);
           break;
-        case "platformProductDetails":
+        case "platformProductDetails": {
           const getProjectLead = newValue.authorizedApis.map(
             (item) => item.projectLead
           );
@@ -731,6 +741,7 @@ const NewEnrichmentForm = ({ onClose }) => {
             },
           });
           break;
+        }
         default:
           return 1;
       }
@@ -821,9 +832,11 @@ const NewEnrichmentForm = ({ onClose }) => {
   };
 
   const ProjectPartnerSuggestions = projectFilterPartner.map((id) => {
-    return { value: id.partner.code, label: id.nameWithBpCode };
+    return { value: id.partner.code, label: id.name};
   });
-
+  const ProjectPartnerSuggestionsWithBpCode = projectFilterPartner.map((id) => {
+    return { value: id.partner.code, label: id.nameWithBpCode};
+  });
   const ProjectPartnerSuggestionsBPCode = projectFilterPartnerCode.map((id) => {
     return { value: id.name, label: id.partner.code };
   });
@@ -838,22 +851,13 @@ const NewEnrichmentForm = ({ onClose }) => {
   ];
 
   const handleRadioAndEnrichmentSelect = (e, index, id) => {
-    // console.log("handle", e, index, id);
     setSelectedPlatform(id);
 
-    // handleViewEnrichmentPartners(e, index);
     setTimeout(() => {
       handleObjChange("platformProductDetails", platformInformationById);
-    }, 2000);
+    }, 1000);
   };
 
-  const handlePlatformBPInputChange = (e) => {
-    setInputBPCodeValue(e.target.value);
-  };
-
-  const searchPlatformBPCode = () => {
-    handleObjChange("platformBPCode", inputBPCodeValue);
-  };
 
   const handlePaste = () => {
     navigator.clipboard.readText().then((text) => {
@@ -861,6 +865,12 @@ const NewEnrichmentForm = ({ onClose }) => {
       // handleApiTypeBpCode(newValue, type, "Platform")
     });
   };
+
+  const throwRequired = (str)=>{
+    return(
+      <i style={{color: 'red'}}>{str} is a required</i>
+    )
+  }
 
   useEffect(() => {
     if (inputValue.length >= 3) {
@@ -877,38 +887,17 @@ const NewEnrichmentForm = ({ onClose }) => {
     }
   }, [inputValue, isProjectFilterLoading]);
 
-  // useEffect(() => {
-  //   console.log(
-  //     "useEffect",
-  //     platformDetailsList,
-  //     platformDetailsCount,
-  //     "platformInformationById",
-  //     platformInformationById,
-  //     "formData",
-  //     formData
-  //   );
-  // }, [
-  //   formData,
-  //   platformDetailsCount,
-  //   isPlatformListLoading,
-  //   platformInformationById,
-  // ]);
+  useEffect(()=>{
+    if(inputBpValue.length >= 3){
+      setSuggestionsBp(ProjectPartnerSuggestionsWithBpCode)
+    }
+    if(inputBpValue.length < 3){
+      setSuggestionsBp([])
+    }
+  },[inputBpValue,isProjectFilterLoading])
 
-  // useEffect(() => {
-  //   // if (showAlert) {
-  //   //   Alert("info", "Message", alertMsg, 2000);
-  //   // }
-  //   setTimeout(() => {
-  //     handleShowAlert(false);
-  //   }, 1000);
-  // }, [showAlert]);
-  // useCallback(()=>{
-  //   console.log("callBack test",showAlert)
-  // },[showAlert])
   useEffect(() => {
     console.log("call back check");
-    // NOTE
-    // if (isPlatformListLoading === true) {
     if (isPlatformListLoading === false && platformDetailsCount > 0) {
       setExisitingFormModal(true);
       setNoProducts(false);
@@ -916,9 +905,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     if (isProductDetailLoading === false) {
       setViewPlatformProductsState(true);
     }
-    // if (isPlatformProductsLoading === true) {
-    //   setViewPlatformProductsState(true);
-    // }
+
 
     console.log(
       "is the platform Details account check",
@@ -933,6 +920,14 @@ const NewEnrichmentForm = ({ onClose }) => {
     console.log("formData", formData);
   }, [platformDetailsCount, isPlatformListLoading, isProductDetailLoading]);
 
+  useEffect(()=>{
+    if(newEnrichmentRequestId){
+          successNotify("New Enrichment Request Created")
+          onClose();
+          getPlatformDetailsClear(); 
+          navigate(`/enrichment/show/${newEnrichmentRequestId}`)
+        }
+  },[newEnrichmentRequestId])
   return (
     <>
       {/* <customAlert("danger", "Error","Mandatory fields are not filled", 2000)/> */}
@@ -1001,9 +996,7 @@ const NewEnrichmentForm = ({ onClose }) => {
               <div className="first-step">
                 <Row>
                   <Col>
-                    <label htmlFor="customerName" className="new-form">
-                      Customer Name
-                      <span style={{ color: "red" }}>&nbsp;*</span>
+                    <label htmlFor="customerName" className="new-form">Customer Name<span style={{ color: "red" }}>&nbsp;*</span>
                     </label>
                   </Col>
                   <Col>
@@ -1057,7 +1050,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                     </Form.Group>
                     {validated.name &&
                       formData.customerDetails.name.length < 1 && (
-                        <i>Customer Name is required</i>
+                        throwRequired("Customer Name")
                       )}
                   </Col>
                   <Col>
@@ -1074,26 +1067,12 @@ const NewEnrichmentForm = ({ onClose }) => {
                       required
                     />
                   </Col>
-                  {/* <Col>
-                    <Form.Control
-                      as={"input"}
-                      className="form-inputbox"
-                      id="officeRegNumber"
-                      name="officeRegNumber"
-                      onChange={(e) => {
-                        handleObjChange("officeRegNumber", e.target.value);
-                      }}
-                      value={formData.customerDetails.officeRegNumber}
-                      required
-                    />
-                  </Col> */}
                 </Row>
                 <Row className="mt-5">
                   {/*first row*/}
                   <Col>
                     <label htmlFor="representativeName" className="new-form">
-                      Representative Name
-                      <span style={{ color: "red" }}>&nbsp;*</span>
+                      Representative Name<span style={{ color: "red" }}>&nbsp;*</span>
                     </label>
                   </Col>
                   <Col>
@@ -1118,7 +1097,8 @@ const NewEnrichmentForm = ({ onClose }) => {
                     />
                     {validated.representativeName &&
                       formData.representativeDetails.name.length < 1 && (
-                        <i>Rep name field is required</i>
+                        // <i>Rep name field is required</i>
+                        throwRequired("Representative Name")
                       )}
                   </Col>
                   <Col>
@@ -1135,7 +1115,8 @@ const NewEnrichmentForm = ({ onClose }) => {
                     />
                     {validated.representativeEmail &&
                       formData.representativeDetails.email.length < 1 && (
-                        <i>Rep email field is required</i>
+                        // <i>Rep email field is required</i>
+                        throwRequired("Representative Email")
                       )}
                   </Col>
                 </Row>
@@ -1172,7 +1153,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                       isClearable
                       isSearchable={false}
                       required
-                      menuPlacement="top"
+                      // menuPlacement="top"
                       styles={customStyles}
                       components={{
                         DropdownIndicator: DropdownIndicatorCustoms,
@@ -1180,7 +1161,8 @@ const NewEnrichmentForm = ({ onClose }) => {
                     />
                     {validated.loaDetailsScope &&
                       !formData.loaDetails.scope && (
-                        <i>loa scope field is required</i>
+                        // <i>loa scope field is required</i>
+                        throwRequired("LOA Scope")
                       )}
                   </Col>
                   <Col>
@@ -1200,7 +1182,8 @@ const NewEnrichmentForm = ({ onClose }) => {
                     />
                     {validated.loaDetailsCreationDate &&
                       !formData.loaDetails.creationDate && (
-                        <i>Loa creation date is required</i>
+                        // <i>Loa creation date is required</i>
+                        throwRequired("LOA Creation Date")
                       )}
                   </Col>
                   <Col>
@@ -1220,7 +1203,8 @@ const NewEnrichmentForm = ({ onClose }) => {
                     />
                     {validated.loaDetailsSignedDate &&
                       !formData.loaDetails.signedDate && (
-                        <i>loa signed date is required</i>
+                        // <i>loa signed date is required</i>
+                        throwRequired("LOA Signed Date")
                       )}
                   </Col>
                 </Row>
@@ -1232,32 +1216,32 @@ const NewEnrichmentForm = ({ onClose }) => {
                 <Row>
                   <Col>
                     <label htmlFor="platformName" className="new-form">
-                      Option 
-                      <span style={{ color: "red" }}>&nbsp;</span>
-                    </label>
+                      Option <span style={{ color: "red" }}>&nbsp;</span></label>
                   </Col>
+                  {selectedPlatformOption?.value === "name" && (
                   <Col>
-                    <label htmlFor="platformName" className="new-form">
-                      Name
-                      <span style={{ color: "red" }}>&nbsp;</span>
-                    </label>
+                    <label htmlFor="platformName" className="new-form">Name<span style={{ color: "red" }}>&nbsp;</span></label>
                   </Col>
+                  )}
+                  {selectedPlatformOption?.value === "bpcode" && (
                   <Col>
-                    <label htmlFor="platformName" className="new-form">
-                      BP Code
-                      <span style={{ color: "red" }}>&nbsp;</span>
-                    </label>
+                    <label htmlFor="platformName" className="new-form">BP Code<span style={{ color: "red" }}>&nbsp;</span></label>
                   </Col>
+                  )}
                 </Row>
                 <Row>
                   <Col>
-                  {/* Build */}
+                  {/* platform selection */}
                     <Select
                       options={partnerSelectionOptionList} 
-                      value={selectedPlatform}
+                      // value={selectedPlatform}
+                      defaultValue={partnerSelectionOptionList[0]}
+                      onChange={setSelectedPlatformOption}
                       styles={customStyles}
+                      isSearchable={false}
                     />
                   </Col>
+                  {selectedPlatformOption?.value === "name" && (
                   <Col>
                     <Form.Group>
                       <Select
@@ -1265,9 +1249,9 @@ const NewEnrichmentForm = ({ onClose }) => {
                           handleObjChange("platformName", newValue, type)
                         }
                         onInputChange={(newValue, type) =>
-                          handleApiType(newValue, type, "Platform")
+                          handleApiTypeBp(newValue, type, "Platform")
                         }
-                        options={suggestions}
+                        options={suggestionsBp}
                         value={platformName}
                         placeholder={"Search..."}
                         name="platformName"
@@ -1300,6 +1284,8 @@ const NewEnrichmentForm = ({ onClose }) => {
                       />
                     </Form.Group>
                   </Col>
+                  )}
+                  {selectedPlatformOption?.value === "bpcode" && (
                   <Col>
                     {/* <InputGroup className="mb-3"> */}
                     {/* <Form.Control
@@ -1358,6 +1344,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                         </span>
                       </div>  */}
                   </Col>
+                  )}
                 </Row>
                 <Row className="mt-5">
                   {/* <label htmlFor="platformName" className="new-form">
@@ -1372,8 +1359,13 @@ const NewEnrichmentForm = ({ onClose }) => {
                     </div>
                   )}
                   {noProducts && isPlatformListLoading === false && (
+                    <div>
                     <div className="d-flex justify-content-center mt-3">
                       No Platform Found in Cockpit.
+                    </div>
+                      <div className="d-flex justify-content-center mt-3">
+                        <Button>Create Platform</Button>
+                      </div>
                     </div>
                   )}
                   {isExistingFormModal && noProducts === false && (
@@ -1391,9 +1383,9 @@ const NewEnrichmentForm = ({ onClose }) => {
                         </thead>
                         <tbody>
                           {currentItems.map((platform, index) => (
-                            <React.Fragment key={index}>
+                            <React.Fragment  key={`platform-${index}`}>
                               <tr
-                                key={index}
+                                key={`platform-${index}`}
                                 onChange={() =>
                                   handleObjChange(
                                     "platformDetails",
@@ -1466,7 +1458,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                                 isProductDetailLoading &&
                                 expandedRow === index && (
                                   // <div className="d-flex">
-                                  <tr key={`expanded_${index}`}>
+                                  <tr key={`expanded_platform-${index}`} >
                                     <td colSpan="6">
                                       <SkeletonLoading
                                         count={1}
@@ -1484,7 +1476,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                               {viewPlatformProductsState &&
                                 !isProductDetailLoading &&
                                 expandedRow === index && (
-                                  <tr key={`expanded_${index}`}>
+                                  <tr key={`expanded_platform-${index}`} style={{backgroundColor: "#e0e0e0"}}>
                                     <td colSpan="6">
                                       <div className={`badges-list`}>
                                         {platformInformationById?.authorizedApis
@@ -1492,7 +1484,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                                           platformInformationById?.authorizedApis.map(
                                             (platform, platformIndex) => (
                                               <span
-                                                key={`expanded_${index}_${platformIndex}`}
+                                                key={`expanded_platform-${index}_${platformIndex}`}
                                                 className="badge bg-blue text-blue-fg"
                                               >
                                                 {platform.name}
@@ -1516,12 +1508,6 @@ const NewEnrichmentForm = ({ onClose }) => {
                         {/* small pagination */}
                         <div>
                           {platformDetailsList.length > 5 && (
-                            // <tr>
-                            //   <td></td>
-                            //   <td></td>
-                            //   <td></td>
-                            //   <td></td>
-                            //   <td></td>
                             <div>
                               <Pagination>
                                 {[

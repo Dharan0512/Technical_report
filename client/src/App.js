@@ -208,7 +208,7 @@ const App = () => {
             {/* <span className="niya-logo">
               <span className="navbar-brand-image">Niya</span>
             </span> */}
-            <h1 className="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
+            <h1 className="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3 index-1000">
               <a href=".">
                 <Image
                   src={niyaLogo}
@@ -246,13 +246,13 @@ const App = () => {
           )}
         </header>
         <div className="page-wrapper">
-          <div id="wrapper" className={`toggled `}>
+          <div id="wrapper" className={`toggled`}>
             <ToastContainer />
             <ReactNotifications />
             {/* Sidebar */}
             <Navbar
               defaultChecked={"/home"}
-              className="navbar navbar-inverse fixed-top col-md-3 col-lg-2"
+              className="navbar navbar-inverse fixed-top col-md-3 col-lg-2 index-1000"
               id="sidebar-wrapper"
               role="navigation"
               style={{ width: isHovered === true ? 220 : 60 }}

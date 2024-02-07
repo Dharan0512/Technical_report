@@ -28,6 +28,7 @@ import {
 
   GET_PLATFORMLIST_DETAILS_FILL_BEGIN,
 
+  CREATE_NEW_ENRICHMENT_REQ_BEGIN,
   CREATE_NEW_ENRICHMENT_REQ,
   CREATE_NEW_ENRICHMENT_REQ_ERROR,
   CREATE_NEW_ENRICHMENT_REQ_DONE,
@@ -51,7 +52,11 @@ import {
 
   ACTIVATE_MESSAGE_SETUP_BEGIN,
   ACTIVATE_MESSAGE_SETUP_ERROR,
-  ACTIVATE_MESSAGE_SETUP
+  ACTIVATE_MESSAGE_SETUP,
+
+  GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN,
+  GROUPL1_PRODUCTS_EXISTING_LIST,
+  GROUPL1_PRODUCTS_EXISTING_LIST_ERROR,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -310,19 +315,29 @@ const enrichmentReducer = (state, action) => {
   }
 
 
+  if(action.type === CREATE_NEW_ENRICHMENT_REQ_BEGIN){
+    return{
+      ...state,
+      isEnrichmentRequestLoading: true,
+    }
+  }
   if(action.type === CREATE_NEW_ENRICHMENT_REQ){
     console.log("state of using ID",action.payload)
     return{
       ...state,
-      showAlert: true,
-      alertMsg: "New Enrichment Request Created"
+      // showAlert: true,
+      isEnrichmentRequestLoading: false,
+      // alertMsg: ["New Enrichment Request Created"],
+      newEnrichmentRequestId: action.payload.requestId.requestId,
     }
   }
+  
 
   if(action.type === CREATE_NEW_ENRICHMENT_REQ_DONE){
     return{
       ...state,
       showAlert: false,
+      newEnrichmentRequestId: null,
     }
   }
 
@@ -428,6 +443,27 @@ const enrichmentReducer = (state, action) => {
   }
  }
 
+ if(action.type === GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN){
+  return{
+    ...state,
+    isProductDetailLoading: true
+  }
+ }
+
+ if(action.type === GROUPL1_PRODUCTS_EXISTING_LIST){
+  return{
+    ...state,
+    isProductDetailLoading: false,
+    existingProductListInEnrichProduct: action.payload.data.data
+  }
+ }
+
+ if(action.type === GROUPL1_PRODUCTS_EXISTING_LIST_ERROR){
+  return{
+    ...state,
+
+  }
+ }
 
   if(action.type === CLEAR_ENRICHMENT_DATA){
     return{

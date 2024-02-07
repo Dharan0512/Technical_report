@@ -26,7 +26,8 @@ import { handleLeads, handleStatus } from "./utils";
 import { useHover } from "../../CustomHooks/useHover";
 import {toast} from "react-toastify"
 import { SetupLoader } from "../Common/utils";
-import CustomerGroupingModal from "./CustomerGroupingModal";
+// import CustomerGroupingModal from "./CustomerGroupingModal";
+import ExistingGroupingModal from "./ExistingGroupingModal";
 
 const notify = (message) => {
         toast(message)
@@ -335,6 +336,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     displayEnrichmentProducts,
     displayEnrichmentProductsList,
     messageSetupAPI,
+    getGroupingLevelExisitingList,
     displayCustomerAPCodeDetails,
     showAlert,
     alertMsg,
@@ -357,6 +359,15 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     }
   }
 
+  const handleGroupLevel1 = (req)=>{
+    if(displayCustomerAPCodeDetails.code){
+      getGroupingLevelExisitingList({requestId: req.requestId, productId: req.productId, partnerCode: displayCustomerAPCodeDetails.code})
+    }else{
+      console.log("req",displayCustomerAPCodeDetails)
+      notify("Please wait to fetch the api code...")
+    }
+  }
+
   const handleModal = ()=>{
       setIsModal(true)
     } 
@@ -373,6 +384,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
           handleMessageSetupAPI(req)
           break;
         case 2:
+          handleGroupLevel1(req)
           handleModal()
           break;
         case 3: 
@@ -381,7 +393,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     }
     return (
       <>
-      {(type === 2  && isModal) && <CustomerGroupingModal onClose={handleCloseModal}/>}
+      {(type === 2  && isModal) && <ExistingGroupingModal onClose={handleCloseModal}/>}
         <Button
           variant={varient}
           size="xl"
@@ -520,7 +532,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                         ? id.prdCustomerGroupingAt !== ""
                           ? handleChecks()
                           : id.prdMessageSetupAt
-                          ? SetupButton({label: "Group L1", isDisabled: false, varient: "danger", index: index, type: 2})
+                          ? SetupButton({label: "Group L1", isDisabled: false, varient: "danger", index: index, type: 2,req:{productId: id.productId, partnerCode: displayCustomerAPCodeDetails.code, requestId: id.requestId}})
                           : SetupButton({label: "Group L1", isDisabled: true, varient: "danger"})
                         : SetupButton({label: "Group L1",isDisabled:  true, varient: "danger"})}
                     </td>
@@ -549,75 +561,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                   </tr>
                 );
               })}
-              {/* <tr className="text-center">
-                <td>
-                  <FontAwesomeIcon
-                    icon={faCircleCheck}
-                    color="green"
-                    size="lg"
-                  />
-                </td>
-                <td>BL Copy PDF</td>
-                <td>AK</td>
-                <td>In-Progress</td>
-                <td>
-                  <IconChecks color="green" />
-                </td>
-                <td>
-                  <IconChecks color="green" />
-                </td>
-                <td>
-                  <Button variant="danger" size="sm">
-                    Group L2
-                  </Button>
-                </td>
-              </tr>
-              <tr className="text-center">
-                <td>
-                  <IconCircleCheck size={20} color="grey" />
-                </td>
-                <td>BL Copy PDF</td>
-                <td>AK</td>
-                <td>In-Progress</td>
-                <td>
-                  <Button variant="primary" size="sm">
-                    Setup
-                  </Button>
-                </td>
-                <td>
-                  <Button variant="primary" size="sm">
-                    Setup
-                  </Button>
-                </td>
-                <td>
-                  <Button variant="primary" size="sm">
-                    Group L2
-                  </Button>
-                </td>
-              </tr>
-              <tr className="text-center">
-                <td>
-                  <IconCircleCheck size={20} color="grey" />
-                </td>
-                <td>BL Copy PDF</td>
-                <td>AK</td>
-                <td>In-Progress</td>
-                <td>
-                  <Button variant="primary" size="sm">
-                    Setup
-                  </Button>
-                </td>
-                <td>
-                  <Button variant="primary" size="sm">
-                    Setup
-                  </Button>
-                </td>
-                <td>
-                  <Button variant="primary" size="sm">
-                    Group L2
-                  </Button>
-                </td>
-              </tr> */}
             </tbody>
           </Table>
         </Card.Body>

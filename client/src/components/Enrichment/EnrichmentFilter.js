@@ -314,7 +314,7 @@ const EnrichmentFilter = () => {
   };
 
   const ProjectPartnerSuggestions = projectFilterPartner.map((id) => {
-    return { value: id.id, label: id.name };
+    return { value: id.name, label: id.name };
   });
 
 // Data handle request

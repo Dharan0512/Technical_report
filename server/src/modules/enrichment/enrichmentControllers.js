@@ -335,6 +335,32 @@ const acitvateMessageSetup = async(req, res)=>{
   }
 }
 
+const getGroupingExisitingProducts = async(req, res)=>{
+  // const partnerCode = "API0009832"; //ap code
+  // const productId = "15"; //partner codes
+  // const requestId = "3"
+  const {partnerCode, productId, requestId} = req.query
+  console.log(req.query)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/${requestId}/partners/${partnerCode}/overview/${productId}`,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("display enrichment products",apiResponse.data)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    console.log("display enrichment products error",error)
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+    res.status(status).json(errorMsg)
+  }
+}
 
 export {
   getEnrichmentRequest,
@@ -349,5 +375,6 @@ export {
   createExistingApCode,
   displayAPCodeDetails,
   getProductsToEnrich,
-  acitvateMessageSetup
+  acitvateMessageSetup,
+  getGroupingExisitingProducts
 }

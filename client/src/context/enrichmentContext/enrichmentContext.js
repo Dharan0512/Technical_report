@@ -31,6 +31,7 @@ import {
      GET_PLATFORM_DETAILS_USING_ID_CLEAR,
      GET_PLATFORM_DETAILS_USING_ID_ERROR,
 
+     CREATE_NEW_ENRICHMENT_REQ_BEGIN,
      CREATE_NEW_ENRICHMENT_REQ,
      CREATE_NEW_ENRICHMENT_REQ_ERROR,
      HANDLE_ALERT,
@@ -51,7 +52,11 @@ import {
      ACTIVATE_MESSAGE_SETUP_BEGIN,
      ACTIVATE_MESSAGE_SETUP,
      ACTIVATE_MESSAGE_SETUP_ERROR,
-     DISPLAY_AP_CODE_BEGIN
+     DISPLAY_AP_CODE_BEGIN,
+
+     GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN,
+     GROUPL1_PRODUCTS_EXISTING_LIST,
+     GROUPL1_PRODUCTS_EXISTING_LIST_ERROR
     } from './enrichmentAction'
 import enrichmentReducer from "./enrichmentReducer"
 import axios from "axios";
@@ -94,11 +99,14 @@ export const initialState = {
     alertMsg : [],
     platformInformationById: [],
     platformDetailsCount: null,
-    isProductDetailLoading: false, 
+    isProductDetailLoading: false,
+    isEnrichmentRequestLoading: false,
     getEnrichmentIdData: [],
     displayCustomerAPCodeDetails: {},
     displayEnrichmentProductsList:[],
     displayEnrichmentProductsListCount: 0,
+    newEnrichmentRequestId: null,
+    existingProductListInEnrichProduct:[]
 }
 
 
@@ -481,19 +489,24 @@ const clearPlatformDetailsById = ()=>{
     dispatch({type: GET_PLATFORM_DETAILS_USING_ID_CLEAR,payload:{...state,platformInformation:obj}})
 }
 
+
 const createNewEnrichmentRequest = async (data)=>{
     try {
+        
+        dispatch({type: CREATE_NEW_ENRICHMENT_REQ_BEGIN,payload:{...state}})
+
        const response = await axiosInstance.post(
             enrichmentApi.createNewEnrichment(),data
        )
        const responseData = response.data;
-       console.log("response context",responseData,response)
+       console.log("new form response context",responseData)
     //    dispatch
         if(response.status === 201){
             dispatch({
                 type: CREATE_NEW_ENRICHMENT_REQ,
                 payload: {
                     ...state,
+                    requestId: responseData
                 }
             })
 
@@ -504,6 +517,7 @@ const createNewEnrichmentRequest = async (data)=>{
                     ...state,
                 }
             })
+            handleShowAlert()
             },2000)
         }
     } catch (error) {
@@ -708,6 +722,26 @@ const messageSetupAPI = async (body)=>{
     }
 }
 
+const getGroupingLevelExisitingList = async (body)=>{
+    dispatch({type: GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN,payload:{...state}})
+    try {
+        console.log("getGroupingLevel",body)
+        const response = await axiosInstance.get(enrichmentApi.getGroupingLevelExisitingList(),{params: body})
+        const data = response.data
+        if(response.status === 200){
+            dispatch({
+                type: GROUPL1_PRODUCTS_EXISTING_LIST,
+                payload:{
+                    ...state,
+                    data
+                }
+            })
+        } 
+    } catch (error) {
+        const errorMsg = error.response.data
+    }
+}
+
 const ClearEnrichmentData = ()=>{
     dispatch({type: CLEAR_ENRICHMENT_DATA,payload:{...state}})
 }
@@ -741,7 +775,8 @@ const contextValue = useMemo(()=>({
             displayAPDetails,
             displayEnrichmentProducts,
             ClearEnrichmentData,
-            messageSetupAPI
+            messageSetupAPI,
+            getGroupingLevelExisitingList
 }),[
             state,
             handleColumnChange,
@@ -771,7 +806,8 @@ const contextValue = useMemo(()=>({
             displayAPDetails,
             displayEnrichmentProducts,
             ClearEnrichmentData,
-            messageSetupAPI
+            messageSetupAPI,
+            getGroupingLevelExisitingList
 ])
     return(
         // <EnrichmentContext.Provider value={{
