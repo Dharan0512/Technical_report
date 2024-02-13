@@ -1,4 +1,4 @@
-import React,{useContext, useReducer} from "react"
+import React,{useContext, useMemo, useReducer} from "react"
 import axios from "axios";
 import serverHost from "../globalContext/appContext";
 import loginReducer from "../loginContext/loginReducer"
@@ -78,14 +78,15 @@ const LoginProvider = ({children})=>{
     // dispatch({ type: LOGOUT_USER });
     RemoveUserFromLocalStorage();
   };
+  const contextValue = useMemo(() => ({
+    ...state,
+    handleChange,
+    loginUser,
+    logoutUser 
+  }),[state,handleChange,loginUser,logoutUser])
     return(
         <loginContext.Provider
-            value={{
-                ...state,
-                handleChange,
-                loginUser,
-                logoutUser
-            }}
+            value={contextValue}
         >
             {children}
         </loginContext.Provider>

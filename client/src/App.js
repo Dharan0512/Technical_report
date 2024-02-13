@@ -168,9 +168,14 @@ const App = () => {
     ClearEnrichmentData();
   }, [id]);
 
-  // useEffect(() => {
-  //   const path = window.location.pathname;
-  // }, [isMenuVisible]);
+  useEffect(() => {
+    const path = location.pathname;
+    if(path == "/login"){
+      setIsMenuVisible(false)
+    }else{
+      setIsMenuVisible(true)
+    }
+  }, [location]);
 
   useEffect(() => {
     const path = window.location.pathname;
@@ -250,6 +255,8 @@ const App = () => {
             <ToastContainer />
             <ReactNotifications />
             {/* Sidebar */}
+            {isMenuVisible && (
+
             <Navbar
               defaultChecked={"/home"}
               className="navbar navbar-inverse fixed-top col-md-3 col-lg-2 index-1000"
@@ -546,7 +553,7 @@ const App = () => {
                 {/* l3 support modules end */}
               </Nav>
             </Navbar>
-
+            )}
             {/* Page Content */}
             <div id="page-content-wrapper">
               <div className="page-begin ">

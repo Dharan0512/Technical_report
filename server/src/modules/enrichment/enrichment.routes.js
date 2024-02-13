@@ -1,5 +1,5 @@
 import express from "express"
-import { getGroupingExisitingProducts,acitvateMessageSetup, getProductsToEnrich, displayAPCodeDetails,createExistingApCode,getViewEnrichmentById, getEnrichmentRequest,getEnrichmentRequestDummy,getEnrichmentStatusFilterOption,getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest,createNewApCode} from "./enrichmentControllers.js"
+import { groupPartnerCodesforPlatform,blockEnrichProduct,getGroupingExisitingProducts,acitvateMessageSetup, getProductsToEnrich, displayAPCodeDetails,createExistingApCode,getViewEnrichmentById, getEnrichmentRequest,getEnrichmentRequestDummy,getEnrichmentStatusFilterOption,getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest,createNewApCode} from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode } from "../common/commonApiControllers.js";
 const router = express.Router()
 
@@ -37,9 +37,13 @@ router.route("/apienrichment/messagesetup").post(acitvateMessageSetup)
 
 //  partner list for message of the product
 router.route("/apienrichment/existing/products").get(getGroupingExisitingProducts)
+
+// block partner product
+router.route("/apienrichment/products/block/:id").post(blockEnrichProduct)
+
+router.route("/apienrichment/grouping/platform").post(groupPartnerCodesforPlatform)
+
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)
-
-
 
 export default router;

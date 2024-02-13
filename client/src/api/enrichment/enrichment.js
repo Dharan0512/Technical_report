@@ -31,6 +31,12 @@ export const enrichmentApi = {
    },
    getGroupingLevelExisitingList: ()=>{
      return `/api/apienrichment/existing/products`
+   },
+   blockEnrichmentProductAPI: (id)=>{
+    return `/api/apienrichment/products/block/${id}`
+   },
+   platformGroupingCode: (id)=>{
+    return `/api/apienrichment/grouping/platform`
    }
 }
 

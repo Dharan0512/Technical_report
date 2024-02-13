@@ -56,7 +56,23 @@ import {
 
      GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN,
      GROUPL1_PRODUCTS_EXISTING_LIST,
-     GROUPL1_PRODUCTS_EXISTING_LIST_ERROR
+     GROUPL1_PRODUCTS_EXISTING_LIST_ERROR,
+
+     ENRICHMENT_PRODUCTS_BLOCK_BEGIN,
+     ENRICHMENT_PRODUCTS_BLOCK,
+     ENRICHMENT_PRODUCTS_BLOCK_ERROR,
+
+     ENRICHMENT_PRODUCTS_UNBLOCK_BEGIN,
+     ENRICHMENT_PRODUCTS_UNBLOCK,
+     ENRICHMENT_PRODUCTS_UNBLOCK_ERROR,
+
+     ENRICHMENT_PRODUCTS_CANCEL_BEGIN,
+     ENRICHMENT_PRODUCTS_CANCEL,
+     ENRICHMENT_PRODUCTS_CANCEL_ERROR,
+
+     CUSTOMER_GROUPING_BEGIN,
+     CUSTOMER_GROUPING,
+     CUSTOMER_GROUPING_ERROR
     } from './enrichmentAction'
 import enrichmentReducer from "./enrichmentReducer"
 import axios from "axios";
@@ -100,6 +116,7 @@ export const initialState = {
     platformInformationById: [],
     platformDetailsCount: null,
     isProductDetailLoading: false,
+    isPlatformGroupLoading: false,
     isEnrichmentRequestLoading: false,
     getEnrichmentIdData: [],
     displayCustomerAPCodeDetails: {},
@@ -739,11 +756,59 @@ const getGroupingLevelExisitingList = async (body)=>{
         } 
     } catch (error) {
         const errorMsg = error.response.data
+        dispatch({type: GROUPL1_PRODUCTS_EXISTING_LIST_ERROR,payload:{...state,errorMsg}})
     }
 }
 
 const ClearEnrichmentData = ()=>{
     dispatch({type: CLEAR_ENRICHMENT_DATA,payload:{...state}})
+}
+
+const blockEnrichmentProduct = async (body)=>{
+    console.log("body",body)
+    try {
+    dispatch({type: ENRICHMENT_PRODUCTS_BLOCK_BEGIN,payload:{...state}})
+    const response = await axiosInstance.post(enrichmentApi.blockEnrichmentProductAPI(body.id),body)
+    const data = response.data
+    if(response.status === 200){
+        dispatch({
+            type: ENRICHMENT_PRODUCTS_BLOCK,
+            payload:{
+                ...state,
+                data
+            }
+        })
+    }
+   } catch (error) {
+    const errorMsg = error.response.data
+    dispatch({type: ENRICHMENT_PRODUCTS_BLOCK_ERROR,payload:{...state,errorMsg}})
+   } 
+}
+
+const partnerCodesGroupingforPlatform  = async(body)=>{
+     try {
+    dispatch({type: CUSTOMER_GROUPING_BEGIN ,payload:{...state}})
+    const response = await axiosInstance.post(enrichmentApi.platformGroupingCode(),body)
+    const data = response.data
+    const successMsg = "Partner code grouped successfully for Customer"
+    if(response.status === 200){
+        dispatch({
+            type: CUSTOMER_GROUPING,
+            payload:{
+                ...state,
+                successMsg
+            }
+        })
+    }
+   } catch (error) {
+    console.log("error partnercode list",error)
+    const errorMsg = error.response.data
+    const errorStatus = error.response.status
+    dispatch({type: CUSTOMER_GROUPING_ERROR,payload:{...state,errorMsg}})
+        setTimeout(()=>{
+            handleShowAlert()
+        },1000)
+   } 
 }
 
 const contextValue = useMemo(()=>({
@@ -776,7 +841,9 @@ const contextValue = useMemo(()=>({
             displayEnrichmentProducts,
             ClearEnrichmentData,
             messageSetupAPI,
-            getGroupingLevelExisitingList
+            getGroupingLevelExisitingList,
+            blockEnrichmentProduct,
+            partnerCodesGroupingforPlatform
 }),[
             state,
             handleColumnChange,
@@ -807,7 +874,9 @@ const contextValue = useMemo(()=>({
             displayEnrichmentProducts,
             ClearEnrichmentData,
             messageSetupAPI,
-            getGroupingLevelExisitingList
+            getGroupingLevelExisitingList,
+            blockEnrichmentProduct,
+            partnerCodesGroupingforPlatform
 ])
     return(
         // <EnrichmentContext.Provider value={{

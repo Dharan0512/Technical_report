@@ -57,6 +57,22 @@ import {
   GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN,
   GROUPL1_PRODUCTS_EXISTING_LIST,
   GROUPL1_PRODUCTS_EXISTING_LIST_ERROR,
+
+  ENRICHMENT_PRODUCTS_BLOCK_BEGIN,
+  ENRICHMENT_PRODUCTS_BLOCK,
+  ENRICHMENT_PRODUCTS_BLOCK_ERROR,
+
+  ENRICHMENT_PRODUCTS_UNBLOCK_BEGIN,
+  ENRICHMENT_PRODUCTS_UNBLOCK,
+  ENRICHMENT_PRODUCTS_UNBLOCK_ERROR,
+
+  ENRICHMENT_PRODUCTS_CANCEL_BEGIN,
+  ENRICHMENT_PRODUCTS_CANCEL,
+  ENRICHMENT_PRODUCTS_CANCEL_ERROR,
+  
+  CUSTOMER_GROUPING_BEGIN,
+  CUSTOMER_GROUPING,
+  CUSTOMER_GROUPING_ERROR
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -465,6 +481,30 @@ const enrichmentReducer = (state, action) => {
   }
  }
 
+ if(action.type === ENRICHMENT_PRODUCTS_BLOCK_BEGIN){
+  return{
+    ...state,
+    isProductDetailLoading: true
+  }
+ }
+
+ if(action.type === ENRICHMENT_PRODUCTS_BLOCK_BEGIN){
+  return{
+    ...state,
+    isProductDetailLoading: false,
+    alertMsg: "Enrichment Products Blocked",
+    showAlert: true
+  }
+ }
+
+ if(action.type === ENRICHMENT_PRODUCTS_BLOCK_ERROR){
+  return{
+    ...state,
+    showAlert: true,
+    alertMsg: [action.payload.errorMsg]
+  }
+ }
+
   if(action.type === CLEAR_ENRICHMENT_DATA){
     return{
       ...state,
@@ -477,6 +517,35 @@ const enrichmentReducer = (state, action) => {
       ...state,
       showAlert: false,
       alertMsg: []
+    }
+  }
+
+  if(action.type === CUSTOMER_GROUPING_BEGIN){
+    return{
+      ...state,
+      // set loader
+      // isProductDetailLoading: true
+      isPlatformGroupLoading: true
+    }
+  }
+
+  if(action.type === CUSTOMER_GROUPING){
+    return{
+      ...state,
+      // set loader
+      // isProductDetailLoading:false,
+      isPlatformGroupLoading: false,
+      showAlert: true,
+      alertMsg: [action.payload.successMsg]
+    }
+  }
+
+  if(action.type === CUSTOMER_GROUPING_ERROR){
+    console.log("error partnercode list reducer",action.payload.errorMsg)
+    return{
+      ...state,
+      showAlert: true,
+      alertMsg: action.payload.errorMsg
     }
   }
 };

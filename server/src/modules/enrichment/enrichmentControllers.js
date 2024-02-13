@@ -49,8 +49,8 @@ const getEnrichmentRequest = async (req, res)=>{
             console.log("data",apiResponse.data)
             res.status(200).json(apiResponse.data)
         } catch (error) {
-          // console.log("error",error.response.data.reason)
-            res.status(error.response.status).json(error.response.data.reason)
+          // console.log("error",error)
+          res.status(error.response.status).json(error.response.data.reason)
         }
 }
 
@@ -362,6 +362,59 @@ const getGroupingExisitingProducts = async(req, res)=>{
   }
 }
 
+const blockEnrichProduct = async(req,res)=>{
+   const requestId = 3;
+  //  const {productId,userId,blockedReasonParty,blockedReason,effectiveDate} = req.body
+  const body = req.body;
+  console.log("body",body)
+
+   try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/${requestId}/products/block`,body,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("display enrichment products",apiResponse.data)
+    res.status(200).json(apiResponse.data)
+   } catch (error) {
+    console.log("display enrichment products error",error)
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+    res.status(status).json(errorMsg)
+   }
+}
+
+/*
+  SwaggerAPI: Group Partner Codes to Message for customer
+*/ 
+const groupPartnerCodesforPlatform = async(req,res)=>{
+  const body = req.body
+  console.log("body",body)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/groups/PartnerCodes/Customer`,body,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("display enrichment products",apiResponse.data)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    console.log("display enrichment products error",error)
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+    res.status(status).json(errorMsg)
+  }
+}
 export {
   getEnrichmentRequest,
   getEnrichmentRequestDummy,
@@ -376,5 +429,7 @@ export {
   displayAPCodeDetails,
   getProductsToEnrich,
   acitvateMessageSetup,
-  getGroupingExisitingProducts
+  getGroupingExisitingProducts,
+  blockEnrichProduct,
+  groupPartnerCodesforPlatform
 }

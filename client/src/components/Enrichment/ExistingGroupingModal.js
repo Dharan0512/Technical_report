@@ -4,8 +4,8 @@ import ReactPaginate from "react-paginate";
 import { IconTrash } from "@tabler/icons-react";
 import CustomerGroupingModal from "./CustomerGroupingModal";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
-
-const ExistingGroupingModal = ({ itemsPerPage, onClose }) => {
+import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.svg";
+const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
   const { existingProductListInEnrichProduct, isProductDetailLoading } =
     useEnrichmentContext();
   const [currentItems, setCurrentItems] = useState(null);
@@ -14,7 +14,8 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose }) => {
   // following the API or data you're working with.
   const [itemOffset, setItemOffset] = useState(0);
   const [showModal, setShowModal] = useState(false);
-
+  const [messageProduct,setMessageProduct] = useState(0);
+  const [deletePartner,setDeletePartner] = useState([]);
   const handlePageClick = (event) => {
     const newOffset = (event.selected * itemsPerPage) % 15;
     setItemOffset(newOffset);
@@ -24,8 +25,27 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose }) => {
     setShowModal(true);
   };
 
-  const messageProductCount = 30;
+  const handleCloseModal = () =>{
+    setShowModal(false)
+  }
 
+  const handleRemovePartners = (e)=>{
+    console.log("handleRemovePartners")
+  }
+  const handleTable = (e)=>{
+    console.log("handleTable",e.target.name,typeof messageProduct,messageProduct,e.target.name === messageProduct)
+    if(messageProduct !== e.target.name){
+      setMessageProduct(parseInt(e.target.name))
+    }
+  }
+  const handleCheckbox = (e)=>{
+    console.log("handleCheckbox",e.target.id)
+    setDeletePartner([...deletePartner, e.target.id])
+  }
+  const messageProductCount = 30;
+  const handlePartnerDelete = ()=>{
+    console.log("handlePartnerDelete",deletePartner)
+  }
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
     // setCurrentItems(.slice(itemOffset, endOffset));
@@ -36,65 +56,54 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose }) => {
       "existingProductListInEnrichProduct",
       existingProductListInEnrichProduct
     );
-  }, [existingProductListInEnrichProduct, isProductDetailLoading]);
+  }, [existingProductListInEnrichProduct, isProductDetailLoading,messageProduct]);
+ 
   return (
     <>
       {showModal && (
-        <CustomerGroupingModal onClose={() => setShowModal(false)} />
+        <CustomerGroupingModal onClose={handleCloseModal} ids={ids}/>
       )}
-      <Modal show onHide={onClose} size="lg">
+      <Modal show onHide={onClose} size="lg" backdrop="static">
         {/* <Modal.Header> */}
 
         <div className="d-flex mt-2 justify-content-end">
           <div className="mt-1" onClick={() => onClose()}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="30"
-              height="30"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="tabler-icon tabler-icon-circle-x-filled"
-              id="close-btn"
-            >
-              <path
-                d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-6.489 5.8a1 1 0 0 0 -1.218 1.567l1.292 1.293l-1.292 1.293l-.083 .094a1 1 0 0 0 1.497 1.32l1.293 -1.292l1.293 1.292l.094 .083a1 1 0 0 0 1.32 -1.497l-1.292 -1.293l1.292 -1.293l.083 -.094a1 1 0 0 0 -1.497 -1.32l-1.293 1.292l-1.293 -1.292l-.094 -.083z"
-                fill="currentColor"
-                stroke-width="0"
-              ></path>
-            </svg>
+            <CloseBtn/>
           </div>
         </div>
         {/* </Modal.Header> */}
         <Modal.Body>
           {/* two seperate component */}
           <Row>
-            <div className="d-flex justify-content-between">
+          <div className="d-flex justify-content-between">
+            <div className="d-flex">
               <h2>Existing Message Grouping</h2>
-              <Button onClick={handleOpenModal}>Add Partners</Button>
+              &nbsp;&nbsp;<Button onClick={handleOpenModal}>Add Partners</Button>
+            </div>
+              <div className="ml-2">
+                &nbsp;&nbsp;<Button onClick={handleRemovePartners} variant="danger">Remove partners</Button>
+              </div> 
             </div>
             <div className="d-flex justify-content-between">
-              <div className="mt-4">
+              <div className="mt-4 justify-content-between">
                 {!isProductDetailLoading &&
                   existingProductListInEnrichProduct.map((item, index) => {
+                    console.log("Button item", item,index);
                     if (
-                      !item.messageSetups ||
-                      item.messageSetups.length === 0
+                      !item.message ||
+                      item.message.length === 0
                     ) {
                       return (
-                        <Button variant="danger" disabled key={index}>
-                          {"--"}
+                        <Button variant="danger" disabled key={index} >
+                          {"None"}
                         </Button>
                       );
                     } else {
-                      return item.messageSetups.map((id, pIndex) => (
-                        <div key={pIndex}>
-                          <Button variant="danger">{id.messageCode}</Button>
-                        </div>
-                      ));
+                      return (
+                        <Button variant={index === messageProduct ? "success" : "secondary"} key={`${index}`} name={`${index}`} onClick={handleTable} size="lg" style={{marginRight: "5px"}}>
+                          {item.message}
+                        </Button>
+                      );
                     }
                   })}
               </div>
@@ -128,15 +137,14 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose }) => {
                   </tr>
                 )}
                 {!isProductDetailLoading &&
-                  existingProductListInEnrichProduct.map((item, index) =>
-                    item.partnerDetails.length === 0 ? (
+                  (existingProductListInEnrichProduct[messageProduct].partnerDetails.length === 0 ? (
                       <tr>
                         <td colSpan="7" className="text-center">
                           No data found
                         </td>
                       </tr>
                     ) : (
-                      item.partnerDetails.map((id, pIndex) => {
+                      existingProductListInEnrichProduct[messageProduct].partnerDetails.map((id, pIndex) => {
                         console.log("existingProductLists", id);
                         return (
                           <tr className="text-center" key={pIndex}>
@@ -144,6 +152,9 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose }) => {
                               <input
                                 type="checkbox"
                                 className="form-check-input"
+                                name="checkbox"
+                                id={pIndex}
+                                onClick={handleCheckbox}
                               ></input>
                             </td>
                             <td>{id.partnerDescription.code}</td>
@@ -170,8 +181,8 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose }) => {
                               ))}
                             </td>
                             <td>
-                              <div>
-                                <IconTrash role="button" size={20} />
+                              <div key={pIndex} onClick={handlePartnerDelete}>
+                                <IconTrash role="button" size={20} color="darkred"/>
                               </div>
                             </td>
                           </tr>

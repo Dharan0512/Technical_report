@@ -4,13 +4,26 @@ import React,{useState, useEffect} from 'react'
 import Select from "react-select";
 import { Col,Row, Modal, Button,Table } from 'react-bootstrap'
 import ReactPaginate from 'react-paginate'
+import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
+import {toast} from 'react-toastify';
+import TextArea from '../Common/TextArea';
 
-const CustomerGroupingModal = ({itemsPerPage,onClose}) => {
+const notifyError = (str)=>{toast.error(str,{theme:"colored"})}
+
+const CustomerGroupingModal = ({itemsPerPage,onClose,ids}) => {
+  console.log("customerGroupingIds",ids)
   const [currentItems, setCurrentItems] = useState(null);
   const [pageCount, setPageCount] = useState(0);
+  const {isPlatformGroupLoading,alertMsg,displayCustomerAPCodeDetails,getGroupingLevelExisitingList,partnerCodesGroupingforPlatform,alertText,showAlert,existingProductListInEnrichProduct,displayEnrichmentProductsList} = useEnrichmentContext()
   // Here we use item offsets; we could also use page offsets
   // following the API or data you're working with.
+  const limit = 1000;
   const [itemOffset, setItemOffset] = useState(0);
+  
+  const [formData, setFormData] = useState({  textarea: '' });
+  const [limitReached, setLimitReached] = useState(false);
+  const [charCount, setCharCount] = useState(0);
+    
   const customStyles = {
     control: (provided, state) => ({
       ...provided,
@@ -40,17 +53,41 @@ const CustomerGroupingModal = ({itemsPerPage,onClose}) => {
   ]
   const [selectedPlatformOption, setSelectedPlatformOption] = useState(partnerSelectionOptionList[0]);
   const messageProductCount = 30;
+
+  const handleGroupPartner = (exisitingProductListMessage)=>{
+    console.log("partnercodesGrouping id",exisitingProductListMessage)
+    partnerCodesGroupingforPlatform({requestId: ids.reqId, productId: ids.prodId, messages: "APIBKG", partnerCodes: formData.textarea,userId:1001})
+  }
   
+  const handleInputChange = (e) => { 
+     const inputText = e.target.value;
+     const charCount = inputText.length;
+     if (inputText.length <= Number(limit)) {
+         console.log(e.target.name,e.target.value)
+      setFormData({ ...formData, [e.target.name]: e.target.value });
+       setCharCount(charCount);
+       setLimitReached(false)
+    } else {
+        console.log("limit is reached")
+        setLimitReached(true)
+    }
+};  
+
 
   useEffect(()=>{
     const endOffset = itemOffset + itemsPerPage;
     // setCurrentItems(.slice(itemOffset, endOffset));
     setPageCount(Math.ceil(15 / itemsPerPage));
   },[itemOffset,itemsPerPage])
-
+  useEffect(()=>{
+    if (!isPlatformGroupLoading && showAlert) {
+      getGroupingLevelExisitingList({requestId: ids.requestId, productId: ids.productId, partnerCode: displayCustomerAPCodeDetails.code})
+    }
+  //   console.log("existingProductListInEnrichProduct in cgm",existingProductListInEnrichProduct,displayEnrichmentProductsList)
+  },[showAlert])
   return (
     <>
-        <Modal show onHide={onClose} fullscreen>
+        <Modal show onHide={onClose} fullscreen backdrop="static">
           {/* <Modal.Header> */}
           <div className="d-flex mt-2 justify-content-end">
          <div className="mt-1" onClick={()=>onClose()}>
@@ -74,6 +111,7 @@ const CustomerGroupingModal = ({itemsPerPage,onClose}) => {
                     />
               </div>
               {/* components for table */}
+
               <div className='mt-2'>
                 {
                  selectedPlatformOption.value === 1 && (
@@ -160,8 +198,14 @@ const CustomerGroupingModal = ({itemsPerPage,onClose}) => {
               </div>
               <div className="d-flex justify-content-between mt-2">
                 <div className='mt-4 d-flex justify-content-between'>
-                  <Button variant='success'>PRICING</Button>&nbsp;&nbsp;
-                  <Button variant='secondary'>BLPDFIN</Button> 
+                  {existingProductListInEnrichProduct.map((id)=>{
+                  return(
+                    <>
+                    <Button variant='success'>{id.message}</Button>&nbsp;&nbsp;
+                    </>
+                    )
+                })
+                }
                 </div>
                 <div className='justify-content-end'>
                   <label>Search</label>
@@ -266,25 +310,25 @@ const CustomerGroupingModal = ({itemsPerPage,onClose}) => {
                 <div>
                   <h5>Message</h5>
                 </div>
-                <div><input type="radio"/>&nbsp;PRICIN</div>
-                <div><input type="radio"/>&nbsp;BLPDFIN</div>
+                {existingProductListInEnrichProduct.map((id)=>{
+                  return(
+                    <div><input type="checkbox" className='form-input' key={id.message}/>&nbsp;{id.message}</div>
+                    )
+                })
+                }
                 <div></div>
               </div>
               <div className="d-flex justify-content-between mt-3">
                 <div className='mt-2'>
                   <h5>Partner Code</h5>
                 </div>
-                <div>
-                  <Button variant='primary'>Search</Button>
-                </div>
-                <div></div>
               </div>
-              <div className='mt-3'>
-                <textarea style={{width: "400px", height: "110px"}} className='form-control'></textarea>
+              <div>
+                <textarea style={{width: "400px", height: "110px"}} className='form-control' name="textarea" onChange={handleInputChange} disabled={false}></textarea>
               </div>
                 <i>Comma Seperated Values</i>
-              <div className='mt-5'>
-                <Button variant='danger'>Skip & ADD Partners</Button>
+              <div className='mt-5' onClick={()=>handleGroupPartner(existingProductListInEnrichProduct)}>
+                <Button variant='danger' key={1} name='add-partners'>Skip & ADD Partners</Button>
               </div>
             </Col>
             </Row>

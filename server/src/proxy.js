@@ -26,8 +26,9 @@ const app = express();
 app.use(express.json());
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const testPath = "/data/AppLogs/Node/Niya"
-const logDirectory = path.join(testPath, 'logs');
+// const testPath = "/data/AppLogs/Node/Niya"
+const localPath = "D:/Ecommerce-react/NiyaV2_UI/server/src"
+const logDirectory = path.join(localPath, 'logs');
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CLIENT_BUILD_DIR = "D:/Ecommerce-react/NiyaV2_UI/client/src/"
 // console.log("find path",path.join(ROOT_DIR,"index.html"),path.join( CLIENT_BUILD_DIR, "index.html"));
@@ -78,6 +79,7 @@ app.use((req, res, next)=>{
   if (!fs.existsSync(logDirectory)) {
     fs.mkdirSync(logDirectory);
   }
+  loggers.info('API request received',{path: req.path, method: req.method})
   next()
 })
 function getLogFileName() {
@@ -99,10 +101,10 @@ const customMorganStrea = {
     exceptionLogger.error(`Exception: ${err.stack} + \n'`)
   }
 };
-  // logger.info('API request received',{path: req.path, method: req.method})
+  // loggers.info("this is an informational log message")
 
 // app.use(morgan("dev"));
-app.use(morgan('combined',{stream: customMorganStrea}))
+app.use(morgan('combined',{"stream": customMorganStrea}))
 // const allowedOrigins = ['http://localhost:4000',"https://niya-api-uat.cma-cgm.com"]
 // Development
 // app.use(cors({ origin: true }));
@@ -110,8 +112,8 @@ app.use(morgan('combined',{stream: customMorganStrea}))
 app.use(cors());
 // app.use(authToken)
 
-app.use("/api",enrichmentRoutes)
-app.use("/api/auth",authRoutes)
+app.use("/api",enrichmentRoutes);
+app.use("/api/auth",authRoutes);
 
 app.get("/apis", async (req, res) => {
   // logger.info('API request received',{path: req.path, method: req.method})

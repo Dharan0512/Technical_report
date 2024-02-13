@@ -28,6 +28,7 @@ import {toast} from "react-toastify"
 import { SetupLoader } from "../Common/utils";
 // import CustomerGroupingModal from "./CustomerGroupingModal";
 import ExistingGroupingModal from "./ExistingGroupingModal";
+import ReasonModal from "./ReasonModal";
 
 const notify = (message) => {
         toast(message)
@@ -340,13 +341,17 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     displayCustomerAPCodeDetails,
     showAlert,
     alertMsg,
-    setterLoader
+    setterLoader,
+    blockEnrichmentProduct
   } = useEnrichmentContext();
   const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
   const [isHover, hoverProps] = useHover();
   const [isModal, setIsModal] = useState(false)
+  const [deleteModal, setDeleteModal ] = useState(false)
+  const [requestId,setRequestId] = useState("")
+  const [productId,setProductId] = useState("")
   const { id } = useParams();
 
 
@@ -361,10 +366,13 @@ export const ProductViewEnrichmentTable = ({ title }) => {
 
   const handleGroupLevel1 = (req)=>{
     if(displayCustomerAPCodeDetails.code){
+      console.log("req groupingLevel",{requestId: req.requestId, productId: req.productId, partnerCode: displayCustomerAPCodeDetails.code})
       getGroupingLevelExisitingList({requestId: req.requestId, productId: req.productId, partnerCode: displayCustomerAPCodeDetails.code})
+      setRequestId(req.requestId)
+      setProductId(req.productId)
     }else{
       console.log("req",displayCustomerAPCodeDetails)
-      notify("Please wait to fetch the api code...")
+      notify("Please wait to fetch the AP code...")
     }
   }
 
@@ -375,7 +383,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     setIsModal(false)
   }
   const SetupButton = ({label = "", isDisabled = false, varient = "primary",req={},index,type}) => {
-    console.log("setup button card",req)
+    console.log("setup button card",req,type)
     // setSelectedRow(()=>{index})
     const handleButtonClick = ()=>{
       setSelectedRow(index);
@@ -393,7 +401,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     }
     return (
       <>
-      {(type === 2  && isModal) && <ExistingGroupingModal onClose={handleCloseModal}/>}
+      {(type === 2  && isModal) && <ExistingGroupingModal onClose={handleCloseModal} ids={{reqId:requestId,prodId:productId}}/>}
         <Button
           variant={varient}
           size="xl"
@@ -414,15 +422,49 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     )
   }
 
-  const handleChecks = () => {
+  const handleChecks = ({type,req={}}) => {
+    const handleUpdateOption = ()=>{
+      console.log("handleUpdateOption",type,req)
+      switch(type){
+        case 2:
+          if(displayCustomerAPCodeDetails.code){
+            handleGroupLevel1(req)
+            handleModal()
+            break;
+          }else{
+            notify("Please wait to fetch the AP code...")
+          }
+        case 3:
+          break;
+        default:
+          break;
+        }
+      }
     return (
       <>
         <IconChecks color="green" />
+        {type>1 && (
+          <IconSquareRoundedPlusFilled color="#BD0000" size={20} id="close-btn" onClick={()=>handleUpdateOption()}/>
+        )}
       </>
     );
   };
 
-  
+  const handleClose = () => {
+    setDeleteModal(false) 
+  }
+  const handleFeatureOption = (str,body)=>{
+    console.log("handleFeatureOption",body)
+    switch(str){
+      case "block":
+        setDeleteModal(true)
+        // blockEnrichmentProduct(body)
+        break;
+      default:
+        break;
+    }
+  }
+
   console.log("displayEnrichmentProductsList", displayEnrichmentProductsList);
 
   useEffect(() => {
@@ -440,6 +482,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
 
   return (
     <>
+    {deleteModal && <ReasonModal onClose={()=>{handleClose()}}/>}
       <Card>
         <Card.Title>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -462,6 +505,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
           </div>
         </Card.Title>
         <Card.Body>
+          {/* <Table className="table card-table table-vcenter table-hover table-bordered" style={{display: "block",width:"100%"}} > */}
           <Table className="table card-table table-vcenter table-hover table-bordered">
             <thead>
               <tr className="text-center">
@@ -475,6 +519,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                 <th style={{ width: "1px" }}></th>
               </tr> 
             </thead>
+            {/* <tbody style={{overflowY:"scroll",height: "500px",display:"block",width:"100%",tableLayout:"fixed"}}> */}
             <tbody>
               {displayEnrichmentProductsList.map((id,index) => {
                 console.log(
@@ -515,7 +560,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                         id.isSetupRequired === "Y" 
                         ? id.prdMessageSetupAt === ""
                         ? SetupButton({label: "Setup",req: id,index: index, type: 1})
-                        : handleChecks() 
+                        : handleChecks({type:1}) 
                         // : handleLoader()
                         : SetupButton({label: "Setup", isDisabled: true})
                         )}
@@ -530,7 +575,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                       {/* {id.prdMessageSetupAt !== "" ? id.prdCustomerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L1",true,"danger")} */}
                       {id.prdMessageSetupAt !== ""
                         ? id.prdCustomerGroupingAt !== ""
-                          ? handleChecks()
+                          ? handleChecks({type:2,req:{productId: id.productId, partnerCode: displayCustomerAPCodeDetails.code, requestId: id.requestId}})
                           : id.prdMessageSetupAt
                           ? SetupButton({label: "Group L1", isDisabled: false, varient: "danger", index: index, type: 2,req:{productId: id.productId, partnerCode: displayCustomerAPCodeDetails.code, requestId: id.requestId}})
                           : SetupButton({label: "Group L1", isDisabled: true, varient: "danger"})
@@ -541,7 +586,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                       {/* {id.prdMessageSetupAt !== "" ? id.prdPartnerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L2",true,"danger")} */}
                       {id.prdMessageSetupAt !== ""
                         ? id.prdPartnerGroupingAt !== ""
-                          ? handleChecks()
+                          ? handleChecks({type:3})
                           : id.prdCustomerGroupingAt
                           ? SetupButton({label: "Group L1", isDisabled: false, varient:"danger"})
                           : SetupButton({label: "Group L2", isDisabled: true, varient: "danger"})
@@ -553,8 +598,10 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                           <IconDots size={10} role="button" />
                         </Dropdown.Toggle>
                         <Dropdown.Menu style={{position: "relative", whiteSpace: "normal" }} className="small-width">
-                          <Dropdown.Item href="#" className="small-width"><IconCircleOff size={20} color="black"/>&nbsp;&nbsp;Block</Dropdown.Item>
-                          <Dropdown.Item href="#" className="small-width"><IconTrash size={20}/>&nbsp;&nbsp;Cancel</Dropdown.Item>
+                          <Dropdown.Item href="#" className="small-width" onClick={()=>handleFeatureOption("block",id.productId)}>
+                            <IconCircleOff size={20} color="black" />&nbsp;&nbsp;Block
+                          </Dropdown.Item>
+                          <Dropdown.Item href="#" className="small-width" onClick={()=>handleFeatureOption("cancel",id)}><IconTrash size={20}/>&nbsp;&nbsp;Cancel</Dropdown.Item>
                         </Dropdown.Menu>
                       </Dropdown>
                     </td>
