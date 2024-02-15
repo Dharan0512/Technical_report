@@ -1,5 +1,21 @@
 import express from "express"
-import { groupPartnerCodesforPlatform,blockEnrichProduct,getGroupingExisitingProducts,acitvateMessageSetup, getProductsToEnrich, displayAPCodeDetails,createExistingApCode,getViewEnrichmentById, getEnrichmentRequest,getEnrichmentRequestDummy,getEnrichmentStatusFilterOption,getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest,createNewApCode} from "./enrichmentControllers.js"
+import { 
+    groupPartnerCodesforPlatform,
+
+    blockEnrichProduct,
+
+    deleteGroupExisitingProducts,
+    getGroupingExisitingProducts,
+
+    acitvateMessageSetup, 
+    getProductsToEnrich, 
+    displayAPCodeDetails,
+    createExistingApCode,
+    getViewEnrichmentById, 
+    getEnrichmentRequest,
+    getEnrichmentRequestDummy,
+    getEnrichmentStatusFilterOption,
+    getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest,createNewApCode} from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode } from "../common/commonApiControllers.js";
 const router = express.Router()
 
@@ -36,12 +52,16 @@ router.route("/apienrichment/products").get(getProductsToEnrich)
 router.route("/apienrichment/messagesetup").post(acitvateMessageSetup)
 
 //  partner list for message of the product
-router.route("/apienrichment/existing/products").get(getGroupingExisitingProducts)
+router.route("/apienrichment/existing/products").get(getGroupingExisitingProducts).delete(deleteGroupExisitingProducts)
 
 // block partner product
 router.route("/apienrichment/products/block/:id").post(blockEnrichProduct)
 
+// add partner code for platform
 router.route("/apienrichment/grouping/platform").post(groupPartnerCodesforPlatform)
+
+// get search details for lara
+router.route("/apienrichment/existing/partners/search").get()
 
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)

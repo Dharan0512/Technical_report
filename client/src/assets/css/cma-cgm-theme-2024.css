@@ -545,6 +545,18 @@ label.new-form{
     margin: 30px 51px !important;
 }
 
+.modal-body.existing-grouping-modal{
+    overflow: hidden;
+    /* padding: 20px 20px 20px 20px; */
+    margin: 0px 25px !important;
+}
+
+.modal-body.customer-grouping-modal{
+    overflow: hidden;
+    /* padding: 20px 20px 20px 20px; */
+    margin: 0px 25px !important;
+}
+
 .modal-body,.modal-head,.modal-footer{
     margin: 10px 12% 1% 6% !important;
     /* margin: 0.2% 2% 3% 2% !important; */
@@ -693,6 +705,12 @@ h2 {
     height: 92%;
     margin: 1% 50px;
 }
+.modal-small {
+    width: 95vw;
+    max-width: 95%;
+    height: 70%;
+    margin: 1% 50px;
+}
 
 .offcanvas-comments {
     z-index: 9999;
@@ -706,6 +724,8 @@ h2 {
     border-top-right-radius: 0px;
     border-bottom-right-radius: 0px;
 }
+
+
 
 @media only screen and (min-width: 1600px){
 .modal-fullscreen {

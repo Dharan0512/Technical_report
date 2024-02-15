@@ -1,7 +1,7 @@
 import React, {useState, useRef, useEffect} from "react";
 import { Button, Form } from "react-bootstrap";
 import {  IconAlertOctagonFilled } from '@tabler/icons-react';
-const TextArea = ({ label, placeholder, disabled = null, desc = null, limit = 10, active = null,reason="",btnCmd=null,handleSubmit=null}) => {
+const TextArea = ({ label, placeholder, disabled = null, desc = null, limit = 255, active = null,reason="",btnCmd=null,handleSubmit=null}) => {
     const [formData, setFormData] = useState({  textarea: '' });
     const [limitReached, setLimitReached] = useState(false);
     const [charCount, setCharCount] = useState(0);
@@ -56,7 +56,7 @@ return (
             maxLength={isMaxLengthReached}
             ref={textareaRef}
             disabled={disabled}
-            style={{height:"100px",width:"100%"}}
+            style={{height:"200px",width:"100%"}}
           />
           {!limitReached && (
             <div className="mt-1">

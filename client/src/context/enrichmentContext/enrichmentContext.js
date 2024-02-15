@@ -58,6 +58,10 @@ import {
      GROUPL1_PRODUCTS_EXISTING_LIST,
      GROUPL1_PRODUCTS_EXISTING_LIST_ERROR,
 
+     DELETE_PRODUCTS_EXSITING_LIST_BEGIN,
+     DELETE_PRODUCTS_EXSITING_LIST,
+     DELETE_PRODUCTS_EXSITING_LIST_ERROR,
+
      ENRICHMENT_PRODUCTS_BLOCK_BEGIN,
      ENRICHMENT_PRODUCTS_BLOCK,
      ENRICHMENT_PRODUCTS_BLOCK_ERROR,
@@ -753,10 +757,43 @@ const getGroupingLevelExisitingList = async (body)=>{
                     data
                 }
             })
+              setTimeout(()=>{
+                handleShowAlert()
+            },1000)
         } 
     } catch (error) {
         const errorMsg = error.response.data
         dispatch({type: GROUPL1_PRODUCTS_EXISTING_LIST_ERROR,payload:{...state,errorMsg}})
+          setTimeout(()=>{
+                handleShowAlert()
+            },1000)
+    }
+}
+
+const deleteGroupLevelExistingList = async (body,apCode)=>{
+      dispatch({type: DELETE_PRODUCTS_EXSITING_LIST_BEGIN,payload:{...state}})
+    try {
+        console.log("getGroupingLevel",body)
+        const response = await axiosInstance.delete(enrichmentApi.getGroupingLevelExisitingList(),{params: body})
+        const data = response.data
+        if(response.status === 200){
+            dispatch({
+                type: DELETE_PRODUCTS_EXSITING_LIST,
+                payload:{
+                    ...state,
+                    data
+                }
+            })
+              setTimeout(()=>{
+                handleShowAlert()
+            },1000)
+        } 
+    } catch (error) {
+        const errorMsg = error.response.data
+        dispatch({type: DELETE_PRODUCTS_EXSITING_LIST_ERROR,payload:{...state,errorMsg}})
+          setTimeout(()=>{
+                handleShowAlert()
+            },1000)
     }
 }
 
@@ -843,7 +880,8 @@ const contextValue = useMemo(()=>({
             messageSetupAPI,
             getGroupingLevelExisitingList,
             blockEnrichmentProduct,
-            partnerCodesGroupingforPlatform
+            partnerCodesGroupingforPlatform,
+            deleteGroupLevelExistingList
 }),[
             state,
             handleColumnChange,
@@ -876,7 +914,8 @@ const contextValue = useMemo(()=>({
             messageSetupAPI,
             getGroupingLevelExisitingList,
             blockEnrichmentProduct,
-            partnerCodesGroupingforPlatform
+            partnerCodesGroupingforPlatform,
+            deleteGroupLevelExistingList
 ])
     return(
         // <EnrichmentContext.Provider value={{

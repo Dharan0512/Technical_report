@@ -5,22 +5,55 @@ import { IconTrash } from "@tabler/icons-react";
 import CustomerGroupingModal from "./CustomerGroupingModal";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.svg";
+import ReasonModal from "./ReasonModal";
+import usePagination from "../../CustomHooks/usePagination";
 const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
-  const { existingProductListInEnrichProduct, isProductDetailLoading } =
-    useEnrichmentContext();
-  const [currentItems, setCurrentItems] = useState(null);
+  const { existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
+  const [currentItems, setCurrentItems] = useState(existingProductListInEnrichProduct);
   const [pageCount, setPageCount] = useState(0);
   // Here we use item offsets; we could also use page offsets
   // following the API or data you're working with.
   const [itemOffset, setItemOffset] = useState(0);
   const [showModal, setShowModal] = useState(false);
+  const [reasonModal, setReasonModal] = useState(false);
+  const [bodyData, setBodyData] = useState(false)
   const [messageProduct,setMessageProduct] = useState(0);
   const [deletePartner,setDeletePartner] = useState([]);
+
+  const totalCount = 10
+  const pageSize = 10
+  const [currentPage, setCurrentPage] = useState(1);
+  const [range, setRange] = useState("0-24");
+  const paginationRange = usePagination({ totalCount, pageSize, currentPage });
   const handlePageClick = (event) => {
+    console.log("event trigger",event)
     const newOffset = (event.selected * itemsPerPage) % 15;
     setItemOffset(newOffset);
   };
+  const handlePageControlClick = (e) => {
+    const switcher = e.target.className;
+    let newPage = currentPage;
 
+    if (switcher.indexOf("previousPage") > -1) {
+      newPage = currentPage - 1;
+    } else {
+      newPage = currentPage + 1;
+    }
+
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = (newPage - 1) * 10;
+      upperBound = newPage * 10 - 1;
+    }
+
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    // fetchDataFromApi({ rangeValue: rangeStr });
+  };
+  // handle add partners modal
   const handleOpenModal = () => {
     setShowModal(true);
   };
@@ -39,40 +72,69 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
     }
   }
   const handleCheckbox = (e)=>{
-    console.log("handleCheckbox",e.target.id)
-    setDeletePartner([...deletePartner, e.target.id])
+    console.log("handleCheckbox",e.target.name,e.target)
+    const value = e.target.name;
+    if(e.target.checked){
+      setDeletePartner(prevValues => prevValues + (prevValues.length > 0 ? ',' : '') + value);
+    }else{
+      setDeletePartner(prevValues => prevValues.split(",").filter(val => val !== value).join(","));
+    }
+    // setDeletePartner([deletePartner, e.target.id])
+  }
+  const handleReasonOpen = ()=>{
+    setReasonModal(true)
+  }
+  const handleReasonClose = ()=>{
+    setReasonModal(false)
   }
   const messageProductCount = 30;
-  const handlePartnerDelete = ()=>{
-    console.log("handlePartnerDelete",deletePartner)
+  const handlePartnerDelete = (id,selectedPartnerCode)=>{
+    console.log("handlePartnerDelete",deletePartner,ids,selectedPartnerCode,"delete",deletePartner.length)
+    
+    // TODO: set a state for delete api query
+    // setDeletePartner([...deletePartner, id.messageSetups[0].messageCode])
+    if(deletePartner.length < 1){
+      setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:1129, partnerCodes: selectedPartnerCode, message: id.messageSetups[0].messageCode})
+    }else{
+      setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:1129, partnerCodes: deletePartner, message: id.messageSetups[0].messageCode})
+    }
+    handleReasonOpen()
   }
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
-    // setCurrentItems(.slice(itemOffset, endOffset));
+    // setCurrentItems(existingProductListInEnrichProduct.slice(itemOffset, endOffset));
     setPageCount(Math.ceil(15 / itemsPerPage));
-  }, [itemOffset, itemsPerPage]);
+  }, [itemOffset, itemsPerPage,existingProductListInEnrichProduct]);
   useEffect(() => {
     console.log(
       "existingProductListInEnrichProduct",
       existingProductListInEnrichProduct
     );
   }, [existingProductListInEnrichProduct, isProductDetailLoading,messageProduct]);
- 
+
+  useEffect(()=>{
+    if (!isPlatformGroupLoading && showAlert) {
+      onClose();
+      console.log("cma cma",isPlatformGroupLoading,showAlert,"req",ids)
+      getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code})
+    }
+  //   console.log("existingProductListInEnrichProduct in cgm",existingProductListInEnrichProduct,displayEnrichmentProductsList)
+  },[isPlatformGroupLoading])
   return (
     <>
       {showModal && (
         <CustomerGroupingModal onClose={handleCloseModal} ids={ids}/>
       )}
-      <Modal show onHide={onClose} size="lg" backdrop="static">
+      {reasonModal && <ReasonModal onClose={handleReasonClose} reason="delete" type={"Delete"} data={bodyData}/>}
+      <Modal show onHide={onClose} backdrop="static" fullscreen id="enrichment-grouping-modal">
         {/* <Modal.Header> */}
-
         <div className="d-flex mt-2 justify-content-end">
           <div className="mt-1" onClick={() => onClose()}>
             <CloseBtn/>
           </div>
         </div>
         {/* </Modal.Header> */}
-        <Modal.Body>
+        <Modal.Body className="existing-grouping-modal">
           {/* two seperate component */}
           <Row>
           <div className="d-flex justify-content-between">
@@ -116,6 +178,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
               </div>
             </div>
             {/* table */}
+            {deletePartner}
             <Table className="table card-table table-vcenter table-hover table-bordered mt-4">
               <thead>
                 <tr className="text-center">
@@ -144,7 +207,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                         </td>
                       </tr>
                     ) : (
-                      existingProductListInEnrichProduct[messageProduct].partnerDetails.map((id, pIndex) => {
+                      existingProductListInEnrichProduct[messageProduct]?.partnerDetails.map((id, pIndex) => {
                         console.log("existingProductLists", id);
                         return (
                           <tr className="text-center" key={pIndex}>
@@ -152,7 +215,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                               <input
                                 type="checkbox"
                                 className="form-check-input"
-                                name="checkbox"
+                                name={id.partnerDescription.code}
                                 id={pIndex}
                                 onClick={handleCheckbox}
                               ></input>
@@ -173,15 +236,18 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                                 </div>
                               ))}
                             </td>
-                            <td>
+                            <td
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                >
                               {id.addresses.map((address, addressIndex) => (
-                                <div key={addressIndex}>
+                                <div key={addressIndex} title={address.country.name}>
                                   {address.country.code}
                                 </div>
                               ))}
                             </td>
                             <td>
-                              <div key={pIndex} onClick={handlePartnerDelete}>
+                              <div key={pIndex} onClick={()=>handlePartnerDelete(id,id.partnerDescription.code)}>
                                 <IconTrash role="button" size={20} color="darkred"/>
                               </div>
                             </td>
@@ -190,68 +256,50 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                       })
                     )
                   )}
-                {/* <tr>
-                    <td>
-                      <input type='checkbox' className='form-check-input'></input>
-                    </td>
-                    <td>0007006423</td>
-                    <td>GIVVEN LOGISTICS PRIVATE LIMITED</td>
-                    <td>NEW 15 OLD 7 RAKIAYAPA STREET</td>
-                    <td>CHENNAI</td>
-                    <td>IN</td>
-                    <td> 
-                      <div>
-                        <IconTrash role='button' size={20}/>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <input type='checkbox' className='form-check-input'></input>
-                    </td>
-                    <td>0007006423</td>
-                    <td>GIVVEN LOGISTICS PRIVATE LIMITED</td>
-                    <td>NEW 15 OLD 7 RAKIAYAPA STREET</td>
-                    <td>CHENNAI</td>
-                    <td>IN</td>
-                    <td>
-                      <div>
-                        <IconTrash size={20} role='button'/>
-                      </div>
-                    </td>
-                  </tr> */}
+                
               </tbody>
             </Table>
-            <div className="footer d-flex justify-content-between">
-              <div>
-                <div className="mb-1">
+            <div className="footer d-flex justify-content-end">
+              {/* <div> */}
+                {/* <div className="mb-1">
                   {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
                     itemOffset + 20 >= messageProductCount
                       ? messageProductCount
                       : itemOffset + 20
                   } of ${messageProductCount} entries`}
-                </div>
+                </div> */}
+                {/* ------- */}
+                    <div className="pagination-container">
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage previousPage"
+                  onClick={handlePageControlClick}
+                  disabled={currentPage === 1}
+                >
+                  {"<< Previous"}
+                </button>
               </div>
-              <ReactPaginate
-                nextLabel="Next >"
-                onPageChnage={handlePageClick}
-                pageRangeDisplayed={3}
-                marginPagesDisplayed={2}
-                pageCount={pageCount}
-                previousLabel="< Previous"
-                pageClassName="page-item"
-                pageLinkClassName="page-link"
-                previousClassName="page-item"
-                previousLinkClassName="page-link"
-                nextClassName="page-item"
-                nextLinkClassName="page-link"
-                breakLabel="..."
-                breakClassName="page-item"
-                breakLinkClassName="page-link"
-                containerClassName="pagination"
-                activeClassName="active"
-                renderOnZeroPageCount={null}
-              />
+              <div className="pagination-pages">
+                {paginationRange.map((page, index) => (
+                  <input
+                    key={index}
+                    type="button"
+                    value={page}
+                    className={`pagination-button pageNumber ${
+                      page === currentPage ? "active" : ""
+                    }`}
+                    onClick={(e) => handlePageClick(e)}
+                  />
+                ))}
+              </div>
+              <button
+                className="pagination-button switchPage nextPage"
+                onClick={handlePageControlClick}
+                disabled={paginationRange.length === currentPage}
+              >
+                {"Next >>"}
+              </button>
+            </div>
             </div>
           </Row>
         </Modal.Body>

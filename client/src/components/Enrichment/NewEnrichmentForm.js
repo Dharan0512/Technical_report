@@ -341,7 +341,7 @@ const NewEnrichmentForm = ({ onClose }) => {
       ProjectSearchFilterBpCode(inputValue, filterType);
     }
   };
-  // 0007221585
+
 
   const handleChanges = (newValue, type) => {
     console.log("handleChanges", newValue, type);
@@ -855,7 +855,7 @@ const NewEnrichmentForm = ({ onClose }) => {
 
     setTimeout(() => {
       handleObjChange("platformProductDetails", platformInformationById);
-    }, 1000);
+    }, 100);
   };
 
 

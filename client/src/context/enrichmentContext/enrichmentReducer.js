@@ -72,7 +72,10 @@ import {
   
   CUSTOMER_GROUPING_BEGIN,
   CUSTOMER_GROUPING,
-  CUSTOMER_GROUPING_ERROR
+  CUSTOMER_GROUPING_ERROR,
+  DELETE_PRODUCTS_EXSITING_LIST_ERROR,
+  DELETE_PRODUCTS_EXSITING_LIST,
+  DELETE_PRODUCTS_EXSITING_LIST_BEGIN
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -478,6 +481,30 @@ const enrichmentReducer = (state, action) => {
   return{
     ...state,
 
+  }
+ }
+
+ if(action.type === DELETE_PRODUCTS_EXSITING_LIST_BEGIN){
+  return{
+    ...state,
+    isPlatformGroupLoading: true,
+  }
+ }
+
+ if(action.type === DELETE_PRODUCTS_EXSITING_LIST){
+  return{
+    ...state,
+    showAlert: true,
+    isPlatformGroupLoading: false,
+    alertMsg: ["Grouped partner deleted successfully"]
+  }
+ }
+
+ if(action.type === DELETE_PRODUCTS_EXSITING_LIST_ERROR){
+  return{
+    ...state,
+    showAlert: true,
+    alertMsg: [action.payload.errorMsg]
   }
  }
 

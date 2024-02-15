@@ -32,6 +32,9 @@ export const enrichmentApi = {
    getGroupingLevelExisitingList: ()=>{
      return `/api/apienrichment/existing/products`
    },
+  //  deleteGroupingLevelExisitingList: (id)=>{
+  //    return  `/apienrichment/existing/deleteProducts/${id}`  
+  //  },
    blockEnrichmentProductAPI: (id)=>{
     return `/api/apienrichment/products/block/${id}`
    },

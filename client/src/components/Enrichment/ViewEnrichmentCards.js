@@ -442,6 +442,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       }
     return (
       <>
+      {(type === 2  && isModal) && <ExistingGroupingModal onClose={handleCloseModal} ids={{reqId:requestId,prodId:productId}}/>}
         <IconChecks color="green" />
         {type>1 && (
           <IconSquareRoundedPlusFilled color="#BD0000" size={20} id="close-btn" onClick={()=>handleUpdateOption()}/>
@@ -494,7 +495,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
               {...hoverProps}
             >
               <Button variant="primary">
-                Notify &nbsp;{" "}
+                Notify {isModal ? "true": "false"}&nbsp;{" "}
                 {isHover ? (
                   <IconBellRingingFilled size={20} />
                 ) : (
@@ -533,7 +534,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                         icon={faCircleCheck}
                         color="green"
                         size="lg"
-                      />
+                      />{id.productId}
                     </td>
                     <td>{id.productName}</td>
                     <td
@@ -588,7 +589,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                         ? id.prdPartnerGroupingAt !== ""
                           ? handleChecks({type:3})
                           : id.prdCustomerGroupingAt
-                          ? SetupButton({label: "Group L1", isDisabled: false, varient:"danger"})
+                          ? SetupButton({label: "Group L2", isDisabled: false, varient:"danger"})
                           : SetupButton({label: "Group L2", isDisabled: true, varient: "danger"})
                         : SetupButton({label: "Group L2",isDisabled: true, varient: "danger"})}
                     </td>
