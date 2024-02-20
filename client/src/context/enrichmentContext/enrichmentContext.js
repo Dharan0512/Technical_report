@@ -76,7 +76,19 @@ import {
 
      CUSTOMER_GROUPING_BEGIN,
      CUSTOMER_GROUPING,
-     CUSTOMER_GROUPING_ERROR
+     CUSTOMER_GROUPING_ERROR,
+
+     PLATFORM_GROUPING_BEGIN,
+     PLATFORM_GROUPING,
+     PLATFORM_GROUPING_ERROR,
+
+     GET_LARA_PLATFORM_OPTION_BEGIN,
+     GET_LARA_PLATFORM_OPTION,
+     GET_LARA_PLATFORM_OPTION_ERROR,
+     GET_LARA_PLATFORM_OPTION_CLEAR,
+
+     HANDLE_PROGRESS,
+     HANDLE_FALSE_PROGRESS
     } from './enrichmentAction'
 import enrichmentReducer from "./enrichmentReducer"
 import axios from "axios";
@@ -105,6 +117,8 @@ export const initialState = {
     isProjectFilterLoading: false,
     projectFilterPartner: [],
     projectFilterPartnerCode:[],
+    // lara array data
+    laraPartnerData: [],
     // projectFilterPlaform: [],
     loaScopeFilterOption: [],
     statusFilterOption: [],
@@ -113,6 +127,7 @@ export const initialState = {
     platformDetailsFill:[],
     platformDetailsList: [],
     showAlert : false,
+    setColor: "",
     setterLoader: false,
     isPlatformListLoading: false,
     isPlatformProductsLoading: false,
@@ -121,13 +136,15 @@ export const initialState = {
     platformDetailsCount: null,
     isProductDetailLoading: false,
     isPlatformGroupLoading: false,
+    isAddPartnerLoading: false,
     isEnrichmentRequestLoading: false,
     getEnrichmentIdData: [],
     displayCustomerAPCodeDetails: {},
     displayEnrichmentProductsList:[],
     displayEnrichmentProductsListCount: 0,
     newEnrichmentRequestId: null,
-    existingProductListInEnrichProduct:[]
+    existingProductListInEnrichProduct:[],
+    isInprogress: false,
 }
 
 
@@ -186,6 +203,22 @@ const EnrichmentProvider = ({children})=>{
             type: HANDLE_ALERT
         })
     }
+
+    const handleInProgress = (str)=>{
+        if(str){
+            dispatch({
+            ...state,
+            type: HANDLE_PROGRESS
+            
+            })
+        }else{
+            dispatch({
+                ...state,
+                type: HANDLE_FALSE_PROGRESS
+            })
+        }
+    }
+
 
     const displayEnrichmentDataSuccess = ()=>{
         dispatch({
@@ -656,7 +689,6 @@ const displayAPDetails = async (apcode)=>{
             type: DISPLAY_AP_CODE_BEGIN,
                 payload: {
                     ...state,
-                    
                 }
             })
        const response = await axiosInstance.get(enrichmentApi.getAPCodeAPI(apcode)) 
@@ -703,7 +735,7 @@ const displayEnrichmentProducts = async (id={})=>{
         }
     } catch (error) {
         console.log("error",error)
-        const errorMsg = error.response.data
+        const errorMsg = error.response ? error.response.data : "server is unable to connect"
         // const errorMsg = "error"
         dispatch({ type: DISPLAY_ENRICHMENT_PRODUCTS_LIST_ERROR, payload: { ...state, errorMsg } })
     }
@@ -732,10 +764,11 @@ const messageSetupAPI = async (body)=>{
              setTimeout(()=>{
                 handleShowAlert()
             },1000)
+            handleInProgress(true)
         }
     }catch (error) {
-        console.log("message setup error",error) 
         const errorMsg = error.response.data
+        console.log("message setup error",error) 
         dispatch({type: ACTIVATE_MESSAGE_SETUP_ERROR,payload:{ ...state, errorMsg}})
          setTimeout(()=>{
                 handleShowAlert()
@@ -822,10 +855,10 @@ const blockEnrichmentProduct = async (body)=>{
    } 
 }
 
-const partnerCodesGroupingforPlatform  = async(body)=>{
+const partnerCodesGroupingforCustomer  = async(body)=>{
      try {
     dispatch({type: CUSTOMER_GROUPING_BEGIN ,payload:{...state}})
-    const response = await axiosInstance.post(enrichmentApi.platformGroupingCode(),body)
+    const response = await axiosInstance.post(enrichmentApi.customerGroupingCode(),body)
     const data = response.data
     const successMsg = "Partner code grouped successfully for Customer"
     if(response.status === 200){
@@ -846,6 +879,58 @@ const partnerCodesGroupingforPlatform  = async(body)=>{
             handleShowAlert()
         },1000)
    } 
+}
+
+
+const partnerCodesGroupingforPlatform = async(body)=>{
+    try {
+    dispatch({type: PLATFORM_GROUPING_BEGIN ,payload:{...state}})
+    const response = await axiosInstance.post(enrichmentApi.platformGroupingCode(),body)
+    const data = response.data
+    const successMsg = ""
+    if(response.status === 200){
+        dispatch({
+            type: PLATFORM_GROUPING,
+            payload:{
+                ...state,
+                successMsg:data.message
+            }
+        })
+    }
+   } catch (error) {
+    console.log("error partnercode list",error)
+    const errorMsg = error.response.data
+    console.log("errorMsg PLATFORM_GROUPING_ERROR",errorMsg)
+    const errorStatus = error.response.status
+    dispatch({type: PLATFORM_GROUPING_ERROR ,payload:{...state,errorMsg}})
+        setTimeout(()=>{
+            handleShowAlert()
+        },1000)
+   } 
+}
+
+
+
+const GetPlatformDataLara = async(query,type)=>{
+    console.log("platformSearchFilter",query,type)
+    dispatch({type: GET_LARA_PLATFORM_OPTION_BEGIN,payload:{...state}})
+    try {
+        const filterResponse = await axiosInstance.get(enrichmentApi.GetLaraPartnerDetails(),{params:query})
+        const platformFilter = filterResponse.data;
+        dispatch({type: GET_LARA_PLATFORM_OPTION,payload:{...state,platformFilter}})
+    } catch (error) {
+        console.log("error partnercode list",error)
+        const errorMsg = error.response.data
+        const errorStatus = error.response.status
+        dispatch({type: GET_LARA_PLATFORM_OPTION_ERROR,payload:{...state,errorMsg}})
+            setTimeout(()=>{
+                handleShowAlert()
+            },1000)
+    }
+}
+
+const handleClearLaraPlatform = ()=>{
+   dispatch({type: GET_LARA_PLATFORM_OPTION_CLEAR, payload:{...state} }) 
 }
 
 const contextValue = useMemo(()=>({
@@ -879,9 +964,14 @@ const contextValue = useMemo(()=>({
             ClearEnrichmentData,
             messageSetupAPI,
             getGroupingLevelExisitingList,
+            // add partner code for platform
             blockEnrichmentProduct,
             partnerCodesGroupingforPlatform,
-            deleteGroupLevelExistingList
+            partnerCodesGroupingforCustomer,
+            deleteGroupLevelExistingList,
+            handleInProgress,
+            GetPlatformDataLara,
+            handleClearLaraPlatform
 }),[
             state,
             handleColumnChange,
@@ -915,7 +1005,11 @@ const contextValue = useMemo(()=>({
             getGroupingLevelExisitingList,
             blockEnrichmentProduct,
             partnerCodesGroupingforPlatform,
-            deleteGroupLevelExistingList
+            partnerCodesGroupingforCustomer,
+            deleteGroupLevelExistingList,
+            handleInProgress,
+            GetPlatformDataLara,
+            handleClearLaraPlatform
 ])
     return(
         // <EnrichmentContext.Provider value={{

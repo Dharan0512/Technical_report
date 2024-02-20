@@ -334,8 +334,9 @@ const acitvateMessageSetup = async(req, res)=>{
   } catch (error) {
       // console.log("acitvateMessageSetup",error)
     const status = error.response.status
-    const errorMsg = error.response.data.code
-    res.status(status).json(errorMsg)
+    const errorMsg = error.response.data.errors
+    console.log("errorMsg setup",errorMsg)
+    res.status(status).json(errorMsg[0])
   }
 }
 
@@ -424,7 +425,7 @@ const blockEnrichProduct = async(req,res)=>{
 /*
   SwaggerAPI: Group Partner Codes to Message for customer
 */ 
-const groupPartnerCodesforPlatform = async(req,res)=>{
+const groupPartnerCodesforCustomer = async(req,res)=>{
   const body = req.body
   console.log("body",body)
   try {
@@ -448,6 +449,80 @@ const groupPartnerCodesforPlatform = async(req,res)=>{
   }
 }
 
+
+/*
+  SwaggerAPI: Group Partner Codes to Message for platform 
+*/ 
+const groupPartnerCodesforPlatform = async(req,res)=>{
+  const body = req.body
+  console.log("body",body)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/groups/PartnerCodes/Platform`,body,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("display enrichment products",apiResponse.data)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    console.log("display enrichment products error",error)
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+    res.status(status).json(errorMsg)
+  }
+}
+
+// group l1 add partners search api's
+const getPartnerDetailsFromLaraList = async(req, res)=>{
+  const query = req.query
+  console.log("getPartnerDetailsFromLaraList",query)
+  try {
+   const response = await retrieverAuthToken();
+   const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/partners`,{
+    params: query,
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization": `Bearer ${response.access_token}`
+    }
+   },{
+    httpsAgent: {rejectUnauthorized: false}
+   }) 
+   console.log("lara partnerDetails",apiResponse.data)
+   res.status(200).json(apiResponse.data)
+  } catch (error) {
+    // console.log("group l1 partner code error",error)
+    res.status(400).json(error) 
+  }
+} 
+
+// group l1 add partner group search for dropdown
+const getPartnerGroupSearch = async(req, res)=>{
+  const query = req.query
+  console.log("getPartnerDetailsFromLaraList",query)
+  try {
+   const response = await retrieverAuthToken();
+   const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/partners/${PartnerCode}/overview`,{
+    params: query,
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization": `Bearer ${response.access_token}`
+    }
+   },{
+    httpsAgent: {rejectUnauthorized: false}
+   }) 
+   console.log("lara partnerDetails",apiResponse.data)
+   res.status(200).json(apiResponse.data)
+  } catch (error) {
+    // console.log("group l1 partner code error",error)
+    res.status(400).json(error) 
+  }
+}
+
 export {
   getEnrichmentRequest,
   getEnrichmentRequestDummy,
@@ -465,5 +540,8 @@ export {
   getGroupingExisitingProducts,
   deleteGroupExisitingProducts,
   blockEnrichProduct,
-  groupPartnerCodesforPlatform
+  groupPartnerCodesforCustomer,
+  groupPartnerCodesforPlatform,
+  getPartnerDetailsFromLaraList,
+  getPartnerGroupSearch
 }

@@ -34,6 +34,8 @@ import {
   CREATE_NEW_ENRICHMENT_REQ_DONE,
 
   HANDLE_ALERT,
+  HANDLE_PROGRESS,
+  HANDLE_FALSE_PROGRESS,
   GET_ENRICHMENT_ID_DATA,
 
   CREATE_NEW_AP_CODE,
@@ -73,9 +75,18 @@ import {
   CUSTOMER_GROUPING_BEGIN,
   CUSTOMER_GROUPING,
   CUSTOMER_GROUPING_ERROR,
+
+  GET_LARA_PLATFORM_OPTION_BEGIN,
+  GET_LARA_PLATFORM_OPTION,
+  GET_LARA_PLATFORM_OPTION_ERROR,
+  GET_LARA_PLATFORM_OPTION_CLEAR,
+
   DELETE_PRODUCTS_EXSITING_LIST_ERROR,
   DELETE_PRODUCTS_EXSITING_LIST,
-  DELETE_PRODUCTS_EXSITING_LIST_BEGIN
+  DELETE_PRODUCTS_EXSITING_LIST_BEGIN,
+  PLATFORM_GROUPING_BEGIN,
+  PLATFORM_GROUPING_ERROR,
+  PLATFORM_GROUPING
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -458,6 +469,7 @@ const enrichmentReducer = (state, action) => {
     ...state,
     showAlert: true,
     setterLoader: false,
+    setColor: "red",
     alertMsg: [action.payload.errorMsg]
   }
  }
@@ -543,15 +555,32 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       showAlert: false,
-      alertMsg: []
+      alertMsg: [],
+      setColor: ""
     }
   }
+
+  if(action.type === HANDLE_PROGRESS){
+    return{
+      ...state,
+      isInProgress: true
+    }
+  }
+
+  if(action.type === HANDLE_FALSE_PROGRESS){
+    return{
+      ...state,
+      isInProgress: false
+    }
+  }
+  
 
   if(action.type === CUSTOMER_GROUPING_BEGIN){
     return{
       ...state,
       // set loader
       // isProductDetailLoading: true
+      setCustomerLoader: true,
       isPlatformGroupLoading: true
     }
   }
@@ -560,6 +589,8 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       // set loader
+
+      setCustomerLoader: false,
       // isProductDetailLoading:false,
       isPlatformGroupLoading: false,
       showAlert: true,
@@ -572,9 +603,68 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       showAlert: true,
+      alertMsg: action.payload.errorMsg,
+      setCustomerLoader: false,
+    }
+  }
+
+  if(action.type === PLATFORM_GROUPING_BEGIN){
+    return{
+      ...state,
+      setterPlatformLoader: true
+    }
+  }
+
+  if(action.type === PLATFORM_GROUPING){
+    console.log("platform grouping",action.payload.successMsg)
+    return{
+      ...state,
+      setterPlatformLoader: false,
+      showAlert: true,
+      setColor: "green",
+      alertMsg: [action.payload.successMsg]
+    }
+  }
+
+  if(action.type === PLATFORM_GROUPING_ERROR){
+    return{
+      ...state,
+      setterPlatformLoader: false,
+      showAlert: true,
+      setColor: "red",
       alertMsg: action.payload.errorMsg
     }
   }
+
+  if(action.type === GET_LARA_PLATFORM_OPTION_BEGIN){
+    return{
+      ...state,
+      isAddPartnerLoading: true,
+      laraPartnerData: []
+    }
+  }
+
+  if(action.type === GET_LARA_PLATFORM_OPTION){
+    console.log('lara platform reducer',action.payload.platformFilter)
+    return{
+      ...state,
+      isAddPartnerLoading: false,
+     laraPartnerData : action.payload.platformFilter.data
+    }
+  }
+
+  if(action.type === GET_LARA_PLATFORM_OPTION_ERROR){
+    return{
+      ...state
+    }
+  }
+  if(action.type === GET_LARA_PLATFORM_OPTION_CLEAR){
+    return{
+      ...state,
+      laraPartnerData:[]
+    }
+  }
+
 };
 
 export default enrichmentReducer;

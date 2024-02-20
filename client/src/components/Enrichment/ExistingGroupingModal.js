@@ -8,7 +8,7 @@ import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.
 import ReasonModal from "./ReasonModal";
 import usePagination from "../../CustomHooks/usePagination";
 const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
-  const { existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
+  const {handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
   const [currentItems, setCurrentItems] = useState(existingProductListInEnrichProduct);
   const [pageCount, setPageCount] = useState(0);
   // Here we use item offsets; we could also use page offsets
@@ -20,6 +20,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
   const [messageProduct,setMessageProduct] = useState(0);
   const [deletePartner,setDeletePartner] = useState([]);
 
+  // pagination state
   const totalCount = 10
   const pageSize = 10
   const [currentPage, setCurrentPage] = useState(1);
@@ -59,6 +60,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
   };
 
   const handleCloseModal = () =>{
+    handleClearLaraPlatform()
     setShowModal(false)
   }
 
@@ -114,7 +116,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
 
   useEffect(()=>{
     if (!isPlatformGroupLoading && showAlert) {
-      onClose();
+      // onClose();
       console.log("cma cma",isPlatformGroupLoading,showAlert,"req",ids)
       getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code})
     }
@@ -143,7 +145,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
               &nbsp;&nbsp;<Button onClick={handleOpenModal}>Add Partners</Button>
             </div>
               <div className="ml-2">
-                &nbsp;&nbsp;<Button onClick={handleRemovePartners} variant="danger">Remove partners</Button>
+                &nbsp;&nbsp;<Button onClick={()=>handleRemovePartners} variant="danger">Remove partners</Button>
               </div> 
             </div>
             <div className="d-flex justify-content-between">

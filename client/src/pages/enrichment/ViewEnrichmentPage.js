@@ -10,11 +10,12 @@ import Comments from "../../components/Enrichment/Comments";
 
 const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
-  const {getEnrichmentRequestById,getEnrichmentIdData} = useEnrichmentContext()
+  const {getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
   const {customerName} = getEnrichmentIdData
   // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{
     getEnrichmentRequestById(id)
+    handleInProgress(false)
   },[id])
   return (
     // list all the collections of components

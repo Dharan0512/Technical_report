@@ -1,6 +1,7 @@
 import express from "express"
 import { 
     groupPartnerCodesforPlatform,
+    getPartnerDetailsFromLaraList,
 
     blockEnrichProduct,
 
@@ -15,8 +16,15 @@ import {
     getEnrichmentRequest,
     getEnrichmentRequestDummy,
     getEnrichmentStatusFilterOption,
-    getEnrichmentLoaStatusFilterOption,getPlaformDetails,getPlaformDetailsWithClientID,createNewEnrichmentRequest,createNewApCode} from "./enrichmentControllers.js"
+    getEnrichmentLoaStatusFilterOption,
+    getPlaformDetails,
+    getPlaformDetailsWithClientID,
+    createNewEnrichmentRequest,
+    createNewApCode, 
+    groupPartnerCodesforCustomer
+} from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode } from "../common/commonApiControllers.js";
+
 const router = express.Router()
 
 // router.get("/apienrichment",getEnrichmentRequest);
@@ -57,11 +65,14 @@ router.route("/apienrichment/existing/products").get(getGroupingExisitingProduct
 // block partner product
 router.route("/apienrichment/products/block/:id").post(blockEnrichProduct)
 
-// add partner code for platform
+// add partner code for customer - customer grouping
+router.route("/apienrichment/grouping/customer").post(groupPartnerCodesforCustomer)
+
+// add ap code to platform - platform grouping
 router.route("/apienrichment/grouping/platform").post(groupPartnerCodesforPlatform)
 
 // get search details for lara
-router.route("/apienrichment/existing/partners/search").get()
+router.route("/apienrichment/existing/partners/search").get(getPartnerDetailsFromLaraList)
 
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)

@@ -115,10 +115,10 @@ const Description = ({
                     <span className={`flag flag-sm flag-country-${roadmapInformation.region.toLowerCase()}`}/>
                   ): null
                 } */}
-                {!success && !warning && !(dd === "GLOBAL") ? dd : null}
+                {!success && !warning && !(dd === "GLOBAL") ? <span className="mt-1">{dd}</span> : null}
                 {status ? (
                   <span className={`status status-${status[0]}`}>
-                    <strong>{status[1]}</strong>
+                    <span>{status[1]}</span>
                   </span>
                 ) : null}
                 {link ? (

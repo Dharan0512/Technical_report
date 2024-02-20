@@ -38,9 +38,17 @@ export const enrichmentApi = {
    blockEnrichmentProductAPI: (id)=>{
     return `/api/apienrichment/products/block/${id}`
    },
+   customerGroupingCode: (id)=>{
+    return `/api/apienrichment/grouping/customer`
+   },
    platformGroupingCode: (id)=>{
     return `/api/apienrichment/grouping/platform`
-   }
+   },
+   GetLaraPartnerDetails: (query,type)=>{
+      console.log("query codes customer Name",query,type)
+      // return `api/apienrichment/partners`
+      return `api/apienrichment/existing/partners/search`
+    }
 }
 
 export const enrichmentFilterListApi = {
@@ -59,5 +67,7 @@ export const enrichmentFilterListApi = {
       if(type === "bpcode"){
         return `api/apienrichment/clients?businessPartnerCode=${query}`
       }
-    }
+    },
+    // get Country details api
+   
 }
