@@ -7,6 +7,7 @@ import {
   DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN,
   DISPLAY_ALL_ENRICHMENT_REQUEST,
   DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR,
+  DISPLAY_ALL_ENRICHMENT_REQUEST_CLEAR,
   HANDLE_LOADER,
   HANDLE_ENRICHMENT_FILTER,
   HANDLE_ENRICHMENT_FILTER_CLEAR,
@@ -197,14 +198,25 @@ const EnrichmentProvider = ({ children }) => {
       });
     } catch (error) {
       console.error("Error fetching enrichment request:", error);
-
-      // dispatch({
-      //     type: DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR,
-      //     payload: {
-      //     },
-      // });
+      const errorMsg = error.response.data;
+      dispatch({
+          type: DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR,
+          payload: {
+            ...state,
+            errorMsg,  
+          },
+      });
     }
   };
+
+  const handleClearAllEnrichmentRequest = ()=>{
+    dispatch({
+      type: DISPLAY_ALL_ENRICHMENT_REQUEST_CLEAR,
+      payload:{
+        ...state
+      }
+    })
+  }
 
   const handleShowAlert = () => {
     dispatch({
@@ -1160,6 +1172,7 @@ const EnrichmentProvider = ({ children }) => {
       handleColumnChangeDefault,
       handleColumnDragChange,
       displayAllEnrichmentRequest,
+      handleClearAllEnrichmentRequest,
       displayEnrichmentDataSuccess,
       handleChangeFilter,
       handleChangeNewFormInput,
@@ -1206,6 +1219,7 @@ const EnrichmentProvider = ({ children }) => {
       handleColumnChangeDefault,
       handleColumnDragChange,
       displayAllEnrichmentRequest,
+      handleClearAllEnrichmentRequest,
       displayEnrichmentDataSuccess,
       handleChangeFilter,
       handleChangeNewFormInput,

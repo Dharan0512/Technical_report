@@ -10,7 +10,7 @@ import Comments from "../../components/Enrichment/Comments";
 
 const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
-  const {handleAPCodeClear,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
+  const {handleClearAllEnrichmentRequest,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
   const {customerName,customerApCode} = getEnrichmentIdData
   // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{
@@ -19,6 +19,7 @@ const ViewEnrichmentPage = ({ ids }) => {
       console.log("check inside id",id,customerApCode)
       getEnrichmentRequestById(id)
       handleInProgress(false)
+      handleClearAllEnrichmentRequest()
       /*
         this is affecting to the customer ap code
         */ 

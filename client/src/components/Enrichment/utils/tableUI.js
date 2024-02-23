@@ -5,7 +5,7 @@
         if (index <= 1) {
           return (
             <>
-              <span className="avatar avatar-sm round icon-eye">
+              <span className="avatar avatar-sm round icon-eye" style={{zIndex:0}}>
                 {`${char[0][0]}...`}
               </span>
             </>
@@ -14,7 +14,7 @@
       } else {
         return (
           <>
-            <span className="avatar avatar-sm round">
+            <span className="avatar avatar-sm round" style={{zIndex:0}}>
               {`${char[0][0]}`}
             </span>
           </>

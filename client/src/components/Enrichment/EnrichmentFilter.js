@@ -342,6 +342,10 @@ const EnrichmentFilter = () => {
       overflow: "hidden" /* Hide overflow text */,
       textOverflow: "ellipsis",
     }),
+    menu:(provided,state)=>({
+      ...provided,
+      zIndex:100,
+    })
   };
   const formatOptionLabel = ({ label }) => (
     <div>
@@ -542,6 +546,7 @@ useEffect(()=>{
             isMulti
             isSearchable={false}
             isClearable
+            styles={customStyles}
           />
         </Col>
         {selected && (

@@ -226,7 +226,7 @@ const EnrichmentTable = () => {
     TableDataMapping();
   }, [
     viewEnrichmentColumn,
-    enrichmentTableLoading,
+    isEnrichmentTableLoading,
     range,
     currentPage,
     enrichmentListQuery,
@@ -287,7 +287,7 @@ const EnrichmentTable = () => {
             border={0}
              style={{position:"relative",borderCollapse:"collapse",borderSpacing:0}}
           >
-            <thead style={{ position: "sticky", top: "0", zIndex: "100", background: "white" }}>
+            <thead style={{ position: "sticky", top: "0", zIndex: "1", background: "white" }}>
               <tr role="row">
                 {/* async code */}
                 {headerConstant.map((tdata, index) => {
@@ -310,8 +310,21 @@ const EnrichmentTable = () => {
               </tr>
             </thead>
             {/* loader */}
-            {/* {isEnrichmentTableLoading && <div>Loading...</div>} */}
-            {tableData.length === 0 ? (
+            {isEnrichmentTableLoading && 
+            <tbody>
+                <tr>
+                  {headData1.map((item, index) => {
+                    console.log("headDatalenght", headData1.length);
+                    return(
+                    <td key={index} className="px-2" style={{zIndex: 1}}>
+                      {index === Math.floor(headData1.length/2)&&<div className="loader"></div>}
+                    </td>
+                    )
+                  })}
+                </tr>
+            </tbody>
+            }
+            {tableData.length === 0 && !isEnrichmentTableLoading ? (
               <tbody>
                 <tr>
                   {/*headData1 is async code  */}

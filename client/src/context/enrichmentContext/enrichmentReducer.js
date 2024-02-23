@@ -1,6 +1,7 @@
 import {
   DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN,
   DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR,
+  DISPLAY_ALL_ENRICHMENT_REQUEST_CLEAR,
   DISPLAY_ALL_ENRICHMENT_REQUEST,
   HANDLE_COLUMN_CHANGE,
   HANDLE_COLUMN_CHANGE_DEFAULT,
@@ -107,6 +108,9 @@ const enrichmentReducer = (state, action) => {
     return {
       ...state,
       isEnrichmentTableLoading: true,
+      // enrichmentTableLoading:true,
+      getAllEnrichmentData: [],
+      getAllEnrichmentDataCount: 0,
     };
   }
 
@@ -115,7 +119,7 @@ const enrichmentReducer = (state, action) => {
       ...state,
       getAllEnrichmentData: action.payload.data.data,
       getAllEnrichmentDataCount: action.payload.data.count,
-      enrichmentTableLoading: false,
+      // enrichmentTableLoading: false,
       isEnrichmentTableLoading: false,
     };
   }
@@ -124,7 +128,17 @@ const enrichmentReducer = (state, action) => {
     return {
       ...state,
       isEnrichmentTableLoading: false,
+      showAlert: true,
+      alertMsg: action.payload.errorMsg
     };
+  }
+
+  if(action.type === DISPLAY_ALL_ENRICHMENT_REQUEST_CLEAR){
+    return{
+      ...state,
+      getAllEnrichmentData: [],
+      getAllEnrichmentDataCount: 0
+    }
   }
 
   if (action.type === HANDLE_LOADER) {
@@ -141,6 +155,8 @@ const enrichmentReducer = (state, action) => {
         ...state.enrichmentListQuery,
         [action.payload.type]: action.payload.value,
       },
+      getAllEnrichmentData: [],
+      getAllEnrichmentDataCount: 0 
     };
   }
 
@@ -158,6 +174,8 @@ const enrichmentReducer = (state, action) => {
     return {
       ...state,
       enrichmentListQuery: queryList,
+      getAllEnrichmentData: [],
+      getAllEnrichmentDataCount: 0 
     };
   }
 
