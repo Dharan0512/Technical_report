@@ -43,7 +43,49 @@ const handleStatus = (data)=>{
       case "In-progress":
         return(
           <>
-            <span class="status status-yellow">{data}</span>
+            <span class="status status-yellow"><small>{data}</small></span>
+          </>
+        )
+        break;
+      case "Completed":
+        return(
+          <>
+            <span class="status status-green"><small>{data}</small></span>
+          </>
+        )
+        break;
+      case "Cancelled":
+        return(
+          <>
+            <span class="status status-red"><small>{data}</small></span>
+          </>
+        )
+        break;
+      case "No setup Required":
+        return(
+          <>
+            <span class="status status-yellow"><small>{data}</small></span>
+          </>
+        )
+        break;
+      case "No setup Required":
+        return(
+          <>
+            <span class="status status-yellow"><small>{data}</small></span>
+          </>
+        )
+        break;
+      case "Go Live":
+        return(
+          <>
+            <span class="status status-green"><small>{data}</small></span>
+          </>
+        )
+        break;
+      case "Blocked":
+        return(
+          <>
+            <span class="status status-red"><small>{data}</small></span>
           </>
         )
         break;

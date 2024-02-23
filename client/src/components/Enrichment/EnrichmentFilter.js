@@ -14,6 +14,15 @@ import { InfoAlert } from "../Common/Alert";
 import { useRoadmapContext } from "../../context/roadmapContext/roadmapContext";
 
 const EnrichmentFilter = () => {
+    const {
+    handleChangeFilter,
+    isProjectFilterLoading,
+    projectFilterPartner,
+    ProjectSearchFilter,
+    loaScopeFilterOption,
+    statusFilterOption,
+    enrichmentFilterListOption
+  } = useEnrichmentContext();
   const today = new Date();
   const [valueFrom, onChangeFrom] = useState(new Date());
   const [valueTo, onChangeTo] = useState(new Date());
@@ -53,15 +62,7 @@ const EnrichmentFilter = () => {
     { value: "e", label: "Custom Date" },
   ];
 
-  const {
-    handleChangeFilter,
-    isProjectFilterLoading,
-    projectFilterPartner,
-    ProjectSearchFilter,
-    loaScopeFilterOption,
-    statusFilterOption,
-    enrichmentFilterListOption
-  } = useEnrichmentContext();
+
   //   const {ProjectSearchFilter} = useRoadmapContext()
   const [sortByIconDesc, setSortByIconDesc] = useState(false);
   const [sortByIconAsc, setSortByIconAsc] = useState(true);

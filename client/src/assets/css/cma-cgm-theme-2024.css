@@ -246,6 +246,7 @@ body {
   border: none;
   border-width: 0 2px !important;
   padding: 8px; 
+  font-size: 14px;
   /* Adjust the padding as needed */
 }
 .table tbody > tr >td{
@@ -504,11 +505,29 @@ th{ position: sticky;}
 /* .table > :not(caption) > * > *{
   padding: 0.5rem 0.5rem;
 } */
+/* 
 
+
+#enrichTable tr th{
+  position: sticky;
+  top: "0";
+}
 #enrichTable{
   height: '200px' !important;
+  position: relative;
+  border-spacing: 0;
   overflow-y: 'scroll' I !important;
+  border-collapse: collapse;
 }
+
+*/
+#enrichTable th{
+  position: sticky;
+  top: 55px ; 
+  width: 33.1719px;
+  font-size: 14px;
+}
+
 #renderTables{
   min-height: "370px" !important;
   overflow-y: "scroll" !important;
@@ -726,7 +745,6 @@ h2 {
 }
 
 
-
 @media only screen and (min-width: 1600px){
 .modal-fullscreen {
     width: 86vw;
@@ -744,4 +762,10 @@ h2 {
     opacity: 1;
     transition: "left 3s ease-in-out 6s";
 }
+}
+
+@media only screen and (max-width: 1300px){
+  td {
+    white-space: nowrap;
+    } 
 }

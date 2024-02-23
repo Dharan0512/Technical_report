@@ -12,8 +12,9 @@ import useHandleObjChange from "../../CustomHooks/useHandleObjChange";
 import PropTypes from "prop-types";
 import usePagination from "../../CustomHooks/usePagination";
 
+const AUTOCLOSE = 3000
 const notifyError = (str) => {
-  toast.error(str, { theme: "colored" });
+  toast.error(str, { theme: "colored",autoClose: AUTOCLOSE});
 };
 
 const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
@@ -29,6 +30,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     displayCustomerAPCodeDetails,
     getGroupingLevelExisitingList,
     partnerCodesGroupingforCustomer,
+    skipPartnerCodesGroupingforCustomer,
     alertText,
     showAlert,
     existingProductListInEnrichProduct,
@@ -156,6 +158,17 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       userId: 1001,
     });
   };
+
+  const handleGroupBySkipPartner = (exisitingProductListMessage) => {
+    console.log("partnercodesGrouping id", exisitingProductListMessage);
+    skipPartnerCodesGroupingforCustomer({
+      requestId: ids.reqId,
+      productId: ids.prodId,
+      // messages: selectedValues,
+      // partnerCodes: formData.textarea,
+      userId: 1001,
+    });
+  }
 
   const handleInputChange = (e) => {
     const inputText = e.target.value;
@@ -573,7 +586,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               >
                 <Table
                   className="table card-table table-vcenter table-hover table-bordered mt-4"
-                  style={{ top: "0" }}
+                  style={{ top: "0",overflowX: "hidden" }}
                 >
                   <thead
                     style={{
@@ -730,7 +743,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               </div>
               {existingProductListInEnrichProduct.map((id) => {
                 return (
-                  <div key={id}>
+                  <h4 key={id}>
                     <input
                       type="checkbox"
                       className="form-input"
@@ -741,15 +754,16 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                       onChange={handleCheckboxChange}
                     />
                     &nbsp;{id.message}
-                  </div>
+                  </h4>
                 );
               })}
               <div></div>
             </div>
             <div className="d-flex justify-content-between mt-3">
               <div className="mt-2">
-                <h5>Partner Code</h5> {selectedValues} {ids.prodId}{" "}
-                {"set limit to 10"}
+                <h5>Partner Code</h5>
+                 {/* {selectedValues} {ids.prodId}{" "} */}
+                {/* {"set limit to 10"} */}
               </div>
             </div>
             <div>
@@ -764,7 +778,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               ></textarea>
             </div>
             <i>Comma Seperated Values</i>
-            <div className="mt-5">
+            <div className="mt-5 d-flex justify-content-evenly">
               <Button
                 onClick={() =>
                   handleGroupPartner(existingProductListInEnrichProduct)
@@ -773,7 +787,17 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 key={1}
                 name="add-partners"
               >
-                Skip & ADD Partners
+                ADD Partners
+              </Button>
+              <Button
+                onClick={() =>
+                  handleGroupBySkipPartner(existingProductListInEnrichProduct)
+                }
+                variant="primary"
+                key={1}
+                name="skip-partners"
+              >
+                Skip Partners
               </Button>
             </div>
           </Col>

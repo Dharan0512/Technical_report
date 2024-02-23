@@ -131,9 +131,13 @@ const NewEnrichmentForm = ({ onClose }) => {
   const normalNotify = (message) => {
     toast(message);
   };
-
+  const AUTOCLOSE = 3000
   const successNotify = (message) => {
-    toast.success(message, { theme: "colored" });
+    toast.success(message, { theme: "colored",autoClose: AUTOCLOSE });
+  };
+
+  const errorNotify = (message) => {
+    toast.error(message, { theme: "colored",autoClose: AUTOCLOSE });
   };
 
   const updateValidation = (stateName, value) => {
@@ -201,7 +205,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     }
   };
 
-  const checkMandatoryFields1 = () => {
+  const checkMandatoryFieldsStepOne = () => {
     console.log("name ----------", formData.customerDetails.name);
     if (!formData.customerDetails.name) {
       // set state for view validation
@@ -244,7 +248,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     );
   };
 
-  const checkMandatoryFields2 = () => {
+  const checkMandatoryFieldsStepTwo = () => {
     const validationCheck = formData.platform;
     if (!validationCheck.name) {
       updateValidation("platformName", true);
@@ -287,8 +291,8 @@ const NewEnrichmentForm = ({ onClose }) => {
   const handleEditorSubmit = async (e) => {
     // e.preventDefault();
     if (stepCount <= 1) {
-      const mandatoryFieldsFilled = checkMandatoryFields1();
-      const mandatoryFieldsFilled2 = checkMandatoryFields2();
+      const mandatoryFieldsFilled = checkMandatoryFieldsStepOne();
+      const mandatoryFieldsFilled2 = checkMandatoryFieldsStepTwo();
       if (mandatoryFieldsFilled && stepCount == 0) {
         setStepCount((prev) => {
           return prev + 1;
@@ -299,7 +303,7 @@ const NewEnrichmentForm = ({ onClose }) => {
         });
       } else {
         console.log("throw message");
-        normalNotify("Mandatory fields are not filled");
+        errorNotify("Mandatory fields are not filled");
         // setThrowAlert(true);
       }
     } else if (stepCount === 2) {
@@ -332,9 +336,10 @@ const NewEnrichmentForm = ({ onClose }) => {
   const handleApiTypeBp = (input, meta, type) => {
     setFilterType(type);
     setInputBpValue(input);
+    console.log("handleAPIType", input, meta, type,"inputValue:",input.length); 
     //get the additional details with get platform details list
-    if (input.length >= 3) {
-      ProjectSearchFilter(inputValue, filterType);
+    if (input.length > 2) {
+      ProjectSearchFilter(input, filterType);
     }
   };
 
@@ -650,6 +655,7 @@ const NewEnrichmentForm = ({ onClose }) => {
       setSuggestionsBPCode(ProjectPartnerSuggestionsBPCode);
     }
     if (inputValue.length < 3) {
+      // Bug
       setSuggestions([]);
     }
     if (inputValue.length < 9) {
@@ -663,6 +669,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     }
     if (inputBpValue.length < 3) {
       setSuggestionsBp([]);
+      setInputBpValue([]);
     }
   }, [inputBpValue, isProjectFilterLoading]);
 
@@ -1214,19 +1221,6 @@ const NewEnrichmentForm = ({ onClose }) => {
                                     )}
                                   </td>
                                 ) : (
-                                  //   platform.contacts.find((d, contactIndex) => {
-                                  //   <td key={contactIndex}>
-                                  //       {d.role === "Technical" ? d.email : "-"}
-                                  //     </td>
-                                  // })
-
-                                  // platform.contacts.filter((d,contactIndex)=>{
-                                  //   if(d.role === "Technical"){
-                                  //     return (<td key={contactIndex}>{d.role}</td>)
-                                  //   }
-                                  //   return "-"
-                                  // })
-
                                   <td>-</td>
                                 )}
                                 <td>{platform.status}</td>
@@ -1242,7 +1236,6 @@ const NewEnrichmentForm = ({ onClose }) => {
                                   </Button>
                                 </td>
                               </tr>
-                              {/* BUG: */}
                               {viewPlatformProductsState &&
                                 isProductDetailLoading &&
                                 expandedRow === index && (
@@ -1535,7 +1528,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                       onChange={(e) => {
                         handleObjChange("thirdPartyName", e.target.value);
                       }}
-                      value={formData.platform.name}
+                      value={formData.platform.name.split("(")[0]}
                       disabled={formData.platform.name || true}
                       required
                     />

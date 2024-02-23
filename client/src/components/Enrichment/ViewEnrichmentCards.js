@@ -30,17 +30,18 @@ import { SetupLoader } from "../Common/utils";
 import ExistingGroupingModal from "./ExistingGroupingModal";
 import ReasonModal from "./ReasonModal";
 
+const  AUTOCLOSE = 3000
 const notify = (message,type=null) => {
   if(type === "red"){
-    toast.error(message,{theme:"colored"})
+    toast.error(message,{theme:"colored",autoClose: AUTOCLOSE})
   }else{
-    toast(message,{theme:"colored"})
+    toast.success(message,{theme:"colored",autoClose: AUTOCLOSE})
   }
   } 
 
 
 export const EnrichmentInformationCard = ({ title }) => {
-  const { getEnrichmentIdData,isInProgress } = useEnrichmentContext();
+  const { getEnrichmentIdData,isInProgress,isEnrichmentInfoLoading } = useEnrichmentContext();
   const {
     id,
     customerName,
@@ -59,12 +60,33 @@ export const EnrichmentInformationCard = ({ title }) => {
       case "In-progress":
          statusText = ["green",status]
       break;      
+      case "Completed":
+        statusText = ["green",status]
+        break;
+      case "Cancelled":
+        statusText = ["red",status]
+        break;
       case "New":
+        statusText = ["blue",status]
         break;
       default:
         break;
     }
-      
+   const renderLoading = () => {
+    // if (isLoading || setterLoader) {
+      return (
+        <SkeletonLoading
+          count={10}
+          height={20}
+          width={"80%"}
+          style={{ marginTop: "10px" }}
+          baseColor={"#f1f0f0"}
+          highlightColor={"#e1e0e0"}
+        />
+      );
+    }
+
+
   useEffect(()=>{},[isInProgress])
   return (
     <>
@@ -73,6 +95,7 @@ export const EnrichmentInformationCard = ({ title }) => {
           <h3 className="titles">{title}</h3>
         </Card.Title>
         <Card.Body>
+          {isEnrichmentInfoLoading ? renderLoading() : 
           <DescriptonList>
             <Description dt={"Enrichment ID"} dd={id} />
             <Description dt={"Customer Name"} dd={customerName} />
@@ -89,6 +112,7 @@ export const EnrichmentInformationCard = ({ title }) => {
             <Description dt={"Requested Date"} dd={createdAt} />
             {/* <Description dt={"Enrichment Date"} dd={updatedAt} /> */}
           </DescriptonList>
+          }
         </Card.Body>
       </Card>
     </>
@@ -180,31 +204,8 @@ export const CustomerApCode = ({ title }) => {
     setShowButton(true);
   };
 
-  useEffect(() => {
-    console.log("customerAP code", isInfo, !isInfo);
-    if (customerApCode && !isInfo) {
-      setIsLoading(true);
-      displayAPDetails(customerApCode);
-      console.log("displayCustomer", displayCustomerAPCodeDetails);
-      if (Object.keys(displayCustomerAPCodeDetails).length > 1) {
-        setIsInfo(true);
-        setIsLoading(false);
-      }
-    }
-    // for display button
-    if (!customerApCode && customerBpCode) {
-      setIsInfo(false);
-      setIsLoading(false);
-    }
-    // reload data
-    if (customerApCode && displayCustomerAPCodeDetails.code) {
-      setIsInfo(true)
-      setIsLoading(false)
-    }
-  }, [customerApCode, displayCustomerAPCodeDetails, customerBpCode,setterLoader]);
-
   const renderLoading = () => {
-    if (isLoading || setterLoader) {
+    // if (isLoading || setterLoader) {
       return (
         <SkeletonLoading
           count={3}
@@ -216,10 +217,8 @@ export const CustomerApCode = ({ title }) => {
         />
       );
     }
-  };
 
   const renderButton = () => {
-    if (true) {
       return (
         <Button
           variant="danger"
@@ -231,15 +230,16 @@ export const CustomerApCode = ({ title }) => {
           &nbsp;CREATE/ADD
         </Button>
       );
-    }
   };
   const renderDescription = () => {
-    if (!isInfo) {
-      return null;
-    }
+    // if (!isInfo) {
+    //   return null;
+    // }
 
     return (
-      <DescriptonList>
+      displayCustomerAPCodeDetails.code  ? (
+        
+        <DescriptonList>
         <Description
           dt={"Customer AP Code"}
           dd={displayCustomerAPCodeDetails.code}
@@ -251,10 +251,59 @@ export const CustomerApCode = ({ title }) => {
         <Description
           dt={"Receiver ID"}
           dd={displayCustomerAPCodeDetails.receiverId}
-        />
+          />
       </DescriptonList>
+          ): renderLoading()
     );
   };
+
+  useEffect(() => {
+    console.log("customerAP code", setterLoader);
+    console.log('check')
+    // for display button
+    if (!customerApCode && customerBpCode) {
+      setIsInfo(false);
+      // setIsLoading(false);
+    }else if(customerApCode && !isInfo){
+      displayAPDetails(customerApCode)
+    }
+    if(Object.keys(displayCustomerAPCodeDetails).length > 1){
+      setIsInfo(true)
+      setIsLoading(false)
+    }
+    /* 
+    if (customerApCode && !isInfo) {
+      setIsLoading(true);
+      displayAPDetails(customerApCode);
+      console.log("displayCustomer", displayCustomerAPCodeDetails);
+      if (Object.keys(displayCustomerAPCodeDetails).length > 1) {
+        setIsInfo(true);
+        setIsLoading(false);
+      }
+    }
+
+    // -----
+    // reload data
+    if (customerApCode && displayCustomerAPCodeDetails?.code) {
+      setIsInfo(true)
+      setIsLoading(false)
+    } */
+  // }, [displayCustomerAPCodeDetails, customerBpCode,setterLoader]);
+  }, [displayCustomerAPCodeDetails?.code, customerBpCode,setterLoader]);
+
+  // // test
+  useEffect(()=>{
+    console.log("check customerApCode",customerApCode,displayCustomerAPCodeDetails.code)
+    // console.log("check displayCustomerAPCodeDetails",displayCustomerAPCodeDetails.code,"cusapcode",customerApCode,isLoading,setterLoader,isInfo)
+    if(displayCustomerAPCodeDetails.code !== customerApCode){
+      setIsLoading(true) 
+      setIsInfo(false)
+      displayAPDetails(customerApCode)
+    }else if(displayCustomerAPCodeDetails.code === customerApCode){
+      setIsLoading(false) 
+      setIsInfo(true)
+    }
+  },[customerApCode])
 
   
   return (
@@ -267,12 +316,14 @@ export const CustomerApCode = ({ title }) => {
           {showButton && (
             <CreateAPCodeModal onClose={() => setShowButton(false)} />
           )}
-          {/* {isInfo ? renderDescription: renderButton()} */}
+          {/* {isInfo ? renderDescription() : renderButton()} */}
           {isInfo && isLoading === false
             ? renderDescription()
             : isLoading || setterLoader === true
             ? renderLoading()
             : renderButton()}
+
+            {/* {setterLoader && renderLoading()} */}
         </Card.Body>
       </Card>
     </>
@@ -280,7 +331,7 @@ export const CustomerApCode = ({ title }) => {
 };
 
 export const ThirdPartyDetails = ({ title }) => {
-  const { getEnrichmentIdData } = useEnrichmentContext();
+  const { getEnrichmentIdData,isEnrichmentInfoLoading } = useEnrichmentContext();
   const { platformApCode, platformName, platformEmail } = getEnrichmentIdData;
   const [isLoading, setIsLoading] = useState(true);
   const renderContent = () => {
@@ -294,6 +345,20 @@ export const ThirdPartyDetails = ({ title }) => {
       </>
     );
   };
+
+  const renderLoading = () => {
+    // if (isLoading || setterLoader) {
+      return (
+        <SkeletonLoading
+          count={3}
+          height={16}
+          width={"80%"}
+          style={{ marginTop: "10px" }}
+          baseColor={"#f1f0f0"}
+          highlightColor={"#e1e0e0"}
+        />
+      );
+    }
   return (
     <>
       <Card>
@@ -303,7 +368,9 @@ export const ThirdPartyDetails = ({ title }) => {
                 <Button variant='danger' size='sm' style={{borderRadius: "3px"}}><IconSquareRoundedPlusFilled size={15}/>&nbsp;CREATE/ADD</Button>
             </div> */}
         </Card.Title>
-        <Card.Body>{renderContent()}</Card.Body>
+        <Card.Body>
+            {isEnrichmentInfoLoading ? renderLoading() : renderContent()}
+        </Card.Body>
       </Card>
     </>
   );
@@ -364,8 +431,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     setColor,
     setterLoader,
     setCustomerLoader,
-    setterPlatformLoader,
-    blockEnrichmentProduct
+    isEnrichmentProductsListLoading,
+    setterPlatformLoader, blockEnrichmentProduct
   } = useEnrichmentContext();
   const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
@@ -373,6 +440,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   const [isHover, hoverProps] = useHover();
   const [isModal, setIsModal] = useState(false)
   const [deleteModal, setDeleteModal ] = useState(false)
+  const [blockModal, setBlockModal] = useState(false)
+  const [cancelModal, setCancelModal] = useState(false)
   const [requestId,setRequestId] = useState("")
   const [productId,setProductId] = useState("")
   const { id } = useParams();
@@ -383,11 +452,12 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       messageSetupAPI({requestId: req.requestId, productId: req.productId, userId: 1001})
     }else{
       console.log("req",displayCustomerAPCodeDetails)
-      notify("Can't able to set message setup. Please create AP Code first")
+      notify("Please wait for AP Code...","red")
     }
   }
 
   const handleGroupLevel1 = (req)=>{
+    console.log("check groupl1 open",displayCustomerAPCodeDetails)
     if(displayCustomerAPCodeDetails.code){
       console.log("req groupingLevel",{requestId: req.requestId, productId: req.productId, partnerCode: displayCustomerAPCodeDetails.code})
       getGroupingLevelExisitingList({requestId: req.requestId, productId: req.productId, partnerCode: displayCustomerAPCodeDetails.code})
@@ -395,7 +465,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       setProductId(req.productId)
     }else{
       console.log("req",displayCustomerAPCodeDetails)
-      notify("Please wait to fetch the AP code...")
+      notify("Please wait for Customer details...","red")
     }
   }
 
@@ -405,7 +475,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       partnerCodesGroupingforPlatform({requestId: req.requestId.toString(), productId: req.productId.toString(), partnerCodes: displayCustomerAPCodeDetails.code,userId: "1001"})
     }else{
       console.log("req",displayCustomerAPCodeDetails)
-      notify("Please wait to fetch the AP code...")
+      notify("Please wait to fetch the AP code...","red")
     }
   }
 
@@ -440,7 +510,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
           variant={varient}
           size="xl"
           className="btn btn-block"
-          disabled={isDisabled}
+          disabled={isDisabled || !displayCustomerAPCodeDetails?.code}
           // onClick={()=>messageSetupAPI({requestId: req.requestId, productId: req.productId, userId: 1001})} 
           onClick={handleButtonClick} 
         >
@@ -466,7 +536,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
             handleModal()
             break;
           }else{
-            notify("Please wait to fetch the AP code...")
+            notify("Customer Details Loading Please wait..","red")
           }
         default:
           break;
@@ -483,6 +553,12 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     );
   };
 
+  const handleBlockClose = () => {
+    setBlockModal(false) 
+  }
+  const handleCancelClose = () => {
+    setCancelModal(false) 
+  }
   const handleClose = () => {
     setDeleteModal(false) 
   }
@@ -490,8 +566,11 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     console.log("handleFeatureOption",body)
     switch(str){
       case "block":
-        setDeleteModal(true)
+        setBlockModal(true)
         // blockEnrichmentProduct(body)
+        break;
+      case "cancel":
+        setCancelModal(true)
         break;
       default:
         break;
@@ -515,7 +594,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
 
   return (
     <>
-    {deleteModal && <ReasonModal onClose={()=>{handleClose()}}/>}
+    {blockModal && <ReasonModal type="Block" onClose={()=>{handleBlockClose()}} reason="block"/>}
+    {cancelModal && <ReasonModal type="Cancel" onClose={()=>{handleCancelClose()}} reason="cancel"/>}
       <Card>
         <Card.Title>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -539,10 +619,10 @@ export const ProductViewEnrichmentTable = ({ title }) => {
         </Card.Title>
         <Card.Body>
           {/* <Table className="table card-table table-vcenter table-hover table-bordered" style={{display: "block",width:"100%"}} > */}
-          <div style={{ maxHeight: "300px", overflowY: "scroll"}}>
+          <div style={{ maxHeight: "300px", overflowY: "scroll",overflow: displayEnrichmentProductsList.length <= 3 ? "visible" : "auto"}}>
 
-          <Table className="table card-table table-vcenter table-hover table-bordered">
-            <thead style={{ position: "sticky", top: "0", zIndex: "1", background: "white" }}>
+          <Table className={`table card-table table-vcenter table-bordered ${!isEnrichmentProductsListLoading && "table-hover"}`} style={{overflowX: "hidden"}}>
+            <thead style={{ position: "sticky", top: "0", zIndex: "1", background: "white",fontSize:"6px" }}>
               <tr className="text-center">
                 <th>REQUESTED</th>
                 <th>API</th>
@@ -551,11 +631,41 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                 <th>MESSAGE</th>
                 <th>CUSTOMER GROUPING</th>
                 <th>THIRD PARTY GROUPING</th>
-                <th style={{ width: "1px" }}></th>
+                {id.status !== "Go Live" && (
+                  <th style={{ width: "1px" }}></th>
+                )}
               </tr> 
             </thead>
             {/* <tbody style={{overflowY:"scroll",height: "500px",display:"block",width:"100%",tableLayout:"fixed"}}> */}
-            <tbody style={{overflowX:"auto",marginTop: "40px"}}>
+            <tbody style={{overflowX:"auto"}}>
+              {(isEnrichmentProductsListLoading && displayEnrichmentProductsList.length === 0 ) &&  (
+                <>
+                {/* <tr className="text-center mt-3">
+                  <td colSpan={11}>
+                    <div className="loader"></div>
+                  </td>
+                </tr> */}
+                     <tr>
+                        <td
+                          colSpan="7"
+                          className="text-center"
+                          style={{ position: "relative",overflow:"hidden" }}
+                        >
+                          <div
+                            style={{
+                              position: "relative",
+                              top: "50%",
+                              left: "50%",
+                            }}
+                          >
+                            <span className="loader"></span>
+                            {/* <div className="setup-loader"></div> */}
+                          </div>
+                          {/* Loading... */}
+                        </td>
+                      </tr>
+                </>
+              )}
               {displayEnrichmentProductsList.map((id,index) => {
                 console.log(
                   "displayEnrichmentProducts",
@@ -568,7 +678,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                         icon={faCircleCheck}
                         color="green"
                         size="lg"
-                      />{id.productId}
+                      />
+                      {/* {id.productId} */}
                     </td>
                     <td>{id.productName}</td>
                     <td
@@ -588,7 +699,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                       className="text-center"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
-                      title={`${id.prdMessageSetupAt}`}
+                      title={`${id.prdMessageSetupAt || ""}`}
                     >
                       { (setterLoader &&
                        index === selectedRow)  ? handleLoader()  : (
@@ -605,7 +716,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                       className="text-center"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
-                      title={`${id.prdCustomerGroupingAt}`}
+                      title={`${id.prdCustomerGroupingAt || ""}`}
                     >
                       {/* {id.prdMessageSetupAt !== "" ? id.prdCustomerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L1",true,"danger")} */}
                       {(setCustomerLoader && index === selectedRow)? handleLoader() :(id.prdMessageSetupAt !== ""
@@ -617,7 +728,11 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                         : SetupButton({label: "Group L1",isDisabled:  true, varient: "danger"}))}
                     </td>
                     {/* partner grouping*/}
-                    <td>
+                    <td 
+                      className="text-center"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      title={`${id.prdPlatformGroupingAt || ""}`}>
                       {/* {id.prdMessageSetupAt !== "" ? id.prdPartnerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L2",true,"danger")} */}
                       {(setterPlatformLoader &&
                        index === selectedRow)?handleLoader():(id.prdMessageSetupAt !== ""
@@ -628,12 +743,13 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                           : SetupButton({label: "Group L2", isDisabled: true, varient: "danger"})
                         : SetupButton({label: "Group L2",isDisabled: true, varient: "danger"}))}
                     </td>
+                      {id.status !== "Go Live" && (
                     <td>
-                      <Dropdown>
+                      <Dropdown >
                         <Dropdown.Toggle variant="outline" id="dropdown-basic">
-                          <IconDots size={10} role="button" />
+                          <IconDots size={10} role="button" className="custom-dropdown product-list" />
                         </Dropdown.Toggle>
-                        <Dropdown.Menu style={{position: "relative", whiteSpace: "normal" }} className="small-width">
+                        <Dropdown.Menu style={{position: "absolute", whiteSpace: "normal" }} className="small-width">
                           <Dropdown.Item href="#" className="small-width" onClick={()=>handleFeatureOption("block",id.productId)}>
                             <IconCircleOff size={20} color="black" />&nbsp;&nbsp;Block
                           </Dropdown.Item>
@@ -641,6 +757,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                         </Dropdown.Menu>
                       </Dropdown>
                     </td>
+                      )}
                   </tr>
                 );
               })}

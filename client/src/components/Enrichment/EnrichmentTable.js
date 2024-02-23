@@ -25,6 +25,8 @@ const EnrichmentTable = () => {
     getAllEnrichmentData,
     getAllEnrichmentDataCount,
     enrichmentTableLoading,
+    // for loader
+    isEnrichmentTableLoading,
     displayEnrichmentDataSuccess,
     enrichmentListQuery,
   } = useEnrichmentContext();
@@ -53,28 +55,29 @@ const EnrichmentTable = () => {
     }
   );
 
-  const headerConstant = Object.entries(viewEnrichmentColumn).filter(
-    (ele, index) => {
-      console.log("inside map", ele[1] === true);
+  // const headerConstant = Object.entries(viewEnrichmentColumn).filter(
+  //   (ele, index) => {
+  //     console.log("inside map", ele[1] === true);
       
-        if (ele[1] === true && ele[0] !== undefined) {
-          switch (ele[0]) {
-            case "projectLeads":
-              return (ele[0] = "lead");
-            case "customerName":
-              return (ele[0] = "customer Name");
-            case "platformName":
-              return (ele[0] = "platform Name");
-            case "loaScope":
-              return (ele[0] = "loa scope");
-            case "loaCreationDate":
-              return (ele[0] = "loa Date");
-            default:
-              return ele[0];
-          }
-      }
-    }
-  );
+  //       if (ele[1] === true && ele[0] !== undefined) {
+  //         switch (ele[0]) {
+  //           case "projectLeads":
+  //             return (ele[0] = "lead");
+  //           case "customerName":
+  //             return (ele[0] = "customer Name");
+  //           case "platformName":
+  //             return (ele[0] = "platform Name");
+  //           case "loaScope":
+  //             return (ele[0] = "loa scope");
+  //           case "loaCreationDate":
+  //             return (ele[0] = "loa Date");
+  //           default:
+  //             return ele[0];
+  //         }
+  //     }
+  //   }
+  // );
+  const headerConstant = ["ID","LEAD","CUSTOMER NAME","PLATFORM NAME","LOA SCOPE","STATUS","LOA DATE","UPDATEDAT","VIEW"]
 
   const handleDefaultColumn = (e) => {
     if (isDefaultColumn === true && isCustomColumn === false) {
@@ -246,7 +249,7 @@ const EnrichmentTable = () => {
             </Button>{" "}
           </div>
         </div>
-        <div className="d-flex">
+        {/* <div className="d-flex">
           <Button
             variant={isDefaultColumn ? "warning" : "secondary"}
             onClick={() => handleDefaultColumn(!isDefaultColumn)}
@@ -269,7 +272,7 @@ const EnrichmentTable = () => {
           >
             <IconAdjustmentsAlt />
           </Button>
-        </div>
+        </div> */}
       </div>
       {/* <EnrichmentFilter/> */}
       <div className="row">
@@ -282,8 +285,9 @@ const EnrichmentTable = () => {
             cellPadding={0}
             cellSpacing={0}
             border={0}
+             style={{position:"relative",borderCollapse:"collapse",borderSpacing:0}}
           >
-            <thead>
+            <thead style={{ position: "sticky", top: "0", zIndex: "100", background: "white" }}>
               <tr role="row">
                 {/* async code */}
                 {headerConstant.map((tdata, index) => {
@@ -296,15 +300,17 @@ const EnrichmentTable = () => {
                         key={index}
                         // aria-controls="ProjectsTable"
                         // aria-label="Lead: activate to sort column ascending"
-                        style={{ width: "33.1719px", fontSize: "14px" }}
+                        // style={{ width: "33.1719px", fontSize: "14px", position:"sticky",top:"0" }}
                       >
-                        {tdata[0].length > 1 ? `${tdata[0].toUpperCase()}` : " "}
+                        {tdata.length > 1 ? `${tdata.toUpperCase()}` : " "}
                       </th>
                     </>
                   );
                 })}
               </tr>
             </thead>
+            {/* loader */}
+            {/* {isEnrichmentTableLoading && <div>Loading...</div>} */}
             {tableData.length === 0 ? (
               <tbody>
                 <tr>

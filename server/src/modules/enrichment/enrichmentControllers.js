@@ -449,6 +449,30 @@ const groupPartnerCodesforCustomer = async(req,res)=>{
   }
 }
 
+const skipGroupPartnerCodesforCustomer = async(req,res)=>{
+  const body = req.body
+  console.log("body",body)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/groups/PartnerCodes/Customer/Skip`,body,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("display enrichment products",apiResponse.data)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    console.log("display enrichment products error",error)
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+    res.status(status).json(errorMsg)
+  }
+}
+
 
 /*
   SwaggerAPI: Group Partner Codes to Message for platform 
@@ -541,6 +565,7 @@ export {
   deleteGroupExisitingProducts,
   blockEnrichProduct,
   groupPartnerCodesforCustomer,
+  skipGroupPartnerCodesforCustomer,
   groupPartnerCodesforPlatform,
   getPartnerDetailsFromLaraList,
   getPartnerGroupSearch

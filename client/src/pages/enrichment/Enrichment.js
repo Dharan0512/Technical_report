@@ -1,11 +1,23 @@
-import React from 'react'
+import React, { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import EnrichmentTable from '../../components/Enrichment/EnrichmentTable'
 import RoadmapFilters from '../../components/Roadmaps/RoadmapFilters'
 import EnrichmentFilter from '../../components/Enrichment/EnrichmentFilter'
 import { Card, Container } from 'react-bootstrap'
 import CreateForm from '../../components/Roadmaps/CreateForm'
-
+import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 const Enrichment = () => {
+  const location = useLocation()
+  const {handleEnrichmentProductsClear,handleAPCodeClear,handleEnrichmentRequestIDDataClear} = useEnrichmentContext()
+  useEffect(()=>{
+    if(location.pathname === "/enrichment"){
+      console.log("this /enrichment page")
+      handleEnrichmentRequestIDDataClear()
+      handleAPCodeClear()
+      handleEnrichmentProductsClear()
+    }
+  },[location.pathname])
+
   return (
     <>
     <div>

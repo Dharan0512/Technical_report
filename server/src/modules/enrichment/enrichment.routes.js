@@ -21,7 +21,8 @@ import {
     getPlaformDetailsWithClientID,
     createNewEnrichmentRequest,
     createNewApCode, 
-    groupPartnerCodesforCustomer
+    groupPartnerCodesforCustomer,
+    skipGroupPartnerCodesforCustomer
 } from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode } from "../common/commonApiControllers.js";
 
@@ -67,6 +68,9 @@ router.route("/apienrichment/products/block/:id").post(blockEnrichProduct)
 
 // add partner code for customer - customer grouping
 router.route("/apienrichment/grouping/customer").post(groupPartnerCodesforCustomer)
+
+// skip partner code for customer - customer grouping
+router.route("/apienrichment/grouping/customer/skip").post(skipGroupPartnerCodesforCustomer)
 
 // add ap code to platform - platform grouping
 router.route("/apienrichment/grouping/platform").post(groupPartnerCodesforPlatform)

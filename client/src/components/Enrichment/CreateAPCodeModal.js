@@ -9,30 +9,34 @@ import {
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import {toast} from "react-toastify"
 import { useParams } from "react-router-dom";
+const AUTOCLOSE = 3000;
 const notify = (str)=>{toast(str)}
+const errorNotify = (str)=>{toast.error(str,{theme:"colored",autoClose: AUTOCLOSE})}
+const successNotify = (str)=>{toast.success(str,{theme:"colored",autoClose: AUTOCLOSE})}
 
 
 const CreateAPCodeModal = ({ onClose, data }) => {
   const [activeTab, setActiveTab] = useState("1");
-  const {showAlert,alertMsg,displayAPDetails,getEnrichmentIdData,getEnrichmentRequestById} = useEnrichmentContext()
+  const {showAlert,showApCodeAlert,alertMsg,displayAPDetails,getEnrichmentIdData,getEnrichmentRequestById} = useEnrichmentContext()
   const {customerApCode} = getEnrichmentIdData;
   const {id} = useParams()
   const handleTabSelect = (str)=>{
     setActiveTab(str.target.id)
   }
   useEffect(()=>{
-    console.log("showAlert",showAlert,alertMsg)
-    if(showAlert){
+    console.log("showAlert create ap code",showAlert,alertMsg)
+    if(showApCodeAlert && alertMsg[0] !== "AP code created successfully"){
       console.log("showAlert true",showAlert,alertMsg)
-      notify(alertMsg[0])
+      errorNotify(alertMsg[0])
     }
 
-    if(alertMsg[0] === "AP code created successfully"){
+    if(showApCodeAlert && alertMsg[0] === "AP code created successfully"){
       getEnrichmentRequestById(id)
+      successNotify(alertMsg[0])
       // displayAPDetails(customerApCode);
       onClose()
     }
-  },[showAlert])
+  },[showApCodeAlert])
 
   return (
     <div>

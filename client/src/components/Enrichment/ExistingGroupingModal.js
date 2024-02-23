@@ -8,7 +8,7 @@ import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.
 import ReasonModal from "./ReasonModal";
 import usePagination from "../../CustomHooks/usePagination";
 const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
-  const {handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
+  const {skipPartnerCodesGroupingforCustomer,handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
   const [currentItems, setCurrentItems] = useState(existingProductListInEnrichProduct);
   const [pageCount, setPageCount] = useState(0);
   // Here we use item offsets; we could also use page offsets
@@ -54,6 +54,18 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
     setCurrentPage(newPage);
     // fetchDataFromApi({ rangeValue: rangeStr });
   };
+
+  const handleGroupBySkipPartner = (exisitingProductListMessage) => {
+    console.log("partnercodesGrouping id", exisitingProductListMessage);
+    skipPartnerCodesGroupingforCustomer({
+      requestId: ids.reqId,
+      productId: ids.prodId,
+      // messages: selectedValues,
+      // partnerCodes: formData.textarea,
+      userId: 1001,
+    });
+  }
+
   // handle add partners modal
   const handleOpenModal = () => {
     setShowModal(true);
@@ -143,6 +155,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
             <div className="d-flex">
               <h2>Existing Message Grouping</h2>
               &nbsp;&nbsp;<Button onClick={handleOpenModal}>Add Partners</Button>
+              &nbsp;&nbsp;<Button onClick={()=>handleGroupBySkipPartner()} variant="danger">Skip Partners</Button>
             </div>
               <div className="ml-2">
                 &nbsp;&nbsp;<Button onClick={()=>handleRemovePartners} variant="danger">Remove partners</Button>

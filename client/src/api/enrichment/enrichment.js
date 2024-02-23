@@ -41,6 +41,9 @@ export const enrichmentApi = {
    customerGroupingCode: (id)=>{
     return `/api/apienrichment/grouping/customer`
    },
+   customerSkipGroupingCode:()=>{
+    return `/api/apienrichment/grouping/customer/skip`
+   },
    platformGroupingCode: (id)=>{
     return `/api/apienrichment/grouping/platform`
    },

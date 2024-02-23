@@ -7,7 +7,8 @@ import {toast} from 'react-toastify'
 import "../../assets/css/Home/login.css"
 import { useLoginContext } from '../../context/loginContext/loginContext'
 import useIdleTimeout from '../../CustomHooks/useIdleTimeout'
-const notifyError = (str)=>{toast.error(str,{position: "top-center",theme:"colored"})}
+const AUTOCLOSE = 3000;
+const notifyError = (str)=>{toast.error(str,{position: "top-center",theme:"colored",autoClose: AUTOCLOSE})}
 const Login = () => {
 
   const [values, setValues] = useState({username: "",password: ""});

@@ -10,13 +10,24 @@ import Comments from "../../components/Enrichment/Comments";
 
 const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
-  const {getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
-  const {customerName} = getEnrichmentIdData
+  const {handleAPCodeClear,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
+  const {customerName,customerApCode} = getEnrichmentIdData
   // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{
-    getEnrichmentRequestById(id)
-    handleInProgress(false)
-  },[id])
+    console.log("check if outside the id",id,customerApCode)
+    if(isPageLoad || id){
+      console.log("check inside id",id,customerApCode)
+      getEnrichmentRequestById(id)
+      handleInProgress(false)
+      /*
+        this is affecting to the customer ap code
+        */ 
+      // handleAPCodeClear()
+     // if(customerApCode && !setterLoader){
+       //   displayAPDetails(customerApCode)
+       // }
+      }
+  },[id,isPageLoad])
   return (
     // list all the collections of components
     /*

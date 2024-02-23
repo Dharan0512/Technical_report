@@ -6,10 +6,12 @@ import {
   HANDLE_COLUMN_CHANGE_DEFAULT,
   HANDLE_COLUMN_DRAG_CHANGE,
   HANDLE_LOADER,
+  HANDLE_PAGE_LOAD,
   HANDLE_ENRICHMENT_FILTER,
   HANDLE_ENRICHMENT_FILTER_CLEAR,
   GET_PROJECTLIST_FILTEROPTION_BEGIN,
   GET_PROJECTLIST_FILTEROPTION,
+  GET_PROJECTLIST_FILTEROPTION_ERROR,
   GET_PROJECTLIST_BPCODE_FILTEROPTION,
   GET_ENRICHMENT_FILTER_OPTION_BEGIN,
   GET_ENRICHMENT_FILTER_OPTION,
@@ -46,6 +48,7 @@ import {
   DISPLAY_AP_CODE_BEGIN,
   DISPLAY_AP_CODE,
   DISPLAY_AP_CODE_ERROR,
+  DISPLAY_AP_CODE_CLEAR,
 
   DISPLAY_ENRICHMENT_PRODUCTS_LIST,
   DISPLAY_ENRICHMENT_PRODUCTS_LIST_ERROR,
@@ -76,6 +79,10 @@ import {
   CUSTOMER_GROUPING,
   CUSTOMER_GROUPING_ERROR,
 
+  CUSTOMER_SKIP_GROUPING_BEGIN,
+  CUSTOMER_SKIP_GROUPING,
+  CUSTOMER_SKIP_GROUPING_ERROR,
+
   GET_LARA_PLATFORM_OPTION_BEGIN,
   GET_LARA_PLATFORM_OPTION,
   GET_LARA_PLATFORM_OPTION_ERROR,
@@ -86,7 +93,12 @@ import {
   DELETE_PRODUCTS_EXSITING_LIST_BEGIN,
   PLATFORM_GROUPING_BEGIN,
   PLATFORM_GROUPING_ERROR,
-  PLATFORM_GROUPING
+  PLATFORM_GROUPING,
+  GET_ENRICHMENT_ID_DATA_ERROR,
+  DISPLAY_ENRICHMENT_PRODUCTS_LIST_CLEAR,
+  DISPLAY_ENRICHMENT_PRODUCTS_LIST_BEGIN,
+  GET_ENRICHMENT_ID_DATA_BEGIN,
+  GET_ENRICHMENT_ID_DATA_CLEAR,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -94,6 +106,7 @@ const enrichmentReducer = (state, action) => {
   if (action.type === DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN) {
     return {
       ...state,
+      isEnrichmentTableLoading: true,
     };
   }
 
@@ -103,12 +116,14 @@ const enrichmentReducer = (state, action) => {
       getAllEnrichmentData: action.payload.data.data,
       getAllEnrichmentDataCount: action.payload.data.count,
       enrichmentTableLoading: false,
+      isEnrichmentTableLoading: false,
     };
   }
 
   if (action.type === DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR) {
     return {
       ...state,
+      isEnrichmentTableLoading: false,
     };
   }
 
@@ -202,12 +217,22 @@ const enrichmentReducer = (state, action) => {
   }
 
 
+
   if (action.type === GET_PROJECTLIST_FILTEROPTION) {
     console.log("action", action.payload.partnerFilter);
     return {
       ...state,
       isProjectFilterLoading: false,
       projectFilterPartner: action.payload.partnerFilter,
+    };
+  }
+
+  if (action.type === GET_PROJECTLIST_FILTEROPTION_ERROR) {
+    // console.log("action", action.payload.partnerFilter);
+    return {
+      ...state,
+      isProjectFilterLoading: false,
+      // BUG
     };
   }
   
@@ -379,20 +404,53 @@ const enrichmentReducer = (state, action) => {
     }
   }
 
- 
+ if(action.type === GET_ENRICHMENT_ID_DATA_BEGIN){
+  return{
+    ...state,
+    isEnrichmentInfoLoading: true,
+  }
+ }
   if(action.type === GET_ENRICHMENT_ID_DATA){
     return{
       ...state,
+    isEnrichmentInfoLoading: false,
       getEnrichmentIdData: action.payload.data
     }
   }
+
+  if(action.type === GET_ENRICHMENT_ID_DATA_ERROR){
+    return{
+      ...state,
+    isEnrichmentInfoLoading: false,
+    }
+  }
+  if(action.type === GET_ENRICHMENT_ID_DATA_CLEAR){
+    return{
+      ...state,
+    isEnrichmentInfoLoading: false,
+    getEnrichmentIdData: [],
+    // displayCustomerAPCodeDetails: {}
+    }
+  }
+
+  
 
 
   if(action.type === CREATE_NEW_AP_CODE){
     return{
       ...state,
-      showAlert: true,
+      showApCodeAlert: true,
+      // showAlert: true,
       alertMsg: [action.payload.successMsg]
+    }
+  }
+  if(action.type === CREATE_NEW_AP_CODE_ERROR){
+    console.log("ap code error",action.payload.errorMsg)
+    return{
+      ...state,
+      showApCodeAlert: true,
+      // showAlert: true,
+      alertMsg: action.payload.errorMsg
     }
   }
 
@@ -400,7 +458,7 @@ const enrichmentReducer = (state, action) => {
   if(action.type === EXISTING_AP_CODE_ERROR){
     return{
       ...state,
-      showAlert: true,
+      showApCodeAlert: true,
       alertMsg: action.payload.errorMsg
     }
   }
@@ -408,7 +466,7 @@ const enrichmentReducer = (state, action) => {
   if(action.type === EXISTING_AP_CODE){
     return{
       ...state,
-      showAlert: true,
+      showApCodeAlert: true,
       alertMsg: ["AP code created successfully"]
     }
   }
@@ -435,9 +493,25 @@ const enrichmentReducer = (state, action) => {
     }
   }
 
+  if(action.type === DISPLAY_AP_CODE_CLEAR){
+    return{
+      ...state,
+      displayCustomerAPCodeDetails:{}
+    }
+  }
+
+
+  if(action.type === DISPLAY_ENRICHMENT_PRODUCTS_LIST_BEGIN){
+    return{
+      ...state,
+      isEnrichmentProductsListLoading: true
+    } 
+  }
+
  if(action.type === DISPLAY_ENRICHMENT_PRODUCTS_LIST){
    return{
      ...state,
+     isEnrichmentProductsListLoading: false,
      displayEnrichmentProductsList: action.payload.data.data,
      displayEnrichmentProductsListCount: action.payload.data.count
    }
@@ -446,6 +520,16 @@ const enrichmentReducer = (state, action) => {
  if(action.type === DISPLAY_ENRICHMENT_PRODUCTS_LIST_ERROR){
   return{
     ...state,
+     isEnrichmentProductsListLoading: false,
+  }
+ }
+ 
+
+ if(action.type === DISPLAY_ENRICHMENT_PRODUCTS_LIST_CLEAR){
+  return{
+    ...state,
+     displayEnrichmentProductsList: [],
+     displayEnrichmentProductsListCount: 0 
   }
  }
 
@@ -556,7 +640,9 @@ const enrichmentReducer = (state, action) => {
       ...state,
       showAlert: false,
       alertMsg: [],
-      setColor: ""
+      setColor: "",
+      showApCodeAlert: false
+
     }
   }
 
@@ -589,7 +675,38 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       // set loader
+      setCustomerLoader: false,
+      // isProductDetailLoading:false,
+      isPlatformGroupLoading: false,
+      showAlert: true,
+      alertMsg: [action.payload.successMsg]
+    }
+  }
 
+  if(action.type === CUSTOMER_GROUPING_ERROR){
+    console.log("error partnercode list reducer",action.payload.errorMsg)
+    return{
+      ...state,
+      showAlert: true,
+      alertMsg: action.payload.errorMsg,
+      setCustomerLoader: false,
+    }
+  }
+
+   if(action.type === CUSTOMER_SKIP_GROUPING_BEGIN){
+    return{
+      ...state,
+      // set loader
+      // isProductDetailLoading: true
+      setCustomerLoader: true,
+      isPlatformGroupLoading: true
+    }
+  }
+
+  if(action.type === CUSTOMER_SKIP_GROUPING){
+    return{
+      ...state,
+      // set loader
       setCustomerLoader: false,
       // isProductDetailLoading:false,
       isPlatformGroupLoading: false,
@@ -622,7 +739,15 @@ const enrichmentReducer = (state, action) => {
       setterPlatformLoader: false,
       showAlert: true,
       setColor: "green",
-      alertMsg: [action.payload.successMsg]
+      alertMsg: [action.payload.successMsg],
+      isPageLoad: true 
+    }
+  }
+
+  if(action.type === HANDLE_PAGE_LOAD){
+    return{
+      ...state,
+      isPageLoad: false
     }
   }
 
