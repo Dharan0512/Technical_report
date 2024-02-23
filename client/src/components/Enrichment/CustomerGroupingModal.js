@@ -543,7 +543,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                   </>
                 )}
                 {selectedPlatformOption.value <= 2 && (
-                  <div className="mt-3">
+                <div className="mt-3">
                 <Button
                   onClick={() => handleApiType(customerValue, "", apiType )}
                   >
@@ -783,7 +783,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 onClick={() =>
                   handleGroupPartner(existingProductListInEnrichProduct)
                 }
-                variant="danger"
+                variant="primary"
                 key={1}
                 name="add-partners"
               >
@@ -793,7 +793,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 onClick={() =>
                   handleGroupBySkipPartner(existingProductListInEnrichProduct)
                 }
-                variant="primary"
+                variant="danger"
                 key={1}
                 name="skip-partners"
               >
