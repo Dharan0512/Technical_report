@@ -38,6 +38,12 @@ export const enrichmentApi = {
    blockEnrichmentProductAPI: (id)=>{
     return `/api/apienrichment/products/block/${id}`
    },
+   unblockEnrichmentProductAPI: (id)=>{
+    return `/api/apienrichment/products/unblock/${id}` 
+   },
+   cancelEnrichmentProductAPI: ()=>{
+    return `/api/apienrichment/products/cancel`
+   },
    customerGroupingCode: (id)=>{
     return `/api/apienrichment/grouping/customer`
    },
@@ -51,6 +57,10 @@ export const enrichmentApi = {
       console.log("query codes customer Name",query,type)
       // return `api/apienrichment/partners`
       return `api/apienrichment/existing/partners/search`
+    },
+
+    getRetrieveProductGroupList: (partnerCode)=>{
+      return `/api/apienrichment/existing/productgroup/${partnerCode}`
     }
 }
 
@@ -71,6 +81,9 @@ export const enrichmentFilterListApi = {
         return `api/apienrichment/clients?businessPartnerCode=${query}`
       }
     },
-    // get Country details api
+    // retrieve from product group filter option
+    optionProductGroupFilter: ()=>{
+      return `/api/apienrichment/existing/productgroup/search`
+    }
    
 }

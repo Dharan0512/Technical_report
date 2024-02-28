@@ -60,12 +60,7 @@ const QuillEditor = ({ urlId }) => {
     displayRoadmapComments({ urlId });
     if (quill) {
       quill.on("text-change", (delta, oldDelta, source) => {
-        // console.log("Text Change")
-        // console.log(quill.getText())
-        // console.log(quill.getContents())
-        // console.log(quill.root.innerHTML)
         setEditorContent(quill.root.innerHTML);
-        // console.log(quill.clipboard)
       });
     }
     // console.log("showCommentALerts", showCommentAlert, isCommentLoading);

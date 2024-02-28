@@ -8,7 +8,7 @@ import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.
 import ReasonModal from "./ReasonModal";
 import usePagination from "../../CustomHooks/usePagination";
 const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
-  const {skipPartnerCodesGroupingforCustomer,handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
+  const {retreiveFromProductGroupOption,skipPartnerCodesGroupingforCustomer,handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
   const [currentItems, setCurrentItems] = useState(existingProductListInEnrichProduct);
   const [pageCount, setPageCount] = useState(0);
   // Here we use item offsets; we could also use page offsets
@@ -68,6 +68,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
 
   // handle add partners modal
   const handleOpenModal = () => {
+    retreiveFromProductGroupOption({requestId: ids.reqId})
     setShowModal(true);
   };
 
@@ -101,6 +102,8 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
   const handleReasonClose = ()=>{
     setReasonModal(false)
   }
+
+  const headerConstant = ["","PARTNER CODE","NAME","ADDRESS","TOWN","COUNTRY",""];
   const messageProductCount = 30;
   const handlePartnerDelete = (id,selectedPartnerCode)=>{
     console.log("handlePartnerDelete",deletePartner,ids,selectedPartnerCode,"delete",deletePartner.length)
@@ -119,18 +122,19 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
     // setCurrentItems(existingProductListInEnrichProduct.slice(itemOffset, endOffset));
     setPageCount(Math.ceil(15 / itemsPerPage));
   }, [itemOffset, itemsPerPage,existingProductListInEnrichProduct]);
-  useEffect(() => {
-    console.log(
-      "existingProductListInEnrichProduct",
-      existingProductListInEnrichProduct
-    );
-  }, [existingProductListInEnrichProduct, isProductDetailLoading,messageProduct]);
+  // useEffect(() => {
+  //   console.log(
+  //     "existingProductListInEnrichProduct",
+  //     existingProductListInEnrichProduct
+  //   );
+  // }, [existingProductListInEnrichProduct, isProductDetailLoading,messageProduct]);
 
   useEffect(()=>{
     if (!isPlatformGroupLoading && showAlert) {
       // onClose();
       console.log("cma cma",isPlatformGroupLoading,showAlert,"req",ids)
       getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code})
+      
     }
   //   console.log("existingProductListInEnrichProduct in cgm",existingProductListInEnrichProduct,displayEnrichmentProductsList)
   },[isPlatformGroupLoading])
@@ -139,7 +143,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
       {showModal && (
         <CustomerGroupingModal onClose={handleCloseModal} ids={ids}/>
       )}
-      {reasonModal && <ReasonModal onClose={handleReasonClose} reason="delete" type={"Delete"} data={bodyData}/>}
+      {reasonModal && <ReasonModal onClose={handleReasonClose} reason="delete" type={"Delete"} data={bodyData} ids={{reqId: ids.reqId, prodId: ids.prodId}}/>}
       <Modal show onHide={onClose} backdrop="static" fullscreen id="enrichment-grouping-modal">
         {/* <Modal.Header> */}
         <div className="d-flex mt-2 justify-content-end">
@@ -197,25 +201,32 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
             <Table className="table card-table table-vcenter table-hover table-bordered mt-4">
               <thead>
                 <tr className="text-center">
-                  <th></th>
-                  <th>PARTNER CODE</th>
-                  <th>NAME</th>
-                  <th>ADDRESS</th>
-                  <th>TOWN</th>
-                  <th>COUNTRY</th>
-                  <th></th>
+                  {/* <th></th> */}
+                  {/* <th>PARTNER CODE</th> */}
+                  {/* <th>NAME</th> */}
+                  {/* <th>ADDRESS</th> */}
+                  {/* <th>TOWN</th> */}
+                  {/* <th>COUNTRY</th> */}
+                  {/* <th></th> */}
+                  {headerConstant.map((data, index) => (
+                    <th key={index}>{data}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {isProductDetailLoading && (
                   <tr>
-                    <td colSpan="7" className="text-center">
-                      Loading...
-                    </td>
+                     {headerConstant.map((item,index)=>{
+                      return(
+                        <td key={index} colSpan="0" className="text-center">
+                            {index === Math.floor(headerConstant.length/2) && <div className="loader"></div>}
+                        </td>
+                         )
+                    })}
                   </tr>
                 )}
                 {!isProductDetailLoading &&
-                  (existingProductListInEnrichProduct[messageProduct].partnerDetails.length === 0 ? (
+                  (existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 ? (
                       <tr>
                         <td colSpan="7" className="text-center">
                           No data found

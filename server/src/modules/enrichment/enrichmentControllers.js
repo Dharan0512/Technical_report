@@ -38,7 +38,7 @@ const getEnrichmentRequest = async (req, res)=>{
             const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests`,{
                 params: query,
                 headers:{
-                     "Content-Type": "application/x-www-form-urlencoded",
+                    //  "Content-Type": "application/x-www-form-urlencoded",
                       Authorization: `Bearer ${response.access_token}`,
                       range: req.headers.range,
                 },
@@ -382,8 +382,7 @@ const deleteGroupExisitingProducts = async(req, res)=>{
       },
       httpsAgent: false,
       params: query
-    }
-    )
+    })
     console.log("display enrichment products",apiResponse.status)
     res.status(200).json(apiResponse.data)
   } catch (error) {
@@ -395,15 +394,16 @@ const deleteGroupExisitingProducts = async(req, res)=>{
   }
 }
 
+// block products
 const blockEnrichProduct = async(req,res)=>{
-   const requestId = 3;
+  //  const requestId = 3;
   //  const {productId,userId,blockedReasonParty,blockedReason,effectiveDate} = req.body
   const body = req.body;
   console.log("body",body)
 
    try {
     const response = await retrieverAuthToken();
-    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/${requestId}/products/block`,body,{
+    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/${body.requestId}/products/block`,body,{
       headers:{
         "Content-Type": "application/json",
         Authorization: `Bearer ${response.access_token}`
@@ -421,6 +421,68 @@ const blockEnrichProduct = async(req,res)=>{
     res.status(status).json(errorMsg)
    }
 }
+
+
+// cancel products
+
+const cancelEnrichProduct = async(req,res)=>{
+  //  const requestId = 3;
+  //  const {productId,userId,blockedReasonParty,blockedReason,effectiveDate} = req.body
+  const body = req.query
+  console.log("query",req)
+
+   try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.delete(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/${body.requestId}/products/cancel`,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      },
+      httpsAgent: {rejectUnauthorized: false},
+      // data: JSON.stringify(body)
+    })
+    console.log("display enrichment products",apiResponse.data)
+    const statusCode = apiResponse.status
+    const responseData = apiResponse.data
+    console.log("status text",statusCode,responseData)
+    res.status(200).json(apiResponse.data)
+   } catch (error) {
+    console.log("display enrichment products error",error)
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    // console.log(status,errorMsg)
+    res.status(status).json(errorMsg)
+   }
+}
+
+// unblock products
+const unblockEnrichProduct = async(req,res)=>{
+  //  const requestId = 3;
+  //  const {productId,userId,blockedReasonParty,blockedReason,effectiveDate} = req.body
+  const body = req.body;
+  console.log("body",body)
+
+   try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/${body.requestId}/products/unblock`,body,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("display enrichment products",apiResponse.data)
+    res.status(200).json(apiResponse.data)
+   } catch (error) {
+    console.log("display enrichment products error",error)
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+    res.status(status).json(errorMsg)
+   }
+}
+
 
 /*
   SwaggerAPI: Group Partner Codes to Message for customer
@@ -502,6 +564,10 @@ const groupPartnerCodesforPlatform = async(req,res)=>{
 }
 
 // group l1 add partners search api's
+/*
+  Swaggers url:
+
+*/ 
 const getPartnerDetailsFromLaraList = async(req, res)=>{
   const query = req.query
   console.log("getPartnerDetailsFromLaraList",query)
@@ -547,6 +613,121 @@ const getPartnerGroupSearch = async(req, res)=>{
   }
 }
 
+const getProductGroupDetailsFromLaraListOption = async(req,res)=>{
+  const query = req.query;
+  console.log("query",query)
+  try {
+       const response = await retrieverAuthToken();
+   const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/${query.requestId}/products/grouping/completed`,{
+    params: query,
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization": `Bearer ${response.access_token}`
+    }
+   },{
+    httpsAgent: {rejectUnauthorized: false}
+   }) 
+   console.log("lara partnerDetails",apiResponse.data)
+   res.status(200).json(apiResponse.data)
+  } catch (error) {
+    console.log("lara error",error)
+    res.status(400).json(error)
+  }
+}
+
+const getProductGroupDetailsFromLaraList = async(req,res)=>{
+  const query = req.query;
+  console.log("query",req,req.query)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/partners/${query.partnerCode}/overview`,{
+    params: query,
+    headers:{
+      "Content-Type":"application/json",  
+      "Authorization": `Bearer ${response.access_token}`
+    }
+   },{
+    httpsAgent: {rejectUnauthorized: false}
+   }) 
+   console.log("lara partnerDetails",apiResponse.data)
+   res.status(200).json(apiResponse.data)
+  } catch (error) {
+    console.log("lara error",error)
+    res.status(400).json(error) 
+  }
+}
+
+// comments
+// display enrichment req comments based on req id
+/*
+params: reqId
+*/ 
+const displayEnrichmentComments = async (req, res)=>{
+    const query = req.params;
+  console.log("query",query)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests/${query.id}/comments`,{
+    headers:{
+      "Content-Type":"application/json",  
+      "Authorization": `Bearer ${response.access_token}`,
+    },
+    httpsAgent:{rejectUnauthorized: false}
+   }) 
+   console.log("comments:",apiResponse.data)
+   res.status(200).json(apiResponse.data)
+  } catch (error) {
+    console.log("comments error:",error)
+    res.status(400).json(error) 
+  }
+}
+const addEnrcihmentComments = async (req, res)=>{
+    const body = req.body
+  console.log("body",body)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.post(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/comments`,body,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("display enrichment products",apiResponse.data)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    console.log("display enrichment products error",error)
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+    res.status(status).json(errorMsg)
+  }
+}
+const updateEnrcihmentComments = async (req, res)=>{
+    const body = req.body;
+  console.log("req.body",req.body)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.patch(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/comments/${body.commentId}`,body,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("response create Existiing",apiResponse.data,apiResponse.headers)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+
+    res.status(status).json(errorMsg)
+  }
+}
+
 export {
   getEnrichmentRequest,
   getEnrichmentRequestDummy,
@@ -564,9 +745,16 @@ export {
   getGroupingExisitingProducts,
   deleteGroupExisitingProducts,
   blockEnrichProduct,
+  cancelEnrichProduct,
+  unblockEnrichProduct,
   groupPartnerCodesforCustomer,
   skipGroupPartnerCodesforCustomer,
   groupPartnerCodesforPlatform,
   getPartnerDetailsFromLaraList,
-  getPartnerGroupSearch
+  getPartnerGroupSearch,
+  getProductGroupDetailsFromLaraListOption,
+  getProductGroupDetailsFromLaraList,
+  displayEnrichmentComments,
+  addEnrcihmentComments,
+  updateEnrcihmentComments
 }

@@ -39,23 +39,18 @@ import {
   GET_ENRICHMENT_ID_DATA_ERROR,
   GET_ENRICHMENT_ID_DATA_CLEAR,
   CREATE_NEW_ENRICHMENT_REQ_DONE,
-
   EXISTING_AP_CODE,
   EXISTING_AP_CODE_ERROR,
-
   DISPLAY_AP_CODE,
   DISPLAY_AP_CODE_ERROR,
   DISPLAY_AP_CODE_CLEAR,
-
   CREATE_NEW_AP_CODE,
   CREATE_NEW_AP_CODE_ERROR,
-
   CLEAR_ENRICHMENT_DATA,
   DISPLAY_ENRICHMENT_PRODUCTS_LIST_BEGIN,
   DISPLAY_ENRICHMENT_PRODUCTS_LIST,
   DISPLAY_ENRICHMENT_PRODUCTS_LIST_ERROR,
   DISPLAY_ENRICHMENT_PRODUCTS_LIST_CLEAR,
-
   ACTIVATE_MESSAGE_SETUP_BEGIN,
   ACTIVATE_MESSAGE_SETUP,
   ACTIVATE_MESSAGE_SETUP_ERROR,
@@ -90,6 +85,12 @@ import {
   GET_LARA_PLATFORM_OPTION_CLEAR,
   HANDLE_PROGRESS,
   HANDLE_FALSE_PROGRESS,
+  GET_PRODUCT_GROUP_OPTION_BEGIN,
+  GET_PRODUCT_GROUP_OPTION,
+  GET_PRODUCT_GROUP_OPTION_ERROR,
+  GET_PRODUCT_GROUP_LIST_BEGIN,
+  GET_PRODUCT_GROUP_LIST,
+  GET_PRODUCT_GROUP_LIST_ERROR,
 } from "./enrichmentAction";
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
@@ -160,6 +161,7 @@ export const initialState = {
   // TODO set in a code
   isEnrichmentProductsListLoading: false,
   isEnrichmentInfoLoading: false,
+  productGroupOptionList: [],
 };
 
 const localhost = "http://localhost:4000";
@@ -177,11 +179,11 @@ const EnrichmentProvider = ({ children }) => {
   const displayAllEnrichmentRequest = async (query = {}, range = "0-19") => {
     console.log("enrichmentList viewer", query, range);
     dispatch({
-      type: DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN,payload:{...state}
+      type: DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN,
+      payload: { ...state },
     });
 
     try {
-      // Make the API request
       const response = await axiosInstance.get(
         // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
         enrichmentApi.getAllenrichmentRequest(),
@@ -197,26 +199,26 @@ const EnrichmentProvider = ({ children }) => {
         },
       });
     } catch (error) {
-      console.error("Error fetching enrichment request:", error);
+      // console.error("Error fetching enrichment request:", error);
       const errorMsg = error.response.data;
       dispatch({
-          type: DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR,
-          payload: {
-            ...state,
-            errorMsg,  
-          },
+        type: DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
       });
     }
   };
 
-  const handleClearAllEnrichmentRequest = ()=>{
+  const handleClearAllEnrichmentRequest = () => {
     dispatch({
       type: DISPLAY_ALL_ENRICHMENT_REQUEST_CLEAR,
-      payload:{
-        ...state
-      }
-    })
-  }
+      payload: {
+        ...state,
+      },
+    });
+  };
 
   const handleShowAlert = () => {
     dispatch({
@@ -225,12 +227,12 @@ const EnrichmentProvider = ({ children }) => {
     });
   };
 
-  const handlePageLoad = ()=>{
+  const handlePageLoad = () => {
     dispatch({
-        ...state,
-        type: HANDLE_PAGE_LOAD
-    })
-  }
+      ...state,
+      type: HANDLE_PAGE_LOAD,
+    });
+  };
 
   const handleInProgress = (str) => {
     if (str) {
@@ -324,7 +326,7 @@ const EnrichmentProvider = ({ children }) => {
     try {
       if (type === "Platform") {
         const filterResponse = await axiosInstance.get(
-          commonfilterListApi.optionPartnerSearchFilter(query,type)
+          commonfilterListApi.optionPartnerSearchFilter(query, type)
         );
         const partnerFilter = filterResponse.data;
         dispatch({
@@ -702,7 +704,7 @@ const EnrichmentProvider = ({ children }) => {
         },
       });
     } catch (error) {
-      dispatch({ type: GET_ENRICHMENT_ID_DATA_ERROR});
+      dispatch({ type: GET_ENRICHMENT_ID_DATA_ERROR });
       console.log("error context", error);
     }
   };
@@ -762,7 +764,7 @@ const EnrichmentProvider = ({ children }) => {
           type: EXISTING_AP_CODE,
           payload: {
             ...state,
-            data,
+            successMsg,
           },
         });
         setTimeout(() => {
@@ -823,22 +825,22 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
   // clear APcode
-  const handleAPCodeClear = async()=>{
+  const handleAPCodeClear = async () => {
     dispatch({
       type: DISPLAY_AP_CODE_CLEAR,
       payload: {
         ...state,
       },
     });
-  }
- const handleEnrichmentRequestIDDataClear = async()=>{
-  dispatch({
-    type: GET_ENRICHMENT_ID_DATA_CLEAR,
-    payload:{
-      ...state,
-    }
-  })
- }
+  };
+  const handleEnrichmentRequestIDDataClear = async () => {
+    dispatch({
+      type: GET_ENRICHMENT_ID_DATA_CLEAR,
+      payload: {
+        ...state,
+      },
+    });
+  };
   const displayEnrichmentProducts = async (id = {}) => {
     const range = "0-49";
     // const id = 3
@@ -846,8 +848,8 @@ const EnrichmentProvider = ({ children }) => {
     try {
       dispatch({
         type: DISPLAY_ENRICHMENT_PRODUCTS_LIST_BEGIN,
-        payload:{...state}
-      })
+        payload: { ...state },
+      });
       const response = await axiosInstance.get(
         enrichmentApi.getAPIEnrichmentProducts(),
         { params: { id }, headers: { range: range } }
@@ -880,11 +882,11 @@ const EnrichmentProvider = ({ children }) => {
   const handleEnrichmentProductsClear = async () => {
     dispatch({
       type: DISPLAY_ENRICHMENT_PRODUCTS_LIST_CLEAR,
-      payload:{
+      payload: {
         ...state,
-      }
-    })
-  }
+      },
+    });
+  };
 
   // message setup api
   const messageSetupAPI = async (body) => {
@@ -1011,7 +1013,7 @@ const EnrichmentProvider = ({ children }) => {
         payload: { ...state },
       });
       const response = await axiosInstance.post(
-        enrichmentApi.blockEnrichmentProductAPI(body.id),
+        enrichmentApi.blockEnrichmentProductAPI(body.requestId),
         body
       );
       const data = response.data;
@@ -1023,6 +1025,9 @@ const EnrichmentProvider = ({ children }) => {
             data,
           },
         });
+        setTimeout(() => {
+          handleShowAlert();
+        }, 1000);
       }
     } catch (error) {
       const errorMsg = error.response.data;
@@ -1030,6 +1035,79 @@ const EnrichmentProvider = ({ children }) => {
         type: ENRICHMENT_PRODUCTS_BLOCK_ERROR,
         payload: { ...state, errorMsg },
       });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  };
+
+  const unblockEnrichProduct = async (body) => {
+     try {
+      dispatch({
+        type: ENRICHMENT_PRODUCTS_BLOCK_BEGIN,
+        payload: { ...state },
+      });
+      const response = await axiosInstance.post(
+        enrichmentApi.unblockEnrichmentProductAPI(body.requestId),
+        body
+      );
+      const data = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: ENRICHMENT_PRODUCTS_BLOCK,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+        }, 1000);
+      }
+    } catch (error) {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: ENRICHMENT_PRODUCTS_BLOCK_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  const cancelEnrichmentProduct = async (body) => {
+    console.log("cancel enrichment product", body);
+    try {
+      dispatch({
+        type: ENRICHMENT_PRODUCTS_CANCEL_BEGIN,
+        payload: { ...state },
+      });
+      const response = await axiosInstance.delete(
+        enrichmentApi.cancelEnrichmentProductAPI(),
+        { params: body }
+      );
+      const data = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: ENRICHMENT_PRODUCTS_CANCEL,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+        }, 1000);
+      }
+    } catch (error) {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: ENRICHMENT_PRODUCTS_CANCEL_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
     }
   };
 
@@ -1065,7 +1143,7 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
-  const skipPartnerCodesGroupingforCustomer =async(body)=>{
+  const skipPartnerCodesGroupingforCustomer = async (body) => {
     try {
       dispatch({ type: CUSTOMER_SKIP_GROUPING_BEGIN, payload: { ...state } });
       const response = await axiosInstance.post(
@@ -1094,8 +1172,8 @@ const EnrichmentProvider = ({ children }) => {
       setTimeout(() => {
         handleShowAlert();
       }, 1000);
-  }
-}
+    }
+  };
 
   const partnerCodesGroupingforPlatform = async (body) => {
     try {
@@ -1114,10 +1192,10 @@ const EnrichmentProvider = ({ children }) => {
             successMsg: data.message,
           },
         });
-        setTimeout(()=>{
-            handlePageLoad()
-            handleShowAlert()
-        },1000)
+        setTimeout(() => {
+          handlePageLoad();
+          handleShowAlert();
+        }, 1000);
       }
     } catch (error) {
       console.log("error partnercode list", error);
@@ -1165,6 +1243,58 @@ const EnrichmentProvider = ({ children }) => {
     dispatch({ type: GET_LARA_PLATFORM_OPTION_CLEAR, payload: { ...state } });
   };
 
+  const retreiveFromProductGroupOption = async (query, type) => {
+    console.log("retreiveFromProductGroupOption is working..", query);
+    dispatch({ type: GET_PRODUCT_GROUP_OPTION_BEGIN, payload: { ...state } });
+    try {
+      const groupOption = await axiosInstance.get(
+        enrichmentFilterListApi.optionProductGroupFilter(),
+        { params: query }
+      );
+      const productGroupOption = groupOption.data;
+      dispatch({
+        type: GET_PRODUCT_GROUP_OPTION,
+        payload: { ...state, productGroupOption },
+      });
+    } catch (error) {
+      console.log("error productGroup list", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_PRODUCT_GROUP_OPTION_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  };
+
+  const retreiveFromProductGroupList = async (query) => {
+    console.log("retreiveFromProductGroupList is working..", query);
+    dispatch({ type: GET_PRODUCT_GROUP_LIST_BEGIN, payload: { ...state } });
+    try {
+      const groupOption = await axiosInstance.get(
+        enrichmentApi.getRetrieveProductGroupList(query.partnerCode),
+        { params: query }
+      );
+      const productGroupList = groupOption.data;
+      dispatch({
+        type: GET_PRODUCT_GROUP_LIST,
+        payload: { ...state, productGroupList },
+      });
+    } catch (error) {
+      console.log("error productGroup list", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_PRODUCT_GROUP_LIST_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  };
+
   const contextValue = useMemo(
     () => ({
       ...state,
@@ -1180,7 +1310,7 @@ const EnrichmentProvider = ({ children }) => {
       ProjectSearchFilterBpCode,
       // enrichmentrequest clear
       handleEnrichmentRequestIDDataClear,
-            // enrichment products clear
+      // enrichment products clear
       handleEnrichmentProductsClear,
       // filter
       enrichmentFilterListOption,
@@ -1205,6 +1335,8 @@ const EnrichmentProvider = ({ children }) => {
       getGroupingLevelExisitingList,
       // add partner code for platform
       blockEnrichmentProduct,
+      unblockEnrichProduct,
+      cancelEnrichmentProduct,
       partnerCodesGroupingforPlatform,
       partnerCodesGroupingforCustomer,
       deleteGroupLevelExistingList,
@@ -1212,6 +1344,8 @@ const EnrichmentProvider = ({ children }) => {
       GetPlatformDataLara,
       handleClearLaraPlatform,
       skipPartnerCodesGroupingforCustomer,
+      retreiveFromProductGroupOption,
+      retreiveFromProductGroupList,
     }),
     [
       state,
@@ -1225,7 +1359,7 @@ const EnrichmentProvider = ({ children }) => {
       handleChangeNewFormInput,
       ProjectSearchFilter,
       ProjectSearchFilterBpCode,
-            // enrichmentrequest clear
+      // enrichmentrequest clear
       handleEnrichmentRequestIDDataClear,
       // enrichment products clear
       handleEnrichmentProductsClear,
@@ -1251,13 +1385,17 @@ const EnrichmentProvider = ({ children }) => {
       messageSetupAPI,
       getGroupingLevelExisitingList,
       blockEnrichmentProduct,
+      unblockEnrichProduct,
+      cancelEnrichmentProduct,
       partnerCodesGroupingforPlatform,
       partnerCodesGroupingforCustomer,
       deleteGroupLevelExistingList,
       handleInProgress,
       GetPlatformDataLara,
       handleClearLaraPlatform,
-      skipPartnerCodesGroupingforCustomer
+      skipPartnerCodesGroupingforCustomer,
+      retreiveFromProductGroupOption,
+      retreiveFromProductGroupList,
     ]
   );
   return (

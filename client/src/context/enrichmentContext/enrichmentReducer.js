@@ -89,6 +89,14 @@ import {
   GET_LARA_PLATFORM_OPTION_ERROR,
   GET_LARA_PLATFORM_OPTION_CLEAR,
 
+  GET_PRODUCT_GROUP_OPTION_BEGIN,
+  GET_PRODUCT_GROUP_OPTION,
+  GET_PRODUCT_GROUP_OPTION_ERROR,
+
+  GET_PRODUCT_GROUP_LIST_BEGIN,
+  GET_PRODUCT_GROUP_LIST,
+  GET_PRODUCT_GROUP_LIST_ERROR,
+
   DELETE_PRODUCTS_EXSITING_LIST_ERROR,
   DELETE_PRODUCTS_EXSITING_LIST,
   DELETE_PRODUCTS_EXSITING_LIST_BEGIN,
@@ -485,7 +493,7 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       showApCodeAlert: true,
-      alertMsg: ["AP code created successfully"]
+      alertMsg: action.payload.successMsg
     }
   }
 
@@ -629,12 +637,13 @@ const enrichmentReducer = (state, action) => {
   }
  }
 
- if(action.type === ENRICHMENT_PRODUCTS_BLOCK_BEGIN){
+ if(action.type === ENRICHMENT_PRODUCTS_BLOCK){
   return{
     ...state,
     isProductDetailLoading: false,
-    alertMsg: "Enrichment Products Blocked",
-    showAlert: true
+    alertMsg: ["Enrichment Products Blocked"],
+    showAlert: true,
+    setColor: "green"
   }
  }
 
@@ -642,10 +651,37 @@ const enrichmentReducer = (state, action) => {
   return{
     ...state,
     showAlert: true,
-    alertMsg: [action.payload.errorMsg]
+    alertMsg: action.payload.errorMsg,
+    setColor: "red"
   }
  }
 
+
+ if(action.type === ENRICHMENT_PRODUCTS_CANCEL_BEGIN){
+  return{
+    ...state,
+    isProductDetailLoading: true
+  }
+ }
+
+ if(action.type === ENRICHMENT_PRODUCTS_CANCEL){
+  return{
+    ...state,
+    isProductDetailLoading: false,
+    alertMsg: ["Enrichment Products Cancelled"],
+    showAlert: true,
+    setColor: "green"
+  }
+ }
+
+ if(action.type === ENRICHMENT_PRODUCTS_CANCEL_ERROR){
+  return{
+    ...state,
+    showAlert: true,
+    alertMsg: action.payload.errorMsg,
+    setColor: "red"
+  }
+ }
   if(action.type === CLEAR_ENRICHMENT_DATA){
     return{
       ...state,
@@ -798,13 +834,57 @@ const enrichmentReducer = (state, action) => {
 
   if(action.type === GET_LARA_PLATFORM_OPTION_ERROR){
     return{
-      ...state
+      ...state,
+       isAddPartnerLoading: false
     }
   }
   if(action.type === GET_LARA_PLATFORM_OPTION_CLEAR){
     return{
       ...state,
       laraPartnerData:[]
+    }
+  }
+
+  if(action.type === GET_PRODUCT_GROUP_OPTION_BEGIN){
+    return{
+      ...state
+    }
+  }
+
+  if(action.type === GET_PRODUCT_GROUP_OPTION){
+    return{
+      ...state,
+      productGroupOptionList: action.payload.productGroupOption.data
+    }
+  }
+
+  if(action.type === GET_PRODUCT_GROUP_OPTION_ERROR){
+    return{
+      ...state
+    }
+  }
+
+  if(action.type ===   GET_PRODUCT_GROUP_LIST_BEGIN){
+    return{
+      ...state,
+      isAddPartnerLoading: true,
+      laraPartnerData: []
+    }
+  }
+  
+  if(action.type ===   GET_PRODUCT_GROUP_LIST){
+    console.log("GET_PRODUCT_GROUP_LIST",action.payload.productGroupList)
+    return{
+      ...state,
+      isAddPartnerLoading: false,
+     laraPartnerData : action.payload.productGroupList.data
+    }
+  }
+
+  if(action.type ===   GET_PRODUCT_GROUP_LIST_ERROR){
+    return{
+      ...state,
+      isAddPartnerLoading: false
     }
   }
 

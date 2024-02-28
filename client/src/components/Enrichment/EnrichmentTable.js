@@ -58,7 +58,7 @@ const EnrichmentTable = () => {
   // const headerConstant = Object.entries(viewEnrichmentColumn).filter(
   //   (ele, index) => {
   //     console.log("inside map", ele[1] === true);
-      
+
   //       if (ele[1] === true && ele[0] !== undefined) {
   //         switch (ele[0]) {
   //           case "projectLeads":
@@ -77,7 +77,17 @@ const EnrichmentTable = () => {
   //     }
   //   }
   // );
-  const headerConstant = ["ID","LEAD","CUSTOMER NAME","PLATFORM NAME","LOA SCOPE","STATUS","LOA DATE","UPDATEDAT","VIEW"]
+  const headerConstant = [
+    "ID",
+    "LEAD",
+    "CUSTOMER NAME",
+    "PLATFORM NAME",
+    "LOA SCOPE",
+    "STATUS",
+    "LOA DATE",
+    "UPDATEDAT",
+    "VIEW",
+  ];
 
   const handleDefaultColumn = (e) => {
     if (isDefaultColumn === true && isCustomColumn === false) {
@@ -112,8 +122,7 @@ const EnrichmentTable = () => {
     setNewFormModal(false);
   };
 
-
-//NOTE: changed to utils handleLeads 
+  //NOTE: changed to utils handleLeads
   // const handleLeads = (data) => {
   //   return data.map((char, index) => {
   //     if (data.length >= 2) {
@@ -138,11 +147,8 @@ const EnrichmentTable = () => {
   //   });
   // };
 
-  
   // table header column and td column data mapping
- 
 
- 
   const TableDataMapping = () => {
     const finalData = [];
     const headerValue = headData1;
@@ -285,9 +291,21 @@ const EnrichmentTable = () => {
             cellPadding={0}
             cellSpacing={0}
             border={0}
-             style={{position:"relative",borderCollapse:"collapse",borderSpacing:0}}
+            style={{
+              position: "relative",
+              borderCollapse: "collapse",
+              borderSpacing: 0,
+            }}
           >
-            <thead style={{ position: "sticky", top: "0", zIndex: "1", background: "white" }}>
+            <thead
+              style={{
+                position: "sticky",
+                top: "0",
+                zIndex: "0",
+                background: "white",
+              }}
+              id="header"
+            >
               <tr role="row">
                 {/* async code */}
                 {headerConstant.map((tdata, index) => {
@@ -295,9 +313,12 @@ const EnrichmentTable = () => {
                     <>
                       <th
                         scope="col"
-                        className="text-center sorting"
+                        className="text-center sorting header"
                         tabIndex="0"
                         key={index}
+                        style={
+                          tdata === "Lead" ? { zIndex: 10000 } : { zIndex: 0 }
+                        }
                         // aria-controls="ProjectsTable"
                         // aria-label="Lead: activate to sort column ascending"
                         // style={{ width: "33.1719px", fontSize: "14px", position:"sticky",top:"0" }}
@@ -310,40 +331,45 @@ const EnrichmentTable = () => {
               </tr>
             </thead>
             {/* loader */}
-            {isEnrichmentTableLoading && 
-            <tbody>
+            {isEnrichmentTableLoading && (
+              <tbody>
                 <tr>
                   {headData1.map((item, index) => {
                     console.log("headDatalenght", headData1.length);
-                    return(
-                    <td key={index} className="px-2" style={{zIndex: 1}}>
-                      {index === Math.floor(headData1.length/2)&&<div className="loader"></div>}
-                    </td>
-                    )
+                    return (
+                      <td key={index} className="px-2" style={{ zIndex: 1 }}>
+                        {index === Math.floor(headData1.length / 2) && (
+                          <div className="loader"></div>
+                        )}
+                      </td>
+                    );
                   })}
                 </tr>
-            </tbody>
-            }
+              </tbody>
+            )}
             {tableData.length === 0 && !isEnrichmentTableLoading ? (
               <tbody>
                 <tr>
                   {/*headData1 is async code  */}
                   {headData1.map((item, index) => {
                     console.log("headDatalenght", headData1.length);
-                    return(
-                    <td key={index} className="px-2" style={{zIndex: 1}}>
-                      {index === Math.floor(headData1.length/2)?<div>No Data Found</div> : (<div></div>)}
-                    </td>
-                    )
+                    return (
+                      <td key={index} className="px-2" style={{ zIndex: 1 }}>
+                        {index === Math.floor(headData1.length / 2) ? (
+                          <div>No Data Found</div>
+                        ) : (
+                          <div></div>
+                        )}
+                      </td>
+                    );
                   })}
                 </tr>
               </tbody>
-            ) : 
-            (
+            ) : (
               //render with body
               // <div className="renderTables" style={{ height: '400px', overflowY: 'scroll' }}>
               // {/* <div className="renderTables" style={{ height: '400px', overflowY: 'scroll' }}> */}
-              <tbody id="renderTable"  >
+              <tbody id="renderTable">
                 {/*tableData is async code  */}
                 {tableData.map((data, index) => (
                   <React.Fragment key={index}>
@@ -352,7 +378,7 @@ const EnrichmentTable = () => {
                         index % 2 === 0 ? "odd" : "even"
                       }`}
                     >
-                  {/*headData1 is async code  */}
+                      {/*headData1 is async code  */}
                       {headData1.map((column, colIndex) => {
                         // console.log("headData1col",column,headData1.lastIndexOf(),data[column[0]],column[0] == "status")
                         if (column[0] === "projectLeads") {
@@ -364,23 +390,30 @@ const EnrichmentTable = () => {
                                 data-bs-placement="top"
                                 title={`${data[column[0]]}`}
                               >
-                                <div className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center">
-                                  {handleLeads(data[column[0]].split(","))}
+                                <div
+                                  className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center"
+                                  style={{ zIndex: 0 }}
+                                >
+                                  {handleLeads(data[column[0]].split(","), 0)}
+                                  {/* <span
+                                    className="avatar avatar-sm round icon-eye"
+                                    style={{ zIndex: 0}}
+                                  >
+                                    {`${data[column[0][0]]}`}
+                                  </span> */}
                                 </div>
                               </td>
-                          </React.Fragment>
+                            </React.Fragment>
                           );
-                        }else if(column[0] == 'status'){
-                          return(
-                          <React.Fragment key={colIndex}>
-                            <td
-                              className="text-center border-end"
-                            >
-                              {handleStatus(data[column[0]])}
-                            </td>
-                          </React.Fragment>
-                          )
-                        }else if (column[0] === "view") {
+                        } else if (column[0] == "status") {
+                          return (
+                            <React.Fragment key={colIndex}>
+                              <td className="text-center border-end">
+                                {handleStatus(data[column[0]])}
+                              </td>
+                            </React.Fragment>
+                          );
+                        } else if (column[0] === "view") {
                           return (
                             <React.Fragment key={colIndex}>
                               <td
@@ -390,9 +423,9 @@ const EnrichmentTable = () => {
                                 title="view page"
                               >
                                 <Link to={`/enrichment/show/${data.id}`}>
-                                {/* <a href={`http://localhost:3000/enrichment/show/${data.id}`} target="_blank"> */}
-                                  <IconEye className="icon-eye"/>
-                                {/* </a> */}
+                                  {/* <a href={`http://localhost:3000/enrichment/show/${data.id}`} target="_blank"> */}
+                                  <IconEye className="icon-eye" />
+                                  {/* </a> */}
                                 </Link>
                               </td>
                             </React.Fragment>
@@ -414,10 +447,9 @@ const EnrichmentTable = () => {
                 ))}
               </tbody>
               // {/* </div> */}
-            )
-            }
+            )}
           </Table>
-          
+
           <div className="d-flex  justify-content-between pagination-ui">
             {/* pagination */}
             <div className="mb-3" style={{ alignSelf: "flex-end" }}>{`Showing ${

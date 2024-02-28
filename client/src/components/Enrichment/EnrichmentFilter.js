@@ -565,6 +565,7 @@ useEffect(()=>{
                 monthPlaceholder="MM"
                 yearPlaceholder="YYYY"
                 locale="en"
+                calendarClassName={"custom-calendar"}
               />
             </Col>
             <Col>
@@ -581,6 +582,7 @@ useEffect(()=>{
                 monthPlaceholder="MM"
                 yearPlaceholder="YYYY"
                 locale="en"
+                calendarClassName={"custom-calendar"}
                 //   disabled={showToDate}
               />
             </Col>

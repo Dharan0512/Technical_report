@@ -22,7 +22,14 @@ import {
     createNewEnrichmentRequest,
     createNewApCode, 
     groupPartnerCodesforCustomer,
-    skipGroupPartnerCodesforCustomer
+    skipGroupPartnerCodesforCustomer,
+    getProductGroupDetailsFromLaraList,
+    getProductGroupDetailsFromLaraListOption,
+    cancelEnrichProduct,
+    unblockEnrichProduct,
+    addEnrcihmentComments,
+    updateEnrcihmentComments,
+    displayEnrichmentComments
 } from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode } from "../common/commonApiControllers.js";
 
@@ -66,6 +73,10 @@ router.route("/apienrichment/existing/products").get(getGroupingExisitingProduct
 // block partner product
 router.route("/apienrichment/products/block/:id").post(blockEnrichProduct)
 
+router.route("/apienrichment/products/unblock/:id").post(unblockEnrichProduct)
+// cancel partner product
+router.route("/apienrichment/products/cancel").delete(cancelEnrichProduct)
+
 // add partner code for customer - customer grouping
 router.route("/apienrichment/grouping/customer").post(groupPartnerCodesforCustomer)
 
@@ -78,6 +89,17 @@ router.route("/apienrichment/grouping/platform").post(groupPartnerCodesforPlatfo
 // get search details for lara
 router.route("/apienrichment/existing/partners/search").get(getPartnerDetailsFromLaraList)
 
+// get search details form lara to get retreive from product group
+router.route("/apienrichment/existing/productgroup/search").get(getProductGroupDetailsFromLaraListOption)
+
+// get search details form lara to get retreive from product group
+router.route("/apienrichment/existing/productgroup/:id").get(getProductGroupDetailsFromLaraList)
+
+// comments
+router.route("/apienrichment/comments/:id").get(displayEnrichmentComments).post(addEnrcihmentComments).patch(updateEnrcihmentComments)
+
+// update
+// router.route("/apienrichment/comments/:id").patch(updateEnrcihmentComments)
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)
 

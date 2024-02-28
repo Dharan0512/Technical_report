@@ -10,6 +10,8 @@ import {
   IconDots,
   IconCircleOff,
   IconTrash,
+  IconCloudLockOpen,
+  IconCloudLock,
 } from "@tabler/icons-react";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import {
@@ -442,6 +444,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   const [deleteModal, setDeleteModal ] = useState(false)
   const [blockModal, setBlockModal] = useState(false)
   const [cancelModal, setCancelModal] = useState(false)
+  const [unBlockModal, setUnBlockModal] = useState(false)
   const [requestId,setRequestId] = useState("")
   const [productId,setProductId] = useState("")
   const { id } = useParams();
@@ -559,18 +562,32 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   const handleCancelClose = () => {
     setCancelModal(false) 
   }
+  const handleUnblockClose = ()=>{
+    setUnBlockModal(false)
+  }
   const handleClose = () => {
     setDeleteModal(false) 
   }
-  const handleFeatureOption = (str,body)=>{
-    console.log("handleFeatureOption",body)
+  const handleFeatureOption = (str,prodId,reqId)=>{
+    console.log("handleFeatureOption",id)
     switch(str){
       case "block":
         setBlockModal(true)
         // blockEnrichmentProduct(body)
+        // new try:
+        setProductId(prodId)
+        setRequestId(reqId)
         break;
       case "cancel":
         setCancelModal(true)
+
+        setProductId(prodId)
+        setRequestId(reqId)
+        break;
+      case "Unblock":
+        setProductId(prodId)
+        setRequestId(reqId)
+        setUnBlockModal(true)
         break;
       default:
         break;
@@ -594,8 +611,9 @@ export const ProductViewEnrichmentTable = ({ title }) => {
 
   return (
     <>
-    {blockModal && <ReasonModal type="Block" onClose={()=>{handleBlockClose()}} reason="block"/>}
-    {cancelModal && <ReasonModal type="Cancel" onClose={()=>{handleCancelClose()}} reason="cancel"/>}
+    {blockModal && <ReasonModal type="Block" onClose={()=>{handleBlockClose()}} reason="block" ids={{reqId:requestId,prodId:productId}}/>}
+    {cancelModal && <ReasonModal type="Cancell" onClose={()=>{handleCancelClose()}} reason="cancel" ids={{reqId:requestId,prodId:productId}}/>}
+    {unBlockModal && <ReasonModal type="Unblock" onClose={()=>{handleUnblockClose()}} reason="unblock" ids={{reqId:requestId,prodId:productId}}/>}
       <Card>
         <Card.Title>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -703,7 +721,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                     >
                       { (setterLoader &&
                        index === selectedRow)  ? handleLoader()  : (
-                        id.isSetupRequired === "Y" 
+                        id.isSetupRequired === "Y"
                         ? id.prdMessageSetupAt === ""
                         ? SetupButton({label: "Setup",req: id,index: index, type: 1})
                         : handleChecks({type:1}) 
@@ -720,7 +738,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                     >
                       {/* {id.prdMessageSetupAt !== "" ? id.prdCustomerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L1",true,"danger")} */}
                       {(setCustomerLoader && index === selectedRow)? handleLoader() :(id.prdMessageSetupAt !== ""
-                        ? id.prdCustomerGroupingAt !== ""
+                        ? id.prdCustomerGroupingAt !== "" 
                           ? handleChecks({type:2,req:{productId: id.productId, partnerCode: displayCustomerAPCodeDetails.code, requestId: id.requestId}})
                           : id.prdMessageSetupAt
                           ? SetupButton({label: "Group L1", isDisabled: false, varient: "danger", index: index, type: 2,req:{productId: id.productId, partnerCode: displayCustomerAPCodeDetails.code, requestId: id.requestId}})
@@ -732,7 +750,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                       className="text-center"
                       data-bs-toggle="tooltip"
                       data-bs-placement="top"
-                      title={`${id.prdPlatformGroupingAt || ""}`}>
+                      title={`${id.prdPlatformGroupingAt || ""}`}
+                      >
                       {/* {id.prdMessageSetupAt !== "" ? id.prdPartnerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L2",true,"danger")} */}
                       {(setterPlatformLoader &&
                        index === selectedRow)?handleLoader():(id.prdMessageSetupAt !== ""
@@ -750,10 +769,18 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                           <IconDots size={10} role="button" className="custom-dropdown product-list" />
                         </Dropdown.Toggle>
                         <Dropdown.Menu style={{position: "absolute", whiteSpace: "normal" }} className="small-width">
-                          <Dropdown.Item href="#" className="small-width" onClick={()=>handleFeatureOption("block",id.productId)}>
-                            <IconCircleOff size={20} color="black" />&nbsp;&nbsp;Block
-                          </Dropdown.Item>
-                          <Dropdown.Item href="#" className="small-width" onClick={()=>handleFeatureOption("cancel",id)}><IconTrash size={20}/>&nbsp;&nbsp;Cancel</Dropdown.Item>
+                          {id.productBlocked === "N" && (
+                            <Dropdown.Item href="#" className="small-width" onClick={()=>handleFeatureOption("block",id.productId,id.requestId)}>
+                             <IconCloudLock size={20} color="black" /> &nbsp;Block
+                            </Dropdown.Item>
+                          )}
+                          {id.productBlocked === "Y" && (
+                              <Dropdown.Item href="#" className="small-width" onClick={()=>handleFeatureOption("Unblock",id.productId,id.requestId)}>
+                          <IconCloudLockOpen size={25} color="black"/> &nbsp;Unblock
+                            </Dropdown.Item>
+                          )}
+                          <Dropdown.Item href="#" className="small-width" onClick={()=>handleFeatureOption("cancel",id.productId,id.requestId)}>
+                            <IconTrash size={20}/>&nbsp;&nbsp;Cancel</Dropdown.Item>
                         </Dropdown.Menu>
                       </Dropdown>
                     </td>

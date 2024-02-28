@@ -51,7 +51,8 @@ const FeaturesDate_picker = ({commentDate, label,type=null}) => {
             // formatMonth={handleMonth}
             // showNeighboringMonth={false}
             locale="en"
-            // calendarClassName={"custom-calender"}
+            calendarPosition={"top"}
+            calendarClassName={"custom-calender"}
           />
         </div>
       </Form>

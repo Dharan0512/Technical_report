@@ -1,11 +1,11 @@
- const handleLeads = (data) => {
+ const handleLeads = (data,zindex) => {
   console.log("handleLeads",data)
     return data.map((char, index) => {
       if (data.length >= 2) {
         if (index <= 1) {
           return (
             <>
-              <span className="avatar avatar-sm round icon-eye" style={{zIndex:0}}>
+              <span className="avatar avatar-sm round icon-eye" style={{zIndex:zindex}}>
                 {`${char[0][0]}...`}
               </span>
             </>
@@ -14,7 +14,7 @@
       } else {
         return (
           <>
-            <span className="avatar avatar-sm round" style={{zIndex:0}}>
+            <span className="avatar avatar-sm round icon-eye"  style={{zIndex:zindex}}>
               {`${char[0][0]}`}
             </span>
           </>

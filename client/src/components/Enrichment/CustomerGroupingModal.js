@@ -36,6 +36,8 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     existingProductListInEnrichProduct,
     displayEnrichmentProductsList,
     getEnrichmentIdData,
+    productGroupOptionList,
+    retreiveFromProductGroupList,
   } = useEnrichmentContext();
   const { id } = getEnrichmentIdData;
   // Here we use item offsets; we could also use page offsets
@@ -97,6 +99,12 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     // fetchDataFromApi({ rangeValue: rangeStr });
   };
 
+
+  const retrieveProductGroupList = productGroupOptionList.map((value,index)=>{
+    // values are changed
+    return {idValue:[value.application,value.message],label:value.name + " ("+value.message+")" ,value:index}
+  })
+
   // update selectedValues state based on checkbox selection
   const handleCheckboxChange = (e) => {
     const value = e.target.value;
@@ -140,7 +148,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const partnerSelectionOptionList = [
     { value: 1, label: "Partner Details" },
     { value: 2, label: "UO Code" },
-    { value: 3, label: "Retreive from Product Group" },
+    { value: 3, label: "Retreive from Product Groups" },
   ];
   const [selectedPlatformOption, setSelectedPlatformOption] = useState(
     partnerSelectionOptionList[0]
@@ -256,6 +264,14 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     // }
   };
 
+  // const handleRetrieveFromProductOptions = 
+  const handleRetrieveFromProductGroup = (value)=>{
+    const [applicationValue,messageValue] = value.idValue 
+    console.log("handleRetrieveFromProduct?",value,applicationValue,messageValue)
+    // console.log("handleRetrieveFromProduct?",value)
+    retreiveFromProductGroupList({partnerCode:displayCustomerAPCodeDetails.code,Application:applicationValue,Message:messageValue})
+  }
+
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
     // setCurrentItems(.slice(itemOffset, endOffset));
@@ -332,125 +348,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         <Row>
           <Col xs={8}>
             <Form>
-              {/* <div className="d-flex justify-content-between">
-                <label htmlFor="customerName" className="new-form">
-                  Search-by
-                </label>
-
-                {selectedPlatformOption.value === 1 && (
-                  <>
-                    <label
-                      htmlFor="customerName"
-                      className="new-form"
-                      style={{ marginLeft: "15px" }}
-                    >
-                      Customer Name
-                    </label>
-                    <label
-                      htmlFor="customerCountry"
-                      className="new-form"
-                      style={{ marginLeft: "15px" }}
-                    >
-                      Customer Country
-                    </label>
-                    <label></label>
-                  </>
-                )}
-                {selectedPlatformOption.value === 2 && (
-                  <>
-                    <label
-                      htmlFor="customerName"
-                      className="new-form"
-                      style={{ marginLeft: "35px" }}
-                    >
-                      UO Code
-                    </label>
-                    <div></div>
-                  </>
-                )}
-                {selectedPlatformOption.value === 3 && (
-                  <>
-                    <label htmlFor="customerName" className="new-form">
-                      Retreive from Product group
-                    </label>
-                    <label></label>
-                    <label></label>
-                  </>
-                )}
-                </div>
-              <div className="d-flex justify-content-between">
-                <Form.Group>
-                  <Select
-                    options={partnerSelectionOptionList}
-                    // value={selectedPlatform}
-                    defaultValue={partnerSelectionOptionList[0]}
-                    onChange={setSelectedPlatformOption}
-                    styles={customStyles}
-                    isSearchable={false}
-                  />
-                </Form.Group>
-                {selectedPlatformOption.value === 1 && (
-                  <>
-                    <Form.Group>
-                      <Form.Control
-                        as="input"
-                        id="customerName"
-                        name="customerName"
-                        value={customerValue}
-                        onChange={(e) => setCustomerValue(e.target.value)}
-                        // placeholder='Search'
-                      />
-                    </Form.Group>
-                    <label></label>
-                    <Form.Group>
-                      <Form.Control
-                        as="input"
-                        id="Country"
-                        name="Country"
-                        value={countryValue}
-                        onChange={(e) => setCountryValue(e.target.value)}
-                        // placeholder='Search'
-                      />
-                    </Form.Group>
-                  </>
-                )}
-                {selectedPlatformOption.value === 2 && (
-                  <>
-                    <Form.Group>
-                       <Form.Control
-                        as="input"
-                        id="UO"
-                        name="Uocode"
-                        value={countryValue}
-                        onChange={(e) => setCountryValue(e.target.value)}
-                        // placeholder='Search'
-                      />
-                    </Form.Group>
-                  </>
-                )}
-                {selectedPlatformOption.value === 3 && (
-                  <>
-                  <Form.Group>
-                    <Select
-                      options={partnerSelectionOptionList}
-                      // value={selectedPlatform}
-                      defaultValue={partnerSelectionOptionList[0]}
-                      onChange={setSelectedPlatformOption}
-                      styles={customStyles}
-                      isSearchable={false}
-                    />
-                  </Form.Group>
-                  </>
-                )}
-                 <Button
-                      onClick={() =>
-                        handleApiType(customerValue, "", "Partner")
-                      }
-                    >
-                      Search
-                    </Button>
-              </div> */}
-              {/* test */}
               <div className={`d-flex ${selectedPlatformOption.value ===1 ? "justify-content-between" : "justify-content-between"}`}>
                 <Form.Group>
                   <label htmlFor="customerName" className="new-form">
@@ -530,10 +427,10 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                         Retrieve from Product group
                       </label>
                       <Select
-                        options={partnerSelectionOptionList}
+                        options={retrieveProductGroupList}
                         // value={selectedPlatform}
-                        defaultValue={partnerSelectionOptionList[0]}
-                        onChange={setSelectedPlatformOption}
+                        // defaultValue={partnerSelectionOptionList[2]}
+                        onChange={handleRetrieveFromProductGroup}
                         styles={customStyles}
                         isSearchable={false}
                       />
@@ -557,8 +454,8 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               {/* </div> */}
               {/* components for table */}
 
-              <div className="d-flex justify-content-between mt-2">
-                <div className="mt-4 d-flex justify-content-between">
+              <div className="d-flex justify-content-end mt-2">
+                {/* <div className="mt-4 d-flex justify-content-between">
                   {existingProductListInEnrichProduct.map((id) => {
                     return (
                       <>
@@ -567,14 +464,19 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                       </>
                     );
                   })}
-                </div>
-                <div className="justify-content-end">
+                </div> */}
+                {
+                  selectedPlatformOption.value == 3 && (
+                    <div className="justify-content-end">
                   <label>Search</label>
                   <input
                     type="text"
                     className="form-inputbox form-control"
-                  ></input>
-                </div>
+                    placeholder="dummy"
+                    ></input>
+                    </div>
+                    )
+                  }
               </div>
               {/* table */}
               <div

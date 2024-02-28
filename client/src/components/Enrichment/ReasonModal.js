@@ -5,9 +5,12 @@ import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 import { IconAlertOctagonFilled } from '@tabler/icons-react';
 import Select from 'react-select';
+import FeaturesDate_picker from '../Common/FeaturesDate_picker';
+import DatePicker from 'react-date-picker';
+import { formatDate, getCurrentDate } from '../../utils/formatedDates';
 // import FeaturesDate_picker from '../Common/FeaturesDate_picker';
-const ReasonModal = ({onClose,type,reason="",data={},limit=1000}) => {
-  const {blockEnrichmentProduct,deleteGroupLevelExistingList,displayCustomerAPCodeDetails,isPlatformGroupLoading,showAlert} = useEnrichmentContext()
+const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
+  const {unblockEnrichProduct,cancelEnrichmentProduct,blockEnrichmentProduct,deleteGroupLevelExistingList,displayCustomerAPCodeDetails,isPlatformGroupLoading,showAlert} = useEnrichmentContext()
   const customStyles = {
     control: (provided, state) => ({
       ...provided,
@@ -28,8 +31,9 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000}) => {
     //   padding: '12px', // Adjust the padding for the clear button
     // })
   };
-  const [formData, setFormData] = useState({  reason: '' });
+  const [formData, setFormData] = useState({productId:ids.prodId.toString(),requestId:ids.reqId.toString(),userId:"1001"});
   const [limitReached, setLimitReached] = useState(false);
+  const [valueFrom, onChangeFrom] = useState(new Date());
   const options = [
     { value: "C", label: "Customer" },
     { value: "E", label: "E-Commerce" },
@@ -44,14 +48,19 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000}) => {
   const api = (str)=>{
     switch(str){
       case "Delete":
-        deleteGroupLevelExistingList({...data,reason:formData.reason,apCode:displayCustomerAPCodeDetails.code})
+        console.log("data for delete")
+        deleteGroupLevelExistingList({...data,reason:formData.deleteedReason,apCode:displayCustomerAPCodeDetails.code})
         break; 
-      case "Cancel":
+      case "Cancell":
+        console.log("data for cancel",formData)
+        cancelEnrichmentProduct(formData)
         break;
       case "Block":
-        blockEnrichmentProduct(data)
+        console.log("data for block",data)
+        blockEnrichmentProduct(formData)
         break;
       case "Unblock":
+        unblockEnrichProduct(formData)
         break;
       default:
         break;
@@ -71,7 +80,26 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000}) => {
         console.log("limit is reached")
         setLimitReached(true)
     }
-}; 
+    console.log("form Data:",formData,ids)
+  };
+  
+  const handleSelectStatus = (e,label)=>{
+    console.log("select status",e,label)
+    if(label.action === "clear" && e === null){
+      setFormData({...formData,[label.name]:""})
+    }else{
+      setFormData({...formData,[label.name]:e.value})
+    }
+    console.log("form data:",formData,ids)
+  }
+
+  const handleFromDateInput = (e)=>{
+    const date = formatDate(e.target.value)
+    onChangeFrom((prev)=>e.target.value)
+    setFormData({...formData,[e.target.name]:date})
+    console.log("value fromDateinput",date,e,formData)
+  }
+
 useEffect(()=>{
     if (!isPlatformGroupLoading && showAlert && type==="Delete"){
       onClose();
@@ -80,37 +108,52 @@ useEffect(()=>{
   return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" className='modal-small'>
-      <div className='d-flex justify-content-end mt-1'>
-      <div>
-       <div onClick={() => onClose()}>
-        <CloseBtn/>
-       </div>
-      </div>
-      </div>
-        <Modal.Body>
-          <div className='mt-3'>
+      <Modal.Header>
+        <Modal.Title className="text-center w-100">
+          <div className='d-flex justify-content-between align-items-center'>
+            <div style={{marginLeft:"35px"}}>
             <h2>{type} Reason</h2>
+            </div>
+          <div>
+            <span onClick={() => onClose()}>
+              <CloseBtn/>
+            </span>
           </div>
+          </div>
+        </Modal.Title>
+      </Modal.Header>
+        <Modal.Body>
+        
+          {/* select status */}
+          {type !== "Delete" && type !== "Unblock" && (
+            
           <div className='mt-3'>
             <label>Select Status</label>
               <Select
                 options={suggestions}
+                onChange={(e,prev)=>handleSelectStatus(e,prev)}
+                name={`${type.toLowerCase() === "unblock" ? "unblockReasonParty" : `${type.toLowerCase()}edReasonParty`}`}
                 styles={customStyles}
                 required
                 isSearchable
                 isClearable
               />
           </div>
+          )}
+          {/* comments */}
           <div className='mt-3'>
             <div className='d-flex'>
               <label>comment</label>
             </div>
             {/* <TextArea label={"Reason"} reason={`Enter the reason for ${reason} product`} btnCmd={"Delete"} handleSubmit={()=>api(type)}/> */}
-             <textarea style={{width: "400px", height: "110px"}} className='form-control' name="reason" onChange={handleInputChange} disabled={false} minLength={3} maxLength={1000}></textarea>
+             <textarea style={{width: "400px", height: "110px"}} className='form-control' 
+               name={`${type.toLowerCase() === "unblock" ? "unblockReason" : `${type.toLowerCase()}edReason`}`}
+              onChange={handleInputChange} disabled={false} minLength={3} maxLength={1000}>
+              </textarea>
               {!limitReached && (
             <div className="mt-1">
               <i>
-               {`Enter the reason for ${reason} product`}
+               {`Enter the reason for ${reason} product, should contain 10 character`}
               </i>
             </div>
           )}
@@ -120,14 +163,26 @@ useEffect(()=>{
             </div>
           )}
           </div>
+          {/* effective date */}
+           {type !== "Delete" && (
           <div className='mt-3'>
             <label>Effective Date</label>
-            <div>
-              {/* <FeaturesDate_picker/> */}
-            </div>
+              <Form.Control
+                as={"input"}
+                className='form-inputbox'
+                id='effectiveDate'
+                type='date'
+                name='effectiveDate'
+                max={getCurrentDate()}
+                onChange={(e)=>{
+                  handleFromDateInput(e)
+                }}
+                value={valueFrom}
+              />
           </div>
+           )}
           <div className='mt-5 d-flex justify-content-end'>
-              <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>Delete</Button>
+              <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>{reason}</Button>
           </div>
           {/* data */} 
         </Modal.Body>
