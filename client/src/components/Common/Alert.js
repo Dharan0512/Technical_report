@@ -53,12 +53,12 @@ export const ErrorAlert = (title, message, duration = 2000) => {
     return Alert("danger", title, message, duration);
 };
 
-export const NewAlert = ()=>{
-  const {alertType, alertText} = useRoadmapContext()
-  // return <div className={`alert alert-${alertType}`}>{alertText}</div>;
-  const duration = 2000
-  return Alert(alertType,"Message",alertText,duration)
-}
+// export const NewAlert = ()=>{
+//   const {alertType, alertText} = useRoadmapContext()
+//   // return <div className={`alert alert-${alertType}`}>{alertText}</div>;
+//   const duration = 2000
+//   return Alert(alertType,"Message",alertText,duration)
+// }
 
 export const CustomAlert = ({alertType,alertMessage,alertText,alertDuration})=>{
   console.log("custom Alert logs")

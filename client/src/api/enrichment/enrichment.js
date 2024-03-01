@@ -61,6 +61,18 @@ export const enrichmentApi = {
 
     getRetrieveProductGroupList: (partnerCode)=>{
       return `/api/apienrichment/existing/productgroup/${partnerCode}`
+    },
+    getEnrichmentCommentsAPI: (id)=>{
+      return `/api/apienrichment/comments/${id}`
+    },
+    createEnrichmentCommentsAPI: ()=>{
+      return `/api/apienrichment/comments`
+    },
+    updateEnrichmentCommentsAPI: (id)=>{
+      return `/api/apienrichment/comments/${id}`
+    },
+    enrichmentExtractBpCodesAPI: ()=>{
+      return `/api/apienrichment/codes/extraction`
     }
 }
 

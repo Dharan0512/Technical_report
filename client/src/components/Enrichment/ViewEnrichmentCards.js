@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Button, Card, Dropdown, Table } from "react-bootstrap";
+import { Button, Card, Dropdown, Form, Modal, Table } from "react-bootstrap";
 import DescriptonList from "../Common/Description/DescriptonList";
 import Description from "../Common/Description/Description";
 import {
@@ -26,24 +26,28 @@ import SkeletonLoading from "../Common/SkeletonLoading";
 import { useParams } from "react-router-dom";
 import { handleLeads, handleStatus } from "./utils";
 import { useHover } from "../../CustomHooks/useHover";
-import {toast} from "react-toastify"
+import { toast } from "react-toastify";
 import { SetupLoader } from "../Common/utils";
 // import CustomerGroupingModal from "./CustomerGroupingModal";
 import ExistingGroupingModal from "./ExistingGroupingModal";
 import ReasonModal from "./ReasonModal";
+import { saveAs } from "file-saver";
+import axios from "axios";
+import e from "cors";
+import { ModalClose } from "./utils/modalClose";
 
-const  AUTOCLOSE = 3000
-const notify = (message,type=null) => {
-  if(type === "red"){
-    toast.error(message,{theme:"colored",autoClose: AUTOCLOSE})
-  }else{
-    toast.success(message,{theme:"colored",autoClose: AUTOCLOSE})
+const AUTOCLOSE = 3000;
+const notify = (message, type = null) => {
+  if (type === "red") {
+    toast.error(message, { theme: "colored", autoClose: AUTOCLOSE });
+  } else {
+    toast.success(message, { theme: "colored", autoClose: AUTOCLOSE });
   }
-  } 
-
+};
 
 export const EnrichmentInformationCard = ({ title }) => {
-  const { getEnrichmentIdData,isInProgress,isEnrichmentInfoLoading } = useEnrichmentContext();
+  const { getEnrichmentIdData, isInProgress, isEnrichmentInfoLoading } =
+    useEnrichmentContext();
   const {
     id,
     customerName,
@@ -57,39 +61,38 @@ export const EnrichmentInformationCard = ({ title }) => {
     loaCreationDate,
     loaSignedDate,
   } = getEnrichmentIdData;
- let statusText;
-    switch(status){
-      case "In-progress":
-         statusText = ["green",status]
-      break;      
-      case "Completed":
-        statusText = ["green",status]
-        break;
-      case "Cancelled":
-        statusText = ["red",status]
-        break;
-      case "New":
-        statusText = ["blue",status]
-        break;
-      default:
-        break;
-    }
-   const renderLoading = () => {
+  let statusText;
+  switch (status) {
+    case "In-progress":
+      statusText = ["green", status];
+      break;
+    case "Completed":
+      statusText = ["green", status];
+      break;
+    case "Cancelled":
+      statusText = ["red", status];
+      break;
+    case "New":
+      statusText = ["blue", status];
+      break;
+    default:
+      break;
+  }
+  const renderLoading = () => {
     // if (isLoading || setterLoader) {
-      return (
-        <SkeletonLoading
-          count={10}
-          height={20}
-          width={"80%"}
-          style={{ marginTop: "10px" }}
-          baseColor={"#f1f0f0"}
-          highlightColor={"#e1e0e0"}
-        />
-      );
-    }
+    return (
+      <SkeletonLoading
+        count={10}
+        height={20}
+        width={"80%"}
+        style={{ marginTop: "10px" }}
+        baseColor={"#f1f0f0"}
+        highlightColor={"#e1e0e0"}
+      />
+    );
+  };
 
-
-  useEffect(()=>{},[isInProgress])
+  useEffect(() => {}, [isInProgress]);
   return (
     <>
       <Card>
@@ -97,24 +100,31 @@ export const EnrichmentInformationCard = ({ title }) => {
           <h3 className="titles">{title}</h3>
         </Card.Title>
         <Card.Body>
-          {isEnrichmentInfoLoading ? renderLoading() : 
-          <DescriptonList>
-            <Description dt={"Enrichment ID"} dd={id} />
-            <Description dt={"Customer Name"} dd={customerName} />
-            <Description dt={"Customer BP Code"} dd={customerBpCode} />
-            <Description dt={"Representative Name"} dd={representativeName} />
-            <Description
-              dt={"Representative e-mail"}
-              dd={representativeEmail}
-            />
-            <Description dt={"Loa Scope"} dd={loaScope} />
-            <Description dt={"Status"} status={ isInProgress && ["green","In-progress"] || statusText} />
-            <Description dt={"Loa Signed Date"} dd={loaSignedDate} />
-            <Description dt={"Loa Creation Date"} dd={loaCreationDate} />
-            <Description dt={"Requested Date"} dd={createdAt} />
-            {/* <Description dt={"Enrichment Date"} dd={updatedAt} /> */}
-          </DescriptonList>
-          }
+          {isEnrichmentInfoLoading ? (
+            renderLoading()
+          ) : (
+            <DescriptonList>
+              <Description dt={"Enrichment ID"} dd={id} />
+              <Description dt={"Customer Name"} dd={customerName} />
+              <Description dt={"Customer BP Code"} dd={customerBpCode} />
+              <Description dt={"Representative Name"} dd={representativeName} />
+              <Description
+                dt={"Representative e-mail"}
+                dd={representativeEmail}
+              />
+              <Description dt={"Loa Scope"} dd={loaScope} />
+              <Description
+                dt={"Status"}
+                status={
+                  (isInProgress && ["green", "In-progress"]) || statusText
+                }
+              />
+              <Description dt={"Loa Signed Date"} dd={loaSignedDate} />
+              <Description dt={"Loa Creation Date"} dd={loaCreationDate} />
+              <Description dt={"Requested Date"} dd={createdAt} />
+              {/* <Description dt={"Enrichment Date"} dd={updatedAt} /> */}
+            </DescriptonList>
+          )}
         </Card.Body>
       </Card>
     </>
@@ -208,40 +218,38 @@ export const CustomerApCode = ({ title }) => {
 
   const renderLoading = () => {
     // if (isLoading || setterLoader) {
-      return (
-        <SkeletonLoading
-          count={3}
-          height={16}
-          width={"80%"}
-          style={{ marginTop: "10px" }}
-          baseColor={"#f1f0f0"}
-          highlightColor={"#e1e0e0"}
-        />
-      );
-    }
+    return (
+      <SkeletonLoading
+        count={3}
+        height={16}
+        width={"80%"}
+        style={{ marginTop: "10px" }}
+        baseColor={"#f1f0f0"}
+        highlightColor={"#e1e0e0"}
+      />
+    );
+  };
 
   const renderButton = () => {
-      return (
-        <Button
-          variant="danger"
-          size="md"
-          style={{ borderRadius: "4px" }}
-          onClick={handleModal}
-        >
-          <IconSquareRoundedPlusFilled size={15} />
-          &nbsp;CREATE/ADD
-        </Button>
-      );
+    return (
+      <Button
+        variant="danger"
+        size="md"
+        style={{ borderRadius: "4px" }}
+        onClick={handleModal}
+      >
+        <IconSquareRoundedPlusFilled size={15} />
+        &nbsp;CREATE/ADD
+      </Button>
+    );
   };
   const renderDescription = () => {
     // if (!isInfo) {
     //   return null;
     // }
 
-    return (
-      displayCustomerAPCodeDetails.code  ? (
-        
-        <DescriptonList>
+    return displayCustomerAPCodeDetails.code ? (
+      <DescriptonList>
         <Description
           dt={"Customer AP Code"}
           dd={displayCustomerAPCodeDetails.code}
@@ -253,25 +261,26 @@ export const CustomerApCode = ({ title }) => {
         <Description
           dt={"Receiver ID"}
           dd={displayCustomerAPCodeDetails.receiverId}
-          />
+        />
       </DescriptonList>
-          ): renderLoading()
+    ) : (
+      renderLoading()
     );
   };
 
   useEffect(() => {
     console.log("customerAP code", setterLoader);
-    console.log('check')
+    console.log("check");
     // for display button
     if (!customerApCode && customerBpCode) {
       setIsInfo(false);
       // setIsLoading(false);
-    }else if(customerApCode && !isInfo){
-      displayAPDetails(customerApCode)
+    } else if (customerApCode && !isInfo) {
+      displayAPDetails(customerApCode);
     }
-    if(Object.keys(displayCustomerAPCodeDetails).length > 1){
-      setIsInfo(true)
-      setIsLoading(false)
+    if (Object.keys(displayCustomerAPCodeDetails).length > 1) {
+      setIsInfo(true);
+      setIsLoading(false);
     }
     /* 
     if (customerApCode && !isInfo) {
@@ -290,24 +299,27 @@ export const CustomerApCode = ({ title }) => {
       setIsInfo(true)
       setIsLoading(false)
     } */
-  // }, [displayCustomerAPCodeDetails, customerBpCode,setterLoader]);
-  }, [displayCustomerAPCodeDetails?.code, customerBpCode,setterLoader]);
+    // }, [displayCustomerAPCodeDetails, customerBpCode,setterLoader]);
+  }, [displayCustomerAPCodeDetails?.code, customerBpCode, setterLoader]);
 
   // // test
-  useEffect(()=>{
-    console.log("check customerApCode",customerApCode,displayCustomerAPCodeDetails.code)
+  useEffect(() => {
+    console.log(
+      "check customerApCode",
+      customerApCode,
+      displayCustomerAPCodeDetails.code
+    );
     // console.log("check displayCustomerAPCodeDetails",displayCustomerAPCodeDetails.code,"cusapcode",customerApCode,isLoading,setterLoader,isInfo)
-    if(displayCustomerAPCodeDetails.code !== customerApCode){
-      setIsLoading(true) 
-      setIsInfo(false)
-      displayAPDetails(customerApCode)
-    }else if(displayCustomerAPCodeDetails.code === customerApCode){
-      setIsLoading(false) 
-      setIsInfo(true)
+    if (displayCustomerAPCodeDetails.code !== customerApCode) {
+      setIsLoading(true);
+      setIsInfo(false);
+      displayAPDetails(customerApCode);
+    } else if (displayCustomerAPCodeDetails.code === customerApCode) {
+      setIsLoading(false);
+      setIsInfo(true);
     }
-  },[customerApCode])
+  }, [customerApCode]);
 
-  
   return (
     <>
       <Card>
@@ -325,7 +337,7 @@ export const CustomerApCode = ({ title }) => {
             ? renderLoading()
             : renderButton()}
 
-            {/* {setterLoader && renderLoading()} */}
+          {/* {setterLoader && renderLoading()} */}
         </Card.Body>
       </Card>
     </>
@@ -333,7 +345,8 @@ export const CustomerApCode = ({ title }) => {
 };
 
 export const ThirdPartyDetails = ({ title }) => {
-  const { getEnrichmentIdData,isEnrichmentInfoLoading } = useEnrichmentContext();
+  const { getEnrichmentIdData, isEnrichmentInfoLoading } =
+    useEnrichmentContext();
   const { platformApCode, platformName, platformEmail } = getEnrichmentIdData;
   const [isLoading, setIsLoading] = useState(true);
   const renderContent = () => {
@@ -350,17 +363,17 @@ export const ThirdPartyDetails = ({ title }) => {
 
   const renderLoading = () => {
     // if (isLoading || setterLoader) {
-      return (
-        <SkeletonLoading
-          count={3}
-          height={16}
-          width={"80%"}
-          style={{ marginTop: "10px" }}
-          baseColor={"#f1f0f0"}
-          highlightColor={"#e1e0e0"}
-        />
-      );
-    }
+    return (
+      <SkeletonLoading
+        count={3}
+        height={16}
+        width={"80%"}
+        style={{ marginTop: "10px" }}
+        baseColor={"#f1f0f0"}
+        highlightColor={"#e1e0e0"}
+      />
+    );
+  };
   return (
     <>
       <Card>
@@ -371,7 +384,7 @@ export const ThirdPartyDetails = ({ title }) => {
             </div> */}
         </Card.Title>
         <Card.Body>
-            {isEnrichmentInfoLoading ? renderLoading() : renderContent()}
+          {isEnrichmentInfoLoading ? renderLoading() : renderContent()}
         </Card.Body>
       </Card>
     </>
@@ -384,6 +397,7 @@ export const DataExtraction = ({ title }) => {
     id,
     customerName,
     customerBpCode,
+    customerApCode,
     representativeEmail,
     representativeName,
     loaScope,
@@ -392,9 +406,133 @@ export const DataExtraction = ({ title }) => {
     updatedAt,
     loaCreationDate,
     loaSignedDate,
+    platformApCode,
   } = getEnrichmentIdData;
+  const { enrichmentExtractBpCodes,isPolPodEnable } = useEnrichmentContext();
+  const [showModal, setShowModal] = useState(false);
+  const [customerValue, setCustomerValue] = useState(customerName);
+  const [countryValue, setCountryValue] = useState("");
+
+  // enrichmentExtractBpCodes({Name: customerName,Country:"India",UserId:1001,RequestId: id})
+  const downloadExcel = async () => {
+    try {
+      const response = await axios.get(
+        "http://localhost:4000/api/apienrichment/codes/extraction",
+        {
+          responseType: "blob", // Ensure response is treated as a blob
+          params: {
+            Name: customerName,
+            Country: countryValue,
+            UserId: 1001,
+            RequestId: id,
+          },
+          crossdomain: true,
+        }
+      );
+      const blob = new Blob([response.data], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+      saveAs(
+        blob,
+        `List of Extraction BP Codes_${customerName.toLowerCase()}.xlsx`
+      );
+    } catch (error) {
+      console.error("Error downloading Excel file:", error);
+    }
+  };
+
+  const downloadPolPodExcell = async () => {
+      if(isPolPodEnable){
+        
+        if(platformApCode && customerApCode){
+        try {
+          const response = await axios.get(
+            "http://localhost:4000/api/apienrichment/pairs/extraction",
+            {responseType:"blob",
+            params: {
+              Name: customerName,
+              CustomerApCode: customerApCode,
+              UserId: 10001,
+              RequestId: id,
+              PartnerCode: platformApCode,
+              FmcContract: "Y"
+            }
+            }
+          );
+          const blob = new Blob([response.data], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          });
+          saveAs(
+            blob,
+            `List of POLPOD Extraction_${customerName.toLowerCase()}.xlsx`
+          );
+        } catch (error) {
+          console.error("Error downloading Excel file:", error);
+          
+        }
+        }else{
+          if(!platformApCode && !customerApCode){
+            notify("Platform & Customer AP Code not found","red")
+          }else if(!customerApCode){
+            notify("Customer AP Code not created", "red")
+          }else{
+            notify("Platform AP Code not created", "red")
+          }
+        }
+      }
+  }
+
+  const handleCustomerDetails = () => {
+    setShowModal(true);
+    // downloadExcel()
+  };
+  const handleClose = () => {
+    setShowModal(false);
+  };
+
   return (
     <>
+      {showModal && (
+        <Modal onClose={() => setShowModal(false)} show className="modal-small" centered>
+          <ModalClose handleClose={handleClose} />
+          <Modal.Body>
+            <div>
+              <Form onSubmit={downloadExcel}>
+                <Form.Group>
+                  <Form.Label htmlFor="customerName" className="new-form">
+                    Customer Name
+                  </Form.Label>
+                  <Form.Control
+                    as="input"
+                    id="customerName"
+                    name="customerName"
+                    value={customerValue}
+                    defaultValue={customerValue}
+                    onChange={(e) => setCustomerValue(e.target.value)}
+                  />
+                </Form.Group>
+                <Form.Group className="mt-3">
+                  <Form.Label htmlFor="Country" className="new-form">
+                    Country Label
+                  </Form.Label>
+                  <Form.Control
+                    as={"input"}
+                    className="form-inputbox"
+                    id="Country"
+                    name="Country"
+                    value={countryValue}
+                    required
+                    onChange={(e) => setCountryValue(e.target.value)}
+                  />
+              </Form.Group>
+              <div className="d-flex justify-content-center">
+              <Button onClick={downloadExcel} className="mt-4">Download</Button>
+              </div>
+              </Form>
+            </div>
+          </Modal.Body>
+        </Modal>
+      )}
       <Card>
         <Card.Title className="d-flex justify-content-start">
           <h3 className="titles">{title}</h3>
@@ -403,13 +541,17 @@ export const DataExtraction = ({ title }) => {
           <div className="d-flex justify-content-between">
             <span>Extract BP Codes as per Scope</span>
             <span>
-              <IconWorldDownload color="#BD0000" />
+              <IconWorldDownload
+                color="#BD0000"
+                id="close-btn"
+                onClick={handleCustomerDetails}
+              />
             </span>
           </div>
           <div className="d-flex justify-content-between mt-3">
-            <span>Extract Sample POL-POD pairs</span>
+            <span className={isPolPodEnable?"":"text-muted"}>Extract Sample POL-POD pairs</span>
             <span>
-              <IconWorldDownload color="#BD0000" />
+              <IconWorldDownload color={isPolPodEnable?"#BD0000":"grey"} id={isPolPodEnable?"close-btn":"close-btn-none"} onClick={downloadPolPodExcell}/>
             </span>
           </div>
         </Card.Body>
@@ -434,88 +576,123 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     setterLoader,
     setCustomerLoader,
     isEnrichmentProductsListLoading,
-    setterPlatformLoader, blockEnrichmentProduct
+    setterPlatformLoader,
+    blockEnrichmentProduct,
   } = useEnrichmentContext();
   const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
   const [isHover, hoverProps] = useHover();
-  const [isModal, setIsModal] = useState(false)
-  const [deleteModal, setDeleteModal ] = useState(false)
-  const [blockModal, setBlockModal] = useState(false)
-  const [cancelModal, setCancelModal] = useState(false)
-  const [unBlockModal, setUnBlockModal] = useState(false)
-  const [requestId,setRequestId] = useState("")
-  const [productId,setProductId] = useState("")
+  const [isModal, setIsModal] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [blockModal, setBlockModal] = useState(false);
+  const [cancelModal, setCancelModal] = useState(false);
+  const [unBlockModal, setUnBlockModal] = useState(false);
+  const [requestId, setRequestId] = useState("");
+  const [productId, setProductId] = useState("");
   const { id } = useParams();
 
-
-  const handleMessageSetupAPI = (req)=>{
-    if(displayCustomerAPCodeDetails.code){
-      messageSetupAPI({requestId: req.requestId, productId: req.productId, userId: 1001})
-    }else{
-      console.log("req",displayCustomerAPCodeDetails)
-      notify("Please wait for AP Code...","red")
+  const handleMessageSetupAPI = (req) => {
+    if (displayCustomerAPCodeDetails.code) {
+      messageSetupAPI({
+        requestId: req.requestId,
+        productId: req.productId,
+        userId: 1001,
+      });
+    } else {
+      console.log("req", displayCustomerAPCodeDetails);
+      notify("Please wait for AP Code...", "red");
     }
-  }
+  };
 
-  const handleGroupLevel1 = (req)=>{
-    console.log("check groupl1 open",displayCustomerAPCodeDetails)
-    if(displayCustomerAPCodeDetails.code){
-      console.log("req groupingLevel",{requestId: req.requestId, productId: req.productId, partnerCode: displayCustomerAPCodeDetails.code})
-      getGroupingLevelExisitingList({requestId: req.requestId, productId: req.productId, partnerCode: displayCustomerAPCodeDetails.code})
-      setRequestId(req.requestId)
-      setProductId(req.productId)
-    }else{
-      console.log("req",displayCustomerAPCodeDetails)
-      notify("Please wait for Customer details...","red")
+  const handleGroupLevel1 = (req) => {
+    console.log("check groupl1 open", displayCustomerAPCodeDetails);
+    if (displayCustomerAPCodeDetails.code) {
+      console.log("req groupingLevel", {
+        requestId: req.requestId,
+        productId: req.productId,
+        partnerCode: displayCustomerAPCodeDetails.code,
+      });
+      getGroupingLevelExisitingList({
+        requestId: req.requestId,
+        productId: req.productId,
+        partnerCode: displayCustomerAPCodeDetails.code,
+      });
+      setRequestId(req.requestId);
+      setProductId(req.productId);
+    } else {
+      console.log("req", displayCustomerAPCodeDetails);
+      notify("Please wait for Customer details...", "red");
     }
-  }
+  };
 
-  const handleGroupLevel2 = (req)=>{
-    console.log("req groupingLevel2",{requestId: req.requestId, productId: req.productId, partnerCodes: displayCustomerAPCodeDetails.code, userId: 1001,messages: null})
-    if(displayCustomerAPCodeDetails.code){
-      partnerCodesGroupingforPlatform({requestId: req.requestId.toString(), productId: req.productId.toString(), partnerCodes: displayCustomerAPCodeDetails.code,userId: "1001"})
-    }else{
-      console.log("req",displayCustomerAPCodeDetails)
-      notify("Please wait to fetch the AP code...","red")
+  const handleGroupLevel2 = (req) => {
+    console.log("req groupingLevel2", {
+      requestId: req.requestId,
+      productId: req.productId,
+      partnerCodes: displayCustomerAPCodeDetails.code,
+      userId: 1001,
+      messages: null,
+    });
+    if (displayCustomerAPCodeDetails.code) {
+      partnerCodesGroupingforPlatform({
+        requestId: req.requestId.toString(),
+        productId: req.productId.toString(),
+        partnerCodes: displayCustomerAPCodeDetails.code,
+        userId: "1001",
+      });
+    } else {
+      console.log("req", displayCustomerAPCodeDetails);
+      notify("Please wait to fetch the AP code...", "red");
     }
-  }
+  };
 
-  const handleModal = ()=>{
-      setIsModal(true)
-    } 
-  const handleCloseModal = ()=>{
-    setIsModal(false)
-  }
-  const SetupButton = ({label = "", isDisabled = false, varient = "primary",req={},index,type}) => {
-    console.log("setup button card",req,type)
+  const handleModal = () => {
+    setIsModal(true);
+  };
+  const handleCloseModal = () => {
+    setIsModal(false);
+  };
+  const SetupButton = ({
+    label = "",
+    isDisabled = false,
+    varient = "primary",
+    req = {},
+    index,
+    type,
+  }) => {
+    console.log("setup button card", req, type);
     // setSelectedRow(()=>{index})
-    const handleButtonClick = ()=>{
+    const handleButtonClick = () => {
       setSelectedRow(index);
-      switch(type){
+      switch (type) {
         case 1:
-          handleMessageSetupAPI(req)
+          handleMessageSetupAPI(req);
           break;
         case 2:
-          handleGroupLevel1(req)
-          handleModal()
+          handleGroupLevel1(req);
+          handleModal();
           break;
-        case 3: 
-          handleGroupLevel2(req)
+        case 3:
+          handleGroupLevel2(req);
           break;
       }
-    }
+    };
     return (
       <>
-      {(type === 2  && isModal) && <ExistingGroupingModal onClose={handleCloseModal} ids={{reqId:requestId,prodId:productId}}/>}
+        {type === 2 && isModal && (
+          <ExistingGroupingModal
+            onClose={handleCloseModal}
+            ids={{ reqId: requestId, prodId: productId }}
+          />
+        )}
         <Button
           variant={varient}
           size="xl"
           className="btn btn-block"
           disabled={isDisabled || !displayCustomerAPCodeDetails?.code}
-          // onClick={()=>messageSetupAPI({requestId: req.requestId, productId: req.productId, userId: 1001})} 
-          onClick={handleButtonClick} 
+          // onClick={()=>messageSetupAPI({requestId: req.requestId, productId: req.productId, userId: 1001})}
+          onClick={handleButtonClick}
         >
           {label}
         </Button>
@@ -523,76 +700,86 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     );
   };
 
-  const handleLoader = ()=>{
-    return(
-      <SetupLoader/>
-    )
-  }
+  const handleLoader = () => {
+    return <SetupLoader />;
+  };
 
-  const handleChecks = ({type,req={}}) => {
-    const handleUpdateOption = ()=>{
-      console.log("handleUpdateOption",type,req)
-      switch(type){
+  const handleChecks = ({ type, req = {}, disabled = false }) => {
+    const handleUpdateOption = () => {
+      console.log("handleUpdateOption", type, req);
+      switch (type) {
         case 2:
-          if(displayCustomerAPCodeDetails.code){
-            handleGroupLevel1(req)
-            handleModal()
+          if (displayCustomerAPCodeDetails.code) {
+            if (!disabled) {
+              handleGroupLevel1(req);
+              handleModal();
+            }
             break;
-          }else{
-            notify("Customer Details Loading Please wait..","red")
+          } else {
+            notify("Customer Details Loading Please wait..", "red");
           }
         default:
           break;
-        }
       }
+    };
     return (
       <>
-      {(type === 2  && isModal) && <ExistingGroupingModal onClose={handleCloseModal} ids={{reqId:requestId,prodId:productId}}/>}
-        <IconChecks color="green" />
-        {type===2 && (
-          <IconSquareRoundedPlusFilled color="#BD0000" size={20} id="close-btn" onClick={()=>handleUpdateOption()}/>
+        {type === 2 && isModal && (
+          <ExistingGroupingModal
+            onClose={handleCloseModal}
+            ids={{ reqId: requestId, prodId: productId }}
+          />
+        )}
+        <IconChecks color={disabled ? `gray` : `green`} />
+        {type === 2 && (
+          <IconSquareRoundedPlusFilled
+            size={20}
+            id={disabled?"close-btn-none":"close-btn"}
+            onClick={() => handleUpdateOption()}
+            style={{ color: disabled ? "gray" : "red" }}
+          />
         )}
       </>
     );
   };
 
   const handleBlockClose = () => {
-    setBlockModal(false) 
-  }
+    setBlockModal(false);
+  };
   const handleCancelClose = () => {
-    setCancelModal(false) 
-  }
-  const handleUnblockClose = ()=>{
-    setUnBlockModal(false)
-  }
+    setCancelModal(false);
+  };
+  const handleUnblockClose = () => {
+    setUnBlockModal(false);
+  };
   const handleClose = () => {
-    setDeleteModal(false) 
-  }
-  const handleFeatureOption = (str,prodId,reqId)=>{
-    console.log("handleFeatureOption",id)
-    switch(str){
+    setDeleteModal(false);
+  };
+  const handleFeatureOption = (str, prodId, reqId) => {
+    console.log("handleFeatureOption", id);
+    switch (str) {
       case "block":
-        setBlockModal(true)
+        setBlockModal(true);
         // blockEnrichmentProduct(body)
         // new try:
-        setProductId(prodId)
-        setRequestId(reqId)
+        setProductId(prodId);
+        setRequestId(reqId);
         break;
       case "cancel":
-        setCancelModal(true)
+        setCancelModal(true);
 
-        setProductId(prodId)
-        setRequestId(reqId)
+        setProductId(prodId);
+        setRequestId(reqId);
         break;
       case "Unblock":
-        setProductId(prodId)
-        setRequestId(reqId)
-        setUnBlockModal(true)
+        setProductId(prodId);
+        setRequestId(reqId);
+        setUnBlockModal(true);
         break;
       default:
         break;
     }
-  }
+  };
 
   console.log("displayEnrichmentProductsList", displayEnrichmentProductsList);
 
@@ -600,20 +787,46 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     displayEnrichmentProducts(id);
   }, [id]);
 
-  useEffect(()=>{
-     if(showAlert){
-      console.log("showAlert-card true",showAlert,alertMsg)
-      notify(alertMsg[0],setColor)
-      displayEnrichmentProducts(id)
+  useEffect(() => {
+    if (showAlert) {
+      console.log("showAlert-card true", showAlert, alertMsg);
+      notify(alertMsg[0], setColor);
+      displayEnrichmentProducts(id);
     }
-  },[showAlert])
-
+  }, [showAlert]);
 
   return (
     <>
-    {blockModal && <ReasonModal type="Block" onClose={()=>{handleBlockClose()}} reason="block" ids={{reqId:requestId,prodId:productId}}/>}
-    {cancelModal && <ReasonModal type="Cancell" onClose={()=>{handleCancelClose()}} reason="cancel" ids={{reqId:requestId,prodId:productId}}/>}
-    {unBlockModal && <ReasonModal type="Unblock" onClose={()=>{handleUnblockClose()}} reason="unblock" ids={{reqId:requestId,prodId:productId}}/>}
+      {blockModal && (
+        <ReasonModal
+          type="Block"
+          onClose={() => {
+            handleBlockClose();
+          }}
+          reason="block"
+          ids={{ reqId: requestId, prodId: productId }}
+        />
+      )}
+      {cancelModal && (
+        <ReasonModal
+          type="Cancell"
+          onClose={() => {
+            handleCancelClose();
+          }}
+          reason="cancel"
+          ids={{ reqId: requestId, prodId: productId }}
+        />
+      )}
+      {unBlockModal && (
+        <ReasonModal
+          type="Unblock"
+          onClose={() => {
+            handleUnblockClose();
+          }}
+          reason="unblock"
+          ids={{ reqId: requestId, prodId: productId }}
+        />
+      )}
       <Card>
         <Card.Title>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -637,37 +850,57 @@ export const ProductViewEnrichmentTable = ({ title }) => {
         </Card.Title>
         <Card.Body>
           {/* <Table className="table card-table table-vcenter table-hover table-bordered" style={{display: "block",width:"100%"}} > */}
-          <div style={{ maxHeight: "300px", overflowY: "scroll",overflow: displayEnrichmentProductsList.length <= 3 ? "visible" : "auto"}}>
-
-          <Table className={`table card-table table-vcenter table-bordered ${!isEnrichmentProductsListLoading && "table-hover"}`} style={{overflowX: "hidden"}}>
-            <thead style={{ position: "sticky", top: "0", zIndex: "1", background: "white",fontSize:"6px" }}>
-              <tr className="text-center">
-                <th>REQUESTED</th>
-                <th>API</th>
-                <th>LEAD</th>
-                <th>STATUS</th>
-                <th>MESSAGE</th>
-                <th>CUSTOMER GROUPING</th>
-                <th>THIRD PARTY GROUPING</th>
-                {id.status !== "Go Live" && (
-                  <th style={{ width: "1px" }}></th>
-                )}
-              </tr> 
-            </thead>
-            {/* <tbody style={{overflowY:"scroll",height: "500px",display:"block",width:"100%",tableLayout:"fixed"}}> */}
-            <tbody style={{overflowX:"auto"}}>
-              {(isEnrichmentProductsListLoading && displayEnrichmentProductsList.length === 0 ) &&  (
-                <>
-                {/* <tr className="text-center mt-3">
+          <div
+            style={{
+              maxHeight: "300px",
+              overflowY: "scroll",
+              overflow:
+                displayEnrichmentProductsList.length <= 3 ? "visible" : "auto",
+            }}
+          >
+            <Table
+              className={`table card-table table-vcenter table-bordered ${
+                !isEnrichmentProductsListLoading && "table-hover"
+              }`}
+              style={{ overflowX: "hidden" }}
+            >
+              <thead
+                style={{
+                  position: "sticky",
+                  top: "0",
+                  zIndex: "1",
+                  background: "white",
+                  fontSize: "6px",
+                }}
+              >
+                <tr className="text-center">
+                  <th>REQUESTED</th>
+                  <th>API</th>
+                  <th>LEAD</th>
+                  <th>STATUS</th>
+                  <th>MESSAGE</th>
+                  <th>CUSTOMER GROUPING</th>
+                  <th>THIRD PARTY GROUPING</th>
+                  {id.status !== "Go Live" && (
+                    <th style={{ width: "1px" }}></th>
+                  )}
+                </tr>
+              </thead>
+              {/* <tbody style={{overflowY:"scroll",height: "500px",display:"block",width:"100%",tableLayout:"fixed"}}> */}
+              <tbody style={{ overflowX: "auto" }}>
+                {isEnrichmentProductsListLoading &&
+                  displayEnrichmentProductsList.length === 0 && (
+                    <>
+                      {/* <tr className="text-center mt-3">
                   <td colSpan={11}>
                     <div className="loader"></div>
                   </td>
                 </tr> */}
-                     <tr>
+                      <tr>
                         <td
                           colSpan="7"
                           className="text-center"
-                          style={{ position: "relative",overflow:"hidden" }}
+                          style={{ position: "relative", overflow: "hidden" }}
                         >
                           <div
                             style={{
@@ -682,114 +915,308 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                           {/* Loading... */}
                         </td>
                       </tr>
-                </>
-              )}
-              {displayEnrichmentProductsList.map((id,index) => {
-                console.log(
-                  "displayEnrichmentProducts",
-                  displayEnrichmentProductsList
-                );
-                return (
-                  <tr className="text-center" key={index}>
-                    <td>
-                      <FontAwesomeIcon
-                        icon={faCircleCheck}
-                        color="green"
-                        size="lg"
-                      />
-                      {/* {id.productId} */}
-                    </td>
-                    <td>{id.productName}</td>
-                    <td
-                      data-bs-toggle="tooltip"
-                      data-bs-placement="top"
-                      title={id.lead}
-                    >
-                      {/* {id.lead} */}
-                      {handleLeads(id.lead.split(","))}
-                    </td>
-                    <td>
-                      {/* {id.status} */}
-                      {handleStatus(id.status)}
-                    </td>
-                    {/* message setup */}
-                    <td 
-                      className="text-center"
-                      data-bs-toggle="tooltip"
-                      data-bs-placement="top"
-                      title={`${id.prdMessageSetupAt || ""}`}
-                    >
-                      { (setterLoader &&
-                       index === selectedRow)  ? handleLoader()  : (
-                        id.isSetupRequired === "Y"
-                        ? id.prdMessageSetupAt === ""
-                        ? SetupButton({label: "Setup",req: id,index: index, type: 1})
-                        : handleChecks({type:1}) 
-                        // : handleLoader()
-                        : SetupButton({label: "Setup", isDisabled: true})
-                        )}
-                    </td>
-                    {/* customer grouping*/}
-                    <td
-                      className="text-center"
-                      data-bs-toggle="tooltip"
-                      data-bs-placement="top"
-                      title={`${id.prdCustomerGroupingAt || ""}`}
-                    >
-                      {/* {id.prdMessageSetupAt !== "" ? id.prdCustomerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L1",true,"danger")} */}
-                      {(setCustomerLoader && index === selectedRow)? handleLoader() :(id.prdMessageSetupAt !== ""
-                        ? id.prdCustomerGroupingAt !== "" 
-                          ? handleChecks({type:2,req:{productId: id.productId, partnerCode: displayCustomerAPCodeDetails.code, requestId: id.requestId}})
-                          : id.prdMessageSetupAt
-                          ? SetupButton({label: "Group L1", isDisabled: false, varient: "danger", index: index, type: 2,req:{productId: id.productId, partnerCode: displayCustomerAPCodeDetails.code, requestId: id.requestId}})
-                          : SetupButton({label: "Group L1", isDisabled: true, varient: "danger"})
-                        : SetupButton({label: "Group L1",isDisabled:  true, varient: "danger"}))}
-                    </td>
-                    {/* partner grouping*/}
-                    <td 
-                      className="text-center"
-                      data-bs-toggle="tooltip"
-                      data-bs-placement="top"
-                      title={`${id.prdPlatformGroupingAt || ""}`}
+                    </>
+                  )}
+                {displayEnrichmentProductsList.map((id, index) => {
+                  console.log(
+                    "displayEnrichmentProducts",
+                    displayEnrichmentProductsList
+                  );
+                  return (
+                    <tr className="text-center" key={index}>
+                      <td>
+                        <FontAwesomeIcon
+                          icon={faCircleCheck}
+                          color="green"
+                          size="lg"
+                        />
+                        {/* {id.productId} */}
+                      </td>
+                      <td>{id.productName}</td>
+                      <td
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title={id.lead}
                       >
-                      {/* {id.prdMessageSetupAt !== "" ? id.prdPartnerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L2",true,"danger")} */}
-                      {(setterPlatformLoader &&
-                       index === selectedRow)?handleLoader():(id.prdMessageSetupAt !== ""
-                        ? id.prdPartnerGroupingAt !== ""
-                          ? handleChecks({type:3})
-                          : id.prdCustomerGroupingAt
-                          ? SetupButton({label: "Group L2", isDisabled: false, varient:"danger",index:index,type:3,req:{productId:id.productId,partnerCodes:displayCustomerAPCodeDetails.code,requestId:id.requestId}})
-                          : SetupButton({label: "Group L2", isDisabled: true, varient: "danger"})
-                        : SetupButton({label: "Group L2",isDisabled: true, varient: "danger"}))}
-                    </td>
+                        {/* {id.lead} */}
+                        {handleLeads(id.lead.split(","))}
+                      </td>
+                      <td>
+                        {/* {id.status} */}
+                        {handleStatus(id.status)}
+                      </td>
+                      {/* message setup */}
+                      <td
+                        className="text-center"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title={`${id.prdMessageSetupAt || ""}`}
+                      >
+                        {setterLoader && index === selectedRow
+                          ? handleLoader()
+                          : // : id.isSetupRequired === "Y"
+                          //   ? id.prdMessageSetupAt === ""
+                          //     ? id.cancelledAt === "" || id.productBlocked !== "Y" ? SetupButton({
+                          //       label: "Setup",
+                          //       req: id,
+                          //       index: index,
+                          //       type: 1,
+                          //       }) : handleChecks({ type: 1, disabled: true })
+                          //     : handleChecks({ type: 1 })
+                          //   : // : handleLoader()
+                          // id.prdMessageSetupAt === ""
+                          //   ? SetupButton({ label: "Setup", isDisabled: true })
+                          //   : handleChecks({ type: 1, disabled: true })}
+                          id.isSetupRequired === "Y"
+                          ? id.prdMessageSetupAt === ""
+                            ? id.cancelledAt !== "" || id.productBlocked === "Y"
+                              ? SetupButton({
+                                  label: "Setup",
+                                  isDisabled: true,
+                                })
+                              : SetupButton({
+                                  label: "Setup",
+                                  req: id,
+                                  index: index,
+                                  type: 1,
+                                })
+                            : id.cancelledAt !== "" || id.productBlocked === "Y"
+                            ? handleChecks({ type: 1, disabled: true })
+                            : handleChecks({ type: 1 })
+                          : SetupButton({ label: "Setup", isDisabled: true })}
+                      </td>
+                      {/* customer grouping*/}
+                      <td
+                        className="text-center"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title={`${id.prdCustomerGroupingAt || ""}`}
+                      >
+                        {/* {id.prdMessageSetupAt !== "" ? id.prdCustomerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L1",true,"danger")} */}
+                        {setCustomerLoader && index === selectedRow
+                          ? handleLoader()
+                          : // : id.prdMessageSetupAt !== "" && id.cancelledAt === "" && id.productBlocked !== "Y"
+                          // ? id.prdCustomerGroupingAt !== ""
+                          //   ? handleChecks({
+                          //       type: 2,
+                          //       req: {
+                          //         productId: id.productId,
+                          //         partnerCode:
+                          //           displayCustomerAPCodeDetails.code,
+                          //         requestId: id.requestId,
+                          //       },
+                          //     })
+                          //   : id.prdMessageSetupAt
+                          //   ? SetupButton({
+                          //       label: "Group L1",
+                          //       isDisabled: false,
+                          //       varient: "danger",
+                          //       index: index,
+                          //       type: 2,
+                          //       req: {
+                          //         productId: id.productId,
+                          //         partnerCode:
+                          //           displayCustomerAPCodeDetails.code,
+                          //         requestId: id.requestId,
+                          //       },
+                          //     })
+                          //   : SetupButton({
+                          //       label: "Group L1",
+                          //       isDisabled: true,
+                          //       varient: "danger",
+                          //     })
+                          // : id.prdCustomerGroupingAt === ""
+                          // ? SetupButton({
+                          //     label: "Group L1",
+                          //     isDisabled: true,
+                          //     varient: "danger",
+                          //   })
+                          // : handleChecks({ type: 2, disabled: true })}
+                          id.prdMessageSetupAt !== ""
+                          ? id.prdCustomerGroupingAt === "" //not yet done
+                            ? id.cancelledAt !== "" || id.productBlocked === "Y"
+                              ? SetupButton({
+                                  label: "Group L1",
+                                  isDisabled: true,
+                                  varient: "danger",
+                                })
+                              : SetupButton({
+                                  label: "Group L1",
+                                  isDisabled: false,
+                                  varient: "danger",
+                                  index: index,
+                                  type: 2,
+                                  req: {
+                                    productId: id.productId,
+                                    partnerCode:
+                                      displayCustomerAPCodeDetails.code,
+                                    requestId: id.requestId,
+                                  },
+                                })
+                            : id.cancelledAt !== "" || id.productBlocked === "Y"
+                            ? handleChecks({ type: 2, disabled: true })
+                            : handleChecks({
+                                type: 2,
+                                req: {
+                                  productId: id.productId,
+                                  partnerCode:
+                                    displayCustomerAPCodeDetails.code,
+                                  requestId: id.requestId,
+                                },
+                              })
+                          : SetupButton({
+                              label: "Group L1",
+                              isDisabled: true,
+                              varient: "danger",
+                            })}
+                      </td>
+                      {/* partner grouping*/}
+                      <td
+                        className="text-center"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title={`${id.prdPlatformGroupingAt || ""}`}
+                      >
+                        {/* {id.prdMessageSetupAt !== "" ? id.prdPartnerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L2",true,"danger")} */}
+                        {setterPlatformLoader && index === selectedRow
+                          ? handleLoader()
+                          : // : id.prdMessageSetupAt !== ""
+                          // ? id.prdPartnerGroupingAt !== "" && id.cancelledAt === "" && id.productBlocked !== "Y"
+                          //   ? handleChecks({ type: 3 })
+                          //   : id.prdCustomerGroupingAt
+                          //   ? SetupButton({
+                          //       label: "Group L2",
+                          //       isDisabled: false,
+                          //       varient: "danger",
+                          //       index: index,
+                          //       type: 3,
+                          //       req: {
+                          //         productId: id.productId,
+                          //         partnerCodes:
+                          //           displayCustomerAPCodeDetails.code,
+                          //         requestId: id.requestId,
+                          //       },
+                          //     })
+                          //   : SetupButton({
+                          //       label: "Group L2",
+                          //       isDisabled: true,
+                          //       varient: "danger",
+                          //     })
+                          // : id.prdCustomerGroupingAt === "" ? SetupButton({
+                          //     label: "Group L2",
+                          //     isDisabled: true,
+                          //     varient: "danger",
+                          //   }) : handleChecks({type:3, disabled: true})
+                          id.prdMessageSetupAt !== ""
+                          ? id.prdPartnerGroupingAt === ""
+                            ? id.cancelledAt !== "" || id.productBlocked === "Y"
+                              ? SetupButton({
+                                  label: "Group L2",
+                                  isDisabled: true,
+                                  varient: "danger",
+                                })
+                              : SetupButton({
+                                  label: "Group L2",
+                                  isDisabled: false,
+                                  varient: "danger",
+                                  index: index,
+                                  type: 3,
+                                  req: {
+                                    productId: id.productId,
+                                    partnerCodes:
+                                      displayCustomerAPCodeDetails.code,
+                                    requestId: id.requestId,
+                                  },
+                                })
+                            : id.cancelledAt !== "" || id.productBlocked === "Y"
+                            ? handleChecks({ type: 3, disabled: true })
+                            : handleChecks({ type: 3 })
+                          : SetupButton({
+                              label: "Group L2",
+                              isDisabled: true,
+                              varient: "danger",
+                            })}
+                      </td>
                       {id.status !== "Go Live" && (
-                    <td>
-                      <Dropdown >
-                        <Dropdown.Toggle variant="outline" id="dropdown-basic">
-                          <IconDots size={10} role="button" className="custom-dropdown product-list" />
-                        </Dropdown.Toggle>
-                        <Dropdown.Menu style={{position: "absolute", whiteSpace: "normal" }} className="small-width">
-                          {id.productBlocked === "N" && (
-                            <Dropdown.Item href="#" className="small-width" onClick={()=>handleFeatureOption("block",id.productId,id.requestId)}>
-                             <IconCloudLock size={20} color="black" /> &nbsp;Block
-                            </Dropdown.Item>
+                        <td>
+                          {id.cancelledAt === "" && (
+                            <Dropdown>
+                              <Dropdown.Toggle
+                                variant="outline"
+                                id="dropdown-basic"
+                              >
+                                <IconDots
+                                  size={10}
+                                  role="button"
+                                  className="custom-dropdown product-list"
+                                />
+                              </Dropdown.Toggle>
+                              <Dropdown.Menu
+                                style={{
+                                  position: "absolute",
+                                  whiteSpace: "normal",
+                                }}
+                                className="small-width"
+                              >
+                                {id.productBlocked === "N" && (
+                                  <Dropdown.Item
+                                    href="#"
+                                    className="small-width"
+                                    onClick={() =>
+                                      handleFeatureOption(
+                                        "block",
+                                        id.productId,
+                                        id.requestId
+                                      )
+                                    }
+                                  >
+                                    <IconCloudLock size={20} color="black" />{" "}
+                                    &nbsp;Block
+                                  </Dropdown.Item>
+                                )}
+                                {id.productBlocked === "Y" && (
+                                  <Dropdown.Item
+                                    href="#"
+                                    className="small-width"
+                                    onClick={() =>
+                                      handleFeatureOption(
+                                        "Unblock",
+                                        id.productId,
+                                        id.requestId
+                                      )
+                                    }
+                                  >
+                                    <IconCloudLockOpen
+                                      size={25}
+                                      color="black"
+                                    />{" "}
+                                    &nbsp;Unblock
+                                  </Dropdown.Item>
+                                )}
+                                <Dropdown.Item
+                                  href="#"
+                                  className="small-width"
+                                  onClick={() =>
+                                    handleFeatureOption(
+                                      "cancel",
+                                      id.productId,
+                                      id.requestId
+                                    )
+                                  }
+                                >
+                                  <IconTrash size={20} />
+                                  &nbsp;&nbsp;Cancel
+                                </Dropdown.Item>
+                              </Dropdown.Menu>
+                            </Dropdown>
                           )}
-                          {id.productBlocked === "Y" && (
-                              <Dropdown.Item href="#" className="small-width" onClick={()=>handleFeatureOption("Unblock",id.productId,id.requestId)}>
-                          <IconCloudLockOpen size={25} color="black"/> &nbsp;Unblock
-                            </Dropdown.Item>
-                          )}
-                          <Dropdown.Item href="#" className="small-width" onClick={()=>handleFeatureOption("cancel",id.productId,id.requestId)}>
-                            <IconTrash size={20}/>&nbsp;&nbsp;Cancel</Dropdown.Item>
-                        </Dropdown.Menu>
-                      </Dropdown>
-                    </td>
+                        </td>
                       )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </Table>
           </div>
         </Card.Body>
       </Card>

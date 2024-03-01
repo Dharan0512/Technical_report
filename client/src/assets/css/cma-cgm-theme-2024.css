@@ -474,6 +474,11 @@ body {
   color: red;
 }
 
+#close-btn-none{
+  margin-right: 1rem;
+  color: red;
+}
+
 .icon-eye{
   cursor: pointer;
   color: var(--theme-blue);
@@ -748,9 +753,17 @@ h2 {
   z-index: 19 !important;
 }
 
-.scroll-bar-control{
-  width: 100%;
-  height: "450px";
+#scroll-bar-control{
+  /* width: 100%; */
+  height: "100px";
+}
+
+.quillEdit {
+  cursor: pointer;
+}
+
+.quillEditNone {
+  display: none;
 }
 
 @media only screen and (min-width: 1600px){
@@ -781,5 +794,5 @@ h2 {
     .scroll-bar-control{
       width: 100%;
       height: "700px" !important;
-}
+    }
 }

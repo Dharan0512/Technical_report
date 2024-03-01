@@ -108,6 +108,18 @@ import {
   DISPLAY_ENRICHMENT_PRODUCTS_LIST_BEGIN,
   GET_ENRICHMENT_ID_DATA_BEGIN,
   GET_ENRICHMENT_ID_DATA_CLEAR,
+  GET_ENRICHMENT_COMMENTS,
+  GET_ENRICHMENT_COMMENTS_BEGIN,
+  GET_ENRICHMENT_COMMENTS_ERROR,
+  ADD_ENRICHMENT_COMMENTS_BEGIN,
+  ADD_ENRICHMENT_COMMENTS,
+  ADD_ENRICHMENT_COMMENTS_ERROR,
+  UPDATE_ENRICHMENT_COMMENTS_BEGIN,
+  UPDATE_ENRICHMENT_COMMENTS,
+  UPDATE_ENRICHMENT_COMMENTS_ERROR,
+  EXTRACT_BP_CODES_BEGIN,
+  EXTRACT_BP_CODES,
+  EXTRACT_BP_CODES_ERROR
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -535,11 +547,21 @@ const enrichmentReducer = (state, action) => {
   }
 
  if(action.type === DISPLAY_ENRICHMENT_PRODUCTS_LIST){
+  const {data} = action.payload
+  /*
+    8 - Pricing Contract
+    9 -  Pricing DDSM
+    19-
+  */ 
+  const toCheck = [8,9,19]
+  const isEnable = data.data.some(product => toCheck.includes(product.productId) && product.cancelledAt === "")
+  console.log("check if isEnabled",isEnable)
    return{
      ...state,
      isEnrichmentProductsListLoading: false,
      displayEnrichmentProductsList: action.payload.data.data,
-     displayEnrichmentProductsListCount: action.payload.data.count
+     displayEnrichmentProductsListCount: action.payload.data.count,
+     isPolPodEnable: isEnable
    }
  }
 
@@ -630,6 +652,7 @@ const enrichmentReducer = (state, action) => {
   }
  }
 
+//  block
  if(action.type === ENRICHMENT_PRODUCTS_BLOCK_BEGIN){
   return{
     ...state,
@@ -641,7 +664,7 @@ const enrichmentReducer = (state, action) => {
   return{
     ...state,
     isProductDetailLoading: false,
-    alertMsg: ["Enrichment Products Blocked"],
+    alertMsg: ["Enrichment Product Blocked"],
     showAlert: true,
     setColor: "green"
   }
@@ -656,7 +679,34 @@ const enrichmentReducer = (state, action) => {
   }
  }
 
+//  unblock
+ if(action.type === ENRICHMENT_PRODUCTS_UNBLOCK_BEGIN){
+  return{
+    ...state,
+    isProductDetailLoading: true
+  }
+ }
 
+ if(action.type === ENRICHMENT_PRODUCTS_UNBLOCK){
+  return{
+    ...state,
+    isProductDetailLoading: false,
+    alertMsg: ["Enrichment Product Unblocked"],
+    showAlert: true,
+    setColor: "green"
+  }
+ }
+
+ if(action.type === ENRICHMENT_PRODUCTS_UNBLOCK_ERROR){
+  return{
+    ...state,
+    showAlert: true,
+    alertMsg: action.payload.errorMsg,
+    setColor: "red"
+  }
+ }
+
+//  cancel enrichment products
  if(action.type === ENRICHMENT_PRODUCTS_CANCEL_BEGIN){
   return{
     ...state,
@@ -695,8 +745,9 @@ const enrichmentReducer = (state, action) => {
       showAlert: false,
       alertMsg: [],
       setColor: "",
-      showApCodeAlert: false
-
+      showApCodeAlert: false,
+      showCommentAlert: false,
+      isProductDetailLoading: false
     }
   }
 
@@ -888,6 +939,93 @@ const enrichmentReducer = (state, action) => {
     }
   }
 
+  // comments
+    // get comments
+  if(action.type ===   GET_ENRICHMENT_COMMENTS_BEGIN){
+    return{
+      ...state,
+      isCommentLoading: true,
+      enrichmentCommentList: []
+    }
+  }
+  if(action.type ===   GET_ENRICHMENT_COMMENTS){
+    console.log("get enrichment comments",action.payload.comments)
+    return{
+      ...state,
+      isCommentLoading: false,
+      enrichmentCommentList: action.payload.comments.data
+    }
+  }
+  if(action.type ===   GET_ENRICHMENT_COMMENTS_ERROR){
+      return{
+      ...state,
+      isCommentLoading: false,
+      // enrichmentCommentList: action.payload.comments
+    }
+  }
+
+  // post comments
+  if(action.type===  ADD_ENRICHMENT_COMMENTS_BEGIN){
+    return{
+      ...state,
+      enrichmentCommentList:[],
+      isCommentLoading: true,
+    }
+  }
+  if(action.type ===  ADD_ENRICHMENT_COMMENTS){
+    return{
+      ...state,
+      isCommentLoading:false ,
+      showCommentAlert : true,
+      showAlert: true,
+      alertMsg: ["Comment added successfully"]
+    }
+  }
+  if(action.type===  ADD_ENRICHMENT_COMMENTS_ERROR){
+    return{
+      ...state,
+      isCommentLoading:false 
+    }
+  }
+  if(action.type === UPDATE_ENRICHMENT_COMMENTS_BEGIN){
+    return{
+      ...state,
+      enrichmentCommentList:[],
+      isCommentLoading: true,
+    }
+  }
+  if(action.type === UPDATE_ENRICHMENT_COMMENTS){
+    return{
+      ...state,
+      isCommentLoading:false ,
+      showCommentAlert : true,
+      showAlert: true,
+      alertMsg: ["Comment updated successfully"]
+    }
+  }
+  if(action.type === UPDATE_ENRICHMENT_COMMENTS_ERROR){
+    return{
+      ...state,
+      isCommentLoading:false 
+    }
+  }
+
+  if(action.type === EXTRACT_BP_CODES_BEGIN){
+    return{
+      ...state
+    }
+  }
+  if(action.type === EXTRACT_BP_CODES){
+    return{
+      ...state
+    }
+  }
+  if(action.type === EXTRACT_BP_CODES_ERROR){
+    return{
+      ...state
+    }
+  }
+  
 };
 
 export default enrichmentReducer;

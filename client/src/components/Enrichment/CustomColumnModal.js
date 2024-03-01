@@ -28,16 +28,12 @@ const handleChange = (e) => {
     console.log("handle change", e.target.name, e.target.checked);
     dupEnrichmentColumn[name] = value;
 
-    // DandDColumn[name] = value
-    // handleColumnDragChange({name: DandDColumn})
 };
 
 const handleEditorSubmit = (e) => {
     e.preventDefault();
     console.log("dupEnrichmentColumn", dupEnrichmentColumn,widgets);
     
-    // const EnrichmentColumnCustomized = keysToViewEnrichmentColumn(widgets);
-    // handleColumnChange({ name: EnrichmentColumnCustomized});
     handleColumnChange({ name: dupEnrichmentColumn});
     onClose();
   };

@@ -29,7 +29,9 @@ import {
     unblockEnrichProduct,
     addEnrcihmentComments,
     updateEnrcihmentComments,
-    displayEnrichmentComments
+    displayEnrichmentComments,
+    getBpCodesExtraction,
+    getBpPairsExtraction
 } from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode } from "../common/commonApiControllers.js";
 
@@ -96,10 +98,13 @@ router.route("/apienrichment/existing/productgroup/search").get(getProductGroupD
 router.route("/apienrichment/existing/productgroup/:id").get(getProductGroupDetailsFromLaraList)
 
 // comments
-router.route("/apienrichment/comments/:id").get(displayEnrichmentComments).post(addEnrcihmentComments).patch(updateEnrcihmentComments)
 
-// update
-// router.route("/apienrichment/comments/:id").patch(updateEnrcihmentComments)
+router.route("/apienrichment/comments/:id").get(displayEnrichmentComments).patch(updateEnrcihmentComments)
+router.route("/apienrichment/comments").post(addEnrcihmentComments)
+
+// extraction
+router.route("/apienrichment/codes/extraction").get(getBpCodesExtraction)
+router.route("/apienrichment/pairs/extraction").get(getBpPairsExtraction)
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)
 

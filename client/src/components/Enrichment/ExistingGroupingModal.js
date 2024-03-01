@@ -111,9 +111,9 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
     // TODO: set a state for delete api query
     // setDeletePartner([...deletePartner, id.messageSetups[0].messageCode])
     if(deletePartner.length < 1){
-      setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:1129, partnerCodes: selectedPartnerCode, message: id.messageSetups[0].messageCode})
+      setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:1001, partnerCodes: selectedPartnerCode, message: id.messageSetups[0].messageCode})
     }else{
-      setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:1129, partnerCodes: deletePartner, message: id.messageSetups[0].messageCode})
+      setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:1001, partnerCodes: deletePartner, message: id.messageSetups[0].messageCode})
     }
     handleReasonOpen()
   }
@@ -122,12 +122,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
     // setCurrentItems(existingProductListInEnrichProduct.slice(itemOffset, endOffset));
     setPageCount(Math.ceil(15 / itemsPerPage));
   }, [itemOffset, itemsPerPage,existingProductListInEnrichProduct]);
-  // useEffect(() => {
-  //   console.log(
-  //     "existingProductListInEnrichProduct",
-  //     existingProductListInEnrichProduct
-  //   );
-  // }, [existingProductListInEnrichProduct, isProductDetailLoading,messageProduct]);
+
 
   useEffect(()=>{
     if (!isPlatformGroupLoading && showAlert) {

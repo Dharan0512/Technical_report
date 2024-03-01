@@ -100,78 +100,6 @@ const CreateAPCodeModal = ({ onClose, data }) => {
  *
  * @return {void} No return value
  */
-// const CreateNew = ()=>{
-//   const {getEnrichmentIdData,createNewAPCode} = useEnrichmentContext();
-//   const {customerName,id,platformName} = getEnrichmentIdData;
-//   const [customerValue, setCustomerValue] = useState(customerName)
-//   const [partnerValue, setPartnerValue] = useState(platformName?.length < 29 ? platformName+` APIAPP` : platformName?.slice(0,28)+` APIAPP`)
-//   const [receiverId, setReceiverId] = useState(platformName.slice(0,10))
-//   const [formData, setFormData] = useState({
-//     apDetails: {
-//       label: "B2B use only",
-//       receiverId: receiverId,
-//       name: partnerValue,
-//     },
-//     requestId: id, //enrichment request id
-//     userId: 1001,
-//     environment: "PRD"
-//   })
-
-//   const handleSubmit = (e)=>{
-//     e.preventDefault()
-//     console.log("customerValue",customerValue)
-//     console.log("partnerValue",partnerValue)
-//     console.log("receiverId",receiverId)
-//     setFormData({...formData,apDetails:{name: partnerValue,receiverId:receiverId,label:"B2B use only"}})
-//     createNewAPCode(formData)
-//   }
-
-//   useEffect(()=>{
-//     console.log('check the formData is changing')
-//   },[formData])
-
-//   return(
-//     <>
-//       <Row>
-//         <div>
-//           <label>
-//             Customer Name
-//             <span style={{ color: 'red' }}>&nbsp;*</span>
-//             </label>
-//           <Form.Control as={"input"} id="customerName" name="customerName" value={customerValue} onChange={(e)=>{setCustomerValue(e.target.value)}}>
-
-//           </Form.Control>
-//         </div>
-//         <div className="mt-3">
-//           <label>Applicative Partner Name
-//             <span style={{ color: 'red' }}>&nbsp;*</span>
-//           </label>
-//           <Form.Control as={"input"} id="applicativePartnerName" name="applicativePartnerName" value={partnerValue} onChange={(e)=>{setPartnerValue(e.target.value)}}>
-              
-//           </Form.Control>
-//           <label style={{color:"grey"}}>
-//             <i>APIAPP will be appened to the customer name (max: 35 character)</i>
-//           </label>
-
-//         </div>
-//         <div className="mt-3">
-//           <label>Receiver Id
-//             <span style={{ color: 'red' }}>&nbsp;*</span>
-//           </label>
-//           <Form.Control as={"input"} id="receiverId" name="receiverId" value={receiverId} onChange={(e)=>{setReceiverId(e.target.value)}}>
-
-//           </Form.Control>
-//           <label style={{color:"grey"}}>
-//             <i>Customer identifier (max: 10 character)</i>
-//           </label>
-//         </div>
-//         <div className="mt-4 d-flex justify-content-center" >
-//           <button className="btn btn-danger" onClick={(e)=>handleSubmit(e)}> Create New </button>
-//         </div>
-//       </Row>
-//     </>
-//   )
-// }
 
 const CreateNew = () => {
   const { getEnrichmentIdData, createNewAPCode } = useEnrichmentContext();
@@ -294,7 +222,7 @@ const ExistingAPCodeCreation = ()=>{
   const {createExistingAPCode,getEnrichmentIdData} = useEnrichmentContext()
   const {id} = getEnrichmentIdData
   // retreive userID
-  const userId = 10001;
+  const userId = 1001;
  
   const handleSubmit = (e)=>{
     e.preventDefault()

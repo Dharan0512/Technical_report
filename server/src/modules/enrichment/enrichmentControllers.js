@@ -50,7 +50,7 @@ const getEnrichmentRequest = async (req, res)=>{
             console.log("data",apiResponse.data)
             res.status(200).json(apiResponse.data)
         } catch (error) {
-          // console.log("error",error)
+          console.log("error",error)
           res.status(error.response.status).json(error.response.data.reason)
         }
 }
@@ -428,8 +428,8 @@ const blockEnrichProduct = async(req,res)=>{
 const cancelEnrichProduct = async(req,res)=>{
   //  const requestId = 3;
   //  const {productId,userId,blockedReasonParty,blockedReason,effectiveDate} = req.body
-  const body = req.query
-  console.log("query",req)
+  const body = req.body
+  console.log("query",body)
 
    try {
     const response = await retrieverAuthToken();
@@ -438,8 +438,8 @@ const cancelEnrichProduct = async(req,res)=>{
         "Content-Type": "application/json",
         Authorization: `Bearer ${response.access_token}`
       },
-      httpsAgent: {rejectUnauthorized: false},
-      // data: JSON.stringify(body)
+      httpsAgent: false,
+      data: body,
     })
     console.log("display enrichment products",apiResponse.data)
     const statusCode = apiResponse.status
@@ -450,7 +450,7 @@ const cancelEnrichProduct = async(req,res)=>{
     console.log("display enrichment products error",error)
     const status = error.response.status
     const errorMsg = error.response.data.errors
-    // console.log(status,errorMsg)
+    console.log(error)
     res.status(status).json(errorMsg)
    }
 }
@@ -672,7 +672,7 @@ const displayEnrichmentComments = async (req, res)=>{
       "Content-Type":"application/json",  
       "Authorization": `Bearer ${response.access_token}`,
     },
-    httpsAgent:{rejectUnauthorized: false}
+    httpsAgent: false
    }) 
    console.log("comments:",apiResponse.data)
    res.status(200).json(apiResponse.data)
@@ -706,10 +706,11 @@ const addEnrcihmentComments = async (req, res)=>{
 }
 const updateEnrcihmentComments = async (req, res)=>{
     const body = req.body;
-  console.log("req.body",req.body)
+    const params = req.params
+  console.log("req.body",req.body,req.params)
   try {
     const response = await retrieverAuthToken();
-    const apiResponse = await axios.patch(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/comments/${body.commentId}`,body,{
+    const apiResponse = await axios.patch(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/comments/${params.id}`,body,{
       headers:{
         "Content-Type": "application/json",
         Authorization: `Bearer ${response.access_token}`
@@ -722,9 +723,88 @@ const updateEnrcihmentComments = async (req, res)=>{
   } catch (error) {
     const status = error.response.status
     const errorMsg = error.response.data.errors
-    console.log(status,errorMsg)
+    console.log("update comments error",status,error.response.data.reason)
 
     res.status(status).json(errorMsg)
+  }
+}
+
+// BP codes extraction
+const getBpCodesExtraction = async (req, res)=>{
+  const query = req.query
+  console.log("query",query)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/partnerExtraction`,{
+    headers:{
+      // "Content-Type":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",  
+      // "Content-Disposition": "attachment","filename": "download.pdf",
+      "Authorization": `Bearer ${response.access_token}`,
+    },
+    httpsAgent: false,
+    params: {Name: query.Name,Country:query.Country,Userid:query.UserId,RequestId: query.RequestId},
+    responseType:"arraybuffer"
+   }) 
+    const contentDisposition = apiResponse.headers["content-disposition"];
+    let filename = "download.xlsx"; // default filename
+    if (contentDisposition) {
+      const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+      const matches = contentDisposition.match(filenameRegex);
+      if (matches && matches[1]) {
+        filename = matches[1].replace(/['"]/g, '');
+      }
+    }
+    
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  
+   console.log("download file:",apiResponse.data,filename)
+   res.status(200).send(apiResponse.data)
+  } catch (error) {
+    console.log("download file:",error)
+    res.status(400).json(error) 
+  }
+}
+
+// POL-POD extraction
+const getBpPairsExtraction = async (req, res)=>{
+  const query = req.query
+  console.log("query",query)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/PolpodExtraction`,{
+    headers:{
+      // "Content-Type":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",  
+      // "Content-Disposition": "attachment","filename": "download.pdf",
+      "Authorization": `Bearer ${response.access_token}`,
+    },
+    httpsAgent: false,
+    params: {
+      CustomerName: query.Name,
+      CustomerApCode:query.CustomerApCode,
+      UserId:query.UserId,
+      RequestId: query.RequestId,
+      PlatformPartnerCode:query.PartnerCode,
+      FmcContract:query.FmcContract
+    },
+    responseType:"arraybuffer"
+   }) 
+    const contentDisposition = apiResponse.headers["content-disposition"];
+    let filename = "download.xlsx"; // default filename
+    if (contentDisposition) {
+      const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+      const matches = contentDisposition.match(filenameRegex);
+      if (matches && matches[1]) {
+        filename = matches[1].replace(/['"]/g, '');
+      }
+    }
+    
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  
+   console.log("download file:",apiResponse.data,filename)
+   res.status(200).send(apiResponse.data)
+  } catch (error) {
+    console.log("download file:",error)
+    res.status(400).json(error) 
   }
 }
 
@@ -756,5 +836,7 @@ export {
   getProductGroupDetailsFromLaraList,
   displayEnrichmentComments,
   addEnrcihmentComments,
-  updateEnrcihmentComments
+  updateEnrcihmentComments,
+  getBpCodesExtraction,
+  getBpPairsExtraction
 }

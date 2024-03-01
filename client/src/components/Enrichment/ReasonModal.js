@@ -101,7 +101,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
   }
 
 useEffect(()=>{
-    if (!isPlatformGroupLoading && showAlert && type==="Delete"){
+    if (!isPlatformGroupLoading && showAlert){
       onClose();
     }
 },[isPlatformGroupLoading])
@@ -182,7 +182,7 @@ useEffect(()=>{
           </div>
            )}
           <div className='mt-5 d-flex justify-content-end'>
-              <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>{reason}</Button>
+              <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>{reason === "delete"?"Confirm":reason}</Button>
           </div>
           {/* data */} 
         </Modal.Body>

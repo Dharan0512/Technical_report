@@ -45,7 +45,7 @@ const QuillEditor = ({ urlId }) => {
     if (htmlOutput.length < 10) {
       if (!isAlertVisible) {
         setIsAlertVisible(true);
-        ErrorAlert("Error", "Comment should not be less than 10 characters");
+        // ErrorAlert("Error", "Comment should not be less than 10 characters");
         setTimeout(() => {
           setIsAlertVisible(false);
         }, 2000);

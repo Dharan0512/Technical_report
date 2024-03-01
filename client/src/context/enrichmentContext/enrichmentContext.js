@@ -91,6 +91,24 @@ import {
   GET_PRODUCT_GROUP_LIST_BEGIN,
   GET_PRODUCT_GROUP_LIST,
   GET_PRODUCT_GROUP_LIST_ERROR,
+
+  GET_ENRICHMENT_COMMENTS_BEGIN,
+  GET_ENRICHMENT_COMMENTS,
+  GET_ENRICHMENT_COMMENTS_ERROR,
+
+  ADD_ENRICHMENT_COMMENTS_BEGIN,
+  ADD_ENRICHMENT_COMMENTS,
+  ADD_ENRICHMENT_COMMENTS_ERROR,
+
+  UPDATE_ENRICHMENT_COMMENTS_BEGIN,
+  UPDATE_ENRICHMENT_COMMENTS,
+  UPDATE_ENRICHMENT_COMMENTS_ERROR,
+
+  EXTRACT_BP_CODES_BEGIN,
+  EXTRACT_BP_CODES,
+  EXTRACT_BP_CODES_ERROR
+  
+
 } from "./enrichmentAction";
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
@@ -162,6 +180,10 @@ export const initialState = {
   isEnrichmentProductsListLoading: false,
   isEnrichmentInfoLoading: false,
   productGroupOptionList: [],
+  enrichmentCommentList: [],
+  isCommentLoading: false,
+  showCommentAlert: false,
+  isPolPodEnable: false,
 };
 
 const localhost = "http://localhost:4000";
@@ -1044,7 +1066,7 @@ const EnrichmentProvider = ({ children }) => {
   const unblockEnrichProduct = async (body) => {
      try {
       dispatch({
-        type: ENRICHMENT_PRODUCTS_BLOCK_BEGIN,
+        type: ENRICHMENT_PRODUCTS_UNBLOCK_BEGIN,
         payload: { ...state },
       });
       const response = await axiosInstance.post(
@@ -1054,7 +1076,7 @@ const EnrichmentProvider = ({ children }) => {
       const data = response.data;
       if (response.status === 200) {
         dispatch({
-          type: ENRICHMENT_PRODUCTS_BLOCK,
+          type: ENRICHMENT_PRODUCTS_UNBLOCK,
           payload: {
             ...state,
             data,
@@ -1067,7 +1089,7 @@ const EnrichmentProvider = ({ children }) => {
     } catch (error) {
       const errorMsg = error.response.data;
       dispatch({
-        type: ENRICHMENT_PRODUCTS_BLOCK_ERROR,
+        type: ENRICHMENT_PRODUCTS_UNBLOCK_ERROR,
         payload: { ...state, errorMsg },
       });
       setTimeout(() => {
@@ -1084,7 +1106,7 @@ const EnrichmentProvider = ({ children }) => {
       });
       const response = await axiosInstance.delete(
         enrichmentApi.cancelEnrichmentProductAPI(),
-        { params: body }
+        { data: body }
       );
       const data = response.data;
       if (response.status === 200) {
@@ -1295,6 +1317,154 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
+  const displayEnrichmentComments = async(id)=>{
+        console.log("retreiveFromProductGroupList is working..", id);
+    dispatch({ type: GET_ENRICHMENT_COMMENTS_BEGIN, payload: { ...state } });
+    try {
+      const commentList = await axiosInstance.get(
+        enrichmentApi.getEnrichmentCommentsAPI(id),
+      );
+      const comments = commentList.data;
+      dispatch({
+        type: GET_ENRICHMENT_COMMENTS,
+        payload: { ...state, comments},
+      });
+    } catch (error) {
+      console.log("error productGroup list", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_ENRICHMENT_COMMENTS_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+
+  const addEnrichmentComments = async (data) => {
+    try {
+      dispatch({
+        type: ADD_ENRICHMENT_COMMENTS_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.post(
+        enrichmentApi.createEnrichmentCommentsAPI(),
+        data
+      );
+      const responseData = response.data;
+      console.log("new form response context", responseData);
+      //    dispatch
+      if (response.status === 201 || response.status === 200) {
+        dispatch({
+          type: ADD_ENRICHMENT_COMMENTS,
+          payload: {
+            ...state,
+            // requestId: responseData,
+          },
+        });
+
+        setTimeout(() => {
+          // dispatch({
+          //   type: ADD_ENRICHMENT_COMMENTS_ERROR,
+          //   payload: {
+          //     ...state,
+          //   },
+          // });
+          handleShowAlert();
+        }, 2000);
+      }
+    } catch (error) {
+      console.log("error context", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: ADD_ENRICHMENT_COMMENTS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      handleShowAlert();
+    }
+  };
+
+  const editEnrichmentComments = async (body)=>{
+        try {
+           dispatch({
+            type: UPDATE_ENRICHMENT_COMMENTS_BEGIN,
+            payload: { ...state },
+          });
+      const response = await axiosInstance.patch(
+        enrichmentApi.updateEnrichmentCommentsAPI(body.commentId),
+        body
+      );
+      const data = response.data;
+      console.log("data", data);
+      const successMsg = "AP code created successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: UPDATE_ENRICHMENT_COMMENTS,
+          payload: {
+            ...state,
+            successMsg,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+        }, 1000);
+      }
+      console.log("response", response);
+    } catch (error) {
+      console.log("error", error);
+      const errorMsg = error;
+      dispatch({
+        type: UPDATE_ENRICHMENT_COMMENTS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+
+  const enrichmentExtractBpCodes = async(query)=>{
+        try {
+           dispatch({
+        type: EXTRACT_BP_CODES_BEGIN,
+        payload: {
+          ...state,
+        },
+      });
+      const response = await axiosInstance.get(
+        enrichmentApi.enrichmentExtractBpCodesAPI(),
+        { params: query || {}, crossdomain: true,responseType:'blob' }
+      );
+      let data = response.data;
+      console.log("response enrichment", response,query);
+      dispatch({
+        type: EXTRACT_BP_CODES,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: EXTRACT_BP_CODES_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    } 
+  }
+
   const contextValue = useMemo(
     () => ({
       ...state,
@@ -1346,6 +1516,11 @@ const EnrichmentProvider = ({ children }) => {
       skipPartnerCodesGroupingforCustomer,
       retreiveFromProductGroupOption,
       retreiveFromProductGroupList,
+      // comments
+      displayEnrichmentComments,
+      addEnrichmentComments,
+      editEnrichmentComments,
+      enrichmentExtractBpCodes,
     }),
     [
       state,
@@ -1396,6 +1571,10 @@ const EnrichmentProvider = ({ children }) => {
       skipPartnerCodesGroupingforCustomer,
       retreiveFromProductGroupOption,
       retreiveFromProductGroupList,
+      displayEnrichmentComments,
+      addEnrichmentComments,
+      editEnrichmentComments,
+      enrichmentExtractBpCodes
     ]
   );
   return (

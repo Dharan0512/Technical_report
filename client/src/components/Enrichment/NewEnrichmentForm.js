@@ -20,7 +20,6 @@ import {
 } from "@tabler/icons-react";
 import Select from "react-select";
 import AsyncSelect from "react-select/async";
-import { CustomAlert } from "../Common/Alert";
 
 import {
   getCurrentDate,
@@ -706,23 +705,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   }, [newEnrichmentRequestId]);
   return (
     <>
-      {/* <customAlert("danger", "Error","Mandatory fields are not filled", 2000)/> */}
-      {showAlert && (
-        <CustomAlert
-          alertType={"info"}
-          alertMessage={"Invalid Message"}
-          alertText={alertMsg}
-          alertDuration={2000}
-        />
-      )}
-      {throwAlert && (
-        <CustomAlert
-          alertType={"danger"}
-          alertMessage={"Error"}
-          alertText={"Mandatory fields are not filled"}
-          alertDuration={2000}
-        />
-      )}
       <Modal
         show
         onHide={onClose}

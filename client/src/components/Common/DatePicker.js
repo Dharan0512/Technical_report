@@ -30,7 +30,7 @@ const Date_Picker = ({ commentDate,label }) => {
 
   return (
     <>
-      <Form onSubmit={handleSubmit}>
+      <Form onSubmit={handleSubmit} className="mt-3">
         <Form.Group className="mb-3" controlId="datepicker2"></Form.Group>
         <Form.Label>{label}</Form.Label>
         <div className="input-icon">

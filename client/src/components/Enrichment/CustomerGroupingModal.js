@@ -1,16 +1,16 @@
 import { IconTrash } from "@tabler/icons-react";
 import { IconTrashFilled } from "@tabler/icons-react";
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect} from "react";
 import Select from "react-select";
 import { Form, Col, Row, Modal, Button, Table } from "react-bootstrap";
 import ReactPaginate from "react-paginate";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import { toast } from "react-toastify";
 import { DropdownIndicatorCustoms } from "../../utils/reactSelectCustoms";
-import TextArea from "../Common/TextArea";
 import useHandleObjChange from "../../CustomHooks/useHandleObjChange";
 import PropTypes from "prop-types";
 import usePagination from "../../CustomHooks/usePagination";
+import { ModalClose } from "./utils/modalClose";
 
 const AUTOCLOSE = 3000
 const notifyError = (str) => {
@@ -307,42 +307,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   },[selectedPlatformOption])
   return (
     <Modal show onHide={onClose} fullscreen backdrop="static">
-      {/* <Modal.Header> */}
-      <div className="d-flex mt-2 justify-content-end">
-        <div
-          className="mt-1"
-          onClick={() => onClose()}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              onClose();
-            }
-          }}
-          onTouchStart={() => onClose()}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="30"
-            height="30"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="tabler-icon tabler-icon-circle-x-filled"
-            id="close-btn"
-          >
-            <path
-              d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-6.489 5.8a1 1 0 0 0 -1.218 1.567l1.292 1.293l-1.292 1.293l-.083 .094a1 1 0 0 0 1.497 1.32l1.293 -1.292l1.293 1.292l.094 .083a1 1 0 0 0 1.32 -1.497l-1.292 -1.293l1.292 -1.293l.083 -.094a1 1 0 0 0 -1.497 -1.32l-1.293 1.292l-1.293 -1.292l-.094 -.083z"
-              fill="currentColor"
-              stroke-width="0"
-            ></path>
-          </svg>
-        </div>
-      </div>
-      {/* </Modal.Header> */}
+      <ModalClose handleClose={onClose}/>
       <Modal.Body className="customer-grouping-modal">
         {/* two seperate component */}
         <Row>
@@ -428,8 +393,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                       </label>
                       <Select
                         options={retrieveProductGroupList}
-                        // value={selectedPlatform}
-                        // defaultValue={partnerSelectionOptionList[2]}
                         onChange={handleRetrieveFromProductGroup}
                         styles={customStyles}
                         isSearchable={false}
@@ -455,16 +418,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               {/* components for table */}
 
               <div className="d-flex justify-content-end mt-2">
-                {/* <div className="mt-4 d-flex justify-content-between">
-                  {existingProductListInEnrichProduct.map((id) => {
-                    return (
-                      <>
-                        <Button variant="success">{id.message}</Button>
-                        &nbsp;&nbsp;
-                      </>
-                    );
-                  })}
-                </div> */}
                 {
                   selectedPlatformOption.value == 3 && (
                     <div className="justify-content-end">
@@ -480,11 +433,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               </div>
               {/* table */}
               <div
-                // style={{
-                //   maxHeight: "400px",
-                //   overflowY: "scroll",
-                //   marginTop: "2rem",
-                // }}
               >
                 <Table
                   className="table card-table table-vcenter table-hover table-bordered mt-4"
@@ -587,14 +535,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 </Table>
               </div>
                 <div className="footer d-flex justify-content-end">
-              {/* <div> */}
-                {/* <div className="mb-1">
-                  {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
-                    itemOffset + 20 >= messageProductCount
-                      ? messageProductCount
-                      : itemOffset + 20
-                  } of ${messageProductCount} entries`}
-                </div> */}
                 {/* ------- */}
                     <div className="pagination-container">
               <div className="pagination-controls">
