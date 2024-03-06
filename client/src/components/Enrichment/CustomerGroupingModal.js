@@ -1,6 +1,6 @@
 import { IconTrash } from "@tabler/icons-react";
 import { IconTrashFilled } from "@tabler/icons-react";
-import React, { useState, useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import Select from "react-select";
 import { Form, Col, Row, Modal, Button, Table } from "react-bootstrap";
 import ReactPaginate from "react-paginate";
@@ -12,9 +12,9 @@ import PropTypes from "prop-types";
 import usePagination from "../../CustomHooks/usePagination";
 import { ModalClose } from "./utils/modalClose";
 
-const AUTOCLOSE = 3000
+const AUTOCLOSE = 3000;
 const notifyError = (str) => {
-  toast.error(str, { theme: "colored",autoClose: AUTOCLOSE});
+  toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
 };
 
 const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
@@ -62,16 +62,16 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
 
   const [customerValue, setCustomerValue] = useState("");
   const [countryValue, setCountryValue] = useState("");
-  const [uoCodeValue,setUoCodeValue] = useState("")
+  const [uoCodeValue, setUoCodeValue] = useState("");
 
   // pagination
-    const totalCount = 10
-  const pageSize = 10
+  const totalCount = 10;
+  const pageSize = 10;
   const [currentPage, setCurrentPage] = useState(1);
-  const [range, setRange] = useState("0-24");
+  const [range, setRange] = useState("0-7");
   const paginationRange = usePagination({ totalCount, pageSize, currentPage });
   const handlePageClick = (event) => {
-    console.log("event trigger",event)
+    console.log("event trigger", event);
     const newOffset = (event.selected * itemsPerPage) % 15;
     setItemOffset(newOffset);
   };
@@ -99,11 +99,16 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     // fetchDataFromApi({ rangeValue: rangeStr });
   };
 
-
-  const retrieveProductGroupList = productGroupOptionList.map((value,index)=>{
-    // values are changed
-    return {idValue:[value.application,value.message],label:value.name + " ("+value.message+")" ,value:index}
-  })
+  const retrieveProductGroupList = productGroupOptionList.map(
+    (value, index) => {
+      // values are changed
+      return {
+        idValue: [value.application, value.message],
+        label: value.name + " (" + value.message + ")",
+        value: index,
+      };
+    }
+  );
 
   // update selectedValues state based on checkbox selection
   const handleCheckboxChange = (e) => {
@@ -140,11 +145,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     }),
   };
 
-  // const handlePageClick = (event) => {
-  //   const newOffset = (event.selected * itemsPerPage) % 15;
-  //   setItemOffset(newOffset);
-  // };
-
   const partnerSelectionOptionList = [
     { value: 1, label: "Partner Details" },
     { value: 2, label: "UO Code" },
@@ -153,7 +153,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const [selectedPlatformOption, setSelectedPlatformOption] = useState(
     partnerSelectionOptionList[0]
   );
-  const [apiType,setApiType] = useState("Platform")
+  const [apiType, setApiType] = useState("Platform");
   const messageProductCount = 30;
 
   const handleGroupPartner = (exisitingProductListMessage) => {
@@ -176,7 +176,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       // partnerCodes: formData.textarea,
       userId: 1001,
     });
-  }
+  };
 
   const handleInputChange = (e) => {
     const inputText = e.target.value;
@@ -247,7 +247,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
           SearchBy: "PA",
           Country: countryValue,
         },
-        filterType
+        range
       );
     } else {
       GetPlatformDataLara(
@@ -258,19 +258,35 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
           SearchBy: "UO",
           UoCode: uoCodeValue,
         },
-        filterType
+        range
       );
     }
     // }
   };
-
-  // const handleRetrieveFromProductOptions = 
-  const handleRetrieveFromProductGroup = (value)=>{
-    const [applicationValue,messageValue] = value.idValue 
-    console.log("handleRetrieveFromProduct?",value,applicationValue,messageValue)
+  const headerConstant = [
+    "",
+    "PARTNER CODE",
+    "NAME",
+    "ADDRESS",
+    "TOWN",
+    "COUNTRY",
+  ];
+  // const handleRetrieveFromProductOptions =
+  const handleRetrieveFromProductGroup = (value) => {
+    const [applicationValue, messageValue] = value.idValue;
+    console.log(
+      "handleRetrieveFromProduct?",
+      value,
+      applicationValue,
+      messageValue
+    );
     // console.log("handleRetrieveFromProduct?",value)
-    retreiveFromProductGroupList({partnerCode:displayCustomerAPCodeDetails.code,Application:applicationValue,Message:messageValue})
-  }
+    retreiveFromProductGroupList({
+      partnerCode: displayCustomerAPCodeDetails.code,
+      Application: applicationValue,
+      Message: messageValue,
+    });
+  };
 
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
@@ -291,33 +307,43 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     //   console.log("existingProductListInEnrichProduct in cgm",existingProductListInEnrichProduct,displayEnrichmentProductsList)
   }, [isPlatformGroupLoading]);
 
-  useEffect(()=>{
-    console.log("selectedPlatformOption",selectedPlatformOption)
-      switch(selectedPlatformOption.label){
-        case "Partner Details":
-          setApiType("Partner")
-          break;
-        case "UO Code":
-          setApiType("UO")
-          break;
-        case "Retreive from Product Group":
-          setApiType("ProductGroup")
-          break;
-      }
-  },[selectedPlatformOption])
+  useEffect(() => {
+    console.log(
+      "selectedPlatformOption",
+      selectedPlatformOption,
+      laraPartnerData
+    );
+    switch (selectedPlatformOption.label) {
+      case "Partner Details":
+        setApiType("Partner");
+        break;
+      case "UO Code":
+        setApiType("UO");
+        break;
+      case "Retreive from Product Group":
+        setApiType("ProductGroup");
+        break;
+    }
+  }, [selectedPlatformOption]);
   return (
     <Modal show onHide={onClose} fullscreen backdrop="static">
-      <ModalClose handleClose={onClose}/>
+      <ModalClose handleClose={onClose} />
       <Modal.Body className="customer-grouping-modal">
         {/* two seperate component */}
         <Row>
           <Col xs={8}>
             <Form>
-              <div className={`d-flex ${selectedPlatformOption.value ===1 ? "justify-content-between" : "justify-content-between"}`}>
+              <div
+                className={`d-flex ${
+                  selectedPlatformOption.value === 1
+                    ? "justify-content-between"
+                    : "justify-content-between"
+                }`}
+              >
                 <Form.Group>
                   <label htmlFor="customerName" className="new-form">
-                  Search-by
-                </label>
+                    Search-by
+                  </label>
                   <Select
                     options={partnerSelectionOptionList}
                     // value={selectedPlatform}
@@ -383,7 +409,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                     </Form.Group>
                     <div></div>
                     <div></div>
-                    </>
+                  </>
                 )}
                 {selectedPlatformOption.value === 3 && (
                   <>
@@ -403,14 +429,14 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                   </>
                 )}
                 {selectedPlatformOption.value <= 2 && (
-                <div className="mt-3">
-                <Button
-                  onClick={() => handleApiType(customerValue, "", apiType )}
-                  >
-                  Search
-                </Button>
-                </div>
-                  )}
+                  <div className="mt-3">
+                    <Button
+                      onClick={() => handleApiType(customerValue, "", apiType)}
+                    >
+                      Search
+                    </Button>
+                  </div>
+                )}
               </div>
 
               {/* test */}
@@ -418,69 +444,55 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               {/* components for table */}
 
               <div className="d-flex justify-content-end mt-2">
-                {
-                  selectedPlatformOption.value == 3 && (
-                    <div className="justify-content-end">
-                  <label>Search</label>
-                  <input
-                    type="text"
-                    className="form-inputbox form-control"
-                    placeholder="dummy"
+                {selectedPlatformOption.value == 3 && (
+                  <div className="justify-content-end">
+                    <label>Search</label>
+                    <input
+                      type="text"
+                      className="form-inputbox form-control"
+                      placeholder="dummy"
                     ></input>
-                    </div>
-                    )
-                  }
+                  </div>
+                )}
               </div>
               {/* table */}
-              <div
-              >
-                <Table
-                  className="table card-table table-vcenter table-hover table-bordered mt-4"
-                  style={{ top: "0",overflowX: "hidden" }}
-                >
+              <div className="table-scroll">
+                <Table className="table card-table table-vcenter table-hover table-bordered mt-4 flex-widths">
                   <thead
                     style={{
                       position: "sticky",
-                      top: "0",
-                      zIndex: "1",
+                      top: "0px",
+                      overflowY: "auto",
                       background: "white",
                     }}
                   >
                     <tr className="text-center">
-                      <th>
-                        <input
+                      {/* <th> */}
+                      {/* <input
                           type="checkbox"
                           className="form-check-input mt-2"
                           onChange={(e) => handleAllCheckBox(e)}
-                        />
-                      </th>
-                      <th>PARTNER CODE</th>
-                      <th>NAME</th>
-                      <th>ADDRESS</th>
-                      <th>TOWN</th>
-                      <th>COUNTRY</th>
+                        /> */}
+                      {/* </th> */}
+                      {headerConstant.map((data, index) => (
+                        <th key={index}>{data}</th>
+                      ))}
                     </tr>
                   </thead>
                   {/* <tbody style={{overflowX:"-moz-initial",marginTop: "40px"}}> */}
-                  <tbody>
+                  <tbody className="scroll">
                     {isAddPartnerLoading && (
                       <tr>
-                        <td
-                          colSpan="7"
-                          className="text-center"
-                          style={{ position: "relative" }}
-                        >
-                          <div
-                            style={{
-                              position: "relative",
-                              top: "50%",
-                              left: "50%",
-                            }}
-                          >
-                            <div className="loader"></div>
-                          </div>
-                          {/* Loading... */}
-                        </td>
+                        {headerConstant.map((item, index) => {
+                          return (
+                            <td key={index} colSpan="0" className="text-center">
+                              {index ===
+                                Math.floor(headerConstant.length / 2) && (
+                                <div className="loader"></div>
+                              )}
+                            </td>
+                          );
+                        })}
                       </tr>
                     )}
 
@@ -534,41 +546,40 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                   </tbody>
                 </Table>
               </div>
-                <div className="footer d-flex justify-content-end">
+              <div className=" d-flex justify-content-end">
                 {/* ------- */}
-                    <div className="pagination-container">
-              <div className="pagination-controls">
-                <button
-                  className="pagination-button switchPage previousPage"
-                  onClick={handlePageControlClick}
-                  disabled={currentPage === 1}
-                >
-                  {"<< Previous"}
-                </button>
+                <div className="pagination-container">
+                  <div className="pagination-controls">
+                    <button
+                      className="pagination-button switchPage previousPage"
+                      onClick={handlePageControlClick}
+                      disabled={currentPage === 1}
+                    >
+                      {"<< Previous"}
+                    </button>
+                  </div>
+                  <div className="pagination-pages">
+                    {paginationRange.map((page, index) => (
+                      <input
+                        key={index}
+                        type="button"
+                        value={page}
+                        className={`pagination-button pageNumber ${
+                          page === currentPage ? "active" : ""
+                        }`}
+                        onClick={(e) => handlePageClick(e)}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    className="pagination-button switchPage nextPage"
+                    onClick={handlePageControlClick}
+                    disabled={paginationRange.length === currentPage}
+                  >
+                    {"Next >>"}
+                  </button>
+                </div>
               </div>
-              <div className="pagination-pages">
-                {paginationRange.map((page, index) => (
-                  <input
-                    key={index}
-                    type="button"
-                    value={page}
-                    className={`pagination-button pageNumber ${
-                      page === currentPage ? "active" : ""
-                    }`}
-                    onClick={(e) => handlePageClick(e)}
-                  />
-                ))}
-              </div>
-              <button
-                className="pagination-button switchPage nextPage"
-                onClick={handlePageControlClick}
-                disabled={paginationRange.length === currentPage}
-              >
-                {"Next >>"}
-              </button>
-            </div>
-            </div>
-           
             </Form>
           </Col>
           <Col
@@ -604,7 +615,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
             <div className="d-flex justify-content-between mt-3">
               <div className="mt-2">
                 <h5>Partner Code</h5>
-                 {/* {selectedValues} {ids.prodId}{" "} */}
+                {/* {selectedValues} {ids.prodId}{" "} */}
                 {/* {"set limit to 10"} */}
               </div>
             </div>

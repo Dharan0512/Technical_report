@@ -345,13 +345,15 @@ const getGroupingExisitingProducts = async(req, res)=>{
   // const productId = "15"; //partner codes
   // const requestId = "3"
   const {partnerCode, productId, requestId} = req.query
-  console.log(req.query)
+  
+  console.log(req.query,req.headers.range)
   try {
     const response = await retrieverAuthToken();
     const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/${requestId}/partners/${partnerCode}/overview/${productId}`,{
       headers:{
         "Content-Type": "application/json",
-        Authorization: `Bearer ${response.access_token}`
+        Authorization: `Bearer ${response.access_token}`,
+        range: req.headers.range
       }
     },{
       httpsAgent: {rejectUnauthorized: false}
@@ -570,14 +572,16 @@ const groupPartnerCodesforPlatform = async(req,res)=>{
 */ 
 const getPartnerDetailsFromLaraList = async(req, res)=>{
   const query = req.query
-  console.log("getPartnerDetailsFromLaraList",query)
+  console.log("getPartnerDetailsFromLaraList",query,req.headers.range)
   try {
    const response = await retrieverAuthToken();
    const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/partners`,{
     params: query,
     headers:{
       "Content-Type":"application/json",
-      "Authorization": `Bearer ${response.access_token}`
+      "Authorization": `Bearer ${response.access_token}`,
+      range: req.headers.range,
+      
     }
    },{
     httpsAgent: {rejectUnauthorized: false}
@@ -760,8 +764,9 @@ const getBpCodesExtraction = async (req, res)=>{
    console.log("download file:",apiResponse.data,filename)
    res.status(200).send(apiResponse.data)
   } catch (error) {
-    console.log("download file:",error)
-    res.status(400).json(error) 
+    // const errorMsg = error.response.data.toString('utf8')
+    // res.status(400).json({errorMsg: errorMsg.errors}) 
+    res.status(400).send(error.response.data) 
   }
 }
 
@@ -804,7 +809,7 @@ const getBpPairsExtraction = async (req, res)=>{
    res.status(200).send(apiResponse.data)
   } catch (error) {
     console.log("download file:",error)
-    res.status(400).json(error) 
+    res.status(400).send(error.response.data) 
   }
 }
 

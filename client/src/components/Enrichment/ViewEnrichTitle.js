@@ -19,7 +19,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 <IconDeviceImacCode color='#BD0000' size={40}/>
                 </span>
                 <div className='mt-1' style={{ marginLeft: "10px" }}>
-                  <h1>ND-100{id} / {title} - TN </h1>
+                  <h1>ND-{id} / {title} - TN </h1>
                 </div>
               </div>
             <div style={{marginLeft: "42%"}}>

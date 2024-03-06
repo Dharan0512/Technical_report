@@ -62,7 +62,7 @@ const ViewEnrichmentPage = ({ ids }) => {
           <CustomerApCode title={"CUSTOMER AP CODE"}/>
         </div>
         <div className="grid-3" style={{display: "inline-grid"}}>
-          <ThirdPartyDetails title={"THIRD PARTY DETAILS"}/>
+          <ThirdPartyDetails title={"PLATFORM DETAILS"}/>
         </div>
         <div className="grid-4">
           <DataExtraction title={"DATA EXTRACTION"}/>

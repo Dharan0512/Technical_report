@@ -39,7 +39,7 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
             </div>
             <div className="col text-truncate" key={id}>
               <span>
-               <a className='text-reset'>{<b>{name}{type}</b>}</a>&nbsp;
+               <a className='text-reset'>{<b>{name}-{type}</b>}</a>&nbsp;
               </span>
                <span className='text-muted'>
                 &nbsp;
@@ -69,7 +69,7 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
       }
     </>
   );
-}
+};
 
 
-export default QuillComment
+export default  React.memo(QuillComment);

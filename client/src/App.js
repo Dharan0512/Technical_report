@@ -228,8 +228,8 @@ const App = () => {
           {/* <div className="d-flex order-lg-2 ml-auto py-3"><h2>User</h2></div> */}
           {isAuth && (
 
-          <div className="d-flex py-2 mt-2">
-            <Dropdown>
+          <div className="d-flex py-2">
+            <Dropdown style={{zIndex:1000}}>
               <Dropdown.Toggle variant="outline" id="dropdown-basic">
                 <IconUser /> <h2>User</h2>{" "}
                 <IconArrowBadgeDownFilled className="mt-1" />
@@ -240,7 +240,7 @@ const App = () => {
               >
                 <Dropdown.Item
                   href="#"
-                  className="small-width"
+                  className="small-width index-1000"
                   onClick={removeUserFromLocalStorage}
                 >
                   Logout

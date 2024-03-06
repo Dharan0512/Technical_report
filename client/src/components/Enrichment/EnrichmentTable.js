@@ -55,28 +55,7 @@ const EnrichmentTable = () => {
     }
   );
 
-  // const headerConstant = Object.entries(viewEnrichmentColumn).filter(
-  //   (ele, index) => {
-  //     console.log("inside map", ele[1] === true);
 
-  //       if (ele[1] === true && ele[0] !== undefined) {
-  //         switch (ele[0]) {
-  //           case "projectLeads":
-  //             return (ele[0] = "lead");
-  //           case "customerName":
-  //             return (ele[0] = "customer Name");
-  //           case "platformName":
-  //             return (ele[0] = "platform Name");
-  //           case "loaScope":
-  //             return (ele[0] = "loa scope");
-  //           case "loaCreationDate":
-  //             return (ele[0] = "loa Date");
-  //           default:
-  //             return ele[0];
-  //         }
-  //     }
-  //   }
-  // );
   const headerConstant = [
     "ID",
     "LEAD",
@@ -301,7 +280,7 @@ const EnrichmentTable = () => {
               style={{
                 position: "sticky",
                 top: "0",
-                zIndex: "0",
+                zIndex: "9",
                 background: "white",
               }}
               id="header"
@@ -317,7 +296,7 @@ const EnrichmentTable = () => {
                         tabIndex="0"
                         key={index}
                         style={
-                          tdata === "Lead" ? { zIndex: 10000 } : { zIndex: 0 }
+                          tdata === "Lead" ? { zIndex: 1 } : { zIndex: 0 }
                         }
                         // aria-controls="ProjectsTable"
                         // aria-label="Lead: activate to sort column ascending"

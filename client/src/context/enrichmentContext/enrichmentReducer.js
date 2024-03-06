@@ -505,7 +505,7 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       showApCodeAlert: true,
-      alertMsg: action.payload.successMsg
+      alertMsg: [action.payload.successMsg]
     }
   }
 
@@ -526,8 +526,8 @@ const enrichmentReducer = (state, action) => {
   if(action.type === DISPLAY_AP_CODE_ERROR){
     return{
       ...state,
-      showAlert: true,
-      alertMsg: action.payload.errorMsg
+      showApCodeAlert: true,
+      alertMsg: [action.payload.errorMsg]
     }
   }
 
@@ -1022,7 +1022,9 @@ const enrichmentReducer = (state, action) => {
   }
   if(action.type === EXTRACT_BP_CODES_ERROR){
     return{
-      ...state
+      ...state,
+      alertMsg:action.payload.errorMsg,
+      showAlert: true
     }
   }
   

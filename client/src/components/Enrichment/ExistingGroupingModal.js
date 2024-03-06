@@ -7,10 +7,9 @@ import { useEnrichmentContext } from "../../context/enrichmentContext/enrichment
 import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.svg";
 import ReasonModal from "./ReasonModal";
 import usePagination from "../../CustomHooks/usePagination";
+
 const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
   const {retreiveFromProductGroupOption,skipPartnerCodesGroupingforCustomer,handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
-  const [currentItems, setCurrentItems] = useState(existingProductListInEnrichProduct);
-  const [pageCount, setPageCount] = useState(0);
   // Here we use item offsets; we could also use page offsets
   // following the API or data you're working with.
   const [itemOffset, setItemOffset] = useState(0);
@@ -19,12 +18,14 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
   const [bodyData, setBodyData] = useState(false)
   const [messageProduct,setMessageProduct] = useState(0);
   const [deletePartner,setDeletePartner] = useState([]);
+  const [currentItems, setCurrentItems] = useState(existingProductListInEnrichProduct[messageProduct]);
+  const [pageCount, setPageCount] = useState(0);
 
   // pagination state
   const totalCount = 10
   const pageSize = 10
   const [currentPage, setCurrentPage] = useState(1);
-  const [range, setRange] = useState("0-24");
+  const [range, setRange] = useState("0-7");
   const paginationRange = usePagination({ totalCount, pageSize, currentPage });
   const handlePageClick = (event) => {
     console.log("event trigger",event)
@@ -44,8 +45,8 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
     let lowerBound;
     let upperBound;
     if (newPage) {
-      lowerBound = (newPage - 1) * 10;
-      upperBound = newPage * 10 - 1;
+      lowerBound = (newPage - 1) * 8;
+      upperBound = newPage * 8 - 1;
     }
 
     let rangeStr = `${lowerBound}-${upperBound}`;
@@ -53,6 +54,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
 
     setCurrentPage(newPage);
     // fetchDataFromApi({ rangeValue: rangeStr });
+    getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code},rangeStr);
   };
 
   const handleGroupBySkipPartner = (exisitingProductListMessage) => {
@@ -119,8 +121,9 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
   }
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
-    // setCurrentItems(existingProductListInEnrichProduct.slice(itemOffset, endOffset));
+    // setCurrentItems(existingProductListInEnrichProduct[messageProduct]?.slice(itemOffset, endOffset));
     setPageCount(Math.ceil(15 / itemsPerPage));
+    console.log("current Items",currentItems, existingProductListInEnrichProduct[messageProduct])
   }, [itemOffset, itemsPerPage,existingProductListInEnrichProduct]);
 
 
@@ -128,7 +131,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
     if (!isPlatformGroupLoading && showAlert) {
       // onClose();
       console.log("cma cma",isPlatformGroupLoading,showAlert,"req",ids)
-      getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code})
+      getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code},range)
       
     }
   //   console.log("existingProductListInEnrichProduct in cgm",existingProductListInEnrichProduct,displayEnrichmentProductsList)
@@ -154,7 +157,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
             <div className="d-flex">
               <h2>Existing Message Grouping</h2>
               &nbsp;&nbsp;<Button onClick={handleOpenModal}>Add Partners</Button>
-              &nbsp;&nbsp;<Button onClick={()=>handleGroupBySkipPartner()} variant="danger">Skip Partners</Button>
+              &nbsp;&nbsp;<Button onClick={()=>handleGroupBySkipPartner()} variant="danger" disabled={existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0}>Skip Partners</Button>
             </div>
               <div className="ml-2">
                 &nbsp;&nbsp;<Button onClick={()=>handleRemovePartners} variant="danger">Remove partners</Button>
@@ -191,10 +194,14 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                 ></input>
               </div>
             </div>
-            {/* table */}
-            {deletePartner}
-            <Table className="table card-table table-vcenter table-hover table-bordered mt-4">
-              <thead>
+           <div className="table-scroll">
+            <Table className="table table-vcenter table-hover table-bordered mt-3 flex-widths" >
+              <thead  style={{
+                position: "sticky",
+                top: "0px",
+                background: "white",
+                overflowY:"auto"
+              }}>
                 <tr className="text-center">
                   {/* <th></th> */}
                   {/* <th>PARTNER CODE</th> */}
@@ -208,7 +215,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="scroll">
                 {isProductDetailLoading && (
                   <tr>
                      {headerConstant.map((item,index)=>{
@@ -222,9 +229,10 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                 )}
                 {!isProductDetailLoading &&
                   (existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 ? (
+                  // (currentItems?.partnerDetails.length === 0 ? (
                       <tr>
-                        <td colSpan="7" className="text-center">
-                          No data found
+                        <td colSpan="7" className="text-center table-center-text">
+                            No data found 
                         </td>
                       </tr>
                     ) : (
@@ -280,7 +288,8 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                 
               </tbody>
             </Table>
-            <div className="footer d-flex justify-content-end">
+           </div>
+            <div className=" d-flex justify-content-end">
               {/* <div> */}
                 {/* <div className="mb-1">
                   {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
@@ -300,7 +309,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                   {"<< Previous"}
                 </button>
               </div>
-              <div className="pagination-pages">
+              {/* <div className="pagination-pages">
                 {paginationRange.map((page, index) => (
                   <input
                     key={index}
@@ -312,11 +321,13 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                     onClick={(e) => handlePageClick(e)}
                   />
                 ))}
-              </div>
+              </div> */}
+              <div>...</div>
               <button
                 className="pagination-button switchPage nextPage"
                 onClick={handlePageControlClick}
-                disabled={paginationRange.length === currentPage}
+                disabled={paginationRange.length === currentPage && existingProductListInEnrichProduct[messageProduct]?.nextCount === false}
+                // disabled={currentItems.nextCount === false}
               >
                 {"Next >>"}
               </button>

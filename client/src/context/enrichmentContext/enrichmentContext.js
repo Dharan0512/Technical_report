@@ -751,6 +751,7 @@ const EnrichmentProvider = ({ children }) => {
         });
         setTimeout(() => {
           handleShowAlert();
+          displayEnrichmentComments(state.getEnrichmentIdData.id)
         }, 1000);
       }
       console.log("response", response);
@@ -791,6 +792,7 @@ const EnrichmentProvider = ({ children }) => {
         });
         setTimeout(() => {
           handleShowAlert();
+          displayEnrichmentComments(state.getEnrichmentIdData.id)
         }, 1000);
       }
       console.log("response", response);
@@ -836,6 +838,7 @@ const EnrichmentProvider = ({ children }) => {
       console.log("data 465", data);
     } catch (error) {
       const errorMsg = error.response.data;
+      console.log("display ap code error",errorMsg)
       dispatch({
         type: DISPLAY_AP_CODE_ERROR,
         payload: {
@@ -843,7 +846,6 @@ const EnrichmentProvider = ({ children }) => {
           errorMsg,
         },
       });
-      console.log("error", error);
     }
   };
   // clear APcode
@@ -951,18 +953,18 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
-  const getGroupingLevelExisitingList = async (body) => {
+  const getGroupingLevelExisitingList = async (query,range) => {
     dispatch({
       type: GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN,
       payload: { ...state },
     });
     try {
-      console.log("getGroupingLevel", body);
       const response = await axiosInstance.get(
         enrichmentApi.getGroupingLevelExisitingList(),
-        { params: body }
-      );
-      const data = response.data;
+        { params: query, crossdomain: true, headers: { range: range } }
+        );
+        const data = response.data;
+        console.log("getGroupingLevel", query,range,data);
       if (response.status === 200) {
         dispatch({
           type: GROUPL1_PRODUCTS_EXISTING_LIST,
@@ -1234,13 +1236,13 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
-  const GetPlatformDataLara = async (query, type) => {
-    console.log("platformSearchFilter", query, type);
+  const GetPlatformDataLara = async (query, range) => {
+    console.log("platformSearchFilter", query, range);
     dispatch({ type: GET_LARA_PLATFORM_OPTION_BEGIN, payload: { ...state } });
     try {
       const filterResponse = await axiosInstance.get(
         enrichmentApi.GetLaraPartnerDetails(),
-        { params: query }
+        { params: query || {}, crossdomain: true, headers: { range: range} }
       );
       const platformFilter = filterResponse.data;
       dispatch({
@@ -1452,8 +1454,11 @@ const EnrichmentProvider = ({ children }) => {
           data,
         },
       });
+       setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
     } catch (error) {
-      // console.error("Error fetching enrichment request:", error);
+      console.error("Error fetching in extract:", error.response);
       const errorMsg = error.response.data;
       dispatch({
         type: EXTRACT_BP_CODES_ERROR,
@@ -1462,6 +1467,9 @@ const EnrichmentProvider = ({ children }) => {
           errorMsg,
         },
       });
+       setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
     } 
   }
 

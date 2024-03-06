@@ -205,6 +205,7 @@ export const CustomerApCode = ({ title }) => {
     getEnrichmentIdData,
     displayAPDetails,
     displayCustomerAPCodeDetails,
+    displayEnrichmentComments,
   } = useEnrichmentContext();
   const { id, customerBpCode, customerApCode, platformName, setterLoader } =
     getEnrichmentIdData;
@@ -353,9 +354,9 @@ export const ThirdPartyDetails = ({ title }) => {
     return (
       <>
         <DescriptonList>
-          <Description dt={"Third Party AP Code"} dd={platformApCode} />
-          <Description dt={"Thrid Party Name"} dd={platformName} />
-          <Description dt={"Thrid Party E-mail"} dd={platformEmail} />
+          <Description dt={"Platform AP Code"} dd={platformApCode} />
+          <Description dt={"Platform Name"} dd={platformName} />
+          <Description dt={"Platform E-mail"} dd={platformEmail} />
         </DescriptonList>
       </>
     );
@@ -408,55 +409,76 @@ export const DataExtraction = ({ title }) => {
     loaSignedDate,
     platformApCode,
   } = getEnrichmentIdData;
-  const { enrichmentExtractBpCodes,isPolPodEnable } = useEnrichmentContext();
+  const { enrichmentExtractBpCodes, isPolPodEnable } = useEnrichmentContext();
   const [showModal, setShowModal] = useState(false);
   const [customerValue, setCustomerValue] = useState(customerName);
   const [countryValue, setCountryValue] = useState("");
+  const [isFrighted, setIsFrighted] = useState("N");
+  const [validated, setValidated] = useState(false);
 
+  const checkMandatoryFields = () => {
+    return customerValue.length > 3 ? true : false;
+  };
   // enrichmentExtractBpCodes({Name: customerName,Country:"India",UserId:1001,RequestId: id})
   const downloadExcel = async () => {
-    try {
-      const response = await axios.get(
-        "http://localhost:4000/api/apienrichment/codes/extraction",
-        {
-          responseType: "blob", // Ensure response is treated as a blob
-          params: {
-            Name: customerName,
-            Country: countryValue,
-            UserId: 1001,
-            RequestId: id,
-          },
-          crossdomain: true,
-        }
-      );
-      const blob = new Blob([response.data], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      saveAs(
-        blob,
-        `List of Extraction BP Codes_${customerName.toLowerCase()}.xlsx`
-      );
-    } catch (error) {
-      console.error("Error downloading Excel file:", error);
+    if (checkMandatoryFields) {
+      try {
+        setValidated(true);
+        const response = await axios.get(
+          "http://localhost:4000/api/apienrichment/codes/extraction",
+          {
+            responseType: "blob", // Ensure response is treated as a blob
+            params: {
+              Name: customerValue,
+              Country: countryValue,
+              UserId: 1001,
+              RequestId: id,
+            },
+            crossdomain: true,
+          }
+        );
+        const blob = new Blob([response.data], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        saveAs(
+          blob,
+          `List of Extraction BP Codes_${customerName.toLowerCase()}.xlsx`
+        );
+      } catch (error) {
+        // notify(error.response.data,"red")
+        console.error("Error downloading Excel file:", error);
+        // Assuming error.response.data is a blob
+        const reader = new FileReader();
+        reader.onload = function () {
+          const text = reader.result; // This will be the blob data as a string
+
+          console.log("Blob data:", text, JSON.parse(text));
+          const jsonError = JSON.parse(text);
+          notify(jsonError.errors[0], "red");
+        };
+        reader.readAsText(error.response.data);
+      }
+    } else {
+      setValidated(false);
     }
   };
 
   const downloadPolPodExcell = async () => {
-      if(isPolPodEnable){
-        
-        if(platformApCode && customerApCode){
+    if (isPolPodEnable) {
+      if (platformApCode && customerApCode) {
         try {
           const response = await axios.get(
             "http://localhost:4000/api/apienrichment/pairs/extraction",
-            {responseType:"blob",
-            params: {
-              Name: customerName,
-              CustomerApCode: customerApCode,
-              UserId: 10001,
-              RequestId: id,
-              PartnerCode: platformApCode,
-              FmcContract: "Y"
-            }
+            {
+              responseType: "blob",
+              params: {
+                Name: customerName,
+                CustomerApCode: customerApCode,
+                UserId: 10001,
+                RequestId: id,
+                PartnerCode: platformApCode,
+                FmcContract: isFrighted,
+              },
             }
           );
           const blob = new Blob([response.data], {
@@ -467,20 +489,46 @@ export const DataExtraction = ({ title }) => {
             `List of POLPOD Extraction_${customerName.toLowerCase()}.xlsx`
           );
         } catch (error) {
-          console.error("Error downloading Excel file:", error);
-          
+          console.error("Error downloading POL-POD Excel file:", error);
+        // Assuming error.response.data is a blob
+          const reader = new FileReader();
+          reader.onload = function () {
+          const text = reader.result; // This will be the blob data as a string
+
+          console.log("Blob data:", text, JSON.parse(text));
+          const jsonError = JSON.parse(text);
+          notify(jsonError.errors[0], "red");
+        };
+        reader.readAsText(error.response.data);
         }
-        }else{
-          if(!platformApCode && !customerApCode){
-            notify("Platform & Customer AP Code not found","red")
-          }else if(!customerApCode){
-            notify("Customer AP Code not created", "red")
-          }else{
-            notify("Platform AP Code not created", "red")
-          }
+      } else {
+        if (!platformApCode && !customerApCode) {
+          notify("Platform & Customer AP Code not found", "red");
+        } else if (!customerApCode) {
+          notify("Customer AP Code not created", "red");
+        } else {
+          notify("Platform AP Code not created", "red");
         }
       }
-  }
+    }
+  };
+
+  const throwRequired = (str) => {
+    return (
+      <i style={{ color: "red" }} className="mt-1">
+        {str} is a required
+      </i>
+    );
+  };
+
+  const handleCheckBoxChange = (e) => {
+    console.log("frighted", e.target.checked);
+    if (e.target.checked) {
+      setIsFrighted("Y");
+    } else {
+      setIsFrighted("N");
+    }
+  };
 
   const handleCustomerDetails = () => {
     setShowModal(true);
@@ -493,24 +541,42 @@ export const DataExtraction = ({ title }) => {
   return (
     <>
       {showModal && (
-        <Modal onClose={() => setShowModal(false)} show className="modal-small" centered>
-          <ModalClose handleClose={handleClose} />
+        <Modal
+          onClose={() => setShowModal(false)}
+          show
+          className="modal-small"
+          centered
+        >
+          <Modal.Title className="text-center w-100">
+            <div className="d-flex justify-content-between align-items-center">
+              <div
+                style={{ marginLeft: "auto", marginRight: "auto" }}
+                className="mt-3"
+              >
+                <h2>EXTRACT BP CODE</h2>
+              </div>
+              <ModalClose handleClose={handleClose} />
+            </div>
+          </Modal.Title>
           <Modal.Body>
             <div>
               <Form onSubmit={downloadExcel}>
                 <Form.Group>
                   <Form.Label htmlFor="customerName" className="new-form">
                     Customer Name
+                    <span style={{ color: "red" }}>&nbsp;*</span>
                   </Form.Label>
                   <Form.Control
                     as="input"
                     id="customerName"
                     name="customerName"
+                    required
                     value={customerValue}
                     defaultValue={customerValue}
                     onChange={(e) => setCustomerValue(e.target.value)}
                   />
                 </Form.Group>
+                {validated && !customerValue && throwRequired("Customer Name")}
                 <Form.Group className="mt-3">
                   <Form.Label htmlFor="Country" className="new-form">
                     Country Label
@@ -521,13 +587,18 @@ export const DataExtraction = ({ title }) => {
                     id="Country"
                     name="Country"
                     value={countryValue}
-                    required
                     onChange={(e) => setCountryValue(e.target.value)}
                   />
-              </Form.Group>
-              <div className="d-flex justify-content-center">
-              <Button onClick={downloadExcel} className="mt-4">Download</Button>
-              </div>
+                </Form.Group>
+                <div className="d-flex justify-content-center">
+                  <Button
+                    type="button"
+                    onClick={downloadExcel}
+                    className="mt-4"
+                  >
+                    Download
+                  </Button>
+                </div>
               </Form>
             </div>
           </Modal.Body>
@@ -540,6 +611,7 @@ export const DataExtraction = ({ title }) => {
         <Card.Body>
           <div className="d-flex justify-content-between">
             <span>Extract BP Codes as per Scope</span>
+
             <span>
               <IconWorldDownload
                 color="#BD0000"
@@ -549,10 +621,61 @@ export const DataExtraction = ({ title }) => {
             </span>
           </div>
           <div className="d-flex justify-content-between mt-3">
-            <span className={isPolPodEnable?"":"text-muted"}>Extract Sample POL-POD pairs</span>
-            <span>
-              <IconWorldDownload color={isPolPodEnable?"#BD0000":"grey"} id={isPolPodEnable?"close-btn":"close-btn-none"} onClick={downloadPolPodExcell}/>
+            <span className={isPolPodEnable ? "" : "text-muted"}>
+              Extract Sample POL-POD pairs
+              {/* <span data-bs-toggle="tooltip" data-bs-placement="top" title="Frighted product" style={{marginLeft: "10px"}}>
+               <input
+                  type="checkbox"
+                  aria-label="frighted checkbox"
+                  id="isFrighted"
+                  name="isFrighted"
+                  className="form-check-input"
+                  style={{borderColor: isPolPodEnable?"black":"grey"}}
+                  onChange={(e) => handleCheckBoxChange(e)}
+                  disabled={!isPolPodEnable}
+                />
+              </span> */}
             </span>
+            <span>
+              {/* <input
+                  type="checkbox"
+                  aria-label="frighted checkbox"
+                  id="isFrighted"
+                  name="isFrighted"
+                  className="form-check-input"
+                  style={{borderColor: isPolPodEnable?"black":"grey",marginLeft: "10px"}}
+                  onChange={(e) => handleCheckBoxChange(e)}
+                  disabled={!isPolPodEnable}
+                /> */}
+              <IconWorldDownload
+                color={isPolPodEnable ? "#BD0000" : "grey"}
+                id={isPolPodEnable ? "close-btn" : "close-btn-none"}
+                onClick={downloadPolPodExcell}
+              />
+            </span>
+          </div>
+          <div
+            className="d-flex"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Default as No"
+          >
+            <label className="text-muted">
+              <small>FMC contract for pol-pod Extraction:</small>
+            </label>
+            <input
+              type="checkbox"
+              aria-label="frighted checkbox"
+              id="isFrighted"
+              name="isFrighted"
+              className="form-check-input"
+              style={{
+                borderColor: isPolPodEnable ? "black" : "grey",
+                marginLeft: "10px",
+              }}
+              onChange={(e) => handleCheckBoxChange(e)}
+              disabled={!isPolPodEnable}
+            />
           </div>
         </Card.Body>
       </Card>
@@ -578,6 +701,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     isEnrichmentProductsListLoading,
     setterPlatformLoader,
     blockEnrichmentProduct,
+    displayEnrichmentComments,
   } = useEnrichmentContext();
   const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
@@ -591,7 +715,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   const [requestId, setRequestId] = useState("");
   const [productId, setProductId] = useState("");
   const { id } = useParams();
-
+  const defaultPaginationRange = "0-7";
   const handleMessageSetupAPI = (req) => {
     if (displayCustomerAPCodeDetails.code) {
       messageSetupAPI({
@@ -613,11 +737,14 @@ export const ProductViewEnrichmentTable = ({ title }) => {
         productId: req.productId,
         partnerCode: displayCustomerAPCodeDetails.code,
       });
-      getGroupingLevelExisitingList({
-        requestId: req.requestId,
-        productId: req.productId,
-        partnerCode: displayCustomerAPCodeDetails.code,
-      });
+      getGroupingLevelExisitingList(
+        {
+          requestId: req.requestId,
+          productId: req.productId,
+          partnerCode: displayCustomerAPCodeDetails.code,
+        },
+        defaultPaginationRange
+      );
       setRequestId(req.requestId);
       setProductId(req.productId);
     } else {
@@ -682,6 +809,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       <>
         {type === 2 && isModal && (
           <ExistingGroupingModal
+            itemsPerPage={8}
             onClose={handleCloseModal}
             ids={{ reqId: requestId, prodId: productId }}
           />
@@ -726,6 +854,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       <>
         {type === 2 && isModal && (
           <ExistingGroupingModal
+            itemsPerPage={8}
             onClose={handleCloseModal}
             ids={{ reqId: requestId, prodId: productId }}
           />
@@ -734,7 +863,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
         {type === 2 && (
           <IconSquareRoundedPlusFilled
             size={20}
-            id={disabled?"close-btn-none":"close-btn"}
+            id={disabled ? "close-btn-none" : "close-btn"}
             onClick={() => handleUpdateOption()}
             style={{ color: disabled ? "gray" : "red" }}
           />
@@ -792,6 +921,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       console.log("showAlert-card true", showAlert, alertMsg);
       notify(alertMsg[0], setColor);
       displayEnrichmentProducts(id);
+      displayEnrichmentComments(id);
     }
   }, [showAlert]);
 
@@ -880,7 +1010,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                   <th>STATUS</th>
                   <th>MESSAGE</th>
                   <th>CUSTOMER GROUPING</th>
-                  <th>THIRD PARTY GROUPING</th>
+                  <th>PLATFORM GROUPING</th>
                   {id.status !== "Go Live" && (
                     <th style={{ width: "1px" }}></th>
                   )}
@@ -995,44 +1125,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                         {/* {id.prdMessageSetupAt !== "" ? id.prdCustomerGroupingAt === "" ? SetupButton("Clickme") : "view" : SetupButton("Group L1",true,"danger")} */}
                         {setCustomerLoader && index === selectedRow
                           ? handleLoader()
-                          : // : id.prdMessageSetupAt !== "" && id.cancelledAt === "" && id.productBlocked !== "Y"
-                          // ? id.prdCustomerGroupingAt !== ""
-                          //   ? handleChecks({
-                          //       type: 2,
-                          //       req: {
-                          //         productId: id.productId,
-                          //         partnerCode:
-                          //           displayCustomerAPCodeDetails.code,
-                          //         requestId: id.requestId,
-                          //       },
-                          //     })
-                          //   : id.prdMessageSetupAt
-                          //   ? SetupButton({
-                          //       label: "Group L1",
-                          //       isDisabled: false,
-                          //       varient: "danger",
-                          //       index: index,
-                          //       type: 2,
-                          //       req: {
-                          //         productId: id.productId,
-                          //         partnerCode:
-                          //           displayCustomerAPCodeDetails.code,
-                          //         requestId: id.requestId,
-                          //       },
-                          //     })
-                          //   : SetupButton({
-                          //       label: "Group L1",
-                          //       isDisabled: true,
-                          //       varient: "danger",
-                          //     })
-                          // : id.prdCustomerGroupingAt === ""
-                          // ? SetupButton({
-                          //     label: "Group L1",
-                          //     isDisabled: true,
-                          //     varient: "danger",
-                          //   })
-                          // : handleChecks({ type: 2, disabled: true })}
-                          id.prdMessageSetupAt !== ""
+                          : id.prdMessageSetupAt !== ""
                           ? id.prdCustomerGroupingAt === "" //not yet done
                             ? id.cancelledAt !== "" || id.productBlocked === "Y"
                               ? SetupButton({
@@ -1107,8 +1200,9 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                           //     isDisabled: true,
                           //     varient: "danger",
                           //   }) : handleChecks({type:3, disabled: true})
-                          id.prdMessageSetupAt !== ""
-                          ? id.prdPartnerGroupingAt === ""
+                          id.prdMessageSetupAt !== "" &&
+                            id.prdCustomerGroupingAt !== ""
+                          ? id.prdPartnerGroupingAt === "" //not yet done
                             ? id.cancelledAt !== "" || id.productBlocked === "Y"
                               ? SetupButton({
                                   label: "Group L2",
@@ -1137,7 +1231,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                               varient: "danger",
                             })}
                       </td>
-                      {id.status !== "Go Live" && (
+                      {id.status !== "Go Live" ? (
                         <td>
                           {id.cancelledAt === "" && (
                             <Dropdown>
@@ -1211,6 +1305,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                             </Dropdown>
                           )}
                         </td>
+                      ) : (
+                        <td></td>
                       )}
                     </tr>
                   );
