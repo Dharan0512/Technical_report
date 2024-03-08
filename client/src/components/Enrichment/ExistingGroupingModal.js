@@ -20,6 +20,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
   const [deletePartner,setDeletePartner] = useState([]);
   const [currentItems, setCurrentItems] = useState(existingProductListInEnrichProduct[messageProduct]);
   const [pageCount, setPageCount] = useState(0);
+  const [searchValue, setSearchValue] = useState("")
 
   // pagination state
   const totalCount = 10
@@ -106,6 +107,38 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
   }
 
   const headerConstant = ["","PARTNER CODE","NAME","ADDRESS","TOWN","COUNTRY",""];
+
+  const handleSearchExistingProduct = (e)=>{
+    setSearchValue(e.target.value)
+    console.log("handleSearchExistingProduct",e.target.value,searchValue.length,e.key === 'Backspace',e.key,e)
+    if(searchValue.length > 2 && e.ctrlKey === false){
+      setRange("0-7")
+      setCurrentPage(1)
+      getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code,AffiliateNameContains:searchValue.toLocaleUpperCase()},range);
+    }else if((e.keyCode === 8 && searchValue.length === 1) || (e.keyCode === 8 && searchValue.length === 0) || (e.keyCode === 8 && e.ctrlKey)){
+        setRange("0-7");
+        setCurrentPage(1);
+      getGroupingLevelExisitingList({
+        requestId: ids.reqId,
+        productId: ids.prodId,
+        partnerCode: displayCustomerAPCodeDetails.code,
+        AffiliateNameContains: ""
+      }, range);
+    }
+  }
+  const handleSearch = (e)=>{
+    if(e.key === 'Backspace' && searchValue.length === 1){
+      setRange("0-7");
+      setCurrentPage(1);
+      getGroupingLevelExisitingList({
+        requestId: ids.reqId,
+        productId: ids.prodId,
+        partnerCode: displayCustomerAPCodeDetails.code,
+        AffiliateNameContains: ""
+      }, range);
+    }
+    console.log("handleSearch",e)
+  }
   const messageProductCount = 30;
   const handlePartnerDelete = (id,selectedPartnerCode)=>{
     console.log("handlePartnerDelete",deletePartner,ids,selectedPartnerCode,"delete",deletePartner.length)
@@ -187,11 +220,15 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                   })}
               </div>
               <div className="justify-content-end">
-                <label>Search</label>
+                <label htmlFor="existingGroupingSearch">Search</label>
                 <input
                   type="text"
                   className="form-inputbox form-control"
-                ></input>
+                  value={searchValue}
+                  onChange={(e)=>setSearchValue(e.target.value)}
+                  onKeyDown={handleSearchExistingProduct}
+                  id="existingGroupingSearch"
+                />
               </div>
             </div>
            <div className="table-scroll">
@@ -202,14 +239,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                 background: "white",
                 overflowY:"auto"
               }}>
-                <tr className="text-center">
-                  {/* <th></th> */}
-                  {/* <th>PARTNER CODE</th> */}
-                  {/* <th>NAME</th> */}
-                  {/* <th>ADDRESS</th> */}
-                  {/* <th>TOWN</th> */}
-                  {/* <th>COUNTRY</th> */}
-                  {/* <th></th> */}
+                <tr className="">
                   {headerConstant.map((data, index) => (
                     <th key={index}>{data}</th>
                   ))}
@@ -220,7 +250,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                   <tr>
                      {headerConstant.map((item,index)=>{
                       return(
-                        <td key={index} colSpan="0" className="text-center">
+                        <td key={index} colSpan="0" className="">
                             {index === Math.floor(headerConstant.length/2) && <div className="loader"></div>}
                         </td>
                          )
@@ -239,7 +269,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                       existingProductListInEnrichProduct[messageProduct]?.partnerDetails.map((id, pIndex) => {
                         console.log("existingProductLists", id);
                         return (
-                          <tr className="text-center" key={pIndex}>
+                          <tr className="" key={pIndex}>
                             <td>
                               <input
                                 type="checkbox"
@@ -306,7 +336,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                   onClick={handlePageControlClick}
                   disabled={currentPage === 1}
                 >
-                  {"<< Previous"}
+                  {"<< Prev"}
                 </button>
               </div>
               {/* <div className="pagination-pages">
@@ -322,11 +352,10 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                   />
                 ))}
               </div> */}
-              <div>...</div>
               <button
                 className="pagination-button switchPage nextPage"
                 onClick={handlePageControlClick}
-                disabled={paginationRange.length === currentPage && existingProductListInEnrichProduct[messageProduct]?.nextCount === false}
+                disabled={existingProductListInEnrichProduct[messageProduct]?.nextCount === false}
                 // disabled={currentItems.nextCount === false}
               >
                 {"Next >>"}

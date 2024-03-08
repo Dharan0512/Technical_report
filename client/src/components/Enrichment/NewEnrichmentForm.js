@@ -1113,14 +1113,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                         }}
                         // ref={inputRef}
                       />
-                      {/* <div className="input-group-append">
-                        <span
-                        className="input-group-text"
-                        onClick={handlePaste}
-                        >
-                        <IconClipboard />
-                        </span>
-                      </div>  */}
+                    
                     </Col>
                   )}
                 </Row>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState} from "react";
 import { Offcanvas, Button, Form } from "react-bootstrap";
 import {
+  IconArrowBadgeLeftFilled,
   IconSquareRoundedArrowLeftFilled,
   IconSquareRoundedArrowRightFilled,
 } from "@tabler/icons-react";
@@ -19,7 +20,7 @@ const AUTOCLOSE = 3000;
 const notifyError = (str)=>{toast.error(str,{theme:"colored",autoClose: AUTOCLOSE})}
 const notifySuccess= (str)=>{toast.success(str,{theme:"colored",autoClose: AUTOCLOSE})}
 const Comments = () => {
-  const { isCommentLoading,showCommentAlert,displayEnrichmentComments, enrichmentCommentList,addEnrichmentComments } =
+  const {isCommentLoading,showCommentAlert,displayEnrichmentComments, enrichmentCommentList,addEnrichmentComments } =
     useEnrichmentContext();
   const { id } = useParams();
   const [active, setActive] = useState(false);
@@ -32,6 +33,7 @@ const Comments = () => {
   const handleButtonClick = () => {
     setShowOffCanvas(true);
     setActive(true);
+    // displayEnrichmentComments(id)
   };
   const handleClose = () => {
     setShowOffCanvas(false);

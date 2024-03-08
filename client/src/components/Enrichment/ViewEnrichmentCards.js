@@ -12,6 +12,7 @@ import {
   IconTrash,
   IconCloudLockOpen,
   IconCloudLock,
+  IconEdit,
 } from "@tabler/icons-react";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import {
@@ -61,6 +62,19 @@ export const EnrichmentInformationCard = ({ title }) => {
     loaCreationDate,
     loaSignedDate,
   } = getEnrichmentIdData;
+  const [isHover, setIsHover] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+
+  const handleIsHover = () => {
+    setIsHover(true);
+  };
+  const handleIsHoverOut = () => {
+    setIsHover(false);
+  };
+
+  const handleEditForm = ()=>{
+    setShowModal(true)
+  }
   let statusText;
   switch (status) {
     case "In-progress":
@@ -95,9 +109,14 @@ export const EnrichmentInformationCard = ({ title }) => {
   useEffect(() => {}, [isInProgress]);
   return (
     <>
-      <Card>
+      <Card  onMouseOver={handleIsHover}  onMouseOut={handleIsHoverOut}>
         <Card.Title>
-          <h3 className="titles">{title}</h3>
+          <div className="d-flex justify-content-between">
+              <h3 className="titles">{title}</h3>
+              {isHover && (
+                <IconEdit onClick={handleEditForm}/>
+              )}
+          </div>
         </Card.Title>
         <Card.Body>
           {isEnrichmentInfoLoading ? (
@@ -701,7 +720,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     isEnrichmentProductsListLoading,
     setterPlatformLoader,
     blockEnrichmentProduct,
-    displayEnrichmentComments,
+    displayEnrichmentComments
   } = useEnrichmentContext();
   const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);

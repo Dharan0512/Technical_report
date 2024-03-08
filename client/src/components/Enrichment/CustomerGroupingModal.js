@@ -19,7 +19,6 @@ const notifyError = (str) => {
 
 const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   console.log("customerGroupingIds", ids);
-  const { handleObjChange, nameLabel } = useHandleObjChange();
   const [currentItems, setCurrentItems] = useState(null);
   const [pageCount, setPageCount] = useState(0);
   const {
@@ -38,6 +37,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     getEnrichmentIdData,
     productGroupOptionList,
     retreiveFromProductGroupList,
+    laraPartnerIsNext,
   } = useEnrichmentContext();
   const { id } = getEnrichmentIdData;
   // Here we use item offsets; we could also use page offsets
@@ -75,29 +75,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     const newOffset = (event.selected * itemsPerPage) % 15;
     setItemOffset(newOffset);
   };
-  const handlePageControlClick = (e) => {
-    const switcher = e.target.className;
-    let newPage = currentPage;
-
-    if (switcher.indexOf("previousPage") > -1) {
-      newPage = currentPage - 1;
-    } else {
-      newPage = currentPage + 1;
-    }
-
-    let lowerBound;
-    let upperBound;
-    if (newPage) {
-      lowerBound = (newPage - 1) * 10;
-      upperBound = newPage * 10 - 1;
-    }
-
-    let rangeStr = `${lowerBound}-${upperBound}`;
-    setRange(rangeStr);
-
-    setCurrentPage(newPage);
-    // fetchDataFromApi({ rangeValue: rangeStr });
-  };
+  
 
   const retrieveProductGroupList = productGroupOptionList.map(
     (value, index) => {
@@ -155,6 +133,65 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   );
   const [apiType, setApiType] = useState("Platform");
   const messageProductCount = 30;
+
+  const handleApiType = (input, meta, type,range="0-7") => {
+    setFilterType(type);
+    //  setInputValue(input);
+    //  if (input.length >= 3) {
+    console.log("handleApiType cgm", input, meta, type,range);
+    if (type === "Partner" || filterType === "Country") {
+      GetPlatformDataLara(
+        {
+          requestId: id,
+          PartnerName: customerValue,
+          Environment: "PROD",
+          UserId: 1001,
+          SearchBy: "PA",
+          Country: countryValue,
+        },
+        range
+      );
+    } else {
+      GetPlatformDataLara(
+        {
+          requestId: id,
+          Environment: "PROD",
+          UserId: 1001,
+          SearchBy: "UO",
+          UoCode: uoCodeValue,
+        },
+        range
+      );
+    }
+    // }
+  };
+
+
+  const handlePageControlClick = (e) => {
+     e.preventDefault();
+    const switcher = e.target.className;
+    let newPage = currentPage;
+
+    if (switcher.indexOf("previousPage") > -1) {
+      newPage = currentPage - 1;
+    } else {
+      newPage = currentPage + 1;
+    }
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = (newPage - 1) * 8;
+      upperBound = newPage * 8 - 1;
+    }
+    
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    console.log("newPage", newPage,currentPage,switcher.indexOf('previousPage')>-1,rangeStr);
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    // fetchDataFromApi({ rangeValue: rangeStr });
+    handleApiType(customerValue, "", apiType,rangeStr);
+  };
 
   const handleGroupPartner = (exisitingProductListMessage) => {
     console.log("partnercodesGrouping id", exisitingProductListMessage);
@@ -232,37 +269,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       setFormData({ ...formData, textarea: "" });
     }
   };
-  const handleApiType = (input, meta, type) => {
-    setFilterType(type);
-    //  setInputValue(input);
-    //  if (input.length >= 3) {
-    console.log("handleApiType cgm", input, meta, type);
-    if (type === "Partner" || filterType === "Country") {
-      GetPlatformDataLara(
-        {
-          requestId: id,
-          PartnerName: customerValue,
-          Environment: "PROD",
-          UserId: 1001,
-          SearchBy: "PA",
-          Country: countryValue,
-        },
-        range
-      );
-    } else {
-      GetPlatformDataLara(
-        {
-          requestId: id,
-          Environment: "PROD",
-          UserId: 1001,
-          SearchBy: "UO",
-          UoCode: uoCodeValue,
-        },
-        range
-      );
-    }
-    // }
-  };
+
   const headerConstant = [
     "",
     "PARTNER CODE",
@@ -431,7 +438,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 {selectedPlatformOption.value <= 2 && (
                   <div className="mt-3">
                     <Button
-                      onClick={() => handleApiType(customerValue, "", apiType)}
+                      onClick={() => handleApiType(customerValue, "", apiType,"0-7")}
                     >
                       Search
                     </Button>
@@ -518,17 +525,29 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                               value={id.partnerDescription.code}
                             ></input>
                           </td>
-                          <td>{id.partnerDescription.code}</td>
-                          <td>{id.partnerDescription.fullName}</td>
                           <td>
+                            <small>
+                              {id.partnerDescription.code}
+                            </small> 
+                          </td>
+                          <td>
+                            <small>
+                              {id.partnerDescription.fullName}
+                            </small>
+                          </td>
+                          <td>
+                            <small>
                             {id.addresses.map((address, addrIndex) => (
                               <div key={addrIndex}>{address.addressLine1}</div>
                             ))}
+                            </small>
                           </td>
                           <td>
+                            <small>
                             {id.addresses.map((address, addressIndex) => (
                               <div key={addressIndex}>{address.town.name}</div>
                             ))}
+                            </small>
                           </td>
                           <td data-bs-toggle="tooltip" data-bs-placement="top">
                             {id.addresses.map((address, addressIndex) => (
@@ -536,7 +555,9 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                                 key={addressIndex}
                                 title={address.country.name}
                               >
+                            <small>
                                 {address.country.code}
+                            </small>
                               </div>
                             ))}
                           </td>
@@ -546,6 +567,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                   </tbody>
                 </Table>
               </div>
+              {/* pagination */}
               <div className=" d-flex justify-content-end">
                 {/* ------- */}
                 <div className="pagination-container">
@@ -555,11 +577,11 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                       onClick={handlePageControlClick}
                       disabled={currentPage === 1}
                     >
-                      {"<< Previous"}
+                      {"<< Prev"}
                     </button>
                   </div>
-                  <div className="pagination-pages">
-                    {paginationRange.map((page, index) => (
+                  {/* <div className="pagination-pages"> */}
+                    {/* {paginationRange.map((page, index) => (
                       <input
                         key={index}
                         type="button"
@@ -569,12 +591,13 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                         }`}
                         onClick={(e) => handlePageClick(e)}
                       />
-                    ))}
-                  </div>
+                    ))} */}
+                  {/* </div> */}
+                  {/* TODO: my next btn clicks the reload the page */}
                   <button
                     className="pagination-button switchPage nextPage"
                     onClick={handlePageControlClick}
-                    disabled={paginationRange.length === currentPage}
+                    disabled={!laraPartnerIsNext}
                   >
                     {"Next >>"}
                   </button>

@@ -106,9 +106,15 @@ import {
 
   EXTRACT_BP_CODES_BEGIN,
   EXTRACT_BP_CODES,
-  EXTRACT_BP_CODES_ERROR
-  
+  EXTRACT_BP_CODES_ERROR,
 
+  ONHOLD_ENRICHMENT_REQUEST_BEGIN,
+  ONHOLD_ENRICHMENT_REQUEST,
+  ONHOLD_ENRICHMENT_REQUEST_ERROR,
+
+  GET_AUDIT_ENRICHMENT_REQUEST_BEGIN,
+  GET_AUDIT_ENRICHMENT_REQUEST,
+  GET_AUDIT_ENRICHMENT_REQUEST_ERROR,
 } from "./enrichmentAction";
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
@@ -148,6 +154,7 @@ export const initialState = {
   projectFilterPartnerCode: [],
   // lara array data
   laraPartnerData: [],
+  laraPartnerIsNext: false,
   // projectFilterPlaform: [],
   loaScopeFilterOption: [],
   statusFilterOption: [],
@@ -979,6 +986,7 @@ const EnrichmentProvider = ({ children }) => {
       }
     } catch (error) {
       const errorMsg = error.response.data;
+      console.log("errorMsg",errorMsg)
       dispatch({
         type: GROUPL1_PRODUCTS_EXISTING_LIST_ERROR,
         payload: { ...state, errorMsg },
@@ -1473,6 +1481,57 @@ const EnrichmentProvider = ({ children }) => {
     } 
   }
 
+  const onHoldEnrichmentRequest = async(body)=>{
+      try {
+           dispatch({
+            type: ONHOLD_ENRICHMENT_REQUEST_BEGIN,
+            payload: { ...state },
+          });
+      const response = await axiosInstance.patch(
+        enrichmentApi.updateEnrichmentCommentsAPI(body.commentId),
+        body
+      );
+      const data = response.data;
+      console.log("data", data);
+      const successMsg = "AP code created successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: ONHOLD_ENRICHMENT_REQUEST,
+          payload: {
+            ...state,
+            successMsg,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+        }, 1000);
+      }
+      console.log("response", response);
+    } catch (error) {
+      console.log("error", error);
+      const errorMsg = error;
+      dispatch({
+        type: ONHOLD_ENRICHMENT_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+
+  const CancelEnrichmentRequest = async()=>{
+
+  }
+  const GetAuditLogsEnrichmentRequest = async()=>{
+
+  }
+  const GetEmailLogsEnrichmentRequest = async()=>{
+
+  }
   const contextValue = useMemo(
     () => ({
       ...state,
@@ -1529,6 +1588,8 @@ const EnrichmentProvider = ({ children }) => {
       addEnrichmentComments,
       editEnrichmentComments,
       enrichmentExtractBpCodes,
+      onHoldEnrichmentRequest,
+
     }),
     [
       state,
@@ -1582,7 +1643,8 @@ const EnrichmentProvider = ({ children }) => {
       displayEnrichmentComments,
       addEnrichmentComments,
       editEnrichmentComments,
-      enrichmentExtractBpCodes
+      enrichmentExtractBpCodes,
+      onHoldEnrichmentRequest,
     ]
   );
   return (

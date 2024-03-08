@@ -73,7 +73,11 @@ export const enrichmentApi = {
     },
     enrichmentExtractBpCodesAPI: ()=>{
       return `/api/apienrichment/codes/extraction`
-    }
+    },
+    onHoldEnrichmentRequestAPI: (id)=>{
+      return `/api/apienrichment/onhold/${id}`
+    },
+    
 }
 
 export const enrichmentFilterListApi = {

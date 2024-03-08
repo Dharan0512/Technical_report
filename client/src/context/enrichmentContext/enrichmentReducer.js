@@ -119,7 +119,10 @@ import {
   UPDATE_ENRICHMENT_COMMENTS_ERROR,
   EXTRACT_BP_CODES_BEGIN,
   EXTRACT_BP_CODES,
-  EXTRACT_BP_CODES_ERROR
+  EXTRACT_BP_CODES_ERROR,  
+  ONHOLD_ENRICHMENT_REQUEST_BEGIN,
+  ONHOLD_ENRICHMENT_REQUEST,
+  ONHOLD_ENRICHMENT_REQUEST_ERROR,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -609,7 +612,8 @@ const enrichmentReducer = (state, action) => {
  if(action.type === GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN){
   return{
     ...state,
-    isProductDetailLoading: true
+    isProductDetailLoading: true,
+    existingProductListInEnrichProduct:[]
   }
  }
 
@@ -624,6 +628,8 @@ const enrichmentReducer = (state, action) => {
  if(action.type === GROUPL1_PRODUCTS_EXISTING_LIST_ERROR){
   return{
     ...state,
+    showAlert: true,
+    alertMsg: [action.payload.errorMsg] 
 
   }
  }
@@ -879,7 +885,8 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       isAddPartnerLoading: false,
-     laraPartnerData : action.payload.platformFilter.data
+      laraPartnerData : action.payload.platformFilter.data,
+      laraPartnerIsNext: action.payload.platformFilter.next,
     }
   }
 
@@ -1023,11 +1030,27 @@ const enrichmentReducer = (state, action) => {
   if(action.type === EXTRACT_BP_CODES_ERROR){
     return{
       ...state,
-      alertMsg:action.payload.errorMsg,
+      alertMsg:[action.payload.errorMsg],
       showAlert: true
     }
   }
-  
+  if(action.type === ONHOLD_ENRICHMENT_REQUEST_BEGIN){
+    return{
+      ...state,
+    }
+  }
+  if(action.type === ONHOLD_ENRICHMENT_REQUEST){
+    return{
+      ...state,
+      alertMsg:[action.payload.errorMsg],
+      showAlert: true
+    }
+  }
+  if(action.type === ONHOLD_ENRICHMENT_REQUEST_ERROR){
+    return{
+      ...state,
+    }
+  }
 };
 
 export default enrichmentReducer;

@@ -344,12 +344,13 @@ const getGroupingExisitingProducts = async(req, res)=>{
   // const partnerCode = "API0009832"; //ap code
   // const productId = "15"; //partner codes
   // const requestId = "3"
-  const {partnerCode, productId, requestId} = req.query
+  const {partnerCode, productId, requestId,AffiliateNameContains} = req.query
   
-  console.log(req.query,req.headers.range)
+  console.log("getExisitingProducts",req.query,req.headers.range)
   try {
     const response = await retrieverAuthToken();
     const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/${requestId}/partners/${partnerCode}/overview/${productId}`,{
+      params:{AffiliateNameContains:AffiliateNameContains},
       headers:{
         "Content-Type": "application/json",
         Authorization: `Bearer ${response.access_token}`,
@@ -813,6 +814,60 @@ const getBpPairsExtraction = async (req, res)=>{
   }
 }
 
+// onhold enrichment request
+const onHoldEnrichment = async (req, res)=>{
+  const query = req.body
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.patch(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests/${query.id}/block`,query,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("response create Existiing",apiResponse.data,apiResponse.headers)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+
+    res.status(status).json(errorMsg)
+  }
+}
+
+// audit log enrichment request
+const getAuditLogs = async(req, res)=>{
+  const query = req.params
+  console.log("query",query)
+  try {
+    const response = await retrieverAuthToken() 
+    const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests/${query.id}/auditlog`,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`,
+        // range: req.headers.range
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("get display ap code",apiResponse.headers)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,error.response)
+    res.status(status).json(errorMsg)
+  }
+}
+
+// cancel enrichment request
+
+// email logs enrichment
+
+
 export {
   getEnrichmentRequest,
   getEnrichmentRequestDummy,
@@ -843,5 +898,7 @@ export {
   addEnrcihmentComments,
   updateEnrcihmentComments,
   getBpCodesExtraction,
-  getBpPairsExtraction
+  getBpPairsExtraction,
+  onHoldEnrichment,
+  getAuditLogs
 }

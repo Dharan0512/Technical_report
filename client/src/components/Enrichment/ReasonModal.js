@@ -10,7 +10,7 @@ import DatePicker from 'react-date-picker';
 import { formatDate, getCurrentDate } from '../../utils/formatedDates';
 // import FeaturesDate_picker from '../Common/FeaturesDate_picker';
 const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
-  const {unblockEnrichProduct,cancelEnrichmentProduct,blockEnrichmentProduct,deleteGroupLevelExistingList,displayCustomerAPCodeDetails,isPlatformGroupLoading,showAlert} = useEnrichmentContext()
+  const {onHoldEnrichmentRequest,unblockEnrichProduct,cancelEnrichmentProduct,blockEnrichmentProduct,deleteGroupLevelExistingList,displayCustomerAPCodeDetails,isPlatformGroupLoading,showAlert} = useEnrichmentContext()
   const customStyles = {
     control: (provided, state) => ({
       ...provided,
@@ -31,7 +31,8 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
     //   padding: '12px', // Adjust the padding for the clear button
     // })
   };
-  const [formData, setFormData] = useState({productId:ids.prodId.toString(),requestId:ids.reqId.toString(),userId:"1001"});
+  const [formData, setFormData] = useState({productId:ids?.prodId.toString(),requestId:ids?.reqId.toString(),userId:"1001"});
+  const [requestForm, setRequestForm] = useState({userId:"1001"});
   const [limitReached, setLimitReached] = useState(false);
   const [valueFrom, onChangeFrom] = useState(new Date());
   const options = [
@@ -45,6 +46,15 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
    const [suggestions, setSuggestions] = useState(options);
   const [charCount, setCharCount] = useState(0);
   // const {} = data;
+
+  const handleTitle = (type)=>{
+    switch(type){
+      case 'onHold':
+        return 'OnHold Reason'
+      default:
+        return `${type} Reason` 
+    }
+  }
   const api = (str)=>{
     switch(str){
       case "Delete":
@@ -61,6 +71,9 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
         break;
       case "Unblock":
         unblockEnrichProduct(formData)
+        break;
+      case 'onHold':
+        onHoldEnrichmentRequest({...data,reasonParty:"",reason:"",updatedAt:"",userId:requestForm.userId,requestId:ids.prodId})
         break;
       default:
         break;
@@ -86,6 +99,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
   const handleSelectStatus = (e,label)=>{
     console.log("select status",e,label)
     if(label.action === "clear" && e === null){
+      // if()
       setFormData({...formData,[label.name]:""})
     }else{
       setFormData({...formData,[label.name]:e.value})
@@ -112,7 +126,7 @@ useEffect(()=>{
         <Modal.Title className="text-center w-100">
           <div className='d-flex justify-content-between align-items-center'>
             <div style={{marginLeft:"35px"}}>
-            <h2>{type} Reason</h2>
+            <h2>{handleTitle(type)}</h2>
             </div>
           <div>
             <span onClick={() => onClose()}>
@@ -137,6 +151,7 @@ useEffect(()=>{
                 required
                 isSearchable
                 isClearable
+                id='reasonParty'
               />
           </div>
           )}
@@ -148,12 +163,13 @@ useEffect(()=>{
             {/* <TextArea label={"Reason"} reason={`Enter the reason for ${reason} product`} btnCmd={"Delete"} handleSubmit={()=>api(type)}/> */}
              <textarea style={{width: "400px", height: "110px"}} className='form-control' 
                name={`${type.toLowerCase() === "unblock" ? "unblockReason" : `${type.toLowerCase()}edReason`}`}
-              onChange={handleInputChange} disabled={false} minLength={3} maxLength={1000}>
+              onChange={handleInputChange} disabled={false} minLength={3} maxLength={1000} id='reason'>
+                
               </textarea>
               {!limitReached && (
             <div className="mt-1">
               <i>
-               {`Enter the reason for ${reason} product, should contain 10 character`}
+               {`Enter the reason for ${reason} ${type ==="onHold" || type ==="cancel" ? 'request' : 'product'}, should contain 10 character`}
               </i>
             </div>
           )}

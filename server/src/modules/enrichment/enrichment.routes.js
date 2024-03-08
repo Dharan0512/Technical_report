@@ -31,7 +31,9 @@ import {
     updateEnrcihmentComments,
     displayEnrichmentComments,
     getBpCodesExtraction,
-    getBpPairsExtraction
+    getBpPairsExtraction,
+    onHoldEnrichment,
+    getAuditLogs
 } from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode } from "../common/commonApiControllers.js";
 
@@ -105,6 +107,20 @@ router.route("/apienrichment/comments").post(addEnrcihmentComments)
 // extraction
 router.route("/apienrichment/codes/extraction").get(getBpCodesExtraction)
 router.route("/apienrichment/pairs/extraction").get(getBpPairsExtraction)
+
+/* swagger: To On hold the enrichment request */ 
+router.route("/apienrichment/onhold/:id").patch(onHoldEnrichment);
+
+/* swagger: To audit log enrichment request */ 
+router.route("/apienrichment/auditlog/:id").get(getAuditLogs);
+
+/* swagger: */
+router.route("/apienrichment/cancel")
+
+/* swagger: */
+router.route("/apienrichment/emailLog/:id")
+
+
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)
 
