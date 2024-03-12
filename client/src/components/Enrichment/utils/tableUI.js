@@ -89,6 +89,13 @@ const handleStatus = (data)=>{
           </>
         )
         break;
+      case "On-hold":
+        return(
+          <>
+            <span class="status status-orange"><small>{data}</small></span>
+          </>
+        )
+        break;
       default:
         return(<>{data}</>)
     }

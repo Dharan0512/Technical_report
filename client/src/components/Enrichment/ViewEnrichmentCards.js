@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Button, Card, Dropdown, Form, Modal, Table } from "react-bootstrap";
+import { Button, Card, Dropdown, Form, Modal, Spinner, Table } from "react-bootstrap";
 import DescriptonList from "../Common/Description/DescriptonList";
 import Description from "../Common/Description/Description";
 import {
@@ -36,6 +36,7 @@ import { saveAs } from "file-saver";
 import axios from "axios";
 import e from "cors";
 import { ModalClose } from "./utils/modalClose";
+import EditForm from "./EditForm";
 
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
@@ -47,7 +48,7 @@ const notify = (message, type = null) => {
 };
 
 export const EnrichmentInformationCard = ({ title }) => {
-  const { getEnrichmentIdData, isInProgress, isEnrichmentInfoLoading } =
+  const { getEnrichmentIdData, isInProgress, isEnrichmentInfoLoading,isLoading,setColor } =
     useEnrichmentContext();
   const {
     id,
@@ -89,6 +90,8 @@ export const EnrichmentInformationCard = ({ title }) => {
     case "New":
       statusText = ["blue", status];
       break;
+    case "On-hold":
+      statusText = ["orange", status];
     default:
       break;
   }
@@ -106,15 +109,17 @@ export const EnrichmentInformationCard = ({ title }) => {
     );
   };
 
-  useEffect(() => {}, [isInProgress]);
+  useEffect(() => {
+  }, [isInProgress]);
   return (
     <>
+    {showModal && <EditForm onClose={()=>{setShowModal(false)}}/>}
       <Card  onMouseOver={handleIsHover}  onMouseOut={handleIsHoverOut}>
         <Card.Title>
           <div className="d-flex justify-content-between">
               <h3 className="titles">{title}</h3>
               {isHover && (
-                <IconEdit onClick={handleEditForm}/>
+                <IconEdit onClick={handleEditForm} className="icon-eye"/>
               )}
           </div>
         </Card.Title>
@@ -423,7 +428,7 @@ export const DataExtraction = ({ title }) => {
     loaScope,
     status,
     createdAt,
-    updatedAt,
+     updatedAt,
     loaCreationDate,
     loaSignedDate,
     platformApCode,
@@ -434,15 +439,20 @@ export const DataExtraction = ({ title }) => {
   const [countryValue, setCountryValue] = useState("");
   const [isFrighted, setIsFrighted] = useState("N");
   const [validated, setValidated] = useState(false);
+  const [isLoading, setIsLoading] = useState(false)
+  const [isFileDownload,setIsFileDownload] = useState(false)
 
   const checkMandatoryFields = () => {
-    return customerValue.length > 3 ? true : false;
+    console.log("customer Value",customerValue)
+    return customerValue && customerValue.length > 3 ? true : false;
   };
   // enrichmentExtractBpCodes({Name: customerName,Country:"India",UserId:1001,RequestId: id})
   const downloadExcel = async () => {
-    if (checkMandatoryFields) {
+    setIsFileDownload(false)
+    if (checkMandatoryFields && customerValue) {
       try {
-        setValidated(true);
+        setValidated(false)
+        setIsLoading(true)
         const response = await axios.get(
           "http://localhost:4000/api/apienrichment/codes/extraction",
           {
@@ -463,6 +473,8 @@ export const DataExtraction = ({ title }) => {
           blob,
           `List of Extraction BP Codes_${customerName.toLowerCase()}.xlsx`
         );
+        setIsLoading(false)
+        setIsFileDownload(false)
       } catch (error) {
         // notify(error.response.data,"red")
         console.error("Error downloading Excel file:", error);
@@ -475,16 +487,19 @@ export const DataExtraction = ({ title }) => {
           const jsonError = JSON.parse(text);
           notify(jsonError.errors[0], "red");
         };
+        setIsLoading(false)
         reader.readAsText(error.response.data);
       }
     } else {
-      setValidated(false);
+      setValidated(true);
+      setIsFileDownload(false)
     }
   };
 
   const downloadPolPodExcell = async () => {
     if (isPolPodEnable) {
       if (platformApCode && customerApCode) {
+          setIsFileDownload(false)
         try {
           const response = await axios.get(
             "http://localhost:4000/api/apienrichment/pairs/extraction",
@@ -507,6 +522,7 @@ export const DataExtraction = ({ title }) => {
             blob,
             `List of POLPOD Extraction_${customerName.toLowerCase()}.xlsx`
           );
+          setIsFileDownload(true)
         } catch (error) {
           console.error("Error downloading POL-POD Excel file:", error);
         // Assuming error.response.data is a blob
@@ -557,6 +573,11 @@ export const DataExtraction = ({ title }) => {
     setShowModal(false);
   };
 
+  useEffect(()=>{
+    if(!isLoading && isFileDownload){
+      setShowModal(false)
+    }
+  },[isLoading])
   return (
     <>
       {showModal && (
@@ -615,7 +636,10 @@ export const DataExtraction = ({ title }) => {
                     onClick={downloadExcel}
                     className="mt-4"
                   >
-                    Download
+                    <span className="px-2">
+                        Download 
+                    </span>
+                        {isLoading ? <Spinner animation="border" /> : null}
                   </Button>
                 </div>
               </Form>
@@ -674,7 +698,7 @@ export const DataExtraction = ({ title }) => {
             </span>
           </div>
           <div
-            className="d-flex"
+            className="d-flex form-check form-switch"
             data-bs-toggle="tooltip"
             data-bs-placement="top"
             title="Default as No"
@@ -685,6 +709,7 @@ export const DataExtraction = ({ title }) => {
             <input
               type="checkbox"
               aria-label="frighted checkbox"
+              role="switch"
               id="isFrighted"
               name="isFrighted"
               className="form-check-input"
@@ -1000,18 +1025,20 @@ export const ProductViewEnrichmentTable = ({ title }) => {
         <Card.Body>
           {/* <Table className="table card-table table-vcenter table-hover table-bordered" style={{display: "block",width:"100%"}} > */}
           <div
+          className="table-container"
             style={{
               maxHeight: "300px",
               overflowY: "scroll",
               overflow:
-                displayEnrichmentProductsList.length <= 3 ? "visible" : "auto",
-            }}
+                displayEnrichmentProductsList.length <= 3 ? "visible" : "hidden",
+            }
+          }
           >
             <Table
               className={`table card-table table-vcenter table-bordered ${
                 !isEnrichmentProductsListLoading && "table-hover"
-              }`}
-              style={{ overflowX: "hidden" }}
+              }table-responsive` }
+              style={{ overflowX: "hidden"}}
             >
               <thead
                 style={{

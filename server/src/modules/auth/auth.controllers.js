@@ -123,6 +123,7 @@ const ldapLoginApi = async(req, res)=>{
     res.status(status).json(errorMsg)
   }
 } 
+
 // module.exports = {
 //     setRedirectURL,
 //     callback,

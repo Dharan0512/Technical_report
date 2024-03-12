@@ -63,6 +63,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const [customerValue, setCustomerValue] = useState("");
   const [countryValue, setCountryValue] = useState("");
   const [uoCodeValue, setUoCodeValue] = useState("");
+  const [productGroupValue,setProductGroup] = useState({})
 
   // pagination
   const totalCount = 10;
@@ -151,7 +152,15 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         },
         range
       );
-    } else {
+    }
+    else if(type === "ProductGroup"){
+        retreiveFromProductGroupList({
+          partnerCode: displayCustomerAPCodeDetails.code,
+          Application: productGroupValue.applicationValue,
+          Message: productGroupValue.messageValue,
+        },range);
+    }
+    else {
       GetPlatformDataLara(
         {
           requestId: id,
@@ -185,7 +194,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     }
     
     let rangeStr = `${lowerBound}-${upperBound}`;
-    console.log("newPage", newPage,currentPage,switcher.indexOf('previousPage')>-1,rangeStr);
+    console.log("newPage", newPage,currentPage,switcher.indexOf('previousPage')>-1,rangeStr,apiType);
     setRange(rangeStr);
 
     setCurrentPage(newPage);
@@ -281,6 +290,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   // const handleRetrieveFromProductOptions =
   const handleRetrieveFromProductGroup = (value) => {
     const [applicationValue, messageValue] = value.idValue;
+    setProductGroup({applicationValue,messageValue})
     console.log(
       "handleRetrieveFromProduct?",
       value,
@@ -292,7 +302,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       partnerCode: displayCustomerAPCodeDetails.code,
       Application: applicationValue,
       Message: messageValue,
-    });
+    },range);
   };
 
   useEffect(() => {
@@ -315,22 +325,21 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   }, [isPlatformGroupLoading]);
 
   useEffect(() => {
-    console.log(
-      "selectedPlatformOption",
-      selectedPlatformOption,
-      laraPartnerData
-    );
-    switch (selectedPlatformOption.label) {
-      case "Partner Details":
+    switch (selectedPlatformOption.value) {
+        case 1:
         setApiType("Partner");
         break;
-      case "UO Code":
-        setApiType("UO");
+        case 2:
+          setApiType("UO");
         break;
-      case "Retreive from Product Group":
-        setApiType("ProductGroup");
+        case 3:
+          setApiType("ProductGroup");
         break;
     }
+          console.log(
+            "selectedPlatformOption",
+           apiType,selectedPlatformOption
+          );
   }, [selectedPlatformOption]);
   return (
     <Modal show onHide={onClose} fullscreen backdrop="static">

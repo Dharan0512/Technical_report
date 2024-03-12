@@ -4,7 +4,8 @@ import {
   Button,
   Form,
   Row,
-  Col
+  Col,
+  Spinner
 } from "react-bootstrap";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import {toast} from "react-toastify"
@@ -102,7 +103,7 @@ const CreateAPCodeModal = ({ onClose, data }) => {
  */
 
 const CreateNew = () => {
-  const { getEnrichmentIdData, createNewAPCode } = useEnrichmentContext();
+  const { getEnrichmentIdData, createNewAPCode,isLoading } = useEnrichmentContext();
   const { customerName, id, platformName } = getEnrichmentIdData;
 
   const [customerValue, setCustomerValue] = useState(customerName);
@@ -208,7 +209,10 @@ const CreateNew = () => {
 
         <div className="mt-4 d-flex justify-content-center">
           <button className="btn btn-danger" onClick={handleSubmit}>
-            Create New
+            <span className="px-2">
+              Create New
+            </span>
+             {isLoading ? <Spinner animation="border" /> : null}
           </button>
         </div>
       </Row>
@@ -219,7 +223,7 @@ const CreateNew = () => {
 
 const ExistingAPCodeCreation = ()=>{
   const [ApCode, setApCode] = useState("");
-  const {createExistingAPCode,getEnrichmentIdData} = useEnrichmentContext()
+  const {createExistingAPCode,getEnrichmentIdData,isLoading} = useEnrichmentContext()
   const {id} = getEnrichmentIdData
   // retreive userID
   const userId = 1001;
@@ -246,7 +250,12 @@ const ExistingAPCodeCreation = ()=>{
         </div>
         
          <div className="mt-3 d-flex justify-content-center" >
-            <button className="btn btn-danger" onClick={(e)=>handleSubmit(e)}> Add Existing </button>
+            <button className="btn btn-danger" onClick={(e)=>handleSubmit(e)}> 
+            <span className="px-2">
+              Add Existing
+            </span>
+             {isLoading ? <Spinner animation="border" /> : null}
+             </button>
           </div>
       </Row>
     </>

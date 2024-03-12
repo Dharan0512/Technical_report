@@ -264,7 +264,7 @@ const EnrichmentTable = () => {
         <div className="col-sm-12">
           <Table
             id="enrichTable"
-            className="table card-table table-vcenter table-hover dataTable"
+            className="table card-table table-vcenter table-hover table-responsive"
             role="grid"
             aria-describedby="ProjectsTable_info"
             cellPadding={0}

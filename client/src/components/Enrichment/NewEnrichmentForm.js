@@ -175,6 +175,7 @@ const NewEnrichmentForm = ({ onClose }) => {
       name: "",
       email: "",
       apCode: "",
+      bpCode: "",
       products: [
         //arr of objects
       ],
@@ -508,6 +509,7 @@ const NewEnrichmentForm = ({ onClose }) => {
               name: newValue.name,
               products: newValue.authorizedApis,
               apCode: newValue.applicativePartnerCode,
+              bpCode: newValue.businessPartnerCode, 
               email:
                 newValue.contacts.length > 1 ? newValue.contacts[0].email : "",
               clientCockpitId: newValue.id,
@@ -559,6 +561,7 @@ const NewEnrichmentForm = ({ onClose }) => {
               name: "",
               products: [],
               apCode: "",
+              bpCode:"",
               email: "",
               clientCockpitId: "",
             },
@@ -628,11 +631,13 @@ const NewEnrichmentForm = ({ onClose }) => {
   ];
 
   const handleRadioAndEnrichmentSelect = (e, index, id) => {
-    setSelectedPlatform(id);
-
-    setTimeout(() => {
-      handleObjChange("platformProductDetails", platformInformationById);
-    }, 100);
+    
+    if(expandedRow === index){
+      setSelectedPlatform(id);
+      setTimeout(() => {
+        handleObjChange("platformProductDetails", platformInformationById);
+      }, 100);
+    }
   };
 
   const handlePaste = () => {
@@ -1146,7 +1151,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                           <tr>
                             <th></th>
                             <th>NAME</th>
-                            <th>Platform Code</th>
+                            <th>AP Code</th>
                             <th>Email</th>
                             <th>Status</th>
                             <th></th>
@@ -1479,17 +1484,22 @@ const NewEnrichmentForm = ({ onClose }) => {
                   {/*thrid row*/}
                   <Col>
                     <label htmlFor="loaScope" className="new-form">
-                      Third Party Name
+                      Platform Name
                     </label>
                   </Col>
                   <Col>
                     <label htmlFor="loaSignedDate" className="new-form">
-                      Third Party Email
+                      Platform Email
                     </label>
                   </Col>
                   <Col>
                     <label htmlFor="loaCreationDate" className="new-form">
-                      Third Party AP Code
+                      Platform AP Code
+                    </label>
+                  </Col>
+                  <Col>
+                    <label htmlFor="platformBpCode" className="new-form">
+                      Platform BP Codes 
                     </label>
                   </Col>
                 </Row>
@@ -1536,12 +1546,27 @@ const NewEnrichmentForm = ({ onClose }) => {
                       required
                     />
                   </Col>
+                   <Col>
+                    <Form.Control
+                      as={"input"}
+                      className="form-inputbox"
+                      id="thirdPartyBpCode"
+                      name="thirdPartyBpCode"
+                      onChange={(e) => {
+                        handleObjChange("thirdPartyBpCode", e.target.value);
+                      }}
+                      value={formData.platform.bpCode}
+                      disabled={true}
+                      required
+                    />
+                  </Col>
                 </Row>
                 <Row className="mt-5">
                   {/*fifth row*/}
+                  
                   <Col>
-                    <label htmlFor="loaScope" className="new-form">
-                      Third Party products
+                    <label htmlFor="platformproducts" className="new-form">
+                      Platform products
                     </label>
                   </Col>
                 </Row>

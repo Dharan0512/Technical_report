@@ -1,0 +1,21 @@
+{
+	"message": "User Logged in Successfully",
+	"loggedInTime": "2024-01-30T11:30:49.7927917+00:00",
+	"user": {
+		"name": "MDR.DRB@cma-cgm.com",
+		"id": 1129,
+		"permissions": [
+			"SUPER-USER",
+			"REPORTS-MANAGEMENT",
+			"L3-SUPPORT",
+			"REPORTS-RO",
+			"REPORTS-RO-MEI",
+			"REPORTS-L3",
+			"CAMPAIGN-MANAGEMENT",
+			"PROJECTS_READONLY",
+			"PROJECTS_FULLACCESS",
+			"PRICING",
+			"REPORTS-READONLY"
+		]
+	}
+}

@@ -1,44 +1,42 @@
 import React, { useState } from 'react'
-import { IconMailFilled, IconPlayerPlayFilled } from '@tabler/icons-react'
 import { Button } from 'react-bootstrap'
-import { IconPlayerPauseFilled,IconCircleXFilled,IconReportAnalytics   } from '@tabler/icons-react'
-const RequestController = ({type,onChange}) => {
-  const handleIcon = (type) => {
-    switch (type) {
-        case 'onHold':
-            return <IconPlayerPauseFilled/>;
-        case 'cancel':
-            return <IconCircleXFilled/>;
-        case 'auditLogs':
-            return <IconReportAnalytics/>;
-        case 'emailLogs':
-            return <IconMailFilled/>;
-        default:
-            return null;
-    }
-  }
-  const handleTooltip = (type)=>{
-     switch (type) {
-        case 'onHold':
-            return "Mark as On-Hold";
-        case 'cancel':
-            return "Cancel Request";
-        case 'auditLogs':
-            return "Audit Logs";
-        case 'emailLogs':
-            return "Email Logs";
-        default:
-            break;
-    }
-  }
+import { IconPlayerPauseFilled,IconReportAnalytics,IconX,IconMailFilled,IconPlayerPlayFilled   } from '@tabler/icons-react'
+
+const RequestController = ({ type, onChange }) => {
+  const getIcon = (requestType) => {
+    const icons = {
+      onHold: <IconPlayerPauseFilled />,
+      cancel: <IconX style={{ strokeWidth: 3 }} />,
+      auditLogs: <IconReportAnalytics />,
+      emailLogs: <IconMailFilled />,
+      resume: <IconPlayerPlayFilled/>
+    };
+    return icons[requestType] || null;
+  };
+
+  const getTooltip = (requestType) => {
+    const tooltips = {
+      onHold: "Mark as On-Hold",
+      cancel: "Cancel Request",
+      auditLogs: "Audit Logs",
+      emailLogs: "Email Logs",
+      resume: "Resume Enrichment Request"
+    };
+    return tooltips[requestType];
+  };
+
   return (
-    <>
-        <Button className='rounded-circle' size='lg' 
-            onClick={onChange} data-bs-toggle="tooltip" data-bs-placement="bottom" title={handleTooltip(type)}>
-            {handleIcon(type)}
-        </Button>
-    </>
-  )
-}
+    <Button
+      className="rounded-circle"
+      size="lg"
+      onClick={onChange}
+      data-bs-toggle="tooltip"
+      data-bs-placement="bottom"
+      title={getTooltip(type)}
+    >
+      {getIcon(type)}
+    </Button>
+  );
+};
 
 export default RequestController

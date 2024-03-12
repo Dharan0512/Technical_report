@@ -9,21 +9,66 @@ import {
   faHandshake,
   faPlusCircle,
 } from "@fortawesome/free-solid-svg-icons";
-import { Link } from 'react-router-dom';
+import { Link} from 'react-router-dom';
 import RequestController from '../Common/RequestController';
 import ReasonModal from './ReasonModal';
+import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
+import LogsModal from '../Common/LogsModal';
 const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = false, flag, visibleOption=true}) => {
+  const {getEnrichmentIdData,getEmailLogsEnrichmentRequest,enrichmentAuditLogList,getAuditLogsEnrichmentRequest} = useEnrichmentContext()
+  const {status} = getEnrichmentIdData
   const [Modal, setModal] = useState(false)
+  const [LogModal,setLogModal] = useState(false)
+  const [cancelModal,setCancelModal] = useState(false)
+  const [emailLogModal, setEmailLogModal] = useState(false)
+
+  const headData = [
+  "EVENT ID",
+  "EVENT CATEGORY",
+  "EVENT",
+  "IP",
+  "USER",
+  "CREATED AT",
+  "DATA",
+  "",
+];
+  const emailHeadData = [
+    "ID",
+    "SUBJECT",
+    "EMAIL TO",
+    "SENT",
+    "UPDATED AT"
+  ]
   const handleOnHold = ()=>{
     setModal(true) 
-    // OnHoldEnrichmentRequest(id)
     console.log("onHold",id)
   }
 
+  const handleAuditLinks = ()=>{
+  setLogModal(true)
+  getAuditLogsEnrichmentRequest(id,"0-7")
+  console.log("auditLinks")
+}
+ const handleCancel = ()=>{
+  setCancelModal(true)
+ }
+ const handleEmail = ()=>{
+   setEmailLogModal(true)
+  //  getEmailLogsEnrichmentRequest(id,"0-7")
+   getEmailLogsEnrichmentRequest({id,range:"0-7"})
+ }
+
+ const handleEmailLogBody = ()=>{
+  const {id, subject, emailTo, sent, updatedAt} = enrichmentAuditLogList;
+  console.log("handleEmailLogBody",id, subject, emailTo, sent, updatedAt)
+ }
 
   return (
     <>
-        {Modal && (<ReasonModal onClose={()=>setModal(false)} reason='onHold' type={"onHold"}/>)}
+        {Modal && (<ReasonModal onClose={()=>setModal(false)} reason={status === 'On-hold'?'Resume':'Block'} type={status === 'On-hold'?'Resume':'onHold'}/>)}
+        {LogModal && (<LogsModal onClose={()=>setLogModal(false)} title={"Audit Logs"} header={headData} bodyData={enrichmentAuditLogList?.data} handleApi={getAuditLogsEnrichmentRequest} type={"audit"}/>)}
+        {emailLogModal && <LogsModal onClose={()=>setEmailLogModal(false)} title={"Email Logs"} header={emailHeadData} handleApi={getEmailLogsEnrichmentRequest} type={"email"}/>}
+        {cancelModal && (<ReasonModal onClose={()=>setCancelModal(false)} reason={"Cancel"} type={"CancelRequest"}/>) }
         <Card className='d-flex title-align' id='enrichmentPageTitle' style={{height: "80px"}}>
             <div className='d-flex mt-4 mx-3 justify-content-between' >
               <div className='d-flex'>
@@ -36,10 +81,14 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
               </div>
               {/* <div style={{marginLeft: "42%"}}> */}
               <div className='d-flex align-items-center mb-3' style={{gap:"0px 10px"}}>
+                {status === "On-hold"?
+                  <RequestController type={"resume"} onChange={handleOnHold}/>
+                :
                   <RequestController type={"onHold"} onChange={handleOnHold}/>
-                  <RequestController type={"auditLogs"} onChange={handleOnHold}/>
-                  <RequestController type={"emailLogs"}/>
-                  <RequestController type={"cancel"}/>
+                }
+                  <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>
+                  <RequestController type={"emailLogs"} onChange={handleEmail}/>
+                  <RequestController type={"cancel"} onChange={handleCancel}/>
                 <Link to={"/enrichment"}>
                   <Button className='btn btn-block' size='xl'>Manage Enrichment</Button> 
                 </Link>

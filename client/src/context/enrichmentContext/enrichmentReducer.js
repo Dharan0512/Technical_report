@@ -3,22 +3,28 @@ import {
   DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR,
   DISPLAY_ALL_ENRICHMENT_REQUEST_CLEAR,
   DISPLAY_ALL_ENRICHMENT_REQUEST,
+
   HANDLE_COLUMN_CHANGE,
   HANDLE_COLUMN_CHANGE_DEFAULT,
   HANDLE_COLUMN_DRAG_CHANGE,
   HANDLE_LOADER,
   HANDLE_PAGE_LOAD,
+
   HANDLE_ENRICHMENT_FILTER,
   HANDLE_ENRICHMENT_FILTER_CLEAR,
+
   GET_PROJECTLIST_FILTEROPTION_BEGIN,
   GET_PROJECTLIST_FILTEROPTION,
   GET_PROJECTLIST_FILTEROPTION_ERROR,
   GET_PROJECTLIST_BPCODE_FILTEROPTION,
+
   GET_ENRICHMENT_FILTER_OPTION_BEGIN,
   GET_ENRICHMENT_FILTER_OPTION,
   GET_ENRICHMENT_FILTER_OPTION_ERROR,
+
   HANDLE_ENRICHMENT_FORM,
   HANDLE_ENRICHMENT_FORM_CLEAR,
+
   GET_PLATFORMLIST_DETAILS_FILL,
   GET_PLATFORMLIST_DETAILS_FILL_ERROR,
   GET_PLATFORMLIST_DETAILS_FILL_CLEAR,
@@ -41,9 +47,11 @@ import {
   HANDLE_FALSE_PROGRESS,
   GET_ENRICHMENT_ID_DATA,
 
+  CREATE_NEW_AP_CODE_BEGIN,
   CREATE_NEW_AP_CODE,
   CREATE_NEW_AP_CODE_ERROR,
 
+  EXISTING_AP_CODE_BEGIN,
   EXISTING_AP_CODE_ERROR,
   EXISTING_AP_CODE,
   DISPLAY_AP_CODE_BEGIN,
@@ -123,6 +131,26 @@ import {
   ONHOLD_ENRICHMENT_REQUEST_BEGIN,
   ONHOLD_ENRICHMENT_REQUEST,
   ONHOLD_ENRICHMENT_REQUEST_ERROR,
+
+  UNBLOCK_ENRICHMENT_REQUEST_BEGIN,
+  UNBLOCK_ENRICHMENT_REQUEST,
+  UNBLOCK_ENRICHMENT_REQUEST_ERROR,
+
+  GET_AUDIT_ENRICHMENT_REQUEST_BEGIN,
+  GET_AUDIT_ENRICHMENT_REQUEST,
+  GET_AUDIT_ENRICHMENT_REQUEST_ERROR,
+
+  GET_EMAIL_LOG_ENRICHMENT_REQUEST_BEGIN,
+  GET_EMAIL_LOG_ENRICHMENT_REQUEST,
+  GET_EMAIL_LOG_ENRICHMENT_REQUEST_ERROR,
+
+  ENRICHMENT_REQUEST_CANCEL_BEGIN,
+  ENRICHMENT_REQUEST_CANCEL,
+  ENRICHMENT_REQUEST_CANCEL_ERROR,
+
+  UPDATE_ENRICHMENT_REQUEST_BEGIN,
+  UPDATE_ENRICHMENT_REQUEST,
+  UPDATE_ENRICHMENT_REQUEST_ERROR
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -475,11 +503,17 @@ const enrichmentReducer = (state, action) => {
   }
 
   
-
+  if(action.type === CREATE_NEW_AP_CODE_BEGIN){
+    return{
+      ...state,
+      isLoading: true
+    }
+  }
 
   if(action.type === CREATE_NEW_AP_CODE){
     return{
       ...state,
+      isLoading: false,
       showApCodeAlert: true,
       // showAlert: true,
       alertMsg: [action.payload.successMsg]
@@ -489,16 +523,24 @@ const enrichmentReducer = (state, action) => {
     console.log("ap code error",action.payload.errorMsg)
     return{
       ...state,
+      isLoading: false,
       showApCodeAlert: true,
       // showAlert: true,
       alertMsg: action.payload.errorMsg
     }
   }
 
+  if(action.type === EXISTING_AP_CODE_BEGIN){
+    return{
+      ...state,
+      isLoading: true
+    }
+  }
 
   if(action.type === EXISTING_AP_CODE_ERROR){
     return{
       ...state,
+      isLoading: false,
       showApCodeAlert: true,
       alertMsg: action.payload.errorMsg
     }
@@ -507,6 +549,7 @@ const enrichmentReducer = (state, action) => {
   if(action.type === EXISTING_AP_CODE){
     return{
       ...state,
+      isLoading: false,
       showApCodeAlert: true,
       alertMsg: [action.payload.successMsg]
     }
@@ -912,7 +955,7 @@ const enrichmentReducer = (state, action) => {
   if(action.type === GET_PRODUCT_GROUP_OPTION){
     return{
       ...state,
-      productGroupOptionList: action.payload.productGroupOption.data
+      productGroupOptionList: action.payload.productGroupOption.data,
     }
   }
 
@@ -935,7 +978,8 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       isAddPartnerLoading: false,
-     laraPartnerData : action.payload.productGroupList.data
+     laraPartnerData : action.payload.productGroupList.data,
+      laraPartnerIsNext: action.payload.productGroupList.next,
     }
   }
 
@@ -1037,18 +1081,150 @@ const enrichmentReducer = (state, action) => {
   if(action.type === ONHOLD_ENRICHMENT_REQUEST_BEGIN){
     return{
       ...state,
+      isLogLoading: true 
     }
   }
   if(action.type === ONHOLD_ENRICHMENT_REQUEST){
     return{
       ...state,
-      alertMsg:[action.payload.errorMsg],
+      isLogLoading: false,
+      alertMsg:[action.payload.successMsg],
       showAlert: true
     }
   }
   if(action.type === ONHOLD_ENRICHMENT_REQUEST_ERROR){
     return{
       ...state,
+      isLogLoading: false,
+      alertMsg:[action.payload.errorMsg],
+      showAlert: true
+    }
+  }
+  if(action.type === UNBLOCK_ENRICHMENT_REQUEST_BEGIN){
+    return{
+      ...state,
+      isLogLoading: true,
+    }
+  }
+  if(action.type === UNBLOCK_ENRICHMENT_REQUEST){
+    return{
+      ...state,
+      isLogLoading: false,
+      alertMsg:[action.payload.successMsg],
+      showAlert: true
+    }
+  }
+  if(action.type === UNBLOCK_ENRICHMENT_REQUEST_ERROR){
+    return{
+      ...state,
+      isLogLoading: false,
+       alertMsg:[action.payload.errorMsg],
+      showAlert: true
+    }
+  }
+
+  if(action.type === GET_AUDIT_ENRICHMENT_REQUEST_BEGIN){
+    return{
+      ...state,
+      isLogLoading: true
+    }
+  }
+
+  if(action.type === GET_AUDIT_ENRICHMENT_REQUEST){
+    return{
+      ...state,
+      isLogLoading: false,
+      enrichmentAuditLogList: action.payload.data,
+
+    }
+  }
+  if(action.type === GET_AUDIT_ENRICHMENT_REQUEST_ERROR){
+    return{
+      ...state,
+      isLogLoading: false,
+      showAlert: true,
+      alertMsg: [action.payload.errorMsg]
+    }
+  }
+
+  if(action.type === GET_EMAIL_LOG_ENRICHMENT_REQUEST_BEGIN){
+    return{
+      ...state,
+      isLogLoading: true,
+    }
+  }
+
+  if(action.type === GET_EMAIL_LOG_ENRICHMENT_REQUEST){
+    console.log("email log",action.payload.data)
+    return{
+      ...state,
+      isLogLoading: false,
+      enrichmentEmailLogList: action.payload.data
+    }
+  }
+    if(action.type === GET_EMAIL_LOG_ENRICHMENT_REQUEST_ERROR){
+    return{
+      ...state,
+      isLogLoading: false,
+      showAlert: true,
+      alertMsg: [action.payload.errorMsg]
+    }
+  }
+
+  if(action.type === ENRICHMENT_REQUEST_CANCEL_BEGIN){
+    return{
+      ...state,
+      isLogLoading: true,
+      showAlert: true,
+      alertMsg: [action.payload.errorMsg]
+    }
+  }
+
+  if(action.type === ENRICHMENT_REQUEST_CANCEL){
+    return{
+      ...state,
+      isLogLoading: false,
+      alertMsg: ["Enrichment Request Cancelled"],
+      showAlert: true,
+      setColor: "green"
+    }
+  }
+
+  if(action.type === ENRICHMENT_REQUEST_CANCEL_ERROR){
+    return{
+      ...state,
+      isLogLoading: false,
+      alertMsg: [action.payload.errorMsg],
+      showAlert: true,
+      setColor: "red" 
+
+    }
+  }
+
+  if(action.type === UPDATE_ENRICHMENT_REQUEST_BEGIN){
+    return{
+      ...state,
+      isLoading: true
+    }
+  }
+
+  if(action.type === UPDATE_ENRICHMENT_REQUEST){
+    return{
+      ...state,
+      isLoading: false,
+      showAlert: true,
+      alertMsg: [action.payload.successMsg],
+      setColor: 'green'
+    }
+  }
+
+  if(action.type === UPDATE_ENRICHMENT_REQUEST_ERROR){
+    return{
+      ...state,
+      isLoading: false,
+      showAlert: true,
+      alertMsg: action.payload.errorMsg,
+      setColor: 'red'
     }
   }
 };

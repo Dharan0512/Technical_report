@@ -33,7 +33,12 @@ import {
     getBpCodesExtraction,
     getBpPairsExtraction,
     onHoldEnrichment,
-    getAuditLogs
+    getAuditLogs,
+    unBlockEnrichment,
+    getEnrichmentAuditLogDummy,
+    cancelEnrichmentRequest,
+    getEmailLogs,
+    updateEnrichmentRequest
 } from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode } from "../common/commonApiControllers.js";
 
@@ -111,17 +116,23 @@ router.route("/apienrichment/pairs/extraction").get(getBpPairsExtraction)
 /* swagger: To On hold the enrichment request */ 
 router.route("/apienrichment/onhold/:id").patch(onHoldEnrichment);
 
+/* swagger: To resume/unblock the enrichment request */ 
+router.route("/apienrichment/unblock/:id").patch(unBlockEnrichment);
+
+
 /* swagger: To audit log enrichment request */ 
 router.route("/apienrichment/auditlog/:id").get(getAuditLogs);
 
 /* swagger: */
-router.route("/apienrichment/cancel")
+router.route("/apienrichment/cancel/:id").delete(cancelEnrichmentRequest)
 
 /* swagger: */
-router.route("/apienrichment/emailLog/:id")
+router.route("/apienrichment/emaillog").get(getEmailLogs)
 
-
+// edit form
+router.route("/apienrichment/request/update/:id").patch(updateEnrichmentRequest)
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)
+router.route("/apienrichmentdummy/auditLog").get(getEnrichmentAuditLogDummy)
 
 export default router;

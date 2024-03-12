@@ -70,6 +70,7 @@ import ViewEnrichmentPage from "./pages/enrichment/ViewEnrichmentPage";
 import ViewDashboard from "./pages/dashboard/ViewDashboard";
 import { useEnrichmentContext } from "./context/enrichmentContext/enrichmentContext";
 import { useLoginContext } from "./context/loginContext/loginContext";
+import { ProtectedRoute,roles } from "./routes";
 
 const App = () => {
 
@@ -87,7 +88,7 @@ const App = () => {
   const [isEnrichmentDropdownOpen, setEnrichmentDropdownOpen] = useState(false);
   const [isL3DropdownOpen, setL3DropdownOpen] = useState(false);
   const { ClearEnrichmentData } = useEnrichmentContext();
-  const { logoutUser } = useLoginContext();
+  const { logoutUser,permissions,userId } = useLoginContext();
   const { id } = useParams(); // to use view enrichment page
 
   // idle-timer
@@ -492,7 +493,7 @@ const App = () => {
                       location.pathname === "/enrichment" ? "active" : ""
                     }
                   >
-                    Manage Onboarding
+                    Manage Enrichment 
                   </NavDropdown.Item>
                   <NavDropdown.Item
                     as={Link}
@@ -501,7 +502,16 @@ const App = () => {
                     //   location.pathname === "/newprojects" ? "active" : ""
                     // }
                   >
-                    New Onboarding
+                    New Enrichment 
+                  </NavDropdown.Item>
+                  <NavDropdown.Item
+                    as={Link}
+                    to="/enrichment"
+                    // className={
+                    //   location.pathname === "/newprojects" ? "active" : ""
+                    // }
+                  >
+                    Enrichment Reports
                   </NavDropdown.Item>
                 </NavDropdown>
                 {/* enrichement onboarding modules end */}
@@ -562,16 +572,29 @@ const App = () => {
                     <Routes>
                       {/* enrichment route */}
                       <Route exact path={"/login"} element={<Login />} />
-                      <Route exact path={"/dashboard"} element={<ViewDashboard/>}/>
+                      <Route exact path={"/dashboard"} element={
+                          // <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ViewDashboard/>
+                          // {/* </ProtectedRoute> */}
+                        }
+                      />
                       <Route
                         exact
                         path={"/enrichment"}
-                        element={<Enrichment />}
+                        element={
+                          // <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <Enrichment />
+                          // {/* </ProtectedRoute> */}
+                        }
                       />
                       <Route
                         exact
                         path={"/enrichment/show/:id"}
-                        element={<ViewEnrichmentPage ids={id} />}
+                        element={
+                          // <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewEnrichmentPage ids={id} />
+                          // </ProtectedRoute>
+                        }
                       />
                     </Routes>
                   </div>

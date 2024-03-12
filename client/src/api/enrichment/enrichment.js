@@ -77,7 +77,25 @@ export const enrichmentApi = {
     onHoldEnrichmentRequestAPI: (id)=>{
       return `/api/apienrichment/onhold/${id}`
     },
-    
+    unBlockEnrichmentRequestAPI: (id)=>{
+      return `/api/apienrichment/unblock/${id}`
+    },
+    enrichmentAuditLogAPI: (id)=>{
+      return `/api/apienrichment/auditLog/${id}`
+    },
+    cancelEnrichmentRequestAPI: (id)=>{
+    return `/api/apienrichment/cancel/${id}`
+   },
+    getEnrichmentEmailLogsAPI: ()=>{
+      return `/api/apienrichment/emaillog`
+    },
+    updateEnrichmentRequestAPI: (id)=>{
+      return `/api/apienrichment/request/update/${id}`
+    },
+    // dummy audit logs
+    dummyAuditLogsAPI: ()=>{
+      return `/api/apienrichmentdummy/auditLog`
+    }
 }
 
 export const enrichmentFilterListApi = {

@@ -39,11 +39,13 @@ import {
   GET_ENRICHMENT_ID_DATA_ERROR,
   GET_ENRICHMENT_ID_DATA_CLEAR,
   CREATE_NEW_ENRICHMENT_REQ_DONE,
+  EXISTING_AP_CODE_BEGIN,
   EXISTING_AP_CODE,
   EXISTING_AP_CODE_ERROR,
   DISPLAY_AP_CODE,
   DISPLAY_AP_CODE_ERROR,
   DISPLAY_AP_CODE_CLEAR,
+  CREATE_NEW_AP_CODE_BEGIN,
   CREATE_NEW_AP_CODE,
   CREATE_NEW_AP_CODE_ERROR,
   CLEAR_ENRICHMENT_DATA,
@@ -115,6 +117,22 @@ import {
   GET_AUDIT_ENRICHMENT_REQUEST_BEGIN,
   GET_AUDIT_ENRICHMENT_REQUEST,
   GET_AUDIT_ENRICHMENT_REQUEST_ERROR,
+
+  GET_EMAIL_LOG_ENRICHMENT_REQUEST_BEGIN,
+  GET_EMAIL_LOG_ENRICHMENT_REQUEST,
+  GET_EMAIL_LOG_ENRICHMENT_REQUEST_ERROR,
+
+  UNBLOCK_ENRICHMENT_REQUEST_BEGIN,
+  UNBLOCK_ENRICHMENT_REQUEST,
+  UNBLOCK_ENRICHMENT_REQUEST_ERROR,
+
+  ENRICHMENT_REQUEST_CANCEL_BEGIN,
+  ENRICHMENT_REQUEST_CANCEL,
+  ENRICHMENT_REQUEST_CANCEL_ERROR,
+
+  UPDATE_ENRICHMENT_REQUEST_BEGIN,
+  UPDATE_ENRICHMENT_REQUEST,
+  UPDATE_ENRICHMENT_REQUEST_ERROR
 } from "./enrichmentAction";
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
@@ -144,6 +162,7 @@ export const initialState = {
     "requestedDate",
     "updatedAt",
   ],
+  isLogLoading: false,
   getAllEnrichmentData: [],
   getAllEnrichmentDataCount: 0,
   enrichmentTableLoading: true,
@@ -191,6 +210,8 @@ export const initialState = {
   isCommentLoading: false,
   showCommentAlert: false,
   isPolPodEnable: false,
+  enrichmentAuditLogList: [],
+  enrichmentEmailLogList:[]
 };
 
 const localhost = "http://localhost:4000";
@@ -743,6 +764,12 @@ const EnrichmentProvider = ({ children }) => {
     console.log("createNewData", data);
 
     try {
+        dispatch({
+        type: CREATE_NEW_AP_CODE_BEGIN,
+        payload: {
+          ...state,
+        },
+      });
       const response = await axiosInstance.post(
         enrichmentApi.createNewAPCodeAPI(),
         data
@@ -782,6 +809,12 @@ const EnrichmentProvider = ({ children }) => {
   // exisiting ap code
   const createExistingAPCode = async (datas) => {
     try {
+      dispatch({
+        type: EXISTING_AP_CODE_BEGIN,
+        payload: {
+          ...state,
+        },
+      })
       const response = await axiosInstance.patch(
         enrichmentApi.createExistingAPCodeAPI(),
         datas
@@ -1301,13 +1334,13 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
-  const retreiveFromProductGroupList = async (query) => {
+  const retreiveFromProductGroupList = async (query,range="0-7") => {
     console.log("retreiveFromProductGroupList is working..", query);
     dispatch({ type: GET_PRODUCT_GROUP_LIST_BEGIN, payload: { ...state } });
     try {
       const groupOption = await axiosInstance.get(
         enrichmentApi.getRetrieveProductGroupList(query.partnerCode),
-        { params: query }
+        { params: query || {} , crossdomain: true, headers: { range: range} }
       );
       const productGroupList = groupOption.data;
       dispatch({
@@ -1482,18 +1515,20 @@ const EnrichmentProvider = ({ children }) => {
   }
 
   const onHoldEnrichmentRequest = async(body)=>{
+    const {requestId, ...bodyData} = body
+    console.log("request id in onhold",requestId,bodyData)
       try {
            dispatch({
             type: ONHOLD_ENRICHMENT_REQUEST_BEGIN,
             payload: { ...state },
           });
       const response = await axiosInstance.patch(
-        enrichmentApi.updateEnrichmentCommentsAPI(body.commentId),
-        body
+        enrichmentApi.onHoldEnrichmentRequestAPI(requestId),
+        bodyData
       );
       const data = response.data;
-      console.log("data", data);
-      const successMsg = "AP code created successfully";
+      console.log("block data", data);
+      const successMsg = "Enrichment Request is Blocked successfully";
       if (response.status === 200) {
         dispatch({
           type: ONHOLD_ENRICHMENT_REQUEST,
@@ -1523,14 +1558,211 @@ const EnrichmentProvider = ({ children }) => {
     }
   }
 
-  const CancelEnrichmentRequest = async()=>{
+  const unBlockEnrichmentRequest = async(body)=>{
+    const {requestId, ...bodyData} = body
+    console.log("request id in unBlock",requestId,bodyData)
+      try {
+           dispatch({
+            type: UNBLOCK_ENRICHMENT_REQUEST_BEGIN,
+            payload: { ...state },
+          });
+      const response = await axiosInstance.patch(
+        enrichmentApi.unBlockEnrichmentRequestAPI(requestId),
+        bodyData
+      );
+      const data = response.data;
+      console.log("data", data);
+      const successMsg = "Enrichment Request is unblocked successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: UNBLOCK_ENRICHMENT_REQUEST,
+          payload: {
+            ...state,
+            successMsg,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+        }, 1000);
+      }
+      console.log("response", response);
+    } catch (error) {
+      console.log("error", error);
+      const errorMsg = error;
+      dispatch({
+        type: UNBLOCK_ENRICHMENT_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+
+  const cancelEnrichmentRequest = async(body)=>{
+    console.log("inside context ",body)
+    try {
+      dispatch({
+        type: ENRICHMENT_REQUEST_CANCEL_BEGIN,
+        payload: { ...state },
+      });
+      const response = await axiosInstance.delete(
+        enrichmentApi.cancelEnrichmentRequestAPI(body.requestId),
+        { data: body }
+      );
+      const data = response.data;
+      console.log('data',data)
+      if (response.status === 200) {
+        dispatch({
+          type: ENRICHMENT_REQUEST_CANCEL,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+        }, 1000);
+      }
+    } catch (error) {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: ENRICHMENT_REQUEST_CANCEL_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  const getAuditLogsEnrichmentRequest = async(id,range)=>{
+
+  try {
+    dispatch({
+      type: GET_AUDIT_ENRICHMENT_REQUEST_BEGIN,
+      payload: {
+        ...state,
+      },
+    });
+    const response = await axiosInstance.get(
+      enrichmentApi.enrichmentAuditLogAPI(id),
+      { params: { id }, crossdomain: true, headers: { range } }
+    );
+    let data = response.data;
+    console.log("response enrichment", response);
+    dispatch({
+      type: GET_AUDIT_ENRICHMENT_REQUEST,
+      payload: {
+        ...state,
+        data,
+      },
+    });
+    setTimeout(() => {
+      handleShowAlert();
+    }, 1000);
+  } catch (error) {
+    console.error("Error fetching in extract:", error.response);
+    const errorMsg = error.response.data;
+    dispatch({
+      type: GET_AUDIT_ENRICHMENT_REQUEST_ERROR,
+      payload: {
+        ...state,
+        errorMsg,
+      },
+    });
+    setTimeout(() => {
+      handleShowAlert();
+    }, 1000);
+  }
+  }
+  const getEmailLogsEnrichmentRequest = async({id,range})=>{
+    const query = {mappedId: id, module: "API_ENRICHMENT"}
+     try {
+    dispatch({
+      type: GET_EMAIL_LOG_ENRICHMENT_REQUEST_BEGIN,
+      payload: {
+        ...state,
+      },
+    });
+    const response = await axiosInstance.get(
+      enrichmentApi.getEnrichmentEmailLogsAPI(),
+      {crossdomain: true, headers: { range: range },params: query }
+    );
+    let data = response.data;
+    console.log("response enrichment", response);
+    dispatch({
+      type: GET_EMAIL_LOG_ENRICHMENT_REQUEST,
+      payload: {
+        ...state,
+        data,
+      },
+    });
+    setTimeout(() => {
+      handleShowAlert();
+    }, 1000);
+  } catch (error) {
+    console.error("Error fetching in extract:", error);
+    const errorMsg = error.response.data;
+    dispatch({
+      type: GET_EMAIL_LOG_ENRICHMENT_REQUEST_ERROR,
+      payload: {
+        ...state,
+        errorMsg,
+      },
+    });
+    setTimeout(() => {
+      handleShowAlert();
+    }, 1000);
+  }
 
   }
-  const GetAuditLogsEnrichmentRequest = async()=>{
 
-  }
-  const GetEmailLogsEnrichmentRequest = async()=>{
-
+  const updateEnrichmentRequest = async(id,datas)=>{
+      try {
+      dispatch({
+        type: UPDATE_ENRICHMENT_REQUEST_BEGIN,
+        payload: {
+          ...state,
+        },
+      })
+      const response = await axiosInstance.patch(
+        enrichmentApi.updateEnrichmentRequestAPI(id),
+        datas
+      );
+      const data = response.data;
+      console.log("data", data);
+      const successMsg = "Enrichment Request is updated successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: UPDATE_ENRICHMENT_REQUEST,
+          payload: {
+            ...state,
+            successMsg,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          getEnrichmentRequestById(id)
+        }, 1000);
+      }
+      console.log("update response result", data);
+    } catch (error) {
+      const errorMsg = error.response.data;
+      console.log("update error", errorMsg);
+      dispatch({
+        type: UPDATE_ENRICHMENT_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } 
   }
   const contextValue = useMemo(
     () => ({
@@ -1589,7 +1821,11 @@ const EnrichmentProvider = ({ children }) => {
       editEnrichmentComments,
       enrichmentExtractBpCodes,
       onHoldEnrichmentRequest,
-
+      unBlockEnrichmentRequest,
+      getAuditLogsEnrichmentRequest,
+      cancelEnrichmentRequest,
+      getEmailLogsEnrichmentRequest,
+      updateEnrichmentRequest
     }),
     [
       state,
@@ -1645,6 +1881,11 @@ const EnrichmentProvider = ({ children }) => {
       editEnrichmentComments,
       enrichmentExtractBpCodes,
       onHoldEnrichmentRequest,
+      unBlockEnrichmentRequest,
+      getAuditLogsEnrichmentRequest,
+      cancelEnrichmentRequest,
+      getEmailLogsEnrichmentRequest,
+      updateEnrichmentRequest
     ]
   );
   return (

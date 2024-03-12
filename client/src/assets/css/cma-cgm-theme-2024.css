@@ -90,6 +90,8 @@
   --font-roboto-medium: "Roboto-Medium";
   --theme-blue-secondary: #3e64b8;
   --theme-blue-table-head: #6b7790;
+
+  /* table */
 }
 
 body {
@@ -824,6 +826,25 @@ h2 {
   position: "relative";   
   top: "50%";
   left: "50%";
+}
+
+.table-container {
+  height: 91%;
+  /* height: 30.9375rem; */
+	overflow-x: hidden;
+	overflow-y: scroll;
+}
+
+.truncate-text{
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 20ch; /* 30 characters */
+}
+
+.truncate-text:hover {
+      overflow: visible;
+      /* max-width: max-content; */
 }
 
 

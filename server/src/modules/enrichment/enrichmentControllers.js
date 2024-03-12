@@ -222,6 +222,54 @@ const getEnrichmentRequestDummy = async(req, res)=>{
   }
 }
 
+const getEnrichmentAuditLogDummy = async(req, res)=>{
+  const filePath = path.join(path.dirname("server/src/modules/enrichment/enrichment.json"),'enrichmentAuditDummy.json');
+  const file = path.dirname("enrichment")
+    try {
+    const fileContent = fs.readFileSync(filePath, 'utf8');
+    const jsonData = JSON.parse(fileContent);
+    // Extract range from headers
+    const rangeHeader = req.headers.range;
+    console.log("json",rangeHeader)
+    if (rangeHeader) {
+      const [start, end] = rangeHeader.replace(/bytes=/, '').split('-');
+      const startIndex = parseInt(start, 10) || 0;
+      const endIndex = parseInt(end, 10) || jsonData.data.length - 1;
+
+      // Extract the specified range of data
+      const slicedData = jsonData.data.slice(startIndex, endIndex + 1);
+      const responseData = {"data":slicedData,"count": jsonData.data.length}
+      // Send the response with the sliced JSON data
+      res.status(200).json(responseData);
+    } else {
+      // If no range specified, send the entire JSON data
+      res.status(200).json(jsonData);
+    }
+  } catch (error) {
+    // Handle errors, such as file not found or invalid JSON
+    console.error(error);
+    res.status(500).send('Internal Server Error');
+  }
+}
+
+const getLdapLoginDummy = async(req, res)=>{
+  console.log("req",req.body)
+  const filePath = path.join(path.dirname("server/src/modules/enrichment/enrichment.json"),'loginDummy.json');
+    try {
+    const fileContent = fs.readFileSync(filePath, 'utf8');
+    const jsonData = JSON.parse(fileContent);
+    // Extract range from headers
+    // const rangeHeader = req.headers.range;
+    if (jsonData) {
+      // If no range specified, send the entire JSON data
+      res.status(200).json(jsonData);
+    }
+  } catch (error) {
+    // Handle errors, such as file not found or invalid JSON
+    console.error(error);
+    res.status(500).send('Internal Server Error');
+  }
+}
 
 const createNewApCode = async(req, res)=>{
   const body = JSON.stringify(req.body);
@@ -372,7 +420,6 @@ const getGroupingExisitingProducts = async(req, res)=>{
 
 const deleteGroupExisitingProducts = async(req, res)=>{
   const query = req.query
-  console.log("react call",typeof req.query,req.headers)
   try {
     const response = await retrieverAuthToken();
     const AuthToken = response.access_token
@@ -642,14 +689,15 @@ const getProductGroupDetailsFromLaraListOption = async(req,res)=>{
 
 const getProductGroupDetailsFromLaraList = async(req,res)=>{
   const query = req.query;
-  console.log("query",req,req.query)
+  console.log("query",req.query,req.headers.range)
   try {
     const response = await retrieverAuthToken();
     const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/partners/${query.partnerCode}/overview`,{
     params: query,
     headers:{
       "Content-Type":"application/json",  
-      "Authorization": `Bearer ${response.access_token}`
+      "Authorization": `Bearer ${response.access_token}`,
+      range: req.headers.range
     }
    },{
     httpsAgent: {rejectUnauthorized: false}
@@ -817,9 +865,37 @@ const getBpPairsExtraction = async (req, res)=>{
 // onhold enrichment request
 const onHoldEnrichment = async (req, res)=>{
   const query = req.body
+  const param = req.params
+  console.log("query",query,param)
   try {
     const response = await retrieverAuthToken();
-    const apiResponse = await axios.patch(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests/${query.id}/block`,query,{
+    const apiResponse = await axios.patch(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests/${param.id}/block`,query,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("response create Existiing",apiResponse.data,apiResponse.headers)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+
+    res.status(status).json(errorMsg)
+  }
+}
+
+// unblock enrichment request
+const unBlockEnrichment = async (req, res)=>{
+  const query = req.body
+  const param = req.params
+  console.log("query",query,param)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.patch(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests/${param.id}/unblock`,query,{
       headers:{
         "Content-Type": "application/json",
         Authorization: `Bearer ${response.access_token}`
@@ -848,7 +924,7 @@ const getAuditLogs = async(req, res)=>{
       headers:{
         "Content-Type": "application/json",
         Authorization: `Bearer ${response.access_token}`,
-        // range: req.headers.range
+        range: req.headers.range
       }
     },{
       httpsAgent: {rejectUnauthorized: false}
@@ -863,9 +939,95 @@ const getAuditLogs = async(req, res)=>{
   }
 }
 
+const getEmailLogs = async(req, res)=>{
+    const query = req.query
+    // const query = req.params
+    console.log("query",query,req)
+  try {
+    const response = await retrieverAuthToken() 
+    const apiResponse = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/email-api/v1/queues/emails`,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`,
+        range: req.headers.range
+      },
+      params: {module: query.module,mappedId: query.mappedId},
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("get display email",apiResponse.headers)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,error.response)
+    res.status(status).json(errorMsg)
+  }
+}
 // cancel enrichment request
+const cancelEnrichmentRequest = async(req, res)=>{
+  const body = req.body
+  const params = req.params
+  console.log("call cancell enrichment request",req.body,req.headers)
+  try {
+    const response = await retrieverAuthToken();
+    const AuthToken = response.access_token
+    const apiResponse = await axios.delete(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests/${params.id}/cancel`,{
+      data: body,
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${AuthToken}`,
+      },
+      httpsAgent: false,
+    })
+    console.log("display enrichment products",apiResponse)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    console.log("display enrichment products error",error.response.data,error.response.status)
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log(status,errorMsg)
+    res.status(status).json(errorMsg)
+  }
+}
+// edit enrichment
 
-// email logs enrichment
+const updateEnrichmentRequest = async (req, res)=>{
+    const body = req.body;
+    const params = req.params
+    const formatBody = {
+  "thirdPartyEmail": body.platformEmail || null,
+  "representative": {
+    "name": body.representativeName || null,
+    "email": body.representativeEmail || null,
+  },
+  "loa": {
+      "scope": body.loaScope.value || null,
+      "signedDate": body.loaSignedDate || null
+  },
+  "userId": body.userId || null
+  }
+  console.log("req.body",req.body,req.params,formatBody)
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.patch(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests/${params.id}`,formatBody,{
+      headers:{
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${response.access_token}`
+      }
+    },{
+      httpsAgent: {rejectUnauthorized: false}
+    })
+    console.log("response update enrichment",apiResponse.data,apiResponse.headers)
+    res.status(200).json(apiResponse.data)
+  } catch (error) {
+    const status = error.response.status
+    const errorMsg = error.response.data.errors
+    console.log("error update enrichment",status,error.response.data.reason)
+
+    res.status(status).json(errorMsg)
+  }
+}
 
 
 export {
@@ -900,5 +1062,11 @@ export {
   getBpCodesExtraction,
   getBpPairsExtraction,
   onHoldEnrichment,
-  getAuditLogs
+  getAuditLogs,
+  unBlockEnrichment,
+  getEnrichmentAuditLogDummy,
+  getLdapLoginDummy,
+  cancelEnrichmentRequest,
+  getEmailLogs,
+  updateEnrichmentRequest
 }

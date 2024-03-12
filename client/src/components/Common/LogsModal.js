@@ -1,0 +1,352 @@
+import React, { useEffect, useState } from 'react'
+import { Modal, Table } from 'react-bootstrap'
+import TableHead from './Tables/TableHead'
+import TableBody from './Tables/TableBody'
+import ModalHeader from './Modal/ModalHeader'
+import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext'
+import { useParams } from 'react-router-dom'
+import { formatDate } from '../../utils/formatedDates'
+import {handleLeads} from "../../components/Enrichment/utils/index"
+const LogsModal = ({onClose,title,type,header, handleApi}) => {
+  const {enrichmentEmailLogList,getAuditLogsEnrichmentRequest,getEmailLogsEnrichmentRequest,isLogLoading,enrichmentAuditLogList}= useEnrichmentContext()
+  const {id} = useParams()
+  const [currentPage, setCurrentPage] = useState(1);
+  const [range, setRange] = useState("0-7");
+  const [expandedRow, setExpandedRow] = useState(null);
+
+const handlePageControlClick = (e) => {
+     e.preventDefault();
+    const switcher = e.target.className;
+    let newPage = currentPage;
+
+    if (switcher.indexOf("previousPage") > -1) {
+      newPage = currentPage - 1;
+    } else {
+      newPage = currentPage + 1;
+    }
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = (newPage - 1) * 8;
+      upperBound = newPage * 8 - 1;
+    }
+    
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    // console.log("newPage", newPage,currentPage,switcher.indexOf('previousPage')>-1,rangeStr,apiType);
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    // fetchDataFromApi({ rangeValue: rangeStr });
+    // getAuditLogsEnrichmentRequest(id,rangeStr);
+    handleApi(id,rangeStr)
+  };
+
+  const handleRowClick = (index) => {
+    if (expandedRow === index) {
+      setExpandedRow(null); // Collapse the row if already expanded
+    } else {
+      setExpandedRow(index); // Expand the clicked row
+    }
+  };
+   function truncateText(text, maxLength) {
+    if (text.length > maxLength) {
+      return text.substring(0, maxLength) + "..."; // Truncate and add ellipsis
+    }
+    return text;
+  }
+
+return (
+    <>
+    <Modal show onHide={onClose} centered backdrop="static" fullscreen>
+        <ModalHeader title={title} onClose={onClose}/>
+        <Modal.Body style={{width:"90%"}}>
+          <div className='table-container' style={{background:"white"}}>
+            {/* <Table className='table table-bordered table-hover table-responsive'     style={{
+              position: "relative",
+              borderCollapse: "collapse",
+              borderSpacing: 0,
+            }}
+            >
+            <TableHead props={header}/>
+            {type === "audit" && 
+                <tbody>
+                {
+                    isLogLoading ? ( 
+                      <tr>
+                    {header.map((item, index) => {
+                      return (
+                      <td key={index} className="text-center" style={{ zIndex: 1 }}>
+                        {index === Math.floor(header.length / 2) && (
+                          <div className="loader"></div>
+                        )}
+                      </td>
+                    );
+                  })}
+                      </tr>
+                         ):
+                            enrichmentAuditLogList.data.map((data , index)=>(
+                                <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'}  onClick={() => handleRowClick(index)}>
+                                    <td>
+                                        <small>
+                                            {data.id}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                        {data.eventCategory}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                        {data.event}
+                                        {expandedRow === index ? data.event : truncateText(data.event,20)}
+                                        </small>
+                                        </td>
+                                    <td>
+                                        <small>
+                                        {data.ip}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                        {handleLeads([data.createdBy])}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                        {formatDate(data.createdAt)}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                        {expandedRow === index ? data.data : truncateText(data.data,30)}
+                                        </small>
+                                    </td>
+                                    <td></td>
+                                </tr>
+                            ))
+                        }
+                </tbody>
+            }
+            {type === "email" && 
+            {
+                 {
+                   isLogLoading && (
+                    <tbody>
+                      <tr>
+                        {header.map((item, index) => {
+                          return (
+                          <td key={index} className="" style={{ zIndex: 1 }}>
+                            {index === Math.floor(header.length / 2) && (
+                              <div className="loader"></div>
+                            )}
+                          </td>
+                        );
+                      }
+                      )}
+
+                      </tr>
+                    </tbody>
+                   )}
+                    
+                    {!isLogLoading && enrichmentEmailLogList.length === 0 ? (
+                          <tbody>
+                           {header.map((item, index) => {
+                             return (
+                               <td key={index} className="" style={{ zIndex: 1 }}>
+                        {index === Math.floor(header.length / 2) && (
+                          <div className="loader"></div>
+                          )}
+                      </td>
+                    );
+                  })}
+                  </tbody>
+                  )
+                  :
+                    {enrichmentEmailLogList.map((data , index)=>(
+                                <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'}  onClick={() => handleRowClick(index)}>
+                                    <td>
+                                        <small>
+                                            {data.id}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                        {data.subject}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                        {data.emailTo}
+                                        </small>
+                                        </td>
+                                    <td>
+                                        <small>
+                                        {data.sent}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                        {formatDate(data.updatedAt)}
+                                        </small>
+                                    </td>
+                                </tr>
+                            ))
+                        }
+            
+                      
+            }}
+            </Table> */}
+            <Table className='table table-bordered table-hover table-responsive' style={{
+    position: "relative",
+    borderCollapse: "collapse",
+    borderSpacing: 0,
+}}>
+    <TableHead props={header}/>
+    {type === "audit" && 
+        <tbody>
+        {
+            isLogLoading ? ( 
+                <tr>
+                    {header.map((item, index) => {
+                        return (
+                            <td key={index} className="text-center" style={{ zIndex: 1 }}>
+                                {index === Math.floor(header.length / 3) && (
+                                    <div className="loader"></div>
+                                )}
+                            </td>
+                        );
+                    })}
+                </tr>
+            ) : (
+                enrichmentAuditLogList.data.map((data, index) => (
+                    <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'} onClick={() => handleRowClick(index)}>
+                        <td>
+                            <small>{data.id}</small>
+                        </td>
+                        <td>
+                            <small>{data.eventCategory}</small>
+                        </td>
+                        <td>
+                            <small>
+                                {data.event}
+                                {expandedRow === index ? data.event : truncateText(data.event, 20)}
+                            </small>
+                        </td>
+                        <td>
+                            <small>{data.ip}</small>
+                        </td>
+                        <td>
+                            <small>{handleLeads([data.createdBy])}</small>
+                        </td>
+                        <td>
+                            <small>{formatDate(data.createdAt)}</small>
+                        </td>
+                        <td>
+                            <small>{expandedRow === index ? data.data : truncateText(data.data, 30)}</small>
+                        </td>
+                        <td></td>
+                    </tr>
+                ))
+            )
+        }
+        </tbody>
+    }
+    {type === "email" && 
+        <tbody>
+        {
+            isLogLoading ? (
+                <tr>
+                    {header.map((item, index) => {
+                        return (
+                            <td key={index} className="" style={{ zIndex: 1 }}>
+                                {index === Math.floor(header.length / 2) && (
+                                    <div className="loader"></div>
+                                )}
+                            </td>
+                        );
+                    })}
+                </tr>
+            ) : (
+                enrichmentEmailLogList.data.length === 0 ? (
+                    <tr>
+                        {header.map((item, index) => {
+                            return (
+                                <td key={index} className="" style={{ zIndex: 1 }}>
+                                    {index === Math.floor(header.length / 2) && (
+                                        <div>No data found</div>
+                                    )}
+                                </td>
+                            );
+                        })}
+                    </tr>
+                ) : (
+                   enrichmentEmailLogList.data.map((data, index) => (
+                        <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'} onClick={() => handleRowClick(index)}>
+                            <td>
+                                <small>{data.id}</small>
+                            </td>
+                            <td>
+                                <small>{data.subject}</small>
+                            </td>
+                            <td>
+                                <small>{data.emailTo}</small>
+                            </td>
+                            <td>
+                                <small>{data.sent}</small>
+                            </td>
+                            <td>
+                                <small>{formatDate(data.updatedAt)}</small>
+                            </td>
+                        </tr>
+                    ))
+                )
+            )
+        }
+        </tbody>
+    }
+</Table>
+
+          </div>
+            <div className=" d-flex justify-content-end">
+                {/* ------- */}
+                <div className="pagination-container">
+                  <div className="pagination-controls">
+                    <button
+                      className="pagination-button switchPage previousPage"
+                      onClick={handlePageControlClick}
+                      disabled={currentPage === 1}
+                    >
+                      {"<< Prev"}
+                    </button>
+                  </div>
+                  {/* <div className="pagination-pages"> */}
+                    {/* {paginationRange.map((page, index) => (
+                      <input
+                        key={index}
+                        type="button"
+                        value={page}
+                        className={`pagination-button pageNumber ${
+                          page === currentPage ? "active" : ""
+                        }`}
+                        onClick={(e) => handlePageClick(e)}
+                      />
+                    ))} */}
+                  {/* </div> */}
+                  {/* TODO: my next btn clicks the reload the page */}
+                  <button
+                    className="pagination-button switchPage nextPage"
+                    onClick={handlePageControlClick}
+                    disabled={!enrichmentAuditLogList.next}
+                  >
+                    {"Next >>"}
+                  </button>
+                </div>
+              </div>
+        </Modal.Body>
+    </Modal>
+    </>
+  )
+}
+
+export default LogsModal

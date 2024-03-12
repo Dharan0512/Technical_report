@@ -1,16 +1,36 @@
 import React,{useEffect, useState} from 'react'
-import { Button, Dropdown, Form, Modal } from 'react-bootstrap'
+import { Button, Dropdown, Form, Modal, Spinner } from 'react-bootstrap'
 import TextArea from "../Common/TextArea";
 import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.svg";
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 import { IconAlertOctagonFilled } from '@tabler/icons-react';
 import Select from 'react-select';
-import FeaturesDate_picker from '../Common/FeaturesDate_picker';
-import DatePicker from 'react-date-picker';
+import { toast } from 'react-toastify';
 import { formatDate, getCurrentDate } from '../../utils/formatedDates';
 // import FeaturesDate_picker from '../Common/FeaturesDate_picker';
+const AUTOCLOSE = 3000
+const notify = (str)=>{toast(str)}
+const errorNotify = (str)=>{toast.error(str,{theme:"colored",autoClose: AUTOCLOSE})}
+const successNotify = (str)=>{toast.success(str,{theme:"colored",autoClose: AUTOCLOSE})}
+
+
 const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
-  const {onHoldEnrichmentRequest,unblockEnrichProduct,cancelEnrichmentProduct,blockEnrichmentProduct,deleteGroupLevelExistingList,displayCustomerAPCodeDetails,isPlatformGroupLoading,showAlert} = useEnrichmentContext()
+  const {onHoldEnrichmentRequest,
+    unblockEnrichProduct,
+    unBlockEnrichmentRequest,
+    cancelEnrichmentRequest,
+    cancelEnrichmentProduct,
+    blockEnrichmentProduct,
+    deleteGroupLevelExistingList,
+    displayCustomerAPCodeDetails,
+    isPlatformGroupLoading,
+    getEnrichmentIdData,
+    showAlert,
+    isLogLoading,
+    getEnrichmentRequestById
+  } = useEnrichmentContext()
+
+   const {id} = getEnrichmentIdData
   const customStyles = {
     control: (provided, state) => ({
       ...provided,
@@ -32,7 +52,6 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
     // })
   };
   const [formData, setFormData] = useState({productId:ids?.prodId.toString(),requestId:ids?.reqId.toString(),userId:"1001"});
-  const [requestForm, setRequestForm] = useState({userId:"1001"});
   const [limitReached, setLimitReached] = useState(false);
   const [valueFrom, onChangeFrom] = useState(new Date());
   const options = [
@@ -50,7 +69,11 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
   const handleTitle = (type)=>{
     switch(type){
       case 'onHold':
-        return 'OnHold Reason'
+        return 'Block Reason'
+      case 'Cancell':
+        return `Cancel Reason`
+      case 'CancelRequest':
+        return 'Cancel Reason'
       default:
         return `${type} Reason` 
     }
@@ -61,7 +84,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
         console.log("data for delete")
         deleteGroupLevelExistingList({...data,reason:formData.deleteedReason,apCode:displayCustomerAPCodeDetails.code})
         break; 
-      case "Cancell":
+      case "Cancell": //cancel enrichment request
         console.log("data for cancel",formData)
         cancelEnrichmentProduct(formData)
         break;
@@ -73,7 +96,15 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
         unblockEnrichProduct(formData)
         break;
       case 'onHold':
-        onHoldEnrichmentRequest({...data,reasonParty:"",reason:"",updatedAt:"",userId:requestForm.userId,requestId:ids.prodId})
+        onHoldEnrichmentRequest({reasonParty:formData.onholdedReasonParty,reason:formData.onholdedReason,updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
+        break;
+      case 'Resume':
+        unBlockEnrichmentRequest({updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
+        break;
+      case 'CancelRequest':
+        //cancelEnrichmentRequest 
+        console.log("cancel Request form data",formData,{reasonParty: formData.cancelrequestedReasonParty, reason: formData.cancelrequestedReason, userId: formData.userId, requestId: id,updatedAt:formData.effectiveDate})
+        cancelEnrichmentRequest( {reasonParty: formData.cancelrequestedReasonParty, reason: formData.cancelrequestedReason, userId: parseInt(formData.userId), requestId: id,updatedAt:formData.effectiveDate} )
         break;
       default:
         break;
@@ -86,7 +117,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
      const charCount = inputText.length;
      if (inputText.length <= Number(limit)) {
          console.log(e.target.name,e.target.value)
-      setFormData({ ...formData, [e.target.name]: e.target.value });
+       setFormData({ ...formData, [e.target.name]: e.target.value });
        setCharCount(charCount);
        setLimitReached(false)
     } else {
@@ -115,10 +146,11 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
   }
 
 useEffect(()=>{
-    if (!isPlatformGroupLoading && showAlert){
+    if ((!isLogLoading && showAlert) || (!isPlatformGroupLoading && showAlert)){
       onClose();
+      getEnrichmentRequestById(id)
     }
-},[isPlatformGroupLoading])
+},[isPlatformGroupLoading,isLogLoading])
   return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" className='modal-small'>
@@ -126,7 +158,7 @@ useEffect(()=>{
         <Modal.Title className="text-center w-100">
           <div className='d-flex justify-content-between align-items-center'>
             <div style={{marginLeft:"35px"}}>
-            <h2>{handleTitle(type)}</h2>
+            <h2>{handleTitle(type === "Resume" ? "Unblock" : type)}</h2>
             </div>
           <div>
             <span onClick={() => onClose()}>
@@ -139,7 +171,7 @@ useEffect(()=>{
         <Modal.Body>
         
           {/* select status */}
-          {type !== "Delete" && type !== "Unblock" && (
+          {type !== "Delete" && type !== "Unblock" && type !== "Resume" && (
             
           <div className='mt-3'>
             <label>Select Status</label>
@@ -155,7 +187,9 @@ useEffect(()=>{
               />
           </div>
           )}
-          {/* comments */}
+            {/* comments */}
+          {type !== "Resume" && (
+
           <div className='mt-3'>
             <div className='d-flex'>
               <label>comment</label>
@@ -169,7 +203,7 @@ useEffect(()=>{
               {!limitReached && (
             <div className="mt-1">
               <i>
-               {`Enter the reason for ${reason} ${type ==="onHold" || type ==="cancel" ? 'request' : 'product'}, should contain 10 character`}
+               {`Enter the reason for ${reason} ${type ==="onHold" || type ==="CancelRequest" ? 'request' : 'product'}, should contain 10 character`}
               </i>
             </div>
           )}
@@ -179,6 +213,7 @@ useEffect(()=>{
             </div>
           )}
           </div>
+          )}
           {/* effective date */}
            {type !== "Delete" && (
           <div className='mt-3'>
@@ -198,7 +233,12 @@ useEffect(()=>{
           </div>
            )}
           <div className='mt-5 d-flex justify-content-end'>
-              <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>{reason === "delete"?"Confirm":reason}</Button>
+              <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>
+                <span className='px-2'>
+                  {reason === "delete"?"Confirm":reason}
+                </span>
+                {isLogLoading && <Spinner as="span" animation="border" size="sm"/>}
+              </Button>
           </div>
           {/* data */} 
         </Modal.Body>

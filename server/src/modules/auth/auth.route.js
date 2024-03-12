@@ -1,6 +1,7 @@
 import express from "express"
 const router = express.Router()
 import {ldapLoginApi} from  "../auth/auth.controllers.js"
+import { getLdapLoginDummy } from "../enrichment/enrichmentControllers.js";
 
 // router.get("/callback", callback)
 
@@ -9,6 +10,7 @@ import {ldapLoginApi} from  "../auth/auth.controllers.js"
 //     setRedirectURL,
 // );
 
-router.route("/login").post(ldapLoginApi);
+// router.route("/login").post(ldapLoginApi);
+router.route("/login").post(getLdapLoginDummy);
 
 export default router;

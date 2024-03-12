@@ -26,6 +26,7 @@ const initialState = {
     isLogedIn: false,
     userId: 0,
     permissions: [],
+    userDetails: {}
 }
 
 const loginContext = React.createContext();
