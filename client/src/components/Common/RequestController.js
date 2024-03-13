@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Button } from 'react-bootstrap'
 import { IconPlayerPauseFilled,IconReportAnalytics,IconX,IconMailFilled,IconPlayerPlayFilled   } from '@tabler/icons-react'
 
-const RequestController = ({ type, onChange }) => {
+const RequestController = ({ type, onChange,isDisabled }) => {
   const getIcon = (requestType) => {
     const icons = {
       onHold: <IconPlayerPauseFilled />,
@@ -33,6 +33,7 @@ const RequestController = ({ type, onChange }) => {
       data-bs-toggle="tooltip"
       data-bs-placement="bottom"
       title={getTooltip(type)}
+      disabled={isDisabled}
     >
       {getIcon(type)}
     </Button>

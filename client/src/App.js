@@ -11,6 +11,7 @@ import {
   useLocation,
   useNavigate,
   Outlet,
+  
 } from "react-router-dom";
 import CustomNav from "./components/Common/VerticalNav";
 // import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
@@ -71,7 +72,7 @@ import ViewDashboard from "./pages/dashboard/ViewDashboard";
 import { useEnrichmentContext } from "./context/enrichmentContext/enrichmentContext";
 import { useLoginContext } from "./context/loginContext/loginContext";
 import { ProtectedRoute,roles } from "./routes";
-
+import { getLocalStorageItems } from "./components/Common/utils";
 const App = () => {
 
   const location = useLocation();
@@ -88,7 +89,7 @@ const App = () => {
   const [isEnrichmentDropdownOpen, setEnrichmentDropdownOpen] = useState(false);
   const [isL3DropdownOpen, setL3DropdownOpen] = useState(false);
   const { ClearEnrichmentData } = useEnrichmentContext();
-  const { logoutUser,permissions,userId } = useLoginContext();
+  const {permissions,userId,isLoading,userDetails} = useLoginContext()
   const { id } = useParams(); // to use view enrichment page
 
   // idle-timer
@@ -215,7 +216,7 @@ const App = () => {
               <span className="navbar-brand-image">Niya</span>
             </span> */}
             <h1 className="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3 index-1000">
-              <a href=".">
+              <a href="/login">
                 <Image
                   src={niyaLogo}
                   className="navbar-brand-image"
@@ -232,7 +233,7 @@ const App = () => {
           <div className="d-flex py-2">
             <Dropdown style={{zIndex:1000}}>
               <Dropdown.Toggle variant="outline" id="dropdown-basic">
-                <IconUser /> <h2>User</h2>{" "}
+                <IconUser /> <h2>{"User"}</h2>{" "}
                 <IconArrowBadgeDownFilled className="mt-1" />
               </Dropdown.Toggle>
               <Dropdown.Menu
@@ -573,27 +574,27 @@ const App = () => {
                       {/* enrichment route */}
                       <Route exact path={"/login"} element={<Login />} />
                       <Route exact path={"/dashboard"} element={
-                          // <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
-                          <ViewDashboard/>
-                          // {/* </ProtectedRoute> */}
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions} isAuth={isAuth}>
+                            <ViewDashboard/>
+                          </ProtectedRoute>
                         }
                       />
                       <Route
                         exact
                         path={"/enrichment"}
                         element={
-                          // <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions} isAuth={isAuth}>
                             <Enrichment />
-                          // {/* </ProtectedRoute> */}
+                          </ProtectedRoute>
                         }
                       />
                       <Route
                         exact
                         path={"/enrichment/show/:id"}
                         element={
-                          // <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions} isAuth={isAuth}>
                             <ViewEnrichmentPage ids={id} />
-                          // </ProtectedRoute>
+                          </ProtectedRoute>
                         }
                       />
                     </Routes>

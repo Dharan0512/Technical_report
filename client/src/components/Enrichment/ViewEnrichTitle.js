@@ -83,12 +83,19 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
               <div className='d-flex align-items-center mb-3' style={{gap:"0px 10px"}}>
                 {status === "On-hold"?
                   <RequestController type={"resume"} onChange={handleOnHold}/>
-                :
-                  <RequestController type={"onHold"} onChange={handleOnHold}/>
+                : status === "Cancelled" ? 
+                <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={true}/>
+                : 
+                <RequestController type={"onHold"} onChange={handleOnHold}/>
                 }
                   <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>
                   <RequestController type={"emailLogs"} onChange={handleEmail}/>
+
+                {status === "Cancelled" ? 
+                  <RequestController type={"cancel"} onChange={handleCancel} isDisabled={true}/>
+                :
                   <RequestController type={"cancel"} onChange={handleCancel}/>
+                }
                 <Link to={"/enrichment"}>
                   <Button className='btn btn-block' size='xl'>Manage Enrichment</Button> 
                 </Link>

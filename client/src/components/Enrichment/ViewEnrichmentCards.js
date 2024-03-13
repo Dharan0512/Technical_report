@@ -714,7 +714,7 @@ export const DataExtraction = ({ title }) => {
               name="isFrighted"
               className="form-check-input"
               style={{
-                borderColor: isPolPodEnable ? "black" : "grey",
+                borderColor: isPolPodEnable ? "none" : "grey",
                 marginLeft: "10px",
               }}
               onChange={(e) => handleCheckBoxChange(e)}
@@ -1029,15 +1029,15 @@ export const ProductViewEnrichmentTable = ({ title }) => {
             style={{
               maxHeight: "300px",
               overflowY: "scroll",
-              overflow:
-                displayEnrichmentProductsList.length <= 3 ? "visible" : "hidden",
+              // overflow:
+              //   displayEnrichmentProductsList.length <= 3 ? "visible" : "hidden",
             }
           }
           >
             <Table
               className={`table card-table table-vcenter table-bordered ${
                 !isEnrichmentProductsListLoading && "table-hover"
-              }table-responsive` }
+              }` }
               style={{ overflowX: "hidden"}}
             >
               <thead
@@ -1049,9 +1049,9 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                   fontSize: "6px",
                 }}
               >
-                <tr className="text-center">
-                  <th>REQUESTED</th>
-                  <th>API</th>
+                <tr>
+                  <th>REQ</th>
+                  <th className="px-5">API</th>
                   <th>LEAD</th>
                   <th>STATUS</th>
                   <th>MESSAGE</th>
@@ -1075,7 +1075,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                       <tr>
                         <td
                           colSpan="7"
-                          className="text-center"
                           style={{ position: "relative", overflow: "hidden" }}
                         >
                           <div
@@ -1099,7 +1098,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                     displayEnrichmentProductsList
                   );
                   return (
-                    <tr className="text-center" key={index}>
+                    <tr key={index}>
                       <td>
                         <FontAwesomeIcon
                           icon={faCircleCheck}

@@ -1,3 +1,4 @@
-import { SetupLoader } from "./Loaders";
+import { SetupLoader} from "./Loaders";
+import {getLocalStorageItems} from "./localStorage"
 
-export {SetupLoader}
+export {SetupLoader,getLocalStorageItems}

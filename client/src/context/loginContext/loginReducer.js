@@ -18,7 +18,7 @@ const loginReducer = (state, action) =>{
     }
 
     if (action.type === LOGIN_USER_SUCCESS) {
-        console.log("reducer",action.payload.res)
+        console.log(" user reducer",action.payload.res)
         return {
             ...state,
             showAlert: true,
@@ -28,7 +28,7 @@ const loginReducer = (state, action) =>{
             userId: action.payload.res.id,
             permissions: action.payload.res.permissions,
             isLoading: false,
-            userDetails: {username: action.payload.name}
+            userDetails: action.payload.res
         };
     }
 

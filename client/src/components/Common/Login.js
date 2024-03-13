@@ -35,7 +35,7 @@ const Login = () => {
     green: ["green", <IconCircleCheckFilled />, "valid message", "null"],
   });
 
-  const {loginUser, handleChange, alertText,showAlert,isLogedIn, logoutUser} = useLoginContext() 
+  const {loginUser, handleChange, alertText,showAlert,isLogedIn, logoutUser, userDetails} = useLoginContext() 
   let navigate = useNavigate();
   const errors = {
      uname: "invalid username",
@@ -110,6 +110,7 @@ const Login = () => {
         setIsSubmitted(true);
         // notify("User Login Successfully");
         localStorage.setItem("auth","Active")
+        localStorage.setItem("userDetails",JSON.stringify(userDetails))
       }
       if(showAlert && !isLogedIn){
         console.log("login alertText",alertText)

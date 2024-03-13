@@ -219,6 +219,20 @@ return (
                     })}
                 </tr>
             ) : (
+               enrichmentAuditLogList.data.length === 0 ? (
+                    <tr>
+                        {header.map((item, index) => {
+                            return (
+                                <td key={index} className="" style={{ zIndex: 1 }}>
+                                    {index === Math.floor(header.length / 2) && (
+                                        <div>No data found</div>
+                                    )}
+                                </td>
+                            );
+                        })}
+                    </tr>
+                ) :
+
                 enrichmentAuditLogList.data.map((data, index) => (
                     <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'} onClick={() => handleRowClick(index)}>
                         <td>
