@@ -995,19 +995,21 @@ const cancelEnrichmentRequest = async(req, res)=>{
 const updateEnrichmentRequest = async (req, res)=>{
     const body = req.body;
     const params = req.params
+    console.log("req.body",req.body)
     const formatBody = {
-  "thirdPartyEmail": body.platformEmail || null,
+  "thirdPartyEmail": body.thirdPartyEmail,
   "representative": {
-    "name": body.representativeName || null,
-    "email": body.representativeEmail || null,
+    "name": body.representativeName,
+    "email": body.representativeEmail,
   },
   "loa": {
-      "scope": body.loaScope.value || null,
-      "signedDate": body.loaSignedDate || null
+      "scope": body.loa.value,
+      "signedDate": body.loaSignedDate,
+      "creationDate": body.loaCreationDate
   },
-  "userId": body.userId || null
+  "userId": body.userId 
   }
-  console.log("req.body",req.body,req.params,formatBody)
+  console.log("req.body",req.body,req.params,"formatedBody",formatBody)
   try {
     const response = await retrieverAuthToken();
     const apiResponse = await axios.patch(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests/${params.id}`,formatBody,{
@@ -1019,7 +1021,7 @@ const updateEnrichmentRequest = async (req, res)=>{
       httpsAgent: {rejectUnauthorized: false}
     })
     console.log("response update enrichment",apiResponse.data,apiResponse.headers)
-    res.status(200).json(apiResponse.data)
+    res.status(204).json(apiResponse.data)
   } catch (error) {
     const status = error.response.status
     const errorMsg = error.response.data.errors

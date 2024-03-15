@@ -368,10 +368,11 @@ const EnrichmentTable = () => {
                                 data-bs-toggle="tooltip"
                                 data-bs-placement="top"
                                 title={`${data[column[0]]}`}
+                                style={{ position:'relative' }}
                               >
                                 <div
                                   className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center"
-                                  style={{ zIndex: 0 }}
+                                  style={{ zIndex: 0, position:'absolute',top:'10px' }}
                                 >
                                   {handleLeads(data[column[0]].split(","), 0)}
                                   {/* <span
@@ -400,10 +401,11 @@ const EnrichmentTable = () => {
                                 data-bs-toggle="tooltip"
                                 data-bs-placement="top"
                                 title="view page"
+                                style={{ position:'relative' }}
                               >
                                 <Link to={`/enrichment/show/${data.id}`}>
                                   {/* <a href={`http://localhost:3000/enrichment/show/${data.id}`} target="_blank"> */}
-                                  <IconEye className="icon-eye" />
+                                  <IconEye className="icon-eye mx-1" style={{zIndex:0,position:"absolute",top:"13px",right:"47px"}} />
                                   {/* </a> */}
                                 </Link>
                               </td>

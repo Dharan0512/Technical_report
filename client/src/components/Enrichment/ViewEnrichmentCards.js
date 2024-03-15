@@ -21,11 +21,11 @@ import {
   IconCircleCheckFilled,
 } from "@tabler/icons-react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleCheck } from "@fortawesome/free-solid-svg-icons";
+import { faCircleCheck, faCircleXmark } from "@fortawesome/free-solid-svg-icons";
 import CreateAPCodeModal from "./CreateAPCodeModal";
 import SkeletonLoading from "../Common/SkeletonLoading";
 import { useParams } from "react-router-dom";
-import { handleLeads, handleStatus } from "./utils";
+import { handleLeads, handleReqIconStatus, handleStatus } from "./utils";
 import { useHover } from "../../CustomHooks/useHover";
 import { toast } from "react-toastify";
 import { SetupLoader } from "../Common/utils";
@@ -136,15 +136,15 @@ export const EnrichmentInformationCard = ({ title }) => {
                 dt={"Representative e-mail"}
                 dd={representativeEmail}
               />
-              <Description dt={"Loa Scope"} dd={loaScope} />
+              <Description dt={"LOA Scope"} dd={loaScope} />
               <Description
                 dt={"Status"}
                 status={
                   (isInProgress && ["green", "In-progress"]) || statusText
                 }
               />
-              <Description dt={"Loa Signed Date"} dd={loaSignedDate} />
-              <Description dt={"Loa Creation Date"} dd={loaCreationDate} />
+              <Description dt={"LOA Signed Date"} dd={loaSignedDate} />
+              <Description dt={"LOA Creation Date"} dd={loaCreationDate} />
               <Description dt={"Requested Date"} dd={createdAt} />
               {/* <Description dt={"Enrichment Date"} dd={updatedAt} /> */}
             </DescriptonList>
@@ -229,7 +229,6 @@ export const CustomerApCode = ({ title }) => {
     getEnrichmentIdData,
     displayAPDetails,
     displayCustomerAPCodeDetails,
-    displayEnrichmentComments,
   } = useEnrichmentContext();
   const { id, customerBpCode, customerApCode, platformName, setterLoader } =
     getEnrichmentIdData;
@@ -439,7 +438,8 @@ export const DataExtraction = ({ title }) => {
   const [countryValue, setCountryValue] = useState("");
   const [isFrighted, setIsFrighted] = useState("N");
   const [validated, setValidated] = useState(false);
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(false);
+  const [isPolPodLoading, setIsPolPodLoading] = useState(false);
   const [isFileDownload,setIsFileDownload] = useState(false)
 
   const checkMandatoryFields = () => {
@@ -500,6 +500,7 @@ export const DataExtraction = ({ title }) => {
     if (isPolPodEnable) {
       if (platformApCode && customerApCode) {
           setIsFileDownload(false)
+          setIsPolPodLoading(true)
         try {
           const response = await axios.get(
             "http://localhost:4000/api/apienrichment/pairs/extraction",
@@ -523,10 +524,12 @@ export const DataExtraction = ({ title }) => {
             `List of POLPOD Extraction_${customerName.toLowerCase()}.xlsx`
           );
           setIsFileDownload(true)
+          setIsPolPodLoading(false)
         } catch (error) {
           console.error("Error downloading POL-POD Excel file:", error);
         // Assuming error.response.data is a blob
           const reader = new FileReader();
+          setIsPolPodLoading(false)
           reader.onload = function () {
           const text = reader.result; // This will be the blob data as a string
 
@@ -690,13 +693,14 @@ export const DataExtraction = ({ title }) => {
                   onChange={(e) => handleCheckBoxChange(e)}
                   disabled={!isPolPodEnable}
                 /> */}
-              <IconWorldDownload
+              {/* <IconWorldDownload
                 color={isPolPodEnable ? "#BD0000" : "grey"}
                 id={isPolPodEnable ? "close-btn" : "close-btn-none"}
                 onClick={downloadPolPodExcell}
-              />
+              /> */}
             </span>
           </div>
+          <div className="d-flex justify-content-between">
           <div
             className="d-flex form-check form-switch"
             data-bs-toggle="tooltip"
@@ -720,6 +724,16 @@ export const DataExtraction = ({ title }) => {
               onChange={(e) => handleCheckBoxChange(e)}
               disabled={!isPolPodEnable}
             />
+          </div>
+            <span className="d-flex justify-content-end">
+              {isPolPodLoading ? <Spinner animation="border" className="me-3"/> : 
+               <IconWorldDownload
+               color={isPolPodEnable ? "#BD0000" : "grey"}
+               id={isPolPodEnable ? "close-btn" : "close-btn-none"}
+               onClick={downloadPolPodExcell}
+               />
+              }
+            </span>
           </div>
         </Card.Body>
       </Card>
@@ -965,7 +979,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       console.log("showAlert-card true", showAlert, alertMsg);
       notify(alertMsg[0], setColor);
       displayEnrichmentProducts(id);
-      displayEnrichmentComments(id);
+      // displayEnrichmentComments(id);
     }
   }, [showAlert]);
 
@@ -1100,21 +1114,20 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                   return (
                     <tr key={index}>
                       <td>
-                        <FontAwesomeIcon
-                          icon={faCircleCheck}
-                          color="green"
-                          size="lg"
-                        />
-                        {/* {id.productId} */}
+                          {handleReqIconStatus({status:id.status})}
                       </td>
                       <td>{id.productName}</td>
                       <td
                         data-bs-toggle="tooltip"
                         data-bs-placement="top"
                         title={id.lead}
+                        style={{ position:'relative' }}
                       >
+                        <div className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center" style={{ zIndex: 0, position:'absolute',top:'10px' }}
+                        >
                         {/* {id.lead} */}
                         {handleLeads(id.lead.split(","))}
+                        </div>
                       </td>
                       <td>
                         {/* {id.status} */}

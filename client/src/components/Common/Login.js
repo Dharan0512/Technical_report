@@ -3,7 +3,7 @@ import { Form }from "react-bootstrap"
 import { IconInfoCircleFilled, IconAlertOctagonFilled, IconAlertTriangleFilled, IconCheckCircleFilled, IconXCircleFilled, IconAlertCircleFilled, IconCircleCheckFilled } from '@tabler/icons-react'
 import {Link,useNavigate} from "react-router-dom"
 import {toast} from 'react-toastify'
-
+import { useEmailValidator } from '../../utils/validators/index';
 import "../../assets/css/Home/login.css"
 import { useLoginContext } from '../../context/loginContext/loginContext'
 import useIdleTimeout from '../../CustomHooks/useIdleTimeout'
@@ -12,6 +12,7 @@ const notifyError = (str)=>{toast.error(str,{position: "top-center",theme:"color
 const Login = () => {
 
   const [values, setValues] = useState({username: "",password: ""});
+  const { isValid } = useEmailValidator(values.username);
   const [email, setEmail] = useState('');
   const [isValidEmail, setIsValidEmail] = useState(false);
   const [emailError, setEmailError] = useState('');
@@ -22,7 +23,7 @@ const Login = () => {
   // }) 
   const [errorMessages, setErrorMessages] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [isValidSubmit, setLoading] = useState(false);
   const [information, setInformation] = useState({
     blue: ["blue", <IconInfoCircleFilled />, "info message", "null"],
     red: ["red", <IconAlertOctagonFilled />, "error message", "is-invalid"],
@@ -48,7 +49,9 @@ const Login = () => {
         // handleChange({name: e.target.name, value: e.target.value})
         setEmail(inputEmail);
         console.log("email",email)
-        setIsValidEmail(/^[\w\.-]+@[\w\.-]+\.\w+$/.test(inputEmail));
+        // setIsValidEmail(/^[\w\.-]+@[\w\.-]+\.\w+$/.test(inputEmail));
+        setIsValidEmail(isValid);
+
         console.log("check if this is valid",isValidEmail)
         if(isValidEmail){
           setInformation({
@@ -71,7 +74,7 @@ const Login = () => {
   const handleSubmit = (e)=>{
         e.preventDefault() 
         setLoading(true)
-         loginUser(values)
+        loginUser(values)
         console.log("isValidEmail",isValidEmail)
         if(isValidEmail){
           loginUser(values);
@@ -90,6 +93,7 @@ const Login = () => {
                 {renderErrorMessage("uname")}
                 {/* {emailError && <div className='error'>{emailError}</div>} */}
                 {/* {emailError === "Invalid email format." && <div>{emailError}</div>} */}
+                  {(!isValidEmail && isValidSubmit )&& <div className='error'>Invalid email format.</div>}
             </div>
             <div className='input-container'>
                 <label htmlFor="password" >Password</label>
@@ -128,7 +132,7 @@ const Login = () => {
     <div className="app">
       <div className="login-form">
         <div className="title">Login to your account</div>
-        {isSubmitted ?  navigate("/enrichment") : renderForm}
+        {isSubmitted ?  navigate("/dashboard") : renderForm}
       </div>
     </div>
     </>

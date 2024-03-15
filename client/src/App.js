@@ -73,6 +73,7 @@ import { useEnrichmentContext } from "./context/enrichmentContext/enrichmentCont
 import { useLoginContext } from "./context/loginContext/loginContext";
 import { ProtectedRoute,roles } from "./routes";
 import { getLocalStorageItems } from "./components/Common/utils";
+import ReportsEnrichment from "./pages/enrichment/ReportsEnrichment";
 const App = () => {
 
   const location = useLocation();
@@ -156,6 +157,7 @@ const App = () => {
 
   const removeUserFromLocalStorage = () => {
     localStorage.removeItem("auth");
+    localStorage.removeItem("userDetails")
     navigate("/login");
   };
   // const location = useLocation();
@@ -229,11 +231,10 @@ const App = () => {
           </div>
           {/* <div className="d-flex order-lg-2 ml-auto py-3"><h2>User</h2></div> */}
           {isAuth && (
-
           <div className="d-flex py-2">
             <Dropdown style={{zIndex:1000}}>
               <Dropdown.Toggle variant="outline" id="dropdown-basic">
-                <IconUser /> <h2>{"User"}</h2>{" "}
+                <IconUser /> <h2>{userDetails?.name?.split("@")[0]}</h2>{" "}
                 <IconArrowBadgeDownFilled className="mt-1" />
               </Dropdown.Toggle>
               <Dropdown.Menu
@@ -507,7 +508,7 @@ const App = () => {
                   </NavDropdown.Item>
                   <NavDropdown.Item
                     as={Link}
-                    to="/enrichment"
+                    to="/enrichment/reports"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
                     // }
@@ -594,6 +595,15 @@ const App = () => {
                         element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions} isAuth={isAuth}>
                             <ViewEnrichmentPage ids={id} />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        exact
+                        path={"/enrichment/reports"}
+                        element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions} isAuth={isAuth}>
+                            <ReportsEnrichment/>
                           </ProtectedRoute>
                         }
                       />

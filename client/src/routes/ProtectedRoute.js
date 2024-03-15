@@ -8,15 +8,17 @@ import { getLocalStorageItems } from '../components/Common/utils';
 
 export const ProtectedRoute = ({requiredRoles,children,perms, isAuth}) => {
 //   const currentUserRole = getCurrentUserRole();
-  const {permissions,userId,isLoading} = useLoginContext()
+  // const {permissions,userId,isLoading} = useLoginContext()
+
   const navigate = useNavigate()
-  const userDetails = getLocalStorageItems("userDettails")
+  const userDetails = getLocalStorageItems("userDetails")
 
 
-  console.log("isAuthorized",isAuth)
+  console.log("isAuthorized",isAuth,userDetails)
 
  
-  if (!isAuth && userDetails.name) {
+  // if the isAuth and userDetails is not found navigate to login
+  if ((isAuth !== "Active" && isAuth === null) || userDetails === null) {
     return navigate('/login');
   }
   return children

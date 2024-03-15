@@ -12,6 +12,7 @@ const LogsModal = ({onClose,title,type,header, handleApi}) => {
   const {id} = useParams()
   const [currentPage, setCurrentPage] = useState(1);
   const [range, setRange] = useState("0-7");
+  const [itemOffset, setItemOffset] = useState(0);
   const [expandedRow, setExpandedRow] = useState(null);
 
 const handlePageControlClick = (e) => {
@@ -21,8 +22,10 @@ const handlePageControlClick = (e) => {
 
     if (switcher.indexOf("previousPage") > -1) {
       newPage = currentPage - 1;
+      setItemOffset(itemOffset - 8);
     } else {
       newPage = currentPage + 1;
+      setItemOffset(itemOffset + 8);
     }
     let lowerBound;
     let upperBound;
@@ -59,7 +62,7 @@ return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" fullscreen>
         <ModalHeader title={title} onClose={onClose}/>
-        <Modal.Body style={{width:"90%"}}>
+        <Modal.Body style={{width:"96%"}}>
           <div className='table-container' style={{background:"white"}}>
             {/* <Table className='table table-bordered table-hover table-responsive'     style={{
               position: "relative",
@@ -250,8 +253,14 @@ return (
                         <td>
                             <small>{data.ip}</small>
                         </td>
-                        <td>
+                        <td  data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title={data.createdBy}
+                        style={{ position:'relative' }}>
+                        <div className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center" style={{ zIndex: 0, position:'absolute',top:'10px' }}
+                        >
                             <small>{handleLeads([data.createdBy])}</small>
+                        </div>
                         </td>
                         <td>
                             <small>{formatDate(data.createdAt)}</small>
@@ -322,8 +331,16 @@ return (
 </Table>
 
           </div>
-            <div className=" d-flex justify-content-end">
-                {/* ------- */}
+          {type === "audit" &&(
+           <div className="d-flex  justify-content-between pagination-ui">
+            <div className='mb-3'  style={{ alignSelf: "flex-end" }}>
+                  {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
+                    itemOffset + 8 >= enrichmentAuditLogList.count 
+                      ? enrichmentAuditLogList.count 
+                      : itemOffset + 8
+                  } of ${enrichmentAuditLogList.count || "loading..."} entries`}
+                </div>
+
                 <div className="pagination-container">
                   <div className="pagination-controls">
                     <button
@@ -334,7 +351,7 @@ return (
                       {"<< Prev"}
                     </button>
                   </div>
-                  {/* <div className="pagination-pages"> */}
+                  <div className="pagination-pages">
                     {/* {paginationRange.map((page, index) => (
                       <input
                         key={index}
@@ -343,11 +360,10 @@ return (
                         className={`pagination-button pageNumber ${
                           page === currentPage ? "active" : ""
                         }`}
-                        onClick={(e) => handlePageClick(e)}
+                        // onClick={(e) => handlePageClick(e)}
                       />
                     ))} */}
-                  {/* </div> */}
-                  {/* TODO: my next btn clicks the reload the page */}
+                  </div>
                   <button
                     className="pagination-button switchPage nextPage"
                     onClick={handlePageControlClick}
@@ -355,8 +371,54 @@ return (
                   >
                     {"Next >>"}
                   </button>
-                </div>
+            </div>
+                {/* </div> */}
               </div>
+          )}
+           {type === "email" &&(
+           <div className="d-flex  justify-content-between pagination-ui">
+                <div className='mb-3'  style={{ alignSelf: "flex-end" }}>
+                  {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
+                    itemOffset + 8 >= enrichmentEmailLogList.count 
+                      ? enrichmentEmailLogList.count 
+                      : itemOffset + 8
+                  } of ${enrichmentEmailLogList.count || "loading..."} entries`}
+                </div>
+
+                <div className="pagination-container">
+                  <div className="pagination-controls">
+                    <button
+                      className="pagination-button switchPage previousPage"
+                      onClick={handlePageControlClick}
+                      disabled={currentPage === 1}
+                    >
+                      {"<< Prev"}
+                    </button>
+                  </div>
+                  <div className="pagination-pages">
+                    {/* {paginationRange.map((page, index) => (
+                      <input
+                        key={index}
+                        type="button"
+                        value={page}
+                        className={`pagination-button pageNumber ${
+                          page === currentPage ? "active" : ""
+                        }`}
+                        // onClick={(e) => handlePageClick(e)}
+                      />
+                    ))} */}
+                  </div>
+                  <button
+                    className="pagination-button switchPage nextPage"
+                    onClick={handlePageControlClick}
+                    disabled={!enrichmentEmailLogList.next}
+                  >
+                    {"Next >>"}
+                  </button>
+            </div>
+                {/* </div> */}
+              </div>
+          )}
         </Modal.Body>
     </Modal>
     </>

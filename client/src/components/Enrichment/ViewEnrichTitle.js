@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Title from '../Roadmaps/Title'
 import { IconDeviceImacCode, IconPlayerPlayFilled } from '@tabler/icons-react';
 import { Button, Card, Row } from 'react-bootstrap';
@@ -14,7 +14,7 @@ import RequestController from '../Common/RequestController';
 import ReasonModal from './ReasonModal';
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 import LogsModal from '../Common/LogsModal';
-const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = false, flag, visibleOption=true}) => {
+const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = false, flag, visibleOption=true,isModule=true}) => {
   const {getEnrichmentIdData,getEmailLogsEnrichmentRequest,enrichmentAuditLogList,getAuditLogsEnrichmentRequest} = useEnrichmentContext()
   const {status} = getEnrichmentIdData
   const [Modal, setModal] = useState(false)
@@ -62,7 +62,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
   const {id, subject, emailTo, sent, updatedAt} = enrichmentAuditLogList;
   console.log("handleEmailLogBody",id, subject, emailTo, sent, updatedAt)
  }
-
+ useEffect(()=>{},[getEnrichmentIdData])
   return (
     <>
         {Modal && (<ReasonModal onClose={()=>setModal(false)} reason={status === 'On-hold'?'Resume':'Block'} type={status === 'On-hold'?'Resume':'onHold'}/>)}
@@ -76,14 +76,16 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 <IconDeviceImacCode color='#BD0000' size={40}/>
                 </span>
                 <div className='mt-1' style={{ marginLeft: "10px" }}>
-                  <h1>ND-{id} / {title} - TN </h1>
+                  <h1>ND-{id} / {title}</h1>
                 </div>
               </div>
               {/* <div style={{marginLeft: "42%"}}> */}
               <div className='d-flex align-items-center mb-3' style={{gap:"0px 10px"}}>
+                {isModule && (
+                  <>
                 {status === "On-hold"?
                   <RequestController type={"resume"} onChange={handleOnHold}/>
-                : status === "Cancelled" ? 
+                : status === "Cancelled" ||  status === "Completed" ? 
                 <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={true}/>
                 : 
                 <RequestController type={"onHold"} onChange={handleOnHold}/>
@@ -91,11 +93,13 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                   <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>
                   <RequestController type={"emailLogs"} onChange={handleEmail}/>
 
-                {status === "Cancelled" ? 
+                {status === "Cancelled" ||  status === "Completed" ? 
                   <RequestController type={"cancel"} onChange={handleCancel} isDisabled={true}/>
                 :
                   <RequestController type={"cancel"} onChange={handleCancel}/>
                 }
+                  </>
+                )}
                 <Link to={"/enrichment"}>
                   <Button className='btn btn-block' size='xl'>Manage Enrichment</Button> 
                 </Link>

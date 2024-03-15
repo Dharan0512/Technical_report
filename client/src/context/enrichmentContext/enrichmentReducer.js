@@ -376,7 +376,7 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === GET_PLATFORMLIST_DETAILS_FILL){
-    console.log("state of platform data",action.payload)
+    // console.log("state of platform data",action.payload)
     return{
       ...state,
       isPlatformListLoading: false,

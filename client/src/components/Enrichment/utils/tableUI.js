@@ -1,3 +1,7 @@
+ import React from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCircleXmark, faCircleCheck } from '@fortawesome/free-solid-svg-icons';
+ 
  const handleLeads = (data,zindex) => {
   console.log("handleLeads",data)
     return data.map((char, index) => {
@@ -102,4 +106,39 @@ const handleStatus = (data)=>{
 }  
 
 
-export {handleLeads,handleStatus}
+
+const handleReqIconStatus = ({status})=>{
+  let icon;
+  let color;
+
+  switch (status) {
+    case 'No setup Required':
+    case 'Cancelled':
+      icon = faCircleXmark;
+      color = 'red';
+      break;
+    case 'New':
+    case 'Blocked':
+      icon = faCircleCheck;
+      color = status === 'Blocked' ? 'rgb(214, 57, 57)' : 'rgb(32, 107, 196)';
+      break;
+    default:
+      icon = faCircleCheck;
+      color = status === 'Prod Setup In Progress' ? 'orange' : 'green';
+      break;
+  }
+
+  return (
+    <FontAwesomeIcon
+      icon={icon}
+      color={color}
+      size="lg"
+    />
+  );
+};
+
+
+
+
+
+export {handleLeads,handleStatus,handleReqIconStatus}

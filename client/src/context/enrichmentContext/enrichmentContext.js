@@ -1735,7 +1735,7 @@ const EnrichmentProvider = ({ children }) => {
       const data = response.data;
       console.log("data", data);
       const successMsg = "Enrichment Request is updated successfully";
-      if (response.status === 200) {
+      if (response.status === 204) {
         dispatch({
           type: UPDATE_ENRICHMENT_REQUEST,
           payload: {

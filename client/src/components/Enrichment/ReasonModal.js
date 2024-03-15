@@ -195,7 +195,7 @@ useEffect(()=>{
               <label>comment</label>
             </div>
             {/* <TextArea label={"Reason"} reason={`Enter the reason for ${reason} product`} btnCmd={"Delete"} handleSubmit={()=>api(type)}/> */}
-             <textarea style={{width: "400px", height: "110px"}} className='form-control' 
+             <textarea style={{width: "100%", height: "110px"}} className='form-control' 
                name={`${type.toLowerCase() === "unblock" ? "unblockReason" : `${type.toLowerCase()}edReason`}`}
               onChange={handleInputChange} disabled={false} minLength={3} maxLength={1000} id='reason'>
                 

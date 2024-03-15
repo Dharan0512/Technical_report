@@ -1,2 +1,2 @@
-import { handleLeads,handleStatus } from "./tableUI";
-export {handleLeads,handleStatus};
+import { handleLeads,handleStatus,handleReqIconStatus } from "./tableUI";
+export {handleLeads,handleStatus,handleReqIconStatus};

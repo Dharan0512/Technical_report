@@ -23,7 +23,7 @@ import { EnrichmentProvider } from "./context/enrichmentContext/enrichmentContex
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
-    <AppProvider>
+    {/* <AppProvider> */}
       <LoginProvider>
         <EnrichmentProvider>
           <RoadmapProvider>
@@ -36,7 +36,7 @@ root.render(
           </RoadmapProvider>
         </EnrichmentProvider>
       </LoginProvider>
-    </AppProvider>
+    {/* </AppProvider> */}
   </React.StrictMode>
 );
 

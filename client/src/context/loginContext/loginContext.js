@@ -71,7 +71,6 @@ const LoginProvider = ({children})=>{
                 payload: {msg: error.response.data} 
             })
         }
-        clearAlert()
     }
 
 
