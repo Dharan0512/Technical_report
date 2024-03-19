@@ -87,7 +87,7 @@ export const EnrichmentInformationCard = ({ title }) => {
     case "Cancelled":
       statusText = ["red", status];
       break;
-    case "New":
+    case "To be Started":
       statusText = ["blue", status];
       break;
     case "Blocked":
