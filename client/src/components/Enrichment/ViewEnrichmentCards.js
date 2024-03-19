@@ -90,7 +90,7 @@ export const EnrichmentInformationCard = ({ title }) => {
     case "New":
       statusText = ["blue", status];
       break;
-    case "On-hold":
+    case "Blocked":
       statusText = ["orange", status];
     default:
       break;

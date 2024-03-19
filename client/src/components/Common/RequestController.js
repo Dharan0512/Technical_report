@@ -16,7 +16,7 @@ const RequestController = ({ type, onChange,isDisabled }) => {
 
   const getTooltip = (requestType) => {
     const tooltips = {
-      onHold: "Mark as On-Hold",
+      onHold: "Block Request",
       cancel: "Cancel Request",
       auditLogs: "Audit Logs",
       emailLogs: "Email Logs",

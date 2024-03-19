@@ -61,7 +61,7 @@ const handleObjChange = (name, value) => {
     <div>
         <TitleHeader title={"PRODUCT"}/> 
 
-        <Form>
+        {/* <Form> */}
         {groupedFields.map((group, groupIndex) => (
           <Row key={groupIndex} className="mt-3" style={{marginLeft:"10px"}}>
           {group.map((field, fieldIndex) => (
@@ -86,10 +86,10 @@ const handleObjChange = (name, value) => {
           <TitleHeader title={"PARTNER DETAILS"}/>
             <Row style={{gap:"20px",width:"50%",marginLeft:"10px"}}>
               <Col>
-                <CustomSelect field={options}/>
+                <CustomSelect field={options} isRequired={false}/>
               </Col>
               <Col>
-                <CustomSelect field={options}/>
+                <CustomSelect field={options} isRequired={false}/>
               </Col>
             </Row>
            <TitleHeader title={"ACTIVITY DATE RANGE"}/>
@@ -101,7 +101,7 @@ const handleObjChange = (name, value) => {
                  <CustomDateInput field={field} formData={formData} handleObjChange={handleObjChange} />
               </Col>
             </Row>
-              </Form>
+              {/* </Form> */}
     </div>
   )
 }

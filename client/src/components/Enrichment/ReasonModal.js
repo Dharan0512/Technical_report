@@ -68,7 +68,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
 
   const handleTitle = (type)=>{
     switch(type){
-      case 'onHold':
+      case 'Blocked':
         return 'Block Reason'
       case 'Cancell':
         return `Cancel Reason`
@@ -95,7 +95,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
       case "Unblock":
         unblockEnrichProduct(formData)
         break;
-      case 'onHold':
+      case 'Blocked':
         onHoldEnrichmentRequest({reasonParty:formData.onholdedReasonParty,reason:formData.onholdedReason,updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
         break;
       case 'Resume':
@@ -203,7 +203,7 @@ useEffect(()=>{
               {!limitReached && (
             <div className="mt-1">
               <i>
-               {`Enter the reason for ${reason} ${type ==="onHold" || type ==="CancelRequest" ? 'request' : 'product'}, should contain 10 character`}
+               {`Enter the reason for ${reason} ${type ==="Blocked" || type ==="CancelRequest" ? 'request' : 'product'}, should contain 10 character`}
               </i>
             </div>
           )}

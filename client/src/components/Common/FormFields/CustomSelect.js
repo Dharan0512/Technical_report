@@ -1,7 +1,7 @@
 import React from 'react';
 import Select from 'react-select';
 
-const CustomSelect = ({ field, handleObjChange, customStyles, DropdownIndicatorCustoms,formData }) => {
+const CustomSelect = ({ field, handleObjChange, customStyles, DropdownIndicatorCustoms,formData,isRequired=true }) => {
     console.log(" handleObjChange select",field)
   return (
     <Select
@@ -14,7 +14,7 @@ const CustomSelect = ({ field, handleObjChange, customStyles, DropdownIndicatorC
       defaultValue={field.defaultValue}
       isClearable
       isSearchable={false}
-      required
+      required={isRequired}
       styles={customStyles}
       components={{ DropdownIndicator: DropdownIndicatorCustoms }}
     />

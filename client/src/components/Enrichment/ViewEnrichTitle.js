@@ -65,7 +65,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
  useEffect(()=>{},[getEnrichmentIdData])
   return (
     <>
-        {Modal && (<ReasonModal onClose={()=>setModal(false)} reason={status === 'On-hold'?'Resume':'Block'} type={status === 'On-hold'?'Resume':'onHold'}/>)}
+        {Modal && (<ReasonModal onClose={()=>setModal(false)} reason={status === 'Blocked'?'Resume':'Block'} type={status === 'Blocked'?'Resume':'Blocked'}/>)}
         {LogModal && (<LogsModal onClose={()=>setLogModal(false)} title={"Audit Logs"} header={headData} bodyData={enrichmentAuditLogList?.data} handleApi={getAuditLogsEnrichmentRequest} type={"audit"}/>)}
         {emailLogModal && <LogsModal onClose={()=>setEmailLogModal(false)} title={"Email Logs"} header={emailHeadData} handleApi={getEmailLogsEnrichmentRequest} type={"email"}/>}
         {cancelModal && (<ReasonModal onClose={()=>setCancelModal(false)} reason={"Cancel"} type={"CancelRequest"}/>) }
@@ -83,7 +83,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
               <div className='d-flex align-items-center mb-3' style={{gap:"0px 10px"}}>
                 {isModule && (
                   <>
-                {status === "On-hold"?
+                {status === "Blocked"?
                   <RequestController type={"resume"} onChange={handleOnHold}/>
                 : status === "Cancelled" ||  status === "Completed" ? 
                 <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={true}/>

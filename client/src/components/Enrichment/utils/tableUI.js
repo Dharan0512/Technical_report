@@ -30,7 +30,7 @@ import { faCircleXmark, faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 const handleStatus = (data)=>{
   console.log("handleStatus",data)
    switch(data){
-      case "New":
+      case "To be Started":
         return(
           <>
             <span class="status status-blue"><small>{data}</small></span>
@@ -89,7 +89,7 @@ const handleStatus = (data)=>{
       case "Blocked":
         return(
           <>
-            <span class="status status-red"><small>{data}</small></span>
+            <span class="status status-orange"><small>{data}</small></span>
           </>
         )
         break;

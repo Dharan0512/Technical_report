@@ -281,7 +281,7 @@ const EnrichmentTable = () => {
                 position: "sticky",
                 top: "0",
                 zIndex: "9",
-                background: "white",
+                background: "transparent",
               }}
               id="header"
             >
@@ -385,7 +385,7 @@ const EnrichmentTable = () => {
                               </td>
                             </React.Fragment>
                           );
-                        } else if (column[0] == "status") {
+                        } else if (column[0] === "status") {
                           return (
                             <React.Fragment key={colIndex}>
                               <td className="text-center border-end">

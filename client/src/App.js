@@ -82,6 +82,7 @@ const App = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
   const [isMenuVisible, setIsMenuVisible] = useState(true);
   const isAuth = localStorage.getItem("auth");
+  const user = localStorage.getItem("userDetails");
   const [isDropdownOpen, setDropdownOpen] = useState(false); // dropdown arrow
   const [isRoadmapDropdownOpen, setRoadmapDropdownOpen] = useState(false);
   const [isProjectsDropdownOpen, setProjectsDropdownOpen] = useState(false);
@@ -156,8 +157,9 @@ const App = () => {
   };
 
   const removeUserFromLocalStorage = () => {
-    localStorage.removeItem("auth");
-    localStorage.removeItem("userDetails")
+    // localStorage.removeItem("auth");
+    // localStorage.removeItem("userDetails")
+    localStorage.clear()
     navigate("/login");
   };
   // const location = useLocation();
@@ -234,7 +236,7 @@ const App = () => {
           <div className="d-flex py-2">
             <Dropdown style={{zIndex:1000}}>
               <Dropdown.Toggle variant="outline" id="dropdown-basic">
-                <IconUser /> <h2>{userDetails?.name?.split("@")[0]}</h2>{" "}
+                <IconUser /> <h2>{user?.name?.split("@")[0]}</h2>{" "}
                 <IconArrowBadgeDownFilled className="mt-1" />
               </Dropdown.Toggle>
               <Dropdown.Menu
@@ -575,7 +577,7 @@ const App = () => {
                       {/* enrichment route */}
                       <Route exact path={"/login"} element={<Login />} />
                       <Route exact path={"/dashboard"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions} isAuth={isAuth}>
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewDashboard/>
                           </ProtectedRoute>
                         }
@@ -584,7 +586,7 @@ const App = () => {
                         exact
                         path={"/enrichment"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions} isAuth={isAuth}>
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <Enrichment />
                           </ProtectedRoute>
                         }
@@ -593,7 +595,7 @@ const App = () => {
                         exact
                         path={"/enrichment/show/:id"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions} isAuth={isAuth}>
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewEnrichmentPage ids={id} />
                           </ProtectedRoute>
                         }
@@ -602,7 +604,7 @@ const App = () => {
                         exact
                         path={"/enrichment/reports"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions} isAuth={isAuth}>
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ReportsEnrichment/>
                           </ProtectedRoute>
                         }

@@ -6,12 +6,13 @@ import { getLocalStorageItems } from '../components/Common/utils';
 // Assume you have a function getCurrentUserRole() that returns the current user's role
 // and a roles object as defined in the previous example
 
-export const ProtectedRoute = ({requiredRoles,children,perms, isAuth}) => {
+export const ProtectedRoute = ({requiredRoles,children,perms}) => {
 //   const currentUserRole = getCurrentUserRole();
   // const {permissions,userId,isLoading} = useLoginContext()
-
   const navigate = useNavigate()
-  const userDetails = getLocalStorageItems("userDetails")
+  const isAuth = localStorage.getItem("auth");
+  // const userDetails = getLocalStorageItems("userDetails")
+  const userDetails = localStorage.getItem("userDetails")
 
 
   console.log("isAuthorized",isAuth,userDetails)
