@@ -96,7 +96,8 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
         unblockEnrichProduct(formData)
         break;
       case 'Blocked':
-        onHoldEnrichmentRequest({reasonParty:formData.onholdedReasonParty,reason:formData.onholdedReason,updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
+        console.log("check the form Data for block reason:",formData)
+        onHoldEnrichmentRequest({reasonParty:formData.blockededReasonParty,reason:formData.blockededReason,updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
         break;
       case 'Resume':
         unBlockEnrichmentRequest({updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
