@@ -4,7 +4,8 @@ import {
     LOGIN_USER_BEGIN,
     LOGIN_USER_SUCCESS,
     LOGIN_USER_ERROR,
-    HANDLE_CHANGE
+    HANDLE_CHANGE,
+    LOGIN_CLEAR
 } from "./loginAction"
 
 //if need:
@@ -39,7 +40,17 @@ const loginReducer = (state, action) =>{
             showAlert: true,
             alertType: "warning",
             alertText: action.payload.msg[0],
+            isLoading: false
         };
+    }
+
+    if (action.type === LOGIN_CLEAR){
+        return{
+            ...state,
+            showAlert:false,
+            alertType: "",
+            isLoading: false
+        }
     }
 
     if(action.type === HANDLE_CHANGE){

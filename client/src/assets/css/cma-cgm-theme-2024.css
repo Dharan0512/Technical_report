@@ -487,6 +487,11 @@ body {
   color: var(--theme-blue);
 }
 
+.icon-eye-disabled{
+  cursor: not-allowed;
+  color:  var(--theme-disabled);
+}
+
 /* avatar table */
 .avatar-list-stacked .avatar {
     margin-right: calc(-0.4 * var(--tblr-avatar-size)) !important;

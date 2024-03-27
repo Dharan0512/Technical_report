@@ -1,3 +1,3 @@
-import { enrichmentApi, enrichmentFilterListApi} from "./enrichment";
+import { enrichmentApi, enrichmentFilterListApi, enrichmentReportsApi} from "./enrichment";
 
-export {enrichmentApi, enrichmentFilterListApi}
+export {enrichmentApi, enrichmentFilterListApi, enrichmentReportsApi}

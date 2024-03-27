@@ -1,3 +1,3 @@
 import {ProtectedRoute} from "./ProtectedRoute"
-import {roles} from "./Roles"
-export {ProtectedRoute,roles }
+import {roles,Roles} from "./Roles"
+export {ProtectedRoute,roles,Roles }

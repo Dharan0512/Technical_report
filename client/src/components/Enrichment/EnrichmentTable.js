@@ -13,10 +13,12 @@ import { useEnrichmentContext } from "../../context/enrichmentContext/enrichment
 import NewEnrichmentForm from "./NewEnrichmentForm";
 import { usePagination } from "../../CustomHooks/usePagination";
 import ScrollBar from "react-perfect-scrollbar";
-import { Link } from "react-router-dom";
+import { Link,useLocation } from "react-router-dom";
 import { handleLeads, handleStatus } from "./utils";
+import { useAuthValidator } from "../../utils/validators";
 
 const EnrichmentTable = () => {
+  const location = useLocation();
   const {
     viewEnrichmentColumn,
     handleColumnChangeDefault,
@@ -31,17 +33,20 @@ const EnrichmentTable = () => {
     enrichmentListQuery,
   } = useEnrichmentContext();
 
+  const { hasPermission,hasAnyPermission } = useAuthValidator();
+  const hasProjectFullAccess = hasPermission("PROJECTS_FULLACCESS");
+  console.log("hasAnyAccess",hasProjectFullAccess)
+  const hasAnyAccess = hasAnyPermission(["PROJECTS_READ", "PROJECTS_FI;;ACCESS"]);
   const [tableData, setTableData] = useState([]);
   const [isDefaultColumn, setDefualtColumn] = useState(true);
   const [isCustomColumn, setCustomColumn] = useState(false);
   const [isModal, setIsModal] = useState(false);
   const [isNewFormModal, setNewFormModal] = useState(false);
-  const [apiTrigger, setApiTrigger] = useState(false);
 
   // pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [range, setRange] = useState("0-24");
-  const totalCount = getAllEnrichmentDataCount;
+  const totalCount = getAllEnrichmentDataCount; 
   // const totalCount = 13;
   const pageSize = 25;
   const paginationRange = usePagination({ totalCount, pageSize, currentPage });
@@ -222,6 +227,12 @@ const EnrichmentTable = () => {
     console.log("enrichmentListQuery", enrichmentListQuery);
   }, [enrichmentListQuery]);
 
+  useEffect(()=>{
+    const newFormPath = location.pathname === "/enrichment/show/new"
+    if(newFormPath){
+      handleNewFormModel()
+    }
+  },[location])
   return (
     <div>
       {isModal && <CustomColumnModal onClose={handleCloseModal} />}
@@ -229,7 +240,7 @@ const EnrichmentTable = () => {
       <div className="d-flex flex-row filtertable justify-content-end ">
         <div className="d-flex  me-auto">
           <div className="filter-btn mt-1">
-            <Button variant="danger" onClick={() => handleNewFormModel()}>
+            <Button variant="danger" onClick={() => handleNewFormModel()} disabled={isEnrichmentTableLoading || !hasProjectFullAccess}>
               <IconPlaylistAdd size={22} /> &nbsp; New Enrichment Request
             </Button>{" "}
           </div>

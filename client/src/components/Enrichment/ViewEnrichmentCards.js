@@ -37,6 +37,7 @@ import axios from "axios";
 import e from "cors";
 import { ModalClose } from "./utils/modalClose";
 import EditForm from "./EditForm";
+import { useAuthValidator } from "../../utils/validators";
 
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
@@ -63,6 +64,8 @@ export const EnrichmentInformationCard = ({ title }) => {
     loaCreationDate,
     loaSignedDate,
   } = getEnrichmentIdData;
+  const { hasPermission,hasAnyPermission } = useAuthValidator();
+  const hasProjectFullAccess = hasPermission("PROJECTS_FULLACCESS");
   const [isHover, setIsHover] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
@@ -119,7 +122,12 @@ export const EnrichmentInformationCard = ({ title }) => {
           <div className="d-flex justify-content-between">
               <h3 className="titles">{title}</h3>
               {isHover && (
-                <IconEdit onClick={handleEditForm} className="icon-eye"/>
+                hasProjectFullAccess ? (
+                    <IconEdit onClick={handleEditForm} className={"icon-eye"}/>
+                ) :
+                (
+                    <IconEdit className="icon-eye-disabled" />
+                )
               )}
           </div>
         </Card.Title>
@@ -773,6 +781,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   const [requestId, setRequestId] = useState("");
   const [productId, setProductId] = useState("");
   const { id } = useParams();
+  const { hasPermission,hasAnyPermission } = useAuthValidator();
+  const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
   const defaultPaginationRange = "0-7";
   const handleMessageSetupAPI = (req) => {
     if (displayCustomerAPCodeDetails.code) {
@@ -876,7 +886,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
           variant={varient}
           size="xl"
           className="btn btn-block"
-          disabled={isDisabled || !displayCustomerAPCodeDetails?.code}
+          disabled={isDisabled || !displayCustomerAPCodeDetails?.code || !hasProjectFullAccess}
           // onClick={()=>messageSetupAPI({requestId: req.requestId, productId: req.productId, userId: 1001})}
           onClick={handleButtonClick}
         >
@@ -919,12 +929,21 @@ export const ProductViewEnrichmentTable = ({ title }) => {
         )}
         <IconChecks color={disabled ? `gray` : `green`} />
         {type === 2 && (
-          <IconSquareRoundedPlusFilled
+          hasProjectFullAccess ? (
+            <IconSquareRoundedPlusFilled
             size={20}
             id={disabled ? "close-btn-none" : "close-btn"}
             onClick={() => handleUpdateOption()}
             style={{ color: disabled ? "gray" : "red" }}
-          />
+            />            
+          ) : 
+          (
+            <IconSquareRoundedPlusFilled
+            size={20}
+            id={"close-btn-none"}
+            style={{ color: "gray"  }}
+            />            
+          )
         )}
       </>
     );
@@ -1025,14 +1044,19 @@ export const ProductViewEnrichmentTable = ({ title }) => {
               style={{ alignSelf: "flex-end", marginRight: "10px" }}
               {...hoverProps}
             >
-              <Button variant="primary">
-                Notify
-                {isHover ? (
-                  <IconBellRingingFilled size={20} />
-                ) : (
-                  <IconBellFilled size={20} />
-                )}
-              </Button>
+              {hasProjectFullAccess ? (
+
+                <Button variant="primary">
+                  Notify
+                  {isHover ? (
+                    <IconBellRingingFilled size={20} />
+                    ) : (
+                    <IconBellFilled size={20} />
+                  )}
+                </Button>
+              ): <Button variant="secondary" disabled>
+                  Notify <IconBellFilled size={20} />
+                </Button>}
             </div>
           </div>
         </Card.Title>
@@ -1314,6 +1338,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                                   <Dropdown.Item
                                     href="#"
                                     className="small-width"
+                                    disabled={!hasProjectFullAccess}
                                     onClick={() =>
                                       handleFeatureOption(
                                         "block",
@@ -1322,7 +1347,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                                       )
                                     }
                                   >
-                                    <IconCloudLock size={20} color="black" />{" "}
+                                    <IconCloudLock size={20} color={hasProjectFullAccess ? "black" : "grey"} />{" "}
                                     &nbsp;Block
                                   </Dropdown.Item>
                                 )}
@@ -1330,6 +1355,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                                   <Dropdown.Item
                                     href="#"
                                     className="small-width"
+                                    disabled={!hasProjectFullAccess}
                                     onClick={() =>
                                       handleFeatureOption(
                                         "Unblock",
@@ -1340,7 +1366,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                                   >
                                     <IconCloudLockOpen
                                       size={25}
-                                      color="black"
+                                      color={hasProjectFullAccess ? "black" : "grey"}
                                     />{" "}
                                     &nbsp;Unblock
                                   </Dropdown.Item>
@@ -1348,6 +1374,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                                 <Dropdown.Item
                                   href="#"
                                   className="small-width"
+                                  disabled={!hasProjectFullAccess}
                                   onClick={() =>
                                     handleFeatureOption(
                                       "cancel",
@@ -1356,7 +1383,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                                     )
                                   }
                                 >
-                                  <IconTrash size={20} />
+                                  <IconTrash size={20} color={hasProjectFullAccess ? "black" : "grey"}/>
                                   &nbsp;&nbsp;Cancel
                                 </Dropdown.Item>
                               </Dropdown.Menu>

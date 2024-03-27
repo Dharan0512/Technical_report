@@ -80,7 +80,7 @@ const App = () => {
   const navigate = useNavigate();
   const [isHovered, setIsHovered] = useState(false);
   const [currentMenuItem, setCurrentMenuItem] = useState("");
-  const [isMenuVisible, setIsMenuVisible] = useState(true);
+  const [isMenuVisible, setIsMenuVisible] = useState(false);
   const isAuth = localStorage.getItem("auth");
   const user = localStorage.getItem("userDetails");
   const [isDropdownOpen, setDropdownOpen] = useState(false); // dropdown arrow
@@ -159,6 +159,7 @@ const App = () => {
   const removeUserFromLocalStorage = () => {
     // localStorage.removeItem("auth");
     // localStorage.removeItem("userDetails")
+    setIsMenuVisible(false)
     localStorage.clear()
     navigate("/login");
   };
@@ -167,6 +168,16 @@ const App = () => {
 
   const handleMenuItemClick = (item) => {
     setCurrentMenuItem(item.toLowerCase());
+  };
+  const hasPermission = (permission) => {
+    console.log("set permission", permission, permissions,permission.some((role)=>permissions.includes(role)));
+    // return permission.some((role)=>permissions.includes(role))
+    if (permissions.length === 0) {
+      const localStorePermissions = getLocalStorageItems("userDetails");
+      return permission.some((role) => JSON.parse(localStorePermissions)?.permissions.includes(role));
+    } else {
+      return permission.some((role) => permissions.includes(role));
+    }
   };
 
   useEffect(() => {
@@ -199,6 +210,17 @@ const App = () => {
         ],
       },
     });
+
+    // const handleBeforeUnload = (event) => {
+    //   event.preventDefault();
+    //   event.returnValue = ''; // This is necessary for Chrome
+    // };
+
+    // window.addEventListener('beforeunload', handleBeforeUnload);
+
+    // return () => {
+    //   window.removeEventListener('beforeunload', handleBeforeUnload);
+    // };
   }, []);
 
   useEffect(() => {
@@ -206,6 +228,7 @@ const App = () => {
       removeUserFromLocalStorage();
     }
   }, [idleState]);
+
   return (
     <>
       <div className="page" id="page">
@@ -236,7 +259,8 @@ const App = () => {
           <div className="d-flex py-2">
             <Dropdown style={{zIndex:1000}}>
               <Dropdown.Toggle variant="outline" id="dropdown-basic">
-                <IconUser /> <h2>{user?.name?.split("@")[0]}</h2>{" "}
+                {/* <IconUser /> <h2>{userDetails.userName}</h2>{" "} */}
+                <IconUser /> <h2>{JSON.parse(user).userName?.split(" ")[0]}</h2>{" "}
                 <IconArrowBadgeDownFilled className="mt-1" />
               </Dropdown.Toggle>
               <Dropdown.Menu
@@ -272,58 +296,35 @@ const App = () => {
               onMouseLeave={() => handleMouseLeave()}
             >
               <Nav className="nav sidebar-nav flex-column dropdown-title">
+                {
+                hasPermission([
+                  "SUPER-USER",
+                  "REPORTS-MANAGEMENT",
+                  "L3-SUPPORT",
+                  "REPORTS-RO",
+                  "REPORTS-RO-MEI",
+                  "REPORTS-L3",
+                  "CAMPAIGN-MANAGEMENT",
+                  "PROJECTS_READONLY",
+                  "PROJECTS_FULLACCESS",
+                  "PRICING",
+                  "REPORTS-READONLY"
+                  ]) && (
                 <Nav.Link
                   as={Link}
                   active={window.location.pathname === "/dashboard" ? true : false}
                   to="/dashboard"
-                >
+                  >
                   <IconBrandNetflix />
                   <span>Dashboard</span>
                 </Nav.Link>
+                  )
+                }
 
-                {/* Roadmap modules */}
-                <NavDropdown
-                  active={false}
-                  title={
-                    <span className={`dropdown-arrow d-flex align-items-start`}>
-                      <span>
-                        <IconRoad />
-                      </span>
-                      <span>Roadmap</span>{" "}
-                      <span className={`dropdown-arrow justify-content-end`}>
-                        {isRoadmapDropdownOpen ? (
-                          <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
-                        ) : (
-                          <IconArrowBadgeDownFilled className="icon-arrow-Badge" />
-                        )}
-                      </span>
-                    </span>
-                  }
-                  show={isRoadmapDropdownOpen}
-                  onToggle={handleRoadmapDropdownToggle}
-                  id="basic-nav-dropdown"
-                  className={`dropdown dropdown-navbar animated nav`}
-                >
-                  <NavDropdown.Item
-                    as={Link}
-                    to="/roadmaps"
-                    className={
-                      location.pathname === "/pictures" ? "active" : ""
-                    }
-                  >
-                    Manage Roadmaps
-                  </NavDropdown.Item>
-                  <NavDropdown.Item
-                    as={Link}
-                    to="/newroadmaps"
-                    className={
-                      location.pathname === "/roadmaps" ? "active" : ""
-                    }
-                  >
-                    New Roadmaps
-                  </NavDropdown.Item>
-                </NavDropdown>
+             
                 {/* project modules */}
+                {
+                  hasPermission(["SUPER-USER","PROJECTS_FULL_ACCESS","PROJECTS_WRITE","PROJECTS_READ"]) && (
                 <NavDropdown
                   active={false}
                   title={
@@ -368,9 +369,13 @@ const App = () => {
                     New Projects
                   </NavDropdown.Item>
                 </NavDropdown>
+                )}
                 {/* project modules end */}
 
                 {/* Partners modules */}
+                {
+                 hasPermission(["SUPER-USER","PROJECTS_FULL_ACCESS","PROJECTS_WRITE","PROJECTS_READ"]) && 
+                 (
                 <NavDropdown
                   title={
                     <span
@@ -414,6 +419,7 @@ const App = () => {
                     New Partners
                   </NavDropdown.Item>
                 </NavDropdown>
+                )}
                 {/* Partners modules end*/}
 
                 {/* Customer onboarding modules */}
@@ -463,6 +469,9 @@ const App = () => {
                 {/* Customer onboarding modules end */}
 
                 {/* Enrichment onboarding modules */}
+                 {
+                 hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_WRITE","PROJECTS_READ","REPORTS_FULLACCESS","REPORTS_READ"]) && 
+                 (
                 <NavDropdown
                   active={
                     window.location.pathname === "/enrichment" ? true : false
@@ -490,24 +499,29 @@ const App = () => {
                   // className={`dropdown dropdown-navbar animated `}
                   className={` dropdown dropdown-navbar animated `}
                 >
-                  <NavDropdown.Item
+                                      
+                <NavDropdown.Item
                     as={Link}
                     to="/enrichment"
                     className={
                       location.pathname === "/enrichment" ? "active" : ""
                     }
-                  >
+                    >
                     Manage Enrichment 
-                  </NavDropdown.Item>
+                </NavDropdown.Item>
+                 
+                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to="/enrichment"
+                    to="/enrichment/show/new"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
                     // }
                   >
                     New Enrichment 
                   </NavDropdown.Item>
+                 )}
+                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY","REPORTS_FULL_ACCESS","REPORTS_READ"]) &&(
                   <NavDropdown.Item
                     as={Link}
                     to="/enrichment/reports"
@@ -517,7 +531,10 @@ const App = () => {
                   >
                     Enrichment Reports
                   </NavDropdown.Item>
+                 )}
                 </NavDropdown>
+                 )
+                 }
                 {/* enrichement onboarding modules end */}
 
                 {/* L3 support modules */}
@@ -585,6 +602,15 @@ const App = () => {
                       <Route
                         exact
                         path={"/enrichment"}
+                        element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <Enrichment/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        exact
+                        path={"/enrichment/show/new"}
                         element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <Enrichment />

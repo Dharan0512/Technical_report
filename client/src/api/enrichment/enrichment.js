@@ -92,10 +92,22 @@ export const enrichmentApi = {
     updateEnrichmentRequestAPI: (id)=>{
       return `/api/apienrichment/request/update/${id}`
     },
+    teamsListAPI: ()=>{
+      return `/api/apienrichment/teams`
+    },
     // dummy audit logs
     dummyAuditLogsAPI: ()=>{
       return `/api/apienrichmentdummy/auditLog`
-    }
+    },
+}
+
+export const enrichmentReportsApi = {
+  getProductsList : ()=>{
+    return `api/apienrichment/reports/productslist`
+  },
+  getEnrichmentReportAPI: ()=>{
+    return `api/apienrichment/reports`
+  }
 }
 
 export const enrichmentFilterListApi = {

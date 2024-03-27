@@ -8,8 +8,4 @@ const RemoveUserFromLocalStorage = () => {
     navigater("/login")
 };
 
-const generateToken = ()=>{
-
-}
-
 export {RemoveUserFromLocalStorage}

@@ -16,6 +16,7 @@ import DatePickerQuill from "../Common/DatePickerQuill";
 import { getCurrentDate } from "../../utils/formatedDates";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import { useAuthValidator } from "../../utils/validators";
 const AUTOCLOSE = 3000;
 const notifyError = (str)=>{toast.error(str,{theme:"colored",autoClose: AUTOCLOSE})}
 const notifySuccess= (str)=>{toast.success(str,{theme:"colored",autoClose: AUTOCLOSE})}
@@ -28,12 +29,13 @@ const Comments = () => {
   const [editorContent, setEditorContent] = useState("");
   const [isAlertVisible, setIsAlertVisible] = useState(false);
   const [effectiveDateValue,setEffectiveDateValue] = useState(getCurrentDate())
-
+  const { hasPermission,hasAnyPermission } = useAuthValidator();
+  const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
 
   const handleButtonClick = () => {
     setShowOffCanvas(true);
     setActive(true);
-    // displayEnrichmentComments(id)
+    displayEnrichmentComments(id)
   };
   const handleClose = () => {
     setShowOffCanvas(false);
@@ -108,6 +110,7 @@ const Comments = () => {
                           height: "80px",
                           maxWidth: "auto",
                         }}
+                        readOnly={!hasProjectFullAccess}
                       />
                     </div>
                     <div className="d-flex justify-content-between mt-6 mb-2">

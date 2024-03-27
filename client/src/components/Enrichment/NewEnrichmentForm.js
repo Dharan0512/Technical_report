@@ -934,7 +934,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                       isClearable
                       isSearchable={false}
                       required
-                      // menuPlacement="top"
+                      menuPlacement="top"
                       styles={customStyles}
                       components={{
                         DropdownIndicator: DropdownIndicatorCustoms,

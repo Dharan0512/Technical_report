@@ -1,5 +1,5 @@
 import React,{useEffect, useState} from 'react'
-import { Form }from "react-bootstrap"
+import { Button, Form, Spinner }from "react-bootstrap"
 import { IconInfoCircleFilled, IconAlertOctagonFilled, IconAlertTriangleFilled, IconCheckCircleFilled, IconXCircleFilled, IconAlertCircleFilled, IconCircleCheckFilled } from '@tabler/icons-react'
 import {Link,useNavigate} from "react-router-dom"
 import {toast} from 'react-toastify'
@@ -15,12 +15,6 @@ const Login = () => {
   const { isValid } = useEmailValidator(values.username);
   const [email, setEmail] = useState('');
   const [isValidEmail, setIsValidEmail] = useState(false);
-  const [emailError, setEmailError] = useState('');
-  // const {isIdle , setIdle, idleTimer}= useIdleTimeout({
-  //   onIdle: ()=>{
-  //     logoutUser()
-  //   },idleTime: 10
-  // }) 
   const [errorMessages, setErrorMessages] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isValidSubmit, setLoading] = useState(false);
@@ -36,7 +30,7 @@ const Login = () => {
     green: ["green", <IconCircleCheckFilled />, "valid message", "null"],
   });
 
-  const {loginUser, handleChange, alertText,showAlert,isLogedIn, logoutUser, userDetails} = useLoginContext() 
+  const {loginUser, isLoading, handleChange, alertText,showAlert,isLogedIn, logoutUser, userDetails} = useLoginContext() 
   let navigate = useNavigate();
   const errors = {
      uname: "invalid username",
@@ -48,17 +42,7 @@ const Login = () => {
         const inputEmail =  e.target.value;
         // handleChange({name: e.target.name, value: e.target.value})
         setEmail(inputEmail);
-        console.log("email",email)
-        // setIsValidEmail(/^[\w\.-]+@[\w\.-]+\.\w+$/.test(inputEmail));
-        setIsValidEmail(isValid);
-
-        console.log("check if this is valid",isValidEmail)
-        if(isValidEmail){
-          setInformation({
-            ...information,
-            yellow: "Input should not contain special characters"
-          })
-        }
+        
         setValues({ ...values, [e.target.name]: inputEmail });
       }else if(e.target.name === "password"){
         setValues({ ...values, [e.target.name]: e.target.value });
@@ -71,12 +55,13 @@ const Login = () => {
     );
   };
 
-  const handleSubmit = (e)=>{
+  const handleSubmit = async (e)=>{
         e.preventDefault() 
         setLoading(true)
-        loginUser(values)
-        console.log("isValidEmail",isValidEmail)
-        if(isValidEmail){
+        setIsSubmitted(true)
+        // loginUser(values)
+        console.log("isValidEmail",isValidEmail,"isValidCheck",isValid)
+        if(isValid){
           loginUser(values);
         }else{
           console.log("Invalid email format")
@@ -93,16 +78,29 @@ const Login = () => {
                 {renderErrorMessage("uname")}
                 {/* {emailError && <div className='error'>{emailError}</div>} */}
                 {/* {emailError === "Invalid email format." && <div>{emailError}</div>} */}
-                  {(!isValidEmail && isValidSubmit )&& <div className='error'>Invalid email format.</div>}
+                  {(!isValid && !isLogedIn && isSubmitted) && <div className='error'>Invalid email format.{isLogedIn ?"true":"false"}</div>}
+                  {/* {!isLogedIn&& <div className='error'>Invalid email format.{isLogedIn?"true":"false"}</div>} */}
             </div>
             <div className='input-container'>
                 <label htmlFor="password" >Password</label>
                 <input className='form-control' type="password" name='password' placeholder='enter password' onChange={handleChanges} value={values.password} required />
                 {renderErrorMessage("pass")}
             </div>
-            <div className='button-container'>
-                <button type='submit'>Sign In</button>
-            </div>
+            {/* <div className='button-container'>
+                <button type='submit'>Sign In<span className='loader'></span></button>
+            </div> */}
+             <div className="d-flex justify-content-center">
+                  <Button
+                    type="submit"
+                    // onClick={downloadExcel}
+                    className="mt-4"
+                  >
+                    <span className="px-2">
+                      Login
+                    </span>
+                        {isLoading ? <Spinner animation="border" /> : null}
+                  </Button>
+                </div>
         </Form>
     </div>
   )
@@ -132,7 +130,7 @@ const Login = () => {
     <div className="app">
       <div className="login-form">
         <div className="title">Login to your account</div>
-        {isSubmitted ?  navigate("/dashboard") : renderForm}
+        {isSubmitted && isValid && isLogedIn ?  navigate("/dashboard") : renderForm}
       </div>
     </div>
     </>

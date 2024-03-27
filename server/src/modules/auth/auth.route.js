@@ -10,7 +10,7 @@ import { getLdapLoginDummy } from "../enrichment/enrichmentControllers.js";
 //     setRedirectURL,
 // );
 
-// router.route("/login").post(ldapLoginApi);
-router.route("/login").post(getLdapLoginDummy);
+router.route("/login").post(ldapLoginApi);
+// router.route("/login").post(getLdapLoginDummy);
 
 export default router;

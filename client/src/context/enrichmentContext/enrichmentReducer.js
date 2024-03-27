@@ -17,7 +17,8 @@ import {
   GET_PROJECTLIST_FILTEROPTION,
   GET_PROJECTLIST_FILTEROPTION_ERROR,
   GET_PROJECTLIST_BPCODE_FILTEROPTION,
-
+  
+  GET_PROJECTLIST_FILTEROPTION_CLEAR,
   GET_ENRICHMENT_FILTER_OPTION_BEGIN,
   GET_ENRICHMENT_FILTER_OPTION,
   GET_ENRICHMENT_FILTER_OPTION_ERROR,
@@ -150,7 +151,14 @@ import {
 
   UPDATE_ENRICHMENT_REQUEST_BEGIN,
   UPDATE_ENRICHMENT_REQUEST,
-  UPDATE_ENRICHMENT_REQUEST_ERROR
+  UPDATE_ENRICHMENT_REQUEST_ERROR,
+
+  GET_ENRICHMENT_REPORT_PRODUCT_BEGIN,
+  GET_ENRICHMENT_REPORT_PRODUCT,
+  GET_ENRICHMENT_REPORT_PRODUCT_ERROR,
+  GET_ENRICHMENT_TEAMS_BEGIN,
+  GET_ENRICHMENT_TEAMS,
+  GET_ENRICHMENT_TEAMS_ERROR
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -282,6 +290,8 @@ const enrichmentReducer = (state, action) => {
     return {
       ...state,
       isProjectFilterLoading: true,
+      projectFilterPartner: [],
+      projectFilterPartnerCode: []
     };
   }
 
@@ -311,6 +321,14 @@ const enrichmentReducer = (state, action) => {
       isProjectFilterLoading: false,
       projectFilterPartnerCode: action.payload.partnerFilter
 
+    }
+  }
+
+  if(action.type === GET_PROJECTLIST_FILTEROPTION_CLEAR){
+    return{
+      ...state,
+      projectFilterPartner: [],
+      projectFilterPartnerCode: []
     }
   }
 
@@ -1227,6 +1245,57 @@ const enrichmentReducer = (state, action) => {
       setColor: 'red'
     }
   }
+  
+  if(action.type === GET_ENRICHMENT_REPORT_PRODUCT_BEGIN){
+    return{
+      ...state,
+      isLoading: true,
+    }
+  }
+
+  if(action.type === GET_ENRICHMENT_REPORT_PRODUCT){
+    console.log("report product:", action.payload.data)
+    const ids = action.payload.data.data.map(item => item.id).join(",");
+    return{
+      ...state,
+      isLoading: false,
+      reportProductList: action.payload.data.data,
+      reportProductListCount: action.payload.data.count,
+      reportProductListId: ids
+    }
+  }
+
+  if(action.type === GET_ENRICHMENT_REPORT_PRODUCT_ERROR){
+    return {
+      ...state,
+      isLoading: false,
+      reportProductList: [],
+      reportProductListCount: 0,
+    }
+  }
+
+  if(action.type ===   GET_ENRICHMENT_TEAMS_BEGIN){
+    return{
+      ...state,
+      isLoading: true
+    }
+  }
+  if(action.type ===   GET_ENRICHMENT_TEAMS){
+     const ids = action.payload.data.map(item => item.id).join(", ");
+    return{
+      ...state,
+      isLoading: false,
+      teamsList: action.payload.data,
+      teamsIdList: ids
+    }
+  }
+  if(action.type ===   GET_ENRICHMENT_TEAMS_ERROR){
+    return{
+      ...state,
+      isLoading: false,
+    }
+  }
+
 };
 
 export default enrichmentReducer;

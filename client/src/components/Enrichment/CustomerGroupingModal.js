@@ -663,7 +663,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               ></textarea>
             </div>
             <i>Comma Seperated Values</i>
-            <div className="mt-5 d-flex justify-content-evenly">
+            <div className="mt-5 d-flex justify-content-end">
               <Button
                 onClick={() =>
                   handleGroupPartner(existingProductListInEnrichProduct)
@@ -674,7 +674,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               >
                 ADD Partners
               </Button>
-              <Button
+              {/* <Button
                 onClick={() =>
                   handleGroupBySkipPartner(existingProductListInEnrichProduct)
                 }
@@ -683,7 +683,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 name="skip-partners"
               >
                 Skip Partners
-              </Button>
+              </Button> */}
             </div>
           </Col>
         </Row>

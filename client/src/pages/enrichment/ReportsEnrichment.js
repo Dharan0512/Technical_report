@@ -3,12 +3,24 @@ import ViewEnrichTitle from '../../components/Enrichment/ViewEnrichTitle'
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext'
 import { Card } from 'react-bootstrap'
 import EnrichmentReports from '../../components/Enrichment/EnrichmentReports'
+import StaticHeader from '../../components/Common/Title/StaticHeader'
 
 const ReportsEnrichment = () => {
+const {getEnrichmentTeams,getEnrichmentReportProduct,enrichmentFilterListOption} = useEnrichmentContext();
+
+
+
+  useEffect(()=>{
+      getEnrichmentReportProduct({range: "0-49"})
+      enrichmentFilterListOption()
+      getEnrichmentTeams()
+  },[])
   return (
     <>
     <div className='d-flex'>
-        <div className='col-12'><ViewEnrichTitle title={"ENRICHMENTS REPORTS"} isModule={false}/></div>
+        <div className='col-12'>
+          <StaticHeader title={"ENRICHMENTS REPORTS"}/>
+        </div>
     </div>
     <div>
         <Card>

@@ -132,11 +132,19 @@ import {
 
   UPDATE_ENRICHMENT_REQUEST_BEGIN,
   UPDATE_ENRICHMENT_REQUEST,
-  UPDATE_ENRICHMENT_REQUEST_ERROR
+  UPDATE_ENRICHMENT_REQUEST_ERROR,
+
+  GET_ENRICHMENT_REPORT_PRODUCT_BEGIN,
+  GET_ENRICHMENT_REPORT_PRODUCT,
+  GET_ENRICHMENT_REPORT_PRODUCT_ERROR,
+  GET_ENRICHMENT_TEAMS_BEGIN,
+  GET_ENRICHMENT_TEAMS,
+  GET_ENRICHMENT_TEAMS_ERROR,
+  GET_PROJECTLIST_FILTEROPTION_CLEAR
 } from "./enrichmentAction";
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
-import { enrichmentApi, enrichmentFilterListApi } from "../../api/enrichment";
+import { enrichmentApi, enrichmentFilterListApi,enrichmentReportsApi } from "../../api/enrichment";
 import { commonfilterListApi } from "../../api/common";
 
 export const initialState = {
@@ -211,7 +219,10 @@ export const initialState = {
   showCommentAlert: false,
   isPolPodEnable: false,
   enrichmentAuditLogList: [],
-  enrichmentEmailLogList:[]
+  enrichmentEmailLogList:[],
+  reportProductList:[],
+  reportProductListCount: 0,
+  teamsList:[],
 };
 
 const localhost = "http://localhost:4000";
@@ -386,6 +397,7 @@ const EnrichmentProvider = ({ children }) => {
             partnerFilter,
           },
         });
+
       } else {
         const filterResponse = await axiosInstance.get(
           commonfilterListApi.optionSearchFilter(query, type)
@@ -409,9 +421,19 @@ const EnrichmentProvider = ({ children }) => {
           ...state,
         },
       });
+
+      dispatch({
+          type: GET_PROJECTLIST_FILTEROPTION_CLEAR,
+        });
       console.log("error", error);
     }
   };
+
+  const handleSuggestionsClear = ()=>{
+      dispatch({
+          type: GET_PROJECTLIST_FILTEROPTION_CLEAR,
+        });
+  }
 
   const ProjectSearchFilterBpCode = async (query, type) => {
     dispatch({ type: GET_PROJECTLIST_FILTEROPTION_BEGIN });
@@ -785,7 +807,7 @@ const EnrichmentProvider = ({ children }) => {
         });
         setTimeout(() => {
           handleShowAlert();
-          displayEnrichmentComments(state.getEnrichmentIdData.id)
+          // displayEnrichmentComments(state.getEnrichmentIdData.id)
         }, 1000);
       }
       console.log("response", response);
@@ -832,7 +854,7 @@ const EnrichmentProvider = ({ children }) => {
         });
         setTimeout(() => {
           handleShowAlert();
-          displayEnrichmentComments(state.getEnrichmentIdData.id)
+          // displayEnrichmentComments(state.getEnrichmentIdData.id)
         }, 1000);
       }
       console.log("response", response);
@@ -1764,6 +1786,91 @@ const EnrichmentProvider = ({ children }) => {
       }, 1000);
     } 
   }
+
+
+   const getEnrichmentReportProduct = async({range})=>{
+     try {
+    dispatch({
+      type: GET_ENRICHMENT_REPORT_PRODUCT_BEGIN,
+      payload: {
+        ...state,
+      },
+    });
+    const response = await axiosInstance.get(
+      enrichmentReportsApi.getProductsList(),
+      {crossdomain: true, headers: { range: range } }
+    );
+    let data = response.data;
+    console.log("report product 1", data);
+    dispatch({
+      type: GET_ENRICHMENT_REPORT_PRODUCT,
+      payload: {
+        ...state,
+        data,
+      },
+    });
+    setTimeout(() => {
+      handleShowAlert();
+    }, 1000);
+  } catch (error) {
+    console.error("report product 0:", error);
+    const errorMsg = error.response.data;
+    dispatch({
+      type: GET_ENRICHMENT_REPORT_PRODUCT_ERROR,
+      payload: {
+        ...state,
+        errorMsg,
+      },
+    });
+    setTimeout(() => {
+      handleShowAlert();
+    }, 1000);
+  }
+
+  }
+  
+  const getEnrichmentTeams = async()=>{
+      try {
+    dispatch({
+      type: GET_ENRICHMENT_TEAMS_BEGIN,
+      payload: {
+        ...state,
+      },
+    });
+    const response = await axiosInstance.get(
+     enrichmentApi.teamsListAPI(),
+      {crossdomain: true}
+    );
+    let data = response.data;
+    console.log("report product 1", data);
+    dispatch({
+      type: GET_ENRICHMENT_TEAMS,
+      payload: {
+        ...state,
+        data,
+      },
+    });
+    setTimeout(() => {
+      handleShowAlert();
+    }, 1000);
+  } catch (error) {
+    console.error("report product 0:", error);
+    const errorMsg = error.response.data;
+    dispatch({
+      type: GET_ENRICHMENT_TEAMS_ERROR,
+      payload: {
+        ...state,
+        errorMsg,
+      },
+    });
+    setTimeout(() => {
+      handleShowAlert();
+    }, 1000);
+  }
+  }
+
+
+  
   const contextValue = useMemo(
     () => ({
       ...state,
@@ -1825,7 +1932,10 @@ const EnrichmentProvider = ({ children }) => {
       getAuditLogsEnrichmentRequest,
       cancelEnrichmentRequest,
       getEmailLogsEnrichmentRequest,
-      updateEnrichmentRequest
+      updateEnrichmentRequest,
+      getEnrichmentReportProduct,
+      getEnrichmentTeams,
+      handleSuggestionsClear
     }),
     [
       state,
@@ -1885,7 +1995,10 @@ const EnrichmentProvider = ({ children }) => {
       getAuditLogsEnrichmentRequest,
       cancelEnrichmentRequest,
       getEmailLogsEnrichmentRequest,
-      updateEnrichmentRequest
+      updateEnrichmentRequest,
+      getEnrichmentReportProduct,
+      getEnrichmentTeams,
+      handleSuggestionsClear,
     ]
   );
   return (

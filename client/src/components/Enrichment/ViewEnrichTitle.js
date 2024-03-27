@@ -14,13 +14,16 @@ import RequestController from '../Common/RequestController';
 import ReasonModal from './ReasonModal';
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 import LogsModal from '../Common/LogsModal';
+import { useAuthValidator } from '../../utils/validators';
 const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = false, flag, visibleOption=true,isModule=true}) => {
   const {getEnrichmentIdData,getEmailLogsEnrichmentRequest,enrichmentAuditLogList,getAuditLogsEnrichmentRequest} = useEnrichmentContext()
-  const {status} = getEnrichmentIdData
   const [Modal, setModal] = useState(false)
   const [LogModal,setLogModal] = useState(false)
   const [cancelModal,setCancelModal] = useState(false)
   const [emailLogModal, setEmailLogModal] = useState(false)
+  const {status} = getEnrichmentIdData;
+  const { hasPermission,hasAnyPermission } = useAuthValidator();
+  const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
 
   const headData = [
   "EVENT ID",
@@ -84,11 +87,11 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 {isModule && (
                   <>
                 {status === "Blocked"?
-                  <RequestController type={"resume"} onChange={handleOnHold}/>
+                  <RequestController type={"resume"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
                 : status === "Cancelled" ||  status === "Completed" ? 
                 <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={true}/>
                 : 
-                <RequestController type={"onHold"} onChange={handleOnHold}/>
+                <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
                 }
                   <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>
                   <RequestController type={"emailLogs"} onChange={handleEmail}/>
@@ -96,7 +99,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 {status === "Cancelled" ||  status === "Completed" ? 
                   <RequestController type={"cancel"} onChange={handleCancel} isDisabled={true}/>
                 :
-                  <RequestController type={"cancel"} onChange={handleCancel}/>
+                  <RequestController type={"cancel"} onChange={handleCancel} isDisabled={!hasProjectFullAccess}/>
                 }
                   </>
                 )}

@@ -38,7 +38,10 @@ import {
     getEnrichmentAuditLogDummy,
     cancelEnrichmentRequest,
     getEmailLogs,
-    updateEnrichmentRequest
+    updateEnrichmentRequest,
+    getReportProductList,
+    getTeamDetailsList,
+    getEnrichmentReports
 } from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode } from "../common/commonApiControllers.js";
 
@@ -131,6 +134,13 @@ router.route("/apienrichment/emaillog").get(getEmailLogs)
 
 // edit form
 router.route("/apienrichment/request/update/:id").patch(updateEnrichmentRequest)
+
+// generate reports
+
+// -- reports product list
+router.route("/apienrichment/reports/productslist").get(getReportProductList)
+router.route("/apienrichment/teams").get(getTeamDetailsList);
+router.route("/apienrichment/reports").get(getEnrichmentReports)
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)
 router.route("/apienrichmentdummy/auditLog").get(getEnrichmentAuditLogDummy)

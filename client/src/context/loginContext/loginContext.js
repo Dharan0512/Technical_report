@@ -10,7 +10,8 @@ import {
     LOGIN_USER_SUCCESS,
     LOGIN_USER_ERROR,
     HANDLE_CHANGE,
-    LOGOUT_USER
+    LOGOUT_USER,
+    LOGIN_CLEAR
 } from "./loginAction"
 import { RemoveUserFromLocalStorage } from "../../utils";
 // import loginAction
@@ -70,6 +71,10 @@ const LoginProvider = ({children})=>{
                 type: LOGIN_USER_ERROR,
                 payload: {msg: error.response.data} 
             })
+        }finally{
+            setTimeout(()=>{
+                dispatch({type: LOGIN_CLEAR})
+            },1000)
         }
     }
 

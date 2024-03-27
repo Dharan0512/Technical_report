@@ -2,11 +2,14 @@ import React, { useState } from 'react'
 import { useAppContext } from '../../context/appContext'
 import EditComment from '../Common/EditComment'
 import { useRoadmapContext } from '../../context/roadmapContext/roadmapContext'
+import { useAuthValidator } from '../../utils/validators';
 const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
     const [isHover, setIsHover] = useState(false)
     const [isModal, setIsModal] = useState(false)
     // const {isLoading, editRoadmapComments} = useAppContext()
     // const {isLoading, editRoadmapComments,isCommentLoading} = useRoadmapContext()
+    const { hasPermission,hasAnyPermission } = useAuthValidator();
+    const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
    
     const handleIsHover = ()=>{
         setIsHover(true)
@@ -39,7 +42,7 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
             </div>
             <div className="col text-truncate" key={id}>
               <span>
-               <a className='text-reset'>{<b>{name}-{type}</b>}</a>&nbsp;
+               <a className='text-reset'>{<b>{name}</b>}</a>&nbsp;
               </span>
                <span className='text-muted'>
                 &nbsp;
@@ -47,9 +50,11 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
                {dates}
                </span>
                {
-                isHover && (
+                hasProjectFullAccess && (
+                  isHover && (
                     <a style={{float: "right"}} className={`${type==="GEN"?"quillEdit":"quillEditNone"}`} onClick={handleEditComment}>Edit</a>
                     )
+                )
                }
                {isModal && <EditComment onClose={handleCloseModal} comment={desc} date={dates} reqId={id}/>}
               <div className="d-block text-muted text-truncate" key={id}>

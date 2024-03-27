@@ -10,7 +10,7 @@ import Comments from "../../components/Enrichment/Comments";
 
 const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
-  const {handleClearAllEnrichmentRequest,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
+  const {displayEnrichmentComments,handleClearAllEnrichmentRequest,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
   const {customerName,customerApCode} = getEnrichmentIdData
   // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{

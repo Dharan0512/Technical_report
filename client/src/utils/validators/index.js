@@ -1,3 +1,3 @@
 import { useEmailValidator } from "./emailValidator";
-
-export { useEmailValidator }
+import { useAuthValidator} from "./authValidators";
+export { useEmailValidator, useAuthValidator}

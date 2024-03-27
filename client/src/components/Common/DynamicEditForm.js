@@ -59,7 +59,6 @@ const renderFormField = (field) => {
       );
     } else if (field.placeHolder === "date") {
       return (
-       
         <CustomDateInput
           field={field}
           formData={formData}
