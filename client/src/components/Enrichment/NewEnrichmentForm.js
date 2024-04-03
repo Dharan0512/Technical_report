@@ -641,17 +641,13 @@ const NewEnrichmentForm = ({ onClose }) => {
     }
   };
 
-  const handlePaste = () => {
-    navigator.clipboard.readText().then((text) => {
-      setInputBPCodeValue(text);
-      // handleApiTypeBpCode(newValue, type, "Platform")
-    });
-  };
-
   const throwRequired = (str) => {
     return <i style={{ color: "red" }}>{str} is a required</i>;
   };
-
+  const handleCloseRedirectNav = ()=>{
+    onClose()
+    navigate("/enrichment")
+  }
   useEffect(() => {
     if (inputValue.length >= 3) {
       setSuggestions(ProjectPartnerSuggestions);
@@ -727,7 +723,7 @@ const NewEnrichmentForm = ({ onClose }) => {
           </div>
           <div className="ml-3 mt-4">
             <IconCircleXFilled
-              onClick={() =>  onClose()}
+              onClick={() => handleCloseRedirectNav()}
               size={30}
               id="close-btn"
             />
