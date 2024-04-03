@@ -17,6 +17,7 @@ import { getCurrentDate } from "../../utils/formatedDates";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useAuthValidator } from "../../utils/validators";
+import { getUserId } from "../Common/utils/localStorage";
 const AUTOCLOSE = 3000;
 const notifyError = (str)=>{toast.error(str,{theme:"colored",autoClose: AUTOCLOSE})}
 const notifySuccess= (str)=>{toast.success(str,{theme:"colored",autoClose: AUTOCLOSE})}
@@ -57,6 +58,7 @@ const Comments = () => {
       setEditorContent("")
     }
   };
+
 
   const handleQuillDateChange = (e)=>{
     if(e.target.name === 'comment-date'){

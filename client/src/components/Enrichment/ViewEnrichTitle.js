@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import Title from '../Roadmaps/Title'
-import { IconDeviceImacCode, IconPlayerPlayFilled } from '@tabler/icons-react';
+import { IconDeviceImacCode, IconList, IconPlayerPlayFilled } from '@tabler/icons-react';
 import { Button, Card, Row } from 'react-bootstrap';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -104,7 +104,12 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                   </>
                 )}
                 <Link to={"/enrichment"}>
-                  <Button className='btn btn-block' size='xl'>Manage Enrichment</Button> 
+                  <Button className='btn btn-block' size='xl'>
+                      <IconList size={20}/>
+                      <span className='px-1'>
+                        Manage Enrichment
+                      </span>
+                  </Button> 
                 </Link>
               </div>
             </div>

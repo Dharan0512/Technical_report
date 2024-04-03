@@ -74,6 +74,7 @@ import { useLoginContext } from "./context/loginContext/loginContext";
 import { ProtectedRoute,roles } from "./routes";
 import { getLocalStorageItems } from "./components/Common/utils";
 import ReportsEnrichment from "./pages/enrichment/ReportsEnrichment";
+import { handleLeads } from "./components/Enrichment/utils";
 const App = () => {
 
   const location = useLocation();
@@ -259,8 +260,7 @@ const App = () => {
           <div className="d-flex py-2">
             <Dropdown style={{zIndex:1000}}>
               <Dropdown.Toggle variant="outline" id="dropdown-basic">
-                {/* <IconUser /> <h2>{userDetails.userName}</h2>{" "} */}
-                <IconUser /> <h2>{JSON.parse(user).userName?.split(" ")[0]}</h2>{" "}
+                <IconUser size={25}/><h2>{JSON.parse(user).userName?.split(" ")[0]}</h2>{" "}
                 <IconArrowBadgeDownFilled className="mt-1" />
               </Dropdown.Toggle>
               <Dropdown.Menu
@@ -324,7 +324,7 @@ const App = () => {
              
                 {/* project modules */}
                 {
-                  hasPermission(["SUPER-USER","PROJECTS_FULL_ACCESS","PROJECTS_WRITE","PROJECTS_READ"]) && (
+                  hasPermission([]) && (
                 <NavDropdown
                   active={false}
                   title={
@@ -373,8 +373,27 @@ const App = () => {
                 {/* project modules end */}
 
                 {/* Partners modules */}
+
                 {
-                 hasPermission(["SUPER-USER","PROJECTS_FULL_ACCESS","PROJECTS_WRITE","PROJECTS_READ"]) && 
+                hasPermission([
+                  "SUPER-USER",
+                  "PROJECTS_READONLY",
+                  "PROJECTS_FULLACCESS",
+                ]) && (
+                <Nav.Link
+                  as={Link}
+                  active={window.location.pathname === "/partners" ? true : false}
+                  to="https://niya.cma-cgm.com/projects/partners"
+                  target="_blank"
+                  // onClick={() => navigate('/login')}
+                  >
+                  <IconUsersGroup />
+                  <span>Partners</span>
+                </Nav.Link>
+                  )
+                }
+                {
+                 hasPermission([]) && 
                  (
                 <NavDropdown
                   title={
@@ -423,6 +442,7 @@ const App = () => {
                 {/* Partners modules end*/}
 
                 {/* Customer onboarding modules */}
+                {hasPermission([]) && (
                 <NavDropdown
                   active={false}
                   title={
@@ -466,6 +486,7 @@ const App = () => {
                     New Onboarding
                   </NavDropdown.Item>
                 </NavDropdown>
+                )}
                 {/* Customer onboarding modules end */}
 
                 {/* Enrichment onboarding modules */}
@@ -538,6 +559,7 @@ const App = () => {
                 {/* enrichement onboarding modules end */}
 
                 {/* L3 support modules */}
+                {hasPermission(["L3SUPPORT_FULL_ACCESS","L3SUPPORT_WRITE"]) &&(
                 <NavDropdown
                   // active={`${location.pathname === "/projects" || location.pathname === "newprojects" ? true : false}`}
                   title={
@@ -581,6 +603,7 @@ const App = () => {
                     New Onboarding
                   </NavDropdown.Item>
                 </NavDropdown>
+                )}
                 {/* l3 support modules end */}
               </Nav>
             </Navbar>

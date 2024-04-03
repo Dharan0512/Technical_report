@@ -11,6 +11,7 @@ import { getCurrentDate } from "../../utils/formatedDates";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.svg";
+import { getUserId } from "./utils/localStorage";
 const AUTOCLOSE = 3000;
 const notifyError = (str) => {
   toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });

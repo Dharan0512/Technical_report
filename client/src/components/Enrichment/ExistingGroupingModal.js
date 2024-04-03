@@ -190,7 +190,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
             <div className="d-flex">
               <h2>Existing Message Grouping</h2>
               &nbsp;&nbsp;<Button onClick={handleOpenModal}>Add Partners</Button>
-              &nbsp;&nbsp;<Button onClick={()=>handleGroupBySkipPartner()} variant="danger" disabled={true || existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0}>Skip Partners</Button>
+              &nbsp;&nbsp;<Button onClick={()=>handleGroupBySkipPartner()} variant="danger" disabled={existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0}>Skip Partners</Button>
             </div>
               <div className="ml-2">
                 &nbsp;&nbsp;<Button onClick={()=>handleRemovePartners} variant="danger">Remove partners</Button>

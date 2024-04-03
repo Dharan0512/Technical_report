@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState} from "react";
 import Select from "react-select";
 import { Container, Row, Col, Card } from "react-bootstrap";
 import { IconSortAscending, IconSortDescending } from "@tabler/icons-react";
@@ -35,7 +35,8 @@ const EnrichmentFilter = () => {
   const [suggestions, setSuggestions] = useState([]);
   const [filterType, setFilterType] = useState(null);
   const [inputValue, setInputValue] = useState("");
-
+  const [getLastSixMonth, setGetPreviousDateState] = useState(getPreviousDate(6, "month"));
+  const [getNextSixMonth, setGetNextDateState] = useState(getNextDate(6, "month"));
   const defaultOption = { value: "", label: "-" };
   const statusDefault = [
     { value: 10, label: "To be Validated" },
@@ -50,6 +51,8 @@ const EnrichmentFilter = () => {
   ];
 
   const sortDateDefault = [
+    // { value: getLastSixMonth, label: "Last 6 months" },
+    // { value: getNextSixMonth, label: "Next 6 months" },
     { value: getPreviousDate(6, "month"), label: "Last 6 months" },
     { value: getPreviousDate(1, "year"), label: "Last 1 year" },
     { value: getNextDate(6, "month"), label: "Next 6 months" },
@@ -259,7 +262,8 @@ const EnrichmentFilter = () => {
     setFilterType(type);
     setInputValue(input);
     if (input.length >= 3) {
-      ProjectSearchFilter(inputValue, filterType);
+      // ProjectSearchFilter(inputValue, filterType);
+      ProjectSearchFilter(input, type);
     }
   };
 
@@ -378,14 +382,14 @@ useEffect(()=>{
 },[])
 
 
-  useEffect(() => {
+useEffect(() => {
     if (inputValue.length >= 3) {
       setSuggestions(ProjectPartnerSuggestions);
     }
     if (inputValue.length < 3) {
       setSuggestions([]);
     }
-  }, [inputValue, isProjectFilterLoading]);
+}, [inputValue, isProjectFilterLoading]);
 
 
   return (
@@ -404,6 +408,7 @@ useEffect(()=>{
           <Select
             // defaultValue={selectedOption}
             // onChange={setSelectedOption}
+            styles={customStyles}
             onChange={(newValue, type) => handleChanges(newValue, type)}
             onInputChange={(newValue, meta) =>
               handleApiType(newValue, meta, "Partner")
@@ -426,6 +431,7 @@ useEffect(()=>{
               handleApiType(newValue, meta, "Platform")
             }
             // onInputChange={(newValue)=>setInputValue(newValue)}
+            styles={customStyles}
             options={suggestions}
             placeholder={"Search.."}
             name="PlatformName"
@@ -438,6 +444,7 @@ useEffect(()=>{
         <Col>
           <Select
             onChange={(newValue, type) => handleChange(newValue, type)}
+            styles={customStyles}
             options={loaScopeOptionList}
             placeholder={"Select."}
             name="LoaScope"
@@ -456,6 +463,7 @@ useEffect(()=>{
             name="SortBy"
             isClearable
             isSearchable={false}
+            styles={customStyles}
           />
         </Col>
 
@@ -555,7 +563,7 @@ useEffect(()=>{
               <DatePicker
                 name="sortDate"
                 className={"form-control"}
-                  onChange={(date,v)=> handleFromDateInput(date)}
+                onChange={(date,v)=> handleFromDateInput(date)}
                 value={valueFrom}
                 clearIcon={null}
                 required={true}

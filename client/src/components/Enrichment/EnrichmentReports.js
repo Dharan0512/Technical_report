@@ -40,10 +40,19 @@ const EnrichmentReports = () => {
     {CustomerName: null,PlatformName: null,Products:reportProductListId,Teams:teamsIdList,LoaScope: scopeList,Scope: 'All'}
     );
 
+  // products
   const [isDisabled,setIsDisabled]= useState(false);
+  const [isSelectAll, setIsSelectAll] = useState(false);
 
+  // Loa scope
+  const [isDisabledLoaScope,setIsDisabledLoaScope]= useState(false);
+  const [isSelectAllLoaScope, setIsSelectAllLoaScope] = useState(false);
 
-  // const fieldss = reportProductList;
+  // Teams
+  const [isDisabledTeams,setIsDisabledTeams]= useState(false);
+  const [isSelectAllTeams, setIsSelectAllTeams] = useState(false);
+
+  const fieldss = reportProductList;
   const projectFilterProducts = [
 		{
 			"id": 7,
@@ -152,7 +161,7 @@ const EnrichmentReports = () => {
 		}
 	]
 
-  const fieldss = projectFilterProducts;
+  // const fieldss = projectFilterProducts;
 
   const customStyles = {
     control: (provided, state) => ({
@@ -218,9 +227,8 @@ const EnrichmentReports = () => {
   const handleProductsChange = (type, value, isDelete) => {   
     console.log("handleProductsChange",type,value,isDelete)
     setFormData((prevFormData) => {
-        const newFormData = { ...prevFormData };
-     if (!isDelete && !isDisabled) {
-
+     const newFormData = { ...prevFormData };
+    if (!isDelete && !isDisabled) {
       newFormData[type] = newFormData[type].split(",").filter((item) => item !== value.toString()).join(",");
     } else {
       newFormData[type] = newFormData[type] ? `${newFormData[type]},${value}` : value;
@@ -282,9 +290,36 @@ const EnrichmentReports = () => {
     // }
   }
 
-  const handleDeSelect = ()=>{
-    setFormData((prevFormData) => ({ ...prevFormData,Products: null}));
-    setIsDisabled(!isDisabled)
+  const handleDeSelect = (type,value,flag)=>{
+    // setFormData((prevFormData) => ({ ...prevFormData, Products: null }));
+    if(flag === 0){
+      setIsDisabled(true);
+      setIsSelectAll(false)
+    }else if(flag === 1){
+      setIsDisabledLoaScope(true);
+      setIsSelectAllLoaScope(false)
+    }else if(flag === 2){
+      setIsDisabledTeams(true);
+      setIsSelectAllTeams(false)
+    }
+    setFormData((prevFormData) => ({ ...prevFormData, [type]: null }));
+    // setIsDisabled(true);
+    // setIsSelectAll(false)
+    }
+
+  const handleAllSelect = (type,value,flag)=>{
+  //  setFormData((prevFormData) => ({ ...prevFormData, Products: reportProductListId}));
+  if(flag === 0){
+    setIsDisabled(false);
+    setIsSelectAll(true)
+  }else if(flag === 1){
+    setIsDisabledLoaScope(false);
+    setIsSelectAllLoaScope(true)
+  }else if(flag === 2){
+    setIsDisabledTeams(false);
+    setIsSelectAllTeams(true)
+  }
+   setFormData((prevFormData) => ({ ...prevFormData, [type]: value}));
   }
 
   const groupedFields = [];
@@ -304,21 +339,23 @@ const EnrichmentReports = () => {
 
   useEffect(()=>{
     setFormData((prevFormData) => ({ ...prevFormData,Products:reportProductListId,Teams:teamsIdList,LoaScope: scopeList})); 
-
   },[reportProductListId,teamsIdList,scopeList])
-  useEffect(()=>{
-    if(!isDisabled){
-      setFormData((prevFormData) => ({ ...prevFormData,Products:reportProductListId,Teams:teamsIdList,LoaScope: scopeList}));
-    }
-  },[isDisabled])
+  // useEffect(()=>{
+  //   if(isSelectAll){
+  //     setFormData((prevFormData) => ({ ...prevFormData,Products:reportProductListId,Teams:teamsIdList,LoaScope: scopeList}));
+  //   }
+  // },[isDisabled,isSelectAll])
   return (
     <div>
       <Row className="justify-content-end">
-        <Col>
+        <Col className="d-flex">
           <TitleHeader title={"PRODUCT"} />
         </Col>
-        <Col className="mt-3" style={{ marginLeft: "79%" }}>
-          <Button variant="danger" onClick={handleDeSelect}>{isDisabled ? "Select-All" :"De-Select"}</Button>
+        <Col className="mt-3" style={{ marginRight: "79%" }}>
+          {isDisabled ? 
+            <Button variant="primary" onClick={()=>handleAllSelect("Products",reportProductListId,0)} style={{height: '2rem'}}>{"Select-All"}</Button>:
+            <Button variant="danger" onClick={()=>handleDeSelect("Products",false,0)} style={{height: '2rem'}}>{"De-Select"}</Button>
+          }
         </Col>
       </Row>
       {/* <Form> */}
@@ -328,20 +365,21 @@ const EnrichmentReports = () => {
         <Row key={groupIndex} className="mt-3" style={{ marginLeft: "10px"}}>
         {group.map((field, fieldIndex) => (
           <Col key={fieldIndex}>
-              <CustomSelectButton item={field} isDeselect={isDisabled} handleChange={handleProductsChange} name="Products"/>
+              <CustomSelectButton item={field} isDeselect={isDisabled} isSelectAll={isSelectAll} handleChange={handleProductsChange} name="Products"/>
             </Col>
           ))}
-          </Row>
+        </Row>
           )))
         }
-
-      
       <Row className="mt-2">
         <Col>
           <TitleHeader title={"LOA SCOPE"} />
         </Col>
-        <Col className="mt-3" style={{ marginLeft: "79%" }}>
-          <Button variant="danger">De-Select</Button>
+        <Col className="mt-3" style={{ marginRight: "79%" }}>
+          {isDisabledLoaScope ? 
+            <Button variant="primary" onClick={()=>handleAllSelect("LoaScope",scopeList,1)} style={{height: '2rem'}}>{"Select-All"}</Button>:
+            <Button variant="danger" onClick={()=>handleDeSelect("LoaScope",null,1)} style={{height: '2rem'}}>{"De-Select"}</Button>
+          }
         </Col>
       </Row>
 
@@ -351,7 +389,7 @@ const EnrichmentReports = () => {
         (loaScopeFilterOption.map((item, index) => {
           return (
             <Col>
-              <CustomSelectButton item={item} handleChange={handleProductsChange} name="LoaScope" isDeselect={isDisabled}/>
+              <CustomSelectButton item={item} handleChange={handleProductsChange} name="LoaScope" isDeselect={isDisabledLoaScope} isSelectAll={isSelectAllLoaScope}/>
             </Col>
           );
         }))
@@ -366,8 +404,11 @@ const EnrichmentReports = () => {
         <Col>
           <TitleHeader title={"TEAM"} />
         </Col>
-        <Col className="mt-3" style={{ marginLeft: "79%" }}>
-          <Button variant="danger">De-Select</Button>
+        <Col className="mt-3" style={{ marginRight: "79%" }}>
+           {isDisabledTeams? 
+            <Button variant="primary" onClick={()=>handleAllSelect("Teams",teamsIdList,2)} style={{height: '2rem'}}>{"Select-All"}</Button>:
+            <Button variant="danger" onClick={()=>handleDeSelect("Teams",null,2)} style={{height: '2rem'}}>{"De-Select"}</Button>
+          }
         </Col>
       </Row>
       <Row style={{ marginLeft: "14px", gap: "20px" }}>
@@ -375,7 +416,7 @@ const EnrichmentReports = () => {
         (teamsList.map((item, index) => {
           return (
             <Col>
-              <CustomSelectButton item={item} name="Teams" handleChange={handleProductsChange} isDeselect={isDisabled}/>
+              <CustomSelectButton item={item} name="Teams" handleChange={handleProductsChange} isDeselect={isDisabledTeams} isSelectAll={isSelectAllTeams}/>
             </Col>
           );
         }))

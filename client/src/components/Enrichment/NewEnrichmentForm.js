@@ -29,6 +29,7 @@ import {
 } from "../../utils/reactSelectCustoms";
 import { toast } from "react-toastify";
 import SkeletonLoading from "../Common/SkeletonLoading";
+import { getUserId } from "../Common/utils/localStorage";
 
 const NewEnrichmentForm = ({ onClose }) => {
   const {
@@ -726,7 +727,7 @@ const NewEnrichmentForm = ({ onClose }) => {
           </div>
           <div className="ml-3 mt-4">
             <IconCircleXFilled
-              onClick={() => onClose()}
+              onClick={() =>  onClose()}
               size={30}
               id="close-btn"
             />
