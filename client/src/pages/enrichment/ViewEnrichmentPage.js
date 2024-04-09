@@ -14,7 +14,6 @@ const ViewEnrichmentPage = ({ ids }) => {
   const {customerName,customerApCode} = getEnrichmentIdData
   // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{
-    console.log("check if outside the id",id,customerApCode)
     if(isPageLoad || id){
       console.log("check inside id",id,customerApCode)
       getEnrichmentRequestById(id)

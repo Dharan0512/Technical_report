@@ -321,6 +321,26 @@ const App = () => {
                   )
                 }
 
+                {/* project modules v1 */}
+                {
+                hasPermission([
+                  "SUPER-USER",
+                  "PROJECTS_READONLY",
+                  "PROJECTS_FULLACCESS",
+                ]) && (
+                <Nav.Link
+                  as={Link}
+                  active={window.location.pathname === "/partners" ? true : false}
+                  to="https://niya.cma-cgm.com/projects"
+                  target="_blank"
+                  // onClick={() => navigate('/login')}
+                  >
+                   <IconServer2 />
+                  <span>Projects</span>
+                </Nav.Link>
+                  )
+                }
+                {/* project modules v1 end*/}
              
                 {/* project modules */}
                 {
@@ -357,7 +377,9 @@ const App = () => {
                       location.pathname === "/projects" ? "active" : ""
                     }
                   >
+                    <Nav.Link>
                     Manage Projects
+                    </Nav.Link>
                   </NavDropdown.Item>
                   <NavDropdown.Item
                     as={Link}

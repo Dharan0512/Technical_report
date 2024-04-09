@@ -9,6 +9,7 @@ import FeaturesDate_picker from "../Common/FeaturesDate_picker";
 import { formatUTC } from "../../utils/formatedDates";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAnglesRight, faPray } from "@fortawesome/free-solid-svg-icons";
+import { getUserId } from "../Common/utils/localStorage";
 
 const Step1 = ({ FormData, setFormData, FormLabel, setFormLabel }) => {
   const defaultOption = { value: "title", label: "-" };
@@ -834,7 +835,7 @@ const CreateForm = () => {
     channelId: "",
     channelTypeId: "",
     platformId: 0,
-    userId: 1006, //baluraj id
+    userId: getUserId(), //baluraj id
     title: "", //BUG
     shipcompCode: null, //carriers
     region: "",
@@ -855,7 +856,7 @@ const CreateForm = () => {
     channelId: "",
     channelTypeId: "",
     platformId: 0,
-    userId: 1006, //baluraj id
+    userId: getUserId(), //baluraj id
     title: "", //BUG
     shipcompCode: null, //carriers
     // region: "", No need for label. using the regionFullName

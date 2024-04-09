@@ -256,7 +256,7 @@ return (
                         <td  data-bs-toggle="tooltip"
                         data-bs-placement="top"
                         title={data.createdBy}
-                        style={{ position:'relative' }}>
+                        style={{ position:'relative'}}>
                         <div className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center" style={{ zIndex: 0, position:'absolute',top:'10px' }}
                         >
                             <small>{handleLeads([data.createdBy])}</small>
@@ -265,7 +265,7 @@ return (
                         <td>
                             <small>{formatDate(data.createdAt)}</small>
                         </td>
-                        <td>
+                        <td style={{position:"relative"}}>
                             <small>{expandedRow === index ? data.data : truncateText(data.data, 30)}</small>
                         </td>
                         <td></td>

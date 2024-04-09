@@ -5,7 +5,7 @@ import {
   CustomSelectButton,
 } from "../Common/FormFields/index";
 import TitleHeader from "../Common/Title/TitleHeader";
-import { Row, Col, Form, Card, Button } from "react-bootstrap";
+import { Row, Col, Form, Card, Button, Spinner } from "react-bootstrap";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import { getCurrentDate } from "../../utils/formatedDates";
 import { DropdownIndicatorCustoms } from "../../utils/reactSelectCustoms";
@@ -51,6 +51,9 @@ const EnrichmentReports = () => {
   // Teams
   const [isDisabledTeams,setIsDisabledTeams]= useState(false);
   const [isSelectAllTeams, setIsSelectAllTeams] = useState(false);
+
+  // setLoader
+  const [isLoader, setIsLoading] = useState(false);
 
   const fieldss = reportProductList;
   const projectFilterProducts = [
@@ -250,7 +253,7 @@ const EnrichmentReports = () => {
     // if (checkMandatoryFields && customerValue) {
       try {
         // setValidated(false)
-        // setIsLoading(true)
+        setIsLoading(true)
         const response = await axios.get(
           "http://localhost:4000/api/apienrichment/reports",
           {
@@ -268,9 +271,10 @@ const EnrichmentReports = () => {
         );
         console.log("response.data", response.data);
         // setIsLoading(false)
+        setIsLoading(false)
         // setIsFileDownload(false)
       } catch (error) {
-        // notify(error.response.data,"red")
+        notify(error.response.data,"red")
         console.error("Error downloading Excel file:", error);
         // Assuming error.response.data is a blob
         const reader = new FileReader();
@@ -281,10 +285,11 @@ const EnrichmentReports = () => {
           const jsonError = JSON.parse(text);
           notify(jsonError.errors[0], "red");
         };
-        // setIsLoading(false)
         reader.readAsText(error.response.data);
+        setIsLoading(false)
       }
-    // } else {
+    // }
+    //  else {
       // setValidated(true);
       // setIsFileDownload(false)
     // }
@@ -530,9 +535,14 @@ const EnrichmentReports = () => {
         </Col>
       </Row>
       {/* This method is used to get the Enrichment Report */}
-      <div className="d-flex mt-4 justify-content-center">
-        <Button variant="danger" onClick={handleGenerateReport}>Generate Report</Button>
-      </div>
+        <div className="d-flex mt-4 justify-content-center">
+            <Button type='btn' variant="danger" onClick={handleGenerateReport}>
+            <span className="px-2">
+              Generate Report
+            </span>
+              {isLoader ? <Spinner animation="border" /> : null}
+              </Button>
+        </div>
       {/* </Form> */}
     </div>
   );

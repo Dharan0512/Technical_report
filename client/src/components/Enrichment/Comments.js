@@ -54,7 +54,7 @@ const Comments = () => {
       }
     } else {
       // console.log("input quill",{requestId: id,comment:htmlOutput,effectiveDate:effectiveDateValue,userId:1001,commentType:"GEN"})
-      addEnrichmentComments({enrichmentStatusId:10,enrichmentRequestId: parseInt(id),comment:editorContent,effectiveDate:effectiveDateValue,userId:1001,commentType:"GEN"})
+      addEnrichmentComments({enrichmentStatusId:10,enrichmentRequestId: parseInt(id),comment:editorContent,effectiveDate:effectiveDateValue,userId:getUserId(),commentType:"GEN"})
       setEditorContent("")
     }
   };

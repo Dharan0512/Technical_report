@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { Col, Row, Modal, Button, Table } from "react-bootstrap";
 import ReactPaginate from "react-paginate";
-import { IconTrash } from "@tabler/icons-react";
+import { IconInfoCircle, IconTrash } from "@tabler/icons-react";
 import CustomerGroupingModal from "./CustomerGroupingModal";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.svg";
 import ReasonModal from "./ReasonModal";
 import usePagination from "../../CustomHooks/usePagination";
+import { getUserId } from "../Common/utils/localStorage";
+import styled from "styled-components";
 
-const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
+const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
   const {retreiveFromProductGroupOption,skipPartnerCodesGroupingforCustomer,handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
   // Here we use item offsets; we could also use page offsets
   // following the API or data you're working with.
@@ -18,6 +20,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
   const [bodyData, setBodyData] = useState(false)
   const [messageProduct,setMessageProduct] = useState(0);
   const [deletePartner,setDeletePartner] = useState([]);
+  const [messageCode, setMessageCode] = useState("");
   const [currentItems, setCurrentItems] = useState(existingProductListInEnrichProduct[messageProduct]);
   const [pageCount, setPageCount] = useState(0);
   const [searchValue, setSearchValue] = useState("")
@@ -65,7 +68,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
       productId: ids.prodId,
       // messages: selectedValues,
       // partnerCodes: formData.textarea,
-      userId: 1001,
+      userId: getUserId(),
     });
   }
 
@@ -80,22 +83,24 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
     setShowModal(false)
   }
 
-  const handleRemovePartners = (e)=>{
-    console.log("handleRemovePartners")
-  }
+
   const handleTable = (e)=>{
     console.log("handleTable",e.target.name,typeof messageProduct,messageProduct,e.target.name === messageProduct)
     if(messageProduct !== e.target.name){
       setMessageProduct(parseInt(e.target.name))
     }
   }
-  const handleCheckbox = (e)=>{
-    console.log("handleCheckbox",e.target.name,e.target)
+  const handleCheckbox = (e,id)=>{
+    console.log("handleCheckbox",e.target.name,e.target,deletePartner,deletePartner.length)
     const value = e.target.name;
     if(e.target.checked){
       setDeletePartner(prevValues => prevValues + (prevValues.length > 0 ? ',' : '') + value);
+      setMessageCode(id.messageSetups[0].messageCode)
     }else{
       setDeletePartner(prevValues => prevValues.split(",").filter(val => val !== value).join(","));
+      if(deletePartner.length < 11){
+        setMessageCode("")
+      }
     }
     // setDeletePartner([deletePartner, e.target.id])
   }
@@ -104,6 +109,8 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
   }
   const handleReasonClose = ()=>{
     setReasonModal(false)
+    // refresh selected values
+    setDeletePartner([])
   }
 
   const headerConstant = ["","PARTNER CODE","NAME","ADDRESS","TOWN","COUNTRY",""];
@@ -145,13 +152,20 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
     
     // TODO: set a state for delete api query
     // setDeletePartner([...deletePartner, id.messageSetups[0].messageCode])
-    if(deletePartner.length < 1){
-      setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:1001, partnerCodes: selectedPartnerCode, message: id.messageSetups[0].messageCode})
+    if(deletePartner.length < 11){
+      setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:getUserId(), partnerCodes: selectedPartnerCode, message: id.messageSetups[0].messageCode})
+      handleReasonOpen()
     }else{
-      setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:1001, partnerCodes: deletePartner, message: id.messageSetups[0].messageCode})
+      // setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:getUserId(), partnerCodes: deletePartner, message: id.messageSetups[0].messageCode})
     }
-    handleReasonOpen()
   }
+    const handleRemovePartners = ()=>{
+      console.log("handleRemovePartners")
+      if(deletePartner.length>11){
+        setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:getUserId(), partnerCodes: deletePartner, message: messageCode})
+        handleReasonOpen()
+      }
+    }
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
     // setCurrentItems(existingProductListInEnrichProduct[messageProduct]?.slice(itemOffset, endOffset));
@@ -190,10 +204,21 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
             <div className="d-flex">
               <h2>Existing Message Grouping</h2>
               &nbsp;&nbsp;<Button onClick={handleOpenModal}>Add Partners</Button>
-              &nbsp;&nbsp;<Button onClick={()=>handleGroupBySkipPartner()} variant="danger" disabled={existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0}>Skip Partners</Button>
+              &nbsp;&nbsp;
+                <Button onClick={()=>handleGroupBySkipPartner()}  variant="danger"
+                //  disabled={existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 || skip}>
+                 disabled={skip===true}>
+                  <span>
+                    Skip Partners
+                  </span>
+                  <span data-bs-toggle="tooltip" data-bs-placement="top" title="add existing partners for grouping" className="px-1">
+                    <IconInfoCircle size={20}/> 
+                  </span>
+              </Button>
             </div>
               <div className="ml-2">
-                &nbsp;&nbsp;<Button onClick={()=>handleRemovePartners} variant="danger">Remove partners</Button>
+                {/* &nbsp;&nbsp;<Button onClick={()=>handleRemovePartners()} variant="primary">Select-All-TODO</Button> */}
+                &nbsp;&nbsp;<Button onClick={()=>handleRemovePartners()} variant="danger" disabled={deletePartner.length<11}>Remove partners</Button>
               </div> 
             </div>
             <div className="d-flex justify-content-between">
@@ -276,7 +301,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                                 className="form-check-input"
                                 name={id.partnerDescription.code}
                                 id={pIndex}
-                                onClick={handleCheckbox}
+                                onClick={(e)=>handleCheckbox(e,id)}
                               ></input>
                             </td>
                             <td>{id.partnerDescription.code}</td>
@@ -307,7 +332,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
                             </td>
                             <td>
                               <div key={pIndex} onClick={()=>handlePartnerDelete(id,id.partnerDescription.code)}>
-                                <IconTrash role="button" size={20} color="darkred"/>
+                                <IconTrash role="button" size={20} color={deletePartner.length>11 ? "grey" : "darkred"}/>
                               </div>
                             </td>
                           </tr>
@@ -368,5 +393,9 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={} }) => {
     </>
   );
 };
+
+
+const  TooltipWrapper = styled.span`
+`;
 
 export default ExistingGroupingModal;

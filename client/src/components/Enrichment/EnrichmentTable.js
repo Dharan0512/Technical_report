@@ -64,12 +64,12 @@ const EnrichmentTable = () => {
   const headerConstant = [
     "ID",
     "LEAD",
-    "CUSTOMER NAME",
+    "PARTNER NAME",
     "PLATFORM NAME",
     "LOA SCOPE",
     "STATUS",
     "LOA DATE",
-    "UPDATEDAT",
+    "UPDATED AT",
     "VIEW",
   ];
 
@@ -325,7 +325,6 @@ const EnrichmentTable = () => {
               <tbody>
                 <tr>
                   {headData1.map((item, index) => {
-                    console.log("headDatalenght", headData1.length);
                     return (
                       <td key={index} className="px-2" style={{ zIndex: 1 }}>
                         {index === Math.floor(headData1.length / 2) && (
@@ -342,7 +341,6 @@ const EnrichmentTable = () => {
                 <tr>
                   {/*headData1 is async code  */}
                   {headData1.map((item, index) => {
-                    console.log("headDatalenght", headData1.length);
                     return (
                       <td key={index} className="px-2" style={{ zIndex: 1 }}>
                         {index === Math.floor(headData1.length / 2) ? (

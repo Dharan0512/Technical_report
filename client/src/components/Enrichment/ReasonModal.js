@@ -26,6 +26,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
     isPlatformGroupLoading,
     getEnrichmentIdData,
     showAlert,
+    setColor,
     isLogLoading,
     getEnrichmentRequestById
   } = useEnrichmentContext()
@@ -148,8 +149,10 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
 
 useEffect(()=>{
     if ((!isLogLoading && showAlert) || (!isPlatformGroupLoading && showAlert)){
-      onClose();
-      getEnrichmentRequestById(id)
+      if(setColor === "green"){
+        onClose();
+        getEnrichmentRequestById(id)
+      }
     }
 },[isPlatformGroupLoading,isLogLoading])
   return (

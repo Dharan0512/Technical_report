@@ -487,6 +487,7 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       showAlert: true,
+      isEnrichmentRequestLoading: false,
       alertMsg: action.payload.errorMsg
     }
   }
@@ -1107,6 +1108,7 @@ const enrichmentReducer = (state, action) => {
       ...state,
       isLogLoading: false,
       alertMsg:[action.payload.successMsg],
+      setColor: "green",  
       showAlert: true
     }
   }
@@ -1114,7 +1116,8 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       isLogLoading: false,
-      alertMsg:[action.payload.errorMsg],
+      alertMsg:action.payload.errorMsg,
+      setColor: "red",  
       showAlert: true
     }
   }
@@ -1193,8 +1196,8 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       isLogLoading: true,
-      showAlert: true,
-      alertMsg: [action.payload.errorMsg]
+      // showAlert: true,
+      // alertMsg: [action.payload.errorMsg]
     }
   }
 
@@ -1209,13 +1212,13 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === ENRICHMENT_REQUEST_CANCEL_ERROR){
+    console.log("cancel enrichment reducer:",action.payload)
     return{
       ...state,
       isLogLoading: false,
-      alertMsg: [action.payload.errorMsg],
+      alertMsg: action.payload.errorMsg,
       showAlert: true,
       setColor: "red" 
-
     }
   }
 

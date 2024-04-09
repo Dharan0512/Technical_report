@@ -12,6 +12,7 @@ import {
 } from "../../utils/formatedDates";
 import { InfoAlert } from "../Common/Alert";
 import { useRoadmapContext } from "../../context/roadmapContext/roadmapContext";
+import { CustomMenuList } from "./CustomMenuList";
 
 const EnrichmentFilter = () => {
     const {
@@ -214,7 +215,7 @@ const EnrichmentFilter = () => {
         if (sortByIconDesc) {
           setSortByIconAsc(false);
           setSortByIconDesc(true);
-          handleChange({ value: "des", label: "des" }, { name: "sort" });
+          handleChange({ value: "desc", label: "des" }, { name: "sort" });
         }
 
         if (!sortByIconAsc && selectedSortIcon[0] === true) {
@@ -297,6 +298,7 @@ const EnrichmentFilter = () => {
   };
 
   const handleSortIconAsc = (newValue, type) => {
+    if(sortByIconAsc === false){
     setSortByIconAsc(!sortByIconAsc);
     if (!sortByIconAsc) {
         handleChange(newValue, type);
@@ -304,18 +306,22 @@ const EnrichmentFilter = () => {
         handleChange(newValue, { action: "clear", name: "sort" });
     }
     setSortByIconDesc(false);
+    }
   };
+
 
   const handleSortIconDesc = (newValue, type) => {
     // console.log("newValue", newValue);
-    setSortByIconDesc(!sortByIconDesc);
-    setSelectedSortIcon([false, true]);
-    if (!sortByIconDesc) {
+    if(sortByIconDesc === false){
+      setSortByIconDesc(!sortByIconDesc);
+      setSelectedSortIcon([false, true]);
+      if (!sortByIconDesc) {
         handleChange(newValue, type);
-    } else {
+      } else {
         handleChange(newValue, { action: "clear", name: "sort" });
+      }
+      setSortByIconAsc(false);
     }
-    setSortByIconAsc(false);
   };
 
   const ProjectPartnerSuggestions = projectFilterPartner.map((id) => {
@@ -349,6 +355,7 @@ const EnrichmentFilter = () => {
     menu:(provided,state)=>({
       ...provided,
       zIndex:100,
+      transition: "background-color 0.3s ease"
     })
   };
   const formatOptionLabel = ({ label }) => (
@@ -461,7 +468,6 @@ useEffect(() => {
             options={SortByData}
             placeholder={"sortby.."}
             name="SortBy"
-            isClearable
             isSearchable={false}
             styles={customStyles}
           />
@@ -511,7 +517,7 @@ useEffect(() => {
                     className={`filter-sortIcon`}
                     onClick={() =>
                       handleSortIconDesc(
-                        { value: "des", label: "des" },
+                        { value: "desc", label: "desc" },
                         { name: "Sort" }
                       )
                     }

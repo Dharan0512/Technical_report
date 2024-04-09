@@ -3,7 +3,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleXmark, faCircleCheck } from '@fortawesome/free-solid-svg-icons';
  
  const handleLeads = (data,zindex) => {
-  console.log("handleLeads",data)
     return data.map((char, index) => {
       if (data.length >= 2) {
         if (index <= 1) {
@@ -28,7 +27,6 @@ import { faCircleXmark, faCircleCheck } from '@fortawesome/free-solid-svg-icons'
   };
 
 const handleStatus = (data)=>{
-  console.log("handleStatus",data)
    switch(data){
       case "To be Started":
         return(

@@ -10,6 +10,7 @@ import {
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import {toast} from "react-toastify"
 import { useParams } from "react-router-dom";
+import { getUserId } from "../Common/utils/localStorage";
 const AUTOCLOSE = 3000;
 const notify = (str)=>{toast(str)}
 const errorNotify = (str)=>{toast.error(str,{theme:"colored",autoClose: AUTOCLOSE})}
@@ -125,7 +126,7 @@ const CreateNew = () => {
       name: partnerValue,
     },
     requestId: id,
-    userId: 1001,
+    userId: getUserId(),
     environment: 'PRD',
   });
 
@@ -161,7 +162,7 @@ const CreateNew = () => {
       <Row>
         <div>
           <label>
-            Customer Name
+            Partner Name
             <span style={{ color: 'red' }}>&nbsp;*</span>
           </label>
           <Form.Control
@@ -226,7 +227,7 @@ const ExistingAPCodeCreation = ()=>{
   const {createExistingAPCode,getEnrichmentIdData,isLoading} = useEnrichmentContext()
   const {id} = getEnrichmentIdData
   // retreive userID
-  const userId = 1001;
+  const userId = getUserId();
  
   const handleSubmit = (e)=>{
     e.preventDefault()

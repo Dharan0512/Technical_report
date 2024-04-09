@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Button, Card, Dropdown, Form, Modal, Spinner, Table } from "react-bootstrap";
 import DescriptonList from "../Common/Description/DescriptonList";
 import Description from "../Common/Description/Description";
+import notifyBell from "../../assets/audio/notify-bell.mp3"
 import {
   IconBellFilled,
   IconBellRingingFilled,
@@ -38,6 +39,7 @@ import e from "cors";
 import { ModalClose } from "./utils/modalClose";
 import EditForm from "./EditForm";
 import { useAuthValidator } from "../../utils/validators";
+import { getUserId } from "../Common/utils/localStorage";
 
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
@@ -137,8 +139,8 @@ export const EnrichmentInformationCard = ({ title }) => {
           ) : (
             <DescriptonList>
               <Description dt={"Enrichment ID"} dd={id} />
-              <Description dt={"Customer Name"} dd={customerName} />
-              <Description dt={"Customer BP Code"} dd={customerBpCode} />
+              <Description dt={"Partner Name"} dd={customerName} />
+              <Description dt={"Partner BP Code"} dd={customerBpCode} />
               <Description dt={"Representative Name"} dd={representativeName} />
               <Description
                 dt={"Representative e-mail"}
@@ -468,7 +470,7 @@ export const DataExtraction = ({ title }) => {
             params: {
               Name: customerValue,
               Country: countryValue,
-              UserId: 1001,
+              UserId: getUserId(),
               RequestId: id,
             },
             crossdomain: true,
@@ -517,7 +519,7 @@ export const DataExtraction = ({ title }) => {
               params: {
                 Name: customerName,
                 CustomerApCode: customerApCode,
-                UserId: 10001,
+                UserId: getUserId(),
                 RequestId: id,
                 PartnerCode: platformApCode,
                 FmcContract: isFrighted,
@@ -778,6 +780,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   const [blockModal, setBlockModal] = useState(false);
   const [cancelModal, setCancelModal] = useState(false);
   const [unBlockModal, setUnBlockModal] = useState(false);
+  const [skipIsTrue, setSkipIsTrue] = useState(false)
   const [requestId, setRequestId] = useState("");
   const [productId, setProductId] = useState("");
   const { id } = useParams();
@@ -789,7 +792,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       messageSetupAPI({
         requestId: req.requestId,
         productId: req.productId,
-        userId: 1001,
+        userId: getUserId(),
       });
     } else {
       console.log("req", displayCustomerAPCodeDetails);
@@ -826,7 +829,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       requestId: req.requestId,
       productId: req.productId,
       partnerCodes: displayCustomerAPCodeDetails.code,
-      userId: 1001,
+      userId: getUserId(),
       messages: null,
     });
     if (displayCustomerAPCodeDetails.code) {
@@ -834,7 +837,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
         requestId: req.requestId.toString(),
         productId: req.productId.toString(),
         partnerCodes: displayCustomerAPCodeDetails.code,
-        userId: "1001",
+        userId: getUserId(),
       });
     } else {
       console.log("req", displayCustomerAPCodeDetails);
@@ -847,6 +850,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   };
   const handleCloseModal = () => {
     setIsModal(false);
+    setSkipIsTrue(false)
   };
   const SetupButton = ({
     label = "",
@@ -880,6 +884,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
             itemsPerPage={8}
             onClose={handleCloseModal}
             ids={{ reqId: requestId, prodId: productId }}
+            skip={skipIsTrue}
           />
         )}
         <Button
@@ -905,6 +910,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       console.log("handleUpdateOption", type, req);
       switch (type) {
         case 2:
+          setSkipIsTrue(true)
           if (displayCustomerAPCodeDetails.code) {
             if (!disabled) {
               handleGroupLevel1(req);
@@ -925,6 +931,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
             itemsPerPage={8}
             onClose={handleCloseModal}
             ids={{ reqId: requestId, prodId: productId }}
+            skip={true}
           />
         )}
         <IconChecks color={disabled ? `gray` : `green`} />
@@ -988,6 +995,16 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   };
 
   console.log("displayEnrichmentProductsList", displayEnrichmentProductsList);
+  const handleNotify = ()=>{
+    setTimeout(()=>{
+      setIsHovered(true)
+      const audio = new Audio(notifyBell);
+      audio.play();
+    },2500)
+    setTimeout(()=>{
+      setIsHovered(false)
+    },3000)
+  }
 
   useEffect(() => {
     displayEnrichmentProducts(id);
@@ -1046,12 +1063,16 @@ export const ProductViewEnrichmentTable = ({ title }) => {
             >
               {hasProjectFullAccess ? (
 
-                <Button variant="primary">
+                <Button variant="primary" onClick={handleNotify}>
                   Notify
                   {isHover ? (
                     <IconBellRingingFilled size={20} />
                     ) : (
-                    <IconBellFilled size={20} />
+                      isHovered ? (
+                        <IconBellRingingFilled size={20} />
+                      ):(
+                        <IconBellFilled size={20} />
+                        )
                   )}
                 </Button>
               ): <Button variant="secondary" disabled>
@@ -1093,7 +1114,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                   <th>LEAD</th>
                   <th>STATUS</th>
                   <th>MESSAGE</th>
-                  <th>CUSTOMER GROUPING</th>
+                  <th>PARTNER GROUPING</th>
                   <th>PLATFORM GROUPING</th>
                   {id.status !== "Go Live" && (
                     <th style={{ width: "1px" }}></th>
@@ -1166,19 +1187,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                       >
                         {setterLoader && index === selectedRow
                           ? handleLoader()
-                          : // : id.isSetupRequired === "Y"
-                          //   ? id.prdMessageSetupAt === ""
-                          //     ? id.cancelledAt === "" || id.productBlocked !== "Y" ? SetupButton({
-                          //       label: "Setup",
-                          //       req: id,
-                          //       index: index,
-                          //       type: 1,
-                          //       }) : handleChecks({ type: 1, disabled: true })
-                          //     : handleChecks({ type: 1 })
-                          //   : // : handleLoader()
-                          // id.prdMessageSetupAt === ""
-                          //   ? SetupButton({ label: "Setup", isDisabled: true })
-                          //   : handleChecks({ type: 1, disabled: true })}
+                          : 
                           id.isSetupRequired === "Y"
                           ? id.prdMessageSetupAt === ""
                             ? id.cancelledAt !== "" || id.productBlocked === "Y"

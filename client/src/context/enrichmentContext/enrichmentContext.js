@@ -1565,8 +1565,8 @@ const EnrichmentProvider = ({ children }) => {
       }
       console.log("response", response);
     } catch (error) {
-      console.log("error", error);
-      const errorMsg = error;
+      console.log("error onhold enrichment request", error);
+      const errorMsg = error.response.data;
       dispatch({
         type: ONHOLD_ENRICHMENT_REQUEST_ERROR,
         payload: {
@@ -1650,6 +1650,7 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+      console.log("cancel enrichment request:",error)
       const errorMsg = error.response.data;
       dispatch({
         type: ENRICHMENT_REQUEST_CANCEL_ERROR,

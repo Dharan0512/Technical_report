@@ -54,7 +54,8 @@ const EditComment = ({ onClose, comment, date, reqId }) => {
         commentId: reqId,
         comment: editorContent,
         effectiveDate: effectiveDateValue,
-        userId: 1001,
+        // userId: 1001, //string
+        userId: getUserId(),
       });
       // SuccessAlert("Message","Comments Successfully added")
       // console.log("htmloutput",quill.root.innerHTML)

@@ -11,6 +11,7 @@ import useHandleObjChange from "../../CustomHooks/useHandleObjChange";
 import PropTypes from "prop-types";
 import usePagination from "../../CustomHooks/usePagination";
 import { ModalClose } from "./utils/modalClose";
+import { getUserId } from "../Common/utils/localStorage";
 
 const AUTOCLOSE = 3000;
 const notifyError = (str) => {
@@ -146,7 +147,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
           requestId: id,
           PartnerName: customerValue,
           Environment: "PROD",
-          UserId: 1001,
+          UserId: getUserId(),
           SearchBy: "PA",
           Country: countryValue,
         },
@@ -165,7 +166,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         {
           requestId: id,
           Environment: "PROD",
-          UserId: 1001,
+          UserId: getUserId(),
           SearchBy: "UO",
           UoCode: uoCodeValue,
         },
@@ -177,7 +178,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
 
 
   const handlePageControlClick = (e) => {
-     e.preventDefault();
+    e.preventDefault();
     const switcher = e.target.className;
     let newPage = currentPage;
 
@@ -209,7 +210,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       productId: ids.prodId,
       messages: selectedValues,
       partnerCodes: formData.textarea,
-      userId: 1001,
+      userId: getUserId(),
     });
   };
 
@@ -220,7 +221,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       productId: ids.prodId,
       // messages: selectedValues,
       // partnerCodes: formData.textarea,
-      userId: 1001,
+      userId: getUserId(),
     });
   };
 
@@ -377,7 +378,8 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                         className="new-form"
                         style={{ marginLeft: "15px" }}
                       >
-                        Customer Name
+                        Partner Name
+                        <span style={{ color: "red" }}>&nbsp;*</span>
                       </label>
                       <Form.Control
                         as="input"
@@ -447,7 +449,15 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 {selectedPlatformOption.value <= 2 && (
                   <div className="mt-3">
                     <Button
-                      onClick={() => handleApiType(customerValue, "", apiType,"0-7")}
+                      onClick={() => {
+                        // apply handle search
+                        if(customerValue.length < 3){
+                            notifyError("Enter atleast 3 characters to Partner Name");
+                        }else{
+                          handleApiType(customerValue, "", apiType,"0-7");
+                        }
+                      }}
+                      className="btn btn-primary mt-1"
                     >
                       Search
                     </Button>
@@ -465,12 +475,14 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                     <label>Search</label>
                     <input
                       type="text"
+                      // apply handle search
+                      // onChange={(e) => handleSearch(e)}
                       className="form-inputbox form-control"
                       placeholder="dummy"
                     ></input>
                   </div>
                 )}
-              </div>
+            </div>
               {/* table */}
               <div className="table-scroll">
                 <Table className="table card-table table-vcenter table-hover table-bordered mt-4 flex-widths">
@@ -620,7 +632,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
             style={{ marginLeft: "10px" }}
           ></Col>
           <Col xs={3} style={{ marginLeft: "15px", flex: "1 0 auto" }}>
-            <h2>Customer Grouping</h2>
+            <h2>Partner Grouping</h2>
             <i>Partner codes will be added to the selected messages</i>
             <div className="d-flex justify-content-between mt-6">
               <div>

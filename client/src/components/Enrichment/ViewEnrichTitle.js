@@ -73,10 +73,10 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
         {emailLogModal && <LogsModal onClose={()=>setEmailLogModal(false)} title={"Email Logs"} header={emailHeadData} handleApi={getEmailLogsEnrichmentRequest} type={"email"}/>}
         {cancelModal && (<ReasonModal onClose={()=>setCancelModal(false)} reason={"Cancel"} type={"CancelRequest"}/>) }
         <Card className='d-flex title-align' id='enrichmentPageTitle' style={{height: "80px"}}>
-            <div className='d-flex mt-4 mx-3 justify-content-between' >
+            <div className='d-flex mt-4 mx-3 justify-content-between'>
               <div className='d-flex'>
                 <span>
-                <IconDeviceImacCode color='#BD0000' size={40}/>
+                  <IconDeviceImacCode color='#BD0000' size={40}/>
                 </span>
                 <div className='mt-1' style={{ marginLeft: "10px" }}>
                   <h1>ND-{id} / {title}</h1>
@@ -85,9 +85,9 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
               {/* <div style={{marginLeft: "42%"}}> */}
               <div className='d-flex align-items-center mb-3' style={{gap:"0px 10px"}}>
                 {isModule && (
-                  <>
+                <>
                 {status === "Blocked"?
-                  <RequestController type={"resume"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
+                <RequestController type={"resume"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
                 : status === "Cancelled" ||  status === "Completed" ? 
                 <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={true}/>
                 : 
@@ -101,7 +101,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 :
                   <RequestController type={"cancel"} onChange={handleCancel} isDisabled={!hasProjectFullAccess}/>
                 }
-                  </>
+                </>
                 )}
                 <Link to={"/enrichment"}>
                   <Button className='btn btn-block' size='xl'>

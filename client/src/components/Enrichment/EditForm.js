@@ -4,6 +4,7 @@ import { Button, Modal, Spinner } from 'react-bootstrap';
 import ModalHeader from '../Common/Modal/ModalHeader';
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 import { formatDate, formatDateForNewEnrichmentLOA, formatISOdate } from '../../utils/formatedDates';
+import { getUserId } from '../Common/utils/localStorage';
 // Usage
 const EditForm = ({onClose}) => {
     const {getEnrichmentIdData,showAlert,setColor,loaScopeFilterOption,enrichmentFilterListOption,isLoading,updateEnrichmentRequest} = useEnrichmentContext()
@@ -32,7 +33,7 @@ const EditForm = ({onClose}) => {
   const prevScope = loaScopeOptionList.find((id)=>id.label===loaScope)
   const [formData, setFormData] = useState(
     {
-        userId:"1001",thirdPartyEmail:"",
+        userId:getUserId(),thirdPartyEmail:"",
         loa:{...prevScope},
         representative:{name:"",email:""},
         loaCreationDate: formatDate(loaCreationDate),
@@ -43,8 +44,8 @@ const EditForm = ({onClose}) => {
   console.log("tense scope",prevScope,loaSignedDate,loaCreationDate)
 
 const fields = [
-  { id: "customerName", name: "customerName", label: "Customer Name", editable: false,defaultValue: customerName },
-  { id: "bpcode", name: "partnersbpcode", label: "Customer BP Code", editable: false, defaultValue: customerBpCode },
+  { id: "customerName", name: "customerName", label: "Partner Name", editable: false,defaultValue: customerName },
+  { id: "bpcode", name: "partnersbpcode", label: "Partner BP Code", editable: false, defaultValue: customerBpCode },
   { id: "representativeName", name: "representativeName", label: "Representative Name", editable: true, placeHolder: "string",defaultValue: representativeName},
   { id: "representativeEmail", name: "representativeEmail", label: "Representative Email", editable: true, placeHolder: "string",defaultValue: representativeEmail},
 //   { id: "loaScope", name: "loaScope", label: "Loa Scope",editable: true,placeHolder: "option",options: loaScopeOptionList,value:prevScope},

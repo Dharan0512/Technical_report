@@ -8,6 +8,7 @@ import {
   Form,
   Table,
   Pagination,
+  Spinner,
 } from "react-bootstrap";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import {
@@ -73,6 +74,8 @@ const NewEnrichmentForm = ({ onClose }) => {
   const [suggestionsBp, setSuggestionsBp] = useState([]);
   const [suggestionsBPCode, setSuggestionsBPCode] = useState([]);
   const [nameLabel, setNameLabel] = useState({});
+  // manual state to handle bp code for formData
+  const [platformBPCode,setPlatformBPCode] = useState([])
   const [platformName, setPlatformNameLabel] = useState([]);
   const [platformCode, setPlatformCodeLabel] = useState([]);
   const [loaScopeLabel, setScopeLabel] = useState([]);
@@ -103,7 +106,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     partnerSelectionOptionList[0]
   );
 
-  // errors
+  // handle errors
   const [validated, setValidated] = useState({
     name: false,
     representativeName: false,
@@ -195,7 +198,8 @@ const NewEnrichmentForm = ({ onClose }) => {
       leads: "",
       teams: "", //"1001,1002"
     },
-    userId: 1001,
+    userId: getUserId(),
+    // userId: 1001
   });
 
   const handlePreviousPage = (e) => {
@@ -256,11 +260,6 @@ const NewEnrichmentForm = ({ onClose }) => {
     } else {
       updateValidation("platformName", false);
     }
-    // if (!validationCheck.apCode) {
-    //   updateValidation("platformApcode", true);
-    // } else {
-    //   updateValidation("platformApcode", false);
-    // }
     if (!validationCheck.clientCockpitId) {
       updateValidation("platformCockpitId", true);
     } else {
@@ -284,8 +283,6 @@ const NewEnrichmentForm = ({ onClose }) => {
         return { d };
       }
     });
-    console.log("isTechnical details", isTechnical);
-    console.log("isTechnical ", findContacts);
     return isTechnical ? <td>{isTechnical.email}</td> : "-";
   };
 
@@ -471,6 +468,8 @@ const NewEnrichmentForm = ({ onClose }) => {
         case "platformName":
           handlePlaformDetailsList(newValue);
           updatePlatform({ name: newValue.label });
+          console.log("check platform Name",newValue)
+          setPlatformBPCode(newValue.value);
           setPlatformNameLabel(newValue);
           if (platformDetailsList.length === 0) {
             setNoProducts(true);
@@ -510,7 +509,8 @@ const NewEnrichmentForm = ({ onClose }) => {
               name: newValue.name,
               products: newValue.authorizedApis,
               apCode: newValue.applicativePartnerCode,
-              bpCode: newValue.businessPartnerCode, 
+              // bpCode: newValue.businessPartnerCode, 
+              bpCode: platformBPCode,
               email:
                 newValue.contacts.length > 1 ? newValue.contacts[0].email : "",
               clientCockpitId: newValue.id,
@@ -619,7 +619,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     return { value: id.partner.code, label: id.nameWithBpCode };
   });
   const ProjectPartnerSuggestionsBPCode = projectFilterPartnerCode.map((id) => {
-    return { value: id.name, label: id.partner.code };
+    return { value: id.name, label: id.nameWithBpCode};
   });
 
   const loaScopeOptionList = [
@@ -670,7 +670,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     }
     if (inputBpValue.length < 3) {
       setSuggestionsBp([]);
-      setInputBpValue([]);
+      setInputBpValue("");
     }
   }, [inputBpValue, isProjectFilterLoading]);
 
@@ -758,12 +758,12 @@ const NewEnrichmentForm = ({ onClose }) => {
                 <Row>
                   <Col>
                     <label htmlFor="customerName" className="new-form">
-                      Customer Name<span style={{ color: "red" }}>&nbsp;*</span>
+                      Partner Name<span style={{ color: "red" }}>&nbsp;*</span>
                     </label>
                   </Col>
                   <Col>
                     <label htmlFor="bpcode" className="new-form">
-                      Customer BP Code
+                      Partner BP Code
                     </label>
                   </Col>
                   {/* <Col>
@@ -801,8 +801,8 @@ const NewEnrichmentForm = ({ onClose }) => {
                             noOptions && (
                               <span className="d-flex justify-content-between">
                                 <i>No options found</i>{" "}
-                                <Button variant="primary" size="sm">
-                                  Create Customer
+                                <Button variant="primary" size="sm" href="https://niya.cma-cgm.com/projects/partners/create" target="_blank">
+                                  Create Partner 
                                 </Button>
                               </span>
                             )
@@ -830,7 +830,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                     </Form.Group>
                     {validated.name &&
                       formData.customerDetails.name.length < 1 &&
-                      throwRequired("Customer Name")}
+                      throwRequired("Partner Name")}
                   </Col>
                   <Col>
                     <Form.Control
@@ -1614,8 +1614,11 @@ const NewEnrichmentForm = ({ onClose }) => {
           >
             Go Back
           </Button>
-          <Button variant="primary" onClick={() => handleEditorSubmit()}>
-            {stepCount >= 2 ? "Create" : "Next"}
+          <Button type="btn" variant="primary" onClick={() => handleEditorSubmit()}>
+            <span className="px-2">
+              {stepCount >= 2 ? "Create" : "Next"}
+            </span>
+            {stepCount >=2 && isEnrichmentRequestLoading ? <Spinner animation="border" size="sm"/>: null}
           </Button>
         </Modal.Footer>
       </Modal>
