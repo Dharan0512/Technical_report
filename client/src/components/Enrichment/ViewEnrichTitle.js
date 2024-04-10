@@ -93,14 +93,13 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 : 
                 <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
                 }
-                  <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>
-                  <RequestController type={"emailLogs"} onChange={handleEmail}/>
-
                 {status === "Cancelled" ||  status === "Completed" ? 
                   <RequestController type={"cancel"} onChange={handleCancel} isDisabled={true}/>
                 :
                   <RequestController type={"cancel"} onChange={handleCancel} isDisabled={!hasProjectFullAccess}/>
                 }
+                  <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>
+                  <RequestController type={"emailLogs"} onChange={handleEmail}/>
                 </>
                 )}
                 <Link to={"/enrichment"}>

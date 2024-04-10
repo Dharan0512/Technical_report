@@ -1216,6 +1216,10 @@ const EnrichmentProvider = ({ children }) => {
           },
         });
       }
+      // test enrichment context
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
     } catch (error) {
       console.log("error partnercode list", error);
       const errorMsg = error.response.data;

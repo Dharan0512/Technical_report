@@ -708,15 +708,19 @@ const enrichmentReducer = (state, action) => {
     ...state,
     showAlert: true,
     isPlatformGroupLoading: false,
-    alertMsg: ["Grouped partner deleted successfully"]
+    alertMsg: ["Grouped partner deleted successfully"],
+    setColor:"green"
   }
  }
 
  if(action.type === DELETE_PRODUCTS_EXSITING_LIST_ERROR){
+  console.log("check the exising list error",action.payload.errorMsg)
   return{
     ...state,
     showAlert: true,
-    alertMsg: [action.payload.errorMsg]
+    isPlatformGroupLoading: false,
+    alertMsg: action.payload.errorMsg,
+    setColor:"red"
   }
  }
 
@@ -852,7 +856,8 @@ const enrichmentReducer = (state, action) => {
       // isProductDetailLoading:false,
       isPlatformGroupLoading: false,
       showAlert: true,
-      alertMsg: [action.payload.successMsg]
+      alertMsg: [action.payload.successMsg],
+      setColor: "green"
     }
   }
 
@@ -863,6 +868,7 @@ const enrichmentReducer = (state, action) => {
       showAlert: true,
       alertMsg: action.payload.errorMsg,
       setCustomerLoader: false,
+      setColor: "red"
     }
   }
 
@@ -1132,7 +1138,8 @@ const enrichmentReducer = (state, action) => {
       ...state,
       isLogLoading: false,
       alertMsg:[action.payload.successMsg],
-      showAlert: true
+      showAlert: true,
+      setColor: "green"
     }
   }
   if(action.type === UNBLOCK_ENRICHMENT_REQUEST_ERROR){
@@ -1140,7 +1147,8 @@ const enrichmentReducer = (state, action) => {
       ...state,
       isLogLoading: false,
        alertMsg:[action.payload.errorMsg],
-      showAlert: true
+      showAlert: true,
+      setColor: "red"
     }
   }
 

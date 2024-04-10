@@ -58,7 +58,7 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
                }
                {isModal && <EditComment onClose={handleCloseModal} comment={desc} date={dates} reqId={id}/>}
               <div className="d-block text-muted text-truncate" key={id}>
-                {desc[0]==='<'?
+                {/* {desc[0]==='<'?
                  <span
                  dangerouslySetInnerHTML={{
                    __html: `${desc}`,
@@ -66,7 +66,29 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
                   />
                   :
                   desc
-                }
+                } */}
+                  {desc.length > 80 ? (
+    <>
+      {desc.match(/.{1,80}/g).map((line, index) => (
+        <span key={index}>
+          {line}
+          <br />
+        </span>
+      ))}
+    </>
+  ) : (
+    <>
+      {desc[0] === '<' ? (
+        <span
+          dangerouslySetInnerHTML={{
+            __html: `${desc}`,
+          }}
+        />
+      ) : (
+        desc
+      )}
+    </>
+  )}
               </div>
             </div>
           </div>

@@ -179,6 +179,7 @@ useEffect(()=>{
             
           <div className='mt-3'>
             <label>Select Status</label>
+            <span style={{ color: "red" }}>&nbsp;*</span>
               <Select
                 options={suggestions}
                 onChange={(e,prev)=>handleSelectStatus(e,prev)}
@@ -197,6 +198,7 @@ useEffect(()=>{
           <div className='mt-3'>
             <div className='d-flex'>
               <label>comment</label>
+              <span style={{ color: "red" }}>&nbsp;*</span>
             </div>
             {/* <TextArea label={"Reason"} reason={`Enter the reason for ${reason} product`} btnCmd={"Delete"} handleSubmit={()=>api(type)}/> */}
              <textarea style={{width: "100%", height: "110px"}} className='form-control' 
@@ -222,6 +224,7 @@ useEffect(()=>{
            {type !== "Delete" && (
           <div className='mt-3'>
             <label>Effective Date</label>
+            <span style={{ color: "red" }}>&nbsp;*</span>
               <Form.Control
                 as={"input"}
                 className='form-inputbox'
@@ -241,7 +244,7 @@ useEffect(()=>{
                 <span className='px-2'>
                   {reason === "delete"?"Confirm":reason}
                 </span>
-                {isLogLoading && <Spinner as="span" animation="border" size="sm"/>}
+                {isLogLoading || isPlatformGroupLoading && <Spinner as="span" animation="border" size="sm"/>}
               </Button>
           </div>
           {/* data */} 

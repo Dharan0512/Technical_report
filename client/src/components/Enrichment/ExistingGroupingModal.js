@@ -110,7 +110,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
   const handleReasonClose = ()=>{
     setReasonModal(false)
     // refresh selected values
-    setDeletePartner([])
+    // setDeletePartner([])
   }
 
   const headerConstant = ["","PARTNER CODE","NAME","ADDRESS","TOWN","COUNTRY",""];
@@ -148,7 +148,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
   }
   const messageProductCount = 30;
   const handlePartnerDelete = (id,selectedPartnerCode)=>{
-    console.log("handlePartnerDelete",deletePartner,ids,selectedPartnerCode,"delete",deletePartner.length)
+    console.log("handlePartnerDelete:",deletePartner,ids,selectedPartnerCode,"delete",deletePartner.length)
     
     // TODO: set a state for delete api query
     // setDeletePartner([...deletePartner, id.messageSetups[0].messageCode])

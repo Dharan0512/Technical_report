@@ -204,14 +204,18 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   };
 
   const handleGroupPartner = (exisitingProductListMessage) => {
-    console.log("partnercodesGrouping id", exisitingProductListMessage);
-    partnerCodesGroupingforCustomer({
-      requestId: ids.reqId,
-      productId: ids.prodId,
-      messages: selectedValues,
-      partnerCodes: formData.textarea,
-      userId: getUserId(),
-    });
+    console.log("partnercodesGrouping id", exisitingProductListMessage,selectedValues);
+    if(selectedValues.length > 0){
+      partnerCodesGroupingforCustomer({
+        requestId: ids.reqId,
+        productId: ids.prodId,
+        messages: selectedValues,
+        partnerCodes: formData.textarea,
+        userId: getUserId(),
+      });
+    }else{
+      notifyError("Please select atleast one message");
+    }
   };
 
   const handleGroupBySkipPartner = (exisitingProductListMessage) => {
@@ -395,7 +399,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                         className="new-form"
                         style={{ marginLeft: "15px" }}
                       >
-                        Country Label
+                        Country 
                       </label>
                       <Form.Control
                         as="input"
