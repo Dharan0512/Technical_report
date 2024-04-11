@@ -271,6 +271,7 @@ export const CustomerApCode = ({ title }) => {
         size="md"
         style={{ borderRadius: "4px" }}
         onClick={handleModal}
+        disabled={getEnrichmentIdData.status==="Cancelled"}
       >
         <IconSquareRoundedPlusFilled size={15} />
         &nbsp;CREATE/ADD
@@ -303,8 +304,6 @@ export const CustomerApCode = ({ title }) => {
   };
 
   useEffect(() => {
-    console.log("customerAP code", setterLoader);
-    console.log("check");
     // for display button
     if (!customerApCode && customerBpCode) {
       setIsInfo(false);
@@ -316,34 +315,10 @@ export const CustomerApCode = ({ title }) => {
       setIsInfo(true);
       setIsLoading(false);
     }
-    /* 
-    if (customerApCode && !isInfo) {
-      setIsLoading(true);
-      displayAPDetails(customerApCode);
-      console.log("displayCustomer", displayCustomerAPCodeDetails);
-      if (Object.keys(displayCustomerAPCodeDetails).length > 1) {
-        setIsInfo(true);
-        setIsLoading(false);
-      }
-    }
-
-    // -----
-    // reload data
-    if (customerApCode && displayCustomerAPCodeDetails?.code) {
-      setIsInfo(true)
-      setIsLoading(false)
-    } */
-    // }, [displayCustomerAPCodeDetails, customerBpCode,setterLoader]);
   }, [displayCustomerAPCodeDetails?.code, customerBpCode, setterLoader]);
 
   // // test
   useEffect(() => {
-    console.log(
-      "check customerApCode",
-      customerApCode,
-      displayCustomerAPCodeDetails.code
-    );
-    // console.log("check displayCustomerAPCodeDetails",displayCustomerAPCodeDetails.code,"cusapcode",customerApCode,isLoading,setterLoader,isInfo)
     if (displayCustomerAPCodeDetails.code !== customerApCode) {
       setIsLoading(true);
       setIsInfo(false);
@@ -453,7 +428,6 @@ export const DataExtraction = ({ title }) => {
   const [isFileDownload,setIsFileDownload] = useState(false)
 
   const checkMandatoryFields = () => {
-    console.log("customer Value",customerValue)
     return customerValue && customerValue.length > 3 ? true : false;
   };
   // enrichmentExtractBpCodes({Name: customerName,Country:"India",UserId:1001,RequestId: id})
@@ -493,7 +467,6 @@ export const DataExtraction = ({ title }) => {
         reader.onload = function () {
           const text = reader.result; // This will be the blob data as a string
 
-          console.log("Blob data:", text, JSON.parse(text));
           const jsonError = JSON.parse(text);
           notify(jsonError.errors[0], "red");
         };
@@ -570,7 +543,6 @@ export const DataExtraction = ({ title }) => {
   };
 
   const handleCheckBoxChange = (e) => {
-    console.log("frighted", e.target.checked);
     if (e.target.checked) {
       setIsFrighted("Y");
     } else {
@@ -795,19 +767,13 @@ export const ProductViewEnrichmentTable = ({ title }) => {
         userId: getUserId(),
       });
     } else {
-      console.log("req", displayCustomerAPCodeDetails);
       notify("Please wait for AP Code...", "red");
     }
   };
 
   const handleGroupLevel1 = (req) => {
-    console.log("check groupl1 open", displayCustomerAPCodeDetails);
     if (displayCustomerAPCodeDetails.code) {
-      console.log("req groupingLevel", {
-        requestId: req.requestId,
-        productId: req.productId,
-        partnerCode: displayCustomerAPCodeDetails.code,
-      });
+     
       getGroupingLevelExisitingList(
         {
           requestId: req.requestId,
@@ -819,19 +785,12 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       setRequestId(req.requestId);
       setProductId(req.productId);
     } else {
-      console.log("req", displayCustomerAPCodeDetails);
       notify("Please wait for Customer details...", "red");
     }
   };
 
   const handleGroupLevel2 = (req) => {
-    console.log("req groupingLevel2", {
-      requestId: req.requestId,
-      productId: req.productId,
-      partnerCodes: displayCustomerAPCodeDetails.code,
-      userId: getUserId(),
-      messages: null,
-    });
+ 
     if (displayCustomerAPCodeDetails.code) {
       partnerCodesGroupingforPlatform({
         requestId: req.requestId.toString(),
@@ -840,7 +799,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
         userId: getUserId(),
       });
     } else {
-      console.log("req", displayCustomerAPCodeDetails);
       notify("Please wait to fetch the AP code...", "red");
     }
   };
@@ -860,7 +818,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     index,
     type,
   }) => {
-    console.log("setup button card", req, type);
     // setSelectedRow(()=>{index})
     const handleButtonClick = () => {
       setSelectedRow(index);
@@ -907,7 +864,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
 
   const handleChecks = ({ type, req = {}, disabled = false }) => {
     const handleUpdateOption = () => {
-      console.log("handleUpdateOption", type, req);
       switch (type) {
         case 2:
           setSkipIsTrue(true)
@@ -969,7 +925,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     setDeleteModal(false);
   };
   const handleFeatureOption = (str, prodId, reqId) => {
-    console.log("handleFeatureOption", id);
     switch (str) {
       case "block":
         setBlockModal(true);
@@ -994,7 +949,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     }
   };
 
-  console.log("displayEnrichmentProductsList", displayEnrichmentProductsList);
   const handleNotify = ()=>{
     setTimeout(()=>{
       setIsHovered(true)
@@ -1012,7 +966,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
 
   useEffect(() => {
     if (showAlert) {
-      console.log("showAlert-card true", showAlert, alertMsg);
       notify(alertMsg[0], setColor);
       displayEnrichmentProducts(id);
       // displayEnrichmentComments(id);
@@ -1152,10 +1105,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                     </>
                   )}
                 {displayEnrichmentProductsList.map((id, index) => {
-                  console.log(
-                    "displayEnrichmentProducts",
-                    displayEnrichmentProductsList
-                  );
                   return (
                     <tr key={index}>
                       <td>
@@ -1190,7 +1139,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                           : 
                           id.isSetupRequired === "Y"
                           ? id.prdMessageSetupAt === ""
-                            ? id.cancelledAt !== "" || id.productBlocked === "Y"
+                            ? id.cancelledAt !== "" || id.productBlocked === "Y" || getEnrichmentIdData.status !== "Cancelled"
                               ? SetupButton({
                                   label: "Setup",
                                   isDisabled: true,
@@ -1324,7 +1273,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                       </td>
                       {id.status !== "Go Live" ? (
                         <td>
-                          {id.cancelledAt === "" && (
+                          {id.cancelledAt === "" || getEnrichmentIdData.status === "Cancelled" && (
                             <Dropdown>
                               <Dropdown.Toggle
                                 variant="outline"

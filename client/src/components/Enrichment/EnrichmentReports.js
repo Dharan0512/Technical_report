@@ -248,9 +248,10 @@ const EnrichmentReports = () => {
   };
 
   const handleGenerateReport = async ()=>{
-    console.log("handleGenerateReport",formData);
+    console.log("handleGenerateReport:",formData.Products);
       // setIsFileDownload(false)
     // if (checkMandatoryFields && customerValue) {
+      if(formData.Products !== null){
       try {
         // setValidated(false)
         setIsLoading(true)
@@ -272,6 +273,7 @@ const EnrichmentReports = () => {
         console.log("response.data", response.data);
         // setIsLoading(false)
         setIsLoading(false)
+        
         // setIsFileDownload(false)
       } catch (error) {
         notify(error.response.data,"red")
@@ -288,6 +290,9 @@ const EnrichmentReports = () => {
         reader.readAsText(error.response.data);
         setIsLoading(false)
       }
+    }else{
+          notify("Please select one Products","red")
+        }
     // }
     //  else {
       // setValidated(true);

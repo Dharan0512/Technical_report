@@ -197,6 +197,7 @@ const App = () => {
 
   useEffect(() => {
     const path = window.location.pathname;
+    console.log("log path",path,window.location.pathname.split("/"))
     const pathSplit = path.split("/");
     const currentMenuItem = pathSplit[1] || "home";
     setCurrentMenuItem(currentMenuItem.toLowerCase());
@@ -517,7 +518,7 @@ const App = () => {
                  (
                 <NavDropdown
                   active={
-                    window.location.pathname === "/enrichment" ? true : false
+                    window.location.pathname.split("/")[1] === "enrichment"? true : false
                   }
                   title={
                     <span
@@ -627,6 +628,26 @@ const App = () => {
                 </NavDropdown>
                 )}
                 {/* l3 support modules end */}
+                {/* Reports start */}
+                {
+                hasPermission([
+                  "SUPER-USER",
+                  "PROJECTS_READONLY",
+                  "PROJECTS_FULLACCESS",
+                ]) && (
+                <Nav.Link
+                  as={Link}
+                  active={window.location.pathname === "/partners" ? true : false}
+                  to="https://niya.cma-cgm.com/reports"
+                  target="_blank"
+                  // onClick={() => navigate('/login')}
+                  >
+                  <Icon24Hours />
+                  <span>Reports</span>
+                </Nav.Link>
+                  )
+                }
+                {/* Reports end*/}
               </Nav>
             </Navbar>
             )}

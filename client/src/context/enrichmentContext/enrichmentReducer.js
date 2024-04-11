@@ -866,6 +866,7 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       showAlert: true,
+      isPlatformGroupLoading: false,
       alertMsg: action.payload.errorMsg,
       setCustomerLoader: false,
       setColor: "red"

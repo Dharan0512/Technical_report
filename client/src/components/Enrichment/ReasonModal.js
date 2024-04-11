@@ -7,6 +7,7 @@ import { IconAlertOctagonFilled } from '@tabler/icons-react';
 import Select from 'react-select';
 import { toast } from 'react-toastify';
 import { formatDate, getCurrentDate } from '../../utils/formatedDates';
+import { getUserId } from '../Common/utils/localStorage';
 // import FeaturesDate_picker from '../Common/FeaturesDate_picker';
 const AUTOCLOSE = 3000
 const notify = (str)=>{toast(str)}
@@ -52,7 +53,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
     //   padding: '12px', // Adjust the padding for the clear button
     // })
   };
-  const [formData, setFormData] = useState({productId:ids?.prodId.toString(),requestId:ids?.reqId.toString(),userId:"1001"});
+  const [formData, setFormData] = useState({productId:ids?.prodId.toString(),requestId:ids?.reqId.toString(),userId:getUserId()});
   const [limitReached, setLimitReached] = useState(false);
   const [valueFrom, onChangeFrom] = useState(new Date());
   const options = [

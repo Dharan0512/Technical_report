@@ -2,7 +2,7 @@ import { IconTrash } from "@tabler/icons-react";
 import { IconTrashFilled } from "@tabler/icons-react";
 import React, { useState, useEffect } from "react";
 import Select from "react-select";
-import { Form, Col, Row, Modal, Button, Table } from "react-bootstrap";
+import { Form, Col, Row, Modal, Button, Table, Spinner } from "react-bootstrap";
 import ReactPaginate from "react-paginate";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import { toast } from "react-toastify";
@@ -64,7 +64,8 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const [customerValue, setCustomerValue] = useState("");
   const [countryValue, setCountryValue] = useState("");
   const [uoCodeValue, setUoCodeValue] = useState("");
-  const [productGroupValue,setProductGroup] = useState({})
+  const [productGroupValue, setProductGroup] = useState({});
+  const [searchValue, setSearchValue] = useState("")
 
   // pagination
   const totalCount = 10;
@@ -77,7 +78,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     const newOffset = (event.selected * itemsPerPage) % 15;
     setItemOffset(newOffset);
   };
-  
 
   const retrieveProductGroupList = productGroupOptionList.map(
     (value, index) => {
@@ -136,11 +136,11 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const [apiType, setApiType] = useState("Platform");
   const messageProductCount = 30;
 
-  const handleApiType = (input, meta, type,range="0-7") => {
+  const handleApiType = (input, meta, type, range = "0-7") => {
     setFilterType(type);
     //  setInputValue(input);
     //  if (input.length >= 3) {
-    console.log("handleApiType cgm", input, meta, type,range);
+    console.log("handleApiType cgm", input, meta, type, range);
     if (type === "Partner" || filterType === "Country") {
       GetPlatformDataLara(
         {
@@ -153,15 +153,17 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         },
         range
       );
-    }
-    else if(type === "ProductGroup"){
-        retreiveFromProductGroupList({
+    } else if (type === "ProductGroup") {
+      retreiveFromProductGroupList(
+        {
           partnerCode: displayCustomerAPCodeDetails.code,
           Application: productGroupValue.applicationValue,
           Message: productGroupValue.messageValue,
-        },range);
-    }
-    else {
+          // AffiliateNameContains: searchValue.toLocaleLowerCase()
+        },
+        range
+      );
+    } else {
       GetPlatformDataLara(
         {
           requestId: id,
@@ -175,7 +177,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     }
     // }
   };
-
 
   const handlePageControlClick = (e) => {
     e.preventDefault();
@@ -193,19 +194,30 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       lowerBound = (newPage - 1) * 8;
       upperBound = newPage * 8 - 1;
     }
-    
+
     let rangeStr = `${lowerBound}-${upperBound}`;
-    console.log("newPage", newPage,currentPage,switcher.indexOf('previousPage')>-1,rangeStr,apiType);
+    console.log(
+      "newPage",
+      newPage,
+      currentPage,
+      switcher.indexOf("previousPage") > -1,
+      rangeStr,
+      apiType
+    );
     setRange(rangeStr);
 
     setCurrentPage(newPage);
     // fetchDataFromApi({ rangeValue: rangeStr });
-    handleApiType(customerValue, "", apiType,rangeStr);
+    handleApiType(customerValue, "", apiType, rangeStr);
   };
 
   const handleGroupPartner = (exisitingProductListMessage) => {
-    console.log("partnercodesGrouping id", exisitingProductListMessage,selectedValues);
-    if(selectedValues.length > 0){
+    console.log(
+      "partnercodesGrouping id",
+      exisitingProductListMessage,
+      selectedValues
+    );
+    if (selectedValues.length > 0 && formData.textarea.length > 1) {
       partnerCodesGroupingforCustomer({
         requestId: ids.reqId,
         productId: ids.prodId,
@@ -213,8 +225,12 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         partnerCodes: formData.textarea,
         userId: getUserId(),
       });
-    }else{
-      notifyError("Please select atleast one message");
+    } else {
+      if (selectedValues.length === 0) {
+        notifyError("Please select atleast one message");
+      } else {
+        notifyError("The PartnerCodes field is required");
+      }
     }
   };
 
@@ -248,7 +264,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       // setFormData(prevValues => prevValues.textarea + (prevValues.textarea.length > 0 ? ',' : '') + {textarea: id});
       const splitValue = formData.textarea.split(",");
       console.log("splitValues", splitValue.length);
-      if (splitValue.length < 10) {
+      if (splitValue.length < 30) {
         setFormData((prevValues) => {
           const existingValue = prevValues.textarea;
           let updatedValue = id.toString();
@@ -258,7 +274,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
           return { ...prevValues, textarea: updatedValue };
         });
       } else {
-        notifyError("Don't add more than 10 values");
+        notifyError("Don't add more than 30 values");
       }
     } else if (!e.target.checked) {
       // setFormData(prevValues => prevValues.split(",").filter(val => val !== id).join(","));
@@ -295,7 +311,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   // const handleRetrieveFromProductOptions =
   const handleRetrieveFromProductGroup = (value) => {
     const [applicationValue, messageValue] = value.idValue;
-    setProductGroup({applicationValue,messageValue})
+    setProductGroup({ applicationValue, messageValue });
     console.log(
       "handleRetrieveFromProduct?",
       value,
@@ -303,12 +319,54 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       messageValue
     );
     // console.log("handleRetrieveFromProduct?",value)
-    retreiveFromProductGroupList({
-      partnerCode: displayCustomerAPCodeDetails.code,
-      Application: applicationValue,
-      Message: messageValue,
-    },range);
+    retreiveFromProductGroupList(
+      {
+        partnerCode: displayCustomerAPCodeDetails.code,
+        Application: applicationValue,
+        Message: messageValue,
+        AffiliateName: ""
+      },
+      range
+    );
   };
+
+   const handleSearchProductGroup = (e)=>{
+    setSearchValue(e.target.value)
+    console.log("handleSearchExistingProduct:",e.target.value,searchValue.length,e.key === 'Backspace',e.key,e)
+    if(searchValue.length > 2 && e.ctrlKey === false){
+      setRange("0-7")
+      setCurrentPage(1)
+      retreiveFromProductGroupList(
+      {
+        partnerCode: displayCustomerAPCodeDetails.code,
+        Application: productGroupValue.applicationValue,
+        Message: productGroupValue.messageValue,
+        AffiliateNames: searchValue.toLocaleUpperCase()
+      },
+      range
+    );
+
+      // getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code,AffiliateNameContains:searchValue.toLocaleUpperCase()},range);
+    }else if((e.keyCode === 8 && searchValue.length === 1) || (e.keyCode === 8 && searchValue.length === 0) || (e.keyCode === 8 && e.ctrlKey)){
+        setRange("0-7");
+        setCurrentPage(1);
+      retreiveFromProductGroupList(
+      {
+        partnerCode: displayCustomerAPCodeDetails.code,
+        Application: productGroupValue.applicationValue,
+        Message: productGroupValue.messageValue,
+        AffiliateNames: ""
+      },
+      range
+    );
+      // getGroupingLevelExisitingList({
+      //   requestId: ids.reqId,
+      //   productId: ids.prodId,
+      //   partnerCode: displayCustomerAPCodeDetails.code,
+      //   AffiliateNameContains: ""
+      // }, range);
+    }
+  }
 
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
@@ -331,20 +389,17 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
 
   useEffect(() => {
     switch (selectedPlatformOption.value) {
-        case 1:
+      case 1:
         setApiType("Partner");
         break;
-        case 2:
-          setApiType("UO");
+      case 2:
+        setApiType("UO");
         break;
-        case 3:
-          setApiType("ProductGroup");
+      case 3:
+        setApiType("ProductGroup");
         break;
     }
-          console.log(
-            "selectedPlatformOption",
-           apiType,selectedPlatformOption
-          );
+    console.log("selectedPlatformOption", apiType, selectedPlatformOption);
   }, [selectedPlatformOption]);
   return (
     <Modal show onHide={onClose} fullscreen backdrop="static">
@@ -380,7 +435,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                       <label
                         htmlFor="customerName"
                         className="new-form"
-                        style={{ marginLeft: "15px" }}
+                        style={{ marginLeft: "2px" }}
                       >
                         Partner Name
                         <span style={{ color: "red" }}>&nbsp;*</span>
@@ -397,9 +452,9 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                       <label
                         htmlFor="Country"
                         className="new-form"
-                        style={{ marginLeft: "15px" }}
+                        style={{ marginLeft: "2px" }}
                       >
-                        Country 
+                        Country
                       </label>
                       <Form.Control
                         as="input"
@@ -417,9 +472,10 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                       <label
                         htmlFor="customerName"
                         className="new-form"
-                        style={{ marginLeft: "35px" }}
+                        style={{ marginLeft: "2px" }}
                       >
                         UO Code
+                        <span style={{ color: "red" }}>&nbsp;*</span>
                       </label>
                       <Form.Control
                         as="input"
@@ -438,6 +494,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                     <Form.Group>
                       <label htmlFor="customerName" className="new-form">
                         Retrieve from Product group
+                        <span style={{ color: "red" }}>&nbsp;*</span>
                       </label>
                       <Select
                         options={retrieveProductGroupList}
@@ -446,6 +503,22 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                         isSearchable={false}
                       />
                     </Form.Group>
+                    {selectedPlatformOption.value == 3 && (
+                    <div className="justify-content-end">
+                    <label className="new-form">Search</label>
+                      {/* <input */}
+                      <Form.Control
+                        as={"input"}
+                        // type="text"
+                      // apply handle search
+                        onChange={(e) => setSearchValue(e.target.value)}
+                        onKeyDown={handleSearchProductGroup}
+                        // className="form-inputbox form-control"
+                        placeholder=""
+                        />
+                      {/* // ></input> */}
+                  </div>
+                  )}
                     <div></div>
                     <div></div>
                   </>
@@ -455,10 +528,19 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                     <Button
                       onClick={() => {
                         // apply handle search
-                        if(customerValue.length < 3){
-                            notifyError("Enter atleast 3 characters to Partner Name");
-                        }else{
-                          handleApiType(customerValue, "", apiType,"0-7");
+                        if (customerValue.length < 3) {
+                          if(selectedPlatformOption.value === 1){
+                          notifyError(
+                            `Enter atleast 3 characters to Partner Name`
+                          );
+                          }
+                          if(selectedPlatformOption.value === 2){
+                          notifyError(
+                            "Enter 10 characters to UO Code"
+                          );
+                          }
+                        } else {
+                          handleApiType(customerValue, "", apiType, "0-7");
                         }
                       }}
                       className="btn btn-primary mt-1"
@@ -473,20 +555,22 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               {/* </div> */}
               {/* components for table */}
 
-              <div className="d-flex justify-content-end mt-2">
+              {/* <div className="d-flex justify-content-end">
                 {selectedPlatformOption.value == 3 && (
                   <div className="justify-content-end">
                     <label>Search</label>
                     <input
                       type="text"
                       // apply handle search
-                      // onChange={(e) => handleSearch(e)}
+                      onChange={(e) => setSearchValue(e.target.value)}
+                      onKeyDown={handleSearchProductGroup}
                       className="form-inputbox form-control"
-                      placeholder="dummy"
+                      placeholder=""
+
                     ></input>
                   </div>
                 )}
-            </div>
+              </div> */}
               {/* table */}
               <div className="table-scroll">
                 <Table className="table card-table table-vcenter table-hover table-bordered mt-4 flex-widths">
@@ -551,27 +635,27 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                             ></input>
                           </td>
                           <td>
-                            <small>
-                              {id.partnerDescription.code}
-                            </small> 
+                            <small>{id.partnerDescription.code}</small>
+                          </td>
+                          <td>
+                            <small>{id.partnerDescription.fullName}</small>
                           </td>
                           <td>
                             <small>
-                              {id.partnerDescription.fullName}
+                              {id.addresses.map((address, addrIndex) => (
+                                <div key={addrIndex}>
+                                  {address.addressLine1}
+                                </div>
+                              ))}
                             </small>
                           </td>
                           <td>
                             <small>
-                            {id.addresses.map((address, addrIndex) => (
-                              <div key={addrIndex}>{address.addressLine1}</div>
-                            ))}
-                            </small>
-                          </td>
-                          <td>
-                            <small>
-                            {id.addresses.map((address, addressIndex) => (
-                              <div key={addressIndex}>{address.town.name}</div>
-                            ))}
+                              {id.addresses.map((address, addressIndex) => (
+                                <div key={addressIndex}>
+                                  {address.town.name}
+                                </div>
+                              ))}
                             </small>
                           </td>
                           <td data-bs-toggle="tooltip" data-bs-placement="top">
@@ -580,9 +664,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                                 key={addressIndex}
                                 title={address.country.name}
                               >
-                            <small>
-                                {address.country.code}
-                            </small>
+                                <small>{address.country.code}</small>
                               </div>
                             ))}
                           </td>
@@ -606,7 +688,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                     </button>
                   </div>
                   {/* <div className="pagination-pages"> */}
-                    {/* {paginationRange.map((page, index) => (
+                  {/* {paginationRange.map((page, index) => (
                       <input
                         key={index}
                         type="button"
@@ -688,7 +770,8 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 key={1}
                 name="add-partners"
               >
-                ADD Partners
+                <span className="px-2">ADD Partners</span>
+                {isPlatformGroupLoading ? <Spinner animation="border" /> : null}
               </Button>
               {/* <Button
                 onClick={() =>

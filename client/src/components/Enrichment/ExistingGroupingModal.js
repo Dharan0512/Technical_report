@@ -117,12 +117,12 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
 
   const handleSearchExistingProduct = (e)=>{
     setSearchValue(e.target.value)
-    console.log("handleSearchExistingProduct",e.target.value,searchValue.length,e.key === 'Backspace',e.key,e)
+    console.log("handleSearchExistingProduct:",e.target.value,searchValue.length,e.key === 'Backspace',e.key,e)
     if(searchValue.length > 2 && e.ctrlKey === false){
       setRange("0-7")
       setCurrentPage(1)
       getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code,AffiliateNameContains:searchValue.toLocaleUpperCase()},range);
-    }else if((e.keyCode === 8 && searchValue.length === 1) || (e.keyCode === 8 && searchValue.length === 0) || (e.keyCode === 8 && e.ctrlKey)){
+    }else if((e.keyCode === 8 && searchValue.length === 1) || (e.keyCode === 8 && searchValue.length === 1) || (e.keyCode === 8 && e.ctrlKey)){
         setRange("0-7");
         setCurrentPage(1);
       getGroupingLevelExisitingList({
@@ -252,6 +252,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
                   value={searchValue}
                   onChange={(e)=>setSearchValue(e.target.value)}
                   onKeyDown={handleSearchExistingProduct}
+                  // onChange={(e)=>handleSearchExistingProduct(e)}
                   id="existingGroupingSearch"
                 />
               </div>
@@ -380,7 +381,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
               <button
                 className="pagination-button switchPage nextPage"
                 onClick={handlePageControlClick}
-                disabled={existingProductListInEnrichProduct[messageProduct]?.nextCount === false}
+                disabled={existingProductListInEnrichProduct[messageProduct]?.nextCount === false || true}
                 // disabled={currentItems.nextCount === false}
               >
                 {"Next >>"}

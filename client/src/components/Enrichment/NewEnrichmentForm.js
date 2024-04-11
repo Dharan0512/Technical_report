@@ -392,7 +392,7 @@ const NewEnrichmentForm = ({ onClose }) => {
   // };
 
   const handleObjChange = (obj, newValue, type) => {
-    console.log("name:", obj, newValue, type);
+    console.log("handle Obj change name:", obj, newValue, type);
 
     const containSpecialChar = (inputValue) => {
       return /[ `!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~]/.test(inputValue);
@@ -468,7 +468,7 @@ const NewEnrichmentForm = ({ onClose }) => {
         case "platformName":
           handlePlaformDetailsList(newValue);
           updatePlatform({ name: newValue.label });
-          console.log("check platform Name",newValue)
+            
           setPlatformBPCode(newValue.value);
           setPlatformNameLabel(newValue);
           if (platformDetailsList.length === 0) {
@@ -479,7 +479,13 @@ const NewEnrichmentForm = ({ onClose }) => {
           ) {
             setExisitingFormModal(true);
             setNoProducts(false);
+            // setFormData({
+            //   platform: {
+            //     name: newValue.label.split("(")[0],
+            //   }
+            // })
           }
+          // console.log("check platform Name",newValue,formData)
           break;
         case "platformBPCode":
           console.log("platformBPCode...", newValue);
@@ -499,6 +505,7 @@ const NewEnrichmentForm = ({ onClose }) => {
         case "platformDetails":
           console.log("platformDetails...", newValue, type);
           break;
+          // BUG:
         case "platformProductDetails": {
           const getProjectLead = newValue.authorizedApis.map(
             (item) => item.projectLead
@@ -506,7 +513,8 @@ const NewEnrichmentForm = ({ onClose }) => {
           const projectLeadValues = getProjectLead.join(",");
           updateFormData({
             platform: {
-              name: newValue.name,
+              // name: newValue.name,
+              name: platformName.label.match(/^.+?(?=\s\()/)[0],
               products: newValue.authorizedApis,
               apCode: newValue.applicativePartnerCode,
               // bpCode: newValue.businessPartnerCode, 
@@ -520,6 +528,7 @@ const NewEnrichmentForm = ({ onClose }) => {
               teams: "1001,1002",
             },
           });
+          console.log("check platform Name",newValue,formData)
           break;
         }
         default:

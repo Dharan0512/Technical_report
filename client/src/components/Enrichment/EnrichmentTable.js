@@ -35,7 +35,6 @@ const EnrichmentTable = () => {
 
   const { hasPermission,hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasPermission("PROJECTS_FULLACCESS");
-  console.log("hasAnyAccess",hasProjectFullAccess)
   const hasAnyAccess = hasAnyPermission(["PROJECTS_READ", "PROJECTS_FI;;ACCESS"]);
   const [tableData, setTableData] = useState([]);
   const [isDefaultColumn, setDefualtColumn] = useState(true);
@@ -53,7 +52,6 @@ const EnrichmentTable = () => {
 
   const headData1 = Object.entries(viewEnrichmentColumn).filter(
     (ele, index) => {
-      console.log("inside map", ele[1] === true);
       if (ele[1] === true && ele[0] !== undefined) {
         return ele[0];
       }
@@ -137,12 +135,7 @@ const EnrichmentTable = () => {
     const finalData = [];
     const headerValue = headData1;
 
-    console.log(
-      "getAllEnrichmentData inside TableData",
-      getAllEnrichmentData.length
-    );
     if (getAllEnrichmentData.length === 0) {
-      console.log("what in finalData", finalData);
       setTableData(finalData);
     } else {
       getAllEnrichmentData.forEach((data) => {
@@ -163,7 +156,6 @@ const EnrichmentTable = () => {
         setTableData(finalData);
       });
     }
-    console.log("TableDataMapping", finalData);
     displayEnrichmentDataSuccess();
   };
   const fetchDataFromApi = async ({ rangeValue }) => {
@@ -224,7 +216,6 @@ const EnrichmentTable = () => {
 
   useEffect(() => {
     displayAllEnrichmentRequest(enrichmentListQuery, range);
-    console.log("enrichmentListQuery", enrichmentListQuery);
   }, [enrichmentListQuery]);
 
   useEffect(()=>{
@@ -368,7 +359,6 @@ const EnrichmentTable = () => {
                     >
                       {/*headData1 is async code  */}
                       {headData1.map((column, colIndex) => {
-                        // console.log("headData1col",column,headData1.lastIndexOf(),data[column[0]],column[0] == "status")
                         if (column[0] === "projectLeads") {
                           return (
                             <React.Fragment key={colIndex}>
