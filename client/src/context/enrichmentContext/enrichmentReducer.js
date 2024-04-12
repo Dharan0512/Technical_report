@@ -738,7 +738,7 @@ const enrichmentReducer = (state, action) => {
     isProductDetailLoading: false,
     alertMsg: ["Enrichment Product Blocked"],
     showAlert: true,
-    setColor: "green"
+    setColor: "green",
   }
  }
 
@@ -746,8 +746,9 @@ const enrichmentReducer = (state, action) => {
   return{
     ...state,
     showAlert: true,
+    isProductDetailLoading: false,
     alertMsg: action.payload.errorMsg,
-    setColor: "red"
+    setColor: "red",
   }
  }
 
@@ -772,6 +773,7 @@ const enrichmentReducer = (state, action) => {
  if(action.type === ENRICHMENT_PRODUCTS_UNBLOCK_ERROR){
   return{
     ...state,
+    isProductDetailLoading: false,
     showAlert: true,
     alertMsg: action.payload.errorMsg,
     setColor: "red"
@@ -800,6 +802,7 @@ const enrichmentReducer = (state, action) => {
   return{
     ...state,
     showAlert: true,
+    isProductDetailLoading: false,
     alertMsg: action.payload.errorMsg,
     setColor: "red"
   }

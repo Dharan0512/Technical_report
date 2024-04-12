@@ -333,7 +333,8 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
    const handleSearchProductGroup = (e)=>{
     setSearchValue(e.target.value)
     console.log("handleSearchExistingProduct:",e.target.value,searchValue.length,e.key === 'Backspace',e.key,e)
-    if(searchValue.length > 2 && e.ctrlKey === false){
+    if(laraPartnerData.length === 0 && searchValue.length > 1){
+      if(searchValue.length > 2 && e.ctrlKey === false){
       setRange("0-7")
       setCurrentPage(1)
       retreiveFromProductGroupList(
@@ -347,7 +348,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     );
 
       // getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code,AffiliateNameContains:searchValue.toLocaleUpperCase()},range);
-    }else if((e.keyCode === 8 && searchValue.length === 1) || (e.keyCode === 8 && searchValue.length === 0) || (e.keyCode === 8 && e.ctrlKey)){
+      }else if((e.keyCode === 8 && searchValue.length === 1) || (e.keyCode === 8 && searchValue.length === 0) || (e.keyCode === 8 && e.ctrlKey)){
         setRange("0-7");
         setCurrentPage(1);
       retreiveFromProductGroupList(
@@ -358,13 +359,16 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         AffiliateNames: ""
       },
       range
-    );
+      );
       // getGroupingLevelExisitingList({
       //   requestId: ids.reqId,
       //   productId: ids.prodId,
       //   partnerCode: displayCustomerAPCodeDetails.code,
       //   AffiliateNameContains: ""
       // }, range);
+    }
+    }else{
+      notifyError("Please select product group first");
     }
   }
 

@@ -1112,9 +1112,9 @@ const EnrichmentProvider = ({ children }) => {
             data,
           },
         });
-        setTimeout(() => {
+      setTimeout(() => {
           handleShowAlert();
-        }, 1000);
+        }, 2000);
       }
     } catch (error) {
       const errorMsg = error.response.data;
@@ -1124,7 +1124,7 @@ const EnrichmentProvider = ({ children }) => {
       });
       setTimeout(() => {
         handleShowAlert();
-      }, 1000);
+      }, 2000);
     }
   };
 

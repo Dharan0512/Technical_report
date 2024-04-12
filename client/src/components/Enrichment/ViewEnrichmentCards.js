@@ -1272,9 +1272,9 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                               varient: "danger",
                             })}
                       </td>
-                      {id.status !== "Go Live" ? (
+                      {id.status !== "Go Live"  || getEnrichmentIdData.status !== "Cancelled" ? (
                         <td>
-                          {id.cancelledAt === "" || getEnrichmentIdData.status === "Cancelled" && (
+                          {id.cancelledAt === "" && (
                             <Dropdown>
                               <Dropdown.Toggle
                                 variant="outline"

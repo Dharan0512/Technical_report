@@ -25,6 +25,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
     deleteGroupLevelExistingList,
     displayCustomerAPCodeDetails,
     isPlatformGroupLoading,
+    isProductDetailLoading,
     getEnrichmentIdData,
     showAlert,
     setColor,
@@ -149,13 +150,14 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
   }
 
 useEffect(()=>{
-    if ((!isLogLoading && showAlert) || (!isPlatformGroupLoading && showAlert)){
+    if ((!isProductDetailLoading && showAlert) || (!isLogLoading && showAlert) || (!isPlatformGroupLoading && showAlert)) {
       if(setColor === "green"){
         onClose();
         getEnrichmentRequestById(id)
       }
     }
-},[isPlatformGroupLoading,isLogLoading])
+    console.log("check the form Data for block reason:",setColor)
+},[isPlatformGroupLoading,isLogLoading,isProductDetailLoading])
   return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" className='modal-small'>
@@ -245,7 +247,7 @@ useEffect(()=>{
                 <span className='px-2'>
                   {reason === "delete"?"Confirm":reason}
                 </span>
-                {isLogLoading || isPlatformGroupLoading && <Spinner as="span" animation="border" size="sm"/>}
+                {isLogLoading || isPlatformGroupLoading || isProductDetailLoading && <Spinner as="span" animation="border" size="sm"/>}
               </Button>
           </div>
           {/* data */} 
