@@ -1016,7 +1016,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
             >
               {hasProjectFullAccess ? (
 
-                <Button variant="primary" onClick={handleNotify}>
+                // <Button variant="primary" onClick={handleNotify}>
+                <Button variant="primary">
                   Notify
                   {isHover ? (
                     <IconBellRingingFilled size={20} />
