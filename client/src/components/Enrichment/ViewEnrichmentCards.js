@@ -1140,7 +1140,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                           : 
                           id.isSetupRequired === "Y"
                           ? id.prdMessageSetupAt === ""
-                            ? id.cancelledAt !== "" || id.productBlocked === "Y" || getEnrichmentIdData.status !== "Cancelled"
+                            ? id.cancelledAt !== "" || id.productBlocked === "Y" || getEnrichmentIdData.status === "Cancelled"
                               ? SetupButton({
                                   label: "Setup",
                                   isDisabled: true,
