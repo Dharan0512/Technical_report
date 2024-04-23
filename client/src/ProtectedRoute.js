@@ -1,5 +1,5 @@
 // Import necessary modules from react-router-dom
-import { Route, Redirect } from 'react-router-dom';
+import { Route } from 'react-router-dom';
 
 // Check if the user is authenticated (you can implement this logic based on your authentication system)
 const isAuthenticated = () => {

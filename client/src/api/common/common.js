@@ -1,7 +1,7 @@
 export const commonfilterListApi = {
      optionSearchFilter: (query="*",type)=>{
-      //   return `api/projects/partners?filter=${query}&filterType=${type}`
-        return `api/projects/partners?filter=${query}&filterType=${type}&WithPartnerCode=Y`
+        return `api/projects/partners?filter=${query}&filterType=${type}`
+     //    return `api/projects/partners?filter=${query}&filterType=${type}&WithPartnerCode=Y`
      },
      optionPartnerSearchFilter: (query="*",type)=>{
           console.log("query common api",query,type="Platform")
@@ -10,6 +10,60 @@ export const commonfilterListApi = {
      },
      optionPartnerSearchFilterForBPcode: (query="*",type)=>{
           return `api/projects/partners/code?filter=${query}&filterType=${type}`
-     }
+     },
+     optionSearchFilterWithoutPartnerCode: (query="*",type)=>{
+        return `api/projects/withoutcode/partners?filter=${query}&filterType=${type}`
+     //    return `api/projects/partners?filter=${query}&filterType=${type}&WithPartnerCode=Y`
+     },
+
 }
 
+export const projectListFilterApi = {
+    optionProjectType: ()=>{
+        return `/projects/types`
+    },
+    optionProjectPriorities: ()=>{
+        return `/projects/priorities`
+    },
+    optionProjectProducts: ()=>{
+        return `/api/projects/products`
+    },
+    optionProjectChannel: ()=>{
+        return `/projects/channels`
+    },
+    optionProjectStatus: ()=>{
+        return `/api/projects/status`
+    },
+    optionProjectMilestones: (host)=>{
+        return `/projects/milestones`
+    },
+    optionProjectMessageType: (host)=>{
+        return `/projects/messagetypes`
+    },
+    optionProjectWeather: (host)=>{
+        return `/api/projects/weathers`
+    },
+    optionProjectData: (host, roadmapId)=>{
+        return `${host}/api/projects/${roadmapId}`
+    },
+    // partner && platform search
+    optionSearchFilter: (query="*",type)=>{
+        // console.log("checkSearch", query,type)
+        return `/projects/partners?filter=${query}&filterType=${type}`
+    },
+    optionChannelType: (host)=>{
+        return `${host}/api/projects/channels/types`
+    },
+    optionCountryList: (host)=>{
+        return `${host}/api/projects/countries`
+    },
+    optionCarrierList: (host)=>{
+        return `${host}/api/projects/carriers`
+    },
+    optionIntegrationTypeList: (host)=>{
+        return `${host}/api/projects/integrations/types`
+    },
+    optionTeamsList: ()=>{
+        return `/api/projects/teams`
+    }
+}

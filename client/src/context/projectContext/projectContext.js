@@ -1,0 +1,217 @@
+import React, { useContext, useReducer, useMemo } from "react";
+import axios from "axios";
+import {
+    DISPLAY_ALL_PROJECT_DETAILS_BEGIN,
+    DISPLAY_ALL_PROJECT_DETAILS,
+    DISPLAY_ALL_PROJECT_DETAILS_ERROR,
+
+    HANDLE_PROJECT_FILTER,
+    HANDLE_PROJECT_FILTER_CLEAR,
+
+    GET_PROJECTLIST_OPTION_BEGIN,
+    GET_PROJECTLIST_OPTION,
+    GET_PROJECTLIST_OPTION_ERROR,
+
+} from "./projectAction";
+import projectReducer from "./projectReducer";
+import { projectApi } from "../../api/project";
+import { projectListFilterApi } from "../../api/common/index";
+
+// initial state
+export const initialState = {
+    isListLoading: false,
+    dataList: [],
+    dataListCount: 0,
+    isProjectListLoading: false,
+    // filter list option
+    teamListOptions: [],
+    projectProductsFilterList:[],
+    projectStatusFilterList:[],
+    //platform //partner
+    // filter query
+    projectListQuery: {},
+
+}
+
+const localhost = "http://localhost:4000";
+const localhostEnv = process.env.REACT_APP_API_URL;
+const REACT_APP_API_URL = "http://10.30.99.160:4000/api";
+const axiosInstance = axios.create({ baseURL: localhost });
+
+const ProjectContext = React.createContext();
+
+const ProjectProvider = ({children})=>{
+    const [state, dispatch] = useReducer(projectReducer, initialState);
+
+    // handle filter request change 
+    const handleFilterQuery = ({ value, type }) => {
+        console.log("handle change filter context", "value:", value, "type", type);
+        if (value !== "" && value !== "-") {
+          dispatch({
+            type: HANDLE_PROJECT_FILTER,
+            payload: { ...state, type, value },
+          });
+        } else {
+          dispatch({
+            type: HANDLE_PROJECT_FILTER_CLEAR,
+            payload: { ...state, type, value },
+          });
+    }
+  }
+
+
+  /*
+    project list filters
+    
+  */
+ 
+    const projectListFilterOption = async () => {
+    dispatch({ type: GET_PROJECTLIST_OPTION_BEGIN });
+
+    try {
+      // const projectType = await axios.get(roadmapProjectListApi.optionProjectType(localhost));
+      // const projectPriorities = await axios.get(roadmapProjectListApi.optionProjectPriorities(localhost))
+      // const projectProducts = await axios.get(roadmapProjectListApi.optionProjectProducts(localhost))
+      // const projectChannel = await axios.get(roadmapProjectListApi.optionProjectChannel(localhost))
+      // const projectStatus = await axios.get(roadmapProjectListApi.optionProjectStatus(localhost))
+      // const projectMilestone = await axios.get(roadmapProjectListApi.optionProjectMilestones(localhost))
+
+      // responses
+      const [
+        // projectTypeResponse,
+        // projectPriorities,
+        projectProducts,
+        // projectChannel,
+        // projectStatus,
+        roadmapStatus,
+        // projectMilestone,
+        // createChannelTypeOption,
+        // createCountryListOption,
+        // createCarrierListOption,
+        createProjectListOption,
+        // createProjectIntegrationTypeList,
+        // projectMessageType,
+        // projectWeather,
+      ] = await Promise.all([
+        // axios.get(roadmapProjectListApi.optionProjectType(localhost)),
+        // axios.get(roadmapProjectListApi.optionProjectPriorities(localhost)),
+        axiosInstance.get(projectListFilterApi.optionProjectProducts()),
+        // axios.get(roadmapProjectListApi.optionProjectChannel(localhost)),
+        // axios.get(roadmapProjectListApi.optionProjectStatus(localhost)),
+        axiosInstance.get(projectListFilterApi.optionProjectStatus()),
+        // axios.get(roadmapProjectListApi.optionProjectMilestones(localhost)),
+        // create form option
+        // axios.get(roadmapProjectListApi.optionChannelType(localhost)),
+        // axios.get(roadmapProjectListApi.optionCountryList(localhost)),
+        // axios.get(roadmapProjectListApi.optionCarrierList(localhost)),
+        axiosInstance.get(projectListFilterApi.optionTeamsList()),
+        // axios.get(roadmapProjectListApi.optionIntegrationTypeList(localhost)),
+        // axios.get(roadmapProjectListApi.optionProjectMessageType(localhost)),
+        // axios.get(roadmapProjectListApi.optionProjectWeather(localhost))
+      ]);
+
+      // const type = projectTypeResponse.data;
+      // const priorities = projectPriorities.data;
+      const allProductsList = projectProducts.data;
+      // const channel = projectChannel.data;
+      // const status = projectStatus.data;
+      const roadmapStatuses = roadmapStatus.data;
+      // const milestones = projectMilestone.data;
+      // const channelType = createChannelTypeOption.data;
+      // const countryList = createCountryListOption.data;
+      // const carrierList = createCarrierListOption.data;
+      const teamList = createProjectListOption.data;
+      // const integrationType = createProjectIntegrationTypeList.data;
+      // const messageType = projectMessageType.data
+      // const weather = projectWeather.data
+      
+       const products = allProductsList.filter(obj => obj.hasOwnProperty('parentId')) 
+      
+      // console.log("filters context", roadmapStatuses.data,"product list",products)
+      dispatch({
+        type: GET_PROJECTLIST_OPTION,
+        payload: {
+          ...state,
+          // type,
+          // priorities,
+          products,
+          // channel,
+          // status,
+          roadmapStatuses,
+          // milestones,
+          // channelType,
+          // countryList,
+          // carrierList,
+          teamList,
+          // integrationType,
+          // messageType,
+          // weather
+        },
+      });
+      
+    } catch (error) {
+      console.log("error", error);
+    }
+  };
+
+  // get all enrichment request
+    const displayAllProjectDetails = async (query = {}, range = "0-49") => {
+    console.log("enrichmentList viewer", query, range);
+    dispatch({
+      type: DISPLAY_ALL_PROJECT_DETAILS_BEGIN,
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        projectApi.getAllProjectListAPI(),
+        { params: query || {}, crossdomain: true, headers: { range: range } }
+      );
+      let data = response.data;
+      console.log("response enrichment", data.data, query, range);
+      dispatch({
+        type: DISPLAY_ALL_PROJECT_DETAILS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_ALL_PROJECT_DETAILS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+
+
+  const contextValue = useMemo(()=>({
+      ...state,
+      displayAllProjectDetails,
+      handleFilterQuery,
+      projectListFilterOption,
+  }),[
+    state,
+    displayAllProjectDetails,
+    handleFilterQuery,
+    projectListFilterOption,
+])
+
+return(
+    <ProjectContext.Provider value={contextValue}>
+        {children}
+    </ProjectContext.Provider>
+)
+}
+
+export const useProjectContext = ()=>{
+    return useContext(ProjectContext);
+}
+export {ProjectProvider}

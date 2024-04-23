@@ -399,19 +399,35 @@ const EnrichmentProvider = ({ children }) => {
         });
 
       } else {
-        const filterResponse = await axiosInstance.get(
-          commonfilterListApi.optionSearchFilter(query, type)
-        );
-        const partnerFilter = filterResponse.data;
-
-        console.log("searchFilter", query, type, partnerFilter, filterResponse);
-        dispatch({
-          type: GET_PROJECTLIST_FILTEROPTION,
-          payload: {
-            ...state,
-            partnerFilter,
-          },
-        });
+        if(type === "PartnerWithOutCode"){
+            const filterResponse = await axiosInstance.get(
+            commonfilterListApi.optionSearchFilterWithoutPartnerCode(query, "Partner")
+            );
+            const partnerFilter = filterResponse.data;
+            
+            console.log("searchFilter", query, type, partnerFilter, filterResponse);
+            dispatch({
+              type: GET_PROJECTLIST_FILTEROPTION,
+              payload: {
+                ...state,
+                partnerFilter,
+              },
+            });
+        }else{
+          const filterResponse = await axiosInstance.get(
+            commonfilterListApi.optionSearchFilter(query, type)
+            );
+            const partnerFilter = filterResponse.data;
+            
+            console.log("searchFilter", query, type, partnerFilter, filterResponse);
+            dispatch({
+              type: GET_PROJECTLIST_FILTEROPTION,
+              payload: {
+                ...state,
+                partnerFilter,
+              },
+            });
+          }
       }
       // console.log(filterResponse.data, "filterResponse");
     } catch (error) {

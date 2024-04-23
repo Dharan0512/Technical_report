@@ -298,7 +298,7 @@ const enrichmentReducer = (state, action) => {
 
 
   if (action.type === GET_PROJECTLIST_FILTEROPTION) {
-    console.log("action", action.payload.partnerFilter);
+    console.log("action GET_PROJECTLIST_FILTEROPTION", action.payload.partnerFilter);
     return {
       ...state,
       isProjectFilterLoading: false,

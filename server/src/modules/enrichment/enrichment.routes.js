@@ -43,7 +43,7 @@ import {
     getTeamDetailsList,
     getEnrichmentReports
 } from "./enrichmentControllers.js"
-import { getPartnersAndPlatformFiltersOption,getPartnersAndPlatformFiltersOptionWithBpCode } from "../common/commonApiControllers.js";
+import { getPartnersAndPlatformFiltersOptionWithoutPartnerCode,getPartnersAndPlatformFiltersOptionWithPartnerCode,getPartnersAndPlatformFiltersOptionWithBpCode,getLoaStatusFilterOption,getStatusFilterOption } from "../common/commonApiControllers.js";
 
 const router = express.Router()
 
@@ -51,11 +51,14 @@ const router = express.Router()
 router.route("/apienrichment").get(getEnrichmentRequest);
 
 // filter option
-router.route("/projects/partners").get(getPartnersAndPlatformFiltersOption)
+// used for partner list in enrichment
+router.route("/projects/partners").get(getPartnersAndPlatformFiltersOptionWithPartnerCode)
+// used for partner list in projects 
+router.route("/projects/withoutcode/partners").get(getPartnersAndPlatformFiltersOptionWithoutPartnerCode)
 // test for Bp code in filter
 router.route("/projects/partners/code").get(getPartnersAndPlatformFiltersOptionWithBpCode);
-router.route("/projects/loastatuses").get(getEnrichmentLoaStatusFilterOption)
-router.route("/projects/statuses").get(getEnrichmentStatusFilterOption)
+router.route("/projects/loastatuses").get(getLoaStatusFilterOption)
+router.route("/projects/statuses").get(getStatusFilterOption)
 router.route("/apienrichment/clients").get(getPlaformDetails)
 router.route("/apienrichment/clients/:id").get(getPlaformDetailsWithClientID)
 // create new enrichment

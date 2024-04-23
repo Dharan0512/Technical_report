@@ -54,7 +54,7 @@ const GanttChart = ({ data }) => {
   let ganttChartdata;
   // data map
   ganttChartdata = [
-    ...roadmapDataList.map((id) => {
+    ...data1.map((id) => {
       return {
         id: id.id,
         team: id.team,

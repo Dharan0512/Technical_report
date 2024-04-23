@@ -9,6 +9,7 @@ import { RoadmapProvider } from "./context/roadmapContext/roadmapContext";
 import { BrowserRouter } from "react-router-dom";
 import { LoginProvider } from "./context/loginContext/loginContext";
 import { EnrichmentProvider } from "./context/enrichmentContext/enrichmentContext";
+import { ProjectProvider } from "./context/projectContext/projectContext";
 
   const onRender = (
     id,
@@ -25,16 +26,18 @@ root.render(
   <React.StrictMode>
     {/* <AppProvider> */}
       <LoginProvider>
-        <EnrichmentProvider>
-          <RoadmapProvider>
+        <ProjectProvider>
+          <EnrichmentProvider>
+            <RoadmapProvider>
             {/* <Apps/> */}
-            <BrowserRouter>
-            <Profiler id="root" onRender={onRender}>
-              <App />
-            </Profiler>
-            </BrowserRouter>
-          </RoadmapProvider>
-        </EnrichmentProvider>
+              <BrowserRouter>
+              <Profiler id="root" onRender={onRender}>
+                <App />
+              </Profiler>
+              </BrowserRouter>
+            </RoadmapProvider>
+          </EnrichmentProvider>
+        </ProjectProvider>
       </LoginProvider>
     {/* </AppProvider> */}
   </React.StrictMode>

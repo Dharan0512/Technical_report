@@ -918,11 +918,13 @@ const NewEnrichmentForm = ({ onClose }) => {
                   <Col>
                     <label htmlFor="loaCreationDate" className="new-form">
                       LOA Creation Date
+                      <span style={{ color: "red" }}>&nbsp;*</span>
                     </label>
                   </Col>
                   <Col>
                     <label htmlFor="loaSignedDate" className="new-form">
                       LOA Signed Date
+                      <span style={{ color: "red" }}>&nbsp;*</span>
                     </label>
                   </Col>
                 </Row>

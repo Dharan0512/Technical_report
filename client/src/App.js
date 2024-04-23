@@ -75,6 +75,7 @@ import { ProtectedRoute,roles } from "./routes";
 import { getLocalStorageItems } from "./components/Common/utils";
 import ReportsEnrichment from "./pages/enrichment/ReportsEnrichment";
 import { handleLeads } from "./components/Enrichment/utils";
+import ProjectGanttChart from "./pages/projects/ProjectGanttChart";
 const App = () => {
 
   const location = useLocation();
@@ -171,7 +172,7 @@ const App = () => {
     setCurrentMenuItem(item.toLowerCase());
   };
   const hasPermission = (permission) => {
-    console.log("set permission", permission, permissions,permission.some((role)=>permissions.includes(role)));
+    // console.log("set permission", permission, permissions,permission.some((role)=>permissions.includes(role)));
     // return permission.some((role)=>permissions.includes(role))
     if (permissions.length === 0) {
       const localStorePermissions = getLocalStorageItems("userDetails");
@@ -323,7 +324,7 @@ const App = () => {
                 }
 
                 {/* project modules v1 */}
-                {
+                {/* {
                 hasPermission([
                   "SUPER-USER",
                   "PROJECTS_READONLY",
@@ -340,12 +341,12 @@ const App = () => {
                   <span>Projects</span>
                 </Nav.Link>
                   )
-                }
+                } */}
                 {/* project modules v1 end*/}
              
                 {/* project modules */}
-                {
-                  hasPermission([]) && (
+                {/* {
+                  hasPermission(["SUPER-USER","PROJECTS_READONLY","PROJECTS_FULLACCESS"]) && (
                 <NavDropdown
                   active={false}
                   title={
@@ -373,10 +374,12 @@ const App = () => {
                 >
                   <NavDropdown.Item
                     as={Link}
-                    to="/projects"
                     className={
-                      location.pathname === "/projects" ? "active" : ""
+                      location.pathname === "/manageprojects" ? "active" : ""
                     }
+                    // active={window.location.pathname === "/projects" ? true : false}
+                    to="https://niya.cma-cgm.com/projects"
+                    target="_blank"
                   >
                     <Nav.Link>
                     Manage Projects
@@ -392,7 +395,88 @@ const App = () => {
                     New Projects
                   </NavDropdown.Item>
                 </NavDropdown>
-                )}
+                )} */}
+                {
+                 hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_WRITE","PROJECTS_READ","REPORTS_FULLACCESS","REPORTS_READ"]) && 
+                 (
+                <NavDropdown
+                  active={
+                    window.location.pathname.split("/")[1] === "projects"? true : false
+                  }
+                  title={
+                    <span
+                      className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
+                    >
+                      <span>
+                        <IconServer2 />
+                      </span>
+                      <span>Projects</span>
+                      <span className={`dropdown-arrow justify-content-end`}>
+                        {isProjectsDropdownOpen ? (
+                          <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
+                        ) : (
+                          <IconArrowBadgeDownFilled className="icon-arrow-Badge" />
+                        )}
+                      </span>
+                    </span>
+                  }
+                  show={isProjectsDropdownOpen}
+                  onToggle={handleProjectsDropdownToggle}
+                  id={`basic-nav-dropdown `}
+                  // className={`dropdown dropdown-navbar animated `}
+                  className={` dropdown dropdown-navbar animated `}
+                >
+                                      
+                <NavDropdown.Item
+                    as={Link}
+                    // to="/projects"
+                    to="https://niya.cma-cgm.com/projects"
+                    target="__blank"
+                    className={
+                      location.pathname === "/projects" ? "active" : ""
+                    }
+                    >
+                    Manage Projects 
+                </NavDropdown.Item>
+                 
+                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
+                  <NavDropdown.Item
+                    as={Link}
+                    to="https://niya.cma-cgm.com/projects/create"
+                    target="__blank"
+                    // className={
+                    //   location.pathname === "/newprojects" ? "active" : ""
+                    // }
+                  >
+                    New Projects 
+                  </NavDropdown.Item>
+                 )}
+                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY","REPORTS_FULL_ACCESS","REPORTS_READ"]) &&(
+                  <NavDropdown.Item
+                    as={Link}
+                    to="https://niya.cma-cgm.com/projects/reports"
+                    target="__blank"
+                    // className={
+                    //   location.pathname === "/newprojects" ? "active" : ""
+                    // }
+                  >
+                    Projects Reports
+                  </NavDropdown.Item>
+                 )}
+                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY","REPORTS_FULL_ACCESS","REPORTS_READ"]) &&(
+                  <NavDropdown.Item
+                    as={Link}
+                    to="/projects/gantt"
+                    // className={
+                    //   location.pathname === "/newprojects" ? "active" : ""
+                    // }
+                  >
+                      Gantt Chart 
+                  </NavDropdown.Item>
+                 )}
+                </NavDropdown>
+                 )
+                 }
                 {/* project modules end */}
 
                 {/* Partners modules */}
@@ -698,6 +782,16 @@ const App = () => {
                         element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ReportsEnrichment/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      {/* projects gantt chart */}
+                      <Route
+                        exact
+                        path={"/projects/gantt"}
+                        element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ProjectGanttChart/>
                           </ProtectedRoute>
                         }
                       />

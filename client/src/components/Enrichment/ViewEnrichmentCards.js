@@ -604,7 +604,7 @@ export const DataExtraction = ({ title }) => {
                 {validated && !customerValue && throwRequired("Customer Name")}
                 <Form.Group className="mt-3">
                   <Form.Label htmlFor="Country" className="new-form">
-                    Country Label
+                    Country 
                   </Form.Label>
                   <Form.Control
                     as={"input"}

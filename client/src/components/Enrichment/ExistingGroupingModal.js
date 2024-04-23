@@ -207,7 +207,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
               &nbsp;&nbsp;
                 <Button onClick={()=>handleGroupBySkipPartner()}  variant="danger"
                 //  disabled={existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 || skip}>
-                 disabled={skip===true}>
+                 disabled={skip===true || existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0}>
                   <span>
                     Skip Partners
                   </span>

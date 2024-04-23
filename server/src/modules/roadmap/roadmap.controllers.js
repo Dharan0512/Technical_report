@@ -290,7 +290,6 @@ const prioritiesFilterProjectList = async (req, res)=>{
 }
 
 const productFilterProjectList = async (req, res)=>{
-  try {
     const tokenResponse = await retrieverAuthToken()
    try {
      const apiProjectTypes = await axios.get("https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/products",{
@@ -307,13 +306,9 @@ const productFilterProjectList = async (req, res)=>{
       // console.log("api err",error)
       res.status(error.response.status)
    }
-  } catch (error) {
-  //  console.log("proxy err",error) 
-  }
 }
 
 const channelFilterProjectList = async(req, res)=>{
-   try {
     const tokenResponse = await retrieverAuthToken()
    try {
      const apiProjectTypes = await axios.get("https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/channels",{
@@ -330,9 +325,6 @@ const channelFilterProjectList = async(req, res)=>{
       // console.log("api err",error)
       res.status(error.response.status)
    }
-  } catch (error) {
-  //  console.log("proxy err",error) 
-  }
 }
 
 const statusFilterProjectList = async(req, res)=>{
@@ -360,7 +352,6 @@ const statusFilterProjectList = async(req, res)=>{
 
 
 const milestoneFilterProjectList = async(req, res)=>{
-   try {
     const tokenResponse = await retrieverAuthToken()
     try {
       const apiProjectMilestone = await axios.get("https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/milestones",{
@@ -378,13 +369,9 @@ const milestoneFilterProjectList = async(req, res)=>{
       // console.log("api err",error)
       res.status(error.response.status).json(error.data) 
     }
-  } catch (error) {
-      // console.log("proxy err",error)
-  }
 }
 
 const messageTypeFilterProjectList = async(req, res)=>{
-   try {
     const tokenResponse = await retrieverAuthToken()
     try {
       const apiProjectMessagetypes = await axios.get("https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/messagetypes",{
@@ -402,16 +389,12 @@ const messageTypeFilterProjectList = async(req, res)=>{
       // console.log("api err",error)
       res.status(error.response.status).json(error.data) 
     }
-  } catch (error) {
-      // console.log("proxy err",error)
-  }
 }
 
 // partner & platform filters,
 const partnerPlatformFilterProjectList = async(req, res)=>{
   const query = req.query
   // console.log("partner filter param",query)
-  try {
     const tokenResponse = await retrieverAuthToken() 
     try {
      const PartnerFilter = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/partners?filter=${query.filter}&filterType=${query.filterType}`,
@@ -429,9 +412,6 @@ const partnerPlatformFilterProjectList = async(req, res)=>{
     } catch (error) {
       res.status(error.response.status).json(error.data)
     }
-  } catch (error) {
-    // console.log("proxy err",error)
-  }
 }
 
 // projectListByID
@@ -464,6 +444,7 @@ const projectListByID = async(req, res)=>{
     res.status(500).json({ error: "An internal server error occurred." });
   }
 }
+
 export {
     getRoadmapById,
     getRoadmapComments,

@@ -16,6 +16,7 @@ import fn from "./helpers/functions.js"
 import GetSecret from "./helpers/secretManager.js";
 
 import enrichmentRoutes  from "./modules/enrichment/enrichment.routes.js"
+import projectRoutes from "./modules/projects/projects.routes.js"
 import authRoutes from "./modules/auth/auth.route.js"
 dotenv.config();
 const localhost = "127.0.0.1";
@@ -112,7 +113,12 @@ app.use(morgan('combined',{"stream": customMorganStrea}))
 app.use(cors());
 // app.use(authToken)
 
+// connect route with the server path
+// projects route
+app.use("/api/projects",projectRoutes);
+// enrichment route
 app.use("/api",enrichmentRoutes);
+// auth routes
 app.use("/api/auth",authRoutes);
 
 app.get("/apis", async (req, res) => {
@@ -467,29 +473,29 @@ app.get("/api/projects/priorities", async(req, res)=>{
 })
 
 // products
-app.get("/api/projects/products",async(req, res)=>{
-  try {
-    const tokenResponse = await retrieverAuthToken()
-   try {
-     const apiProjectTypes = await axios.get("https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/products",{
-      headers:{
-        "Content-Type":"application/json",
-        Authorization: `Bearer ${tokenResponse.access_token}`
-      }
-     },{
-      httpsAgents: {rejectUnauthorized: false}
-     }).then((response)=>{
-      res.status(response.status).json(response.data)
-     })
-   } catch (error) {
-      // console.log("api err",error)
-      res.status(error.response.status)
-   }
-  } catch (error) {
-  //  console.log("proxy err",error) 
-   res.status(500).json(error)
-  }
-})
+// app.get("/api/projects/products",async(req, res)=>{
+//   try {
+//     const tokenResponse = await retrieverAuthToken()
+//    try {
+//      const apiProjectTypes = await axios.get("https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/products",{
+//       headers:{
+//         "Content-Type":"application/json",
+//         Authorization: `Bearer ${tokenResponse.access_token}`
+//       }
+//      },{
+//       httpsAgents: {rejectUnauthorized: false}
+//      }).then((response)=>{
+//       res.status(response.status).json(response.data)
+//      })
+//    } catch (error) {
+//       // console.log("api err",error)
+//       res.status(error.response.status)
+//    }
+//   } catch (error) {
+//   //  console.log("proxy err",error) 
+//    res.status(500).json(error)
+//   }
+// })
 
 // channels
 app.get("/api/projects/channels",async(req, res)=>{
@@ -515,29 +521,29 @@ app.get("/api/projects/channels",async(req, res)=>{
   }
 })
 
-// project Status
-app.get("/api/projects/statuses",async(req, res)=>{
-   try {
-    // const tokenResponse = await retrieverAuthToken()
-   try {
-     const apiProjectTypes = await axios.get("https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/statuses",{
-      headers:{
-        "Content-Type":"application/json",
-        // Authorization: `Bearer ${tokenResponse.access_token}`
-      }
-     },{
-      httpsAgents: {rejectUnauthorized: false}
-     }).then((response)=>{
-      res.status(response.status).json(response.data)
-     })
-   } catch (error) {
-      // console.log("api err",error)
-      res.status(error.response.status)
-   }
-  } catch (error) {
-  //  console.log("proxy err",error) 
-  }
-})
+// // project Status
+// app.get("/api/projects/statuses",async(req, res)=>{
+//    try {
+//     // const tokenResponse = await retrieverAuthToken()
+//    try {
+//      const apiProjectTypes = await axios.get("https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/statuses",{
+//       headers:{
+//         "Content-Type":"application/json",
+//         // Authorization: `Bearer ${tokenResponse.access_token}`
+//       }
+//      },{
+//       httpsAgents: {rejectUnauthorized: false}
+//      }).then((response)=>{
+//       res.status(response.status).json(response.data)
+//      })
+//    } catch (error) {
+//       // console.log("api err",error)
+//       res.status(error.response.status)
+//    }
+//   } catch (error) {
+//   //  console.log("proxy err",error) 
+//   }
+// })
 
 
 // roadmap status
@@ -748,29 +754,29 @@ app.get('/api/projects/channels/types',async (req, res)=>{
 })
 
 // create  form step2 project teams list
-app.get("/api/projects/teams",async (req, res)=>{
-  try {
-    const tokenResponse = await retrieverAuthToken() 
-    try {
-       const channelType = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/teams`,
-     {
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${tokenResponse.access_token}`
-      }
-     },{
-      httpsAgents: {rejectUnauthorized: false}
-     }
-     ).then((response)=>{
-        res.status(response.status).json(response.data)
-     })
-    } catch (error) {
-      res.status(error.response.status).json(error.data) 
-    }
-  } catch (error) {
-  //  console.log("proxy err",error) 
-  }
-})
+// app.get("/api/projects/teams",async (req, res)=>{
+//   try {
+//     const tokenResponse = await retrieverAuthToken() 
+//     try {
+//        const channelType = await axios.get(`https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/teams`,
+//      {
+//       headers: {
+//         "Content-Type": "application/json",
+//         Authorization: `Bearer ${tokenResponse.access_token}`
+//       }
+//      },{
+//       httpsAgents: {rejectUnauthorized: false}
+//      }
+//      ).then((response)=>{
+//         res.status(response.status).json(response.data)
+//      })
+//     } catch (error) {
+//       res.status(error.response.status).json(error.data) 
+//     }
+//   } catch (error) {
+//   //  console.log("proxy err",error) 
+//   }
+// })
 
 // create form step2 project integration types
 app.get("/api/projects/integrations/types",async (req, res)=>{
