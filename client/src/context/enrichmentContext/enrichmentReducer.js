@@ -158,7 +158,11 @@ import {
   GET_ENRICHMENT_REPORT_PRODUCT_ERROR,
   GET_ENRICHMENT_TEAMS_BEGIN,
   GET_ENRICHMENT_TEAMS,
-  GET_ENRICHMENT_TEAMS_ERROR
+  GET_ENRICHMENT_TEAMS_ERROR,
+
+  SEND_NOTIFICATION_BEGIN,
+  SEND_NOTIFICATION_ERROR,
+  SEND_NOTIFICATION_SUCCESS,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -1308,6 +1312,26 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       isLoading: false,
+    }
+  }
+  if(action.type===SEND_NOTIFICATION_BEGIN){
+    return{
+      ...state,
+      isTemplateLoading: true
+    }
+  }
+  if(action.type===SEND_NOTIFICATION_SUCCESS){
+    console.log("load action payload",action.payload.data)
+    return{
+      ...state,
+      isTemplateLoading: false,
+      loadEmailTemplate: action.payload.data
+    }
+  }
+  if(action.type===SEND_NOTIFICATION_ERROR){
+    return{
+      ...state,
+      isTemplateLoading: false,
     }
   }
 

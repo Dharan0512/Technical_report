@@ -1,14 +1,17 @@
-import React, { useEffect } from 'react'
+import React, { useEffect,useState } from 'react'
 import {Modal, Button, Form,Row,Col, Container} from "react-bootstrap"
 import { ReactComponent as CloseBtn } from "../../../assets/images/icons/close-btn.svg";
+import { useEnrichmentContext } from '../../../context/enrichmentContext/enrichmentContext';
 // imports quill
 import { useQuill } from 'react-quilljs';
-
+import ReactQuill from 'react-quill';
 import "quill/dist/quill.snow.css";
-const EmailDraft = ({onClose}) => {
-
+import SkeletonLoading from '../SkeletonLoading';
+const EmailDraft = ({onClose,to,cc,bcc,subject}) => {
+  const {getEnrichmentIdData,sendNotification,loadEmailTemplate,isTemplateLoading} = useEnrichmentContext()
+  const {platformEmail,representativeEmail} = getEnrichmentIdData;
     // quill editor dependencies
-
+const [editorContent, setEditorContent] = useState("");
   const theme = "snow";
 
   const modules = {
@@ -22,7 +25,10 @@ const EmailDraft = ({onClose}) => {
     formats,
   });
 
-  useEffect(()=>{},[quill])
+
+const handleQuillChange = (delta, oldDelta,source)=>{
+    // setEditorContent(delta);
+}
   return (
     <>
     <Modal show onHide={onClose} fullscreen>
@@ -46,6 +52,8 @@ const EmailDraft = ({onClose}) => {
                         type='text'
                         style={{width: "100%"}}
                         className='form-control form-inputbox'
+                        value={platformEmail}
+                        onDragOver={(e) => e.preventDefault()}
                     >
                     </input>
                 </Col>
@@ -59,6 +67,8 @@ const EmailDraft = ({onClose}) => {
                         type='text'
                         style={{width: "100%"}}
                         className='form-control form-inputbox'
+                        value={representativeEmail}
+                        onDragOver={(e) => e.preventDefault()}
                     >
                     </input>
                 </Col>
@@ -72,6 +82,8 @@ const EmailDraft = ({onClose}) => {
                         type='text'
                         style={{width: "100%"}}
                         className='form-control form-inputbox'
+                        onDragOver={(e) => e.preventDefault()}
+                        readOnly
                     >
                     </input>
                 </Col>
@@ -85,15 +97,25 @@ const EmailDraft = ({onClose}) => {
                         type='text'
                         style={{width: "100%"}}
                         className='form-control form-inputbox'
+                        // value={`Enrichment Request is Completed for ${customerName} (${customerBpCode})`}
+                        value={`${subject.customerName} (${subject.customerBpCode}) Enrichment Completed for Platform name!`}
+                        readOnly
                     >
                     </input>
                 </Col>
             </Row>
             <Row className='mt-5'>
-                {/* quill email editor */}
-                <div style={{ height: "100px" }} ref={quillRef}>
-                     
-                </div> 
+                <Col xs={8}>
+                    {isTemplateLoading ?
+                        <SkeletonLoading count={1} height={400} width={638}/>
+                    :(
+
+                    <div style={{ pointerEvents: "none" }}>
+                        <div dangerouslySetInnerHTML={{__html:loadEmailTemplate}}></div>
+                    </div>
+                    )}
+                </Col>
+                <Col xs={4}></Col>
             </Row>
         <Row className='mt-5'>
             <Col className='text-center'>

@@ -742,8 +742,11 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     isEnrichmentProductsListLoading,
     setterPlatformLoader,
     blockEnrichmentProduct,
-    displayEnrichmentComments
+    displayEnrichmentComments,
+    // notification
+    sendNotification,
   } = useEnrichmentContext();
+  const {platformEmail,representativeEmail,customerName,customerBpCode} = getEnrichmentIdData;
   const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
@@ -961,6 +964,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     //   setIsHovered(false)
     // },3000)
     setIsEmailModal(true)
+    sendNotification()
   }
 
 
@@ -1011,6 +1015,10 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       {isEmailModal && (
         <EmailDraft
           onClose={() => setIsEmailModal(false)}
+          to={platformEmail}
+          cc={representativeEmail}
+          bcc={null}
+          subject={{customerName:customerName, customerBpCode:customerBpCode}}
         />
       )}
       <Card>
@@ -1025,7 +1033,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
             >
               {hasProjectFullAccess ? (
 
-                <Button variant="primary" onClick={handleNotify}>
+                <Button variant="primary" onClick={()=>handleNotify()}>
                 {/* // <Button variant="primary"> */}
                   Notify
                   {isHover ? (

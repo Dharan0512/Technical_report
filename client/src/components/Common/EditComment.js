@@ -125,6 +125,8 @@ const EditComment = ({ onClose, comment, date, reqId }) => {
                 style={{ width: "100%" }}
                 value={effectiveDateValue}
                 onChange={handleQuillDateChange}
+                onDragOverCapture={(e) => e.preventDefault()}
+                                        
               />
             </div>
           </Form>

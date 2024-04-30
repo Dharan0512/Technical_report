@@ -93,58 +93,54 @@ import {
   GET_PRODUCT_GROUP_LIST_BEGIN,
   GET_PRODUCT_GROUP_LIST,
   GET_PRODUCT_GROUP_LIST_ERROR,
-
   GET_ENRICHMENT_COMMENTS_BEGIN,
   GET_ENRICHMENT_COMMENTS,
   GET_ENRICHMENT_COMMENTS_ERROR,
-
   ADD_ENRICHMENT_COMMENTS_BEGIN,
   ADD_ENRICHMENT_COMMENTS,
   ADD_ENRICHMENT_COMMENTS_ERROR,
-
   UPDATE_ENRICHMENT_COMMENTS_BEGIN,
   UPDATE_ENRICHMENT_COMMENTS,
   UPDATE_ENRICHMENT_COMMENTS_ERROR,
-
   EXTRACT_BP_CODES_BEGIN,
   EXTRACT_BP_CODES,
   EXTRACT_BP_CODES_ERROR,
-
   ONHOLD_ENRICHMENT_REQUEST_BEGIN,
   ONHOLD_ENRICHMENT_REQUEST,
   ONHOLD_ENRICHMENT_REQUEST_ERROR,
-
   GET_AUDIT_ENRICHMENT_REQUEST_BEGIN,
   GET_AUDIT_ENRICHMENT_REQUEST,
   GET_AUDIT_ENRICHMENT_REQUEST_ERROR,
-
   GET_EMAIL_LOG_ENRICHMENT_REQUEST_BEGIN,
   GET_EMAIL_LOG_ENRICHMENT_REQUEST,
   GET_EMAIL_LOG_ENRICHMENT_REQUEST_ERROR,
-
   UNBLOCK_ENRICHMENT_REQUEST_BEGIN,
   UNBLOCK_ENRICHMENT_REQUEST,
   UNBLOCK_ENRICHMENT_REQUEST_ERROR,
-
   ENRICHMENT_REQUEST_CANCEL_BEGIN,
   ENRICHMENT_REQUEST_CANCEL,
   ENRICHMENT_REQUEST_CANCEL_ERROR,
-
   UPDATE_ENRICHMENT_REQUEST_BEGIN,
   UPDATE_ENRICHMENT_REQUEST,
   UPDATE_ENRICHMENT_REQUEST_ERROR,
-
   GET_ENRICHMENT_REPORT_PRODUCT_BEGIN,
   GET_ENRICHMENT_REPORT_PRODUCT,
   GET_ENRICHMENT_REPORT_PRODUCT_ERROR,
   GET_ENRICHMENT_TEAMS_BEGIN,
   GET_ENRICHMENT_TEAMS,
   GET_ENRICHMENT_TEAMS_ERROR,
-  GET_PROJECTLIST_FILTEROPTION_CLEAR
+  GET_PROJECTLIST_FILTEROPTION_CLEAR,
+  SEND_NOTIFICATION_BEGIN,
+  SEND_NOTIFICATION_SUCCESS,
+  SEND_NOTIFICATION_ERROR,
 } from "./enrichmentAction";
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
-import { enrichmentApi, enrichmentFilterListApi,enrichmentReportsApi } from "../../api/enrichment";
+import {
+  enrichmentApi,
+  enrichmentFilterListApi,
+  enrichmentReportsApi,
+} from "../../api/enrichment";
 import { commonfilterListApi } from "../../api/common";
 
 export const initialState = {
@@ -219,15 +215,16 @@ export const initialState = {
   showCommentAlert: false,
   isPolPodEnable: false,
   enrichmentAuditLogList: [],
-  enrichmentEmailLogList:[],
-  reportProductList:[],
+  enrichmentEmailLogList: [],
+  reportProductList: [],
   reportProductListCount: 0,
-  teamsList:[],
+  teamsList: [],
+  loadEmailTemplate: ""
 };
 
 // const localhost = "http://localhost:4000";
 const localhostEnv = process.env.REACT_APP_API_URL;
-console.log("localHostENV",localhostEnv)
+console.log("localHostENV", localhostEnv);
 const REACT_APP_API_URL = "http://10.30.99.160:4000/api";
 const axiosInstance = axios.create({ baseURL: localhostEnv });
 
@@ -244,7 +241,16 @@ const EnrichmentProvider = ({ children }) => {
       type: DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN,
       payload: { ...state },
     });
+    let latestFilterRequest = null;
 
+    if (latestFilterRequest) {
+      latestFilterRequest.cancel();
+    }
+
+    // Create a new cancelable promise
+    const controller = new AbortController();
+    const signal = controller.signal;
+    latestFilterRequest = controller;
     try {
       const response = await axiosInstance.get(
         // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
@@ -270,6 +276,11 @@ const EnrichmentProvider = ({ children }) => {
           errorMsg,
         },
       });
+    } finally {
+      // Clear the latest request reference
+      if (controller === latestFilterRequest) {
+        latestFilterRequest = null;
+      }
     }
   };
 
@@ -398,37 +409,51 @@ const EnrichmentProvider = ({ children }) => {
             partnerFilter,
           },
         });
-
       } else {
-        if(type === "PartnerWithOutCode"){
-            const filterResponse = await axiosInstance.get(
-            commonfilterListApi.optionSearchFilterWithoutPartnerCode(query, "Partner")
-            );
-            const partnerFilter = filterResponse.data;
-            
-            console.log("searchFilter", query, type, partnerFilter, filterResponse);
-            dispatch({
-              type: GET_PROJECTLIST_FILTEROPTION,
-              payload: {
-                ...state,
-                partnerFilter,
-              },
-            });
-        }else{
+        if (type === "PartnerWithOutCode") {
+          const filterResponse = await axiosInstance.get(
+            commonfilterListApi.optionSearchFilterWithoutPartnerCode(
+              query,
+              "Partner"
+            )
+          );
+          const partnerFilter = filterResponse.data;
+
+          console.log(
+            "searchFilter",
+            query,
+            type,
+            partnerFilter,
+            filterResponse
+          );
+          dispatch({
+            type: GET_PROJECTLIST_FILTEROPTION,
+            payload: {
+              ...state,
+              partnerFilter,
+            },
+          });
+        } else {
           const filterResponse = await axiosInstance.get(
             commonfilterListApi.optionSearchFilter(query, type)
-            );
-            const partnerFilter = filterResponse.data;
-            
-            console.log("searchFilter", query, type, partnerFilter, filterResponse);
-            dispatch({
-              type: GET_PROJECTLIST_FILTEROPTION,
-              payload: {
-                ...state,
-                partnerFilter,
-              },
-            });
-          }
+          );
+          const partnerFilter = filterResponse.data;
+
+          console.log(
+            "searchFilter",
+            query,
+            type,
+            partnerFilter,
+            filterResponse
+          );
+          dispatch({
+            type: GET_PROJECTLIST_FILTEROPTION,
+            payload: {
+              ...state,
+              partnerFilter,
+            },
+          });
+        }
       }
       // console.log(filterResponse.data, "filterResponse");
     } catch (error) {
@@ -440,17 +465,17 @@ const EnrichmentProvider = ({ children }) => {
       });
 
       dispatch({
-          type: GET_PROJECTLIST_FILTEROPTION_CLEAR,
-        });
+        type: GET_PROJECTLIST_FILTEROPTION_CLEAR,
+      });
       console.log("error", error);
     }
   };
 
-  const handleSuggestionsClear = ()=>{
-      dispatch({
-          type: GET_PROJECTLIST_FILTEROPTION_CLEAR,
-        });
-  }
+  const handleSuggestionsClear = () => {
+    dispatch({
+      type: GET_PROJECTLIST_FILTEROPTION_CLEAR,
+    });
+  };
 
   const ProjectSearchFilterBpCode = async (query, type) => {
     dispatch({ type: GET_PROJECTLIST_FILTEROPTION_BEGIN });
@@ -803,7 +828,7 @@ const EnrichmentProvider = ({ children }) => {
     console.log("createNewData", data);
 
     try {
-        dispatch({
+      dispatch({
         type: CREATE_NEW_AP_CODE_BEGIN,
         payload: {
           ...state,
@@ -853,7 +878,7 @@ const EnrichmentProvider = ({ children }) => {
         payload: {
           ...state,
         },
-      })
+      });
       const response = await axiosInstance.patch(
         enrichmentApi.createExistingAPCodeAPI(),
         datas
@@ -917,7 +942,7 @@ const EnrichmentProvider = ({ children }) => {
       console.log("data 465", data);
     } catch (error) {
       const errorMsg = error.response.data;
-      console.log("display ap code error",errorMsg)
+      console.log("display ap code error", errorMsg);
       dispatch({
         type: DISPLAY_AP_CODE_ERROR,
         payload: {
@@ -1032,7 +1057,7 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
-  const getGroupingLevelExisitingList = async (query,range) => {
+  const getGroupingLevelExisitingList = async (query, range) => {
     dispatch({
       type: GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN,
       payload: { ...state },
@@ -1041,9 +1066,9 @@ const EnrichmentProvider = ({ children }) => {
       const response = await axiosInstance.get(
         enrichmentApi.getGroupingLevelExisitingList(),
         { params: query, crossdomain: true, headers: { range: range } }
-        );
-        const data = response.data;
-        console.log("getGroupingLevel", query,range,data);
+      );
+      const data = response.data;
+      console.log("getGroupingLevel", query, range, data);
       if (response.status === 200) {
         dispatch({
           type: GROUPL1_PRODUCTS_EXISTING_LIST,
@@ -1058,7 +1083,7 @@ const EnrichmentProvider = ({ children }) => {
       }
     } catch (error) {
       const errorMsg = error.response.data;
-      console.log("errorMsg",errorMsg)
+      console.log("errorMsg", errorMsg);
       dispatch({
         type: GROUPL1_PRODUCTS_EXISTING_LIST_ERROR,
         payload: { ...state, errorMsg },
@@ -1129,7 +1154,7 @@ const EnrichmentProvider = ({ children }) => {
             data,
           },
         });
-      setTimeout(() => {
+        setTimeout(() => {
           handleShowAlert();
         }, 2000);
       }
@@ -1146,7 +1171,7 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const unblockEnrichProduct = async (body) => {
-     try {
+    try {
       dispatch({
         type: ENRICHMENT_PRODUCTS_UNBLOCK_BEGIN,
         payload: { ...state },
@@ -1178,7 +1203,8 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
-  }
+  };
+
   const cancelEnrichmentProduct = async (body) => {
     console.log("cancel enrichment product", body);
     try {
@@ -1326,7 +1352,7 @@ const EnrichmentProvider = ({ children }) => {
     try {
       const filterResponse = await axiosInstance.get(
         enrichmentApi.GetLaraPartnerDetails(),
-        { params: query || {}, crossdomain: true, headers: { range: range} }
+        { params: query || {}, crossdomain: true, headers: { range: range } }
       );
       const platformFilter = filterResponse.data;
       dispatch({
@@ -1377,13 +1403,13 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
-  const retreiveFromProductGroupList = async (query,range="0-7") => {
+  const retreiveFromProductGroupList = async (query, range = "0-7") => {
     console.log("retreiveFromProductGroupList is working..", query);
     dispatch({ type: GET_PRODUCT_GROUP_LIST_BEGIN, payload: { ...state } });
     try {
       const groupOption = await axiosInstance.get(
         enrichmentApi.getRetrieveProductGroupList(query.partnerCode),
-        { params: query || {} , crossdomain: true, headers: { range: range} }
+        { params: query || {}, crossdomain: true, headers: { range: range } }
       );
       const productGroupList = groupOption.data;
       dispatch({
@@ -1403,17 +1429,17 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
-  const displayEnrichmentComments = async(id)=>{
-        console.log("retreiveFromProductGroupList is working..", id);
+  const displayEnrichmentComments = async (id) => {
+    console.log("retreiveFromProductGroupList is working..", id);
     dispatch({ type: GET_ENRICHMENT_COMMENTS_BEGIN, payload: { ...state } });
     try {
       const commentList = await axiosInstance.get(
-        enrichmentApi.getEnrichmentCommentsAPI(id),
+        enrichmentApi.getEnrichmentCommentsAPI(id)
       );
       const comments = commentList.data;
       dispatch({
         type: GET_ENRICHMENT_COMMENTS,
-        payload: { ...state, comments},
+        payload: { ...state, comments },
       });
     } catch (error) {
       console.log("error productGroup list", error);
@@ -1426,7 +1452,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
-  }
+  };
 
   const addEnrichmentComments = async (data) => {
     try {
@@ -1475,12 +1501,12 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
-  const editEnrichmentComments = async (body)=>{
-        try {
-           dispatch({
-            type: UPDATE_ENRICHMENT_COMMENTS_BEGIN,
-            payload: { ...state },
-          });
+  const editEnrichmentComments = async (body) => {
+    try {
+      dispatch({
+        type: UPDATE_ENRICHMENT_COMMENTS_BEGIN,
+        payload: { ...state },
+      });
       const response = await axiosInstance.patch(
         enrichmentApi.updateEnrichmentCommentsAPI(body.commentId),
         body
@@ -1515,11 +1541,11 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
-  }
+  };
 
-  const enrichmentExtractBpCodes = async(query)=>{
-        try {
-           dispatch({
+  const enrichmentExtractBpCodes = async (query) => {
+    try {
+      dispatch({
         type: EXTRACT_BP_CODES_BEGIN,
         payload: {
           ...state,
@@ -1527,10 +1553,10 @@ const EnrichmentProvider = ({ children }) => {
       });
       const response = await axiosInstance.get(
         enrichmentApi.enrichmentExtractBpCodesAPI(),
-        { params: query || {}, crossdomain: true,responseType:'blob' }
+        { params: query || {}, crossdomain: true, responseType: "blob" }
       );
       let data = response.data;
-      console.log("response enrichment", response,query);
+      console.log("response enrichment", response, query);
       dispatch({
         type: EXTRACT_BP_CODES,
         payload: {
@@ -1538,7 +1564,7 @@ const EnrichmentProvider = ({ children }) => {
           data,
         },
       });
-       setTimeout(() => {
+      setTimeout(() => {
         handleShowAlert();
       }, 1000);
     } catch (error) {
@@ -1551,20 +1577,20 @@ const EnrichmentProvider = ({ children }) => {
           errorMsg,
         },
       });
-       setTimeout(() => {
+      setTimeout(() => {
         handleShowAlert();
       }, 1000);
-    } 
-  }
+    }
+  };
 
-  const onHoldEnrichmentRequest = async(body)=>{
-    const {requestId, ...bodyData} = body
-    console.log("request id in onhold",requestId,bodyData)
-      try {
-           dispatch({
-            type: ONHOLD_ENRICHMENT_REQUEST_BEGIN,
-            payload: { ...state },
-          });
+  const onHoldEnrichmentRequest = async (body) => {
+    const { requestId, ...bodyData } = body;
+    console.log("request id in onhold", requestId, bodyData);
+    try {
+      dispatch({
+        type: ONHOLD_ENRICHMENT_REQUEST_BEGIN,
+        payload: { ...state },
+      });
       const response = await axiosInstance.patch(
         enrichmentApi.onHoldEnrichmentRequestAPI(requestId),
         bodyData
@@ -1599,16 +1625,16 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
-  }
+  };
 
-  const unBlockEnrichmentRequest = async(body)=>{
-    const {requestId, ...bodyData} = body
-    console.log("request id in unBlock",requestId,bodyData)
-      try {
-           dispatch({
-            type: UNBLOCK_ENRICHMENT_REQUEST_BEGIN,
-            payload: { ...state },
-          });
+  const unBlockEnrichmentRequest = async (body) => {
+    const { requestId, ...bodyData } = body;
+    console.log("request id in unBlock", requestId, bodyData);
+    try {
+      dispatch({
+        type: UNBLOCK_ENRICHMENT_REQUEST_BEGIN,
+        payload: { ...state },
+      });
       const response = await axiosInstance.patch(
         enrichmentApi.unBlockEnrichmentRequestAPI(requestId),
         bodyData
@@ -1643,10 +1669,10 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
-  }
+  };
 
-  const cancelEnrichmentRequest = async(body)=>{
-    console.log("inside context ",body)
+  const cancelEnrichmentRequest = async (body) => {
+    console.log("inside context ", body);
     try {
       dispatch({
         type: ENRICHMENT_REQUEST_CANCEL_BEGIN,
@@ -1657,7 +1683,7 @@ const EnrichmentProvider = ({ children }) => {
         { data: body }
       );
       const data = response.data;
-      console.log('data',data)
+      console.log("data", data);
       if (response.status === 200) {
         dispatch({
           type: ENRICHMENT_REQUEST_CANCEL,
@@ -1671,7 +1697,7 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
-      console.log("cancel enrichment request:",error)
+      console.log("cancel enrichment request:", error);
       const errorMsg = error.response.data;
       dispatch({
         type: ENRICHMENT_REQUEST_CANCEL_ERROR,
@@ -1681,97 +1707,95 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
-  }
-  const getAuditLogsEnrichmentRequest = async(id,range)=>{
+  };
+  const getAuditLogsEnrichmentRequest = async (id, range) => {
+    try {
+      dispatch({
+        type: GET_AUDIT_ENRICHMENT_REQUEST_BEGIN,
+        payload: {
+          ...state,
+        },
+      });
+      const response = await axiosInstance.get(
+        enrichmentApi.enrichmentAuditLogAPI(id),
+        { params: { id }, crossdomain: true, headers: { range } }
+      );
+      let data = response.data;
+      console.log("response enrichment", response);
+      dispatch({
+        type: GET_AUDIT_ENRICHMENT_REQUEST,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } catch (error) {
+      console.error("Error fetching in extract:", error.response);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_AUDIT_ENRICHMENT_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  };
+  const getEmailLogsEnrichmentRequest = async ({ id, range }) => {
+    const query = { mappedId: id, module: "API_ENRICHMENT" };
+    try {
+      dispatch({
+        type: GET_EMAIL_LOG_ENRICHMENT_REQUEST_BEGIN,
+        payload: {
+          ...state,
+        },
+      });
+      const response = await axiosInstance.get(
+        enrichmentApi.getEnrichmentEmailLogsAPI(),
+        { crossdomain: true, headers: { range: range }, params: query }
+      );
+      let data = response.data;
+      console.log("response enrichment", response);
+      dispatch({
+        type: GET_EMAIL_LOG_ENRICHMENT_REQUEST,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } catch (error) {
+      console.error("Error fetching in extract:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_EMAIL_LOG_ENRICHMENT_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  };
 
-  try {
-    dispatch({
-      type: GET_AUDIT_ENRICHMENT_REQUEST_BEGIN,
-      payload: {
-        ...state,
-      },
-    });
-    const response = await axiosInstance.get(
-      enrichmentApi.enrichmentAuditLogAPI(id),
-      { params: { id }, crossdomain: true, headers: { range } }
-    );
-    let data = response.data;
-    console.log("response enrichment", response);
-    dispatch({
-      type: GET_AUDIT_ENRICHMENT_REQUEST,
-      payload: {
-        ...state,
-        data,
-      },
-    });
-    setTimeout(() => {
-      handleShowAlert();
-    }, 1000);
-  } catch (error) {
-    console.error("Error fetching in extract:", error.response);
-    const errorMsg = error.response.data;
-    dispatch({
-      type: GET_AUDIT_ENRICHMENT_REQUEST_ERROR,
-      payload: {
-        ...state,
-        errorMsg,
-      },
-    });
-    setTimeout(() => {
-      handleShowAlert();
-    }, 1000);
-  }
-  }
-  const getEmailLogsEnrichmentRequest = async({id,range})=>{
-    const query = {mappedId: id, module: "API_ENRICHMENT"}
-     try {
-    dispatch({
-      type: GET_EMAIL_LOG_ENRICHMENT_REQUEST_BEGIN,
-      payload: {
-        ...state,
-      },
-    });
-    const response = await axiosInstance.get(
-      enrichmentApi.getEnrichmentEmailLogsAPI(),
-      {crossdomain: true, headers: { range: range },params: query }
-    );
-    let data = response.data;
-    console.log("response enrichment", response);
-    dispatch({
-      type: GET_EMAIL_LOG_ENRICHMENT_REQUEST,
-      payload: {
-        ...state,
-        data,
-      },
-    });
-    setTimeout(() => {
-      handleShowAlert();
-    }, 1000);
-  } catch (error) {
-    console.error("Error fetching in extract:", error);
-    const errorMsg = error.response.data;
-    dispatch({
-      type: GET_EMAIL_LOG_ENRICHMENT_REQUEST_ERROR,
-      payload: {
-        ...state,
-        errorMsg,
-      },
-    });
-    setTimeout(() => {
-      handleShowAlert();
-    }, 1000);
-  }
-
-  }
-
-  const updateEnrichmentRequest = async(id,datas)=>{
-      try {
+  const updateEnrichmentRequest = async (id, datas) => {
+    try {
       dispatch({
         type: UPDATE_ENRICHMENT_REQUEST_BEGIN,
         payload: {
           ...state,
         },
-      })
+      });
       const response = await axiosInstance.patch(
         enrichmentApi.updateEnrichmentRequestAPI(id),
         datas
@@ -1789,7 +1813,7 @@ const EnrichmentProvider = ({ children }) => {
         });
         setTimeout(() => {
           handleShowAlert();
-          getEnrichmentRequestById(id)
+          getEnrichmentRequestById(id);
         }, 1000);
       }
       console.log("update response result", data);
@@ -1806,93 +1830,130 @@ const EnrichmentProvider = ({ children }) => {
       setTimeout(() => {
         handleShowAlert();
       }, 1000);
-    } 
-  }
+    }
+  };
 
+  const getEnrichmentReportProduct = async ({ range }) => {
+    try {
+      dispatch({
+        type: GET_ENRICHMENT_REPORT_PRODUCT_BEGIN,
+        payload: {
+          ...state,
+        },
+      });
+      const response = await axiosInstance.get(
+        enrichmentReportsApi.getProductsList(),
+        { crossdomain: true, headers: { range: range } }
+      );
+      let data = response.data;
+      console.log("report product 1", data);
+      dispatch({
+        type: GET_ENRICHMENT_REPORT_PRODUCT,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } catch (error) {
+      console.error("report product 0:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_ENRICHMENT_REPORT_PRODUCT_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  };
 
-   const getEnrichmentReportProduct = async({range})=>{
-     try {
-    dispatch({
-      type: GET_ENRICHMENT_REPORT_PRODUCT_BEGIN,
-      payload: {
-        ...state,
-      },
-    });
-    const response = await axiosInstance.get(
-      enrichmentReportsApi.getProductsList(),
-      {crossdomain: true, headers: { range: range } }
-    );
-    let data = response.data;
-    console.log("report product 1", data);
-    dispatch({
-      type: GET_ENRICHMENT_REPORT_PRODUCT,
-      payload: {
-        ...state,
-        data,
-      },
-    });
-    setTimeout(() => {
-      handleShowAlert();
-    }, 1000);
-  } catch (error) {
-    console.error("report product 0:", error);
-    const errorMsg = error.response.data;
-    dispatch({
-      type: GET_ENRICHMENT_REPORT_PRODUCT_ERROR,
-      payload: {
-        ...state,
-        errorMsg,
-      },
-    });
-    setTimeout(() => {
-      handleShowAlert();
-    }, 1000);
-  }
+  const getEnrichmentTeams = async () => {
+    try {
+      dispatch({
+        type: GET_ENRICHMENT_TEAMS_BEGIN,
+        payload: {
+          ...state,
+        },
+      });
+      const response = await axiosInstance.get(enrichmentApi.teamsListAPI(), {
+        crossdomain: true,
+      });
+      let data = response.data;
+      console.log("report product 1", data);
+      dispatch({
+        type: GET_ENRICHMENT_TEAMS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } catch (error) {
+      console.error("report product 0:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_ENRICHMENT_TEAMS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  };
 
-  }
-  
-  const getEnrichmentTeams = async()=>{
-      try {
-    dispatch({
-      type: GET_ENRICHMENT_TEAMS_BEGIN,
-      payload: {
-        ...state,
-      },
-    });
-    const response = await axiosInstance.get(
-     enrichmentApi.teamsListAPI(),
-      {crossdomain: true}
-    );
-    let data = response.data;
-    console.log("report product 1", data);
-    dispatch({
-      type: GET_ENRICHMENT_TEAMS,
-      payload: {
-        ...state,
-        data,
-      },
-    });
-    setTimeout(() => {
-      handleShowAlert();
-    }, 1000);
-  } catch (error) {
-    console.error("report product 0:", error);
-    const errorMsg = error.response.data;
-    dispatch({
-      type: GET_ENRICHMENT_TEAMS_ERROR,
-      payload: {
-        ...state,
-        errorMsg,
-      },
-    });
-    setTimeout(() => {
-      handleShowAlert();
-    }, 1000);
-  }
-  }
+  const sendNotification = async () => {
+    try {
+      dispatch({ type: SEND_NOTIFICATION_BEGIN,payload: {...state,}});
 
+      const response = await axiosInstance.post(
+        enrichmentApi.sendNotificationAPI(),
+        { crossdomain: true }
+      );
 
-  
+      let data = response.data;
+
+      dispatch({
+        type: SEND_NOTIFICATION_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+
+      // setTimeout(() => {
+      //   handleShowAlert();
+      // }, 1000);
+    } catch (error) {
+
+      console.error("report product 0:", error);
+
+      const errorMsg = error.response.data;
+
+      dispatch({
+        type: SEND_NOTIFICATION_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  };
+
   const contextValue = useMemo(
     () => ({
       ...state,
@@ -1957,7 +2018,8 @@ const EnrichmentProvider = ({ children }) => {
       updateEnrichmentRequest,
       getEnrichmentReportProduct,
       getEnrichmentTeams,
-      handleSuggestionsClear
+      handleSuggestionsClear,
+      sendNotification,
     }),
     [
       state,
@@ -2021,6 +2083,7 @@ const EnrichmentProvider = ({ children }) => {
       getEnrichmentReportProduct,
       getEnrichmentTeams,
       handleSuggestionsClear,
+      sendNotification,
     ]
   );
   return (

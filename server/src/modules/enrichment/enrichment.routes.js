@@ -41,7 +41,8 @@ import {
     updateEnrichmentRequest,
     getReportProductList,
     getTeamDetailsList,
-    getEnrichmentReports
+    getEnrichmentReports,
+    updateEnrichmentNotification
 } from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOptionWithoutPartnerCode,getPartnersAndPlatformFiltersOptionWithPartnerCode,getPartnersAndPlatformFiltersOptionWithBpCode,getLoaStatusFilterOption,getStatusFilterOption } from "../common/commonApiControllers.js";
 
@@ -144,6 +145,12 @@ router.route("/apienrichment/request/update/:id").patch(updateEnrichmentRequest)
 router.route("/apienrichment/reports/productslist").get(getReportProductList)
 router.route("/apienrichment/teams").get(getTeamDetailsList);
 router.route("/apienrichment/reports").get(getEnrichmentReports)
+
+// notifiaction
+    // To update the api Enrichment products notification status
+
+// router.route("/apienrichment/notificationStatus").post(updateEnrichmentNotificationStatus)
+router.route("/apienrichment/notification").post(updateEnrichmentNotification)
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)
 router.route("/apienrichmentdummy/auditLog").get(getEnrichmentAuditLogDummy)
