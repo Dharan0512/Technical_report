@@ -13,12 +13,16 @@ import { usePagination } from "../../../CustomHooks/usePagination";
 import data1 from "./data1.json";
 import { getNextDate } from "../../../utils/formatedDates";
 import moment from "moment";
-import {toast} from "react-toastify"
+import { toast } from "react-toastify";
 const AUTOCLOSE = 3000;
-const errorNotify = (str)=>{toast.error(str,{theme:"colored",autoClose: AUTOCLOSE})}
-const successNotify = (str)=>{toast.success(str,{theme:"colored",autoClose: AUTOCLOSE})}
+const errorNotify = (str) => {
+  toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
+const successNotify = (str) => {
+  toast.success(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
 
-const GanttChart = ({ data,context }) => {
+const GanttChart = ({ data, context }) => {
   const ganttContainer = useRef(null);
   // const [tasksPerPage, setTasksPerPage] = useState(null);
   // common api value = listDataApi,listQueryForFilter,listDataList,listDataListCount,isLoading,showGanttAlert,showGanttError
@@ -35,12 +39,17 @@ const GanttChart = ({ data,context }) => {
   // const projectListQuery = {}
   const showGanttAlert = false;
   const showGanttError = false;
-  const {displayAllProjectDetails,dataList,dataListCount,projectListQuery} = context()
+  const {
+    displayAllProjectDetails,
+    dataList,
+    dataListCount,
+    projectListQuery,
+  } = context();
   const [currentPage, setCurrentPage] = useState(1);
 
   const totalCount = dataListCount; //all the values
-  // const height = (dataList.length * 10.62)+60; // it returns only 50 records //ret => 
-  const height = (dataList.length * 32)+60; // it returns only 50 records //ret => 
+  // const height = (dataList.length * 10.62)+60; // it returns only 50 records //ret =>
+  const height = dataList.length * 32 + 60; // it returns only 50 records //ret =>
   // const height = 1560;
   const pageSize = 50;
   const paginationRange = usePagination({ totalCount, pageSize, currentPage });
@@ -52,15 +61,15 @@ const GanttChart = ({ data,context }) => {
           if height is less than 90 or 650 < height : 650
           else : height
     purpose: our default height is 660. In 660 height can able to display 20 data. if we have less than 20 data, the height will adjust automatically    ;
-  */ 
-  const [chartHeight, setChartHeight] = useState((height<90) ||  (650 < height) ? 660 : height)
-  const [activeHeight, setActiveHeight] = useState(false)
-  
-  
+  */
+  const [chartHeight, setChartHeight] = useState(
+    height < 90 || 650 < height ? 660 : height
+  );
+  const [activeHeight, setActiveHeight] = useState(false);
+
   // console.log("heights chart",height,chartHeight)
   const containerWidth = ganttContainer.offsetWidth;
 
-  
   const containerHeight = ganttContainer.offsetHeight;
 
   let ganttChartdata;
@@ -88,7 +97,12 @@ const GanttChart = ({ data,context }) => {
         end_date: id.end,
         status: id.status,
         delayed: id.delayed,
-        isDelayInStart: id.delayInStart
+        isDelayInStart: id.delayInStart,
+        progress: 0.3,
+        // blocked_start: new Date("2018-06-18"),
+        // blocked_end: new Date("2018-08-04"),
+        blocked_start: '09-03-2024',
+        blocked_end: '09-05-2024',
       };
     }),
   ];
@@ -141,14 +155,12 @@ const GanttChart = ({ data,context }) => {
   //   });
   // };
 
- 
-
   const componentDidMount = () => {
     gantt.config.date_format = "%Y-%m-%d %H:%i";
     gantt.config.smart_rendering = true;
     gantt.config.initial_scroll = false;
     gantt.config.readonly = true;
-    gantt.scrollLayoutCell("gantt_layout_cell gantt_hor_scroll",50)
+    gantt.scrollLayoutCell("gantt_layout_cell gantt_hor_scroll", 50);
     gantt.config.row_height = 30;
     // gantt.config.sort = true;
     gantt.config.scales = [
@@ -167,8 +179,8 @@ const GanttChart = ({ data,context }) => {
       }
       return new Date(currentYear, 7, 1);
     }
-      // const currentYear = new Date().getFullYear();
-      // const currentMonth = new Date().getMonth();
+    // const currentYear = new Date().getFullYear();
+    // const currentMonth = new Date().getMonth();
     // gantt.config.start_date = projectListQuery?.fromDate;
     // gantt.config.end_date = projectListQuery?.toDate;
     // gantt.showDate(today);
@@ -202,7 +214,6 @@ const GanttChart = ({ data,context }) => {
     let setStatusColor;
 
     let setStatusSVG;
-
 
     // priorityColors
     if (task.priority === "High" || task.priority === "Critical") {
@@ -285,7 +296,7 @@ const GanttChart = ({ data,context }) => {
    <path d="M12 7v5l2 2"></path>
    <path d="M17 17v5"></path>
    <path d="M21 17v5"></path>
-  </svg>`
+  </svg>`;
     let prioritySVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-world-star" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
    <path d="M21 12a9 9 0 1 0 -9.968 8.948"></path>
@@ -294,130 +305,136 @@ const GanttChart = ({ data,context }) => {
    <path d="M11.5 3a17.001 17.001 0 0 0 -1.886 13.802"></path>
    <path d="M12.5 3a16.982 16.982 0 0 1 2.549 8.01"></path>
    <path d="M17.8 20.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138z"></path>
-</svg>`
+</svg>`;
 
-    let startDateSVG=`<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z"></path><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M4 11h16"></path><path d="M11 15h1"></path><path d="M12 15v3"></path></svg>`
-    let endDateSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M11.5 21h-5.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6"></path><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M4 11h16"></path><path d="M15 19l2 2l4 -4"></path></svg>`
-    let projectCountSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user-circle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855"></path></svg>`
+    let startDateSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z"></path><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M4 11h16"></path><path d="M11 15h1"></path><path d="M12 15v3"></path></svg>`;
+    let endDateSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M11.5 21h-5.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6"></path><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M4 11h16"></path><path d="M15 19l2 2l4 -4"></path></svg>`;
+    let projectCountSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user-circle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855"></path></svg>`;
     let carrierSVG = `<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"icon icon-tabler icon-tabler-anchor\" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
    <path d="M12 9v12m-8 -8a8 8 0 0 0 16 0m1 0h-2m-14 0h-2"></path>
    <path d="M12 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path>
-</svg>`
+</svg>`;
 
-if(setDelayedStatus === "Yes"){
-
-  return (
-    '<h1 class="text-primary">' +
-    task.text +
-    ' <span class="text-red">|</span> <span class="text-secondary">' +
-    task.product +
-    "</span></h1>" +
-    countryDiv +
-    `<br/>${delayedSVG}` +
-    "<b>&nbsp; Delayed: &nbsp;</b>" +
-    `<span>${setDelayedStatus}</span>` +
-    //  `<h3 class=\"text-info\"><span class=flag flag-sm flag-country-in"></span> &nbsp; task pending</h3>` +
-    // `<hr/>` +
-    `<br/>${setStatusSVG}` +
-    `<b>&nbsp; Status: &nbsp; </b>` +
-    `<span style="color: ${setStatusColor}">${task.status}</span>` +
-    `<br/> ${prioritySVG} ` +
-    "<b>&nbsp; Priority : &nbsp; </b>" +
-    `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
-    // priority +
-    // `${task.status === "On-Hold"?`<b class="cleared>${task.status}</b>`:""}` +
-    `<br/>${startDateSVG}` +
-    "<b>&nbsp; Start date : &nbsp; </b> " +
-    gantt.templates.tooltip_date_format(start) +
-    `<br/>${endDateSVG}`+
-    "<b>&nbsp; End date : &nbsp; </b> " +
-    gantt.templates.tooltip_date_format(end) +
-      `<br/>${projectCountSVG}` +
-      "<b>&nbsp; Project Count : &nbsp; </b> " +
-      task.projectCount +
-      `<br/> ${carrierSVG} ` +
-      "<b>&nbsp; Carriers : &nbsp; </b> " +
-      carrierResult
+    if (setDelayedStatus === "Yes") {
+      return (
+        '<h1 class="text-primary">' +
+        task.text +
+        ' <span class="text-red">|</span> <span class="text-secondary">' +
+        task.product +
+        "</span></h1>" +
+        countryDiv +
+        `<br/>${delayedSVG}` +
+        "<b>&nbsp; Delayed: &nbsp;</b>" +
+        `<span>${setDelayedStatus}</span>` +
+        //  `<h3 class=\"text-info\"><span class=flag flag-sm flag-country-in"></span> &nbsp; task pending</h3>` +
+        // `<hr/>` +
+        `<br/>${setStatusSVG}` +
+        `<b>&nbsp; Status: &nbsp; </b>` +
+        `<span style="color: ${setStatusColor}">${task.status}</span>` +
+        `<br/> ${prioritySVG} ` +
+        "<b>&nbsp; Priority : &nbsp; </b>" +
+        `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
+        // priority +
+        // `${task.status === "On-Hold"?`<b class="cleared>${task.status}</b>`:""}` +
+        `<br/>${startDateSVG}` +
+        "<b>&nbsp; Start date : &nbsp; </b> " +
+        gantt.templates.tooltip_date_format(start) +
+        `<br/>${endDateSVG}` +
+        "<b>&nbsp; End date : &nbsp; </b> " +
+        gantt.templates.tooltip_date_format(end) +
+        `<br/>${projectCountSVG}` +
+        "<b>&nbsp; Project Count : &nbsp; </b> " +
+        task.projectCount +
+        `<br/> ${carrierSVG} ` +
+        "<b>&nbsp; Carriers : &nbsp; </b> " +
+        carrierResult
       );
-}else if(task.isDelayInStart){
-return (
-    '<h1 class="text-primary">' +
-    task.text +
-    ' <span class="text-red">|</span> <span class="text-secondary">' +
-    task.product +
-    "</span></h1>" +
-    countryDiv +
-    `<br/>${delayedSVG}` +
-    `<b> &nbsp;To be started: &nbsp;</b>` +
-    `<span>Yes</span>` +
-    `<br/>${setStatusSVG}` +
-    `<b>&nbsp; Status: &nbsp; </b>` +
-    `<span style="color: ${setStatusColor}">${task.status}</span>` +
-    `<br/> ${prioritySVG} ` +
-    "<b>&nbsp; Priority : &nbsp; </b>" +
-    `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
-    // priority +
-    // `${task.status === "On-Hold"?`<b class="cleared>${task.status}</b>`:""}` +
-    `<br/>${startDateSVG}` +
-    "<b>&nbsp; Start date : &nbsp; </b> " +
-    gantt.templates.tooltip_date_format(start) +
-    `<br/>${endDateSVG}`+
-    "<b>&nbsp; End date : &nbsp; </b> " +
-    gantt.templates.tooltip_date_format(end) +
-      `<br/>${projectCountSVG}` +
-      "<b>&nbsp; Project Count : &nbsp; </b> " +
-      task.projectCount +
-      `<br/> ${carrierSVG} ` +
-      "<b>&nbsp; Carriers : &nbsp; </b> " +
-      carrierResult
+    } else if (task.isDelayInStart) {
+      return (
+        '<h1 class="text-primary">' +
+        task.text +
+        ' <span class="text-red">|</span> <span class="text-secondary">' +
+        task.product +
+        "</span></h1>" +
+        countryDiv +
+        `<br/>${delayedSVG}` +
+        `<b> &nbsp;To be started: &nbsp;</b>` +
+        `<span>Yes</span>` +
+        `<br/>${setStatusSVG}` +
+        `<b>&nbsp; Status: &nbsp; </b>` +
+        `<span style="color: ${setStatusColor}">${task.status}</span>` +
+        `<br/> ${prioritySVG} ` +
+        "<b>&nbsp; Priority : &nbsp; </b>" +
+        `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
+        // priority +
+        // `${task.status === "On-Hold"?`<b class="cleared>${task.status}</b>`:""}` +
+        `<br/>${startDateSVG}` +
+        "<b>&nbsp; Start date : &nbsp; </b> " +
+        gantt.templates.tooltip_date_format(start) +
+        `<br/>${endDateSVG}` +
+        "<b>&nbsp; End date : &nbsp; </b> " +
+        gantt.templates.tooltip_date_format(end) +
+        `<br/>${projectCountSVG}` +
+        "<b>&nbsp; Project Count : &nbsp; </b> " +
+        task.projectCount +
+        `<br/> ${carrierSVG} ` +
+        "<b>&nbsp; Carriers : &nbsp; </b> " +
+        carrierResult
       );
       // if delayed and isDelayInStart is equal to true write the else if BUG
-}else{
-return (
-    '<h1 class="text-primary">' +
-    task.text +
-    ' <span class="text-red">|</span> <span class="text-secondary">' +
-    task.product +
-    "</span></h1>" +
-    countryDiv +
-    `<br/>${setStatusSVG}` +
-    `<b>&nbsp; Status: &nbsp; </b>` +
-    `<span style="color: ${setStatusColor}">${task.status}</span>` +
-    `<br/> ${prioritySVG} ` +
-    "<b>&nbsp; Priority : &nbsp; </b>" +
-    `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
-    // priority +
-    // `${task.status === "On-Hold"?`<b class="cleared>${task.status}</b>`:""}` +
-    `<br/>${startDateSVG}` +
-    "<b>&nbsp; Start date : &nbsp; </b> " +
-    gantt.templates.tooltip_date_format(start) +
-    `<br/>${endDateSVG}`+
-    "<b>&nbsp; End date : &nbsp; </b> " +
-    gantt.templates.tooltip_date_format(end) +
-      `<br/>${projectCountSVG}` +
-      "<b>&nbsp; Project Count : &nbsp; </b> " +
-      task.projectCount +
-      `<br/> ${carrierSVG} ` +
-      "<b>&nbsp; Carriers : &nbsp; </b> " +
-      carrierResult
+    } else {
+      return (
+        '<h1 class="text-primary">' +
+        task.text +
+        ' <span class="text-red">|</span> <span class="text-secondary">' +
+        task.product +
+        "</span></h1>" +
+        countryDiv +
+        `<br/>${setStatusSVG}` +
+        `<b>&nbsp; Status: &nbsp; </b>` +
+        `<span style="color: ${setStatusColor}">${task.status}</span>` +
+        `<br/> ${prioritySVG} ` +
+        "<b>&nbsp; Priority : &nbsp; </b>" +
+        `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
+        // priority +
+        // `${task.status === "On-Hold"?`<b class="cleared>${task.status}</b>`:""}` +
+        `<br/>${startDateSVG}` +
+        "<b>&nbsp; Start date : &nbsp; </b> " +
+        gantt.templates.tooltip_date_format(start) +
+        `<br/>${endDateSVG}` +
+        "<b>&nbsp; End date : &nbsp; </b> " +
+        gantt.templates.tooltip_date_format(end) +
+        `<br/>${projectCountSVG}` +
+        "<b>&nbsp; Project Count : &nbsp; </b> " +
+        task.projectCount +
+        `<br/> ${carrierSVG} ` +
+        "<b>&nbsp; Carriers : &nbsp; </b> " +
+        carrierResult
       );
-};
-}
+    }
+  };
 
   gantt.templates.task_text = function (start, end, task) {
     return task.status; // task bar title
   };
 
+  gantt.templates.task_class = (start, end, task) => {
+    if (task.blocked_start && task.blocked_end) {
+        return 'blocked_date';
+    }
+    return '';
+};
+
   // eg. server color
   const colorBlue = "#0079bf";
-  const  handleExportInPNG = () => {
-    setActiveHeight(true)
-    setTimeout(()=>{
-      setChartHeight(height)
-    },0)
+  const handleExportInPNG = () => {
+    setActiveHeight(true);
+    setTimeout(() => {
+      setChartHeight(height);
+    }, 0);
     // ganttContainer.current.style.overflow = 'auto';
-    setTimeout(()=>{
+    setTimeout(() => {
       ganttContainer.current.scrollTop = ganttContainer.current.scrollHeight;
       html2canvas(ganttContainer.current, {
         width: containerWidth,
@@ -432,11 +449,11 @@ return (
         ganttContainer.current.scrollTop = 0;
         // ganttContainer.current.style.overflow= 'hidden';
       });
-    },800)
-    setTimeout(()=>{
-      setChartHeight((height<90) ||  (650 < height) ? 660 : height)
-      setActiveHeight(false)
-    },3000)
+    }, 800);
+    setTimeout(() => {
+      setChartHeight(height < 90 || 650 < height ? 660 : height);
+      setActiveHeight(false);
+    }, 3000);
   };
 
   const handleExportInPDF = () => {
@@ -459,19 +476,17 @@ return (
   // generatePages();
   // TODO need to be fixed
   useEffect(() => {
-    
     if (
-      (projectListQuery.team ||
-        projectListQuery.product?.length > 0 ||
-        projectListQuery.status?.length > 0 ||
-        projectListQuery.platform?.length > 0 ||
-        projectListQuery.partner?.length > 0)
-      // currentPage > 1
+      // projectListQuery.team ||
+      // projectListQuery.product?.length > 0 ||
+      // projectListQuery.status?.length > 0 ||
+      // projectListQuery.platform?.length > 0 ||
+      // projectListQuery.partner?.length > 0
+      currentPage > 1
     ) {
       // setCurrentPage(1);
-      setRange("0-49");
-      displayAllProjectDetails(projectListQuery, "0-49");
-      
+      // setRange("0-49");
+      displayAllProjectDetails(projectListQuery, range);
     } else {
       displayAllProjectDetails(projectListQuery, range);
     }
@@ -508,10 +523,10 @@ return (
         lowerBound = (pageValue - 1) * 50;
         upperBound = pageValue * 50 - 1;
       }
-      //  else {
-      //   lowerBound = pageValue * 50;
-      //   upperBound = pageValue * 50 - 1;
-      // }
+       else {
+        lowerBound = pageValue * 50;
+        upperBound = pageValue * 50 - 1;
+      }
 
       const rangeStr = `${lowerBound}-${upperBound}`;
       setRange(rangeStr);
@@ -537,10 +552,10 @@ return (
       lowerBound = (newPage - 1) * 50;
       upperBound = newPage * 50 - 1;
     }
-    // else {
-    //   lowerBound = newPage * 50;
-    //   upperBound = newPage * 50 - 1;
-    // }
+    else {
+      lowerBound = newPage * 50;
+      upperBound = newPage * 50 - 1;
+    }
 
     const rangeStr = `${lowerBound}-${upperBound}`;
     setRange(rangeStr);
@@ -633,8 +648,8 @@ return (
       if (task.status === "On-Hold") {
         return "delayHighlight";
       }
-      if(task.isDelayInStart){
-        return "delayInStart"
+      if (task.isDelayInStart) {
+        return "delayInStart";
       }
     };
     gantt.templates.grid_file = function (task) {
@@ -676,6 +691,26 @@ return (
       return true;
     });
 
+    gantt.attachEvent("onBeforeTaskRender", function (task) {
+      const currentDate = gantt.date.date_part(new Date());
+      const startBlocked =
+        task.blocked_start &&
+        gantt.date.date_part(new Date(task.blocked_start));
+      const endBlocked =
+        task.blocked_end && gantt.date.date_part(new Date(task.blocked_end));
+
+      if (
+        // startBlocked &&
+        // endBlocked &&
+        // currentDate >= startBlocked &&
+        // currentDate <= endBlocked
+        1
+      ) {
+        task.color = "red"; // Apply a red color for blocked dates
+      }
+
+      return true;
+      });
 
     // get the data
     // Define the Gantt chart data
@@ -704,12 +739,12 @@ return (
     if (dataListCount === 0 && !dataList) {
       gantt.alert("loading");
     } else {
-    const finalData = {
-      task: ganttChartdata,
-      yearSepartors: [{ date: "2024-01-01", thinkness: 7 }],
-      monthSepartors: [{ date: "2024-02-01", thinkness: 7 }],
-    };
-      gantt.parse({ data: ganttChartdata});
+      const finalData = {
+        task: ganttChartdata,
+        yearSepartors: [{ date: "2024-01-01", thinkness: 7 }],
+        monthSepartors: [{ date: "2024-02-01", thinkness: 7 }],
+      };
+      gantt.parse({ data: ganttChartdata });
 
       // gantt.render()
     }
@@ -720,11 +755,13 @@ return (
         css: "veritical_line",
       });
     }, 0);
-    const newFromDate = moment(projectListQuery?.fromDate).add(1,"months").calendar()
-    if(projectListQuery?.fromDate){
+    const newFromDate = moment(projectListQuery?.fromDate)
+      .add(1, "months")
+      .calendar();
+    if (projectListQuery?.fromDate) {
       gantt.showDate(new Date(newFromDate));
-    }else{
-      gantt.showDate(new Date())
+    } else {
+      gantt.showDate(new Date());
     }
     componentDidMount();
 
@@ -747,18 +784,18 @@ return (
 
     // Clean up
     // LOGIC: if we click the pdf button this effect also render. so, handled with activeHeight state. after the pdf is func ended the activeHeight will be set as false
-    if(!activeHeight){
-      setChartHeight((height<90) ||  (650 < height) ? 660 : height)
+    if (!activeHeight) {
+      setChartHeight(height < 90 || 650 < height ? 660 : height);
     }
-    console.log("paginationRange",paginationRange)
+    console.log("paginationRange", paginationRange);
     return () => {
       gantt.render();
       gantt.clearAll();
       // componentDidUpdate()
     };
-    
-  // }, [projectListQuery,range]);
-  }, [range,dataList]);
+
+    // }, [projectListQuery,range]);
+  }, [range, dataList]);
 
   return (
     <>
@@ -766,11 +803,10 @@ return (
         <Button onClick={handleExportInPNG} className="primary">
           Export in PNG
         </Button>
-       
         &nbsp;
       </div>
       {/* loader */}
-        
+
       <div
         ref={ganttContainer}
         style={{
@@ -815,7 +851,9 @@ return (
           <button
             className="pagination-button switchPage nextPage"
             onClick={handlePageControlClick}
-            disabled={paginationRange[paginationRange.length-1] === currentPage}
+            disabled={
+              paginationRange[paginationRange.length - 1] === currentPage
+            }
           >
             {">>"}
           </button>

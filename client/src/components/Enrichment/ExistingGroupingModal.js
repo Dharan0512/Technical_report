@@ -168,7 +168,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
     }
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
-    // setCurrentItems(existingProductListInEnrichProduct[messageProduct]?.slice(itemOffset, endOffset));
     setPageCount(Math.ceil(15 / itemsPerPage));
     console.log("current Items",currentItems, existingProductListInEnrichProduct[messageProduct])
   }, [itemOffset, itemsPerPage,existingProductListInEnrichProduct]);
@@ -181,7 +180,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
       getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code},range)
       
     }
-  //   console.log("existingProductListInEnrichProduct in cgm",existingProductListInEnrichProduct,displayEnrichmentProductsList)
   },[isPlatformGroupLoading])
   return (
     <>

@@ -1462,6 +1462,13 @@ div.gantt_grid_scale:after, div.gantt_scale_line:last-child:after{
   color: var(--theme-blue-link);
 }
 
+.blocked_date{
+  background-color: red;
+  color: red;
+  z-index: 100;
+  opacity: 1;
+}
+
 /* gantt chart product color */
 .gantt_box {
   margin-top: 8px;
@@ -1544,9 +1551,9 @@ div.gantt_grid_scale:after, div.gantt_scale_line:last-child:after{
   margin-bottom: 0.2rem;
 }
 
-.btn-close{
+/* .btn-close{
   color: whitesmoke;
-}
+} */
 
 .custom-close-button:focus,.custom-close-button:active {
   outline: none;

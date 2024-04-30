@@ -40,6 +40,7 @@ import { ModalClose } from "./utils/modalClose";
 import EditForm from "./EditForm";
 import { useAuthValidator } from "../../utils/validators";
 import { getUserId } from "../Common/utils/localStorage";
+import EmailDraft from "../Common/Notify/EmailDraft";
 
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
@@ -748,11 +749,12 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   const [selectedRow, setSelectedRow] = useState(null);
   const [isHover, hoverProps] = useHover();
   const [isModal, setIsModal] = useState(false);
+  const [isEmailModal,setIsEmailModal] = useState(false)
   const [deleteModal, setDeleteModal] = useState(false);
   const [blockModal, setBlockModal] = useState(false);
   const [cancelModal, setCancelModal] = useState(false);
   const [unBlockModal, setUnBlockModal] = useState(false);
-  const [skipIsTrue, setSkipIsTrue] = useState(false)
+  const [skipIsTrue, setSkipIsTrue] = useState(true)
   const [requestId, setRequestId] = useState("");
   const [productId, setProductId] = useState("");
   const { id } = useParams();
@@ -950,15 +952,17 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   };
 
   const handleNotify = ()=>{
-    setTimeout(()=>{
-      setIsHovered(true)
-      const audio = new Audio(notifyBell);
-      audio.play();
-    },2500)
-    setTimeout(()=>{
-      setIsHovered(false)
-    },3000)
+    // setTimeout(()=>{
+    //   setIsHovered(true)
+    //   const audio = new Audio(notifyBell);
+    //   audio.play();
+    // },2500)
+    // setTimeout(()=>{
+    //   setIsHovered(false)
+    // },3000)
+    setIsEmailModal(true)
   }
+
 
   useEffect(() => {
     displayEnrichmentProducts(id);
@@ -1004,6 +1008,11 @@ export const ProductViewEnrichmentTable = ({ title }) => {
           ids={{ reqId: requestId, prodId: productId }}
         />
       )}
+      {isEmailModal && (
+        <EmailDraft
+          onClose={() => setIsEmailModal(false)}
+        />
+      )}
       <Card>
         <Card.Title>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -1016,8 +1025,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
             >
               {hasProjectFullAccess ? (
 
-                // <Button variant="primary" onClick={handleNotify}>
-                <Button variant="primary">
+                <Button variant="primary" onClick={handleNotify}>
+                {/* // <Button variant="primary"> */}
                   Notify
                   {isHover ? (
                     <IconBellRingingFilled size={20} />
@@ -1135,7 +1144,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                         data-bs-placement="top"
                         title={`${id.prdMessageSetupAt || ""}`}
                       >
-                        {setterLoader && index === selectedRow
+                        {
+                          setterLoader && index === selectedRow
                           ? handleLoader()
                           : 
                           id.isSetupRequired === "Y"
@@ -1154,7 +1164,9 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                             : id.cancelledAt !== "" || id.productBlocked === "Y"
                             ? handleChecks({ type: 1, disabled: true })
                             : handleChecks({ type: 1 })
-                          : SetupButton({ label: "Setup", isDisabled: true })}
+                          : SetupButton({ label: "Setup", isDisabled: true })
+                          }
+                          {/* {renderLoaderOrSetupButton(index, selectedRow, id, getEnrichmentIdData, setterLoader)} */}
                       </td>
                       {/* customer grouping*/}
                       <td

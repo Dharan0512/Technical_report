@@ -117,10 +117,15 @@ const ldapLoginApi = async(req, res)=>{
     console.log("apiresponse",apiResponse.data)
     res.status(200).json(apiResponse.data)
   } catch (error) {
-    const status = error.response.status
-    const errorMsg = error.response.data.errors
-    console.log("err response",error)
-    res.status(status).json(errorMsg)
+    console.log("err response",error.code,error.response.data)
+    if(error.code === "ENOTFOUND"){
+      const errorMsg = ["No internet connection"]
+     res.status(503).json(errorMsg) 
+    }else{
+      const status = error.response.status
+      const errorMsg = error.response.data.errors
+      res.status(status).json(errorMsg)
+    }
   }
 } 
 

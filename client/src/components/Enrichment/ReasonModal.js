@@ -1,5 +1,5 @@
 import React,{useEffect, useState} from 'react'
-import { Button, Dropdown, Form, Modal, Spinner } from 'react-bootstrap'
+import { Button, Dropdown, Form, Modal, Row, Spinner } from 'react-bootstrap'
 import TextArea from "../Common/TextArea";
 import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.svg";
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
@@ -161,20 +161,19 @@ useEffect(()=>{
   return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" className='modal-small'>
-      <Modal.Header>
-        <Modal.Title className="text-center w-100">
+      {/* <Modal.Header> */}
+        <Modal.Title className='w-100 mt-3'>
           <div className='d-flex justify-content-between align-items-center'>
             <div style={{marginLeft:"35px"}}>
             <h2>{handleTitle(type === "Resume" ? "Unblock" : type)}</h2>
-            </div>
-          <div>
-            <span onClick={() => onClose()}>
-              <CloseBtn/>
-            </span>
           </div>
           </div>
         </Modal.Title>
-      </Modal.Header>
+        {/* <button type="button" className="btn-close" aria-label="Close"></button> */}
+            <span onClick={() => onClose()} className='btn-close mt-3'>
+              <CloseBtn/>
+            </span>
+      {/* </Modal.Header> */}
         <Modal.Body>
         
           {/* select status */}
@@ -242,6 +241,7 @@ useEffect(()=>{
               />
           </div>
            )}
+           {/* set loader for Confirm */}
           <div className='mt-5 d-flex justify-content-end'>
               <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>
                 <span className='px-2'>

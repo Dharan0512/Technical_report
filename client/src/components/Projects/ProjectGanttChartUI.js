@@ -40,6 +40,7 @@ const ProjectGanttChartUI = () => {
       end_date: id.end,
       status: id.status,
       delayed: id.delayed,
+      
     }
   })]
   
@@ -54,7 +55,7 @@ const ProjectGanttChartUI = () => {
     <>
 
       <div className="page-body">
-      <Card>
+      {/* <Card> */}
           {/* <Container fluid className="custom-container project-list"> */}
               {/* <h1>Gantt Chart</h1> */}
               {/* <ProjectFilters projectChannel={false}/> */}
@@ -66,10 +67,9 @@ const ProjectGanttChartUI = () => {
 
               <div>
               <Gantt  data={null} context={useProjectContext}/> 
-                {/* <TestGanttChartUI/> */}
               </div>
             }  
-      </Card>
+      {/* </Card> */}
       </div>
     </>
   ); 
