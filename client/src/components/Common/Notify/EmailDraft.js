@@ -107,10 +107,9 @@ const handleQuillChange = (delta, oldDelta,source)=>{
             <Row className='mt-5'>
                 <Col xs={8}>
                     {isTemplateLoading ?
-                        <SkeletonLoading count={1} height={400} width={638}/>
+                        <SkeletonLoading count={1} height={700} width={638}/>
                     :(
-
-                    <div style={{ pointerEvents: "none" }}>
+                    <div>
                         <div dangerouslySetInnerHTML={{__html:loadEmailTemplate}}></div>
                     </div>
                     )}
