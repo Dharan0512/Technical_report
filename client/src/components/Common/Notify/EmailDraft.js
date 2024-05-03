@@ -11,6 +11,7 @@ import CustomTextArea from "../FormFields/CustomTextArea";
 import styled from "styled-components";
 import { IconFileUpload, IconSend2, IconUpload } from "@tabler/icons-react";
 import { ModalClose } from "../../Enrichment/utils/modalClose";
+import axios from "axios";
 
 const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   const {
@@ -25,32 +26,43 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   // quill editor dependencies
   const [editorContent, setEditorContent] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
+  const [progress,setProgress] = useState({started:false,pc:0});
+  const [msg, setMsg] = useState(null);
 
   const handleFileChange = (event) => {
     setSelectedFile(Array.from(event.target.files));
   };
 
   const handleUploads = () => {
-     if (selectedFile) {
-      // You can upload the file using fetch or another method here
-      console.log("Uploading file:", selectedFile);
-    } else {
-      console.log("No file selected");
-    }
+     if (!selectedFile) {
+       return
+       // You can upload the file using fetch or another method here
+      } 
+    console.log("Uploading file:", selectedFile);
+    const fd = new FormData();
+    fd.append("file", selectedFile[0]);
+    setMsg("Uploading...")
+    setProgress(prevState =>{
+      return {...prevState,started:true}
+    })
+    axios.post(`/api/enrichment/upload`, fd,{
+      onUploadProgress: (progressEvent) => {
+        setProgress(prevState =>{
+          return{
+            ...prevState, pc: progressEvent.progress * 100
+          }
+        })
+      },
+      headers: {
+        "Content-Type": "multipart/form-data",
+      }
+    })
+    setTimeout(()=>{
+    setProgress(prevState =>{
+      return {...prevState,started:false}
+    })
+    },3000)
   };
-
-  const theme = "snow";
-
-  const modules = {
-    toolbar: [["bold", "italic", "underline", "strike"]],
-  };
-
-  const formats = ["bold", "italic", "underline", "strike"];
-  const { quill, quillRef } = useQuill({
-    theme,
-    modules,
-    formats,
-  });
 
   const handleUpload = () => {
     setHandleModal((prevValue) => !prevValue);
@@ -81,13 +93,17 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
           </Modal.Title>
           <Modal.Body>
             <div className="d-flex justify-content-center">
-              <Form>
+              <Form onSubmit={handleUploads}>
                 <Row>
-                <input type="file" multiple onChange={handleFileChange} />
+                <input type="file" multiple onChange={handleFileChange}  />
                 </Row>
-                <Row className="mt-3">
+                <Row>
+                  {progress.started && <progress max={100} value={progress.pc}></progress>}
+                  {msg && <span>{msg}</span>}
+                </Row>
+                <Row className="mt-4">
                 <Button variant="primary" onClick={handleUploads} size="xl">
-                  <IconUpload size={18} id="close-btn" />
+                  <IconUpload size={18} stroke={2} />
                   Upload
                 </Button>
                 </Row>
