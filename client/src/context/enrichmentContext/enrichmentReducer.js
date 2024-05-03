@@ -163,10 +163,28 @@ import {
   SEND_NOTIFICATION_BEGIN,
   SEND_NOTIFICATION_ERROR,
   SEND_NOTIFICATION_SUCCESS,
+
+  HANDLE_VALUE_CHANGE,
+  HANDLE_VALUE_CHANGE_CLEAR,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
   // get all roadmaps details
+
+  if(action.type === HANDLE_VALUE_CHANGE){
+    console.log("action.payload",action.payload)
+    return{
+      ...state,
+      
+    }
+  }
+  if(action.type === HANDLE_VALUE_CHANGE_CLEAR){
+    return{
+      ...state,
+
+    }
+  }
+
   if (action.type === DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN) {
     return {
       ...state,

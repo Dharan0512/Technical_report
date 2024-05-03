@@ -133,6 +133,8 @@ import {
   SEND_NOTIFICATION_BEGIN,
   SEND_NOTIFICATION_SUCCESS,
   SEND_NOTIFICATION_ERROR,
+  HANDLE_VALUE_CHANGE,
+  HANDLE_VALUE_CHANGE_CLEAR,
 } from "./enrichmentAction";
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
@@ -235,6 +237,24 @@ const EnrichmentProvider = ({ children }) => {
   /* 
         get all enrichment request
     */
+
+  const handleValueChange = (value,action)=>{
+    console.log("handleDashboardChange value:",value,action)
+    if(action.action === "select-option"){
+      dispatch({
+        type: HANDLE_VALUE_CHANGE,
+        payload: { [action.name]: value },
+      });
+    }else if(action.action === "clear"){
+      dispatch({
+        type: HANDLE_VALUE_CHANGE_CLEAR,
+        payload: { [action.name]: value },
+      });
+    }
+  }
+
+
+
   const displayAllEnrichmentRequest = async (query = {}, range = "0-19") => {
     console.log("enrichmentList viewer", query, range);
     dispatch({
@@ -2020,6 +2040,8 @@ const EnrichmentProvider = ({ children }) => {
       getEnrichmentTeams,
       handleSuggestionsClear,
       sendNotification,
+      // handle change
+      handleValueChange,
     }),
     [
       state,
@@ -2084,6 +2106,8 @@ const EnrichmentProvider = ({ children }) => {
       getEnrichmentTeams,
       handleSuggestionsClear,
       sendNotification,
+      // handle change
+      handleValueChange,
     ]
   );
   return (
