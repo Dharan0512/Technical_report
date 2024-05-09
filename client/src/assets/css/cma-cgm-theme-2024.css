@@ -561,6 +561,14 @@ label.new-form{
     content: "" !important;
 }
 
+/* modal medium */
+.modal-medium {
+  width: 195vw;
+  max-width: 100%;
+  height: 90%;
+  margin: 1% 50px;
+}
+
 @media (min-width: 992px){
 
   .modal-lg, .modal-xl {
@@ -739,10 +747,12 @@ h2 {
 }
 .modal-small {
     width: 95vw;
-    max-width: 95%;
+    max-width: 100%;
     height: 90%;
     margin: 1% 50px;
 }
+
+
 
 .offcanvas-comments {
     z-index: 9999;

@@ -102,6 +102,9 @@ export const enrichmentApi = {
     dummyAuditLogsAPI: ()=>{
       return `/api/apienrichmentdummy/auditLog`
     },
+    uploadNotifyAttachmentAPI: ()=>{
+      return `/api/apienrichment/notify/upload`
+    }
 }
 
 export const enrichmentReportsApi = {

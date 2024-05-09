@@ -1,6 +1,7 @@
 import axios from "axios";
 import fs from "fs";
 import path from "path";
+import {fileTypeFromBuffer} from "file-type"
 
 const retrieverAuthToken = async (req, res, next) => {
   let credientals = {
@@ -1343,6 +1344,79 @@ const updateEnrichmentNotification = async (req, res) => {
     res.status(status).json(errorMsg);
   } 
 }
+
+const downloadNotifyAttachment = async (req, res) => {
+  const response = await retrieverAuthToken();
+  const query = req.query;
+  try {
+    const apiResponse = await axios.get(
+      `https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/files`,
+      {
+        params: query,
+        // params: {fileName:"/apps/niya/storage/ApiEnrichment/attachments/CMACGM-cb3707be-3902-436a-9165-526a47a3a1b9-20240508-053349_ebaf7d.pdf"},
+        headers: {
+          Authorization: `Bearer ${response.access_token}`,
+        },
+          responseType: "arraybuffer",
+      },
+    );
+
+    const detectedFileType = await fileTypeFromBuffer(apiResponse.data);
+
+    res.setHeader('Content-Type', detectedFileType.mime);
+    res.setHeader('Content-Disposition', `attachment; filename=${query.fileName.split("/")[query.fileName.split("/").length -1]}`);
+
+    console.log("data logs",response.access_token,apiResponse.data.slice(0, 100),detectedFileType,query.fileName.split("/")[query.fileName.split("/").length -1]);
+    res.send(apiResponse.data);
+  } catch (error) {
+    console.log("error", error);
+    res.status(error.response.status).json(error.response.data.reason);
+  }
+};
+
+const uploadNotifyAttachment = async (req, res) => {
+  const file = req.file
+  try {
+    console.log("body:",file);
+    // single file config
+    const fileStream = fs.createReadStream(file.path);
+    fs.readFile(file.path,async (err,data)=>{
+      if(err){
+        console.log(err)
+      }
+      console.log("Buffer data",data)
+    const blob = new Blob([data], { type: file.mimetype });
+    const formData = new FormData();
+    // formData.append('attachments', blob, file.originalname);
+    formData.append('attachments', blob, file.originalname);
+    console.log("formData",formData)
+
+
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.post(
+      `https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/filesupload`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${response.access_token}`,
+        },
+      },
+      {
+        httpsAgent: { rejectUnauthorized: false },
+      }
+    );
+    console.log("response", apiResponse.data);
+    res.status(200).json(apiResponse.data);
+  })
+  } catch (error) {
+    console.log("error",error)
+    const status = error.response.status;
+    const errorMsg = error.response.data.errors;
+    res.status(status).json(errorMsg);
+  } 
+}
+
 export {
   getEnrichmentRequest,
   getEnrichmentRequestDummy,
@@ -1385,5 +1459,7 @@ export {
   getReportProductList,
   getTeamDetailsList,
   getEnrichmentReports,
-  updateEnrichmentNotification
+  updateEnrichmentNotification,
+  uploadNotifyAttachment,
+  downloadNotifyAttachment
 };

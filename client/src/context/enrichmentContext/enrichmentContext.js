@@ -135,6 +135,11 @@ import {
   SEND_NOTIFICATION_ERROR,
   HANDLE_VALUE_CHANGE,
   HANDLE_VALUE_CHANGE_CLEAR,
+  UPLOAD_ATTACHMENT_BEGIN,
+  UPLOAD_ATTACHMENT_PROGRESS,
+  UPLOAD_ATTACHMENT_SUCCESS,
+  UPLOAD_ATTACHMENT_ERROR,
+  REDUCE_ELEMENT
 } from "./enrichmentAction";
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
@@ -221,7 +226,10 @@ export const initialState = {
   reportProductList: [],
   reportProductListCount: 0,
   teamsList: [],
-  loadEmailTemplate: ""
+  loadEmailTemplate: "",
+  progress: { started: false, pc: 0 },
+  isAttachmentProgressLoading:false,
+  attachmentedFileCollectionData:[]
 };
 
 // const localhost = "http://localhost:4000";
@@ -1318,7 +1326,7 @@ const EnrichmentProvider = ({ children }) => {
     } catch (error) {
       console.log("error partnercode list", error);
       const errorMsg = error.response.data;
-      const errorStatus = error.response.status;
+      // const errorStatus = error.response.status;
       dispatch({
         type: CUSTOMER_SKIP_GROUPING_ERROR,
         payload: { ...state, errorMsg },
@@ -1974,6 +1982,61 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
+  const uploadNotifyAttachment = async (formData)=>{
+    try {
+      dispatch({ type: UPLOAD_ATTACHMENT_BEGIN,payload: {...state,}});
+
+      const response = await axiosInstance.post(
+      enrichmentApi.uploadNotifyAttachmentAPI(),
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (progressEvent) =>
+          dispatch({
+            type: UPLOAD_ATTACHMENT_PROGRESS,
+            payload: { pc: (progressEvent.loaded / progressEvent.total) * 100 },
+          }),
+        crossdomain: true,
+      }
+    );
+
+      let data = response.data;
+
+      dispatch({
+        type: UPLOAD_ATTACHMENT_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+
+      // setTimeout(() => {
+      //   handleShowAlert();
+      // }, 1000);
+    } catch (error) {
+
+      console.error("report product 0:", error);
+
+      const errorMsg = error.response.data;
+
+      dispatch({
+        type: UPLOAD_ATTACHMENT_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+
+  const handleReduceElement = (array,value) => {
+    dispatch({ type: REDUCE_ELEMENT,payload: {...state,arrayData:value,target:array}});
+  }
+
   const contextValue = useMemo(
     () => ({
       ...state,
@@ -2042,6 +2105,8 @@ const EnrichmentProvider = ({ children }) => {
       sendNotification,
       // handle change
       handleValueChange,
+      uploadNotifyAttachment,
+      handleReduceElement
     }),
     [
       state,
@@ -2108,6 +2173,8 @@ const EnrichmentProvider = ({ children }) => {
       sendNotification,
       // handle change
       handleValueChange,
+      uploadNotifyAttachment,
+      handleReduceElement
     ]
   );
   return (

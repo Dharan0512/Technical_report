@@ -42,9 +42,32 @@ import {
     getReportProductList,
     getTeamDetailsList,
     getEnrichmentReports,
-    updateEnrichmentNotification
+    updateEnrichmentNotification,
+    uploadNotifyAttachment,
+    downloadNotifyAttachment
 } from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOptionWithoutPartnerCode,getPartnersAndPlatformFiltersOptionWithPartnerCode,getPartnersAndPlatformFiltersOptionWithBpCode,getLoaStatusFilterOption,getStatusFilterOption } from "../common/commonApiControllers.js";
+import multer, { diskStorage } from "multer";
+
+// const upload = multer.diskStorage({
+    //  destination: function(req, file,callback){
+        //     callback(null,'./server/src/uploads/')
+// },
+// filename: function(req, file, callback){
+//     callback(null, file.originalname)
+// } 
+// });
+const storage = multer.diskStorage({
+    destination: function(req, file,callback){
+        callback(null,__dirname,'./src/uploads/')
+},
+filename: function(req, file, callback){
+    callback(null, file.originalname)
+} 
+    
+})
+// const upload = multer({storage: storage});
+const upload = multer({ dest: './server/src/uploads/' });
 
 const router = express.Router()
 
@@ -151,6 +174,10 @@ router.route("/apienrichment/reports").get(getEnrichmentReports)
 
 // router.route("/apienrichment/notificationStatus").post(updateEnrichmentNotificationStatus)
 router.route("/apienrichment/notification").post(updateEnrichmentNotification)
+router.post("/apienrichment/notify/upload",upload.single('file'),uploadNotifyAttachment)
+// download file by given path
+router.get("/apienrichment/notify/download",downloadNotifyAttachment)
+
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)
 router.route("/apienrichmentdummy/auditLog").get(getEnrichmentAuditLogDummy)

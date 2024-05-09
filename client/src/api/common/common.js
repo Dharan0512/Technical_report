@@ -1,3 +1,7 @@
+import axios from "axios"
+const localhost = "http://localhost:4000";
+export const axiosInstance = axios.create({ baseURL: localhost});
+
 export const commonfilterListApi = {
      optionSearchFilter: (query="*",type)=>{
         return `api/projects/partners?filter=${query}&filterType=${type}`
@@ -17,6 +21,7 @@ export const commonfilterListApi = {
      },
 
 }
+
 
 export const projectListFilterApi = {
     optionProjectType: ()=>{

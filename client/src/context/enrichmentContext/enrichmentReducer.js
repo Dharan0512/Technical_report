@@ -166,6 +166,13 @@ import {
 
   HANDLE_VALUE_CHANGE,
   HANDLE_VALUE_CHANGE_CLEAR,
+
+  UPLOAD_ATTACHMENT_BEGIN,
+  UPLOAD_ATTACHMENT_PROGRESS,
+  UPLOAD_ATTACHMENT_SUCCESS,
+  UPLOAD_ATTACHMENT_ERROR,
+
+  REDUCE_ELEMENT
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -920,7 +927,7 @@ const enrichmentReducer = (state, action) => {
     }
   }
 
-  if(action.type === CUSTOMER_GROUPING_ERROR){
+  if(action.type === CUSTOMER_SKIP_GROUPING_ERROR){
     console.log("error partnercode list reducer",action.payload.errorMsg)
     return{
       ...state,
@@ -1353,6 +1360,51 @@ const enrichmentReducer = (state, action) => {
     }
   }
 
+  if(action.type === UPLOAD_ATTACHMENT_BEGIN){
+    return{
+      ...state,
+      isAttachmentProgressLoading: true,
+
+    }
+  }
+  if(action.type === UPLOAD_ATTACHMENT_PROGRESS){
+    return{
+      ...state,
+      // progress: action.payload.progress
+      isAttachmentProgressLoading: true, 
+      progress: { ...state.progress, started: true,pc:action.payload.pc}
+    }
+  }
+
+  if(action.type === UPLOAD_ATTACHMENT_SUCCESS){
+    return{
+      ...state,
+      isAttachmentProgressLoading: false, 
+      attachmentedFileCollectionData:[...state.attachmentedFileCollectionData, ...action.payload.data],
+      progress: { ...state.progress, started: false,pc:100 },
+    }
+  }
+
+
+  if(action.type === UPLOAD_ATTACHMENT_ERROR){
+    return{
+      ...state,
+      isAttachmentProgressLoading: false, 
+      showAlert: true,
+      setColor: "red",
+      alertMsg: [action.payload.errorMsg],
+      progress: { ...state.progress, started: false,pc:0 },
+    }
+  }
+   
+  if(action.type === REDUCE_ELEMENT){
+    console.log("action.payload",action.payload)
+    const updatedFileCollection = action.payload.attachmentedFileCollectionData.filter((_, index) => index !== action.payload.arrayData);
+    return{
+      ...state,
+      attachmentedFileCollectionData: updatedFileCollection
+    }
+  }
 };
 
 export default enrichmentReducer;
