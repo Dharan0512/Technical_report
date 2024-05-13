@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Modal,
   Button,
@@ -7,7 +7,9 @@ import {
   Col,
   Container,
   Card,
+  Spinner,
 } from "react-bootstrap";
+import { ReactComponent as CloseBtn } from "../../../assets/images/icons/close-btn.svg";
 import { useEnrichmentContext } from "../../../context/enrichmentContext/enrichmentContext";
 // imports quill
 import SkeletonLoading from "../SkeletonLoading";
@@ -19,6 +21,7 @@ import {
   IconDownload,
   IconFileSearch,
   IconFileTypePng,
+  IconPaperclip,
   IconSend2,
   IconSquareRoundedXFilled,
   IconUpload,
@@ -28,6 +31,7 @@ import { ModalClose } from "../../Enrichment/utils/modalClose";
 import axios from "axios";
 import { toast } from "react-toastify";
 import ModalHeader from "../Modal/ModalHeader";
+import { getUserId } from "../utils/localStorage";
 
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
@@ -50,22 +54,33 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     progress,
     uploadNotifyAttachment,
     attachmentedFileCollectionData,
+    isExtractionLoading,
+    isExtractionWithoutLoading,
+    isNotifyModalOpen,
     handleReduceElement,
+    emailNotifyQuery,
+    isPolPodEnable,
   } = useEnrichmentContext();
-  const { platformEmail, representativeEmail } = getEnrichmentIdData;
+  const {
+    platformEmail,
+    representativeEmail,
+    customerName,
+    customerApCode,
+    platformApCode,
+    platformName,
+  } = getEnrichmentIdData;
   const [handleModal, setHandleModal] = useState(false);
-  // quill editor dependencies
-  const [editorContent, setEditorContent] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
-  // const [progress,setProgress] = useState({started:false,pc:0});
   const [msg, setMsg] = useState(null);
+  const [isPolPodLoading, setIsPolPodLoading] = useState(false);
+  const [isFileDownload, setIsFileDownload] = useState(false);
 
   const handleFileChange = (event) => {
-    console.log("handleFileChanges",event.target.files[0].name)
+    console.log("handleFileChanges", event.target.files[0].name);
     setSelectedFile(event.target.files);
   };
 
-  const handleUploads = async () => {
+  const handleAttachments = async () => {
     if (!selectedFile) {
       return;
     }
@@ -77,32 +92,11 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     fd.append("file", selectedFile[0]);
     setMsg("Uploading...");
     try {
-      // setProgress(prevState =>{
-      //   return {...prevState,started:true}
-      // })
-      // axiosInstance.post(`/api/apienrichment/notify/upload`, fd,{
-      //  const response =  await axiosInstance.post("/api/apienrichment/notify/upload", fd, {
-      //     onUploadProgress: (progressEvent) => {
-      //       // setProgress(prevState =>{
-      //       //   return{
-      //       //     ...prevState, pc: progressEvent.progress * 100
-      //       //   }
-      //       // })
-      //     },
-      //     headers: {
-      //       "Content-Type": "multipart/form-data",
-      //     }
-      //   })
       uploadNotifyAttachment(fd);
       setMsg("reponse");
     } catch (error) {
+      notify(error.response.data.message, "red");
       console.log("error", error);
-    } finally {
-      // setTimeout(()=>{
-      //   setProgress(prevState =>{
-      //     return {...prevState,started:false}
-      //   })
-      // },3000)
     }
   };
   const handleUpload = () => {
@@ -114,8 +108,8 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   const handleChange = (e) => {
     const name = e.target.name;
     const value = e.target.value;
-    console.log("email draft:", name, value);
-    handleValueChange(value, { name: value });
+    console.log("email draft:", name, value, emailNotifyQuery);
+    handleValueChange(value, { name: name });
   };
 
   const handleFileExtensionIcon = (extension) => {
@@ -130,28 +124,33 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   };
   function truncateText(text, maxLength) {
     if (text.length > maxLength) {
-      return text.substring(0, maxLength) + "..."// Truncate and add ellipsis
+      return text.substring(0, maxLength) + ".."; // Truncate and add ellipsis
     }
     return text;
   }
   const handleDownload = async (filePath) => {
-    console.log("log filePath:",filePath)
+    console.log("log filePath:", filePath);
     try {
       const response = await axios.get(
         "http://localhost:4000/api/apienrichment/notify/download",
         {
           responseType: "blob",
           params: {
-            fileName:filePath
+            fileName: filePath,
           },
         }
       );
-      
-        const contentType = response.headers["content-type"];
-        const fileName = filePath.split("/")[filePath.split("/").length -1]
-        console.log("handle response:",response.data,contentType,response.headers)
-        saveAs(response.data,fileName);
-        // Check the Content-Type and download the file accordingly
+
+      const contentType = response.headers["content-type"];
+      const fileName = filePath.split("/")[filePath.split("/").length - 1];
+      console.log(
+        "handle response:",
+        response.data,
+        contentType,
+        response.headers
+      );
+      saveAs(response.data, fileName);
+      // Check the Content-Type and download the file accordingly
       //   if (
       //     contentType ===
       //     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -185,6 +184,16 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     console.log("find handleDelete index", index);
     handleReduceElement("attachmentedFileCollectionData", index);
   };
+  useEffect(() => {
+    if (attachmentedFileCollectionData) {
+      setSelectedFile(null);
+      setHandleModal(false);
+    }
+  }, [
+    attachmentedFileCollectionData,
+    isExtractionWithoutLoading,
+    isExtractionLoading,
+  ]);
   return (
     <>
       {handleModal && (
@@ -202,43 +211,61 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
           </Modal.Title>
           <Modal.Body>
             <FileUploadWrapper>
-            <div className="d-flex justify-content-center">
-              <Form onSubmit={handleUploads}>
-                <div>
-                  {/* <input type="file" id="file-upload" className="custom-file-input" multiple onChange={handleFileChange} /> */}
-                  <label for="file-upload" className="custom-file-upload">
-                    <span className="d-flex jusity-content-evenly">
-                      <IconFileSearch stroke={2} size={18}/> Select File
-                    </span>
-                  </label>
-                  <input id="file-upload" type="file" multiple onChange={handleFileChange}/>
-                </div>
-                <Row className="mt-2">
-                  {progress.started && (
-                    <>
-                      <progress max={100} value={progress.pc}></progress>
-                      <span>{progress.pc}%</span>
-                    </>
-                  )}
-                  {/* {msg && <span>{msg[0].fileName?msg[0].fileName:msg}</span>} */}
-                </Row>
-                  <span>{selectedFile && (selectedFile[0]?.name)}</span>
-                <Row className="mt-4">
-                  <Button variant="primary" onClick={handleUploads} size="xl">
-                    <span className="d-flex jusity-content-evenly">
-                    <IconUpload size={18} stroke={2} />
-                      Upload
-                    </span>
-                  </Button>
-                </Row>
-              </Form>
-            </div>
+              <div className="d-flex justify-content-center">
+                <Form onSubmit={handleAttachments}>
+                  <div>
+                    {/* <input type="file" id="file-upload" className="custom-file-input" multiple onChange={handleFileChange} /> */}
+                    <label for="file-upload" className="custom-file-upload">
+                      <span className="d-flex jusity-content-evenly">
+                        <IconFileSearch stroke={2} size={18} /> Select File
+                      </span>
+                    </label>
+                    <input
+                      id="file-upload"
+                      type="file"
+                      multiple
+                      onChange={handleFileChange}
+                    />
+                  </div>
+                  <Row className="mt-2">
+                    {progress.started && (
+                      <>
+                        <progress max={100} value={progress.pc}></progress>
+                        <span>{progress.pc}%</span>
+                      </>
+                    )}
+                    {/* {msg && <span>{msg[0].fileName?msg[0].fileName:msg}</span>} */}
+                  </Row>
+                  <span>{selectedFile && selectedFile[0]?.name}</span>
+                  <Row className="mt-4">
+                    <Button
+                      variant="primary"
+                      onClick={handleAttachments}
+                      size="xl"
+                    >
+                      <span className="d-flex jusity-content-evenly">
+                        <IconUpload size={18} stroke={2} />
+                        Upload
+                      </span>
+                    </Button>
+                  </Row>
+                </Form>
+              </div>
             </FileUploadWrapper>
           </Modal.Body>
         </Modal>
       )}
       <Modal show onHide={onClose} className="modal-lg">
-        <ModalHeader title="Notification Draft" onClose={onClose} />
+        {/* <ModalHeader title="NOTIFY DRAFT" onClose={onClose} /> */}
+        <div className="d-flex justify-content-between mt-2">
+          <span></span>
+          <div className="text-center mt-2">
+            <h1>NOTIFY DRAFT</h1>
+          </div>
+          <div className="mt-1" onClick={onClose}>
+            <CloseBtn />
+          </div>
+        </div>
         <Modal.Body>
           <Container>
             {/* header start */}
@@ -246,16 +273,21 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
               <Row>
                 {/* send button */}
                 <Col xs={1}></Col>
-                <Col xs={1}>
+                <Col xs={1} style={{ marginBottom: "0px" }}>
                   <div className="send-icon">
-                    <Button variant="primary">
+                    <Button
+                      variant="primary"
+                      disabled={
+                        isExtractionWithoutLoading === true ||
+                        isExtractionLoading === true
+                      }
+                    >
                       <span>
                         <IconSend2 size={30} stroke={1.5} />
                         <h3>SEND</h3>
                       </span>
                     </Button>
                   </div>
-                 
                 </Col>
                 {/* field */}
                 <Col xs={1}>
@@ -267,27 +299,76 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                 </Col>
                 {/* input field*/}
                 <Col xs={8}>
-                  <CustomTextArea name={"To"} handleChange={handleChange} />
-                  <CustomTextArea name={"CC"} handleChange={handleChange} />
-                  <CustomTextArea name={"BCC"} handleChange={handleChange} />
+                  <CustomTextArea
+                    name={"To"}
+                    handleChange={handleChange}
+                    data={emailNotifyQuery?.To}
+                  />
+                  {/* <CustomTextArea name={"To"} handleChange={handleChange} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
+                  <CustomTextArea
+                    name={"CC"}
+                    handleChange={handleChange}
+                    data={emailNotifyQuery?.CC}
+                  />
+                  {/* <CustomTextArea name={"CC"} handleChange={handleChange} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
+                  <CustomTextArea
+                    name={"BCC"}
+                    handleChange={handleChange}
+                    data={emailNotifyQuery?.BCC}
+                  />
+                  {/* <CustomTextArea name={"BCC"} handleChange={handleChange} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
                 </Col>
               </Row>
               <Row>
                 <Col xs={1}></Col>
-                <Col xs={1} className="mt-2">
-                  <div>
-                      <h4>SUBJECT</h4>
+                <Col xs={1}>
+                  <div className="attach-icon">
+                    <Button variant="primary" size="xl">
+                      <span>
+                        <IconPaperclip
+                          size={30}
+                          onClick={handleUpload}
+                          className="paper-clip-rotate  mx-1"
+                        />
+                      </span>
+                    </Button>
                   </div>
                 </Col>
                 <Col xs={9} className="subject-header">
-                  <CustomTextArea name={"Subject"} handleChange={handleChange} textarea={true}/> 
+                  <CustomTextArea
+                    name={"Subject"}
+                    handleChange={handleChange}
+                    textarea={true}
+                    data={`${customerName} - Enrichment Completed for ${platformName}!`}
+                  />
+                  {/* <CustomTextArea name={"Subject"} handleChange={handleChange} textarea={true} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
                 </Col>
               </Row>
               <Row className="d-flex mt-3">
                 <Col xs={1}></Col>
                 <Col xs={10}>
                   <Row>
+                    {(isExtractionLoading || isExtractionWithoutLoading) &&
+                    isPolPodEnable ? (
+                      <div className="d-flex justify-content-center mt-1 ">
+                        <span className="loader-dots">
+                          FINDING POL POD PAIRS...
+                        </span>
+                      </div>
+                    ) : attachmentedFileCollectionData.length < 1  && isPolPodEnable? (
+                      <div className="d-flex justify-content-center mt-1 ">
+                        <b style={{ fontFamily: "monospace" }}>
+                          NO POL-POD PAIRS FOUND
+                        </b>
+                      </div>
+                    ) : (
+                      ""
+                    )}
                     {attachmentedFileCollectionData.map((file, index) => {
+                      console.log(
+                        "attachmentedFileCollectionData find index:",
+                        index
+                      );
                       return (
                         <>
                           <Col xs={4}>
@@ -327,7 +408,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                                 <div className="col">
                                   <span key={file.filepath}>
                                     <i>
-                                      {truncateText(file.fileName, 6)}.
+                                      {truncateText(file.fileName, 3)}.
                                       {file.fileExtension}
                                     </i>
                                   </span>
@@ -337,7 +418,11 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                                   style={{ marginRight: "10px" }}
                                   onClick={() => handleDownload(file.filepath)}
                                 >
-                                  <IconDownload color="#04246A" size={18} />
+                                  <IconDownload
+                                    color="#04246A"
+                                    className="icon-eye"
+                                    size={18}
+                                  />
                                 </div>
                               </div>
                             </Card>
@@ -347,25 +432,11 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                     })}
                   </Row>
                 </Col>
-                <Col xs={1}>
-                  <span className="d-flex flex-column align-items-center">
-                    <div>
-                      <IconUpload
-                        size={30}
-                        style={{ cursor: "pointer", color: "red" }}
-                        onClick={handleUpload}
-                      />
-                    </div>
-                    <i>Add</i>
-                    <i>Attachments</i>
-                  </span>
-                </Col>
               </Row>
               {/* attachment */}
               {/* header end*/}
             </Wrapper>
 
-            <hr></hr>
             <Row className="mt-5">
               <Col xs={1}></Col>
               <Col xs={4}>
@@ -403,20 +474,37 @@ const Wrapper = styled.div`
     align-items: center;
   }
   .send-icon span {
-    padding-top: 1.7rem;
+    padding-bottom: 0.3rem;
+    padding-top: 1.6rem;
   }
-  .subject-header{
+  .attach-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .subject-header {
     margin-left: 2rem;
+  }
+  .paper-clip-rotate {
+    // rotate a icon 45dege
+    transform: rotate(45deg);
+  }
+  .col-1 {
+    height: 0px !important;
+  }
+  .col-10 {
+    margin-left: -14px;
+  }
+  button {
+    border-radius: 10px;
   }
 `;
 
 const FileUploadWrapper = styled.div`
-
-  
   input[type="file"] {
     display: none;
   }
-  
+
   .custom-file-upload {
     background-color: #04246a;
     color: white;
@@ -426,8 +514,6 @@ const FileUploadWrapper = styled.div`
     cursor: pointer;
     justify-content: center;
     border-radius: 5px;
-
-}
-
+  }
 `;
 export default EmailDraft;

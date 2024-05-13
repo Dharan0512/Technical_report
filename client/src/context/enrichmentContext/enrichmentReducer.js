@@ -172,22 +172,36 @@ import {
   UPLOAD_ATTACHMENT_SUCCESS,
   UPLOAD_ATTACHMENT_ERROR,
 
-  REDUCE_ELEMENT
+  GET_NOTIFY_ATTACHMENT_BEGIN,
+  GET_NOTIFY_ATTACHMENT,
+  GET_NOTIFY_ATTACHMENT_ERROR,
+
+  REDUCE_ELEMENT,
+  CLEAR_VALUES,
+  GET_NOTIFY_ATTACHMENT_WITHOUTFMC_BEGIN,
+  GET_NOTIFY_ATTACHMENT_WITHOUTFMC,
+  GET_NOTIFY_ATTACHMENT_WITHOUTFMC_ERROR,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
   // get all roadmaps details
 
   if(action.type === HANDLE_VALUE_CHANGE){
-    console.log("action.payload",action.payload)
+    const key = Object.keys(action.payload)
+    const value = action.payload[key]
+    console.log("emailNotifyQuery reducer:",action.payload,key,value)
     return{
       ...state,
-      
+      emailNotifyQuery:{
+        ...state.emailNotifyQuery,
+        [key]:value
+      }
     }
   }
   if(action.type === HANDLE_VALUE_CHANGE_CLEAR){
     return{
       ...state,
+      emailNotifyQuery:{}
 
     }
   }
@@ -1396,13 +1410,64 @@ const enrichmentReducer = (state, action) => {
       progress: { ...state.progress, started: false,pc:0 },
     }
   }
-   
+
+  if(action.type === GET_NOTIFY_ATTACHMENT_BEGIN){
+    return {
+      ...state,
+      isExtractionLoading: true,
+    }
+  }
+  if(action.type === GET_NOTIFY_ATTACHMENT){
+    console.log("check attachment path:",action.payload)
+    return {
+      ...state,
+      isExtractionLoading: false,
+      attachmentedFileCollectionData:[...state.attachmentedFileCollectionData ,action.payload.extractionListData],
+    }
+  }
+  if(action.type === GET_NOTIFY_ATTACHMENT_ERROR){
+    console.log("check attachment path error:",action.payload)
+    return {
+      ...state,
+      isExtractionLoading: false
+    }
+  }
+  
+    if(action.type === GET_NOTIFY_ATTACHMENT_WITHOUTFMC_BEGIN){
+    return {
+      ...state,
+      isExtractionWithoutLoading: true,
+    }
+  }
+  if(action.type === GET_NOTIFY_ATTACHMENT_WITHOUTFMC){
+    console.log("check attachment path:",action.payload)
+    return {
+      ...state,
+      isExtractionWithoutLoading: false,
+      attachmentedFileCollectionData:[...state.attachmentedFileCollectionData ,action.payload.extractionListData],
+    }
+  }
+  if(action.type === GET_NOTIFY_ATTACHMENT_WITHOUTFMC_ERROR){
+    console.log("check attachment path error:",action.payload)
+    return {
+      ...state,
+      isExtractionWithoutLoading: false,
+    }
+  }
+
+
   if(action.type === REDUCE_ELEMENT){
-    console.log("action.payload",action.payload)
     const updatedFileCollection = action.payload.attachmentedFileCollectionData.filter((_, index) => index !== action.payload.arrayData);
     return{
       ...state,
       attachmentedFileCollectionData: updatedFileCollection
+    }
+  }
+
+  if(action.type === CLEAR_VALUES){
+    return{
+      ...state,
+      [action.payload.target]: []
     }
   }
 };

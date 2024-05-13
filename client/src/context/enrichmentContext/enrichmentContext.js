@@ -139,7 +139,14 @@ import {
   UPLOAD_ATTACHMENT_PROGRESS,
   UPLOAD_ATTACHMENT_SUCCESS,
   UPLOAD_ATTACHMENT_ERROR,
-  REDUCE_ELEMENT
+  GET_NOTIFY_ATTACHMENT_BEGIN,
+  GET_NOTIFY_ATTACHMENT,
+  GET_NOTIFY_ATTACHMENT_ERROR,
+  REDUCE_ELEMENT,
+  CLEAR_VALUES,
+  GET_NOTIFY_ATTACHMENT_WITHOUTFMC_BEGIN,
+  GET_NOTIFY_ATTACHMENT_WITHOUTFMC,
+  GET_NOTIFY_ATTACHMENT_WITHOUTFMC_ERROR,
 } from "./enrichmentAction";
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
@@ -229,7 +236,10 @@ export const initialState = {
   loadEmailTemplate: "",
   progress: { started: false, pc: 0 },
   isAttachmentProgressLoading:false,
-  attachmentedFileCollectionData:[]
+  attachmentedFileCollectionData:[],
+  emailNotifyQuery:{},
+  isExtractionWithoutLoading: false,
+  isExtractionLoading: false,
 };
 
 // const localhost = "http://localhost:4000";
@@ -248,17 +258,17 @@ const EnrichmentProvider = ({ children }) => {
 
   const handleValueChange = (value,action)=>{
     console.log("handleDashboardChange value:",value,action)
-    if(action.action === "select-option"){
+    // if(action.action === "select-option"){
       dispatch({
         type: HANDLE_VALUE_CHANGE,
-        payload: { [action.name]: value },
+        payload: {[action.name]: value },
       });
-    }else if(action.action === "clear"){
-      dispatch({
-        type: HANDLE_VALUE_CHANGE_CLEAR,
-        payload: { [action.name]: value },
-      });
-    }
+    // }else if(action.action === "clear"){
+    //   dispatch({
+    //     type: HANDLE_VALUE_CHANGE_CLEAR,
+    //     payload: { [action.name]: value },
+    //   });
+    // }
   }
 
 
@@ -2033,8 +2043,81 @@ const EnrichmentProvider = ({ children }) => {
     }
   }
 
+  const getPolPodNotifyAttachment = async (formData) => {
+    console.log("formData getPolPodNotifyAttachment", formData);
+  try {
+    dispatch({ type: GET_NOTIFY_ATTACHMENT_BEGIN, payload: { ...state } });
+   
+    const extractionList = await axiosInstance.get(enrichmentApi.getNotifyAttachmentAPI(), {
+      params: formData,
+      crossdomain: true,
+    });
+      dispatch({
+        type: GET_NOTIFY_ATTACHMENT,
+        payload: {
+          ...state,
+          extractionListData: extractionList.data,
+        },
+      });
+    
+  } catch (error) {
+    console.error("report product 0:", error);
+
+    dispatch({
+      type: GET_NOTIFY_ATTACHMENT_ERROR,
+      payload: {
+        ...state,
+        errorMsg: error.message,
+      },
+    });
+
+    setTimeout(() => {
+      handleShowAlert();
+    }, 1000);
+  }
+};
+
+  const getPolPodNotifyAttachmentWithOutFMC = async (formData) => {
+    console.log("formData getPolPodNotifyAttachment", formData);
+  try {
+    dispatch({ type: GET_NOTIFY_ATTACHMENT_WITHOUTFMC_BEGIN, payload: { ...state } });
+    
+    const extractionList = await axiosInstance.get(enrichmentApi.getNotifyAttachmentAPI(), {
+      params: formData,
+      crossdomain: true,
+    });
+      dispatch({
+        type: GET_NOTIFY_ATTACHMENT_WITHOUTFMC,
+        payload: {
+          ...state,
+          extractionListData: extractionList.data,
+        },
+      });
+    
+  } catch (error) {
+    console.error("report product 0:", error);
+
+    dispatch({
+      type: GET_NOTIFY_ATTACHMENT_WITHOUTFMC_ERROR,
+      payload: {
+        ...state,
+        errorMsg: error.message,
+      },
+    });
+
+    setTimeout(() => {
+      handleShowAlert();
+    }, 1000);
+  }
+};
+
   const handleReduceElement = (array,value) => {
-    dispatch({ type: REDUCE_ELEMENT,payload: {...state,arrayData:value,target:array}});
+    console.log("handleReduceElement",array,value)
+    if(typeof value === Number){
+      dispatch({ type: REDUCE_ELEMENT,payload: {...state,arrayData:value,target:array}});
+    }else{
+      dispatch({ type: CLEAR_VALUES,payload: {...state,arrayData:value,target:array}});
+    }
   }
 
   const contextValue = useMemo(
@@ -2106,6 +2189,7 @@ const EnrichmentProvider = ({ children }) => {
       // handle change
       handleValueChange,
       uploadNotifyAttachment,
+      getPolPodNotifyAttachment,
       handleReduceElement
     }),
     [
@@ -2174,6 +2258,7 @@ const EnrichmentProvider = ({ children }) => {
       // handle change
       handleValueChange,
       uploadNotifyAttachment,
+      getPolPodNotifyAttachment,
       handleReduceElement
     ]
   );

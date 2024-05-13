@@ -745,8 +745,12 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     displayEnrichmentComments,
     // notification
     sendNotification,
+    getPolPodNotifyAttachment,
+    handleReduceElement,
+    attachmentedFileCollectionData,
+    isPolPodEnable
   } = useEnrichmentContext();
-  const {platformEmail,representativeEmail,customerName,customerBpCode} = getEnrichmentIdData;
+  const {platformEmail,representativeEmail,customerName,customerBpCode,customerApCode,platformApCode} = getEnrichmentIdData;
   const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
@@ -760,6 +764,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   const [skipIsTrue, setSkipIsTrue] = useState(true)
   const [requestId, setRequestId] = useState("");
   const [productId, setProductId] = useState("");
+  const [isPolPodLoading, setIsPolPodLoading] = useState(false);
+  const [isFileDownload,setIsFileDownload] = useState(false)
   const { id } = useParams();
   const { hasPermission,hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
@@ -954,19 +960,99 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     }
   };
 
+  const downloadPolPodExcell = async () => {
+  if (platformApCode && customerApCode) {
+      setIsFileDownload(false)
+      setIsPolPodLoading(true)
+    try {
+      const response = await axios.get(
+        "http://localhost:4000/api/apienrichment/pairs/notify/extraction",
+        {
+          params: {
+            Name: customerName,
+            // CustomerApCode: customerApCode,
+            CustomerApCode: "0007143685",
+            UserId: getUserId(),
+            RequestId: id,
+            // PartnerCode: platformApCode,
+            PartnerCode: "0006619696",
+            // FmcContract: isFrighted,
+            FmcContract: "N",
+          },
+        }
+      );
+      console.log("response data:",response.data)
+      setIsFileDownload(true)
+      setIsPolPodLoading(false)
+    } catch (error) {
+      console.error("Error downloading POL-POD Excel file:", error);
+    // Assuming error.response.data is a blob
+      const reader = new FileReader();
+      setIsPolPodLoading(false)
+      reader.onload = function () {
+      const text = reader.result; // This will be the blob data as a string
+
+      console.log("Blob data:", text, JSON.parse(text));
+      const jsonError = JSON.parse(text);
+      notify(jsonError.errors[0], "red");
+    };
+    reader.readAsText(error.response.data);
+    }
+  } else {
+    if (!platformApCode && !customerApCode) {
+      notify("Platform & Customer AP Code not found", "red");
+    } else if (!customerApCode) {
+      notify("Customer AP Code not created", "red");
+    } else {
+      notify("Platform AP Code not created", "red");
+    }
+  }
+};
   const handleNotify = ()=>{
     // setTimeout(()=>{
     //   setIsHovered(true)
     //   const audio = new Audio(notifyBell);
     //   audio.play();
     // },2500)
-    // setTimeout(()=>{
-    //   setIsHovered(false)
-    // },3000)
     setIsEmailModal(true)
     sendNotification()
+      if(attachmentedFileCollectionData.length < 1 &&  isPolPodEnable){
+
+        // test request
+    // getPolPodNotifyAttachment({
+    //         Name: customerName,
+    //         CustomerApCode: "0007143685",
+    //         UserId: getUserId(),
+    //         RequestId: id,
+    //         PartnerCode: "0006619696",
+    //         Storage: true,
+    //         FmcContract: "N",
+    //        })
+        getPolPodNotifyAttachment({
+            Name: customerName,
+            CustomerApCode: customerApCode,
+            UserId: getUserId(),
+            RequestId: id,
+            PartnerCode: platformApCode,
+            Storage: true,
+            FmcContract: "N",
+           })
+        getPolPodNotifyAttachment({
+            Name: customerName,
+            CustomerApCode: customerApCode,
+            UserId: getUserId(),
+            RequestId: id,
+            PartnerCode: platformApCode,
+            Storage: true,
+            FmcContract: "Y",
+           })
+        }
   }
 
+  const handleNotifyClose = ()=>{
+        setIsEmailModal(false)
+        handleReduceElement("attachmentedFileCollectionData",[]);
+  }
 
   useEffect(() => {
     displayEnrichmentProducts(id);
@@ -1014,7 +1100,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
       )}
       {isEmailModal && (
         <EmailDraft
-          onClose={() => setIsEmailModal(false)}
+          onClose={handleNotifyClose}
           to={platformEmail}
           cc={representativeEmail}
           bcc={null}

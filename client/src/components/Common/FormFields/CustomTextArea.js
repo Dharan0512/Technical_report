@@ -1,19 +1,20 @@
 import React from 'react'
 import { Form } from 'react-bootstrap';
 import styled from 'styled-components';
-const CustomTextArea = ({name,handleChange,textarea}) => {
+const CustomTextArea = ({name,handleChange,textarea,data}) => {
   return (
     <>
     <Wrapper>
     <div className='mb-2'>
      <Form.Control
-      as={textarea?"textarea":"input"}
+      // as={textarea?"textarea":"input"}
+      as={"input"}
       className="form-inputbox"
       name={name}
-      // value={formData[field.name]}
-      // value={name}
+      value={data}
       onChange={(e) => handleChange(e)}
-      required
+      // contentEditable={!textarea}
+      readOnly={textarea}
     />
     </div>
     </Wrapper>
@@ -31,6 +32,13 @@ const Wrapper = styled.span`
   .form-inputbox:focus {
     outline: none;
     box-shadow:none;
+  }
+  .form-inputbox:value{
+    fontSize: 30px;
+    color: red;
+  }
+  input[value]{
+    fontSize: 30px;
   }
 `
 

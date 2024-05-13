@@ -69,8 +69,8 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
   return (
     <>
         {Modal && (<ReasonModal onClose={()=>setModal(false)} reason={status === 'Blocked'?'Resume':'Block'} type={status === 'Blocked'?'Resume':'Blocked'}/>)}
-        {LogModal && (<LogsModal onClose={()=>setLogModal(false)} title={"Audit Logs"} header={headData} bodyData={enrichmentAuditLogList?.data} handleApi={getAuditLogsEnrichmentRequest} type={"audit"}/>)}
-        {emailLogModal && <LogsModal onClose={()=>setEmailLogModal(false)} title={"Email Logs"} header={emailHeadData} handleApi={getEmailLogsEnrichmentRequest} type={"email"}/>}
+        {LogModal && (<LogsModal onClose={()=>setLogModal(false)} title={"AUDIT LOGS"} header={headData} bodyData={enrichmentAuditLogList?.data} handleApi={getAuditLogsEnrichmentRequest} type={"audit"}/>)}
+        {emailLogModal && <LogsModal onClose={()=>setEmailLogModal(false)} title={"EMAIL LOGS"} header={emailHeadData} handleApi={getEmailLogsEnrichmentRequest} type={"email"}/>}
         {cancelModal && (<ReasonModal onClose={()=>setCancelModal(false)} reason={"Cancel"} type={"CancelRequest"}/>) }
         <Card className='d-flex title-align' id='enrichmentPageTitle' style={{height: "80px"}}>
             <div className='d-flex mt-4 mx-3 justify-content-between'>

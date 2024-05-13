@@ -2,6 +2,7 @@ import axios from "axios";
 import fs from "fs";
 import path from "path";
 import {fileTypeFromBuffer} from "file-type"
+import deleteFileInFolder from "../../helpers/delete-File.js";
 
 const retrieverAuthToken = async (req, res, next) => {
   let credientals = {
@@ -1002,6 +1003,56 @@ const getBpPairsExtraction = async (req, res) => {
   }
 };
 
+// POL-POD extraction for Notify draft
+
+const getBpPairsExtractionNotify = async (req, res) => {
+  const query = req.query;
+  console.log("query", query);
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.get(
+      `https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/PolpodExtraction`,
+      {
+        headers: {
+          Authorization: `Bearer ${response.access_token}`,
+        },
+        httpsAgent: false,
+        params: {
+          CustomerName: query.Name,
+          CustomerApCode: query.CustomerApCode,
+          UserId: query.UserId,
+          RequestId: query.RequestId,
+          PlatformPartnerCode: query.PartnerCode,
+          FmcContract: query.FmcContract,
+          Storage: true,
+        }
+      }
+    );
+    const contentDisposition = apiResponse.headers["content-disposition"];
+    let filename = "download.xlsx"; // default filename
+    if (contentDisposition) {
+      const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+      const matches = contentDisposition.match(filenameRegex);
+      if (matches && matches[1]) {
+        filename = matches[1].replace(/['"]/g, "");
+      }
+    }
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+
+    console.log("download file:", apiResponse.data, filename);
+    res.status(200).send(apiResponse.data);
+  } catch (error) {
+    console.log("download file:", error);
+    res.status(400).send(error.response.data);
+  }
+};
+
+
+
 // onhold enrichment request
 const onHoldEnrichment = async (req, res) => {
   const query = req.body;
@@ -1388,7 +1439,7 @@ const uploadNotifyAttachment = async (req, res) => {
     const blob = new Blob([data], { type: file.mimetype });
     const formData = new FormData();
     // formData.append('attachments', blob, file.originalname);
-    formData.append('attachments', blob, file.originalname);
+    formData.append('file', blob, file.originalname);
     console.log("formData",formData)
 
 
@@ -1407,6 +1458,9 @@ const uploadNotifyAttachment = async (req, res) => {
       }
     );
     console.log("response", apiResponse.data);
+    setTimeout(() => {
+      deleteFileInFolder("D:\\Ecommerce-react\\NIYA-V2-REACT\\server\\src\\uploads")
+    },3000)
     res.status(200).json(apiResponse.data);
   })
   } catch (error) {
@@ -1415,7 +1469,7 @@ const uploadNotifyAttachment = async (req, res) => {
     const errorMsg = error.response.data.errors;
     res.status(status).json(errorMsg);
   } 
-}
+};
 
 export {
   getEnrichmentRequest,
@@ -1448,6 +1502,7 @@ export {
   updateEnrcihmentComments,
   getBpCodesExtraction,
   getBpPairsExtraction,
+  getBpPairsExtractionNotify,
   onHoldEnrichment,
   getAuditLogs,
   unBlockEnrichment,

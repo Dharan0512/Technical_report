@@ -44,7 +44,8 @@ import {
     getEnrichmentReports,
     updateEnrichmentNotification,
     uploadNotifyAttachment,
-    downloadNotifyAttachment
+    downloadNotifyAttachment,
+    getBpPairsExtractionNotify
 } from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOptionWithoutPartnerCode,getPartnersAndPlatformFiltersOptionWithPartnerCode,getPartnersAndPlatformFiltersOptionWithBpCode,getLoaStatusFilterOption,getStatusFilterOption } from "../common/commonApiControllers.js";
 import multer, { diskStorage } from "multer";
@@ -142,6 +143,7 @@ router.route("/apienrichment/comments").post(addEnrcihmentComments)
 // extraction
 router.route("/apienrichment/codes/extraction").get(getBpCodesExtraction)
 router.route("/apienrichment/pairs/extraction").get(getBpPairsExtraction)
+router.route("/apienrichment/pairs/notify/extraction").get(getBpPairsExtractionNotify)
 
 /* swagger: To On hold the enrichment request */ 
 router.route("/apienrichment/onhold/:id").patch(onHoldEnrichment);

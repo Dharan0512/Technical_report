@@ -104,6 +104,9 @@ export const enrichmentApi = {
     },
     uploadNotifyAttachmentAPI: ()=>{
       return `/api/apienrichment/notify/upload`
+    },
+    getNotifyAttachmentAPI: ()=>{
+      return `/api/apienrichment/pairs/notify/extraction`
     }
 }
 

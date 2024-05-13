@@ -720,14 +720,15 @@ h2 {
   margin-right: 15%;
 }
 
+.icon-eye{
+  color: #04246A;
+  transition: color 0.3s, width 0.2s, height 0.2s ;
+}
 .icon-eye:hover,.icon-eye:focus{
   color: darkblue;
   width: 30px;
   height: 30px;
   
-}
-.icon-eye{
-  transition: color 0.3s, width 0.2s, height 0.2s ;
 }
 
 .dropdown-item.small-width {
@@ -894,6 +895,22 @@ h2 {
   color: whitesmoke;
   opacity: 0.7 !important;
 }
+
+.loader-dots{
+  font-weight: bold;
+  display:inline-block;
+  font-family: monospace;
+  font-size: 12px;
+  clip-path: inset(0 3ch 0 0);
+  animation: l 1s steps(4) infinite;
+}
+
+@keyframes l {
+  to {
+    clip-path: inset(0 -1ch 0 0)
+  }
+}
+
 
 
 
