@@ -87,6 +87,10 @@ const NewEnrichmentForm = ({ onClose }) => {
   const [viewPlatformProductsState, setViewPlatformProductsState] =
     useState(false);
 
+  // authorized api list
+  const authorizedList = platformInformationById?.authorizedApis
+  
+  const [authorizedApi,setAuthorizedApi] = useState(platformInformationById?.authorizedApis);
   const [throwAlert, setThrowAlert] = useState(false);
 
   const [loaSignedDate, setLoaSignedDate] = useState("");
@@ -515,7 +519,7 @@ const NewEnrichmentForm = ({ onClose }) => {
             platform: {
               // name: newValue.name,
               name: platformName.label.match(/^.+?(?=\s\()/)[0],
-              products: newValue.authorizedApis,
+              products: authorizedApi,
               apCode: newValue.applicativePartnerCode,
               // bpCode: newValue.businessPartnerCode, 
               bpCode: platformBPCode,
@@ -640,6 +644,13 @@ const NewEnrichmentForm = ({ onClose }) => {
     }),
   ];
 
+  const handleAuthorizedApiRemove = (index)=>{
+    console.log("handleAuthorizedApiRemove",index,authorizedApi,platformInformationById?.authorizedApis)
+    const updatedList = authorizedApi.filter(item=>item.id !== index);
+    setAuthorizedApi(updatedList)
+    setFormData((prevFormData) => ({ ...prevFormData, platform: { ...prevFormData.platform, products: updatedList } }));
+  }
+
   const handleRadioAndEnrichmentSelect = (e, index, id) => {
     
     if(expandedRow === index){
@@ -714,6 +725,10 @@ const NewEnrichmentForm = ({ onClose }) => {
       navigate(`/enrichment/show/${newEnrichmentRequestId}`);
     }
   }, [newEnrichmentRequestId]);
+  // useEffect(()=>{
+  //   setAuthorizedApi(authorizedList)    
+  //   console.log("authorizedApi:",authorizedApi,authorizedList)
+  // },[authorizedList])
   return (
     <>
       <Modal
@@ -1253,17 +1268,39 @@ const NewEnrichmentForm = ({ onClose }) => {
                                     <td colSpan="6">
                                       <div className={`badges-list`}>
                                         {platformInformationById?.authorizedApis
-                                          .length > 0 ? (
-                                          platformInformationById?.authorizedApis.map(
-                                            (platform, platformIndex) => (
-                                              <span
-                                                key={`expanded_platform-${index}_${platformIndex}`}
-                                                className="badge bg-blue text-blue-fg"
-                                              >
-                                                {platform.name}
-                                              </span>
-                                            )
-                                          )
+                                          .length > 0 && authorizedApi ? (
+                                          // platformInformationById?.authorizedApis.map(
+                                          //   (platform, platformIndex) => (
+                                          //     <span
+                                          //       key={`expanded_platform-${index}_${platformIndex}`}
+                                          //       className="badge bg-blue text-blue-fg"
+                                          //     >
+                                          //       {platform.name}&nbsp;&nbsp;
+                                          //       <Button
+                                          //         variant="outline"
+                                          //         size="sm"
+                                          //         className="close-button"
+                                          //         // onClick={() => handleBadgeRemove(platformIndex)}
+                                          //           >
+                                          //         &times;
+                                          //         </Button>
+                                          //     </span>
+                                          //   )
+                                          // )
+                                          authorizedApi.map(
+                                            (platform,platformIndex)=>(
+                                            <span className="badge bg-blue text-blue-fg" key={`expanded_platform-${index}_${platformIndex}`} id={platformIndex}>
+                                              {platform.name}&nbsp;&nbsp;
+                                               <Button
+                                                  variant="outline"
+                                                  size="sm"
+                                                  className="close-button"
+                                                  onClick={() => handleAuthorizedApiRemove(platform.id)}
+                                                    >
+                                                  &times;
+                                                  </Button>
+                                            </span> 
+                                          ))
                                         ) : (
                                           <span className="badge text-red-fg">
                                             No Products Found...
@@ -1585,7 +1622,7 @@ const NewEnrichmentForm = ({ onClose }) => {
 
                     <div className={`badges-list`}>
                       {selectedPlatform &&
-                        platformInformationById.authorizedApis.map(
+                        authorizedApi.map(
                           (platform, platformIndex) => (
                             // platform.name === "Routing Finder" ? (
                             //   <span

@@ -369,7 +369,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                             </div>
                             <div className="mt-3">
                               <b>
-                                <u>Select add Image</u>
+                                <u>Click to Browse File</u>
                               </b>
                             </div>
                           </div>
@@ -392,6 +392,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                                 }}
                                 data-bs-toggle="tooltip"
                                 data-bs-placement="top"
+                                title={selectedFile[0].name}
                               >
                                 <div
                                   className="row d-flex justify-content-between"

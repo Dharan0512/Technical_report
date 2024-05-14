@@ -22,16 +22,16 @@ const handlePageControlClick = (e) => {
 
     if (switcher.indexOf("previousPage") > -1) {
       newPage = currentPage - 1;
-      setItemOffset(itemOffset - 8);
+      setItemOffset(itemOffset - 12);
     } else {
       newPage = currentPage + 1;
-      setItemOffset(itemOffset + 8);
+      setItemOffset(itemOffset + 12);
     }
     let lowerBound;
     let upperBound;
     if (newPage) {
-      lowerBound = (newPage - 1) * 8;
-      upperBound = newPage * 8 - 1;
+      lowerBound = (newPage - 1) * 12;
+      upperBound = newPage * 12 - 1;
     }
     
     let rangeStr = `${lowerBound}-${upperBound}`;

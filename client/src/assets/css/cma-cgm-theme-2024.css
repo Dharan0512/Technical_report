@@ -910,6 +910,17 @@ h2 {
   top: 1px;
 }
 
+.close-button{
+  color: red;
+  border-radius: 4px;
+  height:15px;
+  width: 15px; 
+  padding-bottom: 5px;
+}
+.close-button:hover{
+  color: black
+}
+
 @keyframes l {
   to {
     clip-path: inset(0 -1ch 0 0)
