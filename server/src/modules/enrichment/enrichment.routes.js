@@ -45,7 +45,8 @@ import {
     updateEnrichmentNotification,
     uploadNotifyAttachment,
     downloadNotifyAttachment,
-    getBpPairsExtractionNotify
+    getBpPairsExtractionNotify,
+    sendEnrichmentNotification,
 } from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOptionWithoutPartnerCode,getPartnersAndPlatformFiltersOptionWithPartnerCode,getPartnersAndPlatformFiltersOptionWithBpCode,getLoaStatusFilterOption,getStatusFilterOption } from "../common/commonApiControllers.js";
 import multer, { diskStorage } from "multer";
@@ -179,6 +180,7 @@ router.route("/apienrichment/notification").post(updateEnrichmentNotification)
 router.post("/apienrichment/notify/upload",upload.single('file'),uploadNotifyAttachment)
 // download file by given path
 router.get("/apienrichment/notify/download",downloadNotifyAttachment)
+router.post("/apienrichment/notify/send",sendEnrichmentNotification)
 
 // dummy data routes
 router.route("/apienrichmentdummy").get(getEnrichmentRequestDummy)

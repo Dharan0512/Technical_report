@@ -60,6 +60,11 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     handleReduceElement,
     emailNotifyQuery,
     isPolPodEnable,
+    sendNotifyEmailDraft,
+    showAlert,
+    setColor,
+    isSendNotifyLoading,
+    getEnrichmentRequestById,
   } = useEnrichmentContext();
   const {
     platformEmail,
@@ -68,12 +73,22 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     customerApCode,
     platformApCode,
     platformName,
+    id,
   } = getEnrichmentIdData;
   const [handleModal, setHandleModal] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [msg, setMsg] = useState(null);
   const [isPolPodLoading, setIsPolPodLoading] = useState(false);
   const [isFileDownload, setIsFileDownload] = useState(false);
+  const [sendNotificationQuery, setSendNotificationQuery] = useState({
+    mappedId: id,
+    emailTo: emailNotifyQuery?.To,
+    emailCc: emailNotifyQuery?.CC,
+    emailBcc: emailNotifyQuery?.BCC,
+    subject: `${customerName} - Enrichment Completed for ${platformName}!`,
+    attachments: null,
+    userId: getUserId(),
+  });
 
   const handleFileChange = (event) => {
     console.log("handleFileChanges", event.target.files[0].name);
@@ -82,6 +97,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
 
   const handleAttachments = async () => {
     if (!selectedFile) {
+      notify("Please select a file", "red");
       return;
     }
     console.log("Uploading file:", selectedFile);
@@ -104,12 +120,37 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   };
   const handleClose = () => {
     setHandleModal(false);
+    setSelectedFile(null)
   };
+
+  function convertInput(input) {
+    console.log("input convertInput", input);
+    if (input.endsWith(".com,")) {
+      return input.slice(0, -1); // Remove the last character (comma)
+    }
+    return input;
+  }
   const handleChange = (e) => {
     const name = e.target.name;
-    const value = e.target.value;
-    console.log("email draft:", name, value, emailNotifyQuery);
+    let value = e.target.value;
+
+    if (e.key === "Backspace") {
+      value = convertInput(value); // Remove the comma if present
+    } else {
+      value = convertInput(value);
+      if (value.endsWith(".com")) {
+        value = value.replace(/\.com$/, ".com,"); // Append comma after .com
+      }
+    }
+
     handleValueChange(value, { name: name });
+    console.log(
+      "email draft:",
+      name,
+      value,
+      emailNotifyQuery,
+      sendNotificationQuery
+    );
   };
 
   const handleFileExtensionIcon = (extension) => {
@@ -184,15 +225,53 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     console.log("find handleDelete index", index);
     handleReduceElement("attachmentedFileCollectionData", index);
   };
+
+  const handleSentEmail = () => {
+    if (!emailNotifyQuery?.To) {
+      notify("A recipient address is required", "red");
+      return;
+    } else {
+      sendNotifyEmailDraft(sendNotificationQuery);
+    }
+  };
+
   useEffect(() => {
     if (attachmentedFileCollectionData) {
       setSelectedFile(null);
       setHandleModal(false);
+      const filePathString = attachmentedFileCollectionData
+        .map((obj) => obj.filepath)
+        .join(",");
+      setSendNotificationQuery((prevState) => ({
+        ...prevState,
+        attachments: filePathString,
+      }));
+    }
+    if (emailNotifyQuery) {
+      setSendNotificationQuery((prevState) => ({
+        ...prevState,
+        emailTo: emailNotifyQuery?.To,
+        emailCc: emailNotifyQuery?.CC,
+        emailBcc: emailNotifyQuery?.BCC,
+      }));
+    }
+    if (Object.keys(emailNotifyQuery).length === 0) {
+      handleValueChange(platformEmail, { name: "To" });
+      handleValueChange(representativeEmail, { name: "CC" });
+    }
+
+    if (!isSendNotifyLoading && showAlert) {
+      if (setColor === "green") {
+        onClose();
+        getEnrichmentRequestById(id);
+      }
     }
   }, [
     attachmentedFileCollectionData,
     isExtractionWithoutLoading,
     isExtractionLoading,
+    emailNotifyQuery,
+    showAlert,
   ]);
   return (
     <>
@@ -209,24 +288,30 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
               <ModalClose handleClose={handleClose} />
             </div>
           </Modal.Title>
+         
           <Modal.Body>
             <FileUploadWrapper>
               <div className="d-flex justify-content-center">
                 <Form onSubmit={handleAttachments}>
-                  <div>
-                    {/* <input type="file" id="file-upload" className="custom-file-input" multiple onChange={handleFileChange} /> */}
-                    <label for="file-upload" className="custom-file-upload">
-                      <span className="d-flex jusity-content-evenly">
-                        <IconFileSearch stroke={2} size={18} /> Select File
-                      </span>
-                    </label>
-                    <input
-                      id="file-upload"
-                      type="file"
-                      multiple
-                      onChange={handleFileChange}
-                    />
-                  </div>
+                  <Row>
+                    <div>
+                      <label
+                        htmlFor="file-upload"
+                        className="custom-file-upload"
+                      >
+                        <span className="d-flex justify-content-evenly">
+                          <IconFileSearch stroke={2} size={18} /> 
+                          <span className="px-1">Select File</span>
+                        </span>
+                      </label>
+                      <input
+                        id="file-upload"
+                        type="file"
+                        multiple
+                        onChange={handleFileChange}
+                      />
+                    </div>
+                  </Row>
                   <Row className="mt-2">
                     {progress.started && (
                       <>
@@ -234,25 +319,32 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                         <span>{progress.pc}%</span>
                       </>
                     )}
-                    {/* {msg && <span>{msg[0].fileName?msg[0].fileName:msg}</span>} */}
                   </Row>
                   <span>{selectedFile && selectedFile[0]?.name}</span>
                   <Row className="mt-4">
                     <Button
-                      variant="primary"
+                      // variant="primary"
+                      className="btn btn-block"
                       onClick={handleAttachments}
                       size="xl"
                     >
-                      <span className="d-flex jusity-content-evenly">
-                        <IconUpload size={18} stroke={2} />
-                        Upload
-                      </span>
+                        {isAttachmentProgressLoading ? (
+                            <Spinner size="sm" /> 
+                        ):
+                        (  
+                          <IconUpload size={20} stroke={2} />
+                        )}
+                          <span className="px-1">
+                            Upload
+                          </span>
                     </Button>
                   </Row>
                 </Form>
               </div>
             </FileUploadWrapper>
           </Modal.Body>
+
+          {/* {msg && <span>{msg[0].fileName?msg[0].fileName:msg}</span>} */}
         </Modal>
       )}
       <Modal show onHide={onClose} className="modal-lg">
@@ -279,11 +371,14 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                       variant="primary"
                       disabled={
                         isExtractionWithoutLoading === true ||
-                        isExtractionLoading === true
+                        isExtractionLoading === true || isSendNotifyLoading
                       }
+                      onClick={() => handleSentEmail()}
                     >
                       <span>
-                        <IconSend2 size={30} stroke={1.5} />
+                        {isSendNotifyLoading ? <Spinner size="lg" />:
+                          <IconSend2 size={30} />
+                        }
                         <h3>SEND</h3>
                       </span>
                     </Button>
@@ -303,12 +398,14 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                     name={"To"}
                     handleChange={handleChange}
                     data={emailNotifyQuery?.To}
+                    defaultValue={platformEmail}
                   />
                   {/* <CustomTextArea name={"To"} handleChange={handleChange} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
                   <CustomTextArea
                     name={"CC"}
                     handleChange={handleChange}
                     data={emailNotifyQuery?.CC}
+                    defaultValue={representativeEmail}
                   />
                   {/* <CustomTextArea name={"CC"} handleChange={handleChange} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
                   <CustomTextArea
@@ -323,11 +420,17 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                 <Col xs={1}></Col>
                 <Col xs={1}>
                   <div className="attach-icon">
-                    <Button variant="primary" size="xl">
+                    <Button
+                      variant="primary"
+                      size="xl"
+                      data-bs-toggle="tooltip"
+                      onClick={handleUpload}
+                      data-bs-placement="bottom"
+                      title={"Add Attachments"}
+                    >
                       <span>
                         <IconPaperclip
                           size={30}
-                          onClick={handleUpload}
                           className="paper-clip-rotate  mx-1"
                         />
                       </span>
@@ -341,7 +444,6 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                     textarea={true}
                     data={`${customerName} - Enrichment Completed for ${platformName}!`}
                   />
-                  {/* <CustomTextArea name={"Subject"} handleChange={handleChange} textarea={true} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
                 </Col>
               </Row>
               <Row className="d-flex mt-3">
@@ -355,7 +457,8 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                           FINDING POL POD PAIRS...
                         </span>
                       </div>
-                    ) : attachmentedFileCollectionData.length < 1  && isPolPodEnable? (
+                    ) : attachmentedFileCollectionData.length < 1 &&
+                      isPolPodEnable ? (
                       <div className="d-flex justify-content-center mt-1 ">
                         <b style={{ fontFamily: "monospace" }}>
                           NO POL-POD PAIRS FOUND
@@ -500,9 +603,29 @@ const Wrapper = styled.div`
   }
 `;
 
+// const FileUploadWrapper = styled.div`
+//   input[type="file"] {
+//     display: none;
+//   }
+
+//   .custom-file-upload {
+//     background-color: #04246a;
+//     color: white;
+//     border: 1px solid #ccc;
+//     display: inline-block;
+//     padding: 6px 12px;
+//     cursor: pointer;
+//     justify-content: center;
+//     border-radius: 5px;
+//   }
+// `;
 const FileUploadWrapper = styled.div`
   input[type="file"] {
     display: none;
+  }
+
+  .icon-wrapper{
+    position: absolute;
   }
 
   .custom-file-upload {
@@ -516,4 +639,5 @@ const FileUploadWrapper = styled.div`
     border-radius: 5px;
   }
 `;
+
 export default EmailDraft;

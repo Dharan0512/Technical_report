@@ -24,19 +24,6 @@ const successNotify = (str) => {
 
 const GanttChart = ({ data, context }) => {
   const ganttContainer = useRef(null);
-  // const [tasksPerPage, setTasksPerPage] = useState(null);
-  // common api value = listDataApi,listQueryForFilter,listDataList,listDataListCount,isLoading,showGanttAlert,showGanttError
-  // const {
-  //   roadmapListDataApi,
-  //   projectListQuery,
-  //   roadmapDataList,
-  //   roadmapDataListCount,
-  //   isRoadmapListLoading,
-  //   showGanttAlert,
-  //   showGanttError,
-  // } = useRoadmapContext();
-  // roadmap context values:
-  // const projectListQuery = {}
   const showGanttAlert = false;
   const showGanttError = false;
   const {
@@ -67,7 +54,6 @@ const GanttChart = ({ data, context }) => {
   );
   const [activeHeight, setActiveHeight] = useState(false);
 
-  // console.log("heights chart",height,chartHeight)
   const containerWidth = ganttContainer.offsetWidth;
 
   const containerHeight = ganttContainer.offsetHeight;
@@ -443,7 +429,8 @@ const GanttChart = ({ data, context }) => {
         scrollY: -ganttContainer.current.scrollTop,
       }).then((canvas) => {
         canvas.toBlob((blog) => {
-          download(blog, "gantt_chart.png");
+          0.
+          (blog, "gantt_chart.png");
         });
         // reset the containers scroll position
         ganttContainer.current.scrollTop = 0;

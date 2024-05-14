@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Form } from 'react-bootstrap';
 import styled from 'styled-components';
-const CustomTextArea = ({name,handleChange,textarea,data}) => {
+const CustomTextArea = ({name,handleChange,textarea,data,defaultValue}) => {
+ 
   return (
     <>
     <Wrapper>
@@ -13,6 +14,8 @@ const CustomTextArea = ({name,handleChange,textarea,data}) => {
       name={name}
       value={data}
       onChange={(e) => handleChange(e)}
+      onKeyDown={(e)=>handleChange(e)}
+      defaultValue={defaultValue}
       // contentEditable={!textarea}
       readOnly={textarea}
     />

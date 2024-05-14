@@ -483,7 +483,7 @@ const EnrichmentReports = () => {
           />
         </Col>
       </Row>
-      <TitleHeader title={"ACTIVITY DATE RANGE"} />
+      <TitleHeader title={"CREATED DATE RANGE"} />
        <Row style={{ gap: "20px", width: "50%", marginLeft: "10px" }}>
         <Col>
             <label htmlFor="fromDate">FromDate</label>

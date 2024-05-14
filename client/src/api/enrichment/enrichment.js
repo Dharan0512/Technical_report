@@ -95,7 +95,7 @@ export const enrichmentApi = {
     teamsListAPI: ()=>{
       return `/api/apienrichment/teams`
     },
-    sendNotificationAPI: ()=>{
+    sendTemplateRequestAPI: ()=>{
       return `/api/apienrichment/notification`
     },
     // dummy audit logs
@@ -107,6 +107,9 @@ export const enrichmentApi = {
     },
     getNotifyAttachmentAPI: ()=>{
       return `/api/apienrichment/pairs/notify/extraction`
+    },
+    sendNotifyDraftAPI:()=>{
+      return `/api/apienrichment/notify/send`
     }
 }
 

@@ -147,6 +147,9 @@ import {
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC_BEGIN,
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC,
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC_ERROR,
+  SEND_NOTIFY_DRAFT_BEGIN,
+  SEND_NOTIFY_DRAFT,
+  SEND_NOTIFY_DRAFT_ERROR,
 } from "./enrichmentAction";
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
@@ -240,6 +243,7 @@ export const initialState = {
   emailNotifyQuery:{},
   isExtractionWithoutLoading: false,
   isExtractionLoading: false,
+  isSendNotifyLoading:false
 };
 
 // const localhost = "http://localhost:4000";
@@ -1955,7 +1959,7 @@ const EnrichmentProvider = ({ children }) => {
       dispatch({ type: SEND_NOTIFICATION_BEGIN,payload: {...state,}});
 
       const response = await axiosInstance.post(
-        enrichmentApi.sendNotificationAPI(),
+        enrichmentApi.sendTemplateRequestAPI(),
         { crossdomain: true }
       );
 
@@ -2111,6 +2115,57 @@ const EnrichmentProvider = ({ children }) => {
   }
 };
 
+
+const sendNotifyEmailDraft = async (query)=>{
+  console.log("sendNotifyEmailDraft", query);
+    try {
+      dispatch({ type: SEND_NOTIFY_DRAFT_BEGIN,payload: {...state,}});
+
+      const response = await axiosInstance.post(
+        enrichmentApi.sendNotifyDraftAPI(),query,
+      );
+      let data = response.data;
+      let message;
+      if(response.status === 200){
+        message = "EmailOutbox Queue"
+      }
+      if(response.status === 201){
+        message = "Notification sent successfully."
+      }
+        dispatch({
+          type: SEND_NOTIFY_DRAFT,
+          payload: {
+            ...state,
+            data,
+            message,
+          },
+        });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } catch (error) {
+
+      console.error("report product 0:", error);
+
+      const errorMsg = error.response.data;
+
+      dispatch({
+        type: SEND_NOTIFY_DRAFT_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+}
+
+
+
   const handleReduceElement = (array,value) => {
     console.log("handleReduceElement",array,value)
     if(typeof value === Number){
@@ -2119,6 +2174,7 @@ const EnrichmentProvider = ({ children }) => {
       dispatch({ type: CLEAR_VALUES,payload: {...state,arrayData:value,target:array}});
     }
   }
+
 
   const contextValue = useMemo(
     () => ({
@@ -2190,7 +2246,8 @@ const EnrichmentProvider = ({ children }) => {
       handleValueChange,
       uploadNotifyAttachment,
       getPolPodNotifyAttachment,
-      handleReduceElement
+      handleReduceElement,
+      sendNotifyEmailDraft
     }),
     [
       state,
@@ -2259,7 +2316,8 @@ const EnrichmentProvider = ({ children }) => {
       handleValueChange,
       uploadNotifyAttachment,
       getPolPodNotifyAttachment,
-      handleReduceElement
+      handleReduceElement,
+      sendNotifyEmailDraft
     ]
   );
   return (

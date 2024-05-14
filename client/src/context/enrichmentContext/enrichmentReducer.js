@@ -181,6 +181,9 @@ import {
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC_BEGIN,
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC,
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC_ERROR,
+  SEND_NOTIFY_DRAFT,
+  SEND_NOTIFY_DRAFT_BEGIN,
+  SEND_NOTIFY_DRAFT_ERROR,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -1452,6 +1455,32 @@ const enrichmentReducer = (state, action) => {
     return {
       ...state,
       isExtractionWithoutLoading: false,
+    }
+  }
+
+  if(action.type === SEND_NOTIFY_DRAFT_BEGIN){
+    return{
+      ...state,
+      isSendNotifyLoading: true
+    }
+  }
+  if(action.type === SEND_NOTIFY_DRAFT){
+    return{
+      ...state,
+      isSendNotifyLoading: false,
+      showAlert: true,
+      setColor: "green",
+      alertMsg: [action.payload.message],
+      emailNotifyQuery:{}
+    }
+  }
+  if(action.type === SEND_NOTIFY_DRAFT_ERROR){
+    return{
+      ...state,
+      isSendNotifyLoading: false,
+      showAlert: true,
+      setColor: "red",
+      alertMsg: [action.payload.errorMsg],
     }
   }
 

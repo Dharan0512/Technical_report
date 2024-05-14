@@ -1394,7 +1394,7 @@ const updateEnrichmentNotification = async (req, res) => {
     const errorMsg = error.response.data.errors;
     res.status(status).json(errorMsg);
   } 
-}
+};
 
 const downloadNotifyAttachment = async (req, res) => {
   const response = await retrieverAuthToken();
@@ -1471,6 +1471,32 @@ const uploadNotifyAttachment = async (req, res) => {
   } 
 };
 
+const sendEnrichmentNotification = async (req, res) => {
+    const body = JSON.stringify(req.body);
+    const requestId = 148;
+  try {
+    const response = await retrieverAuthToken();
+    const apiResponse = await axios.post(
+      `https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apienrichments/Completed/emails`,
+      body,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${response.access_token}`,
+        },
+      },
+      {
+        httpsAgent: { rejectUnauthorized: true},
+      }
+    );
+    console.log("response", apiResponse.data);
+    res.status(200).json(apiResponse.data);
+  } catch (error) {
+    const status = error.response.status;
+    const errorMsg = error.response.data.errors;
+    res.status(status).json(errorMsg);
+  } 
+}
 export {
   getEnrichmentRequest,
   getEnrichmentRequestDummy,
@@ -1516,5 +1542,6 @@ export {
   getEnrichmentReports,
   updateEnrichmentNotification,
   uploadNotifyAttachment,
-  downloadNotifyAttachment
+  downloadNotifyAttachment,
+  sendEnrichmentNotification
 };
