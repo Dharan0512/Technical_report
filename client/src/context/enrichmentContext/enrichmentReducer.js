@@ -374,7 +374,7 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       projectFilterPartner: [],
-      projectFilterPartnerCode: []
+      projectFilterPartnerCode: [],
     }
   }
 
@@ -382,6 +382,7 @@ const enrichmentReducer = (state, action) => {
   
     return{
       ...state,
+      teamFilterOption:action.payload.teamFilterOption,
       loaScopeFilterOption: action.payload.loaScopeOption,
       statusFilterOption: action.payload.statusOption,
     }

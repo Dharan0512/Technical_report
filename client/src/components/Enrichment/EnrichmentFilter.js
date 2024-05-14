@@ -11,6 +11,7 @@ import {
   getPreviousDate,
 } from "../../utils/formatedDates";
 import { InfoAlert } from "../Common/Alert";
+import { useProjectContext } from "../../context/projectContext/projectContext";
 
 const EnrichmentFilter = () => {
     const {
@@ -20,7 +21,8 @@ const EnrichmentFilter = () => {
     ProjectSearchFilter,
     loaScopeFilterOption,
     statusFilterOption,
-    enrichmentFilterListOption
+    enrichmentFilterListOption,
+    teamFilterOption
   } = useEnrichmentContext();
   const today = new Date();
   const [valueFrom, onChangeFrom] = useState(new Date());
@@ -37,6 +39,11 @@ const EnrichmentFilter = () => {
   const [getLastSixMonth, setGetPreviousDateState] = useState(getPreviousDate(6, "month"));
   const [getNextSixMonth, setGetNextDateState] = useState(getNextDate(6, "month"));
   const defaultOption = { value: "", label: "-" };
+  const enrichmentTeams = teamFilterOption.map((id) => ({
+      value: id.id,
+      label: id.name,
+      // order: id.order,
+    }))
   const statusDefault = [
     { value: 10, label: "To be Validated" },
     { value: 20, label: "In-Progress" },
@@ -368,19 +375,19 @@ const EnrichmentFilter = () => {
     return text;
   }
 
-  const loaScopeOptionList = [defaultOption,...loaScopeFilterOption.map((id)=>{
+  const loaScopeOptionList = loaScopeFilterOption.map((id)=>{
     return {
     value: id.id,
     label: id.name
   }
-})]
+})
 
-  const statusOptionList = [defaultOption,...statusFilterOption.map((id)=>{
+  const statusOptionList = statusFilterOption.map((id)=>{
     return {
     value: id.id,
     label: id.name
   }
-})]
+})
 
 useEffect(()=>{
   enrichmentFilterListOption()
@@ -400,7 +407,7 @@ useEffect(() => {
   return (
     <Card className="mt-3">
       <Row>
-        {/* <Col>Milestone</Col> */}
+        <Col>Team</Col>
         <Col>Partner</Col>
         <Col>Platform</Col>
         <Col>LOA Scope</Col>
@@ -408,6 +415,21 @@ useEffect(() => {
         <Col xs={2} style={{ display: "inline-block", width: "3%" }}></Col>
       </Row>
       <Row>
+        {/* Team dropdown */}
+        <Col>
+          <Select
+            // defaultValue={selectedOption}
+            // onChange={setSelectedOption}
+            styles={customStyles}
+            onChange={(newValue, type) => handleChanges(newValue, type)}
+            // onInputChange={(newValue)=>setInputValue(newValue)}
+            options={enrichmentTeams}
+            placeholder={"Search.."}
+            name="Team"
+            isSearchable
+            isClearable
+          />
+        </Col>
         {/* partner dropdown */}
         <Col>
           <Select

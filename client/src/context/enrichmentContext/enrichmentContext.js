@@ -196,6 +196,7 @@ export const initialState = {
   laraPartnerData: [],
   laraPartnerIsNext: false,
   // projectFilterPlaform: [],
+  teamFilterOption:[],
   loaScopeFilterOption: [],
   statusFilterOption: [],
   setter: {},
@@ -558,10 +559,12 @@ const EnrichmentProvider = ({ children }) => {
   const enrichmentFilterListOption = async () => {
     // dispatch({type: GET_ENRICHMENT_FILTER_OPTION_BEGIN});
     try {
-      const [LoaScopeOption, StatusOption] = await Promise.all([
+      const [TeamOption,LoaScopeOption, StatusOption] = await Promise.all([
+        axiosInstance.get(enrichmentFilterListApi.optionTeamStatusFilter()),
         axiosInstance.get(enrichmentFilterListApi.optionLoaScopeFilter()),
         axiosInstance.get(enrichmentFilterListApi.optionStatusFilter()),
       ]);
+      const teamFilterOption = TeamOption.data;
       const loaScopeOption = LoaScopeOption.data.data;
       const statusOption = StatusOption.data.data;
 
@@ -569,6 +572,7 @@ const EnrichmentProvider = ({ children }) => {
         type: GET_ENRICHMENT_FILTER_OPTION,
         payload: {
           ...state,
+          teamFilterOption,
           loaScopeOption,
           statusOption,
         },

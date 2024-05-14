@@ -904,6 +904,11 @@ h2 {
   clip-path: inset(0 3ch 0 0);
   animation: l 1s steps(4) infinite;
 }
+.title-close{
+  position: absolute;
+  right: -8px;
+  top: 1px;
+}
 
 @keyframes l {
   to {

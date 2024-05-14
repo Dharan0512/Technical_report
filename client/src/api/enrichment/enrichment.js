@@ -123,6 +123,9 @@ export const enrichmentReportsApi = {
 }
 
 export const enrichmentFilterListApi = {
+  optionTeamStatusFilter: ()=>{
+    return `api/apienrichment/teams`
+  },
    optionLoaScopeFilter: ()=>{
       return `api/projects/loastatuses`
     },

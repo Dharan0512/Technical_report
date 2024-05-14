@@ -21,6 +21,8 @@ import {
   IconDownload,
   IconFileSearch,
   IconFileTypePng,
+  IconFile,
+  IconCloudUpload,
   IconPaperclip,
   IconSend2,
   IconSquareRoundedXFilled,
@@ -90,23 +92,43 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     userId: getUserId(),
   });
 
+  // start
+  const [imageSrc, setImageSrc] = useState(null);
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setImageSrc(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeUpload = () => {
+    // setImageSrc(null);
+    setSelectedFile(null);
+  };
+  // end
+
   const handleFileChange = (event) => {
     console.log("handleFileChanges", event.target.files[0].name);
     setSelectedFile(event.target.files);
   };
 
   const handleAttachments = async () => {
+    console.log("Uploading file:", selectedFile);
     if (!selectedFile) {
       notify("Please select a file", "red");
       return;
     }
-    console.log("Uploading file:", selectedFile);
     const fd = new FormData();
     // for(let i =0; i<selectedFile.length; i++){
     //   fd.append(`file${i+1}`, selectedFile[i]);
     // }
-    fd.append("file", selectedFile[0]);
     setMsg("Uploading...");
+    fd.append("file", selectedFile[0]);
     try {
       uploadNotifyAttachment(fd);
       setMsg("reponse");
@@ -120,7 +142,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   };
   const handleClose = () => {
     setHandleModal(false);
-    setSelectedFile(null)
+    setSelectedFile(null);
   };
 
   function convertInput(input) {
@@ -281,19 +303,21 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
             <div className="d-flex justify-content-between align-items-center">
               <div
                 style={{ marginLeft: "auto", marginRight: "auto" }}
-                className="mt-3"
+                className="mt-3 title"
               >
                 <h2>UPLOAD FILE</h2>
-              </div>
+              <div className="title-close">
               <ModalClose handleClose={handleClose} />
+              </div>
+              </div>
             </div>
           </Modal.Title>
-         
-          <Modal.Body>
+
+          <Modal.Body className="p-0">
             <FileUploadWrapper>
               <div className="d-flex justify-content-center">
                 <Form onSubmit={handleAttachments}>
-                  <Row>
+                  {/* <Row>
                     <div>
                       <label
                         htmlFor="file-upload"
@@ -311,7 +335,113 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                         onChange={handleFileChange}
                       />
                     </div>
+                  </Row> */}
+                    {selectedFile === null && (
+                  <Row style={{width:"100"}}>
+                      <label
+                        htmlFor="file-upload"
+                        className="custom-file-upload"
+                      >
+                        <div className="image-upload-wrap">
+                          <input
+                            id="file-upload"
+                            // className="file-upload-input"
+                            type="file"
+                            multiple
+                            onChange={handleFileChange}
+                            // accept="image/*"
+                          />
+                          <div className="drag-text">
+                            <div className="">
+                              <IconFile
+                                size={60}
+                                color="#5E5E5E"
+                                stroke={1.5}
+                                className="icon-wrapper"
+                              />
+                              <span className="icon-wrapper-circle">
+                                <IconCloudUpload
+                                  size={12}
+                                  color="white"
+                                  className="icon-wrapper-2"
+                                />
+                              </span>
+                            </div>
+                            <div className="mt-3">
+                              <b>
+                                <u>Select add Image</u>
+                              </b>
+                            </div>
+                          </div>
+                        </div>
+                      </label>
                   </Row>
+                    )}
+                    {selectedFile && (
+                      <>
+                        <Row className="mt-4" style={{width:"110%"}}>
+                          <div className="d-flex justify-content-center">
+                            {/* <div className="file-upload-content"> */}
+                              <Card
+                                className="px-6 pb-2 pt-2"
+                                style={{
+                                  backgroundColor: "#CCCCCC",
+                                  border: "2px solid lightgrey",
+                                  cursor: "pointer",
+                                  paddingLeft: "1rem !important"
+                                }}
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                              >
+                                <div
+                                  className="row d-flex justify-content-between"
+                                  style={{ alignItems: "center" }}
+                                >
+                                  <div className="col-auto">
+                                    {handleFileExtensionIcon("pdf")}
+                                    <div
+                                    className="top-0 end-0 me-1"
+                                    style={{
+                                      cursor: "pointer",
+                                      position: "absolute",
+                                    }}
+                                    onClick={() => removeUpload()}
+                                  >
+                                    <IconSquareRoundedXFilled
+                                      size={20}
+                                      fill="red"
+                                    />
+                                  </div>
+                                  </div>
+                                  <div className="col">
+                                    <span style={{display:"inline-block"}}>
+                                      <i>
+                                        {truncateText(selectedFile[0].name, 5)}
+                                      </i>
+                                    </span>
+                                  </div>
+                                </div>
+                              </Card>
+                          </div>
+                        </Row>
+                        {/* <Row>
+                          <div className="d-flex justify-content-center">
+                            <div className="image-title-wrap">
+                              <Button
+                                type="button"
+                                onClick={removeUpload}
+                                className="remove-image"
+                              >
+                                Remove{" "}
+                                <span className="image-title">
+                                  Uploaded Image
+                                </span>
+                              </Button>
+                            </div>
+                          </div>
+                        </Row> */}
+                      </>
+                    )}
                   <Row className="mt-2">
                     {progress.started && (
                       <>
@@ -320,24 +450,22 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                       </>
                     )}
                   </Row>
-                  <span>{selectedFile && selectedFile[0]?.name}</span>
-                  <Row className="mt-4">
-                    <Button
-                      // variant="primary"
-                      className="btn btn-block"
-                      onClick={handleAttachments}
-                      size="xl"
-                    >
+                  <Row className="mt-3">
+                    <div className="d-flex justify-content-center">
+                      <Button
+                        // variant="primary"
+                        className="btn btn-block"
+                        onClick={handleAttachments}
+                        size="xl"
+                      >
                         {isAttachmentProgressLoading ? (
-                            <Spinner size="sm" /> 
-                        ):
-                        (  
+                          <Spinner size="sm" />
+                        ) : (
                           <IconUpload size={20} stroke={2} />
                         )}
-                          <span className="px-1">
-                            Upload
-                          </span>
-                    </Button>
+                        <span className="px-1">Upload</span>
+                      </Button>
+                    </div>
                   </Row>
                 </Form>
               </div>
@@ -371,14 +499,17 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                       variant="primary"
                       disabled={
                         isExtractionWithoutLoading === true ||
-                        isExtractionLoading === true || isSendNotifyLoading
+                        isExtractionLoading === true ||
+                        isSendNotifyLoading
                       }
                       onClick={() => handleSentEmail()}
                     >
                       <span>
-                        {isSendNotifyLoading ? <Spinner size="lg" />:
+                        {isSendNotifyLoading ? (
+                          <Spinner size="lg" />
+                        ) : (
                           <IconSend2 size={30} />
-                        }
+                        )}
                         <h3>SEND</h3>
                       </span>
                     </Button>
@@ -624,19 +755,90 @@ const FileUploadWrapper = styled.div`
     display: none;
   }
 
-  .icon-wrapper{
+  .icon-wrapper {
+    display: inline-block;
+    background-color: #fefefe;
+  }
+  .icon-wrapper-circle {
+    width: 20px; /* Adjust size as needed */
+    height: 20px; /* Adjust size as needed */
+    background-color: #04246a; /* Background color of the circle */
+    border-radius: 50%; /* Make the element round */
+    display: flex;
+    justify-content: center;
+    align-items: center;
     position: absolute;
+    left: 229px;
+    bottom: 62px;
+  }
+  .icon-wrapper-2 {
+    color: white;
   }
 
-  .custom-file-upload {
-    background-color: #04246a;
-    color: white;
-    border: 1px solid #ccc;
-    display: inline-block;
-    padding: 6px 12px;
+  .image-upload-wrap {
+    margin-top: 20px;
+    border: 1px dashed #5e5e5e;
+    position: relative;
+  }
+
+  .image-dropping,
+  .image-upload-wrap:hover {
+    border: 1px dashed #5e5e5e;
+  }
+
+  .image-title-wrap {
+    padding: 0 15px 15px 15px;
+    color: #222;
+  }
+
+  .drag-text {
+    text-align: center;
+    width: 450px;
+    padding: 25px 50px;
+  }
+
+  .drag-text h3 {
+    font-weight: 100;
+    text-transform: uppercase;
+    color: #5e5e5e;
+    padding: 60px 0;
+  }
+
+  .file-upload-image {
+    max-height: 200px;
+    max-width: 200px;
+    margin: auto;
+    padding: 20px;
+  }
+
+  .card{
+    padding-right:10px
+  }
+  .remove-image {
+    width: 200px;
+    margin: 0;
+    color: #fff;
+    background: #cd4535;
+    border: none;
+    padding: 10px;
+    border-radius: 4px;
+    border-bottom: 4px solid #b02818;
+    transition: all 0.2s ease;
+    outline: none;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .remove-image:hover {
+    background: #c13b2a;
+    color: #ffffff;
+    transition: all 0.2s ease;
     cursor: pointer;
-    justify-content: center;
-    border-radius: 5px;
+  }
+
+  .remove-image:active {
+    border: 0;
+    transition: all 0.2s ease;
   }
 `;
 
