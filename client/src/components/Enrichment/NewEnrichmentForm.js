@@ -725,10 +725,10 @@ const NewEnrichmentForm = ({ onClose }) => {
       navigate(`/enrichment/show/${newEnrichmentRequestId}`);
     }
   }, [newEnrichmentRequestId]);
-  // useEffect(()=>{
-  //   setAuthorizedApi(authorizedList)    
-  //   console.log("authorizedApi:",authorizedApi,authorizedList)
-  // },[authorizedList])
+  useEffect(()=>{
+    setAuthorizedApi(authorizedList)    
+    console.log("authorizedApi:",authorizedApi,authorizedList)
+  },[authorizedList])
   return (
     <>
       <Modal
@@ -1622,7 +1622,7 @@ const NewEnrichmentForm = ({ onClose }) => {
 
                     <div className={`badges-list`}>
                       {selectedPlatform &&
-                        authorizedApi.map(
+                        authorizedApi?.map(
                           (platform, platformIndex) => (
                             // platform.name === "Routing Finder" ? (
                             //   <span

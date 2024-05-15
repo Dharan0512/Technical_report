@@ -317,25 +317,6 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
             <FileUploadWrapper>
               <div className="d-flex justify-content-center">
                 <Form onSubmit={handleAttachments}>
-                  {/* <Row>
-                    <div>
-                      <label
-                        htmlFor="file-upload"
-                        className="custom-file-upload"
-                      >
-                        <span className="d-flex justify-content-evenly">
-                          <IconFileSearch stroke={2} size={18} /> 
-                          <span className="px-1">Select File</span>
-                        </span>
-                      </label>
-                      <input
-                        id="file-upload"
-                        type="file"
-                        multiple
-                        onChange={handleFileChange}
-                      />
-                    </div>
-                  </Row> */}
                     {selectedFile === null && (
                   <Row style={{width:"100"}}>
                       <label
@@ -472,8 +453,6 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
               </div>
             </FileUploadWrapper>
           </Modal.Body>
-
-          {/* {msg && <span>{msg[0].fileName?msg[0].fileName:msg}</span>} */}
         </Modal>
       )}
       <Modal show onHide={onClose} className="modal-lg">
@@ -555,6 +534,11 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                     <Button
                       variant="primary"
                       size="xl"
+                      disabled={
+                        isExtractionWithoutLoading === true ||
+                        isExtractionLoading === true ||
+                        isSendNotifyLoading
+                      }
                       data-bs-toggle="tooltip"
                       onClick={handleUpload}
                       data-bs-placement="bottom"

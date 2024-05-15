@@ -153,6 +153,7 @@ header{
 .navbar {
  padding: 0;
  background-color: #ffffff;
+ z-index: 120;
 }
 
 .niya-logo{

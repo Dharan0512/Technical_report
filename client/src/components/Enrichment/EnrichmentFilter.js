@@ -83,10 +83,12 @@ const EnrichmentFilter = () => {
   const handleChange = (newValue, type) => {
     let multiFilter = "";
     console.log("handleChange loa.....",newValue,type)
-    if (type.name === "partner" || type.name === "Status") {
+    if (type.name === "partner" || type.name === "Status" || type.name === "Team") {
       newValue.forEach((id) => {
+        console.log("newValue each:",id)
         multiFilter += id.value + ",";
       });
+
       handleChangeFilter({ value: multiFilter, type: type.name });
     } else if (type.name === "sortDate") {
       if (type.action === "clear") {
@@ -418,15 +420,13 @@ useEffect(() => {
         {/* Team dropdown */}
         <Col>
           <Select
-            // defaultValue={selectedOption}
-            // onChange={setSelectedOption}
             styles={customStyles}
-            onChange={(newValue, type) => handleChanges(newValue, type)}
+            onChange={(newValue, type) => handleChange(newValue, type)}
             // onInputChange={(newValue)=>setInputValue(newValue)}
             options={enrichmentTeams}
             placeholder={"Search.."}
             name="Team"
-            isSearchable
+            isMulti
             isClearable
           />
         </Col>
@@ -453,7 +453,7 @@ useEffect(() => {
         <Col>
           <Select
             // defaultValue={selectedOption}
-            onChange={(newValue, type) => handleChanges(newValue, type)}
+            onChange={(newValue, type) => handleChange(newValue, type)}
             onInputChange={(newValue, meta) =>
               handleApiType(newValue, meta, "Platform")
             }

@@ -18,6 +18,7 @@ import GetSecret from "./helpers/secretManager.js";
 import enrichmentRoutes  from "./modules/enrichment/enrichment.routes.js"
 import projectRoutes from "./modules/projects/projects.routes.js"
 import authRoutes from "./modules/auth/auth.route.js"
+import routeConnector from "./modules/common/routeConnector.js"
 dotenv.config();
 const localhost = "127.0.0.1";
 const hostServer = "10.30.99.160";
@@ -115,11 +116,13 @@ app.use(cors());
 
 // connect route with the server path
 // projects route
-app.use("/api/projects",projectRoutes);
+// app.use("/api/projects",projectRoutes);
 // enrichment route
-app.use("/api",enrichmentRoutes);
+app.use("/api",routeConnector);
 // auth routes
-app.use("/api/auth",authRoutes);
+// app.use("/api/auth",authRoutes);
+// parthers route
+
 
 app.get("/apis", async (req, res) => {
   // logger.info('API request received',{path: req.path, method: req.method})
