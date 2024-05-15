@@ -9,7 +9,8 @@
     "start-dev": "nodemon server/src/proxy.js",
     "demo": "nodemon server/src/demo.js",
     "build": "cross-env GENERATE_SOURCEMAP=false cd client && npm install --no-progress && npm run build",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "jenkins-build": "ls -la && npm install && mv node_modules src/ && cp package.json src/ && cp package-lock.json src/"
   },
   "repository": {
     "type": "git",

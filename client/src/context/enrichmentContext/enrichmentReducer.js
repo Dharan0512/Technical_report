@@ -1375,6 +1375,9 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       isTemplateLoading: false,
+      showAlert: true,
+      setColor: "red",
+      alertMsg: action.payload.errorMsg,
     }
   }
 

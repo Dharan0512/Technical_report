@@ -1,8 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { Button, Card, Dropdown, Form, Modal, Spinner, Table } from "react-bootstrap";
+import {
+  Button,
+  Card,
+  Dropdown,
+  Form,
+  Modal,
+  Spinner,
+  Table,
+} from "react-bootstrap";
 import DescriptonList from "../Common/Description/DescriptonList";
 import Description from "../Common/Description/Description";
-import notifyBell from "../../assets/audio/notify-bell.mp3"
+import notifyBell from "../../assets/audio/notify-bell.mp3";
 import {
   IconBellFilled,
   IconBellRingingFilled,
@@ -22,7 +30,10 @@ import {
   IconCircleCheckFilled,
 } from "@tabler/icons-react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleCheck, faCircleXmark } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCircleCheck,
+  faCircleXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import CreateAPCodeModal from "./CreateAPCodeModal";
 import SkeletonLoading from "../Common/SkeletonLoading";
 import { useParams } from "react-router-dom";
@@ -52,8 +63,13 @@ const notify = (message, type = null) => {
 };
 
 export const EnrichmentInformationCard = ({ title }) => {
-  const { getEnrichmentIdData, isInProgress, isEnrichmentInfoLoading,isLoading,setColor } =
-    useEnrichmentContext();
+  const {
+    getEnrichmentIdData,
+    isInProgress,
+    isEnrichmentInfoLoading,
+    isLoading,
+    setColor,
+  } = useEnrichmentContext();
   const {
     id,
     customerName,
@@ -67,7 +83,7 @@ export const EnrichmentInformationCard = ({ title }) => {
     loaCreationDate,
     loaSignedDate,
   } = getEnrichmentIdData;
-  const { hasPermission,hasAnyPermission } = useAuthValidator();
+  const { hasPermission, hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasPermission("PROJECTS_FULLACCESS");
   const [isHover, setIsHover] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -79,9 +95,9 @@ export const EnrichmentInformationCard = ({ title }) => {
     setIsHover(false);
   };
 
-  const handleEditForm = ()=>{
-    setShowModal(true)
-  }
+  const handleEditForm = () => {
+    setShowModal(true);
+  };
   let statusText;
   switch (status) {
     case "In-progress":
@@ -115,23 +131,26 @@ export const EnrichmentInformationCard = ({ title }) => {
     );
   };
 
-  useEffect(() => {
-  }, [isInProgress]);
+  useEffect(() => {}, [isInProgress]);
   return (
     <>
-    {showModal && <EditForm onClose={()=>{setShowModal(false)}}/>}
-      <Card  onMouseOver={handleIsHover}  onMouseOut={handleIsHoverOut}>
+      {showModal && (
+        <EditForm
+          onClose={() => {
+            setShowModal(false);
+          }}
+        />
+      )}
+      <Card onMouseOver={handleIsHover} onMouseOut={handleIsHoverOut}>
         <Card.Title>
           <div className="d-flex justify-content-between">
-              <h3 className="titles">{title}</h3>
-              {isHover && (
-                hasProjectFullAccess ? (
-                    <IconEdit onClick={handleEditForm} className={"icon-eye"}/>
-                ) :
-                (
-                    <IconEdit className="icon-eye-disabled" />
-                )
-              )}
+            <h3 className="titles">{title}</h3>
+            {isHover &&
+              (hasProjectFullAccess ? (
+                <IconEdit onClick={handleEditForm} className={"icon-eye"} />
+              ) : (
+                <IconEdit className="icon-eye-disabled" />
+              ))}
           </div>
         </Card.Title>
         <Card.Body>
@@ -272,7 +291,7 @@ export const CustomerApCode = ({ title }) => {
         size="md"
         style={{ borderRadius: "4px" }}
         onClick={handleModal}
-        disabled={getEnrichmentIdData.status==="Cancelled"}
+        disabled={getEnrichmentIdData.status === "Cancelled"}
       >
         <IconSquareRoundedPlusFilled size={15} />
         &nbsp;CREATE/ADD
@@ -413,7 +432,7 @@ export const DataExtraction = ({ title }) => {
     loaScope,
     status,
     createdAt,
-     updatedAt,
+    updatedAt,
     loaCreationDate,
     loaSignedDate,
     platformApCode,
@@ -426,18 +445,18 @@ export const DataExtraction = ({ title }) => {
   const [validated, setValidated] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isPolPodLoading, setIsPolPodLoading] = useState(false);
-  const [isFileDownload,setIsFileDownload] = useState(false)
+  const [isFileDownload, setIsFileDownload] = useState(false);
 
   const checkMandatoryFields = () => {
     return customerValue && customerValue.length > 3 ? true : false;
   };
   // enrichmentExtractBpCodes({Name: customerName,Country:"India",UserId:1001,RequestId: id})
   const downloadExcel = async () => {
-    setIsFileDownload(false)
+    setIsFileDownload(false);
     if (checkMandatoryFields && customerValue) {
       try {
-        setValidated(false)
-        setIsLoading(true)
+        setValidated(false);
+        setIsLoading(true);
         const response = await axios.get(
           "http://localhost:4000/api/apienrichment/codes/extraction",
           {
@@ -458,8 +477,8 @@ export const DataExtraction = ({ title }) => {
           blob,
           `List of Extraction BP Codes_${customerName.toLowerCase()}.xlsx`
         );
-        setIsLoading(false)
-        setIsFileDownload(false)
+        setIsLoading(false);
+        setIsFileDownload(false);
       } catch (error) {
         // notify(error.response.data,"red")
         console.error("Error downloading Excel file:", error);
@@ -471,20 +490,20 @@ export const DataExtraction = ({ title }) => {
           const jsonError = JSON.parse(text);
           notify(jsonError.errors[0], "red");
         };
-        setIsLoading(false)
+        setIsLoading(false);
         reader.readAsText(error.response.data);
       }
     } else {
       setValidated(true);
-      setIsFileDownload(false)
+      setIsFileDownload(false);
     }
   };
 
   const downloadPolPodExcell = async () => {
     if (isPolPodEnable) {
       if (platformApCode && customerApCode) {
-          setIsFileDownload(false)
-          setIsPolPodLoading(true)
+        setIsFileDownload(false);
+        setIsPolPodLoading(true);
         try {
           const response = await axios.get(
             "http://localhost:4000/api/apienrichment/pairs/extraction",
@@ -507,21 +526,21 @@ export const DataExtraction = ({ title }) => {
             blob,
             `List of POLPOD Extraction_${customerName.toLowerCase()}.xlsx`
           );
-          setIsFileDownload(true)
-          setIsPolPodLoading(false)
+          setIsFileDownload(true);
+          setIsPolPodLoading(false);
         } catch (error) {
           console.error("Error downloading POL-POD Excel file:", error);
-        // Assuming error.response.data is a blob
+          // Assuming error.response.data is a blob
           const reader = new FileReader();
-          setIsPolPodLoading(false)
+          setIsPolPodLoading(false);
           reader.onload = function () {
-          const text = reader.result; // This will be the blob data as a string
+            const text = reader.result; // This will be the blob data as a string
 
-          console.log("Blob data:", text, JSON.parse(text));
-          const jsonError = JSON.parse(text);
-          notify(jsonError.errors[0], "red");
-        };
-        reader.readAsText(error.response.data);
+            console.log("Blob data:", text, JSON.parse(text));
+            const jsonError = JSON.parse(text);
+            notify(jsonError.errors[0], "red");
+          };
+          reader.readAsText(error.response.data);
         }
       } else {
         if (!platformApCode && !customerApCode) {
@@ -559,11 +578,11 @@ export const DataExtraction = ({ title }) => {
     setShowModal(false);
   };
 
-  useEffect(()=>{
-    if(!isLoading && isFileDownload){
-      setShowModal(false)
+  useEffect(() => {
+    if (!isLoading && isFileDownload) {
+      setShowModal(false);
     }
-  },[isLoading])
+  }, [isLoading]);
   return (
     <>
       {showModal && (
@@ -605,7 +624,7 @@ export const DataExtraction = ({ title }) => {
                 {validated && !customerValue && throwRequired("Customer Name")}
                 <Form.Group className="mt-3">
                   <Form.Label htmlFor="Country" className="new-form">
-                    Country 
+                    Country
                   </Form.Label>
                   <Form.Control
                     as={"input"}
@@ -622,10 +641,8 @@ export const DataExtraction = ({ title }) => {
                     onClick={downloadExcel}
                     className="mt-4"
                   >
-                    <span className="px-2">
-                        Download 
-                    </span>
-                        {isLoading ? <Spinner animation="border" /> : null}
+                    <span className="px-2">Download</span>
+                    {isLoading ? <Spinner animation="border" /> : null}
                   </Button>
                 </div>
               </Form>
@@ -684,38 +701,40 @@ export const DataExtraction = ({ title }) => {
             </span>
           </div>
           <div className="d-flex justify-content-between">
-          <div
-            className="d-flex form-check form-switch"
-            data-bs-toggle="tooltip"
-            data-bs-placement="top"
-            title="Default as No"
-          >
-            <label className="text-muted">
-              <small>FMC contract for pol-pod Extraction:</small>
-            </label>
-            <input
-              type="checkbox"
-              aria-label="frighted checkbox"
-              role="switch"
-              id="isFrighted"
-              name="isFrighted"
-              className="form-check-input"
-              style={{
-                borderColor: isPolPodEnable ? "none" : "grey",
-                marginLeft: "10px",
-              }}
-              onChange={(e) => handleCheckBoxChange(e)}
-              disabled={!isPolPodEnable}
-            />
-          </div>
+            <div
+              className="d-flex form-check form-switch"
+              data-bs-toggle="tooltip"
+              data-bs-placement="top"
+              title="Default as No"
+            >
+              <label className="text-muted">
+                <small>FMC contract for pol-pod Extraction:</small>
+              </label>
+              <input
+                type="checkbox"
+                aria-label="frighted checkbox"
+                role="switch"
+                id="isFrighted"
+                name="isFrighted"
+                className="form-check-input"
+                style={{
+                  borderColor: isPolPodEnable ? "none" : "grey",
+                  marginLeft: "10px",
+                }}
+                onChange={(e) => handleCheckBoxChange(e)}
+                disabled={!isPolPodEnable}
+              />
+            </div>
             <span className="d-flex justify-content-end">
-              {isPolPodLoading ? <Spinner animation="border" className="me-3"/> : 
-               <IconWorldDownload
-               color={isPolPodEnable ? "#BD0000" : "grey"}
-               id={isPolPodEnable ? "close-btn" : "close-btn-none"}
-               onClick={downloadPolPodExcell}
-               />
-              }
+              {isPolPodLoading ? (
+                <Spinner animation="border" className="me-3" />
+              ) : (
+                <IconWorldDownload
+                  color={isPolPodEnable ? "#BD0000" : "grey"}
+                  id={isPolPodEnable ? "close-btn" : "close-btn-none"}
+                  onClick={downloadPolPodExcell}
+                />
+              )}
             </span>
           </div>
         </Card.Body>
@@ -748,26 +767,35 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     getPolPodNotifyAttachment,
     handleReduceElement,
     attachmentedFileCollectionData,
-    isPolPodEnable
+    isPolPodEnable,
   } = useEnrichmentContext();
-  const {platformEmail,representativeEmail,customerName,customerBpCode,customerApCode,platformApCode} = getEnrichmentIdData;
+  const {
+    platformEmail,
+    representativeEmail,
+    customerName,
+    customerBpCode,
+    customerApCode,
+    platformApCode,
+    status,
+    notifiedAt,
+  } = getEnrichmentIdData;
   const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
   const [isHover, hoverProps] = useHover();
   const [isModal, setIsModal] = useState(false);
-  const [isEmailModal,setIsEmailModal] = useState(false)
+  const [isEmailModal, setIsEmailModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
   const [blockModal, setBlockModal] = useState(false);
   const [cancelModal, setCancelModal] = useState(false);
   const [unBlockModal, setUnBlockModal] = useState(false);
-  const [skipIsTrue, setSkipIsTrue] = useState(true)
+  const [skipIsTrue, setSkipIsTrue] = useState(true);
   const [requestId, setRequestId] = useState("");
   const [productId, setProductId] = useState("");
   const [isPolPodLoading, setIsPolPodLoading] = useState(false);
-  const [isFileDownload,setIsFileDownload] = useState(false)
+  const [isFileDownload, setIsFileDownload] = useState(false);
   const { id } = useParams();
-  const { hasPermission,hasAnyPermission } = useAuthValidator();
+  const { hasPermission, hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
   const defaultPaginationRange = "0-7";
   const handleMessageSetupAPI = (req) => {
@@ -784,7 +812,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
 
   const handleGroupLevel1 = (req) => {
     if (displayCustomerAPCodeDetails.code) {
-     
       getGroupingLevelExisitingList(
         {
           requestId: req.requestId,
@@ -801,7 +828,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   };
 
   const handleGroupLevel2 = (req) => {
- 
     if (displayCustomerAPCodeDetails.code) {
       partnerCodesGroupingforPlatform({
         requestId: req.requestId.toString(),
@@ -819,7 +845,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   };
   const handleCloseModal = () => {
     setIsModal(false);
-    setSkipIsTrue(false)
+    setSkipIsTrue(false);
   };
   const SetupButton = ({
     label = "",
@@ -859,7 +885,11 @@ export const ProductViewEnrichmentTable = ({ title }) => {
           variant={varient}
           size="xl"
           className="btn btn-block"
-          disabled={isDisabled || !displayCustomerAPCodeDetails?.code || !hasProjectFullAccess}
+          disabled={
+            isDisabled ||
+            !displayCustomerAPCodeDetails?.code ||
+            !hasProjectFullAccess
+          }
           // onClick={()=>messageSetupAPI({requestId: req.requestId, productId: req.productId, userId: 1001})}
           onClick={handleButtonClick}
         >
@@ -877,7 +907,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     const handleUpdateOption = () => {
       switch (type) {
         case 2:
-          setSkipIsTrue(true)
+          setSkipIsTrue(true);
           if (displayCustomerAPCodeDetails.code) {
             if (!disabled) {
               handleGroupLevel1(req);
@@ -902,23 +932,21 @@ export const ProductViewEnrichmentTable = ({ title }) => {
           />
         )}
         <IconChecks color={disabled ? `gray` : `green`} />
-        {type === 2 && (
-          hasProjectFullAccess ? (
+        {type === 2 &&
+          (hasProjectFullAccess ? (
             <IconSquareRoundedPlusFilled
-            size={20}
-            id={disabled ? "close-btn-none" : "close-btn"}
-            onClick={() => handleUpdateOption()}
-            style={{ color: disabled ? "gray" : "red" }}
-            />            
-          ) : 
-          (
+              size={20}
+              id={disabled ? "close-btn-none" : "close-btn"}
+              onClick={() => handleUpdateOption()}
+              style={{ color: disabled ? "gray" : "red" }}
+            />
+          ) : (
             <IconSquareRoundedPlusFilled
-            size={20}
-            id={"close-btn-none"}
-            style={{ color: "gray"  }}
-            />            
-          )
-        )}
+              size={20}
+              id={"close-btn-none"}
+              style={{ color: "gray" }}
+            />
+          ))}
       </>
     );
   };
@@ -961,98 +989,97 @@ export const ProductViewEnrichmentTable = ({ title }) => {
   };
 
   const downloadPolPodExcell = async () => {
-  if (platformApCode && customerApCode) {
-      setIsFileDownload(false)
-      setIsPolPodLoading(true)
-    try {
-      const response = await axios.get(
-        "http://localhost:4000/api/apienrichment/pairs/notify/extraction",
-        {
-          params: {
-            Name: customerName,
-            // CustomerApCode: customerApCode,
-            CustomerApCode: "0007143685",
-            UserId: getUserId(),
-            RequestId: id,
-            // PartnerCode: platformApCode,
-            PartnerCode: "0006619696",
-            // FmcContract: isFrighted,
-            FmcContract: "N",
-          },
-        }
-      );
-      console.log("response data:",response.data)
-      setIsFileDownload(true)
-      setIsPolPodLoading(false)
-    } catch (error) {
-      console.error("Error downloading POL-POD Excel file:", error);
-    // Assuming error.response.data is a blob
-      const reader = new FileReader();
-      setIsPolPodLoading(false)
-      reader.onload = function () {
-      const text = reader.result; // This will be the blob data as a string
+    if (platformApCode && customerApCode) {
+      setIsFileDownload(false);
+      setIsPolPodLoading(true);
+      try {
+        const response = await axios.get(
+          "http://localhost:4000/api/apienrichment/pairs/notify/extraction",
+          {
+            params: {
+              Name: customerName,
+              // CustomerApCode: customerApCode,
+              CustomerApCode: "0007143685",
+              UserId: getUserId(),
+              RequestId: id,
+              // PartnerCode: platformApCode,
+              PartnerCode: "0006619696",
+              // FmcContract: isFrighted,
+              FmcContract: "N",
+            },
+          }
+        );
+        console.log("response data:", response.data);
+        setIsFileDownload(true);
+        setIsPolPodLoading(false);
+      } catch (error) {
+        console.error("Error downloading POL-POD Excel file:", error);
+        // Assuming error.response.data is a blob
+        const reader = new FileReader();
+        setIsPolPodLoading(false);
+        reader.onload = function () {
+          const text = reader.result; // This will be the blob data as a string
 
-      console.log("Blob data:", text, JSON.parse(text));
-      const jsonError = JSON.parse(text);
-      notify(jsonError.errors[0], "red");
-    };
-    reader.readAsText(error.response.data);
-    }
-  } else {
-    if (!platformApCode && !customerApCode) {
-      notify("Platform & Customer AP Code not found", "red");
-    } else if (!customerApCode) {
-      notify("Customer AP Code not created", "red");
+          console.log("Blob data:", text, JSON.parse(text));
+          const jsonError = JSON.parse(text);
+          notify(jsonError.errors[0], "red");
+        };
+        reader.readAsText(error.response.data);
+      }
     } else {
-      notify("Platform AP Code not created", "red");
+      if (!platformApCode && !customerApCode) {
+        notify("Platform & Customer AP Code not found", "red");
+      } else if (!customerApCode) {
+        notify("Customer AP Code not created", "red");
+      } else {
+        notify("Platform AP Code not created", "red");
+      }
     }
-  }
-};
-  const handleNotify = ()=>{
+  };
+  const handleNotify = () => {
     // setTimeout(()=>{
     //   setIsHovered(true)
     //   const audio = new Audio(notifyBell);
     //   audio.play();
     // },2500)
-    setIsEmailModal(true)
-    sendNotification()
-      if(attachmentedFileCollectionData.length < 1 &&  isPolPodEnable){
+    setIsEmailModal(true);
+    sendNotification({ id });
+    if (attachmentedFileCollectionData.length < 1 && isPolPodEnable) {
+      // test request
+      // getPolPodNotifyAttachment({
+      //         Name: customerName,
+      //         CustomerApCode: "0007143685",
+      //         UserId: getUserId(),
+      //         RequestId: id,
+      //         PartnerCode: "0006619696",
+      //         Storage: true,
+      //         FmcContract: "N",
+      //        })
+      getPolPodNotifyAttachment({
+        Name: customerName,
+        CustomerApCode: customerApCode,
+        UserId: getUserId(),
+        RequestId: id,
+        PartnerCode: platformApCode,
+        Storage: true,
+        FmcContract: "N",
+      });
+      getPolPodNotifyAttachment({
+        Name: customerName,
+        CustomerApCode: customerApCode,
+        UserId: getUserId(),
+        RequestId: id,
+        PartnerCode: platformApCode,
+        Storage: true,
+        FmcContract: "Y",
+      });
+    }
+  };
 
-        // test request
-    // getPolPodNotifyAttachment({
-    //         Name: customerName,
-    //         CustomerApCode: "0007143685",
-    //         UserId: getUserId(),
-    //         RequestId: id,
-    //         PartnerCode: "0006619696",
-    //         Storage: true,
-    //         FmcContract: "N",
-    //        })
-        getPolPodNotifyAttachment({
-            Name: customerName,
-            CustomerApCode: customerApCode,
-            UserId: getUserId(),
-            RequestId: id,
-            PartnerCode: platformApCode,
-            Storage: true,
-            FmcContract: "N",
-           })
-        getPolPodNotifyAttachment({
-            Name: customerName,
-            CustomerApCode: customerApCode,
-            UserId: getUserId(),
-            RequestId: id,
-            PartnerCode: platformApCode,
-            Storage: true,
-            FmcContract: "Y",
-           })
-        }
-  }
-
-  const handleNotifyClose = ()=>{
-        setIsEmailModal(false)
-        handleReduceElement("attachmentedFileCollectionData",[]);
-  }
+  const handleNotifyClose = () => {
+    setIsEmailModal(false);
+    handleReduceElement("attachmentedFileCollectionData", []);
+  };
 
   useEffect(() => {
     displayEnrichmentProducts(id);
@@ -1104,7 +1131,10 @@ export const ProductViewEnrichmentTable = ({ title }) => {
           to={platformEmail}
           cc={representativeEmail}
           bcc={null}
-          subject={{customerName:customerName, customerBpCode:customerBpCode}}
+          subject={{
+            customerName: customerName,
+            customerBpCode: customerBpCode,
+          }}
         />
       )}
       <Card>
@@ -1117,44 +1147,84 @@ export const ProductViewEnrichmentTable = ({ title }) => {
               style={{ alignSelf: "flex-end", marginRight: "10px" }}
               {...hoverProps}
             >
-              {hasProjectFullAccess ? (
-
+              {/* {isEnrichmentProductsListLoading ? (
+                 <Button variant="secondary" disabled>
+                  Notify <IconBellFilled size={20} />
+                </Button>
+              ):
+              (hasProjectFullAccess && notifiedAt === undefined && status === "Completed") ? ( 
                 <Button variant="primary" onClick={()=>handleNotify()}>
-                {/* // <Button variant="primary"> */}
                   Notify
                   {isHover ? (
                     <IconBellRingingFilled size={20} />
-                    ) : (
+                  ) : (
                       isHovered ? (
                         <IconBellRingingFilled size={20} />
                       ):(
                         <IconBellFilled size={20} />
-                        )
+                      )
+                    )}
+                </Button>
+              ): (
+               {notifiedAt ? (
+                 <Button variant="secondary" disabled>
+                 Notify <IconBellFilled size={20} />
+                 </Button>
+               ):(
+                 <Button variant="secondary" disabled>
+                 Notify <IconBellFilled size={20} />
+                 </Button>
+                )}
+              )
+              } */}
+              {isEnrichmentProductsListLoading ? (
+                <Button variant="secondary" disabled>
+                  Notify <IconBellFilled size={20} />
+                </Button>
+              ) : hasProjectFullAccess &&
+                notifiedAt === undefined &&
+                status === "Completed" ? (
+                <Button variant="primary" onClick={() => handleNotify()}>
+                  Notify
+                  {isHover ? (
+                    <IconBellRingingFilled size={20} />
+                  ) : isHovered ? (
+                    <IconBellRingingFilled size={20} />
+                  ) : (
+                    <IconBellFilled size={20} />
                   )}
                 </Button>
-              ): <Button variant="secondary" disabled>
+              ) : notifiedAt ? (
+                <Button variant="secondary" disabled>
+                  Notify
+                  <span className="px-1">
+                    <IconChecks size={20} />
+                  </span>
+                </Button>
+              ) : (
+                <Button variant="secondary" disabled>
                   Notify <IconBellFilled size={20} />
-                </Button>}
+                </Button>
+              )}
             </div>
           </div>
         </Card.Title>
         <Card.Body>
           {/* <Table className="table card-table table-vcenter table-hover table-bordered" style={{display: "block",width:"100%"}} > */}
           <div
-          className="table-container"
+            className="table-container"
             style={{
               maxHeight: "300px",
               overflowY: "scroll",
               // overflow:
               //   displayEnrichmentProductsList.length <= 3 ? "visible" : "hidden",
-            }
-          }
+            }}
           >
             <Table
               className={`table card-table table-vcenter table-bordered ${
                 !isEnrichmentProductsListLoading && "table-hover"
-              }` }
-              style={{ overflowX: "hidden"}}
+              }`}
+              style={{ overflowX: "hidden" }}
             >
               <thead
                 style={{
@@ -1211,20 +1281,24 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                 {displayEnrichmentProductsList.map((id, index) => {
                   return (
                     <tr key={index}>
-                      <td>
-                          {handleReqIconStatus({status:id.status})}
-                      </td>
+                      <td>{handleReqIconStatus({ status: id.status })}</td>
                       <td>{id.productName}</td>
                       <td
                         data-bs-toggle="tooltip"
                         data-bs-placement="top"
                         title={id.lead}
-                        style={{ position:'relative' }}
+                        style={{ position: "relative" }}
                       >
-                        <div className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center" style={{ zIndex: 0, position:'absolute',top:'10px' }}
+                        <div
+                          className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center"
+                          style={{
+                            zIndex: 0,
+                            position: "absolute",
+                            top: "10px",
+                          }}
                         >
-                        {/* {id.lead} */}
-                        {handleLeads(id.lead.split(","))}
+                          {/* {id.lead} */}
+                          {handleLeads(id.lead.split(","))}
                         </div>
                       </td>
                       <td>
@@ -1238,13 +1312,13 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                         data-bs-placement="top"
                         title={`${id.prdMessageSetupAt || ""}`}
                       >
-                        {
-                          setterLoader && index === selectedRow
+                        {setterLoader && index === selectedRow
                           ? handleLoader()
-                          : 
-                          id.isSetupRequired === "Y"
+                          : id.isSetupRequired === "Y"
                           ? id.prdMessageSetupAt === ""
-                            ? id.cancelledAt !== "" || id.productBlocked === "Y" || getEnrichmentIdData.status === "Cancelled"
+                            ? id.cancelledAt !== "" ||
+                              id.productBlocked === "Y" ||
+                              getEnrichmentIdData.status === "Cancelled"
                               ? SetupButton({
                                   label: "Setup",
                                   isDisabled: true,
@@ -1258,9 +1332,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                             : id.cancelledAt !== "" || id.productBlocked === "Y"
                             ? handleChecks({ type: 1, disabled: true })
                             : handleChecks({ type: 1 })
-                          : SetupButton({ label: "Setup", isDisabled: true })
-                          }
-                          {/* {renderLoaderOrSetupButton(index, selectedRow, id, getEnrichmentIdData, setterLoader)} */}
+                          : SetupButton({ label: "Setup", isDisabled: true })}
+                        {/* {renderLoaderOrSetupButton(index, selectedRow, id, getEnrichmentIdData, setterLoader)} */}
                       </td>
                       {/* customer grouping*/}
                       <td
@@ -1378,7 +1451,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                               varient: "danger",
                             })}
                       </td>
-                      {id.status !== "Go Live"  || getEnrichmentIdData.status !== "Cancelled" ? (
+                      {id.status !== "Go Live" ||
+                      getEnrichmentIdData.status !== "Cancelled" ? (
                         <td>
                           {id.cancelledAt === "" && (
                             <Dropdown>
@@ -1412,7 +1486,12 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                                       )
                                     }
                                   >
-                                    <IconCloudLock size={20} color={hasProjectFullAccess ? "black" : "grey"} />{" "}
+                                    <IconCloudLock
+                                      size={20}
+                                      color={
+                                        hasProjectFullAccess ? "black" : "grey"
+                                      }
+                                    />{" "}
                                     &nbsp;Block
                                   </Dropdown.Item>
                                 )}
@@ -1431,7 +1510,9 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                                   >
                                     <IconCloudLockOpen
                                       size={25}
-                                      color={hasProjectFullAccess ? "black" : "grey"}
+                                      color={
+                                        hasProjectFullAccess ? "black" : "grey"
+                                      }
                                     />{" "}
                                     &nbsp;Unblock
                                   </Dropdown.Item>
@@ -1448,7 +1529,12 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                                     )
                                   }
                                 >
-                                  <IconTrash size={20} color={hasProjectFullAccess ? "black" : "grey"}/>
+                                  <IconTrash
+                                    size={20}
+                                    color={
+                                      hasProjectFullAccess ? "black" : "grey"
+                                    }
+                                  />
                                   &nbsp;&nbsp;Cancel
                                 </Dropdown.Item>
                               </Dropdown.Menu>

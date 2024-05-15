@@ -1958,12 +1958,12 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
-  const sendNotification = async () => {
+  const sendNotification = async ({id}) => {
     try {
       dispatch({ type: SEND_NOTIFICATION_BEGIN,payload: {...state,}});
 
       const response = await axiosInstance.post(
-        enrichmentApi.sendTemplateRequestAPI(),
+        enrichmentApi.sendTemplateRequestAPI(id),
         { crossdomain: true }
       );
 

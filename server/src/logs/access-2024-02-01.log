@@ -1,8 +1,0 @@
-{"level":"info","message":"API Request middleware url: /api/roadmaps?userId=10006&status=40,30,20&sortBy=D&sort=asc ,\"query\"","sort":"asc","sortBy":"D","status":"40,30,20","userId":"10006"}
-{"level":"info","message":"API Request middleware url: /api/roadmaps?userId=10006&status=40,30,20&sortBy=D&sort=asc ,\"query\"","sort":"asc","sortBy":"D","status":"40,30,20","userId":"10006"}
-{"level":"info","message":"API Request middleware url: /api/roadmaps?userId=10006&status=40,30,20&sortBy=D&sort=asc&team=1001 ,\"query\"","sort":"asc","sortBy":"D","status":"40,30,20","team":"1001","userId":"10006"}
-{"level":"info","message":"API Request middleware url: /api/roadmaps?userId=10006&status=40,30,20&sortBy=D&sort=asc&team=1003 ,\"query\"","sort":"asc","sortBy":"D","status":"40,30,20","team":"1003","userId":"10006"}
-{"level":"info","message":"API Request middleware url: /api/roadmaps?userId=10006&status=40,30,20&sortBy=D&sort=asc ,\"query\"","sort":"asc","sortBy":"D","status":"40,30,20","userId":"10006"}
-{"level":"info","message":"API Request middleware url: /api/roadmaps?userId=10006&status=40,30,20&sortBy=D&sort=asc&product=SCC, ,\"query\"","product":"SCC,","sort":"asc","sortBy":"D","status":"40,30,20","userId":"10006"}
-{"level":"info","message":"API Request middleware url: /api/roadmaps?userId=10006&status=40,30,20&sortBy=D&sort=asc&product=ROUT,SCC, ,\"query\"","product":"ROUT,SCC,","sort":"asc","sortBy":"D","status":"40,30,20","userId":"10006"}
-{"level":"info","message":"API Request middleware url: /api/roadmaps?userId=10006&status=40,30,20&sortBy=D&sort=asc ,\"query\"","sort":"asc","sortBy":"D","status":"40,30,20","userId":"10006"}

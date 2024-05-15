@@ -176,7 +176,7 @@ router.route("/reports").get(getEnrichmentReports)
     // To update the api Enrichment products notification status
 
 // router.route("/apienrichment/notificationStatus").post(updateEnrichmentNotificationStatus)
-router.route("/notification").post(updateEnrichmentNotification)
+router.route("/notification/:id").post(updateEnrichmentNotification)
 router.post("/notify/upload",upload.single('file'),uploadNotifyAttachment)
 // download file by given path
 router.get("/notify/download",downloadNotifyAttachment)

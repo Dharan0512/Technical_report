@@ -1371,12 +1371,12 @@ const getEnrichmentReports = async (req, res) => {
 
 const updateEnrichmentNotification = async (req, res) => {
     const body = JSON.stringify(req.body);
-    const requestId = 148;
+    console.log("updateEnrichmentNotifiaction",req.params)
+    const requestId = req.params.id;
   try {
     const response = await retrieverAuthToken();
     const apiResponse = await axios.post(
-      `https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/completedemails/templates/${requestId}`,
-      body,
+      `https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/completedemails/templates/${requestId}`,body,
       {
         headers: {
           "Content-Type": "text/html",
@@ -1387,9 +1387,9 @@ const updateEnrichmentNotification = async (req, res) => {
         httpsAgent: { rejectUnauthorized: false },
       }
     );
-    console.log("response", apiResponse.data);
     res.status(200).json(apiResponse.data);
   } catch (error) {
+    console.log("response", error);
     const status = error.response.status;
     const errorMsg = error.response.data.errors;
     res.status(status).json(errorMsg);
