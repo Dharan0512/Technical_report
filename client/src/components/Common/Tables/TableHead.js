@@ -8,12 +8,20 @@ const TableHead = ({ props }) => {
           position: "sticky",
           top: "0",
           zIndex: "9",
-          background: "white",
+          background: "transparent",
         }}
+        id="header"
       >
-        <tr>
+        <tr role="row">
           {props.map((data, index) => {
-            return <th key={index}>{data}</th>;
+            return <th key={index}
+            scope="col"
+            className="text-center sorting header"
+                        tabIndex="0"
+                        style={
+                          data === "Lead" ? { zIndex: 1 } : { zIndex: 0 }
+                        }
+            >{data}</th>;
           })}
         </tr>
       </thead>

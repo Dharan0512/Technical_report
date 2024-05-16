@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { Button, Card, Collapse, Table } from "react-bootstrap";
-import roadmapList from "../../utils/roadmapList.json";
-import TableHead from "../Common/Tables/TableHead";
 import {
   IconAdjustmentsAlt,
   IconEye,
@@ -16,6 +14,7 @@ import ScrollBar from "react-perfect-scrollbar";
 import { Link,useLocation } from "react-router-dom";
 import { handleLeads, handleStatus } from "./utils";
 import { useAuthValidator } from "../../utils/validators";
+import TableHead from "../Common/Tables/TableHead";
 
 const EnrichmentTable = () => {
   const location = useLocation();
@@ -278,7 +277,7 @@ const EnrichmentTable = () => {
               borderSpacing: 0,
             }}
           >
-            <thead
+            {/* <thead
               style={{
                 position: "sticky",
                 top: "0",
@@ -288,7 +287,6 @@ const EnrichmentTable = () => {
               id="header"
             >
               <tr role="row">
-                {/* async code */}
                 {headerConstant.map((tdata, index) => {
                   return (
                     <>
@@ -300,9 +298,6 @@ const EnrichmentTable = () => {
                         style={
                           tdata === "Lead" ? { zIndex: 1 } : { zIndex: 0 }
                         }
-                        // aria-controls="ProjectsTable"
-                        // aria-label="Lead: activate to sort column ascending"
-                        // style={{ width: "33.1719px", fontSize: "14px", position:"sticky",top:"0" }}
                       >
                         {tdata.length > 1 ? `${tdata.toUpperCase()}` : " "}
                       </th>
@@ -310,7 +305,8 @@ const EnrichmentTable = () => {
                   );
                 })}
               </tr>
-            </thead>
+            </thead> */}
+            <TableHead props={headerConstant}/>
             {/* loader */}
             {isEnrichmentTableLoading && (
               <tbody>
