@@ -1,8 +1,19 @@
-import React from 'react'
-import { Table,Button } from 'react-bootstrap'
-import TableHead from '../Common/Tables/TableHead'
+import React, { useEffect,useState } from "react";
+import { Table, Button } from "react-bootstrap";
+import TableHead from "../Common/Tables/TableHead";
+import { usePartnerContext } from "../../context/partnerContext/partnerContext";
+import DataRow from "../Common/Tables/DataRow";
+import { IconEdit, IconEditCircle, IconEye, IconTrash, IconTrashFilled } from "@tabler/icons-react";
+import { Link } from "react-router-dom";
+import usePagination from "../../CustomHooks/usePagination";
 const PartnersListTable = () => {
-
+  const { isPartnerListLoading, partnerDetailsList,partnerDetailsListCount,displayAllParntersList } = usePartnerContext();
+  // pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [range, setRange] = useState("0-24");
+  const totalCount = partnerDetailsListCount; 
+  const pageSize = 25;
+  const paginationRange = usePagination({totalCount,pageSize,currentPage})
   const partnersHeaderConstant = [
     "Name",
     "Partner type",
@@ -15,24 +26,195 @@ const PartnersListTable = () => {
     " ",
     " ",
     " ",
-  ]
+  ];
+
+  const fetchDataFromApi = async ({ rangeValue }) => {
+    // Replace this with your API endpoint for fetching Gantt chart data
+    displayAllParntersList({}, rangeValue); //{} - should be partnersListQuery
+  };
+  // pagination control click
+  const handlePageControlClick = (e) => {
+    const switcher = e.target.className;
+    let newPage = currentPage;
+
+    if (switcher.indexOf("previousPage") > -1) {
+      newPage = currentPage - 1;
+    } else {
+      newPage = currentPage + 1;
+    }
+
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = (newPage - 1) * 25;
+      upperBound = newPage * 25 - 1;
+    }
+
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    fetchDataFromApi({ rangeValue: rangeStr });
+  };
+
+  const handlePageClick = (e) => {
+    const pageValue = parseInt(e.target.value);
+    if (!isNaN(pageValue)) {
+      let lowerBound;
+      let upperBound;
+      if (pageValue) {
+        lowerBound = (pageValue - 1) * 25;
+        upperBound = pageValue * 25 - 1;
+      }
+
+      let rangeStr = `${lowerBound}-${upperBound}`;
+      setRange(rangeStr);
+
+      setCurrentPage(pageValue);
+      fetchDataFromApi({ rangeValue: rangeStr });
+    }
+  };
   return (
     <>
-    <Table
-        id='enrichTable' 
+      <Table
+        id="enrichTable"
         className="table card-table table-vcenter table-hover table-responsive"
         role="grid"
         aria-describedby="ProjectsTable_info"
         cellPadding={0}
         cellSpacing={0}
         border={0}
-    >
-        <TableHead props={partnersHeaderConstant}/>
-        <tbody id='renderTable'>
-        </tbody>
-    </Table>
-    </>
-  )
-}
+      >
+        <TableHead props={partnersHeaderConstant} />
+        {isPartnerListLoading && (
+          <tbody>
+            <tr>
+              {partnersHeaderConstant.map((item, index) => {
+                return (
+                  <td key={index} className="px-2" style={{ zIndex: 1 }}>
+                    {index ===
+                      Math.floor(partnersHeaderConstant.length / 3) && (
+                      <div className="loader"></div>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          </tbody>
+        )}
+        {partnerDetailsList.length === 0 && !isPartnerListLoading ? (
+          <tbody>
+            <tr>
+               {partnersHeaderConstant.map((item, index) => {
+                return (
+                  <td key={index} className="px-2" style={{ zIndex: 1 }}>
+                    {index ===
+                      Math.floor(partnersHeaderConstant.length / 3) && (
+                      <div>No Data Found</div>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          </tbody>
+        ) : (
+          <tbody id="renderTable">
+            {partnerDetailsList.map((item, index)=>{
+               return(
+                 <tr key={index}>
+                  <td className="text-center">
+                  <small>{item.name}</small>
+                  </td>
+                  <td className="text-center">
+                  <small>{item.partnerType}</small>
+                  </td>
+                  <td className="text-center">
+                  <small>{item.category}</small>
+                  </td>
+                  <td className="text-center">
+                  <small>{!item.partnerCode ? "NA" : item.partnerCode}</small>
+                  </td>
+                  <td className="text-center">
+                  <small>{!item.uoCode ? "NA" : item.uoCode }</small>
+                  </td>
+                  <td className="text-center">
+                  <small>{item.segment}</small>
+                  </td>
+                  <td className="text-center">
+                  <small className={`status ${item.gaFlag === 'Y' ? 'status-green': 'status-red'}`}>
+                    {item.gaFlag}
+                  </small>
+                  </td>
+                  <td className="text-center">
+                     <small className={`status ${item.active === 'Y' ? 'status-green': 'status-red'}`}>
+                      {item.active}
+                     </small>
+                  </td>
+                  <td className="text-center">
+                    <IconEdit color="darkblue"/>
+                  </td>
+                  <td className="text-center">
+                    <IconTrash color="red"/>
+                  </td>
+                  <td className="text-center">
+                    <Link
+                      to={`/enrichment/partner-details/${item.id}`} 
+                    >
+                    <IconEye className="mx-1" color="darkblue"/>
+                    </Link>
+                  </td>
+                </tr>              
+              )
+            })}
+          </tbody>
+        )}
+      </Table>
+      <div className="d-flex  justify-content-between pagination-ui">
+            {/* pagination */}
+            <div className="mb-3" style={{ alignSelf: "flex-end" }}>{`Showing ${
+              currentPage === 1
+                ? partnerDetailsList.length === 0
+                  ? 0
+                  : currentPage
+                : (currentPage - 1) * 25 + 1
+            } to ${
+              currentPage * 25 - 1 >= totalCount ? totalCount : currentPage * 25
+            } of ${totalCount} Entries`}</div>
 
-export default PartnersListTable
+            <div className="pagination-container">
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage previousPage"
+                  onClick={handlePageControlClick}
+                  disabled={currentPage === 1}
+                >
+                  {"<<"}
+                </button>
+              </div>
+              <div className="pagination-pages">
+                {paginationRange.map((page, index) => (
+                  <input
+                    key={index}
+                    type="button"
+                    value={page}
+                    className={`pagination-button pageNumber ${
+                      page === currentPage ? "active" : ""
+                    }`}
+                    onClick={(e) => handlePageClick(e)}
+                  />
+                ))}
+              </div>
+              <button
+                className="pagination-button switchPage nextPage"
+                onClick={handlePageControlClick}
+                disabled={paginationRange.length === currentPage}
+              >
+                {">>"}
+              </button>
+            </div>
+          </div>
+    </>
+  );
+};
+
+export default PartnersListTable;

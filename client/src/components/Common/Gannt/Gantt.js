@@ -84,7 +84,7 @@ const GanttChart = ({ data, context }) => {
         status: id.status,
         delayed: id.delayed,
         isDelayInStart: id.delayInStart,
-        progress: 0.3,
+        // progress: 0.3,
         // blocked_start: new Date("2018-06-18"),
         // blocked_end: new Date("2018-08-04"),
         blocked_start: '09-03-2024',

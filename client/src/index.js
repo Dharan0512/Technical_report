@@ -10,7 +10,7 @@ import { BrowserRouter } from "react-router-dom";
 import { LoginProvider } from "./context/loginContext/loginContext";
 import { EnrichmentProvider } from "./context/enrichmentContext/enrichmentContext";
 import { ProjectProvider } from "./context/projectContext/projectContext";
-
+import { PartnerProvider } from "./context/partnerContext/partnerContext";
   const onRender = (
     id,
     phase,
@@ -27,6 +27,7 @@ root.render(
     {/* <AppProvider> */}
       <LoginProvider>
         <ProjectProvider>
+          <PartnerProvider>
           <EnrichmentProvider>
             <RoadmapProvider>
             {/* <Apps/> */}
@@ -37,6 +38,7 @@ root.render(
               </BrowserRouter>
             </RoadmapProvider>
           </EnrichmentProvider>
+          </PartnerProvider>
         </ProjectProvider>
       </LoginProvider>
     {/* </AppProvider> */}

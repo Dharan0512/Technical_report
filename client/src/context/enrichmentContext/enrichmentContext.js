@@ -2325,34 +2325,6 @@ const sendNotifyEmailDraft = async (query)=>{
     ]
   );
   return (
-    // <EnrichmentContext.Provider value={{
-    //     ...state,
-    //     handleColumnChange,
-    //     handleColumnChangeDefault,
-    //     handleColumnDragChange,
-    //     displayAllEnrichmentRequest,
-    //     displayEnrichmentDataSuccess,
-    //     handleChangeFilter,
-    //     handleChangeNewFormInput,
-    //     ProjectSearchFilter,
-    //     // filter
-    //     enrichmentFilterListOption,
-    //     getPlatformDetails,
-    //     getPlatformDetailsClear,
-    //     // view products
-    //     displayPlatformDetailsById,
-    //     getPlatformDetailsWithName,
-    //     // create enrichment req
-    //     createNewEnrichmentRequest,
-    //     handleShowAlert,
-    //     getEnrichmentRequestById,
-    //     createExistingAPCode,
-    //     createNewAPCode,
-    //     displayAPDetails,
-    //     displayEnrichmentProducts,
-    //     ClearEnrichmentData,
-    //     messageSetupAPI
-    // }}>
     <EnrichmentContext.Provider value={contextValue}>
       {children}
     </EnrichmentContext.Provider>
