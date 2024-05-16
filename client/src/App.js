@@ -76,6 +76,7 @@ import { getLocalStorageItems } from "./components/Common/utils";
 import ReportsEnrichment from "./pages/enrichment/ReportsEnrichment";
 import { handleLeads } from "./components/Enrichment/utils";
 import ProjectGanttChart from "./pages/projects/ProjectGanttChart";
+import Partners from "./pages/partners/Partners";
 const App = () => {
 
   const location = useLocation();
@@ -481,7 +482,7 @@ const App = () => {
 
                 {/* Partners modules */}
 
-                {
+                {/* {
                 hasPermission([
                   "SUPER-USER",
                   "PROJECTS_READONLY",
@@ -498,11 +499,18 @@ const App = () => {
                   <span>Partners</span>
                 </Nav.Link>
                   )
-                }
+                } */}
                 {
-                 hasPermission([]) && 
+                 hasPermission([
+                  "SUPER-USER",
+                  "PROJECTS_READONLY",
+                  "PROJECTS_FULLACCESS",
+                ]) && 
                  (
                 <NavDropdown
+                 active={
+                    window.location.pathname.split("/")[1] === "partners"? true : false
+                  }
                   title={
                     <span
                       className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
@@ -528,9 +536,9 @@ const App = () => {
                 >
                   <NavDropdown.Item
                     as={Link}
-                    to="/projects"
+                    to="/partners"
                     className={
-                      location.pathname === "/projects" ? "active" : ""
+                      location.pathname === "/partners" ? "active" : ""
                     }
                   >
                     Manage Partners
@@ -539,7 +547,7 @@ const App = () => {
                     as={Link}
                     to="/newprojects"
                     className={
-                      location.pathname === "/newprojects" ? "active" : ""
+                      location.pathname === "/newpartners" ? "active" : ""
                     }
                   >
                     New Partners
@@ -721,7 +729,7 @@ const App = () => {
                 ]) && (
                 <Nav.Link
                   as={Link}
-                  active={window.location.pathname === "/partners" ? true : false}
+                  active={window.location.pathname === "/reports" ? true : false}
                   to="https://niya.cma-cgm.com/reports"
                   target="_blank"
                   // onClick={() => navigate('/login')}
@@ -746,6 +754,12 @@ const App = () => {
                       <Route exact path={"/dashboard"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewDashboard/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/partners"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <Partners/>
                           </ProtectedRoute>
                         }
                       />
