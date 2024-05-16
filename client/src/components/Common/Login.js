@@ -1,5 +1,5 @@
 import React,{useEffect, useState} from 'react'
-import { Button, Form, Spinner }from "react-bootstrap"
+import { Button, Form, Row, Spinner }from "react-bootstrap"
 import { IconInfoCircleFilled, IconAlertOctagonFilled, IconAlertTriangleFilled, IconCheckCircleFilled, IconXCircleFilled, IconAlertCircleFilled, IconCircleCheckFilled } from '@tabler/icons-react'
 import {Link,useNavigate} from "react-router-dom"
 import {toast} from 'react-toastify'
@@ -129,7 +129,9 @@ const Login = () => {
     <>
     <div className="app">
       <div className="login-form">
-        <div className="title">Login to your account</div>
+        <Row className='px-5'>
+          <div className="title">Login to your account</div>
+        </Row>
         {isSubmitted && isValid && isLogedIn ?  navigate("/dashboard") : renderForm}
       </div>
     </div>

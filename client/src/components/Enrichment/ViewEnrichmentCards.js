@@ -1179,7 +1179,10 @@ export const ProductViewEnrichmentTable = ({ title }) => {
               } */}
               {isEnrichmentProductsListLoading ? (
                 <Button variant="secondary" disabled>
-                  Notify <IconBellFilled size={20} />
+                  Notify 
+                  <span className="px-2">
+                    <Spinner animation="border" size="sm" />
+                  </span>
                 </Button>
               ) : hasProjectFullAccess &&
                 notifiedAt === undefined &&
@@ -1196,14 +1199,15 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                 </Button>
               ) : notifiedAt ? (
                 <Button variant="secondary" disabled>
-                  Notify
+                  Notified
                   <span className="px-1">
                     <IconChecks size={20} />
                   </span>
                 </Button>
               ) : (
                 <Button variant="secondary" disabled>
-                  Notify <IconBellFilled size={20} />
+                  Notify 
+                  <IconBellFilled size={20} />
                 </Button>
               )}
             </div>
