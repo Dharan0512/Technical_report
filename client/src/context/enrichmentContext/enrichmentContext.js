@@ -229,6 +229,7 @@ export const initialState = {
   isInprogress: false,
   // TODO set in a code
   isEnrichmentProductsListLoading: false,
+  isProductCancelLoading: false,
   isEnrichmentInfoLoading: false,
   productGroupOptionList: [],
   enrichmentCommentList: [],

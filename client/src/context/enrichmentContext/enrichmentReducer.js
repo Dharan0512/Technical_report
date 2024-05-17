@@ -834,7 +834,8 @@ const enrichmentReducer = (state, action) => {
  if(action.type === ENRICHMENT_PRODUCTS_CANCEL_BEGIN){
   return{
     ...state,
-    isProductDetailLoading: true
+    isProductDetailLoading: true,
+    isProductCancelLoading: true,
   }
  }
 
@@ -842,6 +843,7 @@ const enrichmentReducer = (state, action) => {
   return{
     ...state,
     isProductDetailLoading: false,
+    isProductCancelLoading: false,
     alertMsg: ["Enrichment Products Cancelled"],
     showAlert: true,
     setColor: "green"
@@ -852,6 +854,7 @@ const enrichmentReducer = (state, action) => {
   return{
     ...state,
     showAlert: true,
+    isProductCancelLoading: false,
     isProductDetailLoading: false,
     alertMsg: action.payload.errorMsg,
     setColor: "red"

@@ -29,6 +29,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
     isPlatformGroupLoading,
     isDeleteEnrichmentRequestLoading,
     isProductDetailLoading,
+    isProductCancelLoading,
     getEnrichmentIdData,
     showAlert,
     setColor,
@@ -162,20 +163,26 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
   }
 
 useEffect(()=>{
-    if ((!isProductDetailLoading && showAlert) || (!isLogLoading && showAlert) || (!isPlatformGroupLoading && showAlert)) {
+    if ((!isProductDetailLoading && showAlert) || (!isLogLoading && showAlert) || (!isPlatformGroupLoading && showAlert) || (!isProductCancelLoading || showAlert)) {
       if(setColor === "green"){
         onClose();
         getEnrichmentRequestById(id)
       }
     }
-    if((!isDeleteEnrichmentRequestLoading && showAlert)){
+    
+    console.log("check the form Data for block reason:",setColor)
+},[isPlatformGroupLoading,isLogLoading,isProductDetailLoading,isProductCancelLoading])
+
+useEffect(()=>{
+
+  if((!isDeleteEnrichmentRequestLoading && showAlert)){
       if(setColor === "green"){
         onClose();
         navigate("/enrichment");
       }
     }
-    console.log("check the form Data for block reason:",setColor)
-},[isPlatformGroupLoading,isLogLoading,isProductDetailLoading,isDeleteEnrichmentRequestLoading])
+
+},[isDeleteEnrichmentRequestLoading])
   return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" className='modal-small'>
@@ -265,7 +272,7 @@ useEffect(()=>{
                 <span className='px-2'>
                   {reason === "delete"?"Confirm":reason}
                 </span>
-                {isLogLoading || isPlatformGroupLoading || isProductDetailLoading || isDeleteEnrichmentRequestLoading && <Spinner as="span" animation="border" size="sm"/>}
+                {isLogLoading || isPlatformGroupLoading || isProductDetailLoading || isDeleteEnrichmentRequestLoading || isProductCancelLoading && <Spinner as="span" animation="border" size="sm"/>}
               </Button>
           </div>
           {/* data */} 

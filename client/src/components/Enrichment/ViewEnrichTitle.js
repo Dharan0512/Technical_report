@@ -28,7 +28,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
   const {status} = getEnrichmentIdData;
   const { hasPermission,hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
-  const DeleteAccess = hasAnyPermission(["PROJECTS_FULLACCESS"])
+  const DeleteAccess = hasAnyPermission(["PROJECTS_MANAGER","SUPER-USER",])
   const headData = [
   "EVENT ID",
   "EVENT CATEGORY",

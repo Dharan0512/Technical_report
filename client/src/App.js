@@ -288,7 +288,6 @@ const App = () => {
             <ReactNotifications />
             {/* Sidebar */}
             {isMenuVisible && (
-
             <Navbar
               defaultChecked={"/home"}
               className="navbar navbar-inverse fixed-top col-md-3 col-lg-2 index-1000"
@@ -311,7 +310,8 @@ const App = () => {
                   "PROJECTS_READONLY",
                   "PROJECTS_FULLACCESS",
                   "PRICING",
-                  "REPORTS-READONLY"
+                  "REPORTS-READONLY",
+                  "PROJECTS_MANAGER"
                   ]) && (
                 <Nav.Link
                   as={Link}
@@ -398,7 +398,8 @@ const App = () => {
                 </NavDropdown>
                 )} */}
                 {
-                 hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_WRITE","PROJECTS_READ","REPORTS_FULLACCESS","REPORTS_READ"]) && 
+                 hasPermission(["SUPER-USER",,
+                  "PROJECTS_MANAGER","PROJECTS_FULLACCESS","PROJECTS_WRITE","PROJECTS_READ","REPORTS_FULLACCESS","REPORTS_READ"]) && 
                  (
                 <NavDropdown
                   active={
@@ -518,7 +519,6 @@ const App = () => {
                       <span>
                         <IconUsersGroup />
                       </span>
-
                       <span>Partners</span>
                       <span className={`dropdown-arrow justify-content-end`}>
                         {isPartnersDropdownOpen ? (
