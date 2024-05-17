@@ -18,9 +18,11 @@ import { useAuthValidator } from '../../utils/validators';
 const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = false, flag, visibleOption=true,isModule=true}) => {
   const {getEnrichmentIdData,getEmailLogsEnrichmentRequest,enrichmentAuditLogList,getAuditLogsEnrichmentRequest} = useEnrichmentContext()
   const [Modal, setModal] = useState(false)
+  // audit log
   const [LogModal,setLogModal] = useState(false)
   const [cancelModal,setCancelModal] = useState(false)
   const [emailLogModal, setEmailLogModal] = useState(false)
+  const [deleteModal,setDeleteModal] = useState(false)
   const {status} = getEnrichmentIdData;
   const { hasPermission,hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
@@ -61,6 +63,12 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
    getEmailLogsEnrichmentRequest({id,range:"0-12"})
  }
 
+ const handleDeleteEnrichmentRequest = ()=>{
+  setDeleteModal(true)
+  // api call
+
+ }
+
  const handleEmailLogBody = ()=>{
   const {id, subject, emailTo, sent, updatedAt} = enrichmentAuditLogList;
   console.log("handleEmailLogBody",id, subject, emailTo, sent, updatedAt)
@@ -72,6 +80,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
         {LogModal && (<LogsModal onClose={()=>setLogModal(false)} title={"AUDIT LOGS"} header={headData} bodyData={enrichmentAuditLogList?.data} handleApi={getAuditLogsEnrichmentRequest} type={"audit"}/>)}
         {emailLogModal && <LogsModal onClose={()=>setEmailLogModal(false)} title={"EMAIL LOGS"} header={emailHeadData} handleApi={getEmailLogsEnrichmentRequest} type={"email"}/>}
         {cancelModal && (<ReasonModal onClose={()=>setCancelModal(false)} reason={"Cancel"} type={"CancelRequest"}/>) }
+        {deleteModal && (<ReasonModal onClose={()=>setDeleteModal(false)} reason={"Delete"} type={"deleteEnrichmentRequeset"}/>) }
         <Card className='d-flex title-align' id='enrichmentPageTitle' style={{height: "80px"}}>
             <div className='d-flex mt-4 mx-3 justify-content-between'>
               <div className='d-flex'>
@@ -100,6 +109,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 }
                   <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>
                   <RequestController type={"emailLogs"} onChange={handleEmail}/>
+                  <RequestController type={"delete"} onChange={handleDeleteEnrichmentRequest}/>
                 </>
                 )}
                 <Link to={"/enrichment"}>

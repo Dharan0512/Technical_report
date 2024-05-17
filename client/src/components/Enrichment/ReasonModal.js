@@ -23,6 +23,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
     cancelEnrichmentProduct,
     blockEnrichmentProduct,
     deleteGroupLevelExistingList,
+    deleteEnrichmentRequest,
     displayCustomerAPCodeDetails,
     isPlatformGroupLoading,
     isProductDetailLoading,
@@ -77,14 +78,21 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
         return `Cancel Reason`
       case 'CancelRequest':
         return 'Cancel Reason'
+      case 'deleteEnrichmentRequeset':
+        return 'Delete Reason'
       default:
         return `${type} Reason` 
     }
   }
   const api = (str)=>{
     switch(str){
+      // delete enrichment request
+      case "deleteEnrichmentRequeset":
+        console.log("data for delete",formData)
+        deleteEnrichmentRequest({...data,reason:formData.deleteenrichmentrequesetedReason,reasonParty:formData.deleteenrichmentrequesetedReasonParty,effectiveDate:formData.effectiveDate,userId:formData.userId,requestId:id})
+        break;
+      // delete group level
       case "Delete":
-        console.log("data for delete")
         deleteGroupLevelExistingList({...data,reason:formData.deleteedReason,apCode:displayCustomerAPCodeDetails.code})
         break; 
       case "Cancell": //cancel enrichment request

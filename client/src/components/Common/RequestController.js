@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Button } from 'react-bootstrap'
-import { IconPlayerPauseFilled,IconReportAnalytics,IconX,IconMailFilled,IconPlayerPlayFilled   } from '@tabler/icons-react'
+import { IconPlayerPauseFilled,IconReportAnalytics,IconX,IconMailFilled,IconPlayerPlayFilled, IconTrash   } from '@tabler/icons-react'
 
 const RequestController = ({ type, onChange,isDisabled }) => {
   const getIcon = (requestType) => {
@@ -9,7 +9,8 @@ const RequestController = ({ type, onChange,isDisabled }) => {
       cancel: <IconX style={{ strokeWidth: 3 }} />,
       auditLogs: <IconReportAnalytics />,
       emailLogs: <IconMailFilled />,
-      resume: <IconPlayerPlayFilled/>
+      resume: <IconPlayerPlayFilled/>,
+      delete: <IconTrash/>
     };
     return icons[requestType] || null;
   };
@@ -20,7 +21,8 @@ const RequestController = ({ type, onChange,isDisabled }) => {
       cancel: "Cancel Request",
       auditLogs: "Audit Logs",
       emailLogs: "Email Logs",
-      resume: "Resume Enrichment Request"
+      resume: "Resume Enrichment Request",
+      delete: "Delete Enrichment Request"
     };
     return tooltips[requestType];
   };

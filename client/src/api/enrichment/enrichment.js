@@ -110,6 +110,9 @@ export const enrichmentApi = {
     },
     sendNotifyDraftAPI:()=>{
       return `/api/apienrichment/notify/send`
+    },
+    deleteEnrichmentRequestAPI:()=>{
+      return `/api/apienrichment/request/delete`
     }
 }
 

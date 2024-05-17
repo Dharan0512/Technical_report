@@ -150,6 +150,9 @@ import {
   SEND_NOTIFY_DRAFT_BEGIN,
   SEND_NOTIFY_DRAFT,
   SEND_NOTIFY_DRAFT_ERROR,
+DELETE_ENRICHMENT_REQUEST_BEGIN,
+DELETE_ENRICHMENT_REQUEST,
+DELETE_ENRICHMENT_REQUEST_ERROR
 } from "./enrichmentAction";
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
@@ -1175,6 +1178,42 @@ const EnrichmentProvider = ({ children }) => {
       }, 1000);
     }
   };
+
+  const deleteEnrichmentRequest = async (body)=>{
+    dispatch({
+      type: DELETE_ENRICHMENT_REQUEST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      console.log("getGroupingLevel", body);
+      const response = await axiosInstance.delete(
+        enrichmentApi.deleteEnrichmentRequestAPI(),
+        { params: body }
+      );
+      const data = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: DELETE_ENRICHMENT_REQUEST,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+        }, 1000);
+      }
+    } catch (error) {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DELETE_ENRICHMENT_REQUEST_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
 
   const ClearEnrichmentData = () => {
     dispatch({ type: CLEAR_ENRICHMENT_DATA, payload: { ...state } });
@@ -2251,7 +2290,8 @@ const sendNotifyEmailDraft = async (query)=>{
       uploadNotifyAttachment,
       getPolPodNotifyAttachment,
       handleReduceElement,
-      sendNotifyEmailDraft
+      sendNotifyEmailDraft,
+      deleteEnrichmentRequest
     }),
     [
       state,
@@ -2321,7 +2361,8 @@ const sendNotifyEmailDraft = async (query)=>{
       uploadNotifyAttachment,
       getPolPodNotifyAttachment,
       handleReduceElement,
-      sendNotifyEmailDraft
+      sendNotifyEmailDraft,
+      deleteEnrichmentRequest
     ]
   );
   return (

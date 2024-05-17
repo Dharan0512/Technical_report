@@ -184,6 +184,9 @@ import {
   SEND_NOTIFY_DRAFT,
   SEND_NOTIFY_DRAFT_BEGIN,
   SEND_NOTIFY_DRAFT_ERROR,
+  DELETE_ENRICHMENT_REQUEST_BEGIN,
+  DELETE_ENRICHMENT_REQUEST,
+  DELETE_ENRICHMENT_REQUEST_ERROR,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -1501,6 +1504,22 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       [action.payload.target]: []
+    }
+  }
+  
+  if(action.type === DELETE_ENRICHMENT_REQUEST_BEGIN){
+    return{
+      ...state,
+    }
+  }
+  if(action.type === DELETE_ENRICHMENT_REQUEST){
+    return{
+      ...state,
+    }
+  }
+  if(action.type === DELETE_ENRICHMENT_REQUEST_ERROR){
+    return{
+      ...state,
     }
   }
 };

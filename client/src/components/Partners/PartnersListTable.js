@@ -6,6 +6,7 @@ import DataRow from "../Common/Tables/DataRow";
 import { IconEdit, IconEditCircle, IconEye, IconTrash, IconTrashFilled } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import usePagination from "../../CustomHooks/usePagination";
+import styled from 'styled-components'
 const PartnersListTable = () => {
   const { isPartnerListLoading, partnerDetailsList,partnerDetailsListCount,displayAllParntersList } = usePartnerContext();
   // pagination state
@@ -121,6 +122,7 @@ const PartnersListTable = () => {
           <tbody id="renderTable">
             {partnerDetailsList.map((item, index)=>{
                return(
+
                  <tr key={index}>
                   <td className="text-center">
                   <small>{item.name}</small>
