@@ -47,6 +47,7 @@ import {
     downloadNotifyAttachment,
     getBpPairsExtractionNotify,
     sendEnrichmentNotification,
+    deleteEnrichmentRequest
 } from "./enrichmentControllers.js"
 import { getPartnersAndPlatformFiltersOptionWithoutPartnerCode,getPartnersAndPlatformFiltersOptionWithPartnerCode,getPartnersAndPlatformFiltersOptionWithBpCode,getLoaStatusFilterOption,getStatusFilterOption } from "../common/commonApiControllers.js";
 import multer, { diskStorage } from "multer";
@@ -152,6 +153,8 @@ router.route("/onhold/:id").patch(onHoldEnrichment);
 /* swagger: To resume/unblock the enrichment request */ 
 router.route("/unblock/:id").patch(unBlockEnrichment);
 
+/* swagger: To delte the enrichment request */ 
+router.route("/request/delete/:id").delete(deleteEnrichmentRequest)
 
 /* swagger: To audit log enrichment request */ 
 router.route("/auditlog/:id").get(getAuditLogs);

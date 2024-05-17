@@ -1,4 +1,5 @@
 import React,{useEffect, useState} from 'react'
+import { useNavigate } from 'react-router-dom';
 import { Button, Dropdown, Form, Modal, Row, Spinner } from 'react-bootstrap'
 import TextArea from "../Common/TextArea";
 import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.svg";
@@ -26,6 +27,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
     deleteEnrichmentRequest,
     displayCustomerAPCodeDetails,
     isPlatformGroupLoading,
+    isDeleteEnrichmentRequestLoading,
     isProductDetailLoading,
     getEnrichmentIdData,
     showAlert,
@@ -33,6 +35,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
     isLogLoading,
     getEnrichmentRequestById
   } = useEnrichmentContext()
+   const navigate = useNavigate();
 
    const {id} = getEnrichmentIdData
   const customStyles = {
@@ -89,7 +92,8 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
       // delete enrichment request
       case "deleteEnrichmentRequeset":
         console.log("data for delete",formData)
-        deleteEnrichmentRequest({...data,reason:formData.deleteenrichmentrequesetedReason,reasonParty:formData.deleteenrichmentrequesetedReasonParty,effectiveDate:formData.effectiveDate,userId:formData.userId,requestId:id})
+        const body = {...data,reason:formData.deleteenrichmentrequesetedReason,reasonParty:formData.deleteenrichmentrequesetedReasonParty,updatedAt:formData.effectiveDate,userId:formData.userId}
+        deleteEnrichmentRequest(body,id)
         break;
       // delete group level
       case "Delete":
@@ -164,8 +168,14 @@ useEffect(()=>{
         getEnrichmentRequestById(id)
       }
     }
+    if((!isDeleteEnrichmentRequestLoading && showAlert)){
+      if(setColor === "green"){
+        onClose();
+        navigate("/enrichment");
+      }
+    }
     console.log("check the form Data for block reason:",setColor)
-},[isPlatformGroupLoading,isLogLoading,isProductDetailLoading])
+},[isPlatformGroupLoading,isLogLoading,isProductDetailLoading,isDeleteEnrichmentRequestLoading])
   return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" className='modal-small'>
@@ -255,7 +265,7 @@ useEffect(()=>{
                 <span className='px-2'>
                   {reason === "delete"?"Confirm":reason}
                 </span>
-                {isLogLoading || isPlatformGroupLoading || isProductDetailLoading && <Spinner as="span" animation="border" size="sm"/>}
+                {isLogLoading || isPlatformGroupLoading || isProductDetailLoading || isDeleteEnrichmentRequestLoading && <Spinner as="span" animation="border" size="sm"/>}
               </Button>
           </div>
           {/* data */} 

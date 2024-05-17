@@ -1510,16 +1510,25 @@ const enrichmentReducer = (state, action) => {
   if(action.type === DELETE_ENRICHMENT_REQUEST_BEGIN){
     return{
       ...state,
+      isDeleteEnrichmentRequestLoading: true
     }
   }
   if(action.type === DELETE_ENRICHMENT_REQUEST){
     return{
       ...state,
+      isDeleteEnrichmentRequestLoading: false,
+      showAlert: true,
+      setColor: "green",
+      alertMsg: ["Enrichment Request Deleted Successfully"],
     }
   }
   if(action.type === DELETE_ENRICHMENT_REQUEST_ERROR){
     return{
       ...state,
+      isDeleteEnrichmentRequestLoading: false,
+      showAlert: true,
+      setColor: "red",
+      alertMsg: action.payload.errorMsg,
     }
   }
 };

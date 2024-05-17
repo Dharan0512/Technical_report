@@ -1497,6 +1497,36 @@ const sendEnrichmentNotification = async (req, res) => {
     res.status(status).json(errorMsg);
   } 
 }
+
+const deleteEnrichmentRequest = async(req, res)=>{
+   const query = req.params;
+   const body = req.body
+   console.log("query:",req,query)
+  try {
+    const response = await retrieverAuthToken();
+    const AuthToken = response.access_token;
+    console.log("response token", query);
+    const apiResponse = await axios.delete(
+      `https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/apiEnrichment/requests/${query.id}/cancel`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${AuthToken}`,
+          // range: req.headers.range
+        },
+        httpsAgent: false,
+        data:body
+      }
+    );
+    console.log("display enrichment products", apiResponse.status);
+    res.status(200).json(apiResponse.data);
+  } catch (error) {
+    const status = error.response.status;
+    const errorMsg = error.response.data.errors;
+    console.log(status,errorMsg)
+    res.status(status).json(errorMsg);
+  }
+}
 export {
   getEnrichmentRequest,
   getEnrichmentRequestDummy,
@@ -1543,5 +1573,6 @@ export {
   updateEnrichmentNotification,
   uploadNotifyAttachment,
   downloadNotifyAttachment,
-  sendEnrichmentNotification
+  sendEnrichmentNotification,
+  deleteEnrichmentRequest
 };

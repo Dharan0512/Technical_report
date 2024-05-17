@@ -1179,16 +1179,16 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
-  const deleteEnrichmentRequest = async (body)=>{
+  const deleteEnrichmentRequest = async (body,id)=>{
+    console.log("delete Enrichment Request:",body)
     dispatch({
       type: DELETE_ENRICHMENT_REQUEST_BEGIN,
       payload: { ...state },
     });
     try {
-      console.log("getGroupingLevel", body);
+      console.log("getGroupingLevel", body,id);
       const response = await axiosInstance.delete(
-        enrichmentApi.deleteEnrichmentRequestAPI(),
-        { params: body }
+        enrichmentApi.deleteEnrichmentRequestAPI(id),{data:body}
       );
       const data = response.data;
       if (response.status === 200) {
@@ -1199,6 +1199,7 @@ const EnrichmentProvider = ({ children }) => {
             data,
           },
         });
+        // 
         setTimeout(() => {
           handleShowAlert();
         }, 1000);

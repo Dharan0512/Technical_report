@@ -15,8 +15,10 @@ import ReasonModal from './ReasonModal';
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 import LogsModal from '../Common/LogsModal';
 import { useAuthValidator } from '../../utils/validators';
+import { useLoginContext } from '../../context/loginContext/loginContext';
 const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = false, flag, visibleOption=true,isModule=true}) => {
   const {getEnrichmentIdData,getEmailLogsEnrichmentRequest,enrichmentAuditLogList,getAuditLogsEnrichmentRequest} = useEnrichmentContext()
+  const {permissions} = useLoginContext()
   const [Modal, setModal] = useState(false)
   // audit log
   const [LogModal,setLogModal] = useState(false)
@@ -26,7 +28,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
   const {status} = getEnrichmentIdData;
   const { hasPermission,hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
-
+  const DeleteAccess = hasAnyPermission(["PROJECTS_FULLACCESS"])
   const headData = [
   "EVENT ID",
   "EVENT CATEGORY",
@@ -109,7 +111,11 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 }
                   <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>
                   <RequestController type={"emailLogs"} onChange={handleEmail}/>
-                  <RequestController type={"delete"} onChange={handleDeleteEnrichmentRequest}/>
+                {DeleteAccess &&
+                (
+                  <RequestController type={"delete"} onChange={handleDeleteEnrichmentRequest} isDisabled={status === "Cancelled" ||  status === "Completed"}/>
+                )
+                }
                 </>
                 )}
                 <Link to={"/enrichment"}>
