@@ -882,6 +882,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                   <Col>
                     <label htmlFor="representativeEmail" className="new-form">
                       Representative Email
+                      <span style={{ color: "red" }}>&nbsp;*</span>
                     </label>
                   </Col>
                 </Row>
