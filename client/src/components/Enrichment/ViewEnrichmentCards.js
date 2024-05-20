@@ -458,7 +458,7 @@ export const DataExtraction = ({ title }) => {
         setValidated(false);
         setIsLoading(true);
         const response = await axios.get(
-          "http://localhost:4000/api/apienrichment/codes/extraction",
+          `${process.env.REACT_APP_API_URL}/api/apienrichment/codes/extraction`,
           {
             responseType: "blob", // Ensure response is treated as a blob
             params: {
@@ -506,7 +506,9 @@ export const DataExtraction = ({ title }) => {
         setIsPolPodLoading(true);
         try {
           const response = await axios.get(
-            "http://localhost:4000/api/apienrichment/pairs/extraction",
+            // "http://localhost:4000/api/apienrichment/pairs/extraction",
+            `${process.env.REACT_APP_API_URL}/api/apienrichment/pairs/extraction`,
+            
             {
               responseType: "blob",
               params: {

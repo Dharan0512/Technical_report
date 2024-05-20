@@ -1,6 +1,7 @@
 import axios from "axios"
 const localhost = "http://localhost:4000";
-export const axiosInstance = axios.create({ baseURL: localhost});
+const localhostEnv = process.env.REACT_APP_API_URL;
+export const axiosInstance = axios.create({ baseURL: localhostEnv});
 
 export const commonfilterListApi = {
      optionSearchFilter: (query="*",type)=>{

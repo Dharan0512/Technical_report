@@ -256,7 +256,9 @@ const EnrichmentReports = () => {
         // setValidated(false)
         setIsLoading(true)
         const response = await axios.get(
-          "http://localhost:4000/api/apienrichment/reports",
+          // "http://localhost:4000/api/apienrichment/reports",
+          `${process.env.REACT_APP_API_URL}/api/apienrichment/reports`,
+          
           {
             responseType: "blob", // Ensure response is treated as a blob
             params: formData,
