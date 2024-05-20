@@ -34,7 +34,6 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import ModalHeader from "../Modal/ModalHeader";
 import { getUserId } from "../utils/localStorage";
-
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
   if (type === "red") {
@@ -195,7 +194,8 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     console.log("log filePath:", filePath);
     try {
       const response = await axios.get(
-        "http://localhost:4000/api/apienrichment/notify/download",
+        // "http://localhost:4000/api/apienrichment/notify/download",
+        `${process.env.REACT_APP_API_URL}/api/apienrichment/notify/download`,
         {
           responseType: "blob",
           params: {

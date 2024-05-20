@@ -58,6 +58,86 @@ const getAllPartnersList = async(req, res)=>{
   }
 }
 
+const getPartnersFilterList = async(req, res)=>{
+    const response = await retrieverAuthToken();
+    const query = req.query;
+  try {
+    const apiResponse = await axios.get(
+      `https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/partners/details/projects`,
+      {
+        params: query,
+        headers: {
+          //  "Content-Type": "application/x-www-form-urlencoded",
+          Authorization: `Bearer ${response.access_token}`,
+          range: req.headers.range,
+        },
+      },
+      {
+        httpsAgent: { rejectUnauthorized: false },
+      }
+    );
+    console.log("data", apiResponse.data);
+    res.status(200).json(apiResponse.data);
+  } catch (error) {
+    console.log("error", error);
+    res.status(error.response.status).json(error.response.data.reason);
+  }
+}
+
+const getCategoryFilterList = async(req, res)=>{
+    const response = await retrieverAuthToken();
+    const query = req.query;
+  try {
+    const apiResponse = await axios.get(
+      `https://niya-api-uat.cma-cgm.com/technical/ecustomers/v1/projects/partners/categories`,
+      {
+        params: query,
+        headers: {
+          //  "Content-Type": "application/x-www-form-urlencoded",
+          Authorization: `Bearer ${response.access_token}`,
+          range: req.headers.range,
+        },
+      },
+      {
+        httpsAgent: { rejectUnauthorized: false },
+      }
+    );
+    console.log("data", apiResponse.data);
+    res.status(200).json(apiResponse.data);
+  } catch (error) {
+    console.log("error", error);
+    res.status(error.response.status).json(error.response.data.reason);
+  }
+}
+
+const getSegmentFilterList = async(req, res)=>{
+    const response = await retrieverAuthToken();
+    const query = req.query;
+  try {
+    const apiResponse = await axios.get(
+      `https://niya-api-uat.cma-cgm.com/technical/ecustomers/swagger/index.html#tag/Projects/operation/GetAllProjectSegments`,
+      {
+        params: query,
+        headers: {
+          //  "Content-Type": "application/x-www-form-urlencoded",
+          Authorization: `Bearer ${response.access_token}`,
+          range: req.headers.range,
+        },
+      },
+      {
+        httpsAgent: { rejectUnauthorized: false },
+      }
+    );
+    console.log("data", apiResponse.data);
+    res.status(200).json(apiResponse.data);
+  } catch (error) {
+    console.log("error", error);
+    res.status(error.response.status).json(error.response.data.reason);
+  }
+}
 export {
-    getAllPartnersList
+    getAllPartnersList,
+    getPartnersFilterList,
+    getCategoryFilterList,
+    getSegmentFilterList
 }

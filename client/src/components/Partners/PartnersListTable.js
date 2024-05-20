@@ -58,6 +58,13 @@ const PartnersListTable = () => {
     fetchDataFromApi({ rangeValue: rangeStr });
   };
 
+    function truncateText(text, maxLength) {
+    if (text.length > maxLength) {
+      return text.substring(0, maxLength) + "..."; // Truncate and add ellipsis
+    }
+    return text;
+  }
+
   const handlePageClick = (e) => {
     const pageValue = parseInt(e.target.value);
     if (!isNaN(pageValue)) {
@@ -79,11 +86,11 @@ const PartnersListTable = () => {
     <>
       <Table
         id="enrichTable"
-        className="table card-table table-vcenter table-hover table-responsive"
         role="grid"
         aria-describedby="ProjectsTable_info"
         cellPadding={0}
         cellSpacing={0}
+        className="table card-table table-vcenter table-hover table-responsive"
         border={0}
       >
         <TableHead props={partnersHeaderConstant} />
@@ -122,43 +129,46 @@ const PartnersListTable = () => {
           <tbody id="renderTable">
             {partnerDetailsList.map((item, index)=>{
                return(
-
                  <tr key={index}>
-                  <td className="text-center">
+                  <td className="border-end" 
+                    data-bs-toggle="tooltip"
+                    data-bs-placement="top"
+                    title={`${item.name}`}
+                  >
                   <small>{item.name}</small>
                   </td>
-                  <td className="text-center">
+                  <td className="text-center border-end">
                   <small>{item.partnerType}</small>
                   </td>
-                  <td className="text-center">
+                  <td className="text-center border-end">
                   <small>{item.category}</small>
                   </td>
-                  <td className="text-center">
+                  <td className="text-center border-end">
                   <small>{!item.partnerCode ? "NA" : item.partnerCode}</small>
                   </td>
-                  <td className="text-center">
+                  <td className="text-center border-end">
                   <small>{!item.uoCode ? "NA" : item.uoCode }</small>
                   </td>
-                  <td className="text-center">
+                  <td className="text-center border-end">
                   <small>{item.segment}</small>
                   </td>
-                  <td className="text-center">
+                  <td className="text-center border-end">
                   <small className={`status ${item.gaFlag === 'Y' ? 'status-green': 'status-red'}`}>
                     {item.gaFlag}
                   </small>
                   </td>
-                  <td className="text-center">
+                  <td className="text-center border-end">
                      <small className={`status ${item.active === 'Y' ? 'status-green': 'status-red'}`}>
                       {item.active}
                      </small>
                   </td>
-                  <td className="text-center">
+                  <td className="text-center border-end">
                     <IconEdit color="darkblue"/>
                   </td>
-                  <td className="text-center">
+                  <td className="text-center border-end">
                     <IconTrash color="red"/>
                   </td>
-                  <td className="text-center">
+                  <td className="text-center border-end">
                     <Link
                       to={`/enrichment/partner-details/${item.id}`} 
                     >
