@@ -12,9 +12,7 @@
       <tags > 
 		    <value>niya-v2-react</value>
 	    </tags>
-      <commandLine>
-        powershell.exe D:\scripts\PLACEHOLDER_NIYA-V2-REACT.ps1 "NIYA-V2-REACT" {{HOST}}
-      </commandLine>
+      <commandLine>/A2C_Script/NIYA_REACT_PLACEHOLDER_REPLACE_SCRIPT.sh {{HOST}}</commandLine>
       <order>100</order>
       <rerunCommand>false</rerunCommand>
       <undoOrder>49</undoOrder>
