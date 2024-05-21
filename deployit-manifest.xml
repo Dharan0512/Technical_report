@@ -1,0 +1,33 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<udm.DeploymentPackage version="deployment_version-version_suffix" application="CMACGM-ASIA/MIDDLEWARE/JavaScript/Niya-v2-React">
+  <orchestrator>
+    <value>sequential-by-container</value>
+  </orchestrator>
+  <application />
+  <satisfiesReleaseNotes>false</satisfiesReleaseNotes>
+  <satisfiesPerformanceTested>false</satisfiesPerformanceTested>
+  <deployables>
+    <cmd.CommandAnywhere name="/100.niyav2react-placeholder-cmd">
+      <tags > 
+		    <value>niya-v2-react</value>
+	    </tags>
+      <commandLine>
+        powershell.exe D:\scripts\PLACEHOLDER_NIYA-V2-REACT.ps1 "NIYA-V2-REACT" {{HOST}}
+      </commandLine>
+      <order>100</order>
+      <rerunCommand>false</rerunCommand>
+      <undoOrder>49</undoOrder>
+      <runUndoCommandOnUpgrade>true</runUndoCommandOnUpgrade>
+    </cmd.CommandAnywhere>
+    <file.File name="niya-v2-react" file="build.zip">
+			<tags>
+				<value>niya-v2-react</value>
+			</tags>
+			<scanPlaceholders>true</scanPlaceholders>
+			<targetPath>{{PLACEHOLDER_TARGET_PATH}}</targetPath>
+			<targetPathShared>true</targetPathShared>
+		</file.File>
+  </deployables>
+  <applicationDependencies />
+</udm.DeploymentPackage>

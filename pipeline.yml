@@ -1,0 +1,23 @@
+pipelineType: javascript
+
+npmRunScripts:
+    build: jenkins-build
+    package: jenkins-package
+
+nodejsTool: "18.12"
+
+npmPublishArgs: "./dist"
+
+runTests: false
+
+runSonar: false
+
+runJavadoc: false
+
+provisionFor: 
+- master
+- development
+- release
+- test-1
+- develop
+- deploy-test-react
