@@ -19,7 +19,6 @@ import "bootstrap/dist/css/bootstrap.css";
 import "@tabler/core/dist/css/tabler.css";
 import "@tabler/core/dist/css/tabler-flags.min.css";
 import "react-notifications-component/dist/theme.css";
-import "react-datepicker/dist/react-datepicker.css";
 
 import logo from "./assets/images/cmacgm-bluelogo.png";
 // import niyaLogo from "./assets/images/logo-niya.png";

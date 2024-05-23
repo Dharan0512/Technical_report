@@ -20,7 +20,6 @@ import WebFont from "webfontloader";
 import "bootstrap/dist/css/bootstrap.css";
 import "@tabler/core/dist/css/tabler.css";
 import "@tabler/core/dist/css/tabler-flags.min.css";
-import "react-datepicker/dist/react-datepicker.css";
 
 import { ReactNotifications } from "react-notifications-component";
 import "react-notifications-component/dist/theme.css";
