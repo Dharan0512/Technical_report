@@ -33,7 +33,7 @@ const axiosInstance = serverHost;
 const PartnerContext = React.createContext();
 
 const PartnerProvider = ({ children }) => {
-    const [state, dispatch] = useReducer(partnerReducer, initialState);
+  const [state, dispatch] = useReducer(partnerReducer, initialState);
 
   const displayAllParntersList = async (query = {}, range = "0-19") => {
     dispatch({
