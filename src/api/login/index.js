@@ -1,5 +1,5 @@
 export const login= {
     loginUrl : ()=>{
-        return `/auth/login`
+        return `/api/auth/login`
     }
 }

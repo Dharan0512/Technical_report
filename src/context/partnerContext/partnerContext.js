@@ -16,6 +16,7 @@ import {
     HANDLE_FILTER_CHANGE,
     HANDLE_FILTER_CHANGE_CLEAR
 } from "./partnerAction"
+import serverHost from "../globalContext/appContext";
 export const initialState = {
    isPartnerListLoading: false, 
    partnerDetailsList: [],
@@ -26,8 +27,9 @@ export const initialState = {
 
 const localhostEnv = process.env.REACT_APP_API_URL;
 // const localhost = "http://localhost:4000";
-const axiosInstance = axios.create({ baseURL: localhostEnv });
+// const axiosInstance = axios.create({ baseURL: localhostEnv });
 
+const axiosInstance = serverHost;
 const PartnerContext = React.createContext();
 
 const PartnerProvider = ({ children }) => {
