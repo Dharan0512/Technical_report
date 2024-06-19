@@ -122,7 +122,7 @@ const Description = ({
                   </span>
                 ) : null}
                 {link ? (
-                  <a href="https://localhost:4000/projects/partners/show/200184">
+                  <a href="https://niya-uat.cma-cgm.com/projects/partners/show/200184">
                   {/* <a href={`${process.env.REACT_APP_API_URL}/projects/partners/show/200184`}> */}
                     {link}
                   </a>
