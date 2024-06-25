@@ -749,7 +749,7 @@ const App = () => {
                   <div className="col-md-9 col-lg-11 col-lg-offset-2">
                     <Routes>
                       {/* enrichment route */}
-                      <Route exact path={"/login"} element={<Login />} />
+                      <Route exact path={"/gantt/login"} element={<Login />} />
                       <Route exact path={"/dashboard"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewDashboard/>
