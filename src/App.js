@@ -315,7 +315,7 @@ const App = () => {
                 <Nav.Link
                   as={Link}
                   active={window.location.pathname === "/dashboard" ? true : false}
-                  to="/dashboard"
+                  to="/v2/dashboard"
                   >
                   <IconBrandNetflix />
                   <span>Dashboard</span>
@@ -749,8 +749,8 @@ const App = () => {
                   <div className="col-md-9 col-lg-11 col-lg-offset-2">
                     <Routes>
                       {/* enrichment route */}
-                      <Route exact path={"/gantt/login"} element={<Login />} />
-                      <Route exact path={"/dashboard"} element={
+                      <Route exact path={"/v2/login"} element={<Login />} />
+                      <Route exact path={"/v2/dashboard"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewDashboard/>
                           </ProtectedRoute>
