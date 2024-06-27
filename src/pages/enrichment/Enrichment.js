@@ -6,6 +6,7 @@ import EnrichmentFilter from '../../components/Enrichment/EnrichmentFilter'
 import { Card, Container } from 'react-bootstrap'
 import CreateForm from '../../components/Roadmaps/CreateForm'
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
+import EnrichmentFilter2 from '../../components/Enrichment/EnrichmentFilter2'
 const Enrichment = () => {
   const location = useLocation()
   const {handleEnrichmentProductsClear,handleAPCodeClear,handleEnrichmentRequestIDDataClear} = useEnrichmentContext()
@@ -15,6 +16,7 @@ const Enrichment = () => {
       handleEnrichmentRequestIDDataClear()
       handleAPCodeClear()
       handleEnrichmentProductsClear()
+      window.scrollTo(0, 0);
     }
   },[location.pathname])
 
@@ -25,6 +27,7 @@ const Enrichment = () => {
         <Card className='mb-5 mt-3'>
             <Container>
                 <EnrichmentFilter/>
+                {/* <EnrichmentFilter2/> */}
             </Container>
         </Card>
         {/* <Card>

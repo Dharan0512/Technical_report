@@ -20,6 +20,9 @@ export const commonfilterListApi = {
         return `api/projects/withoutcode/partners?filter=${query}&filterType=${type}`
      //    return `api/projects/partners?filter=${query}&filterType=${type}&WithPartnerCode=Y`
      },
+    optionPartnerTypeList: ()=>{
+        return `/api/onboarding/filter/partnerType`
+    },
 
 }
 
@@ -71,5 +74,6 @@ export const projectListFilterApi = {
     },
     optionTeamsList: ()=>{
         return `/api/projects/teams`
-    }
+    },
+   
 }

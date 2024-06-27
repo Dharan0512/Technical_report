@@ -19,7 +19,7 @@ const DynamicEditForm = ({handleSubmit, fields, formData, handleObjChange }) => 
   // Group fields into arrays of 3 [2,2,3,4]
   const groupedFields = [];
   let group = [];
-  const rowFieldCounts = [2, 2, 3, 2,2];
+  const rowFieldCounts = [2, 2, 2, 2,2];
 
   fields.forEach((field, index) => {
   group.push(field);
@@ -34,7 +34,7 @@ const DynamicEditForm = ({handleSubmit, fields, formData, handleObjChange }) => 
       ...provided,
       // borderRadius: "none"
       height: "30px",
-      width: "190px",
+      width: "100%",
       color: "blue"
     }),
     indicatorSeparator: (provided) => ({

@@ -195,7 +195,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     try {
       const response = await axios.get(
         // "http://localhost:4000/api/apienrichment/notify/download",
-        `${process.env.REACT_APP_API_URL}/apienrichment/notify/download`,
+        `${process.env.REACT_APP_API_URL}/api/apienrichment/notify/download`,
         {
           responseType: "blob",
           params: {

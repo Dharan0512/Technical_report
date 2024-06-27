@@ -13,6 +13,9 @@ import {
   HANDLE_ENRICHMENT_FILTER,
   HANDLE_ENRICHMENT_FILTER_CLEAR,
 
+  HANDLE_ENRICHMENT_FILTER2,
+  HANDLE_ENRICHMENT_FILTER2_CLEAR,
+
   GET_PROJECTLIST_FILTEROPTION_BEGIN,
   GET_PROJECTLIST_FILTEROPTION,
   GET_PROJECTLIST_FILTEROPTION_ERROR,
@@ -269,7 +272,7 @@ const enrichmentReducer = (state, action) => {
   }
 
   if (action.type === HANDLE_ENRICHMENT_FILTER_CLEAR) {
-    let queryList = { ...state.projectListQuery };
+    let queryList = { ...state.enrichmentListQuery };
 
     if (action.payload.type in queryList) {
       queryList = Object.keys(queryList).reduce((acc, key) => {
@@ -286,6 +289,32 @@ const enrichmentReducer = (state, action) => {
       getAllEnrichmentDataCount: 0 
     };
   }
+
+      if(action.type === HANDLE_ENRICHMENT_FILTER2){
+      const key = Object.keys(action.payload)
+      const value = action.payload[key].value
+      return {
+        ...state,
+        enrichmentListQuery:{
+          ...state.enrichmentListQuery,
+          [key]:value
+        }
+      }
+    } 
+
+    if(action.type === HANDLE_ENRICHMENT_FILTER2_CLEAR){
+      const key = Object.keys(action.payload)[0];
+      let queryList = { ...state.enrichmentListQuery};
+      const { [key]: removedKey, ...updatedObj } = queryList;
+      // console.log("handle filter reducer clear",Object.keys(action.payload)[0],"queryList",queryList,"updatedObject:",updatedObj);
+
+    return {
+      ...state,
+      enrichmentListQuery: updatedObj,
+      getAllEnrichmentData: [],
+      getAllEnrichmentDataCount: 0 
+    };
+    }
 
 
 
@@ -1245,15 +1274,19 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       isLogLoading: false,
+      setColor: "green",
       enrichmentEmailLogList: action.payload.data
     }
   }
     if(action.type === GET_EMAIL_LOG_ENRICHMENT_REQUEST_ERROR){
+      console.log("email log reducer:",action.payload.errorMsg)
     return{
       ...state,
       isLogLoading: false,
       showAlert: true,
-      alertMsg: [action.payload.errorMsg]
+      setColor: "red",
+      alertMsg: [action.payload.errorMsg],
+      enrichmentEmailLogList: {data:[]} 
     }
   }
 

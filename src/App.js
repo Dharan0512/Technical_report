@@ -20,6 +20,7 @@ import WebFont from "webfontloader";
 import "bootstrap/dist/css/bootstrap.css";
 import "@tabler/core/dist/css/tabler.css";
 import "@tabler/core/dist/css/tabler-flags.min.css";
+import "react-datepicker/dist/react-datepicker.css";
 
 import { ReactNotifications } from "react-notifications-component";
 import "react-notifications-component/dist/theme.css";
@@ -67,7 +68,7 @@ import RoadmapGanttChart from "./pages/roadmap/RoadmapGanttChart";
 import Enrichment from "./pages/enrichment/Enrichment";
 import Login from "./components/Common/Login";
 import ViewEnrichmentPage from "./pages/enrichment/ViewEnrichmentPage";
-import ViewDashboard from "./pages/dashboard/ViewDashboard";
+import ViewDashboard from "./pages/dashboard/ViewDashboardCopy";
 import { useEnrichmentContext } from "./context/enrichmentContext/enrichmentContext";
 import { useLoginContext } from "./context/loginContext/loginContext";
 import { ProtectedRoute,roles } from "./routes";
@@ -76,6 +77,7 @@ import ReportsEnrichment from "./pages/enrichment/ReportsEnrichment";
 import { handleLeads } from "./components/Enrichment/utils";
 import ProjectGanttChart from "./pages/projects/ProjectGanttChart";
 import Partners from "./pages/partners/Partners";
+import CustomerOnboarding from "./pages/customerOnboarding/CustomerOnboarding";
 const App = () => {
 
   const location = useLocation();
@@ -234,7 +236,7 @@ const App = () => {
 
   return (
     <>
-      <div className="page" id="page">
+      <div className="page" id="page" style={{ minHeight: "954px" }}>
         {/* header */}
         <header
           className="navbar navbar-expand-md navbar-light d-print-none justify-content-between"
@@ -315,7 +317,7 @@ const App = () => {
                 <Nav.Link
                   as={Link}
                   active={window.location.pathname === "/dashboard" ? true : false}
-                  to="/v2/dashboard"
+                  to="/dashboard"
                   >
                   <IconBrandNetflix />
                   <span>Dashboard</span>
@@ -556,9 +558,11 @@ const App = () => {
                 {/* Partners modules end*/}
 
                 {/* Customer onboarding modules */}
-                {hasPermission([]) && (
+                {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_WRITE","PROJECTS_READ","REPORTS_FULLACCESS","REPORTS_READ"]) && (
                 <NavDropdown
-                  active={false}
+                  active={
+                    window.location.pathname.split("/")[1] === "b2b-onboarding"? true : false
+                  }
                   title={
                     <span
                       className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
@@ -583,16 +587,16 @@ const App = () => {
                 >
                   <NavDropdown.Item
                     as={Link}
-                    to="/projects"
+                    to="/b2b-onboarding"
                     className={
-                      location.pathname === "/projects" ? "active" : ""
+                      location.pathname === "/b2b-onboarding" ? "active" : ""
                     }
                   >
                     Manage Onboarding
                   </NavDropdown.Item>
                   <NavDropdown.Item
                     as={Link}
-                    to="/newprojects"
+                    to="/b2b-onboarding/create"
                     className={
                       location.pathname === "/newprojects" ? "active" : ""
                     }
@@ -749,8 +753,8 @@ const App = () => {
                   <div className="col-md-9 col-lg-11 col-lg-offset-2">
                     <Routes>
                       {/* enrichment route */}
-                      <Route exact path={"/v2/login"} element={<Login />} />
-                      <Route exact path={"/v2/dashboard"} element={
+                      <Route exact path={"/login"} element={<Login />} />
+                      <Route exact path={"/dashboard"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewDashboard/>
                           </ProtectedRoute>
@@ -759,6 +763,12 @@ const App = () => {
                       <Route exact path={"/partners"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <Partners/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/b2b-onboarding"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <CustomerOnboarding/>
                           </ProtectedRoute>
                         }
                       />

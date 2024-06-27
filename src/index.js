@@ -11,6 +11,8 @@ import { LoginProvider } from "./context/loginContext/loginContext";
 import { EnrichmentProvider } from "./context/enrichmentContext/enrichmentContext";
 import { ProjectProvider } from "./context/projectContext/projectContext";
 import { PartnerProvider } from "./context/partnerContext/partnerContext";
+import { DashboardProvider } from "./context/dashboardContext/dashboardContext";
+import { OnBoardingProvider } from "./context/customerOnboardingContext/onBoardingContext";
   const onRender = (
     id,
     phase,
@@ -26,10 +28,12 @@ root.render(
   <React.StrictMode>
     {/* <AppProvider> */}
       <LoginProvider>
-        <ProjectProvider>
-          <PartnerProvider>
-          <EnrichmentProvider>
-            <RoadmapProvider>
+        <DashboardProvider>
+          <ProjectProvider>
+              <OnBoardingProvider>
+            <PartnerProvider>
+              <EnrichmentProvider>
+                <RoadmapProvider>
             {/* <Apps/> */}
               <BrowserRouter>
               <Profiler id="root" onRender={onRender}>
@@ -39,7 +43,9 @@ root.render(
             </RoadmapProvider>
           </EnrichmentProvider>
           </PartnerProvider>
+          </OnBoardingProvider>
         </ProjectProvider>
+        </DashboardProvider>
       </LoginProvider>
     {/* </AppProvider> */}
   </React.StrictMode>

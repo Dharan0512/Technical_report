@@ -1,0 +1,67 @@
+import React, { useState, useEffect } from "react";
+import Select from "react-select";
+import { Card, Row, Col } from "react-bootstrap";
+import { useDashboardContext } from "../../context/dashboardContext/dashboardContext";
+const DashFilter = ({
+  placeholder,
+  filterOptions,
+  handleFilterChange,
+  selectedOption,
+  name
+}) => {
+const {
+  KPIBoxBackLogLoading,
+  toBeStartedLoader,
+  inProgressLoader,
+  blockedLoader,
+  cancelledLoader,
+  noUpdateLoader,
+  newRequestLoader,
+  upcomingDeliveryLoader,
+  deployedProjectsLoader
+} = useDashboardContext();
+
+
+  const customStyles = {
+    valueContainer: (provided) => ({
+      ...provided,
+      width: "80px",
+      whiteSpace: "nowrap", /* Prevent text from wrapping */
+      overflow: "hidden", /* Hide overflow text */
+      textOverflow: "ellipsis"
+    }),
+    menu: (provided, state) => ({
+      ...provided,
+      zIndex: 10,
+      transition: "background-color 0.3s ease"
+    })
+  };
+
+  return (
+    <Card className="mt-3" style={{ zIndex: 99 }}>
+      <Row>
+        <Col>
+          <Select
+            value={selectedOption}
+            onChange={(value, action) => handleFilterChange(value, action)}
+            options={filterOptions}
+            placeholder={placeholder}
+            isClearable
+            isDisabled={(KPIBoxBackLogLoading || toBeStartedLoader ||
+              inProgressLoader ||
+              blockedLoader ||
+              cancelledLoader ||
+              noUpdateLoader ||
+              newRequestLoader ||
+              upcomingDeliveryLoader ||
+              deployedProjectsLoader)} 
+            name={name}
+            styles={customStyles}
+          />
+        </Col>
+      </Row>
+    </Card>
+  );
+};
+
+export default DashFilter;

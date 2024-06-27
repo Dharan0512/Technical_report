@@ -1,6 +1,12 @@
 export const partnersApi = {
     getAllPartnerList : ()=>{
         return `/api/partners`
+    },
+    createNewPartnerAPI: ()=>{
+        return `/api/partners/new`
+    },
+    getParterSuggestionCreateFormAPI: ()=>{
+        return `/api/partners/new`
     }
 }
 
@@ -10,5 +16,8 @@ export const partnerFilterApi = {
     },
     getCategoryFilterListAPI: ()=>{
         return `api/partners/filter/categories`
+    },
+    getSegmentFilterListAPI: ()=>{
+        return `api/partners/filter/segments`
     }
 }

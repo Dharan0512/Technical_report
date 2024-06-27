@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Select from "react-select";
 import { Card, Row, Col } from "react-bootstrap";
 const PartnerFilter = ({
@@ -6,7 +6,11 @@ const PartnerFilter = ({
   filterOptions,
   handleFilterChange,
   selectedOption,
-  name
+  name,
+  isMulti=false,
+  isSearchable=false,  
+  isDropdownIndicator = true,
+  isDisabled = false
 }) => {
 
   const customStyles = {
@@ -26,30 +30,31 @@ const PartnerFilter = ({
     ...provided,
     fontSize: "15px",
     fontWeight: 200,
-  })
+  }),
+      control: (provided) => ({
+      ...provided,
+      minHeight: '45px', // Increase the height by 5px (default is 40px)
+    }),
   };
 
   return (
-    <Card className="mt-3" style={{ zIndex: 1000 }}>
+    // <Card className="mt-3" style={{ zIndex: 1 }}>
+    <Card className="mt-2">
       <Row>
         <Col>
           <Select
             value={selectedOption}
             onChange={(value, action) => handleFilterChange(value, action)}
-            options={filterOptions}
+            options={filterOptions ? filterOptions: []}
             placeholder={placeholder}
             isClearable
-            // isDisabled={(KPIBoxBackLogLoading ||
-            //  toBeStartedLoader ||
-            //   inProgressLoader ||
-            //   blockedLoader ||
-            //   cancelledLoader ||
-            //   noUpdateLoader ||
-            //   newRequestLoader ||
-            //   upcomingDeliveryLoader ||
-            //   deployedProjectsLoader)} 
+            isSearchable={isSearchable}
+            isMulti={isMulti}
             name={name}
             styles={customStyles}
+            // components={{ DropdownIndicator: () => null, IndicatorSeparator: null }}
+            components={isDropdownIndicator ? {} :{ DropdownIndicator: () => null, IndicatorSeparator: null }}
+            isDisabled={isDisabled}
           />
         </Col>
       </Row>

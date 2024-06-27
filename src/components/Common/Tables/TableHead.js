@@ -18,9 +18,10 @@ const TableHead = ({ props }) => {
             scope="col"
             className="text-center sorting header"
                         tabIndex="0"
-                        style={
-                          data === "Lead" ? { zIndex: 1 } : { zIndex: 0 }
-                        }
+                        // style={
+                        //   data === "Lead" ? { zIndex: 1 } : { zIndex: 0 }
+                        // }
+                        style={data === 'Name' ? { width: '200px', zIndex: 1 } : { zIndex: 0 }}
             >{data}</th>;
           })}
         </tr>

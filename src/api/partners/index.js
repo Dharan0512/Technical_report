@@ -1,1 +1,1 @@
-import { partnersApi } from "./partners";
+import { partnersApi,partnerFilterApi } from "./partners";

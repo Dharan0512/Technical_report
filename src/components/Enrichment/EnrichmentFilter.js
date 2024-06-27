@@ -11,7 +11,6 @@ import {
   getPreviousDate,
 } from "../../utils/formatedDates";
 import { InfoAlert } from "../Common/Alert";
-import { useProjectContext } from "../../context/projectContext/projectContext";
 
 const EnrichmentFilter = () => {
     const {
@@ -61,9 +60,9 @@ const EnrichmentFilter = () => {
     // { value: getNextSixMonth, label: "Next 6 months" },
     { value: getPreviousDate(6, "month"), label: "Last 6 months" },
     { value: getPreviousDate(1, "year"), label: "Last 1 year" },
-    { value: getNextDate(6, "month"), label: "Next 6 months" },
-    { value: getNextDate(12, "month"), label: "Next 12 months" },
-    { value: getNextDate(null, "NextYearOfFirstDay"), label: "Next 1 year" },
+    // { value: getNextDate(6, "month"), label: "Next 6 months" },
+    // { value: getNextDate(12, "month"), label: "Next 12 months" },
+    // { value: getNextDate(null, "NextYearOfFirstDay"), label: "Next 1 year" },
     {
       value: getPreviousDate(null, "CurrentYearOfFirstDay"),
       label: "Current year",

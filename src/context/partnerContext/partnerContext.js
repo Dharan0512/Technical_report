@@ -14,22 +14,42 @@ import {
     GET_CATEGORIES_FILTER_LIST,
     GET_CATEGORIES_FILTER_ERROR,
     HANDLE_FILTER_CHANGE,
-    HANDLE_FILTER_CHANGE_CLEAR
+    HANDLE_INPUT_CHANGE,
+    HANDLE_FILTER_CHANGE_CLEAR,
+    GET_SEGMENT_FILTER_BEGIN,
+    GET_SEGMENT_FILTER_LIST,
+    GET_SEGMENT_FILTER_ERROR,
+    CREATE_NEW_PARTNER_BEGIN,
+    CREATE_NEW_PARTNER_SUCCESS,
+    CREATE_NEW_PARTNER_ERROR,
+    GET_PARTNER_FILTER_OPTIONS_BEGIN,
+    GET_PARTNER_FILTER_OPTIONS_ERROR,
+    GET_PARTNER_FILTER_OPTIONS_SUCCESS,
+    CLEAR_PARTNERS_LIST,
+    HANDLE_ALERT
 } from "./partnerAction"
 import serverHost from "../globalContext/appContext";
 export const initialState = {
    isPartnerListLoading: false, 
+   isSuggestionListLoading: false,
    partnerDetailsList: [],
    projectsFilterQuery: {},
    partnerFilterSuggestionsList: [],
+   partnerAutoSuggestionList: {},
    categoryFilterSuggestionsList:[],
+   segmentFilterSuggestionsList:[],
+   partnerCreationForm:{},
+  //  error handling
+    showAlert: false,
+    alertMsg: [],
+    setColor: "",
 };
 
 const localhostEnv = process.env.REACT_APP_API_URL;
 // const localhost = "http://localhost:4000";
 // const axiosInstance = axios.create({ baseURL: localhostEnv });
-
 const axiosInstance = serverHost;
+
 const PartnerContext = React.createContext();
 
 const PartnerProvider = ({ children }) => {
@@ -71,9 +91,17 @@ const PartnerProvider = ({ children }) => {
     } 
   };
 
-  // handleChange
+
+  const handleShowAlert = () => {
+    dispatch({
+      ...state,
+      type: HANDLE_ALERT,
+    });
+  };
+
+  // handleChange for filter
   const handlePartnersChange = (action,value)=>{
-    console.log("handleDashboardChange value:",value,action)
+    console.log("handlePartnerChange value:",value,action)
     if(action.action === "select-option"){
       dispatch({
         type: HANDLE_FILTER_CHANGE,
@@ -82,6 +110,16 @@ const PartnerProvider = ({ children }) => {
     }else if(action.action === "clear"){
       dispatch({
         type: HANDLE_FILTER_CHANGE_CLEAR,
+        payload: { [action.name]: value },
+      });
+    }else if(action.action === "remove-value"){
+      dispatch({
+        type: HANDLE_FILTER_CHANGE,
+        payload: { [action.name]: value },
+      });
+    }else if(action.action === "input-change"){
+      dispatch({
+        type: HANDLE_INPUT_CHANGE,
         payload: { [action.name]: value },
       });
     }
@@ -161,13 +199,131 @@ const PartnerProvider = ({ children }) => {
     } 
   }
 
-    const contextValue = useMemo(
+    //segmentFilter list
+  const getSegmentFilterList = async (query={})=>{
+        dispatch({
+      type: GET_SEGMENT_FILTER_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        partnerFilterApi.getSegmentFilterListAPI(),
+        { params: query || {}, crossdomain: true}
+      );
+      let data = response.data;
+      console.log("context categoreis filter List", data, query);
+     if(response.status){
+       dispatch({
+         type: GET_SEGMENT_FILTER_LIST,
+         payload:{
+           ...state,
+           data
+          }
+        })
+      } 
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_SEGMENT_FILTER_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      
+    } 
+  }
+
+  //create new Partner
+
+  const createNewPartner = async(body)=>{
+    dispatch({
+      type: CREATE_NEW_PARTNER_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.post(
+        partnersApi.createNewPartnerAPI(),
+        body 
+      );
+      let data = response.data;
+     if(response.status){
+       dispatch({
+         type: CREATE_NEW_PARTNER_SUCCESS,
+         payload:{
+           ...state,
+           data
+          }
+        })
+        setTimeout(()=>{
+          handleShowAlert()
+        },2000)
+      }
+  }catch(error){
+    const errorMsg = error.response.data;
+    dispatch({
+      type: CREATE_NEW_PARTNER_ERROR,
+      payload: {
+        ...state,
+        errorMsg,
+      },
+    });
+    setTimeout(()=>{
+      handleShowAlert()
+    },2000)
+  }
+}
+  const getParterSuggestionCreateForm = async(query={})=>{
+      dispatch({
+      type: GET_PARTNER_FILTER_OPTIONS_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        partnersApi.getParterSuggestionCreateFormAPI(),{params:query}
+      );
+      let data = response.data.partners;
+      console.log("data partner filter options",data)
+       dispatch({
+         type: GET_PARTNER_FILTER_OPTIONS_SUCCESS,
+         payload:{
+           ...state,
+           data
+          }
+        })
+  }catch(error){
+    const errorMsg = error.response.data;
+    dispatch({
+      type: GET_PARTNER_FILTER_OPTIONS_ERROR,
+      payload: {
+        ...state,
+        errorMsg,
+      },
+    });
+  }
+}
+
+  const clearPartnerList = (action,value)=>{
+    console.log("clear partner list:",action,value)
+    dispatch({
+    type: CLEAR_PARTNERS_LIST,
+    payload: {key: action,value: value},
+    })
+}
+
+
+const contextValue = useMemo(
         () => ({
         ...state,
         displayAllParntersList,
         getPartnersFilterList,
         getCategoriesFilterList,
         handlePartnersChange,
+        getSegmentFilterList,
+        createNewPartner,
+        getParterSuggestionCreateForm,
+        clearPartnerList
     }),
     [
         state,
@@ -175,6 +331,10 @@ const PartnerProvider = ({ children }) => {
         getPartnersFilterList,
         getCategoriesFilterList,
         handlePartnersChange,
+        getSegmentFilterList,
+        createNewPartner,
+        getParterSuggestionCreateForm,
+        clearPartnerList
     ])
     return(
         <PartnerContext.Provider value={contextValue}>

@@ -19,6 +19,7 @@ const ViewEnrichmentPage = ({ ids }) => {
       getEnrichmentRequestById(id)
       handleInProgress(false)
       handleClearAllEnrichmentRequest()
+      window.scrollTo(0, 0);
       /*
         this is affecting to the customer ap code
         */ 

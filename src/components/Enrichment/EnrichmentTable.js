@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Button, Card, Collapse, Table } from "react-bootstrap";
 import {
-  IconAdjustmentsAlt,
   IconEye,
   IconPlaylistAdd,
 } from "@tabler/icons-react";
@@ -214,7 +213,8 @@ const EnrichmentTable = () => {
   ]);
 
   useEffect(() => {
-    displayAllEnrichmentRequest(enrichmentListQuery, range);
+    displayAllEnrichmentRequest(enrichmentListQuery, "0-24");
+    setCurrentPage(1)
   }, [enrichmentListQuery]);
 
   useEffect(()=>{
@@ -225,7 +225,7 @@ const EnrichmentTable = () => {
   },[location])
   return (
     <div>
-      {isModal && <CustomColumnModal onClose={handleCloseModal} />}
+      {/* {isModal && <CustomColumnModal onClose={handleCloseModal} />} */}
       {isNewFormModal && <NewEnrichmentForm onClose={handleCloseModal} />}
       <div className="d-flex flex-row filtertable justify-content-end ">
         <div className="d-flex  me-auto">
@@ -235,32 +235,7 @@ const EnrichmentTable = () => {
             </Button>{" "}
           </div>
         </div>
-        {/* <div className="d-flex">
-          <Button
-            variant={isDefaultColumn ? "warning" : "secondary"}
-            onClick={() => handleDefaultColumn(!isDefaultColumn)}
-          >
-            DEFAULT
-          </Button>
-          <Button
-            variant={isCustomColumn ? "danger" : "secondary"}
-            onClick={() => handleCustomColumn(!isCustomColumn)}
-          >
-            CUSTOM
-          </Button>
-        </div>
-        <div>
-          <Button
-            variant="light"
-            size="sm"
-            disabled={!isCustomColumn}
-            onClick={() => handleModel()}
-          >
-            <IconAdjustmentsAlt />
-          </Button>
-        </div> */}
       </div>
-      {/* <EnrichmentFilter/> */}
       <div className="row">
         <div className="col-sm-12">
           <Table
@@ -464,7 +439,8 @@ const EnrichmentTable = () => {
               <button
                 className="pagination-button switchPage nextPage"
                 onClick={handlePageControlClick}
-                disabled={paginationRange.length === currentPage}
+                // disabled={paginationRange.lastIndexOf(currentPage) === 4}
+                disabled={paginationRange[paginationRange.length - 1] === currentPage}
               >
                 {">>"}
               </button>

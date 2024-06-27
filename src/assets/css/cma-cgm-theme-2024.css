@@ -106,9 +106,9 @@ body {
 }
 
 *::-webkit-scrollbar-track {
+  -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
   background: #ebeffd;
 }
-
 
 .card {
     border: 0;
@@ -575,15 +575,32 @@ label.new-form{
     --tblr-modal-width: 817px !important;
     --tblr-modal-height: 600px !important;
   }
+
+  
 }
 
-.modal-fullscreen.new-form {
-    height: 92% !important;
+@media only screen and (min-width: 1910px){
+ .modal-fullscreen.new-form {
+    height: 84% !important;
     /* margin: 0 !important; */
     max-width: none !important;
     width: 94vw !important;
     margin: 30px 51px !important;
 }
+ .modal-mediumscreen.new-form {
+  width: 100vw;
+  max-width: none !important;
+  height: 76vh;
+  margin: 4% 2%;
+}
+}
+
+/* .modal-fullscreen.new-form {
+    height: 92% !important;
+    max-width: none !important;
+    width: 94vw !important;
+    margin: 30px 51px !important;
+} */
 
 .modal-body.existing-grouping-modal{
     overflow: hidden;
@@ -746,14 +763,19 @@ h2 {
     height: 92%;
     margin: 1% 50px;
 }
+
+.modal-mediumscreen {
+    width: 70vw;    
+    height: 96vh;
+    margin: 2% 15%;
+}
+
 .modal-small {
     width: 95vw;
     max-width: 100%;
     height: 90%;
     margin: 1% 50px;
 }
-
-
 
 .offcanvas-comments {
     z-index: 9999;

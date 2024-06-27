@@ -50,7 +50,7 @@ const fields = [
   { id: "representativeEmail", name: "representativeEmail", label: "Representative Email", editable: true, placeHolder: "string",defaultValue: representativeEmail},
 //   { id: "loaScope", name: "loaScope", label: "Loa Scope",editable: true,placeHolder: "option",options: loaScopeOptionList,value:prevScope},
   { id: "loaScope", name: "loa", label: "Loa Scope",editable: true,placeHolder: "option",options: loaScopeOptionList,defaultValue: prevScope},
-  { id: "loaCreationDate", name: "loaCreationDate", label: "Loa Creation Date", editable: true,placeHolder: "date",defaultValue:formatDate(loaCreationDate) },
+  // { id: "loaCreationDate", name: "loaCreationDate", label: "Loa Creation Date", editable: true,placeHolder: "date",defaultValue:formatDate(loaCreationDate) },
   { id: "loaSignedDate", name: "loaSignedDate", label: "Loa Signed Date", editable: true,placeHolder: "date",defaultValue: formatDate(loaSignedDate)},
   { id: "platformName", name: "platformName", label: "Platform Name", editable: false,defaultValue: platformName },
   { id: "platformEmail", name: "thirdPartyEmail", label: "Platform Email", editable: true,placeHolder: "string",defaultValue: platformEmail},

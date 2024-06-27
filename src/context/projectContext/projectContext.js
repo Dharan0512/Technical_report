@@ -36,9 +36,10 @@ export const initialState = {
 
 const localhost = "http://localhost:4000";
 const localhostEnv = process.env.REACT_APP_API_URL;
-const REACT_APP_API_URL = "http://10.30.99.160:4000";
+const REACT_APP_API_URL = "http://10.30.99.160:4000/api";
 // const axiosInstance = axios.create({ baseURL: localhostEnv });
-const axiosInstance = serverHost
+const axiosInstance = serverHost;
+
 const ProjectContext = React.createContext();
 
 const ProjectProvider = ({children})=>{

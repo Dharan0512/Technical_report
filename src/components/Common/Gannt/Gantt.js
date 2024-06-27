@@ -463,20 +463,21 @@ const GanttChart = ({ data, context }) => {
   // generatePages();
   // TODO need to be fixed
   useEffect(() => {
-    if (
+    // if (
       // projectListQuery.team ||
       // projectListQuery.product?.length > 0 ||
       // projectListQuery.status?.length > 0 ||
       // projectListQuery.platform?.length > 0 ||
       // projectListQuery.partner?.length > 0
-      currentPage > 1
-    ) {
+      // currentPage > 1
+    // ) {
       // setCurrentPage(1);
       // setRange("0-49");
-      displayAllProjectDetails(projectListQuery, range);
-    } else {
-      displayAllProjectDetails(projectListQuery, range);
-    }
+      // displayAllProjectDetails(projectListQuery, range);
+    // } else {
+      setCurrentPage(1);
+      displayAllProjectDetails(projectListQuery, "0-49");
+    // }
   }, [projectListQuery, range]);
   // }, [range]);
 

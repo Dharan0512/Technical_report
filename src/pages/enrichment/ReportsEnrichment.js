@@ -14,6 +14,7 @@ const {getEnrichmentTeams,getEnrichmentReportProduct,enrichmentFilterListOption}
       getEnrichmentReportProduct({range: "0-49"})
       enrichmentFilterListOption()
       getEnrichmentTeams()
+      window.scrollTo(0, 0);
   },[])
   return (
     <>

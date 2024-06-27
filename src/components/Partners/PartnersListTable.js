@@ -1,20 +1,25 @@
 import React, { useEffect,useState } from "react";
-import { Table, Button } from "react-bootstrap";
+import { Table, Button, Row, Col } from "react-bootstrap";
 import TableHead from "../Common/Tables/TableHead";
 import { usePartnerContext } from "../../context/partnerContext/partnerContext";
 import DataRow from "../Common/Tables/DataRow";
-import { IconEdit, IconEditCircle, IconEye, IconTrash, IconTrashFilled } from "@tabler/icons-react";
+import { IconEdit, IconEditCircle, IconEye, IconPlaylistAdd, IconTrash, IconTrashFilled } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 import usePagination from "../../CustomHooks/usePagination";
 import styled from 'styled-components'
+import NewPartnerForm from "./NewPartnerForm";
+import NewEnrichmentForm from "../Enrichment/NewEnrichmentForm";
 const PartnersListTable = () => {
   const { isPartnerListLoading, partnerDetailsList,partnerDetailsListCount,displayAllParntersList } = usePartnerContext();
+  // handling modal
+  const [isNewFormModal, setNewFormModal] = useState(false);
   // pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [range, setRange] = useState("0-24");
   const totalCount = partnerDetailsListCount; 
   const pageSize = 25;
   const paginationRange = usePagination({totalCount,pageSize,currentPage})
+  console.log("paginationRange:",paginationRange,currentPage);
   const partnersHeaderConstant = [
     "Name",
     "Partner type",
@@ -25,9 +30,15 @@ const PartnersListTable = () => {
     "GA",
     "ACTIVE",
     " ",
-    " ",
-    " ",
   ];
+
+  const handleNewFormModel = () => {
+    setNewFormModal(true);
+  };
+  const handleCloseModal = () => {
+    // setIsModal(false);
+    setNewFormModal(false);
+  };
 
   const fetchDataFromApi = async ({ rangeValue }) => {
     // Replace this with your API endpoint for fetching Gantt chart data
@@ -84,6 +95,17 @@ const PartnersListTable = () => {
   };
   return (
     <>
+    {isNewFormModal && <NewPartnerForm onClose={handleCloseModal}/>}
+    {/* {isNewFormModal && <NewEnrichmentForm onClose={handleCloseModal}/>} */}
+    <div className="d-flex flex-row filtertable justify-content-start">
+      <div className="d-flex me-auto">
+        <div className="filter-btn mt-1">
+          <Button variant="danger" onClick={handleNewFormModel}>
+            <IconPlaylistAdd size={22}/>&nbsp; New Partner Creation
+          </Button>{" "}
+        </div>
+      </div>
+    </div>
       <Table
         id="enrichTable"
         role="grid"
@@ -95,7 +117,7 @@ const PartnersListTable = () => {
       >
         <TableHead props={partnersHeaderConstant} />
         {isPartnerListLoading && (
-          <tbody>
+          <thead>
             <tr>
               {partnersHeaderConstant.map((item, index) => {
                 return (
@@ -108,7 +130,7 @@ const PartnersListTable = () => {
                 );
               })}
             </tr>
-          </tbody>
+          </thead>
         )}
         {partnerDetailsList.length === 0 && !isPartnerListLoading ? (
           <tbody>
@@ -162,18 +184,23 @@ const PartnersListTable = () => {
                       {item.active}
                      </small>
                   </td>
-                  <td className="text-center border-end">
-                    <IconEdit color="darkblue"/>
-                  </td>
-                  <td className="text-center border-end">
-                    <IconTrash color="red"/>
-                  </td>
-                  <td className="text-center border-end">
+                  <td className="text-center">
+                    <Row>
+                    <Col className="mx-1">
+                      <IconEdit color="darkblue"/>
+                    </Col>
+                    <Col className="mx-1">
+                      <IconTrash color="red"/>
+                    </Col>
+                    <Col className="mx-1">
                     <Link
-                      to={`/enrichment/partner-details/${item.id}`} 
-                    >
-                    <IconEye className="mx-1" color="darkblue"/>
-                    </Link>
+                      to={`https://niya-uat.cma-cgm.com/projects/partners/show/${item.id}`}
+                      target="_blank"
+                      >
+                       <IconEye color="darkblue"/>
+                      </Link>
+                    </Col>
+                    </Row>
                   </td>
                 </tr>              
               )
@@ -219,7 +246,8 @@ const PartnersListTable = () => {
               <button
                 className="pagination-button switchPage nextPage"
                 onClick={handlePageControlClick}
-                disabled={paginationRange.length === currentPage}
+                // disabled={paginationRange.lastIndexOf(currentPage) === 4}
+                disabled={paginationRange[paginationRange.length - 1] === currentPage}
               >
                 {">>"}
               </button>

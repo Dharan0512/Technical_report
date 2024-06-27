@@ -1,5 +1,5 @@
 import React, { useContext, useReducer, useMemo } from "react";
-import serverHost from "../globalContext/appContext";
+
 import {
   HANDLE_COLUMN_CHANGE,
   HANDLE_COLUMN_CHANGE_DEFAULT,
@@ -150,10 +150,14 @@ import {
   SEND_NOTIFY_DRAFT_BEGIN,
   SEND_NOTIFY_DRAFT,
   SEND_NOTIFY_DRAFT_ERROR,
-DELETE_ENRICHMENT_REQUEST_BEGIN,
-DELETE_ENRICHMENT_REQUEST,
-DELETE_ENRICHMENT_REQUEST_ERROR
+  DELETE_ENRICHMENT_REQUEST_BEGIN,
+  DELETE_ENRICHMENT_REQUEST,
+  DELETE_ENRICHMENT_REQUEST_ERROR,
+
+  HANDLE_ENRICHMENT_FILTER2,
+  HANDLE_ENRICHMENT_FILTER2_CLEAR,
 } from "./enrichmentAction";
+
 import enrichmentReducer from "./enrichmentReducer";
 import axios from "axios";
 import {
@@ -162,6 +166,7 @@ import {
   enrichmentReportsApi,
 } from "../../api/enrichment";
 import { commonfilterListApi } from "../../api/common";
+import serverHost from "../globalContext/appContext";
 
 export const initialState = {
   // main usage for headers,filter columns, edited context reducer
@@ -237,7 +242,7 @@ export const initialState = {
   showCommentAlert: false,
   isPolPodEnable: false,
   enrichmentAuditLogList: [],
-  enrichmentEmailLogList: [],
+  enrichmentEmailLogList: {data:[]} ,
   reportProductList: [],
   reportProductListCount: 0,
   teamsList: [],
@@ -251,13 +256,16 @@ export const initialState = {
   isSendNotifyLoading:false
 };
 
-// const localhost = "http://localhost:4000";
 const localhostEnv = process.env.REACT_APP_API_URL;
-console.log("localHostENV", localhostEnv);
 const REACT_APP_API_URL = "http://10.30.99.160:4000/api";
-// const axiosInstance = axios.create({ baseURL: localhostEnv });
-const axiosInstance = serverHost;
+// const axiosInstance = axios.create({ baseURL: localhostEnv});
+// const localhost = "http://localhost:4000";
 
+// const localhostEnv = process.env.REACT_APP_API_URL;
+// const REACT_APP_API_URL = "http://10.30.99.160:4000/api";
+// const axiosInstance = axios.create({ baseURL: localhostEnv });
+
+const axiosInstance = serverHost;
 const EnrichmentContext = React.createContext();
 
 const EnrichmentProvider = ({ children }) => {
@@ -393,6 +401,21 @@ const EnrichmentProvider = ({ children }) => {
       });
     }
   };
+
+    const handleEnrichmentFilterChange = (value,action)=>{
+    console.log("handleDashboardChange value:",value,action)
+    if(action.action === "select-option"){
+      dispatch({
+        type: HANDLE_ENRICHMENT_FILTER2,
+        payload: { [action.name]: value },
+      });
+    }else if(action.action === "clear"){
+      dispatch({
+        type: HANDLE_ENRICHMENT_FILTER2_CLEAR,
+        payload: { [action.name]: value },
+      });
+    }
+  }
 
   const handleChangeNewFormInput = async ({ value, type }) => {
     console.log("value", value, type);
@@ -1837,6 +1860,8 @@ const EnrichmentProvider = ({ children }) => {
   };
   const getEmailLogsEnrichmentRequest = async ({ id, range }) => {
     const query = { mappedId: id, module: "API_ENRICHMENT" };
+    const cancelTokenSource = axios.CancelToken.source();
+    
     try {
       dispatch({
         type: GET_EMAIL_LOG_ENRICHMENT_REQUEST_BEGIN,
@@ -1846,7 +1871,7 @@ const EnrichmentProvider = ({ children }) => {
       });
       const response = await axiosInstance.get(
         enrichmentApi.getEnrichmentEmailLogsAPI(),
-        { crossdomain: true, headers: { range: range }, params: query }
+        { cancelToken: cancelTokenSource.token,crossdomain: true, headers: { range: range }, params: query }
       );
       let data = response.data;
       console.log("response enrichment", response);
@@ -1862,7 +1887,13 @@ const EnrichmentProvider = ({ children }) => {
       }, 1000);
     } catch (error) {
       console.error("Error fetching in extract:", error);
-      const errorMsg = error.response.data;
+      let errorMsg;
+      if(error.response.data){
+        errorMsg = error.response.data;
+      }else{
+        errorMsg = "Email Logs: Internal Server Error"
+      }
+      
       dispatch({
         type: GET_EMAIL_LOG_ENRICHMENT_REQUEST_ERROR,
         payload: {
@@ -2294,7 +2325,8 @@ const sendNotifyEmailDraft = async (query)=>{
       getPolPodNotifyAttachment,
       handleReduceElement,
       sendNotifyEmailDraft,
-      deleteEnrichmentRequest
+      deleteEnrichmentRequest,
+      handleEnrichmentFilterChange
     }),
     [
       state,
@@ -2365,7 +2397,8 @@ const sendNotifyEmailDraft = async (query)=>{
       getPolPodNotifyAttachment,
       handleReduceElement,
       sendNotifyEmailDraft,
-      deleteEnrichmentRequest
+      deleteEnrichmentRequest,
+      handleEnrichmentFilterChange
     ]
   );
   return (

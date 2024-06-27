@@ -169,7 +169,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
     setPageCount(Math.ceil(15 / itemsPerPage));
-    console.log("current Items",currentItems, existingProductListInEnrichProduct[messageProduct])
+    console.log("current Items",currentItems, existingProductListInEnrichProduct[messageProduct],existingProductListInEnrichProduct[messageProduct]?.nextCount === false)
   }, [itemOffset, itemsPerPage,existingProductListInEnrichProduct]);
 
 
@@ -363,23 +363,11 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
                   {"<< Prev"}
                 </button>
               </div>
-              {/* <div className="pagination-pages">
-                {paginationRange.map((page, index) => (
-                  <input
-                    key={index}
-                    type="button"
-                    value={page}
-                    className={`pagination-button pageNumber ${
-                      page === currentPage ? "active" : ""
-                    }`}
-                    onClick={(e) => handlePageClick(e)}
-                  />
-                ))}
-              </div> */}
               <button
                 className="pagination-button switchPage nextPage"
                 onClick={handlePageControlClick}
-                disabled={existingProductListInEnrichProduct[messageProduct]?.nextCount === false || true}
+                // disabled={existingProductListInEnrichProduct[messageProduct]?.nextCount === false || true}
+                disabled={!existingProductListInEnrichProduct[messageProduct]?.nextCount}
                 // disabled={currentItems.nextCount === false}
               >
                 {"Next >>"}

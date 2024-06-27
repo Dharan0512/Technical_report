@@ -5,17 +5,33 @@ import { usePartnerContext } from '../../context/partnerContext/partnerContext'
 import { useLocation} from 'react-router-dom'
 import PartnerFilter from '../../components/Partners/PartnerFilter'
 import { getUserId } from '../../components/Common/utils/localStorage'
+import PartnerInputFilter from '../../components/Partners/PartnerInputFilter'
 const Partners = () => {
   const location = useLocation()
-  const {projectsFilterQuery,handlePartnersChange,displayAllParntersList,categoryFilterSuggestionsList,getCategoriesFilterList,getPartnersFilterList,partnerFilterSuggestionsList} = usePartnerContext()
+  const {segmentFilterSuggestionsList,getSegmentFilterList,projectsFilterQuery,handlePartnersChange,displayAllParntersList,categoryFilterSuggestionsList,getCategoriesFilterList,getPartnersFilterList,partnerFilterSuggestionsList} = usePartnerContext()
   const partnerFilter = partnerFilterSuggestionsList.map((id)=>{return {value: id.name,label:id.name}})
   const categoriesFilter = categoryFilterSuggestionsList.map((id)=>{return {value:id.id,label:id.name}})
+  const segmentFilter = segmentFilterSuggestionsList.map((id)=>{return {value:id.id,label:id.name}})
+  // active
+  const activeFilter = [
+    {value:"Y",label:"Yes"},
+    {value:"N",label:"No"},
+  ]
+  //GA
+  const GlobalScope = [
+    {value:"Y",label:"Yes"},
+    {value:"N",label:"No"},
+  ]
+  const partnerType =[
+    {value:"C",label:"Customer"},
+    {value:"P",label:"Partner"},
+  ]
   // state management
   const [partnerSelectOption,setPartnerSelectOption] = useState([])
   const [categorySelectOption,setCategorySelectOption] = useState([])
+  const [segmentSelectOption,setSegmentSelectOption] = useState([])
   const [partnerTypeSelectOption,setPartnerTypeSelectOption] = useState([])
   const [uoCodeSelectOption,setuoCodeSelectOption] = useState([])
-  const [segmentSelectOption,setSegmentSelectOption] = useState([])
   const [gaSelectOption,setgaSelectOption] = useState([])
   const [activeSelectOption,setActiveOption] = useState([])
 
@@ -23,16 +39,28 @@ const Partners = () => {
     handlePartnersChange(action, value);
     console.log(
       "filter onChange",
-      value,action.action === "select-option"
+      value,action.name,projectsFilterQuery
     );
-    if(action.action === 'select-option'){
+    if(action.action === 'select-option' || action.action === "remove-value"){
       switch(action.name){
         case "PartnerName":
           setPartnerSelectOption(value)
-          break;
-          case "Category":
+          return;
+        case "Category":
           setCategorySelectOption(value)
-          break;
+          return;
+        case "Segment":
+          setSegmentSelectOption(value)
+          return;
+        case "GaFlag":
+          setgaSelectOption(value)
+          return;
+        case "Active":
+          setActiveOption(value)
+          return;
+        case "PartnerType":
+          setPartnerTypeSelectOption(value)
+          return;
       }
     }else if(action.action=== "clear"){
        switch(action.name){
@@ -42,14 +70,36 @@ const Partners = () => {
         case "Category":
           setCategorySelectOption(null)
           break;
+        case "Segment":
+          setSegmentSelectOption(null)
+          break;
+        case "GaFlag":
+          setgaSelectOption(null)
+          break;
+        case "Active":
+          setActiveOption(null)
+          break;
+        case "PartnerType":
+          setPartnerTypeSelectOption(null)
+          break;
        }
+    }
+  }
+  const handleInputChange = (value,action)=>{
+    console.log("Input Change",value,action)
+    if(action.action === "input-change"){
+      setuoCodeSelectOption(value)
+      if(value.length > 9){
+        handlePartnersChange({name:"Uocode",action:"input-change"}, value)
+      }
     }
   }
   useEffect(()=>{
     getPartnersFilterList({userId:getUserId()})
     getCategoriesFilterList()
     displayAllParntersList()
-  },[location.pathname])
+    getSegmentFilterList()
+  },[])
   useEffect(()=>{
     displayAllParntersList(projectsFilterQuery)
   },[projectsFilterQuery])
@@ -65,12 +115,18 @@ const Partners = () => {
                 filterOptions={partnerFilter}
                 handleFilterChange={handleFilterChange}
                 selectedOption={partnerSelectOption}
+                isSearchable={true}
+                isDropdownIndicator = {false}
               />
             </Col>
             <Col>
               <PartnerFilter
                 placeholder={"Partner type"} 
                 name={"PartnerType"}
+                filterOptions={partnerType}
+                handleFilterChange={handleFilterChange}
+                selectedOption={partnerTypeSelectOption}
+                isDropdownIndicator={true}
               />
             </Col>
             <Col>
@@ -80,30 +136,51 @@ const Partners = () => {
                 filterOptions={categoriesFilter}
                 handleFilterChange={handleFilterChange}
                 selectedOption={categorySelectOption}
+                isDropdownIndicator={true}
+                // isMulti={true}
+                isSearchable={true}
               />
             </Col>
             <Col>
-              <PartnerFilter
+              <PartnerInputFilter
                 placeholder={"UO Code"} 
-                name={"uoCode"} 
+                name={"uoCode"}
+                selectedOption={uoCodeSelectOption}
+                isSearchable={true}
+                handleFilterChange={handleInputChange}
+                isDropdownIndicator={false}
               />
             </Col>
             <Col>
               <PartnerFilter
                 placeholder={"Segment"} 
                 name={"Segment"} 
+                filterOptions={segmentFilter}
+                handleFilterChange={handleFilterChange}
+                selectedOption={segmentSelectOption}
+                // isMulti={true}
+                isSearchable={true}
+                isDropdownIndicator={true}
               />
             </Col>
             <Col>
               <PartnerFilter
                 placeholder={"GA"} 
-                name={"GA"}
+                filterOptions={GlobalScope}
+                name={"GaFlag"}
+                handleFilterChange={handleFilterChange}
+                selectedOption={gaSelectOption}
+                isDropdownIndicator={true}
               />
             </Col>
             <Col>
               <PartnerFilter
                 placeholder={"Active"} 
+                filterOptions={activeFilter}
                 name={"Active"}
+                handleFilterChange={handleFilterChange}
+                selectedOption={activeSelectOption}
+                isDropdownIndicator={true}
               />
             </Col>
             </Row>

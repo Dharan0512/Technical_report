@@ -46,6 +46,7 @@ import ExistingGroupingModal from "./ExistingGroupingModal";
 import ReasonModal from "./ReasonModal";
 import { saveAs } from "file-saver";
 import axios from "axios";
+import e from "cors";
 import { ModalClose } from "./utils/modalClose";
 import EditForm from "./EditForm";
 import { useAuthValidator } from "../../utils/validators";

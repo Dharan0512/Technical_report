@@ -791,7 +791,8 @@ return (
           <button
             className="pagination-button switchPage nextPage"
             onClick={handlePageControlClick}
-            disabled={paginationRange.length === currentPage}
+            // disabled={paginationRange.lastIndexOf(currentPage) === 4}
+            disabled={paginationRange[paginationRange.length - 1] === currentPage}
           >
             {">>"}
           </button>

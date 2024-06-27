@@ -117,7 +117,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     representativeEmail: false,
     loaDetailsScope: false,
     loaDetailsSignedDate: false,
-    loaDetailsCreationDate: false,
+    // loaDetailsCreationDate: false,
     platformName: false,
     platformApcode: false,
     platformCockpitId: false,
@@ -195,7 +195,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     },
     loaDetails: {
       scope: null,
-      creationDate: "", //date: 13-09-2022,
+      //creationDate: "", //date: 13-09-2022,
       signedDate: "", //date
     },
     projectTeamDetails: {
@@ -931,12 +931,12 @@ const NewEnrichmentForm = ({ onClose }) => {
                       <span style={{ color: "red" }}>&nbsp;*</span>
                     </label>
                   </Col>
-                  <Col>
+                  {/* <Col>
                     <label htmlFor="loaCreationDate" className="new-form">
                       LOA Creation Date
                       <span style={{ color: "red" }}>&nbsp;*</span>
                     </label>
-                  </Col>
+                  </Col> */}
                   <Col>
                     <label htmlFor="loaSignedDate" className="new-form">
                       LOA Signed Date
@@ -969,7 +969,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                       // <i>loa scope field is required</i>
                       throwRequired("LOA Scope")}
                   </Col>
-                  <Col>
+                  {/* <Col>
                     <Form.Control
                       as={"input"}
                       className="form-inputbox"
@@ -988,7 +988,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                       !formData.loaDetails.creationDate &&
                       // <i>Loa creation date is required</i>
                       throwRequired("LOA Creation Date")}
-                  </Col>
+                  </Col> */}
                   <Col>
                     <Form.Control
                       as={"input"}

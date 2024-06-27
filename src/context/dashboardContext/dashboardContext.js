@@ -1,0 +1,987 @@
+//dashboardContext.js
+
+import React, { useContext, useReducer, useMemo } from "react";
+import axios from "axios";
+// DASHBOARD API endpoints
+import {
+  DISPLAY_BACKLOG_COUNT,
+  DISPLAY_BACKLOG_COUNT_BEGIN,
+  DISPLAY_BACKLOG_COUNT_ERROR,
+
+  DISPLAY_TOBESTARTED_COUNT,
+  DISPLAY_TOBESTARTED_BEGIN,
+  DISPLAY_TOBESTARTED_ERROR,
+
+  DISPLAY_INPROGRESS_COUNT,
+  DISPLAY_INPROGRESS_BEGIN,
+  DISPLAY_INPROGRESS_ERROR,
+
+  DISPLAY_BLOCKED_COUNT,
+  DISPLAY_BLOCKED_BEGIN,
+  DISPLAY_BLOCKED_ERROR,
+
+  DISPLAY_CANCELLED_COUNT,
+  DISPLAY_CANCELLED_BEGIN,
+  DISPLAY_CANCELLED_ERROR,
+
+  DISPLAY_NOUPDATE_BEGIN,
+  DISPLAY_NOUPDATE_COUNT,
+  DISPLAY_NOUPDATE_ERROR,
+
+  DISPLAY_NEWREQUESTS_BEGIN,
+  DISPLAY_NEWREQUESTS_COUNT,
+  DISPLAY_NEWREQUESTS_ERROR,
+
+  DISPLAY_UPCOMINGDELIVERIES_BEGIN,
+  DISPLAY_UPCOMINGDELIVERIES_COUNT,
+  DISPLAY_UPCOMINGDELIVERIES_ERROR,
+
+  DISPLAY_DEPLOYEDPROJECTS_BEGIN,
+  DISPLAY_DEPLOYEDPROJECTS_COUNT,
+  DISPLAY_DEPLOYEDPROJECTS_ERROR,
+
+  DISPLAY_BYPRODUCT_BEGIN,
+  DISPLAY_BYPRODUCT_CHART,
+  DISPLAY_BYPRODUCT_ERROR,
+
+  DISPLAY_BYMILESTONE_BEGIN,
+  DISPLAY_BYMILESTONE_CHART,
+  DISPLAY_BYMILESTONE_ERROR,
+
+  DISPLAY_NEWPROJECTS_BEGIN,
+  DISPLAY_NEWPROJECTS_CHART,
+  DISPLAY_NEWPROJECTS_ERROR,
+
+  DISPLAY_DEPLOYEDCHART_BEGIN,
+  DISPLAY_DEPLOYEDPROJECTS_CHART,
+  DISPLAY_DEPLOYEDCHART_ERROR,
+
+  DISPLAY_DEPLOYEDLIST_BEGIN,
+  DISPLAY_DEPLOYEDPROJECTS_LIST,
+  DISPLAY_DEPLOYEDLIST_ERROR,
+
+  DISPLAY_UPCOMINGLIST_BEGIN,
+  DISPLAY_UPCOMINGDELIVERY_LIST,
+  DISPLAY_UPCOMINGLIST_ERROR,
+
+  DISPLAY_PRODUCTSFILTER_BEGIN,
+  DISPLAY_PRODUCTS_FILTER,
+  DISPLAY_PRODUCTSFILTER_ERROR,
+
+  DISPLAY_TEAMSFILTER_BEGIN,
+  DISPLAY_TEAMS_FILTER,
+  DISPLAY_TEAMSFILTER_ERROR,
+
+  DISPLAY_TYPEFILTER_BEGIN,
+  DISPLAY_TYPE_FILTER,
+  DISPLAY_TYPEFILTER_ERROR,
+
+  DISPLAY_CHANNELFILTER_BEGIN,
+  DISPLAY_CHANNEL_FILTER,
+  DISPLAY_CHANNELFILTER_ERROR,
+  
+  DISPLAY_SEGMENTFILTER_BEGIN,
+  DISPLAY_SEGMENT_FILTER,
+  DISPLAY_SEGMENTFILTER_ERROR,
+
+  DISPLAY_CATEGORYFILTER_BEGIN,
+  DISPLAY_CATEGORY_FILTER,
+  DISPLAY_CATEGORYFILTER_ERROR,
+  
+  HANDLE_FILTER_CHANGE,
+  HANDLE_FILTER_CHANGE_CLEAR
+} from "./dashboardAction.js"
+
+import dashboardReducer from "./dashboardReducer.js";
+import { ediDashboardColumnChartApi, ediDashboardKPIApi, ediDashboardLineChartApi, ediDashboardListApi, ediDashboardFilterApi } from "../../api/ediDashboard/index.js";
+
+
+export const initialState = {
+  // main usage for headers,filter columns, edited context reducer
+  //keep adding variables for each api
+  backLogCount: {},
+  toBeStartedCount: {},
+  inProgressCount: {},
+  blockedCount: {},
+  cancelledCount: {},
+  noUpdateCount: {},
+  newRequestCount: {},
+  upcomingDeliveryCount: {},
+  deployedProjectsCount: {},
+  byProductChartX: [],
+  byProductChartY: [],
+  byMilestoneChartX: [],
+  byMilestoneChartY: [],
+  newProjectsChartX: [],
+  newProjectsChartY: [],
+  deployedChartX: [],
+  deployedChartY: [],
+  deployedDashboardList:[],
+  upcommingDeliveriesList:[],
+  D_PROJECTID: {},
+  D_TYPE: {},
+  D_PRODUCT: {},
+  D_PARTNER: {},
+  D_PLATFORM: {},
+  D_MILESTONE: {},
+  D_STATUS:{},
+  D_GOLIVEDATE: {},
+  U_PROJECTID: {},
+  U_TYPE: {},
+  U_PRODUCT: {},
+  U_PARTNER: {},
+  U_PLATFORM: {},
+  U_MILESTONE: {},
+  U_STATUS:{},
+  U_GOLIVEDATE: {},
+  productsFilter: [],
+  teamsFilter: [],
+  typeFilter: [],
+  channelFilter: [],
+  segmentFilter: [],
+  categoryFilter: [],
+  KPIBoxLoding: false,
+  // error
+  showAlert: false,
+  setColor: "",
+  // query
+  dashboardFilterQuery: {},
+  // loader list
+  KPIBoxBackLogLoading: false,
+  toBeStartedLoader: false,
+  inProgressLoader: false,
+  blockedLoader: false,
+  cancelledLoader: false,
+  noUpdateLoader: false,
+  newRequestLoader: false,
+  upcomingDeliveryLoader: false,
+  deployedProjectsLoader: false
+};
+
+const localhost = "http://localhost:4000";
+const localhostEnv = process.env.REACT_APP_API_URL;
+const REACT_APP_API_URL = "http://10.30.99.160:4000/api";
+const axiosInstance = axios.create({ baseURL: localhost });
+
+const DashboardContext = React.createContext();
+
+const DashboardProvider = ({ children }) => {
+  const [state, dispatch] = useReducer(dashboardReducer, initialState);
+
+//  handleChange filter
+  const handleDashboardChange = (value,action)=>{
+    console.log("handleDashboardChange value:",value,action)
+    if(action.action === "select-option"){
+      dispatch({
+        type: HANDLE_FILTER_CHANGE,
+        payload: { [action.name]: value },
+      });
+    }else if(action.action === "clear"){
+      dispatch({
+        type: HANDLE_FILTER_CHANGE_CLEAR,
+        payload: { [action.name]: value },
+      });
+    }
+  }
+
+  // const handleDashboardChangeClear = (action)=>{
+  //   dispatch({
+  //     type: DISPLAY_TOBESTARTED_BEGIN,
+  //     payload: { ...state },
+  //   });
+  // }
+
+
+
+
+
+  //replicate this bit as required
+  const getAllBacklogCount = async (query = {}, range = "0-19") => {
+    console.log("Backlog Count Viewer", query, range);
+    dispatch({
+      type: DISPLAY_BACKLOG_COUNT_BEGIN,
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        ediDashboardKPIApi.getAllBacklogCount(),
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_BACKLOG_COUNT,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_BACKLOG_COUNT_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getAllToBeStartedCount = async (query = {}, range = "0-19") => {
+    console.log("To Be Started Count Viewer", query, range);
+    dispatch({
+      type: DISPLAY_TOBESTARTED_BEGIN,
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        ediDashboardKPIApi.getAllToBeStartedCount(),
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_TOBESTARTED_COUNT,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_TOBESTARTED_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getAllInProgressCount = async (query = {}, range = "0-19") => {
+    console.log("In Progress Viewer", query, range);
+    dispatch({
+      type: DISPLAY_INPROGRESS_BEGIN,
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardKPIApi.getAllInProgressCount(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_INPROGRESS_COUNT,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_INPROGRESS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getAllBlockedCount = async (query = {}, range = "0-19") => {
+    console.log("Blocked Viewer", query, range);
+    dispatch({
+      type: DISPLAY_BLOCKED_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardKPIApi.getAllBlockedCount(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_BLOCKED_COUNT,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_BLOCKED_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getAllCancelledCount = async (query = {}, range = "0-19") => {
+    console.log("Cancelled Viewer", query, range);
+    dispatch({
+      type: DISPLAY_CANCELLED_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardKPIApi.getAllCancelledCount(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_CANCELLED_COUNT,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_CANCELLED_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getAllNoUpdateCount = async (query = {}, range = "0-19") => {
+    console.log("No Update Viewer", query, range);
+    dispatch({
+      type: DISPLAY_NOUPDATE_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardKPIApi.getAllNoUpdateCount(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_NOUPDATE_COUNT,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_NOUPDATE_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  
+  const getAllNewRequestCount = async (query = {}, range = "0-19") => {
+    console.log("New Requests Viewer", query, range);
+    dispatch({
+      type: DISPLAY_NEWREQUESTS_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardKPIApi.getAllNewRequestCount(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_NEWREQUESTS_COUNT,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_NEWREQUESTS_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getAllUpcomingDeliveriesCount = async (query = {}, range = "0-19") => {
+    console.log("Upcoming Deliveries Viewer", query, range);
+    dispatch({
+      type: DISPLAY_UPCOMINGDELIVERIES_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardKPIApi.getAllUpcomingDeliveriesCount(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_UPCOMINGDELIVERIES_COUNT,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_UPCOMINGDELIVERIES_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getAllDeployedCount = async (query = {}, range = "0-19") => {
+    console.log("Deployed Projects Viewer", query, range);
+    dispatch({
+      type: DISPLAY_DEPLOYEDPROJECTS_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardKPIApi.getAllDeployedCount(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_DEPLOYEDPROJECTS_COUNT,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_DEPLOYEDPROJECTS_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+// charts
+  const getBacklogProductWiseCount = async (query = {}, range = "0-19") => {
+    console.log("Projects by product Viewer:", query, range);
+    dispatch({
+      type: DISPLAY_BYPRODUCT_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardColumnChartApi.getBacklogProductWiseCount(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_BYPRODUCT_CHART,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      const errorMsg = error.response;
+      console.error("Error fetching enrichment request:", error);
+
+      dispatch({
+        type: DISPLAY_BYPRODUCT_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getBacklogMilestoneWise = async (query = {}, range = "0-19") => {
+    console.log("Projects by milestone Viewer", query, range);
+    dispatch({
+      type: DISPLAY_BYMILESTONE_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardColumnChartApi.getBacklogMilestoneWise(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_BYMILESTONE_CHART,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_BYMILESTONE_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getNewProjectsMonthWise = async (query = {}, range = "0-19") => {
+    console.log("New projects month wise Viewer", query, range);
+    dispatch({
+      type: DISPLAY_NEWPROJECTS_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardLineChartApi.getNewProjectsMonthWise(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_NEWPROJECTS_CHART,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_NEWPROJECTS_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+
+  const getDeployedProjectsMonthWise = async (query = {}, range = "0-19") => {
+    console.log("Deployed projects month wise Viewer", query, range);
+    dispatch({
+      type: DISPLAY_DEPLOYEDCHART_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardLineChartApi.getDeployedProjectsMonthWise(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_DEPLOYEDPROJECTS_CHART,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_DEPLOYEDCHART_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getDeployedProjectsList = async (query = {}, range = "0-19") => {
+    console.log("Deployed projects month wise Viewer", query, range);
+    dispatch({
+      type: DISPLAY_DEPLOYEDLIST_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardListApi.getDeployedProjectsList(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_DEPLOYEDPROJECTS_LIST,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_DEPLOYEDLIST_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getUpcomingDeliveriesList = async (query = {}, range = "0-19") => {
+    console.log("Deployed projects month wise Viewer", query, range);
+    dispatch({
+      type: DISPLAY_UPCOMINGLIST_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardListApi.getUpcomingDeliveriesList(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_UPCOMINGDELIVERY_LIST,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_UPCOMINGLIST_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+
+
+  };
+
+  const getProductsFilter = async (query = {}, range = "0-19") => {
+    console.log("Projects by product Viewer", query, range);
+    dispatch({
+      type: DISPLAY_PRODUCTSFILTER_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardFilterApi.getProductsFilter(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_PRODUCTS_FILTER,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      const errorMsg = error.response;
+      console.error("Error fetching enrichment request:", error);
+
+      dispatch({
+        type: DISPLAY_PRODUCTSFILTER_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+const getTeamsFilter = async () => {
+    
+    dispatch({
+      type: DISPLAY_TEAMSFILTER_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardFilterApi.getTeamsFilter(), //change here from ediDashboard file
+      );
+      let data = response.data;
+      
+      dispatch({
+        type: DISPLAY_TEAMS_FILTER,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      const errorMsg = error.response;
+      console.error("Error fetching enrichment request:", error);
+
+      dispatch({
+        type: DISPLAY_TEAMSFILTER_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+const getTypeFilter = async () => {
+    
+    dispatch({
+      type: DISPLAY_TYPEFILTER_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardFilterApi.getTypeFilter(), //change here from ediDashboard file
+      );
+      let data = response.data;
+      
+      dispatch({
+        type: DISPLAY_TYPE_FILTER,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      const errorMsg = error.response;
+      console.error("Error fetching enrichment request:", error);
+
+      dispatch({
+        type: DISPLAY_TYPEFILTER_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+const getChannelFilter = async () => {
+    
+    dispatch({
+      type: DISPLAY_CHANNELFILTER_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardFilterApi.getChannelFilter(), //change here from ediDashboard file
+      );
+      let data = response.data;
+      
+      dispatch({
+        type: DISPLAY_CHANNEL_FILTER,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      const errorMsg = error.response;
+      console.error("Error fetching enrichment request:", error);
+
+      dispatch({
+        type: DISPLAY_CHANNELFILTER_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+const getSegmentFilter = async () => {
+    
+    dispatch({
+      type: DISPLAY_SEGMENTFILTER_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardFilterApi.getSegmentFilter(), //change here from ediDashboard file
+      );
+      let data = response.data;
+      
+      dispatch({
+        type: DISPLAY_SEGMENT_FILTER,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      const errorMsg = error.response;
+      console.error("Error fetching enrichment request:", error);
+
+      dispatch({
+        type: DISPLAY_SEGMENTFILTER_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getCategoryFilter = async () => {
+    
+    dispatch({
+      type: DISPLAY_CATEGORYFILTER_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardFilterApi.getCategoryFilter(), //change here from ediDashboard file
+      );
+      let data = response.data;
+      
+      dispatch({
+        type: DISPLAY_CATEGORY_FILTER,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      const errorMsg = error.response;
+      console.error("Error fetching enrichment request:", error);
+
+      dispatch({
+        type: DISPLAY_CATEGORYFILTER_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const contextValue = useMemo(
+    () => ({
+      ...state,
+      //update here
+      getAllBacklogCount,
+      getAllToBeStartedCount,
+      getAllInProgressCount,
+      getAllBlockedCount,
+      getAllCancelledCount,
+      getAllNoUpdateCount,
+      getAllNewRequestCount,
+      getAllUpcomingDeliveriesCount,
+      getAllDeployedCount,
+      getBacklogProductWiseCount,
+      getBacklogMilestoneWise,
+      getNewProjectsMonthWise,
+      getDeployedProjectsMonthWise,
+      getDeployedProjectsList,
+      getUpcomingDeliveriesList,
+      getProductsFilter,
+      getTeamsFilter,
+      getTypeFilter,
+      getChannelFilter,
+      getSegmentFilter,
+      getCategoryFilter,
+      handleDashboardChange
+    }),
+    [
+      state,
+      //update here
+      getAllBacklogCount,
+      getAllToBeStartedCount,
+      getAllInProgressCount,
+      getAllBlockedCount,
+      getAllCancelledCount,
+      getAllNoUpdateCount,
+      getAllNewRequestCount,
+      getAllUpcomingDeliveriesCount,
+      getAllDeployedCount,
+      getBacklogProductWiseCount,
+      getBacklogMilestoneWise,
+      getNewProjectsMonthWise,
+      getDeployedProjectsMonthWise,
+      getDeployedProjectsList,
+      getUpcomingDeliveriesList,
+      getProductsFilter,
+      getTeamsFilter,
+      getTypeFilter,
+      getChannelFilter,
+      getSegmentFilter,
+      getCategoryFilter,
+      handleDashboardChange
+    ]
+  );
+  return (
+
+    <DashboardContext.Provider value={contextValue}>
+      {children}
+    </DashboardContext.Provider>
+  );
+};
+
+export const useDashboardContext = () => {
+  return useContext(DashboardContext);
+};
+
+export { DashboardProvider };
