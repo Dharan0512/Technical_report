@@ -1,14 +1,14 @@
 export const partnersApi = {
     getAllPartnerList : ()=>{
-        return `/api/partners`
+        return `/v2/partners`
     }
 }
 
 export const partnerFilterApi = {
     getPartnerFilterListAPI : ()=>{
-        return `api/partners/filter/partners`
+        return `v2/partners/filter/partners`
     },
     getCategoryFilterListAPI: ()=>{
-        return `api/partners/filter/categories`
+        return `v2/partners/filter/categories`
     }
 }
