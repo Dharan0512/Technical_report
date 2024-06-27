@@ -58,7 +58,8 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "jenkins-build": "ls -la && npm install && mv node_modules src/ && cp package.json src/ && cp package-lock.json src/"
   },
   "eslintConfig": {
     "extends": [
