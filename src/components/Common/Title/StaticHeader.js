@@ -16,7 +16,7 @@ const StaticHeader = ({title}) => {
               </div>
               {/* <div style={{marginLeft: "42%"}}> */}
               <div className='d-flex align-items-center mb-3' style={{gap:"0px 10px"}}>
-                <Link to={"/enrichment"}>
+                <Link to={"/v2/enrichment"}>
                   <Button className='btn btn-block' size='xl'>Manage Enrichment</Button> 
                 </Link>
               </div>

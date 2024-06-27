@@ -11,7 +11,7 @@ const Enrichment = () => {
   const location = useLocation()
   const {handleEnrichmentProductsClear,handleAPCodeClear,handleEnrichmentRequestIDDataClear} = useEnrichmentContext()
   useEffect(()=>{
-    if(location.pathname === "/enrichment"){
+    if(location.pathname === "/v2/enrichment"){
       console.log("this /enrichment page")
       handleEnrichmentRequestIDDataClear()
       handleAPCodeClear()

@@ -307,7 +307,7 @@ const Sidebar = () => {
           >
             <NavDropdown.Item
               as={Link}
-              to="/enrichment"
+              to="/v2/enrichment"
               className={location.pathname === "/projects" ? "active" : ""}
             >
               Manage Onboarding
@@ -373,7 +373,7 @@ const Sidebar = () => {
             <div className="col-lg-8 col-lg-offset-2">
         <Routes>
           {/* enrichment route */}
-          <Route exact path={"/enrichment"}
+          <Route exact path={"/v2/enrichment"}
           element={<Enrichment/>}
           />
         </Routes>

@@ -218,7 +218,7 @@ const EnrichmentTable = () => {
   }, [enrichmentListQuery]);
 
   useEffect(()=>{
-    const newFormPath = location.pathname === "/enrichment/show/new"
+    const newFormPath = location.pathname === "/v2/enrichment/show/new"
     if(newFormPath){
       handleNewFormModel()
     }
@@ -373,7 +373,7 @@ const EnrichmentTable = () => {
                                 title="view page"
                                 style={{ position:'relative' }}
                               >
-                                <Link to={`/enrichment/show/${data.id}`}>
+                                <Link to={`/v2/enrichment/show/${data.id}`}>
                                   {/* <a href={`http://localhost:3000/enrichment/show/${data.id}`} target="_blank"> */}
                                   <IconEye className="icon-eye mx-1" style={{zIndex:0,position:"absolute",top:"13px",right:"47px"}} />
                                   {/* </a> */}

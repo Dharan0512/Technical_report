@@ -178,7 +178,7 @@ useEffect(()=>{
   if((!isDeleteEnrichmentRequestLoading && showAlert)){
       if(setColor === "green"){
         onClose();
-        navigate("/enrichment");
+        navigate("/v2/enrichment");
       }
     }
 

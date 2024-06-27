@@ -4,12 +4,14 @@ import TableHead from "../Common/Tables/TableHead";
 import { usePartnerContext } from "../../context/partnerContext/partnerContext";
 import DataRow from "../Common/Tables/DataRow";
 import { IconEdit, IconEditCircle, IconEye, IconPlaylistAdd, IconTrash, IconTrashFilled } from "@tabler/icons-react";
-import { Link } from "react-router-dom";
+import { Link,useLocation } from "react-router-dom";
 import usePagination from "../../CustomHooks/usePagination";
 import styled from 'styled-components'
 import NewPartnerForm from "./NewPartnerForm";
 import NewEnrichmentForm from "../Enrichment/NewEnrichmentForm";
+
 const PartnersListTable = () => {
+   const location = useLocation();
   const { isPartnerListLoading, partnerDetailsList,partnerDetailsListCount,displayAllParntersList } = usePartnerContext();
   // handling modal
   const [isNewFormModal, setNewFormModal] = useState(false);
@@ -93,6 +95,12 @@ const PartnersListTable = () => {
       fetchDataFromApi({ rangeValue: rangeStr });
     }
   };
+    useEffect(()=>{
+    const newFormPath = location.pathname === "/v2/partners/show/new"
+    if(newFormPath){
+      handleNewFormModel()
+    }
+  },[location])
   return (
     <>
     {isNewFormModal && <NewPartnerForm onClose={handleCloseModal}/>}

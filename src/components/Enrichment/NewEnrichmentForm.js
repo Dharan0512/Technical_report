@@ -666,7 +666,7 @@ const NewEnrichmentForm = ({ onClose }) => {
   };
   const handleCloseRedirectNav = ()=>{
     onClose()
-    navigate("/enrichment")
+    navigate("/v2/enrichment")
   }
   useEffect(() => {
     if (inputValue.length >= 3) {
@@ -722,7 +722,7 @@ const NewEnrichmentForm = ({ onClose }) => {
       successNotify("New Enrichment Request Created");
       onClose();
       getPlatformDetailsClear();
-      navigate(`/enrichment/show/${newEnrichmentRequestId}`);
+      navigate(`/v2/enrichment/show/${newEnrichmentRequestId}`);
     }
   }, [newEnrichmentRequestId]);
   useEffect(()=>{

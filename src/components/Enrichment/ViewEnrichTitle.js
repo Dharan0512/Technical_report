@@ -118,7 +118,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 }
                 </>
                 )}
-                <Link to={"/enrichment"}>
+                <Link to={"/v2/enrichment"}>
                   <Button className='btn btn-block' size='xl'>
                       <IconList size={20}/>
                       <span className='px-1'>

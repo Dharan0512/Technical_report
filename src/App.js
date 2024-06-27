@@ -191,7 +191,7 @@ const App = () => {
 
   useEffect(() => {
     const path = location.pathname;
-    if(path == "/login"){
+    if(path == "/v2/login"){
       setIsMenuVisible(false)
     }else{
       setIsMenuVisible(true)
@@ -200,7 +200,7 @@ const App = () => {
 
   useEffect(() => {
     const path = window.location.pathname;
-    console.log("log path",path,window.location.pathname.split("/"))
+    console.log("log path",path,window.location.pathname.split("/"),path)
     const pathSplit = path.split("/");
     const currentMenuItem = pathSplit[1] || "home";
     setCurrentMenuItem(currentMenuItem.toLowerCase());
@@ -290,7 +290,7 @@ const App = () => {
             {/* Sidebar */}
             {isMenuVisible && (
             <Navbar
-              defaultChecked={"/home"}
+              defaultChecked={"/dashboard"}
               className="navbar navbar-inverse fixed-top col-md-3 col-lg-2 index-1000"
               id="sidebar-wrapper"
               role="navigation"
@@ -316,8 +316,8 @@ const App = () => {
                   ]) && (
                 <Nav.Link
                   as={Link}
-                  active={window.location.pathname === "/dashboard" ? true : false}
-                  to="/dashboard"
+                  active={window.location.pathname === "/v2/dashboard" ? true : false}
+                  to="/v2/dashboard"
                   >
                   <IconBrandNetflix />
                   <span>Dashboard</span>
@@ -404,7 +404,7 @@ const App = () => {
                  (
                 <NavDropdown
                   active={
-                    window.location.pathname.split("/")[1] === "projects"? true : false
+                    window.location.pathname.split("/")[2] === "projects"? true : false
                   }
                   title={
                     <span
@@ -433,7 +433,7 @@ const App = () => {
                 <NavDropdown.Item
                     as={Link}
                     // to="/projects"
-                    to="https://niya.cma-cgm.com/projects"
+                    to="https://niya-uat.cma-cgm.com/projects"
                     target="__blank"
                     className={
                       location.pathname === "/projects" ? "active" : ""
@@ -445,7 +445,7 @@ const App = () => {
                   {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to="https://niya.cma-cgm.com/projects/create"
+                    to="https://niya-uat.cma-cgm.com/projects/create"
                     target="__blank"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
@@ -457,7 +457,7 @@ const App = () => {
                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY","REPORTS_FULL_ACCESS","REPORTS_READ"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to="https://niya.cma-cgm.com/projects/reports"
+                    to="https://niya-uat.cma-cgm.com/projects/reports"
                     target="__blank"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
@@ -537,18 +537,18 @@ const App = () => {
                 >
                   <NavDropdown.Item
                     as={Link}
-                    to="/partners"
+                    to="/v2/partners"
                     className={
-                      location.pathname === "/partners" ? "active" : ""
+                      location.pathname === "/v2/partners" ? "active" : ""
                     }
                   >
                     Manage Partners
                   </NavDropdown.Item>
                   <NavDropdown.Item
                     as={Link}
-                    to="/newprojects"
+                    to="/v2/partners/show/new"
                     className={
-                      location.pathname === "/newpartners" ? "active" : ""
+                      location.pathname === "/v2/partners/show/new" ? "active" : ""
                     }
                   >
                     New Partners
@@ -587,16 +587,16 @@ const App = () => {
                 >
                   <NavDropdown.Item
                     as={Link}
-                    to="/b2b-onboarding"
+                    to="/v2/b2b-onboarding"
                     className={
-                      location.pathname === "/b2b-onboarding" ? "active" : ""
+                      location.pathname === "/v2/b2b-onboarding" ? "active" : ""
                     }
                   >
                     Manage Onboarding
                   </NavDropdown.Item>
                   <NavDropdown.Item
                     as={Link}
-                    to="/b2b-onboarding/create"
+                    to="/v2/b2b-onboarding/create"
                     className={
                       location.pathname === "/newprojects" ? "active" : ""
                     }
@@ -641,9 +641,9 @@ const App = () => {
                                       
                 <NavDropdown.Item
                     as={Link}
-                    to="/enrichment"
+                    to="/v2/enrichment"
                     className={
-                      location.pathname === "/enrichment" ? "active" : ""
+                      location.pathname === "/v2/enrichment" ? "active" : ""
                     }
                     >
                     Manage Enrichment 
@@ -652,7 +652,7 @@ const App = () => {
                   {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to="/enrichment/show/new"
+                    to="/v2/enrichment/show/new"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
                     // }
@@ -663,7 +663,7 @@ const App = () => {
                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY","REPORTS_FULL_ACCESS","REPORTS_READ"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to="/enrichment/reports"
+                    to="/v2/enrichment/reports"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
                     // }
@@ -753,20 +753,26 @@ const App = () => {
                   <div className="col-md-9 col-lg-11 col-lg-offset-2">
                     <Routes>
                       {/* enrichment route */}
-                      <Route exact path={"/login"} element={<Login />} />
-                      <Route exact path={"/dashboard"} element={
+                      <Route exact path={"/v2/login"} element={<Login />} />
+                      <Route exact path={"/v2/dashboard"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewDashboard/>
                           </ProtectedRoute>
                         }
                       />
-                      <Route exact path={"/partners"} element={
+                      <Route exact path={"/v2/partners"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <Partners/>
                           </ProtectedRoute>
                         }
                       />
-                      <Route exact path={"/b2b-onboarding"} element={
+                      <Route exact path={"/v2/partners/show/new"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <Partners/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/b2b-onboarding"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <CustomerOnboarding/>
                           </ProtectedRoute>
@@ -774,7 +780,7 @@ const App = () => {
                       />
                       <Route
                         exact
-                        path={"/enrichment"}
+                        path={"/v2/enrichment"}
                         element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <Enrichment/>
@@ -783,7 +789,7 @@ const App = () => {
                       />
                       <Route
                         exact
-                        path={"/enrichment/show/new"}
+                        path={"/v2/enrichment/show/new"}
                         element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <Enrichment />
@@ -792,7 +798,7 @@ const App = () => {
                       />
                       <Route
                         exact
-                        path={"/enrichment/show/:id"}
+                        path={"/v2/enrichment/show/:id"}
                         element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewEnrichmentPage ids={id} />
@@ -801,7 +807,7 @@ const App = () => {
                       />
                       <Route
                         exact
-                        path={"/enrichment/reports"}
+                        path={"/v2/enrichment/reports"}
                         element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ReportsEnrichment/>
@@ -811,7 +817,7 @@ const App = () => {
                       {/* projects gantt chart */}
                       <Route
                         exact
-                        path={"/projects/gantt"}
+                        path={"/v2/projects/gantt"}
                         element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ProjectGanttChart/>
