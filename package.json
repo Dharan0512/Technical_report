@@ -59,7 +59,8 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "jenkins-build": "ls -la && npm install && mv node_modules src/ && cp package.json src/ && cp package-lock.json src/"
+    "jenkins-build": "ls -la && npm install --no progress && CI=false npm run build",
+    "jenkins-package": "ls -la && zip -r build.zip build"
   },
   "eslintConfig": {
     "extends": [
