@@ -1,5 +1,5 @@
 export const projectApi = {
     getAllProjectListAPI: ()=>{
-        return `/v2/projects/projectlist`;
+        return `/api/projects/projectlist`;
     }
 }

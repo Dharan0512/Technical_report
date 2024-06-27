@@ -1,118 +1,118 @@
 export const enrichmentApi = {
    getAllenrichmentRequest : (urlId)=>{
-    return `/v2/apiEnrichment`
+    return `/api/apiEnrichment`
    },
    getPlaformDetailsByCID: (id)=>{
-    return `/v2/apienrichment/clients/${id}`
+    return `/api/apienrichment/clients/${id}`
    },
    getAllenrichmentDummy : (urlId)=>{
-    return `/v2/apienrichmentdummy`
+    return `/api/apienrichmentdummy`
    },
    createNewEnrichment: ()=>{
-    return `/v2/apienrichment/request`
+    return `/api/apienrichment/request`
    },
    getEnrichmentById: (id)=>{
-    return `/v2/apienrichment/requests/${id}`
+    return `/api/apienrichment/requests/${id}`
    },
    createExistingAPCodeAPI: ()=>{
-    return `/v2/apienrichment/apcode`
+    return `/api/apienrichment/apcode`
    },
    createNewAPCodeAPI: ()=>{
-    return `/v2/apienrichment/apcode`
+    return `/api/apienrichment/apcode`
    },
    getAPCodeAPI: (apCode)=>{
-    return `/v2/apienrichment/apcode/${apCode}`
+    return `/api/apienrichment/apcode/${apCode}`
    },
    getAPIEnrichmentProducts: ()=>{
-    return `/v2/apienrichment/products`
+    return `/api/apienrichment/products`
    },
    activateMessageSetup: ()=>{
-     return  `/v2/apienrichment/messagesetup`
+     return  `/api/apienrichment/messagesetup`
    },
    getGroupingLevelExisitingList: ()=>{
-     return `/v2/apienrichment/existing/products`
+     return `/api/apienrichment/existing/products`
    },
   //  deleteGroupingLevelExisitingList: (id)=>{
   //    return  `/apienrichment/existing/deleteProducts/${id}`  
   //  },
    blockEnrichmentProductAPI: (id)=>{
-    return `/v2/apienrichment/products/block/${id}`
+    return `/api/apienrichment/products/block/${id}`
    },
    unblockEnrichmentProductAPI: (id)=>{
-    return `/v2/apienrichment/products/unblock/${id}` 
+    return `/api/apienrichment/products/unblock/${id}` 
    },
    cancelEnrichmentProductAPI: ()=>{
-    return `/v2/apienrichment/products/cancel`
+    return `/api/apienrichment/products/cancel`
    },
    customerGroupingCode: (id)=>{
-    return `/v2/apienrichment/grouping/customer`
+    return `/api/apienrichment/grouping/customer`
    },
    customerSkipGroupingCode:()=>{
-    return `/v2/apienrichment/grouping/customer/skip`
+    return `/api/apienrichment/grouping/customer/skip`
    },
    platformGroupingCode: (id)=>{
-    return `/v2/apienrichment/grouping/platform`
+    return `/api/apienrichment/grouping/platform`
    },
    GetLaraPartnerDetails: (query,type)=>{
       console.log("query codes customer Name",query,type)
       // return `api/apienrichment/partners`
-      return `v2/apienrichment/existing/partners/search`
+      return `api/apienrichment/existing/partners/search`
     },
 
     getRetrieveProductGroupList: (partnerCode)=>{
-      return `/v2/apienrichment/existing/productgroup/${partnerCode}`
+      return `/api/apienrichment/existing/productgroup/${partnerCode}`
     },
     getEnrichmentCommentsAPI: (id)=>{
-      return `/v2/apienrichment/comments/${id}`
+      return `/api/apienrichment/comments/${id}`
     },
     createEnrichmentCommentsAPI: ()=>{
-      return `/v2/apienrichment/comments`
+      return `/api/apienrichment/comments`
     },
     updateEnrichmentCommentsAPI: (id)=>{
-      return `/v2/apienrichment/comments/${id}`
+      return `/api/apienrichment/comments/${id}`
     },
     enrichmentExtractBpCodesAPI: ()=>{
-      return `/v2/apienrichment/codes/extraction`
+      return `/api/apienrichment/codes/extraction`
     },
     onHoldEnrichmentRequestAPI: (id)=>{
-      return `/v2/apienrichment/onhold/${id}`
+      return `/api/apienrichment/onhold/${id}`
     },
     unBlockEnrichmentRequestAPI: (id)=>{
-      return `/v2/apienrichment/unblock/${id}`
+      return `/api/apienrichment/unblock/${id}`
     },
     enrichmentAuditLogAPI: (id)=>{
-      return `/v2/apienrichment/auditLog/${id}`
+      return `/api/apienrichment/auditLog/${id}`
     },
     cancelEnrichmentRequestAPI: (id)=>{
-    return `/v2/apienrichment/cancel/${id}`
+    return `/api/apienrichment/cancel/${id}`
    },
     getEnrichmentEmailLogsAPI: ()=>{
-      return `/v2/apienrichment/emaillog`
+      return `/api/apienrichment/emaillog`
     },
     updateEnrichmentRequestAPI: (id)=>{
-      return `/v2/apienrichment/request/update/${id}`
+      return `/api/apienrichment/request/update/${id}`
     },
     teamsListAPI: ()=>{
-      return `/v2/apienrichment/teams`
+      return `/api/apienrichment/teams`
     },
     sendTemplateRequestAPI: (id)=>{
-      return `/v2/apienrichment/notification/${id}`
+      return `/api/apienrichment/notification/${id}`
     },
     // dummy audit logs
     dummyAuditLogsAPI: ()=>{
-      return `/v2/apienrichmentdummy/auditLog`
+      return `/api/apienrichmentdummy/auditLog`
     },
     uploadNotifyAttachmentAPI: ()=>{
-      return `/v2/apienrichment/notify/upload`
+      return `/api/apienrichment/notify/upload`
     },
     getNotifyAttachmentAPI: ()=>{
-      return `/v2/apienrichment/pairs/notify/extraction`
+      return `/api/apienrichment/pairs/notify/extraction`
     },
     sendNotifyDraftAPI:()=>{
-      return `/v2/apienrichment/notify/send`
+      return `/api/apienrichment/notify/send`
     },
     deleteEnrichmentRequestAPI:(id)=>{
-      return `/v2/apienrichment/request/delete/${id}`
+      return `/api/apienrichment/request/delete/${id}`
     }
 }
 
