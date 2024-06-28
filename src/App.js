@@ -588,7 +588,7 @@ const App = () => {
                     as={Link}
                     to="/v2/b2b-onboarding/create"
                     className={
-                      location.pathname === "/newprojects" ? "active" : ""
+                      location.pathname === "/v2/b2b-onboarding/show/new" ? "active" : ""
                     }
                   >
                     New Onboarding
