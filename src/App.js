@@ -200,7 +200,7 @@ const App = () => {
 
   useEffect(() => {
     const path = window.location.pathname;
-    console.log("log path",path,window.location.pathname.split("/"),path)
+    // console.log("log path",path,window.location.pathname.split("/"),path)
     const pathSplit = path.split("/");
     const currentMenuItem = pathSplit[1] || "home";
     setCurrentMenuItem(currentMenuItem.toLowerCase());
@@ -216,16 +216,6 @@ const App = () => {
       },
     });
 
-    // const handleBeforeUnload = (event) => {
-    //   event.preventDefault();
-    //   event.returnValue = ''; // This is necessary for Chrome
-    // };
-
-    // window.addEventListener('beforeunload', handleBeforeUnload);
-
-    // return () => {
-    //   window.removeEventListener('beforeunload', handleBeforeUnload);
-    // };
   }, []);
 
   useEffect(() => {
@@ -511,7 +501,7 @@ const App = () => {
                  (
                 <NavDropdown
                  active={
-                    window.location.pathname.split("/")[1] === "partners"? true : false
+                    window.location.pathname.split("/")[2] === "partners"? true : false
                   }
                   title={
                     <span
@@ -561,7 +551,7 @@ const App = () => {
                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_WRITE","PROJECTS_READ","REPORTS_FULLACCESS","REPORTS_READ"]) && (
                 <NavDropdown
                   active={
-                    window.location.pathname.split("/")[1] === "b2b-onboarding"? true : false
+                    window.location.pathname.split("/")[2] === "b2b-onboarding"? true : false
                   }
                   title={
                     <span

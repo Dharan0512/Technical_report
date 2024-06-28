@@ -50,14 +50,14 @@ const NewPartnerForm = ({onClose}) => {
     const [isSubmit, setIsSubmit ] = useState(false)
     //modal close
     const handleCloseRedirectNav = ()=>{
-        setSegmentSelection(null)
-        setGeoScopeSelection(null)
-        setGaFlagSelection(null)
-        setUoCodeInput("")
-        setPartnerNameInput("")
-        setPartnerTypeSelection(null)
-        onClose()
-        navigate("/partners")
+        setSegmentSelection(null);
+        setGeoScopeSelection(null);
+        setGaFlagSelection(null);
+        setUoCodeInput("");
+        setPartnerNameInput("");
+        setPartnerTypeSelection(null);
+        onClose();
+        navigate("/v2/partners");
     }
     // handle input function
     const handleInputChange=(e,action,meta)=>{

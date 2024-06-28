@@ -95,10 +95,10 @@ const Partners = () => {
     }
   }
   useEffect(()=>{
-    getPartnersFilterList({userId:getUserId()})
-    getCategoriesFilterList()
-    displayAllParntersList()
-    getSegmentFilterList()
+      getPartnersFilterList({userId:getUserId()})
+      getCategoriesFilterList()
+      displayAllParntersList()
+      getSegmentFilterList()
   },[])
   useEffect(()=>{
     displayAllParntersList(projectsFilterQuery)
