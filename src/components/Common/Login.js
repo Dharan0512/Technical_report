@@ -132,7 +132,7 @@ const Login = () => {
         <Row className='px-5'>
           <div className="title">Login to your account</div>
         </Row>
-        {isSubmitted && isValid && isLogedIn ?  navigate("/dashboard") : renderForm}
+        {isSubmitted && isValid && isLogedIn ?  navigate("/v2/dashboard") : renderForm}
       </div>
     </div>
     </>

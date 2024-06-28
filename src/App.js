@@ -290,7 +290,7 @@ const App = () => {
             {/* Sidebar */}
             {isMenuVisible && (
             <Navbar
-              defaultChecked={"/dashboard"}
+              defaultChecked={"/v2/dashboard"}
               className="navbar navbar-inverse fixed-top col-md-3 col-lg-2 index-1000"
               id="sidebar-wrapper"
               role="navigation"
@@ -469,7 +469,7 @@ const App = () => {
                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY","REPORTS_FULL_ACCESS","REPORTS_READ"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to="/projects/gantt"
+                    to="/v2/projects/gantt"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
                     // }
