@@ -603,7 +603,7 @@ const App = () => {
                  (
                 <NavDropdown
                   active={
-                    window.location.pathname.split("/")[1] === "enrichment"? true : false
+                    window.location.pathname.split("/")[2] === "enrichment"? true : false
                   }
                   title={
                     <span

@@ -174,7 +174,7 @@ export const EnrichmentInformationCard = ({ title }) => {
                 }
               />
               <Description dt={"LOA Signed Date"} dd={loaSignedDate} />
-              <Description dt={"LOA Creation Date"} dd={loaCreationDate} />
+              {/* <Description dt={"LOA Creation Date"} dd={loaCreationDate} /> */}
               <Description dt={"Requested Date"} dd={createdAt} />
               {/* <Description dt={"Enrichment Date"} dd={updatedAt} /> */}
             </DescriptonList>

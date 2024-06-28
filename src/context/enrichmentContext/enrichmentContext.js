@@ -178,7 +178,7 @@ export const initialState = {
     platformName: true,
     loaScope: true,
     status: true,
-    loaCreationDate: true,
+    loaSignedDate: true,
     updatedAt: true,
     view: true,
   },

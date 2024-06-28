@@ -195,7 +195,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     },
     loaDetails: {
       scope: null,
-      //creationDate: "", //date: 13-09-2022,
+      // creationDate: "", //date: 13-09-2022,
       signedDate: "", //date
     },
     projectTeamDetails: {
