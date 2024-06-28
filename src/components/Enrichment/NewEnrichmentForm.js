@@ -252,8 +252,8 @@ const NewEnrichmentForm = ({ onClose }) => {
       formData.representativeDetails.name &&
       formData.representativeDetails.email &&
       formData.loaDetails.scope &&
-      formData.loaDetails.signedDate &&
-      formData.loaDetails.creationDate
+      formData.loaDetails.signedDate 
+      // formData.loaDetails.creationDate
     );
   };
 

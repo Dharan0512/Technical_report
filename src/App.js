@@ -165,7 +165,7 @@ const App = () => {
     // localStorage.removeItem("userDetails")
     setIsMenuVisible(false)
     localStorage.clear()
-    navigate("/login");
+    navigate("/v2/login");
   };
   // const location = useLocation();
   // const [useSearchParams, setSearchParams] = useSearchParams();
