@@ -28,7 +28,8 @@ const PartnerInputFilter = ({
             isInvalid={!isValid}
             defaultValue={selectedOption ? selectedOption : ""}
             disabled={isDisabled}
-            onChange={(e) => handleFilterChange(e.target.value,{name:name})}/>
+            onChange={(e) => handleFilterChange(e.target.value,{name:name})}
+            />
           </InputWrapper>
              <Form.Control.Feedback type="invalid">
                 Please enter at least {minLength} characters.

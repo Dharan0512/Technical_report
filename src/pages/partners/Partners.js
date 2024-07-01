@@ -86,10 +86,13 @@ const Partners = () => {
     }
   }
   const handleInputChange = (value,action)=>{
-    console.log("Input Change",value,action)
+    console.log("Input Change:",value,action,uoCodeSelectOption)
       setuoCodeSelectOption(value)
+      const tempValue = uoCodeSelectOption;
       if(value.length > 9){
         handlePartnersChange({name:"uoCode",action:"input-change"}, value)
+      }else if(value.length < uoCodeSelectOption.length){
+        handlePartnersChange({name:"uoCode",action:"clear"}, "")
       }
   }
   useEffect(()=>{
@@ -147,6 +150,7 @@ const Partners = () => {
                 isSearchable={true}
                 handleFilterChange={handleInputChange}
                 isDropdownIndicator={false}
+                
               />
             </Col>
             <Col>
