@@ -5,8 +5,9 @@ import Button from 'react-bootstrap/Button';
 import {
     IconCameraDown
   } from "@tabler/icons-react";
+import { Spinner } from 'react-bootstrap';
 
-const DownloadDashboardPNG = ({handleDownload}) => {
+const DownloadDashboardPNG = ({handleDownload,loader}) => {
     const {
         KPIBoxBackLogLoading,
         toBeStartedLoader,
@@ -32,7 +33,9 @@ const DownloadDashboardPNG = ({handleDownload}) => {
         newRequestLoader ||
         upcomingDeliveryLoader ||
         deployedProjectsLoader)} 
-      ><IconCameraDown /></Button>
+      >
+        {loader ? <Spinner animation='border' size='lg'/> : <IconCameraDown />}
+      </Button>
     </div>
   );
 };

@@ -87,12 +87,10 @@ const Partners = () => {
   }
   const handleInputChange = (value,action)=>{
     console.log("Input Change",value,action)
-    if(action.action === "input-change"){
       setuoCodeSelectOption(value)
       if(value.length > 9){
-        handlePartnersChange({name:"Uocode",action:"input-change"}, value)
+        handlePartnersChange({name:"uoCode",action:"input-change"}, value)
       }
-    }
   }
   useEffect(()=>{
       getPartnersFilterList({userId:getUserId()})

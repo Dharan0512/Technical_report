@@ -951,12 +951,12 @@ h2 {
 
 
 @media only screen and (min-width: 1600px){
-.modal-fullscreen {
+/* .modal-fullscreen {
     width: 86vw;
     max-width: 96%;
     height: 92%;
     margin: 1% 121px;
-}
+} */
  
 .offcanvas-comments {
     z-index: 9999;

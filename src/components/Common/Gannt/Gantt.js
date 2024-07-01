@@ -5,7 +5,7 @@ import "dhtmlx-gantt/codebase/skins/dhtmlxgantt_material.css";
 import html2canvas from "html2canvas";
 import download from "downloadjs";
 import { jsPDF } from "jspdf";
-import { Button, Form, ToggleButton } from "react-bootstrap";
+import { Button, Form, Spinner, ToggleButton } from "react-bootstrap";
 import "./Gantt.css";
 import { Alert, InfoAlert } from "../../Common/Alert";
 import { useRoadmapContext } from "../../../context/roadmapContext/roadmapContext";
@@ -33,6 +33,7 @@ const GanttChart = ({ data, context }) => {
     projectListQuery,
   } = context();
   const [currentPage, setCurrentPage] = useState(1);
+  const [pngLoader, setPngLoader] = useState(false)
 
   const totalCount = dataListCount; //all the values
   // const height = (dataList.length * 10.62)+60; // it returns only 50 records //ret =>
@@ -415,6 +416,7 @@ const GanttChart = ({ data, context }) => {
   // eg. server color
   const colorBlue = "#0079bf";
   const handleExportInPNG = () => {
+    setPngLoader(true)
     setActiveHeight(true);
     setTimeout(() => {
       setChartHeight(height);
@@ -429,13 +431,14 @@ const GanttChart = ({ data, context }) => {
         scrollY: -ganttContainer.current.scrollTop,
       }).then((canvas) => {
         canvas.toBlob((blog) => {
-          0.
-          (blog, "gantt_chart.png");
-        });
+          // (blog, "gantt_chart.png");
+          download(blog, "gantt_chart.png");
+        }, 'image/png',1);
         // reset the containers scroll position
         ganttContainer.current.scrollTop = 0;
         // ganttContainer.current.style.overflow= 'hidden';
       });
+      setPngLoader(false)
     }, 800);
     setTimeout(() => {
       setChartHeight(height < 90 || 650 < height ? 660 : height);
@@ -790,6 +793,9 @@ const GanttChart = ({ data, context }) => {
       <div className="d-flex flex-row-reverse mb-1">
         <Button onClick={handleExportInPNG} className="primary">
           Export in PNG
+          <span className="px-1">
+          {pngLoader && <Spinner animation="border" size="sm" />}
+          </span>
         </Button>
         &nbsp;
       </div>

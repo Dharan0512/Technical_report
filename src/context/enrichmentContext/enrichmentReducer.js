@@ -181,7 +181,7 @@ import {
 
   REDUCE_ELEMENT,
   CLEAR_VALUES,
-  
+
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC_BEGIN,
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC,
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC_ERROR,
@@ -866,7 +866,7 @@ const enrichmentReducer = (state, action) => {
  if(action.type === ENRICHMENT_PRODUCTS_CANCEL_BEGIN){
   return{
     ...state,
-    isProductDetailLoading: true,
+    // isProductDetailLoading: true,
     isProductCancelLoading: true,
   }
  }
@@ -874,7 +874,7 @@ const enrichmentReducer = (state, action) => {
  if(action.type === ENRICHMENT_PRODUCTS_CANCEL){
   return{
     ...state,
-    isProductDetailLoading: false,
+    // isProductDetailLoading: false,
     isProductCancelLoading: false,
     alertMsg: ["Enrichment Products Cancelled"],
     showAlert: true,
@@ -886,8 +886,8 @@ const enrichmentReducer = (state, action) => {
   return{
     ...state,
     showAlert: true,
+    // isProductDetailLoading: false,
     isProductCancelLoading: false,
-    isProductDetailLoading: false,
     alertMsg: action.payload.errorMsg,
     setColor: "red"
   }

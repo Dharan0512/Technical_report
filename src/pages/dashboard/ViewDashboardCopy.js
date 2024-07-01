@@ -125,10 +125,13 @@ const ViewDashboardCopy = () => {
   } = useDashboardContext();
   
   const captureRef = useRef(null);
+  const [pngLoader, setPngLoader] = useState(false)
+
 
   const handleDownload = () => {
     const element = captureRef.current;
 
+    setPngLoader(true)
     // Capture the element using html2canvas
     html2canvas(element, {
       scrollX: 0,
@@ -141,6 +144,7 @@ const ViewDashboardCopy = () => {
         // Download the image using downloadjs
         download(blob, 'ediDashboard.png');
       }, 'image/png', 1);
+      setPngLoader(false)
     });
   };
 
@@ -344,7 +348,7 @@ const ViewDashboardCopy = () => {
               <FilterButton />
             </div>
             <div >
-              <DownloadDashboardPNG handleDownload={handleDownload}/>
+              <DownloadDashboardPNG handleDownload={handleDownload} loader={pngLoader}/>
             </div>
           </div>
         </Col>

@@ -825,7 +825,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                             noOptions && (
                               <span className="d-flex justify-content-between">
                                 <i>No options found</i>{" "}
-                                <Button variant="primary" size="sm" href="https://niya-uat.cma-cgm/v2/partners/show/new" target="_blank">
+                                <Button variant="primary" size="sm" href="https://niya-uat.cma-cgm.com/v2/partners/show/new" target="_blank">
                                   Create Partner 
                                 </Button>
                               </span>
@@ -1088,6 +1088,19 @@ const NewEnrichmentForm = ({ onClose }) => {
                           //     )
                           //   );
                           // }}
+                          noOptionsMessage={(props) => {
+                          const noOptions = suggestions.length === 0;
+                          return (
+                            noOptions && (
+                              <span className="d-flex justify-content-between">
+                                <i>No options found</i>{" "}
+                                <Button variant="primary" size="sm" href="https://niya-uat.cma-cgm.com/v2/partners/show/new" target="_blank">
+                                  Create Partner 
+                                </Button>
+                              </span>
+                            )
+                          );
+                        }}
                         />
                       </Form.Group>
                     </Col>
@@ -1163,9 +1176,9 @@ const NewEnrichmentForm = ({ onClose }) => {
                       <div className="d-flex justify-content-center mt-3">
                         No Platform Found in Cockpit.
                       </div>
-                      <div className="d-flex justify-content-center mt-3">
+                      {/* <div className="d-flex justify-content-center mt-3">
                         <Button>Create Platform</Button>
-                      </div>
+                      </div> */}
                     </div>
                   )}
                   {isExistingFormModal && noProducts === false && (
