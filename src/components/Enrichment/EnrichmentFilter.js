@@ -206,6 +206,7 @@ const EnrichmentFilter = () => {
         ) {
           setSortByIconAsc(true);
           setSortByIconDesc(false);
+          handleChange({ value: "asc", label: "asc" }, { name: "sort" });
         }
 
         if (
@@ -524,7 +525,7 @@ useEffect(() => {
                     onClick={() =>
                       handleSortIconAsc(
                         { value: "asc", label: "asc" },
-                        { name: "Sort" }
+                        { name: "sort" }
                       )
                     }
                   />
@@ -537,7 +538,7 @@ useEffect(() => {
                     onClick={() =>
                       handleSortIconDesc(
                         { value: "desc", label: "desc" },
-                        { name: "Sort" }
+                        { name: "sort" }
                       )
                     }
                     name="des"

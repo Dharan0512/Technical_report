@@ -1457,10 +1457,12 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                               varient: "danger",
                             })}
                       </td>
-                      {id.status !== "Go Live" ||
-                      getEnrichmentIdData.status !== "Cancelled" ? (
+                      {id.status !== "Go Live"  || 
+                       getEnrichmentIdData.status !== "Cancelled"   ? (
                         <td>
-                          {id.cancelledAt === "" && (
+                          {id.status !== "No setup Required" ? (
+
+                          (id.cancelledAt === "" && (
                             <Dropdown>
                               <Dropdown.Toggle
                                 variant="outline"
@@ -1545,7 +1547,10 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                                 </Dropdown.Item>
                               </Dropdown.Menu>
                             </Dropdown>
-                          )}
+                          ))
+                        ) : (
+                          <td></td>
+                        )}
                         </td>
                       ) : (
                         <td></td>

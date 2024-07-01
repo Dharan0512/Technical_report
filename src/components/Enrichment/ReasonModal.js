@@ -269,10 +269,21 @@ useEffect(()=>{
            {/* set loader for Confirm */}
           <div className='mt-5 d-flex justify-content-end'>
               <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>
-                <span className='px-2'>
+                <span className='px-0'>
                   {reason === "delete"?"Confirm":reason}
+                  <span className='px-1'>
+                  {isLogLoading && <Spinner as="span" animation="border" size="sm"/>}
+                  {isProductDetailLoading && <Spinner as="span" animation="border" size="sm"/>}
+                  {isPlatformGroupLoading && <Spinner as="span" animation="border" size="sm"/>}
+                  {isDeleteEnrichmentRequestLoading && <Spinner as="span" animation="border" size="sm"/>}
+                  {isProductCancelLoading && <Spinner as="span" animation="border" size="sm"/>}
+                  </span>
+                  {/* { isProductDetailLoading || isLogLoading || isPlatformGroupLoading || isDeleteEnrichmentRequestLoading || isProductCancelLoading && (
+                    <span className='px-2'>
+                      <Spinner as="span" animation="border" size="sm"/>
+                  </span>
+                  )} */}
                 </span>
-                {isLogLoading || isPlatformGroupLoading || isProductDetailLoading || isDeleteEnrichmentRequestLoading || isProductCancelLoading && <Spinner as="span" animation="border" size="sm"/>}
               </Button>
           </div>
           {/* data */} 

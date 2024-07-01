@@ -9,8 +9,9 @@ const CustomInput = ({ field, formData, handleObjChange }) => {
       id={field.id}
       name={field.name}
       // value={formData[field.name]}
-      value={formData[field.name]}
+      value={formData[field.name] || field.defaultValue}
       defaultValue={formData[field.name] ? formData[field.name] : field.defaultValue}
+      // defaultValue={field.defaultValue}
       onChange={(e) => handleObjChange(field.name, e.target.value)}
       disabled={!field.editable}
       required

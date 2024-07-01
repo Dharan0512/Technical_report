@@ -176,7 +176,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
   useEffect(()=>{
     if (!isPlatformGroupLoading && showAlert) {
       // onClose();
-      console.log("cma cma",isPlatformGroupLoading,showAlert,"req",ids)
+      console.log("cma cma",isPlatformGroupLoading,showAlert,"req",ids,existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0)
       getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code},range)
       
     }
@@ -205,7 +205,8 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
               &nbsp;&nbsp;
                 <Button onClick={()=>handleGroupBySkipPartner()}  variant="danger"
                 //  disabled={existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 || skip}>
-                 disabled={skip===true || existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0}>
+                //  disabled={skip===true || existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0}>
+                 disabled={ existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 || isProductDetailLoading}>
                   <span>
                     Skip Partners
                   </span>

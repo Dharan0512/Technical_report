@@ -20,7 +20,7 @@ export const ProtectedRoute = ({requiredRoles,children,perms}) => {
  
   // if the isAuth and userDetails is not found navigate to login
   if ((isAuth !== "Active" && isAuth === null) || userDetails === null) {
-    return navigate('/login');
+    return navigate('/v2/login');
   }
   return children
 

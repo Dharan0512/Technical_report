@@ -181,12 +181,15 @@ import {
 
   REDUCE_ELEMENT,
   CLEAR_VALUES,
+  
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC_BEGIN,
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC,
   GET_NOTIFY_ATTACHMENT_WITHOUTFMC_ERROR,
+
   SEND_NOTIFY_DRAFT,
   SEND_NOTIFY_DRAFT_BEGIN,
   SEND_NOTIFY_DRAFT_ERROR,
+
   DELETE_ENRICHMENT_REQUEST_BEGIN,
   DELETE_ENRICHMENT_REQUEST,
   DELETE_ENRICHMENT_REQUEST_ERROR,
@@ -1523,7 +1526,7 @@ const enrichmentReducer = (state, action) => {
       isSendNotifyLoading: false,
       showAlert: true,
       setColor: "red",
-      alertMsg: [action.payload.errorMsg],
+      alertMsg: action.payload.errorMsg,
     }
   }
 

@@ -41,7 +41,7 @@ const EditForm = ({onClose}) => {
         representativeName:representativeName,
         representativeEmail:representativeEmail
     })
-  console.log("tense scope",prevScope,loaSignedDate,loaCreationDate)
+  console.log("editform tense scope",platformEmail)
 
 const fields = [
   { id: "customerName", name: "customerName", label: "Partner Name", editable: false,defaultValue: customerName },

@@ -12,7 +12,7 @@ const ProtectedRoute = ({ component: Component, ...rest }) => {
   return (
      <Route
       {...rest}
-      element={isAuthenticated() ? <Element /> : <Navigate to="/login" replace />}
+      element={isAuthenticated() ? <Element /> : <Navigate to="/v2/login" replace />}
     />
   );
 };

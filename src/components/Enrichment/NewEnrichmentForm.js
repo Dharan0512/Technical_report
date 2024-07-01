@@ -825,7 +825,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                             noOptions && (
                               <span className="d-flex justify-content-between">
                                 <i>No options found</i>{" "}
-                                <Button variant="primary" size="sm" href="https://niya.cma-cgm.com/projects/partners/create" target="_blank">
+                                <Button variant="primary" size="sm" href="https://niya-uat.cma-cgm/v2/partners/show/new" target="_blank">
                                   Create Partner 
                                 </Button>
                               </span>
@@ -1460,11 +1460,11 @@ const NewEnrichmentForm = ({ onClose }) => {
                       LOA Scope
                     </label>
                   </Col>
-                  <Col>
+                  {/* <Col>
                     <label htmlFor="loaCreationDate" className="new-form">
                       LOA Creation Date
                     </label>
-                  </Col>
+                  </Col> */}
                   <Col>
                     <label htmlFor="loaSignedDate" className="new-form">
                       LOA Signed Date
@@ -1495,7 +1495,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                       disabled={true}
                     ></Form.Control>
                   </Col>
-                  <Col>
+                  {/* <Col>
                     <Form.Control
                       as={"input"}
                       className="form-inputbox"
@@ -1509,7 +1509,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                       disabled={formData.loaDetails.creationDate || true}
                       required
                     />
-                  </Col>
+                  </Col> */}
                   <Col>
                     <Form.Control
                       as={"input"}

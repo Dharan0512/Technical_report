@@ -238,7 +238,7 @@ const App = () => {
               <span className="navbar-brand-image">Niya</span>
             </span> */}
             <h1 className="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3 index-1000">
-              <a href="/login">
+              <a href="/v2/login">
                 <Image
                   src={niyaLogo}
                   className="navbar-brand-image"
@@ -723,7 +723,7 @@ const App = () => {
                 <Nav.Link
                   as={Link}
                   active={window.location.pathname === "/reports" ? true : false}
-                  to="https://niya.cma-cgm.com/reports"
+                  to="https://niya-uat.cma-cgm.com/reports"
                   target="_blank"
                   // onClick={() => navigate('/login')}
                   >
