@@ -18,8 +18,8 @@ const ProjectsFilter = () => {
   const defaultOption = { value: "", label: "-" };
   const statusDefault = [
     { value: 10, label: "To be Started" },
-    { value: 20, label: "In-Progress" },
-    { value: 25, label: "On-Hold" },
+    { value: 30, label: "In-Progress" },
+    { value: 40, label: "Blocked" },
   ];
   const SortByData = [
     { value: "C", label: "Customer" },
@@ -80,13 +80,6 @@ const ProjectsFilter = () => {
       // order: id.order,
     })),
   ];
-
-  const ChannelTypeOption = [
-    ...channelTypeOptionList.map((id)=>({
-      value: id.id,
-      label: id.name
-    }))
-  ]
 
   const ProjectProducts = [
     ...projectProductsFilterList.map((id) => {
@@ -471,7 +464,7 @@ const ProjectsFilter = () => {
       {/* <Container className="custom-container project-list"> */}
       <Row>
         <Col>Team</Col>
-        <Col>Channel Type</Col>
+        {/* <Col>Channel Type</Col> */}
         <Col>Plaform</Col>
         <Col>Partner</Col>
         <Col>Filter by Date</Col>
@@ -492,7 +485,7 @@ const ProjectsFilter = () => {
           />
         </Col>
 
-        <Col>
+        {/* <Col>
           <Select
             // defaultValue={defaultOption}
             onChange={(newValue, type) => handleChange(newValue, type)}
@@ -501,7 +494,7 @@ const ProjectsFilter = () => {
             name="channel"
             isClearable
           />
-        </Col>
+        </Col> */}
 
         <Col>
           <Select

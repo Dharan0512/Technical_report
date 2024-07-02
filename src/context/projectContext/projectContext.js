@@ -169,7 +169,7 @@ const ProjectProvider = ({children})=>{
       const response = await axiosInstance.get(
         // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
         projectApi.getAllProjectListAPI(),
-        { params: query || {}, crossdomain: true, headers: { range: range } }
+        { params: {channel: "EDI",...query}|| {}, crossdomain: true, headers: { range: range } }
       );
       let data = response.data;
       console.log("response enrichment", data.data, query, range);
