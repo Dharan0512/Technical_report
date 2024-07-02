@@ -88,7 +88,7 @@ const projectReducer = (state, action)=>{
     //   projectFilterStatus: action.payload.status,
       projectStatusFilterList: action.payload.roadmapStatuses,
     //   projectFilterMilestone: action.payload.milestones,
-    //   createFormChannelTypeOption: action.payload.channelType,
+      channelTypeOptionList: action.payload.channelType,
     //   createFormCountryListOption: action.payload.countryList,
     //   createFormCarrierListOption: action.payload.carrierList,
       teamListOptions: action.payload.teamList,

@@ -28,6 +28,7 @@ export const initialState = {
     teamListOptions: [],
     projectProductsFilterList:[],
     projectStatusFilterList:[],
+    channelTypeOptionList:[],
     //platform //partner
     // filter query
     projectListQuery: {},
@@ -87,7 +88,7 @@ const ProjectProvider = ({children})=>{
         // projectStatus,
         roadmapStatus,
         // projectMilestone,
-        // createChannelTypeOption,
+        createChannelTypeOption,
         // createCountryListOption,
         // createCarrierListOption,
         createProjectListOption,
@@ -103,7 +104,7 @@ const ProjectProvider = ({children})=>{
         axiosInstance.get(projectListFilterApi.optionProjectStatus()),
         // axios.get(roadmapProjectListApi.optionProjectMilestones(localhost)),
         // create form option
-        // axios.get(roadmapProjectListApi.optionChannelType(localhost)),
+        axiosInstance.get(projectListFilterApi.optionChannelType()),
         // axios.get(roadmapProjectListApi.optionCountryList(localhost)),
         // axios.get(roadmapProjectListApi.optionCarrierList(localhost)),
         axiosInstance.get(projectListFilterApi.optionTeamsList()),
@@ -119,7 +120,7 @@ const ProjectProvider = ({children})=>{
       // const status = projectStatus.data;
       const roadmapStatuses = roadmapStatus.data;
       // const milestones = projectMilestone.data;
-      // const channelType = createChannelTypeOption.data;
+      const channelType = createChannelTypeOption.data;
       // const countryList = createCountryListOption.data;
       // const carrierList = createCarrierListOption.data;
       const teamList = createProjectListOption.data;
@@ -141,7 +142,7 @@ const ProjectProvider = ({children})=>{
           // status,
           roadmapStatuses,
           // milestones,
-          // channelType,
+          channelType,
           // countryList,
           // carrierList,
           teamList,

@@ -80,6 +80,7 @@ const GanttChart = ({ data, context }) => {
         key: id.id,
         carrier: id.carrier,
         priority: id.priority,
+        channel: id.channel,
         // color: "#00c2e0",
         end_date: id.end,
         status: id.status,
@@ -196,6 +197,7 @@ const GanttChart = ({ data, context }) => {
   // });
 
   gantt.templates.tooltip_text = function (start, end, task) {
+    console.log("tooltip_text", task,task.channel);
     let setPriorityColor;
     let setDelayedStatus;
     let setStatusColor;
@@ -237,14 +239,18 @@ const GanttChart = ({ data, context }) => {
     if (
       task.status === "Cancelled" ||
       task.status === "On-Hold" ||
-      task.status === "To be Validated"
+      task.status === "To be Validated" || 
+      task.status === "Blocked" ||
+      task.status === "To Be Started"
     ) {
       if (task.status === "On-Hold" || task.status === "To be Validated") {
         setStatusColor = "orange";
+      }else if(task.status === "To Be Started"){
+        setStatusColor = "blue";
       } else {
         setStatusColor = "red";
       }
-      setStatusSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-exclamation-circle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        setStatusSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-exclamation-circle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
    <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
    <path d="M12 9v4"></path>
@@ -319,6 +325,9 @@ const GanttChart = ({ data, context }) => {
         `<br/>${setStatusSVG}` +
         `<b>&nbsp; Status: &nbsp; </b>` +
         `<span style="color: ${setStatusColor}">${task.status}</span>` +
+        `<br/>${projectCountSVG}` +
+        "<b>&nbsp; Channel type: &nbsp; </b> " +
+        task.channel +
         `<br/> ${prioritySVG} ` +
         "<b>&nbsp; Priority : &nbsp; </b>" +
         `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
@@ -330,9 +339,9 @@ const GanttChart = ({ data, context }) => {
         `<br/>${endDateSVG}` +
         "<b>&nbsp; End date : &nbsp; </b> " +
         gantt.templates.tooltip_date_format(end) +
-        `<br/>${projectCountSVG}` +
-        "<b>&nbsp; Project Count : &nbsp; </b> " +
-        task.projectCount +
+        // `<br/>${projectCountSVG}` +
+        // "<b>&nbsp; Project Count : &nbsp; </b> " +
+        // task.projectCount +
         `<br/> ${carrierSVG} ` +
         "<b>&nbsp; Carriers : &nbsp; </b> " +
         carrierResult
@@ -351,6 +360,9 @@ const GanttChart = ({ data, context }) => {
         `<br/>${setStatusSVG}` +
         `<b>&nbsp; Status: &nbsp; </b>` +
         `<span style="color: ${setStatusColor}">${task.status}</span>` +
+        `<br/>${projectCountSVG}` +
+        "<b>&nbsp; Channel type: &nbsp; </b> " +
+        task.channel +
         `<br/> ${prioritySVG} ` +
         "<b>&nbsp; Priority : &nbsp; </b>" +
         `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
@@ -362,9 +374,9 @@ const GanttChart = ({ data, context }) => {
         `<br/>${endDateSVG}` +
         "<b>&nbsp; End date : &nbsp; </b> " +
         gantt.templates.tooltip_date_format(end) +
-        `<br/>${projectCountSVG}` +
-        "<b>&nbsp; Project Count : &nbsp; </b> " +
-        task.projectCount +
+        // `<br/>${projectCountSVG}` +
+        // "<b>&nbsp; Project Count : &nbsp; </b> " +
+        // task.projectCount +
         `<br/> ${carrierSVG} ` +
         "<b>&nbsp; Carriers : &nbsp; </b> " +
         carrierResult
@@ -381,6 +393,9 @@ const GanttChart = ({ data, context }) => {
         `<br/>${setStatusSVG}` +
         `<b>&nbsp; Status: &nbsp; </b>` +
         `<span style="color: ${setStatusColor}">${task.status}</span>` +
+         `<br/>${projectCountSVG}` +
+        "<b>&nbsp; Channel type: &nbsp; </b> " +
+        task.channel +
         `<br/> ${prioritySVG} ` +
         "<b>&nbsp; Priority : &nbsp; </b>" +
         `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
@@ -392,9 +407,9 @@ const GanttChart = ({ data, context }) => {
         `<br/>${endDateSVG}` +
         "<b>&nbsp; End date : &nbsp; </b> " +
         gantt.templates.tooltip_date_format(end) +
-        `<br/>${projectCountSVG}` +
-        "<b>&nbsp; Project Count : &nbsp; </b> " +
-        task.projectCount +
+        // `<br/>${projectCountSVG}` +
+        // "<b>&nbsp; Project Count : &nbsp; </b> " +
+        // task.projectCount +
         `<br/> ${carrierSVG} ` +
         "<b>&nbsp; Carriers : &nbsp; </b> " +
         carrierResult
@@ -478,8 +493,8 @@ const GanttChart = ({ data, context }) => {
       // setRange("0-49");
       // displayAllProjectDetails(projectListQuery, range);
     // } else {
-      setCurrentPage(1);
-      displayAllProjectDetails(projectListQuery, "0-49");
+      // setCurrentPage(1);
+      displayAllProjectDetails(projectListQuery, range);
     // }
   }, [projectListQuery, range]);
   // }, [range]);
@@ -553,7 +568,7 @@ const GanttChart = ({ data, context }) => {
 
     setCurrentPage(newPage);
     fetchDataFromApi({ rangeValue: rangeStr });
-  };
+    };
 
   //  const generatePages = () => {
   //   const tasks = 0; // Replace with your actual task count

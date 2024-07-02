@@ -60,8 +60,8 @@ export const projectListFilterApi = {
         // console.log("checkSearch", query,type)
         return `/projects/partners?filter=${query}&filterType=${type}`
     },
-    optionChannelType: (host)=>{
-        return `${host}/api/projects/channels/types`
+    optionChannelType: ()=>{
+        return `/api/projects/channelType`
     },
     optionCountryList: (host)=>{
         return `${host}/api/projects/countries`

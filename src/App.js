@@ -291,18 +291,18 @@ const App = () => {
               <Nav className="nav sidebar-nav flex-column dropdown-title">
                 {
                 hasPermission([
-                  "SUPER-USER",
-                  "REPORTS-MANAGEMENT",
-                  "L3-SUPPORT",
-                  "REPORTS-RO",
-                  "REPORTS-RO-MEI",
-                  "REPORTS-L3",
-                  "CAMPAIGN-MANAGEMENT",
-                  "PROJECTS_READONLY",
+                  // "SUPER-USER",
+                  // "REPORTS-MANAGEMENT",
+                  // "L3-SUPPORT",
+                  // "REPORTS-RO",
+                  // "REPORTS-RO-MEI",
+                  // "REPORTS-L3",
+                  // "CAMPAIGN-MANAGEMENT",
+                  // "PROJECTS_READONLY",
                   "PROJECTS_FULLACCESS",
-                  "PRICING",
-                  "REPORTS-READONLY",
-                  "PROJECTS_MANAGER"
+                  // "PRICING",
+                  // "REPORTS-READONLY",
+                  // "PROJECTS_MANAGER"
                   ]) && (
                 <Nav.Link
                   as={Link}

@@ -70,17 +70,23 @@ const ProjectsFilter = () => {
     // handleChangeFilter,
     createFormTeamList,
   } = useRoadmapContext();
-  const {projectListFilterOption,teamListOptions,projectProductsFilterList,projectStatusFilterList,handleFilterQuery} = useProjectContext()
+  const {projectListFilterOption,teamListOptions,projectProductsFilterList,projectStatusFilterList,handleFilterQuery,channelTypeOptionList} = useProjectContext()
   const {ProjectSearchFilter,projectFilterPartner,isProjectFilterLoading} = useEnrichmentContext()
   // console.log("filters match", createFormTeamList);
   const ProjectTeams = [
-    defaultOption,
     ...teamListOptions.map((id) => ({
       value: id.id,
       label: id.name,
       // order: id.order,
     })),
   ];
+
+  const ChannelTypeOption = [
+    ...channelTypeOptionList.map((id)=>({
+      value: id.id,
+      label: id.name
+    }))
+  ]
 
   const ProjectProducts = [
     ...projectProductsFilterList.map((id) => {
@@ -465,7 +471,7 @@ const ProjectsFilter = () => {
       {/* <Container className="custom-container project-list"> */}
       <Row>
         <Col>Team</Col>
-        {/* <Col>Milestone</Col> */}
+        <Col>Channel Type</Col>
         <Col>Plaform</Col>
         <Col>Partner</Col>
         <Col>Filter by Date</Col>
@@ -482,6 +488,16 @@ const ProjectsFilter = () => {
             options={ProjectTeams}
             placeholder={"Select"}
             name="team"
+          />
+        </Col>
+
+        <Col>
+          <Select
+            // defaultValue={defaultOption}
+            onChange={(newValue, type) => handleChange(newValue, type)}
+            options={ChannelTypeOption}
+            placeholder={"Select"}
+            name="channel"
           />
         </Col>
 
