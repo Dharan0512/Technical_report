@@ -206,7 +206,10 @@ const partnerReducer = (state, action) => {
     return{
       ...state,
       isSuggestionListLoading: false,
-      partnerAutoSuggestionList: {}
+      partnerAutoSuggestionList: {},
+      setColor: "red",
+      showAlert: true,
+      alertMsg: action.payload.errorMsg[0]
     }
   }
   if(action.type === CLEAR_PARTNERS_LIST){

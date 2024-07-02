@@ -632,7 +632,8 @@ const NewEnrichmentForm = ({ onClose }) => {
     return { value: id.partner.code, label: id.nameWithBpCode };
   });
   const ProjectPartnerSuggestionsBPCode = projectFilterPartnerCode.map((id) => {
-    return { value: id.name, label: id.nameWithBpCode};
+    console.log("find the value number partnerSuggestionsBpCode",id)
+    return { value: id.partner.code, label: id.nameWithBpCode};
   });
 
   const loaScopeOptionList = [

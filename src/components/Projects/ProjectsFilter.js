@@ -488,6 +488,7 @@ const ProjectsFilter = () => {
             options={ProjectTeams}
             placeholder={"Select"}
             name="team"
+            isClearable
           />
         </Col>
 
@@ -498,6 +499,7 @@ const ProjectsFilter = () => {
             options={ChannelTypeOption}
             placeholder={"Select"}
             name="channel"
+            isClearable
           />
         </Col>
 
