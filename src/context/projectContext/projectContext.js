@@ -28,6 +28,8 @@ export const initialState = {
     teamListOptions: [],
     projectProductsFilterList:[],
     projectStatusFilterList:[],
+    projectFilterMilestone:[],
+    projectFilterTags:[],
     channelTypeOptionList:[],
     //platform //partner
     // filter query
@@ -87,7 +89,8 @@ const ProjectProvider = ({children})=>{
         // projectChannel,
         // projectStatus,
         roadmapStatus,
-        // projectMilestone,
+        projectMilestone,
+        proTags,
         createChannelTypeOption,
         // createCountryListOption,
         // createCarrierListOption,
@@ -98,11 +101,12 @@ const ProjectProvider = ({children})=>{
       ] = await Promise.all([
         // axios.get(roadmapProjectListApi.optionProjectType(localhost)),
         // axios.get(roadmapProjectListApi.optionProjectPriorities(localhost)),
-        axiosInstance.get(projectListFilterApi.optionProjectProducts()),
+        axiosInstance.get(projectListFilterApi.optionProjectProducts(),{params:{IsEDI:"Y"}}),
         // axios.get(roadmapProjectListApi.optionProjectChannel(localhost)),
         // axios.get(roadmapProjectListApi.optionProjectStatus(localhost)),
         axiosInstance.get(projectListFilterApi.optionProjectStatus()),
-        // axios.get(roadmapProjectListApi.optionProjectMilestones(localhost)),
+        axiosInstance.get(projectListFilterApi.optionProjectMilestones(),{params:{Channel: "EDI"}}),
+        axiosInstance.get(projectListFilterApi.optionProjectTags()),
         // create form option
         axiosInstance.get(projectListFilterApi.optionChannelType()),
         // axios.get(roadmapProjectListApi.optionCountryList(localhost)),
@@ -119,7 +123,8 @@ const ProjectProvider = ({children})=>{
       // const channel = projectChannel.data;
       // const status = projectStatus.data;
       const roadmapStatuses = roadmapStatus.data;
-      // const milestones = projectMilestone.data;
+      const projectMilestones = projectMilestone.data;
+      const projectTags = proTags.data;
       const channelType = createChannelTypeOption.data;
       // const countryList = createCountryListOption.data;
       // const carrierList = createCarrierListOption.data;
@@ -141,7 +146,8 @@ const ProjectProvider = ({children})=>{
           // channel,
           // status,
           roadmapStatuses,
-          // milestones,
+          projectMilestones,
+          projectTags,
           channelType,
           // countryList,
           // carrierList,

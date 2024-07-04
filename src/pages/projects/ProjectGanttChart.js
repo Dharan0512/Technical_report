@@ -24,6 +24,7 @@ const ProjectGanttChart = () => {
   return (
     <>
     <div>
+      <h1>EDI Gantt Chart</h1>
         <Card className='mb-5 mt-3'>
             <Container>
                 {/* <EnrichmentFilter/> */}

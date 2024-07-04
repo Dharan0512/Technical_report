@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { gantt } from "dhtmlx-gantt";
 import "dhtmlx-gantt/codebase/dhtmlxgantt.css";
 import "dhtmlx-gantt/codebase/skins/dhtmlxgantt_material.css";
@@ -35,7 +35,7 @@ const GanttChart = ({ data, context }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pngLoader, setPngLoader] = useState(false)
 
-  const totalCount = dataListCount; //all the values
+  const totalCount = dataListCount; //total count 
   // const height = (dataList.length * 10.62)+60; // it returns only 50 records //ret =>
   const height = dataList.length * 32 + 60; // it returns only 50 records //ret =>
   // const height = 1560;
@@ -91,6 +91,7 @@ const GanttChart = ({ data, context }) => {
         // blocked_end: new Date("2018-08-04"),
         blocked_start: '09-03-2024',
         blocked_end: '09-05-2024',
+        tags: id.tags
       };
     }),
   ];
@@ -197,7 +198,7 @@ const GanttChart = ({ data, context }) => {
   // });
 
   gantt.templates.tooltip_text = function (start, end, task) {
-    console.log("tooltip_text", task,task.channel);
+    console.log("tooltip_text", task,task.tags);
     let setPriorityColor;
     let setDelayedStatus;
     let setStatusColor;
@@ -234,7 +235,14 @@ const GanttChart = ({ data, context }) => {
         <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
         <path d="M9 12l2 2l4 -4"></path>
       </svg>`;
-    }
+    }else if(task.status === "To Be Started"){
+        setStatusColor = "blue";
+        setStatusSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+        <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
+        <path d="M9 12l2 2l4 -4"></path>
+      </svg>`;
+      }
 
     if (
       task.status === "Cancelled" ||
@@ -245,8 +253,6 @@ const GanttChart = ({ data, context }) => {
     ) {
       if (task.status === "On-Hold" || task.status === "To be Validated") {
         setStatusColor = "orange";
-      }else if(task.status === "To Be Started"){
-        setStatusColor = "blue";
       } else {
         setStatusColor = "red";
       }
@@ -272,12 +278,12 @@ const GanttChart = ({ data, context }) => {
 
     if (task.country === "WWW") {
       // countryDiv = `<h3 class=\"text-info\"><i class="fas fa-globe"></i> &nbsp; ${task.country}</h3>`
-      countryDiv = ` <h3><svg xmlns="http://www.w3.org/2000/svg" height="1.5rem" viewBox="0 0 512 512"><!--! Font Awesome Free 6.4.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. --><path d="M352 256c0 22.2-1.2 43.6-3.3 64H163.3c-2.2-20.4-3.3-41.8-3.3-64s1.2-43.6 3.3-64H348.7c2.2 20.4 3.3 41.8 3.3 64zm28.8-64H503.9c5.3 20.5 8.1 41.9 8.1 64s-2.8 43.5-8.1 64H380.8c2.1-20.6 3.2-42 3.2-64s-1.1-43.4-3.2-64zm112.6-32H376.7c-10-63.9-29.8-117.4-55.3-151.6c78.3 20.7 142 77.5 171.9 151.6zm-149.1 0H167.7c6.1-36.4 15.5-68.6 27-94.7c10.5-23.6 22.2-40.7 33.5-51.5C239.4 3.2 248.7 0 256 0s16.6 3.2 27.8 13.8c11.3 10.8 23 27.9 33.5 51.5c11.6 26 20.9 58.2 27 94.7zm-209 0H18.6C48.6 85.9 112.2 29.1 190.6 8.4C165.1 42.6 145.3 96.1 135.3 160zM8.1 192H131.2c-2.1 20.6-3.2 42-3.2 64s1.1 43.4 3.2 64H8.1C2.8 299.5 0 278.1 0 256s2.8-43.5 8.1-64zM194.7 446.6c-11.6-26-20.9-58.2-27-94.6H344.3c-6.1 36.4-15.5 68.6-27 94.6c-10.5 23.6-22.2 40.7-33.5 51.5C272.6 508.8 263.3 512 256 512s-16.6-3.2-27.8-13.8c-11.3-10.8-23-27.9-33.5-51.5zM135.3 352c10 63.9 29.8 117.4 55.3 151.6C112.2 482.9 48.6 426.1 18.6 352H135.3zm358.1 0c-30 74.1-93.6 130.9-171.9 151.6c25.5-34.2 45.2-87.7 55.3-151.6H493.4z"/></svg>&nbsp;&nbsp; GLOBAL</h3>`;
+      countryDiv = `<br/> <h3><svg xmlns="http://www.w3.org/2000/svg" height="1.5rem" viewBox="0 0 512 512"><!--! Font Awesome Free 6.4.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. --><path d="M352 256c0 22.2-1.2 43.6-3.3 64H163.3c-2.2-20.4-3.3-41.8-3.3-64s1.2-43.6 3.3-64H348.7c2.2 20.4 3.3 41.8 3.3 64zm28.8-64H503.9c5.3 20.5 8.1 41.9 8.1 64s-2.8 43.5-8.1 64H380.8c2.1-20.6 3.2-42 3.2-64s-1.1-43.4-3.2-64zm112.6-32H376.7c-10-63.9-29.8-117.4-55.3-151.6c78.3 20.7 142 77.5 171.9 151.6zm-149.1 0H167.7c6.1-36.4 15.5-68.6 27-94.7c10.5-23.6 22.2-40.7 33.5-51.5C239.4 3.2 248.7 0 256 0s16.6 3.2 27.8 13.8c11.3 10.8 23 27.9 33.5 51.5c11.6 26 20.9 58.2 27 94.7zm-209 0H18.6C48.6 85.9 112.2 29.1 190.6 8.4C165.1 42.6 145.3 96.1 135.3 160zM8.1 192H131.2c-2.1 20.6-3.2 42-3.2 64s1.1 43.4 3.2 64H8.1C2.8 299.5 0 278.1 0 256s2.8-43.5 8.1-64zM194.7 446.6c-11.6-26-20.9-58.2-27-94.6H344.3c-6.1 36.4-15.5 68.6-27 94.6c-10.5 23.6-22.2 40.7-33.5 51.5C272.6 508.8 263.3 512 256 512s-16.6-3.2-27.8-13.8c-11.3-10.8-23-27.9-33.5-51.5zM135.3 352c10 63.9 29.8 117.4 55.3 151.6C112.2 482.9 48.6 426.1 18.6 352H135.3zm358.1 0c-30 74.1-93.6 130.9-171.9 151.6c25.5-34.2 45.2-87.7 55.3-151.6H493.4z"/></svg>&nbsp;&nbsp; GLOBAL</h3>`;
     } else if (task.country.length >= 3) {
-      countryDiv = `<h3>${task.country}</h3>`;
+      countryDiv = `<br/><h3>${task.country}</h3>`;
     } else {
       // countryDiv = "<h3 class=\"text-info\"><i class=flag flag-sm flag-country-en></i> </h3>"
-      countryDiv = `<h3 class=\"text-info\"><span class=\"flag flag-sm flag-country-${task.country.toLowerCase()}\"></span> &nbsp; ${
+      countryDiv = `<br/><h3 class=\"text-info\"><span class=\"flag flag-sm flag-country-${task.country.toLowerCase()}\"></span> &nbsp; ${
         task.country
       }</h3>`;
       // &nbsp; ${task.country}</h3>
@@ -302,20 +308,21 @@ const GanttChart = ({ data, context }) => {
 
     let startDateSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z"></path><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M4 11h16"></path><path d="M11 15h1"></path><path d="M12 15v3"></path></svg>`;
     let endDateSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M11.5 21h-5.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6"></path><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M4 11h16"></path><path d="M15 19l2 2l4 -4"></path></svg>`;
-    let projectCountSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user-circle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855"></path></svg>`;
+    // let projectCountSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user-circle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855"></path></svg>`;
     let carrierSVG = `<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"icon icon-tabler icon-tabler-anchor\" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
    <path d="M12 9v12m-8 -8a8 8 0 0 0 16 0m1 0h-2m-14 0h-2"></path>
    <path d="M12 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path>
 </svg>`;
+    let projectCountSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-network"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 9a6 6 0 1 0 12 0a6 6 0 0 0 -12 0"/><path d="M12 3c1.333 .333 2 2.333 2 6s-.667 5.667 -2 6"/><path d="M12 3c-1.333 .333 -2 2.333 -2 6s.667 5.667 2 6"/><path d="M6 9h12"/><path d="M3 20h7"/><path d="M14 20h7"/><path d="M10 20a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M12 15v3"/></svg>`
 
     if (setDelayedStatus === "Yes") {
       return (
-        '<h1 class="text-primary">' +
+        '<h2 class="text-secondary">' +
         task.text +
-        ' <span class="text-red">|</span> <span class="text-secondary">' +
-        task.product +
-        "</span></h1>" +
+        // ' <span class="text-red">|</span> <span class="text-secondary">' +
+         `<b/><h4 class="text-red"> ${task.product} </h4>` +
+        "</span></h2>" +
         countryDiv +
         `<br/>${delayedSVG}` +
         "<b>&nbsp; Delayed: &nbsp;</b>" +
@@ -347,12 +354,18 @@ const GanttChart = ({ data, context }) => {
         carrierResult
       );
     } else if (task.isDelayInStart) {
+       setStatusSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-circle-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+        <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
+        <path d="M9 12l2 2l4 -4"></path>
+      </svg>`;
+      setStatusColor = "orange"
       return (
-        '<h1 class="text-primary">' +
+        '<h2 class="text-primary">' +
         task.text +
-        ' <span class="text-red">|</span> <span class="text-secondary">' +
-        task.product +
-        "</span></h1>" +
+        // ' <span class="text-red">|</span> <span class="text-secondary">' +
+        `<b/><h4 class="text-red"> ${task.product} </h4>` +
+        "</span></h2>" +
         countryDiv +
         `<br/>${delayedSVG}` +
         `<b> &nbsp;To be started: &nbsp;</b>` +
@@ -384,15 +397,15 @@ const GanttChart = ({ data, context }) => {
       // if delayed and isDelayInStart is equal to true write the else if BUG
     } else {
       return (
-        '<h1 class="text-primary">' +
+        '<h2 class="text-primary">' +
         task.text +
-        ' <span class="text-red">|</span> <span class="text-secondary">' +
-        task.product +
-        "</span></h1>" +
+        // ' <span class="text-red">|</span> <span class="text-secondary">' +
+        `<b/><h4 class="text-red"> ${task.product} </h4>` +
+        "</span></h2>" +
         countryDiv +
         `<br/>${setStatusSVG}` +
         `<b>&nbsp; Status: &nbsp; </b>` +
-        `<span style="color: ${setStatusColor}">${task.status}</span>` +
+        `\t\t\t\t\t\t<span style="color: ${setStatusColor}">${task.status}</span>` +
          `<br/>${projectCountSVG}` +
         "<b>&nbsp; Channel type: &nbsp; </b> " +
         task.channel +
@@ -480,7 +493,7 @@ const GanttChart = ({ data, context }) => {
   // if projectListQuery have value clear the localstorage
   // generatePages();
   // TODO need to be fixed
-  useEffect(() => {
+  // useEffect(() => {
     // if (
       // projectListQuery.team ||
       // projectListQuery.product?.length > 0 ||
@@ -494,9 +507,20 @@ const GanttChart = ({ data, context }) => {
       // displayAllProjectDetails(projectListQuery, range);
     // } else {
       // setCurrentPage(1);
-      displayAllProjectDetails(projectListQuery, range);
+      // displayAllProjectDetails(projectListQuery, range);
     // }
-  }, [projectListQuery, range]);
+  // }, [projectListQuery, range]);
+  useEffect(()=>{
+    setCurrentPage(1)
+    setRange('0-49')
+    displayAllProjectDetails(projectListQuery,"0-49")
+    console.log("total count",totalCount,paginationRange)
+  },[projectListQuery])
+  useEffect(()=>{
+    if(range !== "0-49"){
+      displayAllProjectDetails(projectListQuery,range)
+    }
+  },[range])
   // }, [range]);
 
   useEffect(() => {
@@ -816,16 +840,32 @@ const GanttChart = ({ data, context }) => {
       </div>
       {/* loader */}
 
+
+
+    <div style={{ position: 'relative' }}>
+      {dataListCount === 0 && (
+        <div
+          style={{
+            position: 'absolute',
+
+            fontSize: '20px',
+          }}
+        >
+          No data found
+        </div>
+      )}
       <div
         ref={ganttContainer}
         style={{
           width: "100%",
           height: `${dataListCount === 0 ? "400px" : `${chartHeight}px`}`,
+          content: `${dataListCount === 0 && "No data found"}`,
           // height: `${dataListCount === 0 ? "400px" : `1570px`}`,
           overflow: "auto",
           // minHeight: "800px"
         }}
-      />
+        />
+        </div>
 
       <div className="d-flex justify-content-between">
         <div className="mb-3" style={{ alignSelf: "flex-end" }}>{`Showing ${

@@ -15,16 +15,17 @@ import { useRoadmapContext } from "../../context/roadmapContext/roadmapContext";
 import { useProjectContext } from "../../context/projectContext/projectContext";
 
 const ProjectsFilter = () => {
-  const defaultOption = { value: "", label: "-" };
+  // const defaultOption = { value: "", label: "-" };
+  const [defaultOption, setDefaultOption] = useState(null)
   const statusDefault = [
-    { value: 10, label: "To be Started" },
+    { value: 20, label: "To be Started" },
     { value: 30, label: "In-Progress" },
     { value: 40, label: "Blocked" },
   ];
   const SortByData = [
     { value: "C", label: "Customer" },
     { value: "P", label: "Product" },
-    { value: "D", label: "Start Date" },
+    { value: "D", label: "Date" },
   ];
 
   const today = new Date()
@@ -38,9 +39,9 @@ const ProjectsFilter = () => {
   const sortDateDefault = [
     { value: getPreviousDate(6,"month"), label: "Last 6 months" },
     { value: getPreviousDate(1,"year"), label: "Last 1 year" },
-    { value: getNextDate(6,"month"), label: "Next 6 months" },
-    { value: getNextDate(12,"month"), label: "Next 12 months" },
-    { value: getNextDate(null,"NextYearOfFirstDay"), label: "Next 1 year" },
+    // { value: getNextDate(6,"month"), label: "Next 6 months" },
+    // { value: getNextDate(12,"month"), label: "Next 12 months" },
+    // { value: getNextDate(null,"NextYearOfFirstDay"), label: "Next 1 year" },
     { value: getPreviousDate(null,"CurrentYearOfFirstDay"), label: "Current year" },
     { value: "e", label: "Custom Date" },
   ];
@@ -48,8 +49,8 @@ const ProjectsFilter = () => {
   const [filterType, setFilterType] = useState(null);
   // option selected
   const [selected, setSelected] = useState(false);
-  const [sortByIconDesc, setSortByIconDesc] = useState(false);
-  const [sortByIconAsc, setSortByIconAsc] = useState(true);
+  const [sortByIconDesc, setSortByIconDesc] = useState(true);
+  const [sortByIconAsc, setSortByIconAsc] = useState(false);
   const [selectedSortIcon, setSelectedSortIcon] = useState([
     sortByIconAsc,
     sortByIconDesc,
@@ -62,7 +63,6 @@ const ProjectsFilter = () => {
     projectFilterProducts,
     projectFilterStatus,
     roadmapFilterStatus,
-    projectFilterMilestone,
       // filters
     // ProjectSearchFilter,
     // projectFilterPartner,
@@ -70,7 +70,7 @@ const ProjectsFilter = () => {
     // handleChangeFilter,
     createFormTeamList,
   } = useRoadmapContext();
-  const {projectListFilterOption,teamListOptions,projectProductsFilterList,projectStatusFilterList,handleFilterQuery,channelTypeOptionList} = useProjectContext()
+  const {projectListFilterOption,teamListOptions,projectProductsFilterList,projectStatusFilterList,projectFilterMilestone,projectFilterTags,handleFilterQuery,channelTypeOptionList} = useProjectContext()
   const {ProjectSearchFilter,projectFilterPartner,isProjectFilterLoading} = useEnrichmentContext()
   // console.log("filters match", createFormTeamList);
   const ProjectTeams = [
@@ -94,6 +94,18 @@ const ProjectsFilter = () => {
     }),
   ];
 
+  const ProjectMilestoneFilterList = [
+    ...projectFilterMilestone.map((id)=>{
+      return {value: id.id, label: id.name}
+    })
+  ]
+
+  const ProjectTagsFilterList = [
+    ...projectFilterTags.map((id)=>{
+      return {value: id.id, label: id.name}
+    })
+  ]
+
   // const ProjectMilestone = [
   //   defaultOption,
   //   ...projectFilterMilestone.map((id) => {
@@ -107,7 +119,7 @@ const ProjectsFilter = () => {
   });
 
   const handleChange = (newValue, type) => {
-    // console.log("search Team value", newValue, type);
+    console.log("search Team value", newValue, type);
 
     // handleChangeFilter({value: type.action === "clear"?"":type.name !== 'status' || type.name !== 'milestone'?typeof(newValue.value) === 'number'?newValue.label: newValue.value, type: type.name: ""})
     let multiFilter = "";
@@ -118,7 +130,7 @@ const ProjectsFilter = () => {
       });
       // console.log("multiFilter", multiFilter);
       // handleChangeFilter({ value: multiFilter, type: type.name });
-      handleFilterQuery({value: multiFilter, type: type.name})
+      handleFilterQuery({value: multiFilter.trim().replace(/,$/, ''), type: type.name})
     }else if(type.name === "sortDate"){
 
       if (type.action === "clear") {
@@ -238,10 +250,10 @@ const ProjectsFilter = () => {
           sortByIconAsc === false &&
           sortByIconDesc === false
         ) {
-          setSelectedSortIcon([true, false]);
-          setSortByIconAsc(true);
-          setSortByIconDesc(false);
-          handleChange({ value: "asc", label: "asc" }, { name: "sort" });
+          setSelectedSortIcon([false, true]);
+          setSortByIconAsc(false);
+          setSortByIconDesc(true);
+          handleChange({ value: "desc", label: "desc" }, { name: "sort" });
         }
 
         // case 1: if the asc is enabled, the state should be maintain
@@ -271,7 +283,7 @@ const ProjectsFilter = () => {
           setSortByIconAsc(false);
           setSortByIconDesc(true);
           // console.log("asc order", sortByIconAsc);
-          handleChange({ value: "des", label: "des" }, { name: "sort" });
+          handleChange({ value: "desc", label: "des" }, { name: "sort" });
           //     handleChangeFilter({
           //   value: type.action === "clear" ? "" : newValue.value,
           //   type: type.name,
@@ -300,6 +312,11 @@ const ProjectsFilter = () => {
         // );
       }
       // handleChangeFilter({value: type.action === "clear" ? "" : "" , type: "sort"})
+    }else if(type.name === "milestone" || type.name === "tags"){
+      newValue.map((id)=>{
+        multiFilter = id.value + "," + multiFilter;
+      })
+      handleFilterQuery({value: type.action === "clear"?"":multiFilter.trim().replace(/,$/, ''), type: type.name})
     } else {
       // handleChangeFilter({
       //   value:
@@ -321,7 +338,7 @@ const ProjectsFilter = () => {
             : type.name === "status" || type.name === "sort"
             ? newValue.value
             : typeof newValue.value === "number"
-            ? type.name === "team" || type.name === "plaform"
+          ? type.name === "team" || type.name === "plaform"
               ? newValue.value
               : newValue.label
             : newValue.label,
@@ -356,25 +373,36 @@ const ProjectsFilter = () => {
   };
 
   const handleSortIconAsc = (newValue, type) => {
-    setSortByIconAsc(!sortByIconAsc);
-    if (!sortByIconAsc) {
-      handleChange(newValue, type);
-    } else {
-      handleChange(newValue, { action: "clear", name: "sort" });
-    }
-    setSortByIconDesc(false);
+    if(sortByIconAsc === true && selectedSortIcon[0]===true){
+      return 0;
+    }else{
+      setSortByIconAsc(!sortByIconAsc);
+    setSelectedSortIcon([true, false]);
+      if (!sortByIconAsc) {
+        handleChange(newValue, type);
+      }
+      //  else {
+      //   handleChange(newValue, { action: "clear", name: "sort" });
+      // }
+      setSortByIconDesc(false);
+    };
   };
 
   const handleSortIconDesc = (newValue, type) => {
     // console.log("newValue", newValue);
+    if(sortByIconDesc === true && selectedSortIcon[1]===true){
+      return 0;
+    }else{
     setSortByIconDesc(!sortByIconDesc);
     setSelectedSortIcon([false, true]);
     if (!sortByIconDesc) {
       handleChange(newValue, type);
-    } else {
-      handleChange(newValue, { action: "clear", name: "sort" });
-    }
+    } 
+    // else {
+    //   handleChange(newValue, { action: "clear", name: "sort" });
+    // }
     setSortByIconAsc(false);
+    }
   };
 
   const handleSortDateChange = (newValue, type) => {
@@ -445,9 +473,9 @@ const ProjectsFilter = () => {
     // handleChangeFilter({ value: "40,30,20", type: "status" });
     // handleChangeFilter({ value: "D", type: "sortBy" });
     // handleChangeFilter({ value: "asc", type: "sort" });
-    handleFilterQuery({ value: "40,30,20", type: "status" });
+    handleFilterQuery({ value: "20,30,40", type: "status" });
     handleFilterQuery({ value: "D", type: "sortBy" });
-    handleFilterQuery({ value: "asc", type: "sort" });
+    handleFilterQuery({ value: "desc", type: "sort" });
   }, []);
 
   useEffect(() => {
@@ -465,8 +493,9 @@ const ProjectsFilter = () => {
       <Row>
         <Col>Team</Col>
         {/* <Col>Channel Type</Col> */}
-        <Col>Plaform</Col>
+        <Col>Platform</Col>
         <Col>Partner</Col>
+        <Col>Milestone</Col>
         <Col>Filter by Date</Col>
         <Col>Sort By</Col>
         <Col xs={2} style={{ display: "inline-block", width: "3%" }}></Col>
@@ -476,7 +505,7 @@ const ProjectsFilter = () => {
       <Row>
         <Col>
           <Select
-            // defaultValue={defaultOption}
+            defaultValue={defaultOption}
             onChange={(newValue, type) => handleChange(newValue, type)}
             options={ProjectTeams}
             placeholder={"Select"}
@@ -529,7 +558,17 @@ const ProjectsFilter = () => {
             isSearchable
           />
         </Col>
-       
+        <Col>
+        <Select
+            defaultValue={defaultOption}
+            onChange={(newValue, type) => handleChange(newValue, type)}
+            options={ProjectMilestoneFilterList}
+            placeholder={"Select"}
+            name="milestone"
+            isClearable
+            isMulti
+          /> 
+        </Col>
         {/* <Col xs={2} style={{ display: "inline-block", width: "20%" }}> */}
         <Col>
           <Select
@@ -549,7 +588,6 @@ const ProjectsFilter = () => {
             options={SortByData}
             placeholder={"sortby.."}
             name="sortBy"
-            isClearable
             isSearchable={false}
           />
         </Col>
@@ -599,7 +637,7 @@ const ProjectsFilter = () => {
                     className={`filter-sortIcon`}
                     onClick={() =>
                       handleSortIconDesc(
-                        { value: "des", label: "des" },
+                        { value: "desc", label: "des" },
                         { name: "sort" }
                       )
                     }
@@ -613,6 +651,7 @@ const ProjectsFilter = () => {
       </Row>
       <Row className="mt-1">
         <Col>Product</Col>
+        <Col>Tags</Col>
         <Col>Status</Col>
         {selected && (
           <>
@@ -632,6 +671,17 @@ const ProjectsFilter = () => {
             components={{ SingleValue: formatOptionLabel }}
             isMulti
           />
+        </Col>
+        <Col>
+           <Select
+            defaultValue={defaultOption}
+            onChange={(newValue, type) => handleChange(newValue, type)}
+            options={ProjectTagsFilterList}
+            placeholder={"Select"}
+            name="tags"
+            isClearable
+            isMulti
+          />                 
         </Col>
         <Col>
           <Select

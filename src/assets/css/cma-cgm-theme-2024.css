@@ -997,3 +997,12 @@ h2 {
                 background-color: #f2f2f2;
             }
         }
+
+@media (min-width: 1745px) and (min-height: 835px) {
+
+ .container-xxl, .container-xl, .container-lg, .container-md, .container-sm, .container {
+     max-width: 1681px;
+  }
+
+
+}

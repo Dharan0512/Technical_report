@@ -44,7 +44,10 @@ export const projectListFilterApi = {
         return `/api/projects/status`
     },
     optionProjectMilestones: (host)=>{
-        return `/projects/milestones`
+        return `/api/projects/milestones`
+    },
+    optionProjectTags: (host)=>{
+        return `/api/projects/Tags`
     },
     optionProjectMessageType: (host)=>{
         return `/projects/messagetypes`
