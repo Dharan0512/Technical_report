@@ -315,7 +315,7 @@ const GanttChart = ({ data, context }) => {
    <path d="M12 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path>
 </svg>`;
     let projectCountSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-network"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 9a6 6 0 1 0 12 0a6 6 0 0 0 -12 0"/><path d="M12 3c1.333 .333 2 2.333 2 6s-.667 5.667 -2 6"/><path d="M12 3c-1.333 .333 -2 2.333 -2 6s.667 5.667 2 6"/><path d="M6 9h12"/><path d="M3 20h7"/><path d="M14 20h7"/><path d="M10 20a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M12 15v3"/></svg>`
-
+    let tagsSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-tag"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3z"/></svg>`
     if (setDelayedStatus === "Yes") {
       return (
         '<h2 class="text-secondary">' +
@@ -335,6 +335,9 @@ const GanttChart = ({ data, context }) => {
         `<br/>${projectCountSVG}` +
         "<b>&nbsp; Channel type: &nbsp; </b> " +
         task.channel +
+        `<br/> ${tagsSVG} ` +
+        "<b>&nbsp; Tags: &nbsp; </b> " +
+        `<small>${task.tags?task.tags:"not set"}</small>`+
         `<br/> ${prioritySVG} ` +
         "<b>&nbsp; Priority : &nbsp; </b>" +
         `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
@@ -376,6 +379,9 @@ const GanttChart = ({ data, context }) => {
         `<br/>${projectCountSVG}` +
         "<b>&nbsp; Channel type: &nbsp; </b> " +
         task.channel +
+        `<br/> ${tagsSVG} ` +
+        "<b>&nbsp; Tags: &nbsp; </b> " +
+        `<small>${task.tags?task.tags:"not set"}</small>`+
         `<br/> ${prioritySVG} ` +
         "<b>&nbsp; Priority : &nbsp; </b>" +
         `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
@@ -409,6 +415,9 @@ const GanttChart = ({ data, context }) => {
          `<br/>${projectCountSVG}` +
         "<b>&nbsp; Channel type: &nbsp; </b> " +
         task.channel +
+        `<br/> ${tagsSVG} ` +
+        "<b>&nbsp; Tags: &nbsp; </b> " +
+        `<small>${task.tags?task.tags:"not set"}</small>`+
         `<br/> ${prioritySVG} ` +
         "<b>&nbsp; Priority : &nbsp; </b>" +
         `<span style="color: ${setPriorityColor}">${task.priority}</span>` +

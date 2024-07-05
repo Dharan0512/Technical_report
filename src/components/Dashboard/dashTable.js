@@ -135,12 +135,13 @@ useEffect(() => {
             <tr>
                {projectHeaderConstant.map((item, index) => {
                 return (
-                  <td key={index} className="px-2" style={{ zIndex: 1 }}>
-                    {index ===
-                      Math.floor(projectHeaderConstant.length / 3) && (
-                      <div>No Data Found</div>
-                    )}
-                  </td>
+                  // <td key={index} className="px-2" style={{ zIndex: 1 }}>
+                  //   {index ===
+                  //     Math.floor(projectHeaderConstant.length / 3) && (
+                  //     <div>No Data Found</div>
+                  //   )}
+                  // </td>
+                  <td></td>
                 );
               })}
             </tr>
@@ -166,7 +167,7 @@ useEffect(() => {
                   <td className="text-center border-end">
                   {item.status}
                   </td>
-                  <td>
+                  <td className="text-center">
                     <Link
                       to={`https://niya-uat.cma-cgm.com/projects/show/${item.id}`}
                       target="_blank"
@@ -180,74 +181,6 @@ useEffect(() => {
           </tbody>
         )}
 
-            {/* {dataListCount === 0 && loader === false ? (
-          <tbody id="renderTable">
-              <tr>
-                {}
-                <td colSpan="8"><sm>No data</sm></td>
-              </tr>
-            </tbody>
-            ) : (
-              
-          <tbody id="renderTable">
-            {dataList?.map((item, index) => {
-               return(
-                 <tr key={index}>
-                 <td>
-                  <small>
-                    {item.projectId}
-                    </small>
-                    </td>
-                 <td>
-                  <small>
-                    {item.type}
-                    </small>
-                    </td>
-                 <td>
-                  <small>
-                    {item.product}
-                    </small>
-                    </td>
-                 <td>
-                  <small>
-                    {item.partner}
-                    </small>
-                    </td>
-                 {/* <td> */}
-                  {/* <small> */}
-                    {/* {item.platform} */}
-                    {/* </small> */}
-                    {/* </td> */}
-                 {/* <td> */}
-                  {/* <small> */}
-                    {/* {item.milestone} */}
-                    {/* </small> */}
-                    {/* </td> */}
-                  {/* <td>
-                    <small>
-                    {item.status}
-                    </small>
-                  </td> */}
-                 {/* <td>
-                  <small>
-                    {item.goliveDate}
-                    </small>
-                    </td> 
-                  <td>
-                    <small>
-                      <Link
-                      to={`https://niya-uat.cma-cgm.com/projects/show/${item.projectId}`}
-                      target="_blank"
-                      >
-                       <IconEye color="darkblue"/>
-                      </Link>
-                    </small>
-                  </td>
-                 </tr>
-               )
-              })
-            )}}
-          </tbody> */}
         </Table>
       </div>
       <div className="d-flex justify-content-between pagination-ui mt-2 mb-2">
