@@ -4,7 +4,6 @@ import ReactApexChart from 'react-apexcharts';
 
 const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading }) =>
 {
-  console.log("line chart data:", icon, heading)
   // const {projectsMonthWiseState} = useDashboardContext()
   const chartData = {
     series: [{

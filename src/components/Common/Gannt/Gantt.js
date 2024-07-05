@@ -514,7 +514,6 @@ const GanttChart = ({ data, context }) => {
     setCurrentPage(1)
     setRange('0-49')
     displayAllProjectDetails(projectListQuery,"0-49")
-    console.log("total count",totalCount,paginationRange)
   },[projectListQuery])
   useEffect(()=>{
     if(range !== "0-49"){
@@ -817,7 +816,6 @@ const GanttChart = ({ data, context }) => {
     if (!activeHeight) {
       setChartHeight(height < 90 || 650 < height ? 660 : height);
     }
-    console.log("paginationRange", paginationRange);
     return () => {
       gantt.render();
       gantt.clearAll();

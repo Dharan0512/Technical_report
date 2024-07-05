@@ -12,12 +12,11 @@ const TextArea = ({ label, placeholder, disabled = null, desc = null, limit = 25
      const inputText = e.target.value;
      const charCount = inputText.length;
      if (inputText.length <= Number(limit)) {
-         console.log(e.target.value)
       setFormData({ ...formData, [e.target.name]: e.target.value });
        setCharCount(charCount);
        setLimitReached(false)
     } else {
-        console.log("limit is reached")
+        // console.log("limit is reached")
         setLimitReached(true)
     }
 };
@@ -25,7 +24,6 @@ const TextArea = ({ label, placeholder, disabled = null, desc = null, limit = 25
 // can't able insert handleSubmit from  functional expression
 const handleSubmits = (e) => {
     e.preventDefault();
-    console.log("test handleSubmits",handleSubmit())
     handleSubmit("hi")
     // console.log(formData);
 };

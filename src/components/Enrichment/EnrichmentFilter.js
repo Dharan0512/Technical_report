@@ -81,10 +81,8 @@ const EnrichmentFilter = () => {
 
   const handleChange = (newValue, type) => {
     let multiFilter = "";
-    console.log("handleChange loa.....",newValue,type)
     if (type.name === "partner" || type.name === "Status" || type.name === "Team") {
       newValue.forEach((id) => {
-        console.log("newValue each:",id)
         multiFilter += id.value + ",";
       });
 

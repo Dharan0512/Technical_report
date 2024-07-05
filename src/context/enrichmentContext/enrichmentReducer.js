@@ -201,7 +201,6 @@ const enrichmentReducer = (state, action) => {
   if(action.type === HANDLE_VALUE_CHANGE){
     const key = Object.keys(action.payload)
     const value = action.payload[key]
-    console.log("emailNotifyQuery reducer:",action.payload,key,value)
     return{
       ...state,
       emailNotifyQuery:{
@@ -326,7 +325,6 @@ const enrichmentReducer = (state, action) => {
   if (action.type === HANDLE_COLUMN_CHANGE) {
     // const editEnrichment = action.viewEnrichmentColumn
     // editEnrichment[action.name] = action.value
-    console.log("reduer", action.value);
     return {
       ...state,
       viewEnrichmentColumn: action.value,
@@ -338,7 +336,6 @@ const enrichmentReducer = (state, action) => {
   if (action.type === HANDLE_COLUMN_DRAG_CHANGE) {
     // const editEnrichment = action.viewEnrichmentColumn
     // editEnrichment[action.name] = action.value
-    console.log("reduer for drag", action.value);
     return {
       ...state,
       DragDropEnrichmentColumn: action.value,
@@ -379,7 +376,6 @@ const enrichmentReducer = (state, action) => {
 
 
   if (action.type === GET_PROJECTLIST_FILTEROPTION) {
-    console.log("action GET_PROJECTLIST_FILTEROPTION", action.payload.partnerFilter);
     return {
       ...state,
       isProjectFilterLoading: false,
@@ -424,7 +420,6 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === HANDLE_ENRICHMENT_FORM){
-    console.log("settter reducer",action,action.payload.value,action.payload.type)
     return{
       ...state,
       newEnrichmentForm:{
@@ -445,11 +440,9 @@ const enrichmentReducer = (state, action) => {
   if(action.type === HANDLE_ENRICHMENT_FORM_CLEAR){
     let queryList = {...state.newEnrichmentForm}
     let setterList = {...state.setter}
-    console.log("action.type",action.payload.type,setterList,queryList)
 
     if (action.payload.type in setterList) {
       setterList = Object.keys(setterList).reduce((acc, key) => {
-        console.log("setterList",acc,key)
         if(action.payload.type === "name"){
           acc[key] = setterList[key] 
         }else{
@@ -498,7 +491,6 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === GET_PLATFORMLIST_DETAILS_FILL_ERROR){
-    console.log("state of error",action.payload)
     return{
       ...state,
       showAlert: true, 
@@ -515,7 +507,6 @@ const enrichmentReducer = (state, action) => {
 
 
   if(action.type === GET_PLATFORM_DETAILS_USING_ID){
-    console.log("state of using ID 289",action.payload.platformInformation)
     return{
       ...state,
       isProductDetailLoading: true,
@@ -546,7 +537,6 @@ const enrichmentReducer = (state, action) => {
     }
   }
   if(action.type === CREATE_NEW_ENRICHMENT_REQ){
-    console.log("state of using ID",action.payload)
     return{
       ...state,
       // showAlert: true,
@@ -621,7 +611,6 @@ const enrichmentReducer = (state, action) => {
     }
   }
   if(action.type === CREATE_NEW_AP_CODE_ERROR){
-    console.log("ap code error",action.payload.errorMsg)
     return{
       ...state,
       isLoading: false,
@@ -702,7 +691,6 @@ const enrichmentReducer = (state, action) => {
   */ 
   const toCheck = [8,9,19]
   const isEnable = data.data.some(product => toCheck.includes(product.productId) && product.cancelledAt === "")
-  console.log("check if isEnabled",isEnable)
    return{
      ...state,
      isEnrichmentProductsListLoading: false,
@@ -796,7 +784,6 @@ const enrichmentReducer = (state, action) => {
  }
 
  if(action.type === DELETE_PRODUCTS_EXSITING_LIST_ERROR){
-  console.log("check the exising list error",action.payload.errorMsg)
   return{
     ...state,
     showAlert: true,
@@ -950,7 +937,6 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === CUSTOMER_GROUPING_ERROR){
-    console.log("error partnercode list reducer",action.payload.errorMsg)
     return{
       ...state,
       showAlert: true,
@@ -984,7 +970,6 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === CUSTOMER_SKIP_GROUPING_ERROR){
-    console.log("error partnercode list reducer",action.payload.errorMsg)
     return{
       ...state,
       showAlert: true,
@@ -1001,7 +986,6 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === PLATFORM_GROUPING){
-    console.log("platform grouping",action.payload.successMsg)
     return{
       ...state,
       setterPlatformLoader: false,
@@ -1038,7 +1022,6 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === GET_LARA_PLATFORM_OPTION){
-    console.log('lara platform reducer',action.payload.platformFilter)
     return{
       ...state,
       isAddPartnerLoading: false,
@@ -1088,7 +1071,6 @@ const enrichmentReducer = (state, action) => {
   }
   
   if(action.type ===   GET_PRODUCT_GROUP_LIST){
-    console.log("GET_PRODUCT_GROUP_LIST",action.payload.productGroupList)
     return{
       ...state,
       isAddPartnerLoading: false,
@@ -1114,7 +1096,6 @@ const enrichmentReducer = (state, action) => {
     }
   }
   if(action.type ===   GET_ENRICHMENT_COMMENTS){
-    console.log("get enrichment comments",action.payload.comments)
     return{
       ...state,
       isCommentLoading: false,
@@ -1273,7 +1254,6 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === GET_EMAIL_LOG_ENRICHMENT_REQUEST){
-    console.log("email log",action.payload.data)
     return{
       ...state,
       isLogLoading: false,
@@ -1282,7 +1262,6 @@ const enrichmentReducer = (state, action) => {
     }
   }
     if(action.type === GET_EMAIL_LOG_ENRICHMENT_REQUEST_ERROR){
-      console.log("email log reducer:",action.payload.errorMsg)
     return{
       ...state,
       isLogLoading: false,
@@ -1313,7 +1292,6 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === ENRICHMENT_REQUEST_CANCEL_ERROR){
-    console.log("cancel enrichment reducer:",action.payload)
     return{
       ...state,
       isLogLoading: false,
@@ -1358,7 +1336,6 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === GET_ENRICHMENT_REPORT_PRODUCT){
-    console.log("report product:", action.payload.data)
     const ids = action.payload.data.data.map(item => item.id).join(",");
     return{
       ...state,
@@ -1406,7 +1383,6 @@ const enrichmentReducer = (state, action) => {
     }
   }
   if(action.type===SEND_NOTIFICATION_SUCCESS){
-    console.log("load action payload",action.payload.data)
     return{
       ...state,
       isTemplateLoading: false,
@@ -1467,7 +1443,6 @@ const enrichmentReducer = (state, action) => {
     }
   }
   if(action.type === GET_NOTIFY_ATTACHMENT){
-    console.log("check attachment path:",action.payload)
     return {
       ...state,
       isExtractionLoading: false,
@@ -1475,7 +1450,6 @@ const enrichmentReducer = (state, action) => {
     }
   }
   if(action.type === GET_NOTIFY_ATTACHMENT_ERROR){
-    console.log("check attachment path error:",action.payload)
     return {
       ...state,
       isExtractionLoading: false
@@ -1489,7 +1463,6 @@ const enrichmentReducer = (state, action) => {
     }
   }
   if(action.type === GET_NOTIFY_ATTACHMENT_WITHOUTFMC){
-    console.log("check attachment path:",action.payload)
     return {
       ...state,
       isExtractionWithoutLoading: false,
@@ -1497,7 +1470,6 @@ const enrichmentReducer = (state, action) => {
     }
   }
   if(action.type === GET_NOTIFY_ATTACHMENT_WITHOUTFMC_ERROR){
-    console.log("check attachment path error:",action.payload)
     return {
       ...state,
       isExtractionWithoutLoading: false,

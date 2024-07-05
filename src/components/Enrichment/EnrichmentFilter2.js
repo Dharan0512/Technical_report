@@ -84,10 +84,8 @@ const EnrichmentFilter2 = () => {
 
   const handleChange = (newValue, type) => {
     let multiFilter = "";
-    console.log("handleChange loa.....",newValue,type)
     if (type.name === "partner" || type.name === "Status" || type.name === "Team") {
       newValue.forEach((id) => {
-        console.log("newValue each:",id)
         multiFilter += id.value + ",";
       });
 
@@ -293,7 +291,6 @@ const EnrichmentFilter2 = () => {
 
   // sortby option select
   const handleSortBy = (newValue, type) => {
-    console.log("newValue", newValue, "type", type);
     if (type.action === "clear") {
       setSortByIconDesc(false);
       setSortByIconAsc(false);

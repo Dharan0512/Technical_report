@@ -13,6 +13,9 @@ export const commonfilterListApi = {
           return `api/projects/partners?filter=${query}&filterType=${type}`
           // return `api/projects/partners`
      },
+     optionPlatformSearchFilterWithOutPlatformCode: (query="*",type)=>{
+         return `api/projects/withoutcode/partners?filter=${query}&filterType=Platform`
+     },
      optionPartnerSearchFilterForBPcode: (query="*",type)=>{
           return `api/projects/partners/code?filter=${query}&filterType=${type}`
      },

@@ -61,6 +61,5 @@ export const ErrorAlert = (title, message, duration = 2000) => {
 // }
 
 export const CustomAlert = ({alertType,alertMessage,alertText,alertDuration})=>{
-  console.log("custom Alert logs")
   return Alert(alertType,alertMessage,alertText,alertDuration);
 }

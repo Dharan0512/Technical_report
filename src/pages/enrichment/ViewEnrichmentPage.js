@@ -15,7 +15,6 @@ const ViewEnrichmentPage = ({ ids }) => {
   // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{
     if(isPageLoad || id){
-      console.log("check inside id",id,customerApCode)
       getEnrichmentRequestById(id)
       handleInProgress(false)
       handleClearAllEnrichmentRequest()

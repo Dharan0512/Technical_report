@@ -41,7 +41,6 @@ const EditForm = ({onClose}) => {
         representativeName:representativeName,
         representativeEmail:representativeEmail
     })
-  console.log("editform tense scope",platformEmail)
 
 const fields = [
   { id: "customerName", name: "customerName", label: "Partner Name", editable: false,defaultValue: customerName },
@@ -59,7 +58,6 @@ const fields = [
 //   { id: "platformProducts", name: "platformProducts", label: "Platform Products", editable: false },
 ]
 const handleObjChange = (field, value)=>{
-    console.log("handleObjchange date check:",field,value)
     if (value !== null && typeof value !== "undefined") {
         setFormData({ ...formData, [field]: value});
         fields.map((field)=>{
@@ -70,7 +68,6 @@ const handleObjChange = (field, value)=>{
     }else{
        setFormData({ ...formData, [field]: ""}); 
     }
-    console.log(" handleObjChange",formData,"field",field,"value",value)
 }
 
 const handleSubmit = ()=>{
@@ -81,7 +78,6 @@ useEffect(()=>{
 },[])
 
 useEffect(()=>{
-    console.log("tense onClose", onClose,setColor)
     if(!isLoading && setColor === "green"){   
         onClose()
     }

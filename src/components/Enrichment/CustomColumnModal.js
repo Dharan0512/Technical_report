@@ -25,14 +25,12 @@ const handleChange = (e) => {
     const name = e.target.name;
     const id = e.target.id
     const value = e.target.checked;
-    console.log("handle change", e.target.name, e.target.checked);
     dupEnrichmentColumn[name] = value;
 
 };
 
 const handleEditorSubmit = (e) => {
     e.preventDefault();
-    console.log("dupEnrichmentColumn", dupEnrichmentColumn,widgets);
     
     handleColumnChange({ name: dupEnrichmentColumn});
     onClose();

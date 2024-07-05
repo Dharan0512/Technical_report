@@ -21,7 +21,7 @@ import { OnBoardingProvider } from "./context/customerOnboardingContext/onBoardi
     startTime,
     commitTime
   ) => {
-    console.log(`${id} (${phase}) - Render time: ${actualDuration} ms`);
+    // console.log(`${id} (${phase}) - Render time: ${actualDuration} ms`);
   };
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(

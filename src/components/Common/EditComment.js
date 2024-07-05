@@ -64,24 +64,12 @@ const EditComment = ({ onClose, comment, date, reqId }) => {
   };
 
   const handleQuillChange = (delta, oldDelta, source) => {
-    console.log("handleQuill:", delta, oldDelta, source);
     setEditorContent(delta);
   };
 
   const handleQuillDateChange = (e) => {
     setEffectiveDateValue(e.target.value);
   };
-  useEffect(() => {
-    //   if(quill){
-    //     quill.on('text-change',(delta,oldDelta,source)=>{
-    //       setEditorContent(quill.root.innerHTML)
-    //         })
-    //         const delta = quill.clipboard.convert(comment)
-    //         quill.setContents(delta)
-    //         const getText = quill.clipboard
-    //     }
-    console.log("comment edit date", comment, date);
-  }, []);
 
   return (
     <>

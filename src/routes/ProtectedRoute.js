@@ -15,8 +15,6 @@ export const ProtectedRoute = ({requiredRoles,children,perms}) => {
   const userDetails = localStorage.getItem("userDetails")
 
 
-  console.log("isAuthorized",isAuth,userDetails)
-
  
   // if the isAuth and userDetails is not found navigate to login
   if ((isAuth !== "Active" && isAuth === null) || userDetails === null) {

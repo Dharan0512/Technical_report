@@ -16,7 +16,6 @@ const DashTable = ({
   status,
   goliveDate,
 }) => {
-  console.log("data list dashtable:", dataList);
 
   useEffect(() => {
     apiUrl();

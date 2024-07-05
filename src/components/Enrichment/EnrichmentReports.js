@@ -204,11 +204,9 @@ const EnrichmentReports = () => {
 
 
   const handleObjDefault = (type, value, action)=>{
-    console.log("handleObjDefault", type, value)
     setFormData({...formData,[type]: value.value});
   }
   const handleObjChange = (type,value, action) => {
-    console.log("lookup date", type, value, action);
     if(value === null){
       setFormData({...formData,[type]: ""});
     }else{
@@ -228,7 +226,6 @@ const EnrichmentReports = () => {
     if the isDelete is false then the value will be added to the setFormData
   */ 
   const handleProductsChange = (type, value, isDelete) => {   
-    console.log("handleProductsChange",type,value,isDelete)
     setFormData((prevFormData) => {
      const newFormData = { ...prevFormData };
     if (!isDelete && !isDisabled) {
@@ -248,7 +245,6 @@ const EnrichmentReports = () => {
   };
 
   const handleGenerateReport = async ()=>{
-    console.log("handleGenerateReport:",formData.Products);
       // setIsFileDownload(false)
     // if (checkMandatoryFields && customerValue) {
       if(formData.Products !== null){
@@ -272,7 +268,6 @@ const EnrichmentReports = () => {
           blob,
           `enrichment_reports.xlsx`
         );
-        console.log("response.data", response.data);
         // setIsLoading(false)
         setIsLoading(false)
         
@@ -285,7 +280,6 @@ const EnrichmentReports = () => {
         reader.onload = function () {
           const text = reader.result; // This will be the blob data as a string
 
-          console.log("Blob data:", text, JSON.parse(text));
           const jsonError = JSON.parse(text);
           notify(jsonError.errors[0], "red");
         };

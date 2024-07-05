@@ -305,7 +305,6 @@ const RoadmapProvider = ({ children }) => {
           // console.log(err);
         });
     } catch (error) {
-      console.log("patherror", error);
     }
   };
 
@@ -362,7 +361,6 @@ const RoadmapProvider = ({ children }) => {
           // console.log("server err", err);
         });
     } catch (error) {
-      console.log("resolve err", error);
     }
   };
 
@@ -416,11 +414,9 @@ const RoadmapProvider = ({ children }) => {
               },
             });
           }, 1000);
-          console.log("server err", err);
         });
     } catch (error) {
       // ERROR
-      console.log("resolve err", error);
     }
   };
 

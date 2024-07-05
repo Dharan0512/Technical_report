@@ -50,7 +50,6 @@ const ProjectProvider = ({children})=>{
 
     // handle filter request change 
     const handleFilterQuery = ({ value, type }) => {
-        console.log("handle change filter context", "value:", value, "type", type);
         if (value !== "" && value !== "-") {
           dispatch({
             type: HANDLE_PROJECT_FILTER,
@@ -159,13 +158,11 @@ const ProjectProvider = ({children})=>{
       });
       
     } catch (error) {
-      console.log("error", error);
     }
   };
 
   // get all enrichment request
     const displayAllProjectDetails = async (query = {}, range = "0-49") => {
-    console.log("enrichmentList viewer", query, range);
     dispatch({
       type: DISPLAY_ALL_PROJECT_DETAILS_BEGIN,
       payload: { ...state },
@@ -178,7 +175,6 @@ const ProjectProvider = ({children})=>{
         { params: {channel: "EDI",...query}|| {}, crossdomain: true, headers: { range: range } }
       );
       let data = response.data;
-      console.log("response enrichment", data.data, query, range);
       dispatch({
         type: DISPLAY_ALL_PROJECT_DETAILS,
         payload: {

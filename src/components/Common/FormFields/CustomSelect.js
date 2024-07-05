@@ -2,7 +2,6 @@ import React from 'react';
 import Select from 'react-select';
 
 const CustomSelect = ({ isClearable=true,field, handleObjChange, handleInputChange, customStyles, DropdownIndicatorCustoms,formData,isRequired=true,isSearchable=false }) => {
-    console.log(" handleObjChange select",field)
   return (
     <Select
       onChange={(newValue, { action }) => handleObjChange(field.name, newValue, action)}

@@ -112,12 +112,10 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   // end
 
   const handleFileChange = (event) => {
-    console.log("handleFileChanges", event.target.files[0].name);
     setSelectedFile(event.target.files);
   };
 
   const handleAttachments = async () => {
-    console.log("Uploading file:", selectedFile);
     if (!selectedFile) {
       notify("Please select a file", "red");
       return;
@@ -133,7 +131,6 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
       setMsg("reponse");
     } catch (error) {
       notify(error.response.data.message, "red");
-      console.log("error", error);
     }
   };
   const handleUpload = () => {
@@ -145,7 +142,6 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   };
 
   function convertInput(input) {
-    console.log("input convertInput", input);
     if (input.endsWith(".com,")) {
       return input.slice(0, -1); // Remove the last character (comma)
     }
@@ -165,13 +161,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     }
 
     handleValueChange(value, { name: name });
-    console.log(
-      "email draft:",
-      name,
-      value,
-      emailNotifyQuery,
-      sendNotificationQuery
-    );
+
   };
 
   const handleFileExtensionIcon = (extension) => {
@@ -191,7 +181,6 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     return text;
   }
   const handleDownload = async (filePath) => {
-    console.log("log filePath:", filePath);
     try {
       const response = await axios.get(
         // "http://localhost:4000/api/apienrichment/notify/download",
@@ -206,12 +195,6 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
 
       const contentType = response.headers["content-type"];
       const fileName = filePath.split("/")[filePath.split("/").length - 1];
-      console.log(
-        "handle response:",
-        response.data,
-        contentType,
-        response.headers
-      );
       saveAs(response.data, fileName);
       // Check the Content-Type and download the file accordingly
       //   if (
@@ -235,7 +218,6 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
       reader.onload = function () {
         const text = reader.result; // This will be the blob data as a string
 
-        console.log("Blob data:", text, JSON.parse(text));
         const jsonError = JSON.parse(text);
         notify(jsonError.errors[0], "red");
       };
@@ -244,7 +226,6 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   };
 
   const handleDelete = (index) => {
-    console.log("find handleDelete index", index);
     handleReduceElement("attachmentedFileCollectionData", index);
   };
 
@@ -584,10 +565,6 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                       ""
                     )}
                     {attachmentedFileCollectionData.map((file, index) => {
-                      console.log(
-                        "attachmentedFileCollectionData find index:",
-                        index
-                      );
                       return (
                         <>
                           <Col xs={4}>

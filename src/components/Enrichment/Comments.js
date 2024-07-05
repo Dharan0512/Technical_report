@@ -62,17 +62,14 @@ const Comments = () => {
 
   const handleQuillDateChange = (e)=>{
     if(e.target.name === 'comment-date'){
-      console.log("input date",e.target.value)
       setEffectiveDateValue(e.target.value)
     }
   }
   const handleQuillChange = (delta, oldDelta, source) => {
-    console.log("handleQuill:",delta, oldDelta, source);
     setEditorContent(delta); 
   }
 
   useEffect(() => {
-    console.log("comment alert",showCommentAlert)
     if(!isCommentLoading){
       displayEnrichmentComments(id);
     }

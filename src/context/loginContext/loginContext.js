@@ -49,7 +49,6 @@ const LoginProvider = ({children})=>{
     }
 
     const loginUser = async (user)=>{
-        console.log("login Context",user)
         dispatch({type: LOGIN_USER_BEGIN})
         try {
            const responseData = await axiosInstance.post(login.loginUrl(),{
@@ -57,7 +56,6 @@ const LoginProvider = ({children})=>{
             "Password": user.password
            }).then((response)=>{
                 
-               console.log("login data",response.status, response.data.user)
                if(response.status === 200){
                    dispatch({
                        type: LOGIN_USER_SUCCESS,
@@ -66,7 +64,6 @@ const LoginProvider = ({children})=>{
                 }
            }) 
         } catch (error) {
-            console.log("error login context",error)
             dispatch({
                 type: LOGIN_USER_ERROR,
                 payload: {msg: error.response.data} 

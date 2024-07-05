@@ -181,7 +181,6 @@ const ViewDashboardCopy = () => {
     { value: "12", label: "December" },
   ];
   const teamFilterOptions = teamsFilter;
-  console.log("get teamsFilter", teamsFilter);
   const typeFilterOptions = typeFilter;
   const productFilterOptions = productsFilter;
   const channelFilterOptions = channelFilter;
@@ -190,19 +189,12 @@ const ViewDashboardCopy = () => {
 
   //handle the filter changes
   const handleFilterChange = (value, action) => {
-    console.log(
-      "filter onChange",
-      value,
-      action.type,
-      action.type === "select-option"
-    );
     // setSelectedOption(value);
     handleDashboardChange(value, action);
     if (action.action === "select-option") {
       switch (action.name) {
         case "Year":
           setYearSelectOption(value);
-          console.log(yearSelectOption);
           break;
         case "Month":
           setMonthSelectOption(value);
@@ -306,14 +298,6 @@ const ViewDashboardCopy = () => {
     // }, [dashboardFilterQuery]);
   }, []);
 
-  console.log("getting loader:",(KPIBoxBackLogLoading || toBeStartedLoader ||
-    inProgressLoader ||
-    blockedLoader ||
-    cancelledLoader ||
-    noUpdateLoader ||
-    newRequestLoader ||
-    upcomingDeliveryLoader ||
-    deployedProjectsLoader))
 
 
   //to render

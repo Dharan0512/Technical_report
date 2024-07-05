@@ -275,7 +275,6 @@ const EnrichmentProvider = ({ children }) => {
     */
 
   const handleValueChange = (value,action)=>{
-    console.log("handleDashboardChange value:",value,action)
     // if(action.action === "select-option"){
       dispatch({
         type: HANDLE_VALUE_CHANGE,
@@ -292,7 +291,6 @@ const EnrichmentProvider = ({ children }) => {
 
 
   const displayAllEnrichmentRequest = async (query = {}, range = "0-19") => {
-    console.log("enrichmentList viewer", query, range);
     dispatch({
       type: DISPLAY_ALL_ENRICHMENT_REQUEST_BEGIN,
       payload: { ...state },
@@ -314,7 +312,7 @@ const EnrichmentProvider = ({ children }) => {
         { params: query || {}, crossdomain: true, headers: { range: range } }
       );
       let data = response.data;
-      console.log("response enrichment", data.data, query, range);
+      //("response enrichment", data.data, query, range);
       dispatch({
         type: DISPLAY_ALL_ENRICHMENT_REQUEST,
         payload: {
@@ -388,7 +386,7 @@ const EnrichmentProvider = ({ children }) => {
    * enrichment filter
    */
   const handleChangeFilter = ({ value, type }) => {
-    console.log("handle change filter context", "value:", value, "type", type);
+    //("handle change filter context", "value:", value, "type", type);
     if (value !== "" && value !== "-") {
       dispatch({
         type: HANDLE_ENRICHMENT_FILTER,
@@ -403,7 +401,6 @@ const EnrichmentProvider = ({ children }) => {
   };
 
     const handleEnrichmentFilterChange = (value,action)=>{
-    console.log("handleDashboardChange value:",value,action)
     if(action.action === "select-option"){
       dispatch({
         type: HANDLE_ENRICHMENT_FILTER2,
@@ -418,7 +415,6 @@ const EnrichmentProvider = ({ children }) => {
   }
 
   const handleChangeNewFormInput = async ({ value, type }) => {
-    console.log("value", value, type);
     if (value !== "" && value !== "-") {
       dispatch({
         type: HANDLE_ENRICHMENT_FORM,
@@ -442,7 +438,6 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const handleColumnDragChange = ({ name }) => {
-    console.log("handleChange col", name);
     dispatch({
       ...state,
       type: HANDLE_COLUMN_DRAG_CHANGE,
@@ -460,17 +455,24 @@ const EnrichmentProvider = ({ children }) => {
   /** custom column end*/
   /*  Filters */
   const ProjectSearchFilter = async (query, type) => {
-    console.log(
-      "projectSearchFilter context",
-      query,
-      type,
-      type === "Platform"
-    );
     dispatch({ type: GET_PROJECTLIST_FILTEROPTION_BEGIN });
+    console.log("searchFilter", query, type);
     try {
       if (type === "Platform") {
         const filterResponse = await axiosInstance.get(
           commonfilterListApi.optionPartnerSearchFilter(query, type)
+        );
+        const partnerFilter = filterResponse.data;
+        dispatch({
+          type: GET_PROJECTLIST_FILTEROPTION,
+          payload: {
+            ...state,
+            partnerFilter,
+          },
+        });
+      }else if(type === "PlatformWithOutCode"){
+        const filterResponse = await axiosInstance.get(
+          commonfilterListApi.optionPlatformSearchFilterWithOutPlatformCode(query, type)
         );
         const partnerFilter = filterResponse.data;
         dispatch({
@@ -490,13 +492,6 @@ const EnrichmentProvider = ({ children }) => {
           );
           const partnerFilter = filterResponse.data;
 
-          console.log(
-            "searchFilter",
-            query,
-            type,
-            partnerFilter,
-            filterResponse
-          );
           dispatch({
             type: GET_PROJECTLIST_FILTEROPTION,
             payload: {
@@ -510,13 +505,6 @@ const EnrichmentProvider = ({ children }) => {
           );
           const partnerFilter = filterResponse.data;
 
-          console.log(
-            "searchFilter",
-            query,
-            type,
-            partnerFilter,
-            filterResponse
-          );
           dispatch({
             type: GET_PROJECTLIST_FILTEROPTION,
             payload: {
@@ -526,7 +514,6 @@ const EnrichmentProvider = ({ children }) => {
           });
         }
       }
-      // console.log(filterResponse.data, "filterResponse");
     } catch (error) {
       dispatch({
         type: GET_PROJECTLIST_FILTEROPTION_ERROR,
@@ -538,7 +525,6 @@ const EnrichmentProvider = ({ children }) => {
       dispatch({
         type: GET_PROJECTLIST_FILTEROPTION_CLEAR,
       });
-      console.log("error", error);
     }
   };
 
@@ -569,7 +555,6 @@ const EnrichmentProvider = ({ children }) => {
         );
         const partnerFilter = filterResponse.data;
 
-        console.log("searchFilter", query, type, partnerFilter, filterResponse);
         dispatch({
           type: GET_PROJECTLIST_BPCODE_FILTEROPTION,
           payload: {
@@ -578,9 +563,7 @@ const EnrichmentProvider = ({ children }) => {
           },
         });
       }
-      // console.log(filterResponse.data, "filterResponse");
     } catch (error) {
-      console.log("error", error);
     }
   };
 
@@ -606,12 +589,10 @@ const EnrichmentProvider = ({ children }) => {
         },
       });
     } catch (error) {
-      console.log("err", error);
     }
   };
 
   const getPlatformDetails = async (query) => {
-    console.log("query context", query);
 
     try {
       dispatch({ type: GET_PLATFORMLIST_DETAILS_FILL_BEGIN });
@@ -626,7 +607,6 @@ const EnrichmentProvider = ({ children }) => {
       );
       const platformDetailsList = getPlatformDetails.data.platformDetails;
       const platformDetailsCount = getPlatformDetails.data.count;
-      console.log("getPlatformDetails", getPlatformDetails);
       if (
         getPlatformDetails.data.count > 0 &&
         getPlatformDetails.status === 200
@@ -640,11 +620,6 @@ const EnrichmentProvider = ({ children }) => {
             platformDetailsCount,
           },
         });
-        console.log(
-          "getPlatform data found 0 ",
-          platformDetailsCount,
-          platformDetailsList
-        );
         // throw the msg as create a partnercode in niya.
       } else if (getPlatformDetails.data.count === 0) {
         // search with name contains
@@ -671,11 +646,6 @@ const EnrichmentProvider = ({ children }) => {
             },
           });
         } else if (getPlatformDetails.data.count === 0) {
-          console.log(
-            "getPlatform data found 1",
-            getPlatformDetails.data.count,
-            getPlatformDetails.data.platformDetails
-          );
           dispatch({
             type: GET_PLATFORMLIST_DETAILS_FILL,
             payload: {
@@ -700,14 +670,9 @@ const EnrichmentProvider = ({ children }) => {
             alertMsg: "Create partner code in niya",
           },
         });
-        console.log(
-          "getPlatform data not found 2",
-          getPlatformDetails.data.count,
-          getPlatformDetails.data.platformDetails
-        );
+       
       }
     } catch (error) {
-      console.log("error", error);
     }
   };
 
@@ -717,10 +682,7 @@ const EnrichmentProvider = ({ children }) => {
       const getPlatformDetails = await axiosInstance.get(
         enrichmentFilterListApi.optionPlatformDetailsList(query.value, "name")
       );
-      console.log(
-        "getPlatfromDetails with name",
-        getPlatformDetails.data.platformDetails
-      );
+     
       const platformDetailsList = getPlatformDetails.data.platformDetails;
       const platformDetailsCount = getPlatformDetails.data.count;
       dispatch({
@@ -732,7 +694,7 @@ const EnrichmentProvider = ({ children }) => {
         },
       });
     } catch (error) {
-      console.log("error", error);
+      // console.log("error", error);
     }
   };
 
@@ -743,10 +705,7 @@ const EnrichmentProvider = ({ children }) => {
       const getPlatformDetails = await axiosInstance.get(
         enrichmentFilterListApi.optionPlatformDetailsList(query.value, "bpcode")
       );
-      console.log(
-        "getPlatfromDetails with bpcode",
-        getPlatformDetails.data.platformDetails
-      );
+      
       const platformDetailsList = getPlatformDetails.data.platformDetails;
       const platformDetailsCount = getPlatformDetails.data.count;
       dispatch({
@@ -758,12 +717,11 @@ const EnrichmentProvider = ({ children }) => {
         },
       });
     } catch (error) {
-      console.log("error", error);
+      // console.log("error", error);
     }
   };
 
   const getPlatformDetailsClear = () => {
-    console.log("platform clear is working");
     const count = 0;
     dispatch({
       type: GET_PLATFORMLIST_DETAILS_FILL_CLEAR,
@@ -778,10 +736,7 @@ const EnrichmentProvider = ({ children }) => {
     const getPlatformDetails = await axiosInstance.get(
       enrichmentFilterListApi.optionPlatformDetailsList(query.label, "name")
     );
-    console.log(
-      "getPlatfromDetails with name",
-      getPlatformDetails.data.platformDetails
-    );
+
     const platformDetailsList = getPlatformDetails.data.platformDetails;
     const platformDetailsCount = getPlatformDetails.data.count;
     dispatch({
@@ -800,7 +755,6 @@ const EnrichmentProvider = ({ children }) => {
       const response = await axiosInstance.get(
         enrichmentApi.getPlaformDetailsByCID(id)
       );
-      console.log("platformInformationById-context", response.data);
       const platformInformation = response.data;
       dispatch({
         type: GET_PLATFORM_DETAILS_USING_ID,
@@ -811,7 +765,7 @@ const EnrichmentProvider = ({ children }) => {
       });
       dispatch({ type: GET_PLATFORM_DETAILS_USING_ID_DONE });
     } catch (error) {
-      console.log("error", error);
+      // console.log("error", error);
     }
   };
 
@@ -843,7 +797,6 @@ const EnrichmentProvider = ({ children }) => {
         data
       );
       const responseData = response.data;
-      console.log("new form response context", responseData);
       //    dispatch
       if (response.status === 201) {
         dispatch({
@@ -865,7 +818,6 @@ const EnrichmentProvider = ({ children }) => {
         }, 2000);
       }
     } catch (error) {
-      console.log("error context", error);
       const errorMsg = error.response.data;
       dispatch({
         type: CREATE_NEW_ENRICHMENT_REQ_ERROR,
@@ -893,13 +845,11 @@ const EnrichmentProvider = ({ children }) => {
       });
     } catch (error) {
       dispatch({ type: GET_ENRICHMENT_ID_DATA_ERROR });
-      console.log("error context", error);
     }
   };
 
   // create AP code
   const createNewAPCode = async (data) => {
-    console.log("createNewData", data);
 
     try {
       dispatch({
@@ -926,7 +876,6 @@ const EnrichmentProvider = ({ children }) => {
           // displayEnrichmentComments(state.getEnrichmentIdData.id)
         }, 1000);
       }
-      console.log("response", response);
     } catch (error) {
       const errorMsg = error.response.data;
       dispatch({
@@ -940,7 +889,6 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
 
-      console.log("error", error);
     }
   };
 
@@ -958,7 +906,6 @@ const EnrichmentProvider = ({ children }) => {
         datas
       );
       const data = response.data;
-      console.log("data", data);
       const successMsg = "AP code created successfully";
       if (response.status === 200) {
         dispatch({
@@ -973,9 +920,7 @@ const EnrichmentProvider = ({ children }) => {
           // displayEnrichmentComments(state.getEnrichmentIdData.id)
         }, 1000);
       }
-      console.log("response", response);
     } catch (error) {
-      console.log("error", error);
       const errorMsg = error;
       dispatch({
         type: EXISTING_AP_CODE_ERROR,
@@ -992,7 +937,6 @@ const EnrichmentProvider = ({ children }) => {
 
   // get AP code
   const displayAPDetails = async (apcode) => {
-    console.log("apcode", apcode);
     try {
       dispatch({
         type: DISPLAY_AP_CODE_BEGIN,
@@ -1013,10 +957,8 @@ const EnrichmentProvider = ({ children }) => {
           },
         });
       }
-      console.log("data 465", data);
     } catch (error) {
       const errorMsg = error.response.data;
-      console.log("display ap code error", errorMsg);
       dispatch({
         type: DISPLAY_AP_CODE_ERROR,
         payload: {
@@ -1046,7 +988,6 @@ const EnrichmentProvider = ({ children }) => {
   const displayEnrichmentProducts = async (id = {}) => {
     const range = "0-49";
     // const id = 3
-    console.log("display context", id);
     try {
       dispatch({
         type: DISPLAY_ENRICHMENT_PRODUCTS_LIST_BEGIN,
@@ -1057,7 +998,6 @@ const EnrichmentProvider = ({ children }) => {
         { params: { id }, headers: { range: range } }
       );
       const data = response.data;
-      console.log("display context data", data);
       if (response.status === 200) {
         dispatch({
           type: DISPLAY_ENRICHMENT_PRODUCTS_LIST,
@@ -1068,7 +1008,6 @@ const EnrichmentProvider = ({ children }) => {
         });
       }
     } catch (error) {
-      console.log("error", error);
       const errorMsg = error.response
         ? error.response.data
         : "server is unable to connect";
@@ -1104,7 +1043,6 @@ const EnrichmentProvider = ({ children }) => {
         body
       );
       const data = response.data;
-      console.log("messageSetup context", data);
       if (response.status === 200) {
         dispatch({
           type: ACTIVATE_MESSAGE_SETUP,
@@ -1120,7 +1058,6 @@ const EnrichmentProvider = ({ children }) => {
       }
     } catch (error) {
       const errorMsg = error.response.data;
-      console.log("message setup error", error);
       dispatch({
         type: ACTIVATE_MESSAGE_SETUP_ERROR,
         payload: { ...state, errorMsg },
@@ -1142,7 +1079,6 @@ const EnrichmentProvider = ({ children }) => {
         { params: query, crossdomain: true, headers: { range: range } }
       );
       const data = response.data;
-      console.log("getGroupingLevel", query, range, data);
       if (response.status === 200) {
         dispatch({
           type: GROUPL1_PRODUCTS_EXISTING_LIST,
@@ -1157,7 +1093,6 @@ const EnrichmentProvider = ({ children }) => {
       }
     } catch (error) {
       const errorMsg = error.response.data;
-      console.log("errorMsg", errorMsg);
       dispatch({
         type: GROUPL1_PRODUCTS_EXISTING_LIST_ERROR,
         payload: { ...state, errorMsg },
@@ -1174,7 +1109,6 @@ const EnrichmentProvider = ({ children }) => {
       payload: { ...state },
     });
     try {
-      console.log("getGroupingLevel", body);
       const response = await axiosInstance.delete(
         enrichmentApi.getGroupingLevelExisitingList(),
         { params: body }
@@ -1205,13 +1139,11 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const deleteEnrichmentRequest = async (body,id)=>{
-    console.log("delete Enrichment Request:",body)
     dispatch({
       type: DELETE_ENRICHMENT_REQUEST_BEGIN,
       payload: { ...state },
     });
     try {
-      console.log("getGroupingLevel", body,id);
       const response = await axiosInstance.delete(
         enrichmentApi.deleteEnrichmentRequestAPI(id),{data:body}
       );
@@ -1246,7 +1178,6 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const blockEnrichmentProduct = async (body) => {
-    console.log("body", body);
     try {
       dispatch({
         type: ENRICHMENT_PRODUCTS_BLOCK_BEGIN,
@@ -1317,7 +1248,6 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const cancelEnrichmentProduct = async (body) => {
-    console.log("cancel enrichment product", body);
     try {
       dispatch({
         type: ENRICHMENT_PRODUCTS_CANCEL_BEGIN,
@@ -1375,7 +1305,6 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     } catch (error) {
-      console.log("error partnercode list", error);
       const errorMsg = error.response.data;
       const errorStatus = error.response.status;
       dispatch({
@@ -1407,7 +1336,6 @@ const EnrichmentProvider = ({ children }) => {
         });
       }
     } catch (error) {
-      console.log("error partnercode list", error);
       const errorMsg = error.response.data;
       // const errorStatus = error.response.status;
       dispatch({
@@ -1443,9 +1371,7 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
-      console.log("error partnercode list", error);
       const errorMsg = error.response.data;
-      console.log("errorMsg PLATFORM_GROUPING_ERROR", errorMsg);
       const errorStatus = error.response.status;
       dispatch({
         type: PLATFORM_GROUPING_ERROR,
@@ -1458,7 +1384,6 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const GetPlatformDataLara = async (query, range) => {
-    console.log("platformSearchFilter", query, range);
     dispatch({ type: GET_LARA_PLATFORM_OPTION_BEGIN, payload: { ...state } });
     try {
       const filterResponse = await axiosInstance.get(
@@ -1471,7 +1396,6 @@ const EnrichmentProvider = ({ children }) => {
         payload: { ...state, platformFilter },
       });
     } catch (error) {
-      console.log("error partnercode list", error);
       const errorMsg = error.response.data;
       const errorStatus = error.response.status;
       dispatch({
@@ -1489,7 +1413,6 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const retreiveFromProductGroupOption = async (query, type) => {
-    console.log("retreiveFromProductGroupOption is working..", query);
     dispatch({ type: GET_PRODUCT_GROUP_OPTION_BEGIN, payload: { ...state } });
     try {
       const groupOption = await axiosInstance.get(
@@ -1502,7 +1425,6 @@ const EnrichmentProvider = ({ children }) => {
         payload: { ...state, productGroupOption },
       });
     } catch (error) {
-      console.log("error productGroup list", error);
       const errorMsg = error.response.data;
       dispatch({
         type: GET_PRODUCT_GROUP_OPTION_ERROR,
@@ -1515,7 +1437,6 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const retreiveFromProductGroupList = async (query, range = "0-7") => {
-    console.log("retreiveFromProductGroupList is working..", query);
     dispatch({ type: GET_PRODUCT_GROUP_LIST_BEGIN, payload: { ...state } });
     try {
       const groupOption = await axiosInstance.get(
@@ -1528,7 +1449,6 @@ const EnrichmentProvider = ({ children }) => {
         payload: { ...state, productGroupList },
       });
     } catch (error) {
-      console.log("error productGroup list", error);
       const errorMsg = error.response.data;
       dispatch({
         type: GET_PRODUCT_GROUP_LIST_ERROR,
@@ -1541,7 +1461,6 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const displayEnrichmentComments = async (id) => {
-    console.log("retreiveFromProductGroupList is working..", id);
     dispatch({ type: GET_ENRICHMENT_COMMENTS_BEGIN, payload: { ...state } });
     try {
       const commentList = await axiosInstance.get(
@@ -1553,7 +1472,6 @@ const EnrichmentProvider = ({ children }) => {
         payload: { ...state, comments },
       });
     } catch (error) {
-      console.log("error productGroup list", error);
       const errorMsg = error.response.data;
       dispatch({
         type: GET_ENRICHMENT_COMMENTS_ERROR,
@@ -1577,7 +1495,6 @@ const EnrichmentProvider = ({ children }) => {
         data
       );
       const responseData = response.data;
-      console.log("new form response context", responseData);
       //    dispatch
       if (response.status === 201 || response.status === 200) {
         dispatch({
@@ -1599,7 +1516,6 @@ const EnrichmentProvider = ({ children }) => {
         }, 2000);
       }
     } catch (error) {
-      console.log("error context", error);
       const errorMsg = error.response.data;
       dispatch({
         type: ADD_ENRICHMENT_COMMENTS_ERROR,
@@ -1623,7 +1539,6 @@ const EnrichmentProvider = ({ children }) => {
         body
       );
       const data = response.data;
-      console.log("data", data);
       const successMsg = "AP code created successfully";
       if (response.status === 200) {
         dispatch({
@@ -1637,9 +1552,7 @@ const EnrichmentProvider = ({ children }) => {
           handleShowAlert();
         }, 1000);
       }
-      console.log("response", response);
     } catch (error) {
-      console.log("error", error);
       const errorMsg = error;
       dispatch({
         type: UPDATE_ENRICHMENT_COMMENTS_ERROR,
@@ -1667,7 +1580,6 @@ const EnrichmentProvider = ({ children }) => {
         { params: query || {}, crossdomain: true, responseType: "blob" }
       );
       let data = response.data;
-      console.log("response enrichment", response, query);
       dispatch({
         type: EXTRACT_BP_CODES,
         payload: {
@@ -1696,7 +1608,6 @@ const EnrichmentProvider = ({ children }) => {
 
   const onHoldEnrichmentRequest = async (body) => {
     const { requestId, ...bodyData } = body;
-    console.log("request id in onhold", requestId, bodyData);
     try {
       dispatch({
         type: ONHOLD_ENRICHMENT_REQUEST_BEGIN,
@@ -1707,7 +1618,6 @@ const EnrichmentProvider = ({ children }) => {
         bodyData
       );
       const data = response.data;
-      console.log("block data", data);
       const successMsg = "Enrichment Request is Blocked successfully";
       if (response.status === 200) {
         dispatch({
@@ -1721,9 +1631,7 @@ const EnrichmentProvider = ({ children }) => {
           handleShowAlert();
         }, 1000);
       }
-      console.log("response", response);
     } catch (error) {
-      console.log("error onhold enrichment request", error);
       const errorMsg = error.response.data;
       dispatch({
         type: ONHOLD_ENRICHMENT_REQUEST_ERROR,
@@ -1740,7 +1648,6 @@ const EnrichmentProvider = ({ children }) => {
 
   const unBlockEnrichmentRequest = async (body) => {
     const { requestId, ...bodyData } = body;
-    console.log("request id in unBlock", requestId, bodyData);
     try {
       dispatch({
         type: UNBLOCK_ENRICHMENT_REQUEST_BEGIN,
@@ -1751,7 +1658,6 @@ const EnrichmentProvider = ({ children }) => {
         bodyData
       );
       const data = response.data;
-      console.log("data", data);
       const successMsg = "Enrichment Request is unblocked successfully";
       if (response.status === 200) {
         dispatch({
@@ -1765,9 +1671,7 @@ const EnrichmentProvider = ({ children }) => {
           handleShowAlert();
         }, 1000);
       }
-      console.log("response", response);
     } catch (error) {
-      console.log("error", error);
       const errorMsg = error;
       dispatch({
         type: UNBLOCK_ENRICHMENT_REQUEST_ERROR,
@@ -1783,7 +1687,6 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const cancelEnrichmentRequest = async (body) => {
-    console.log("inside context ", body);
     try {
       dispatch({
         type: ENRICHMENT_REQUEST_CANCEL_BEGIN,
@@ -1794,7 +1697,6 @@ const EnrichmentProvider = ({ children }) => {
         { data: body }
       );
       const data = response.data;
-      console.log("data", data);
       if (response.status === 200) {
         dispatch({
           type: ENRICHMENT_REQUEST_CANCEL,
@@ -1808,7 +1710,6 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
-      console.log("cancel enrichment request:", error);
       const errorMsg = error.response.data;
       dispatch({
         type: ENRICHMENT_REQUEST_CANCEL_ERROR,
@@ -1832,7 +1733,6 @@ const EnrichmentProvider = ({ children }) => {
         { params: { id }, crossdomain: true, headers: { range } }
       );
       let data = response.data;
-      console.log("response enrichment", response);
       dispatch({
         type: GET_AUDIT_ENRICHMENT_REQUEST,
         payload: {
@@ -1874,7 +1774,6 @@ const EnrichmentProvider = ({ children }) => {
         { cancelToken: cancelTokenSource.token,crossdomain: true, headers: { range: range }, params: query }
       );
       let data = response.data;
-      console.log("response enrichment", response);
       dispatch({
         type: GET_EMAIL_LOG_ENRICHMENT_REQUEST,
         payload: {
@@ -1920,7 +1819,6 @@ const EnrichmentProvider = ({ children }) => {
         datas
       );
       const data = response.data;
-      console.log("data", data);
       const successMsg = "Enrichment Request is updated successfully";
       if (response.status === 204) {
         dispatch({
@@ -1935,10 +1833,8 @@ const EnrichmentProvider = ({ children }) => {
           getEnrichmentRequestById(id);
         }, 1000);
       }
-      console.log("update response result", data);
     } catch (error) {
       const errorMsg = error.response.data;
-      console.log("update error", errorMsg);
       dispatch({
         type: UPDATE_ENRICHMENT_REQUEST_ERROR,
         payload: {
@@ -1965,7 +1861,6 @@ const EnrichmentProvider = ({ children }) => {
         { crossdomain: true, headers: { range: range } }
       );
       let data = response.data;
-      console.log("report product 1", data);
       dispatch({
         type: GET_ENRICHMENT_REPORT_PRODUCT,
         payload: {
@@ -1977,7 +1872,6 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     } catch (error) {
-      console.error("report product 0:", error);
       const errorMsg = error.response.data;
       dispatch({
         type: GET_ENRICHMENT_REPORT_PRODUCT_ERROR,
@@ -2004,7 +1898,6 @@ const EnrichmentProvider = ({ children }) => {
         crossdomain: true,
       });
       let data = response.data;
-      console.log("report product 1", data);
       dispatch({
         type: GET_ENRICHMENT_TEAMS,
         payload: {
@@ -2125,7 +2018,6 @@ const EnrichmentProvider = ({ children }) => {
   }
 
   const getPolPodNotifyAttachment = async (formData) => {
-    console.log("formData getPolPodNotifyAttachment", formData);
   try {
     dispatch({ type: GET_NOTIFY_ATTACHMENT_BEGIN, payload: { ...state } });
    
@@ -2159,7 +2051,6 @@ const EnrichmentProvider = ({ children }) => {
 };
 
   const getPolPodNotifyAttachmentWithOutFMC = async (formData) => {
-    console.log("formData getPolPodNotifyAttachment", formData);
   try {
     dispatch({ type: GET_NOTIFY_ATTACHMENT_WITHOUTFMC_BEGIN, payload: { ...state } });
     
@@ -2194,7 +2085,6 @@ const EnrichmentProvider = ({ children }) => {
 
 
 const sendNotifyEmailDraft = async (query)=>{
-  console.log("sendNotifyEmailDraft", query);
     try {
       dispatch({ type: SEND_NOTIFY_DRAFT_BEGIN,payload: {...state,}});
 
@@ -2244,7 +2134,6 @@ const sendNotifyEmailDraft = async (query)=>{
 
 
   const handleReduceElement = (array,value) => {
-    console.log("handleReduceElement",array,value)
     if(typeof value === Number){
       dispatch({ type: REDUCE_ELEMENT,payload: {...state,arrayData:value,target:array}});
     }else{

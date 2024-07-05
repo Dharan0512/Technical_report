@@ -54,7 +54,6 @@ export const enrichmentApi = {
     return `/api/apienrichment/grouping/platform`
    },
    GetLaraPartnerDetails: (query,type)=>{
-      console.log("query codes customer Name",query,type)
       // return `api/apienrichment/partners`
       return `api/apienrichment/existing/partners/search`
     },

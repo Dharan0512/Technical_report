@@ -26,9 +26,7 @@ const CreateAPCodeModal = ({ onClose, data }) => {
     setActiveTab(str.target.id)
   }
   useEffect(()=>{
-    console.log("showAlert create ap code",showAlert,alertMsg)
     if(showApCodeAlert && alertMsg[0] !== "AP code created successfully"){
-      console.log("showAlert true",showAlert,alertMsg)
       errorNotify(alertMsg[0])
     }
 
@@ -150,9 +148,7 @@ const CreateNew = () => {
   };
 
   useEffect(() => {
-    console.log('Check if formData is changing:');
     if(isSubmitted){
-      console.log('Check if formData is submited:', formData);
       createNewAPCode(formData)
     }
   }, [formData]);

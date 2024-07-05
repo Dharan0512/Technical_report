@@ -67,7 +67,6 @@ const PartnerProvider = ({ children }) => {
         { params: query || {}, crossdomain: true, headers: { range: range } }
       );
       let data = response.data;
-      console.log("context partners List", data.data, query, range);
      if(response.status){
        dispatch({
          type: GET_ALL_PARTNERS_LIST,
@@ -101,7 +100,6 @@ const PartnerProvider = ({ children }) => {
 
   // handleChange for filter
   const handlePartnersChange = (action,value)=>{
-    console.log("handlePartnerChange value:",value,action)
     if(action.action === "select-option"){
       dispatch({
         type: HANDLE_FILTER_CHANGE,
@@ -138,7 +136,6 @@ const PartnerProvider = ({ children }) => {
         { params: query || {}, crossdomain: true}
       );
       let data = response.data.partners;
-      console.log("context partners filter List", data.partners, query);
      if(response.status){
        dispatch({
          type: GET_PARTNERS_FILTER_LIST,
@@ -175,7 +172,6 @@ const PartnerProvider = ({ children }) => {
         { params: query || {}, crossdomain: true}
       );
       let data = response.data;
-      console.log("context categoreis filter List", data, query);
      if(response.status){
        dispatch({
          type: GET_CATEGORIES_FILTER_LIST,
@@ -211,7 +207,6 @@ const PartnerProvider = ({ children }) => {
         { params: query || {}, crossdomain: true}
       );
       let data = response.data;
-      console.log("context categoreis filter List", data, query);
      if(response.status){
        dispatch({
          type: GET_SEGMENT_FILTER_LIST,
@@ -284,7 +279,6 @@ const PartnerProvider = ({ children }) => {
         partnersApi.getParterSuggestionCreateFormAPI(),{params:query}
       );
       let data = response.data.partners;
-      console.log("data partner filter options",data)
        dispatch({
          type: GET_PARTNER_FILTER_OPTIONS_SUCCESS,
          payload:{
@@ -305,7 +299,6 @@ const PartnerProvider = ({ children }) => {
 }
 
   const clearPartnerList = (action,value)=>{
-    console.log("clear partner list:",action,value)
     dispatch({
     type: CLEAR_PARTNERS_LIST,
     payload: {key: action,value: value},

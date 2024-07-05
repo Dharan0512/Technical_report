@@ -19,7 +19,6 @@ const loginReducer = (state, action) =>{
     }
 
     if (action.type === LOGIN_USER_SUCCESS) {
-        console.log(" user reducer",action.payload.res)
         return {
             ...state,
             showAlert: true,
@@ -34,7 +33,6 @@ const loginReducer = (state, action) =>{
     }
 
     if (action.type === LOGIN_USER_ERROR) {
-        console.log("login context error",action.payload.msg)
         return {
             ...state,
             showAlert: true,

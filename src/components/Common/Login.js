@@ -60,11 +60,10 @@ const Login = () => {
         setLoading(true)
         setIsSubmitted(true)
         // loginUser(values)
-        console.log("isValidEmail",isValidEmail,"isValidCheck",isValid)
         if(isValid){
           loginUser(values);
         }else{
-          console.log("Invalid email format")
+          // console.log("Invalid email format")
         }
   } 
 
@@ -107,7 +106,6 @@ const Login = () => {
 
 
   useEffect(()=>{
-    console.log("login useEffect is working",showAlert,isLogedIn)
     if (showAlert && isLogedIn) {
         setIsSubmitted(true);
         // notify("User Login Successfully");

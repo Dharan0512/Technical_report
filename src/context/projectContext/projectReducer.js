@@ -22,7 +22,6 @@ const projectReducer = (state, action)=>{
     }
 
     if(action.type === DISPLAY_ALL_PROJECT_DETAILS){
-        console.log('action.payload', action.payload)
         return {
             ...state,
             isListLoading:false,
@@ -77,7 +76,6 @@ const projectReducer = (state, action)=>{
   }
 
   if(action.type === GET_PROJECTLIST_OPTION){
-    console.log("reducer filter",action.payload)
     return{
       ...state,
     //   isProjectListLoading: false,

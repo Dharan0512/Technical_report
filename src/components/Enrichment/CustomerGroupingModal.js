@@ -19,7 +19,6 @@ const notifyError = (str) => {
 };
 
 const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
-  console.log("customerGroupingIds", ids);
   const [currentItems, setCurrentItems] = useState(null);
   const [pageCount, setPageCount] = useState(0);
   const {
@@ -74,7 +73,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const [range, setRange] = useState("0-7");
   const paginationRange = usePagination({ totalCount, pageSize, currentPage });
   const handlePageClick = (event) => {
-    console.log("event trigger", event);
     const newOffset = (event.selected * itemsPerPage) % 15;
     setItemOffset(newOffset);
   };
@@ -94,7 +92,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const handleCheckboxChange = (e) => {
     const value = e.target.value;
     if (e.target.checked) {
-      console.log(">checkValue", value, e);
       // setSelectedValues(value);
       setSelectedValues(
         (prevValues) => prevValues + (prevValues.length > 0 ? "," : "") + value
@@ -140,7 +137,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     setFilterType(type);
     //  setInputValue(input);
     //  if (input.length >= 3) {
-    console.log("handleApiType cgm", input, meta, type, range);
     if (type === "Partner" || filterType === "Country") {
       GetPlatformDataLara(
         {
@@ -196,14 +192,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     }
 
     let rangeStr = `${lowerBound}-${upperBound}`;
-    console.log(
-      "newPage",
-      newPage,
-      currentPage,
-      switcher.indexOf("previousPage") > -1,
-      rangeStr,
-      apiType
-    );
+  
     setRange(rangeStr);
 
     setCurrentPage(newPage);
@@ -212,11 +201,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   };
 
   const handleGroupPartner = (exisitingProductListMessage) => {
-    console.log(
-      "partnercodesGrouping id",
-      exisitingProductListMessage,
-      selectedValues
-    );
+
     if (selectedValues.length > 0 && formData.textarea.length > 1) {
       partnerCodesGroupingforCustomer({
         requestId: ids.reqId,
@@ -235,7 +220,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   };
 
   const handleGroupBySkipPartner = (exisitingProductListMessage) => {
-    console.log("partnercodesGrouping id", exisitingProductListMessage);
     skipPartnerCodesGroupingforCustomer({
       requestId: ids.reqId,
       productId: ids.prodId,
@@ -249,21 +233,17 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     const inputText = e.target.value;
     const charCount = inputText.length;
     if (inputText.length <= Number(limit)) {
-      console.log(e.target.name, e.target.value);
       setFormData({ ...formData, [e.target.name]: e.target.value });
       setCharCount(charCount);
       setLimitReached(false);
     } else {
-      console.log("limit is reached");
       setLimitReached(true);
     }
   };
   const handleCheckbox = (e, id) => {
-    console.log("checkbox", e, id);
     if (e.target.checked) {
       // setFormData(prevValues => prevValues.textarea + (prevValues.textarea.length > 0 ? ',' : '') + {textarea: id});
       const splitValue = formData.textarea.split(",");
-      console.log("splitValues", splitValue.length);
       if (splitValue.length < 30) {
         setFormData((prevValues) => {
           const existingValue = prevValues.textarea;
@@ -292,7 +272,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     }
   };
   const handleAllCheckBox = (e) => {
-    console.log("checkbox", e);
     if (e.target.checked) {
       setFormData({ ...formData, textarea: "" });
     } else {
@@ -332,7 +311,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
 
    const handleSearchProductGroup = (e)=>{
     setSearchValue(e.target.value)
-    console.log("handleSearchExistingProduct:",e.target.value,searchValue.length,e.key === 'Backspace',e.key,e)
     if(laraPartnerData.length === 0 && searchValue.length > 1){
       if(searchValue.length > 2 && e.ctrlKey === false){
       setRange("0-7")
@@ -381,7 +359,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   useEffect(() => {
     if (!isPlatformGroupLoading && showAlert) {
       onClose();
-      console.log("cma cma", isPlatformGroupLoading, showAlert, "req", ids);
       getGroupingLevelExisitingList({
         requestId: id,
         productId: ids.prodId,
@@ -403,7 +380,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         setApiType("ProductGroup");
         break;
     }
-    console.log("selectedPlatformOption", apiType, selectedPlatformOption);
   }, [selectedPlatformOption]);
   return (
     <Modal show onHide={onClose} fullscreen backdrop="static">

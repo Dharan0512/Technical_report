@@ -32,7 +32,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
   const [range, setRange] = useState("0-7");
   const paginationRange = usePagination({ totalCount, pageSize, currentPage });
   const handlePageClick = (event) => {
-    console.log("event trigger",event)
     const newOffset = (event.selected * itemsPerPage) % 15;
     setItemOffset(newOffset);
   };
@@ -62,7 +61,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
   };
 
   const handleGroupBySkipPartner = (exisitingProductListMessage) => {
-    console.log("partnercodesGrouping id", exisitingProductListMessage);
     skipPartnerCodesGroupingforCustomer({
       requestId: ids.reqId,
       productId: ids.prodId,
@@ -85,13 +83,11 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
 
 
   const handleTable = (e)=>{
-    console.log("handleTable",e.target.name,typeof messageProduct,messageProduct,e.target.name === messageProduct)
     if(messageProduct !== e.target.name){
       setMessageProduct(parseInt(e.target.name))
     }
   }
   const handleCheckbox = (e,id)=>{
-    console.log("handleCheckbox",e.target.name,e.target,deletePartner,deletePartner.length)
     const value = e.target.name;
     if(e.target.checked){
       setDeletePartner(prevValues => prevValues + (prevValues.length > 0 ? ',' : '') + value);
@@ -117,7 +113,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
 
   const handleSearchExistingProduct = (e)=>{
     setSearchValue(e.target.value)
-    console.log("handleSearchExistingProduct:",e.target.value,searchValue.length,e.key === 'Backspace',e.key,e)
     if(searchValue.length > 2 && e.ctrlKey === false){
       setRange("0-7")
       setCurrentPage(1)
@@ -144,11 +139,9 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
         AffiliateNameContains: ""
       }, range);
     }
-    console.log("handleSearch",e)
   }
   const messageProductCount = 30;
   const handlePartnerDelete = (id,selectedPartnerCode)=>{
-    console.log("handlePartnerDelete:",deletePartner,ids,selectedPartnerCode,"delete",deletePartner.length)
     
     // TODO: set a state for delete api query
     // setDeletePartner([...deletePartner, id.messageSetups[0].messageCode])
@@ -160,7 +153,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
     }
   }
     const handleRemovePartners = ()=>{
-      console.log("handleRemovePartners")
       if(deletePartner.length>11){
         setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:getUserId(), partnerCodes: deletePartner, message: messageCode})
         handleReasonOpen()
@@ -169,14 +161,12 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
     setPageCount(Math.ceil(15 / itemsPerPage));
-    console.log("current Items",currentItems, existingProductListInEnrichProduct[messageProduct],existingProductListInEnrichProduct[messageProduct]?.nextCount === false)
   }, [itemOffset, itemsPerPage,existingProductListInEnrichProduct]);
 
 
   useEffect(()=>{
     if (!isPlatformGroupLoading && showAlert) {
       // onClose();
-      console.log("cma cma",isPlatformGroupLoading,showAlert,"req",ids,existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0)
       getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code},range)
       
     }

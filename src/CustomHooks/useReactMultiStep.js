@@ -976,7 +976,6 @@ export const MultiStepForm = () => {
 
   const handleSubmit = () => {
     // Handle form submission logic
-    console.log(formData);
   };
   const handleStepChange = (step) => {
     // console.log("step", step);

@@ -60,7 +60,6 @@ const Sidebar = () => {
   };
 
   const handleDropdownToggle = (e) => {
-    console.log("item", e);
     setDropdownOpen(!isDropdownOpen);
   };
   // const location = useLocation();
@@ -91,7 +90,7 @@ const Sidebar = () => {
         families: ["Antonio-Bold"],
       },
     });
-    console.log("pathname", location.pathname, location.pathname === "/home");
+    // console.log("pathname", location.pathname, location.pathname === "/home");
   }, []);
 
   return (

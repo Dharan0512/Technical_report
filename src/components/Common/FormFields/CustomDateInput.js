@@ -4,7 +4,6 @@ import { getCurrentDate } from '../../../utils/formatedDates';
 
 
 export const CustomDateInput = ({ field, formData, handleObjChange }) => {
-console.log(" handleObjChange date",field,formData)
   return (
     <Form.Control
       as="input"

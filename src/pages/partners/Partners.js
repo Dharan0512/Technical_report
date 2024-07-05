@@ -37,10 +37,7 @@ const Partners = () => {
 
   const handleFilterChange = (value, action)=>{
     handlePartnersChange(action, value);
-    console.log(
-      "filter onChange",
-      value,action.name,projectsFilterQuery
-    );
+
     if(action.action === 'select-option' || action.action === "remove-value"){
       switch(action.name){
         case "PartnerName":
@@ -86,7 +83,6 @@ const Partners = () => {
     }
   }
   const handleInputChange = (value,action)=>{
-    console.log("Input Change:",value,action,uoCodeSelectOption)
       setuoCodeSelectOption(value)
       const tempValue = uoCodeSelectOption;
       if(value.length > 9){

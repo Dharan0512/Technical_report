@@ -74,10 +74,6 @@ const CustomerOnboarding = () => {
 
   const handleFilterChange = (value, action)=>{
     handleOnboardingQueryChange(action, value);
-      console.log(
-      "filter onChange",
-      value,action,onboardingFilterQuery
-    );
     if(action.action === 'select-option' || action.action === "remove-value"){
       switch(action.name){
         case "PartnerName":
@@ -124,7 +120,6 @@ const CustomerOnboarding = () => {
     }
   }
   const handleInputChange = (value,action)=>{
-    console.log("Input Change",value,action)
     if(action.action === "input-change"){
       setuoCodeSelectOption(value)
       if(value.length > 9){
@@ -158,7 +153,6 @@ const CustomerOnboarding = () => {
 
   // date options
   const handleSortDateChange = (newValue, type) => {
-    console.log("date newValue:", newValue, "type", type);
     if (type.action === "clear" || newValue.label !== "Custom Date") {
       setSelected(false);
     } else {

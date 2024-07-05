@@ -14,7 +14,6 @@ const ColumnChart = ({ apiUrl, Xaxis, Yaxis, icon, heading }) =>
   const [count, setCount] = useState([]);
 
   // seperate x axis y axis from api response
-  console.log("project count: ", Xaxis, Yaxis)
 
 
   const chartOptions = {

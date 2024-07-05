@@ -41,7 +41,6 @@ const useHandleObjChange = () => {
     toast(message);
   };
   const handleObjChange = (obj, newValue, type) => {
-    console.log("name cma:", obj, newValue, type);
 
     const containSpecialChar = (inputValue) => {
       return /[ `!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~]/.test(inputValue);
@@ -129,7 +128,6 @@ const useHandleObjChange = () => {
           }
           break;
         case "platformBPCode":
-          console.log("platformBPCode...", newValue);
           handlePlaformDetailsList(newValue);
           updatePlatform({ name: newValue.value });
           setPlatformCodeLabel(newValue);
@@ -144,7 +142,6 @@ const useHandleObjChange = () => {
           }
           break;
         case "platformDetails":
-          console.log("platformDetails...", newValue, type);
           break
 
 ;

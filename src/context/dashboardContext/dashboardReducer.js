@@ -95,7 +95,6 @@ import {
     if(action.type === HANDLE_FILTER_CHANGE){
       const key = Object.keys(action.payload)
       const value = action.payload[key].value
-      console.log("handle filter reducer",action.payload,key,value,"dashboardQuery:",state.dashboardFilterQuery)
       return {
         ...state,
         dashboardFilterQuery:{
@@ -128,7 +127,6 @@ import {
       const key = Object.keys(action.payload)[0];
       let queryList = { ...state.dashboardFilterQuery };
       const { [key]: removedKey, ...updatedObj } = queryList;
-      console.log("handle filter reducer clear",Object.keys(action.payload)[0],"queryList",queryList,"updatedObject:",updatedObj);
 
     return {
       ...state,
@@ -145,7 +143,6 @@ import {
     }
     
     if (action.type === DISPLAY_BACKLOG_COUNT) {
-        console.log("kpi dashboard count",action.payload)
         return {
           ...state,
           KPIBoxBackLogLoading: false,
@@ -174,7 +171,6 @@ import {
     }
     
     if (action.type === DISPLAY_TOBESTARTED_COUNT) {
-        console.log("kpi dashboard count",action.payload)
         return {
           ...state,
           toBeStartedLoader: false,
@@ -203,7 +199,6 @@ import {
     }
     
     if (action.type === DISPLAY_INPROGRESS_COUNT) {
-        console.log("kpi dashboard count",action.payload)
         return {
           ...state,
           inProgressLoader: false,
@@ -232,7 +227,6 @@ import {
     }
     
     if (action.type === DISPLAY_BLOCKED_COUNT) {
-        console.log("kpi dashboard count",action.payload)
         return {
           ...state,
           blockedLoader: false,
@@ -261,7 +255,6 @@ import {
     }
     
     if (action.type === DISPLAY_CANCELLED_COUNT) {
-        console.log("kpi dashboard count",action.payload)
         return {
           ...state,
           cancelledLoader: false,
@@ -290,7 +283,6 @@ import {
     }
     
     if (action.type === DISPLAY_NOUPDATE_COUNT) {
-        console.log("kpi dashboard count",action.payload)
         return {
           ...state,
           noUpdateLoader: false,
@@ -319,7 +311,6 @@ import {
     }
     
     if (action.type === DISPLAY_NEWREQUESTS_COUNT) {
-        console.log("kpi dashboard count",action.payload)
         return {
           ...state,
           newRequestLoader: false,
@@ -348,7 +339,6 @@ import {
     }
     
     if (action.type === DISPLAY_UPCOMINGDELIVERIES_COUNT) {
-        console.log("kpi dashboard count",action.payload)
         return {
           ...state,
           upcomingDeliveryLoader: false,
@@ -378,7 +368,6 @@ import {
     }
     
     if (action.type === DISPLAY_DEPLOYEDPROJECTS_COUNT) {
-        console.log("kpi dashboard count",action.payload)
         return {
           ...state,
           deployedProjectsLoader: false,
@@ -412,7 +401,6 @@ import {
         const xaxis = action.payload.data.projectProductsCounts.map((id)=>{return id.productName})
         const yaxis = action.payload.data.projectProductsCounts.map((id)=>{return id.projectCount})
 
-        console.log("kpi dashboard chart:",action.payload.data.projectProductsCounts,xaxis,yaxis)
         return {
           ...state,
           KPIBoxLoding: false,
@@ -444,7 +432,6 @@ import {
     if (action.type === DISPLAY_BYMILESTONE_CHART) {
       const xaxis = action.payload.data.result.milestoneCounts.map((id)=>{return id.milestoneName})
         const yaxis = action.payload.data.result.milestoneCounts.map((id)=>{return id.count})
-        console.log("kpi dashboard mileStone",action.payload.data.projectMilestoneCounts,xaxis,yaxis)
         return {
           ...state,
           KPIBoxLoding: false,
@@ -478,7 +465,6 @@ import {
     if (action.type === DISPLAY_NEWPROJECTS_CHART) {
         const xaxis = action.payload.data.result.data.map((id)=>{return id.monthName})
         const yaxis = action.payload.data.result.data.map((id)=>{return id.projectCount})
-        console.log("kpi dashboard mileStone",action.payload.data.result.data.projectCount,xaxis,yaxis)
         return {
           ...state,
           KPIBoxLoding: false,
@@ -511,7 +497,6 @@ import {
     if (action.type === DISPLAY_DEPLOYEDPROJECTS_CHART) {
         const xaxis = action.payload.data.result.data.map((id)=>{return id.monthName})
         const yaxis = action.payload.data.result.data.map((id)=>{return id.projectCount})
-        console.log("kpi dashboard mileStone",action.payload.data.result.data.projectCount,xaxis,yaxis)
         return {
           ...state,
           KPIBoxLoding: false,
@@ -620,7 +605,6 @@ import {
     if (action.type === DISPLAY_PRODUCTS_FILTER) {
       const data = action.payload.data;
       const mapData = data.map((id)=>{return {value: id.id,label:id.name}})
-        console.log("kpi dashboard count",action.payload)
         return {
           ...state,
           KPIBoxLoding: false,
@@ -650,7 +634,6 @@ import {
     if (action.type === DISPLAY_TEAMS_FILTER) {
       const data = action.payload.data;
       const mapData = data.map((id)=>{return {value: id.id,label:id.name}})
-        console.log("kpi team filter list", data)
         return {
           ...state,
           KPIBoxLoding: false,
@@ -680,7 +663,6 @@ import {
     if (action.type === DISPLAY_TYPE_FILTER) {
       const data = action.payload.data;
       const mapData = data.map((id)=>{return {value: id.id,label:id.name}})
-        console.log("kpi team filter list", data)
         return {
           ...state,
           KPIBoxLoding: false,
@@ -709,7 +691,6 @@ import {
     if (action.type === DISPLAY_CHANNEL_FILTER) {
       const data = action.payload.data;
       const mapData = data.map((id)=>{return {value: id.id,label:id.name}})
-        console.log("kpi team filter list", data)
         return {
           ...state,
           KPIBoxLoding: false,
@@ -738,7 +719,6 @@ import {
     if (action.type === DISPLAY_SEGMENT_FILTER) {
       const data = action.payload.data;
       const mapData = data.map((id)=>{return {value: id.id,label:id.name}})
-        console.log("kpi team filter list", data)
         return {
           ...state,
           KPIBoxLoding: false,
@@ -767,7 +747,6 @@ import {
     if (action.type === DISPLAY_CATEGORY_FILTER) {
       const data = action.payload.data;
       const mapData = data.map((id)=>{return {value: id.id,label:id.name}})
-        console.log("kpi category filter list", data)
         return {
           ...state,
           KPIBoxLoding: false,

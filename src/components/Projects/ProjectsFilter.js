@@ -114,12 +114,10 @@ const ProjectsFilter = () => {
   // ];
 
   const ProjectPartnerSuggestions = projectFilterPartner.map((id) => {
-    console.log("check ProjectPartnerSuggestions",id)
     return { value: id.name, label: id.name };
   });
 
   const handleChange = (newValue, type) => {
-    console.log("search Team value", newValue, type);
 
     // handleChangeFilter({value: type.action === "clear"?"":type.name !== 'status' || type.name !== 'milestone'?typeof(newValue.value) === 'number'?newValue.label: newValue.value, type: type.name: ""})
     let multiFilter = "";
@@ -312,7 +310,7 @@ const ProjectsFilter = () => {
         // );
       }
       // handleChangeFilter({value: type.action === "clear" ? "" : "" , type: "sort"})
-    }else if(type.name === "milestone" || type.name === "tags"){
+    }else if(type.name === "milestoneids" || type.name === "tags"){
       newValue.map((id)=>{
         multiFilter = id.value + "," + multiFilter;
       })
@@ -530,7 +528,7 @@ const ProjectsFilter = () => {
             // onChange={setSelectedOption}
             onChange={(newValue, type) => handleChange(newValue, type)}
             onInputChange={(newValue, meta) =>
-              handleApiType(newValue, meta, "Platform")
+              handleApiType(newValue, meta, "PlatformWithOutCode")
             }
             // onInputChange={(newValue)=>setInputValue(newValue)}
             options={suggestions}
@@ -564,7 +562,7 @@ const ProjectsFilter = () => {
             onChange={(newValue, type) => handleChange(newValue, type)}
             options={ProjectMilestoneFilterList}
             placeholder={"Select"}
-            name="milestone"
+            name="milestoneids"
             isClearable
             isMulti
           /> 
