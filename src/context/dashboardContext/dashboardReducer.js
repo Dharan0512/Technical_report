@@ -520,12 +520,13 @@ import {
       if (action.type === DISPLAY_DEPLOYEDLIST_BEGIN){
         return {
             ...state,
-            KPIBoxLoding: true,
+            deployedListLoading: true,
             deployedDashboardList: [],
         };
     }
     
     if (action.type === DISPLAY_DEPLOYEDPROJECTS_LIST) {
+
         // const projectId = action.payload.data.result.map((id)=>{return id.projectId})
         // const type = action.payload.data.result.map((id)=>{return id.type})
         // const product = action.payload.data.result.map((id)=>{return id.product})
@@ -538,11 +539,13 @@ import {
         // console.log("Result Data:", action.payload.data);
         // console.log("Result Array:", action.payload.data.result);
         
-        // console.log("kpi dashboard mileStone",action.payload.data.result.data.projectCount,xaxis,yaxis)
+        console.log("kpi dashboard deployed",action.payload.data)
         return {
           ...state,
-          KPIBoxLoding: false,
-          deployedDashboardList: action.payload.data.result.data
+          deployedListLoading: false,
+          deployedDashboardList: action.payload.data.data.paginatedData,
+          deployedDashboardListCount: action.payload.data.data.datacount,
+          deployedDashboardListTotalCount: action.payload.data.count
           // D_PROJECTID: projectId,
           // D_TYPE: type,
           // D_PRODUCT: product,
@@ -557,7 +560,7 @@ import {
       if (action.type === DISPLAY_DEPLOYEDLIST_ERROR) {
         return {
           ...state,
-          KPIBoxLoding: false,
+          deployedListLoading: false,
           deployedDashboardList: [],
           showAlert: true,
           setColor: "red"
@@ -567,25 +570,27 @@ import {
       if (action.type === DISPLAY_UPCOMINGLIST_BEGIN){
         return {
             ...state,
-            KPIBoxLoding: true,
+            upCommingListLoading: true,
             upcommingDeliveriesList:[],
- 
         };
     }
 
 
       if (action.type === DISPLAY_UPCOMINGDELIVERY_LIST) {
+        console.log("upcomming delivery list",action.payload.data)
         return {
           ...state,
-          KPIBoxLoding: false,
-          upcommingDeliveriesList: action.payload.data.result.data
+          upCommingListLoading: false,
+          upcommingDeliveriesList: action.payload.data.data.upcomingdelivery_data,
+          upcommingDeliveriesListCount: action.payload.data.data.datacount,
+          upcommingDeliveriesListTotalCount: action.payload.data.count
         };
       }
 
       if (action.type === DISPLAY_UPCOMINGLIST_ERROR) {
         return {
           ...state,
-          KPIBoxLoding: false,
+          upCommingListLoading: false,
           upcommingDeliveriesList: [],
           showAlert: true,
           setColor: "red"

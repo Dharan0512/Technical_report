@@ -118,7 +118,11 @@ export const initialState = {
   deployedChartX: [],
   deployedChartY: [],
   deployedDashboardList:[],
+  deployedDashboardListCount: 0,
   upcommingDeliveriesList:[],
+  upcommingDeliveriesListCount: 0,
+  upCommingListLoading: false,
+  deployedListLoading: false,
   D_PROJECTID: {},
   D_TYPE: {},
   D_PRODUCT: {},
@@ -645,7 +649,7 @@ const DashboardProvider = ({ children }) => {
     }
   };
 
-  const getDeployedProjectsList = async (query = {}, range = "0-19") => {
+  const getDeployedProjectsList = async (query = {}, range = "0-4") => {
     console.log("Deployed projects month wise Viewer", query, range);
     dispatch({
       type: DISPLAY_DEPLOYEDLIST_BEGIN,//change here 
@@ -655,7 +659,7 @@ const DashboardProvider = ({ children }) => {
     try {
       const response = await axiosInstance.get(
         ediDashboardListApi.getDeployedProjectsList(), //change here from ediDashboard file
-        { params: query || {}, crossdomain: true }
+        { params: query || {}, crossdomain: true, headers: { range: range } }
       );
       let data = response.data;
       console.log("response dashboard", data, query, range);
@@ -679,7 +683,7 @@ const DashboardProvider = ({ children }) => {
     }
   };
 
-  const getUpcomingDeliveriesList = async (query = {}, range = "0-19") => {
+  const getUpcomingDeliveriesList = async (query = {}, range = "0-4") => {
     console.log("Deployed projects month wise Viewer", query, range);
     dispatch({
       type: DISPLAY_UPCOMINGLIST_BEGIN,//change here 
@@ -689,7 +693,7 @@ const DashboardProvider = ({ children }) => {
     try {
       const response = await axiosInstance.get(
         ediDashboardListApi.getUpcomingDeliveriesList(), //change here from ediDashboard file
-        { params: query || {}, crossdomain: true }
+        { params: query || {}, crossdomain: true, headers: { range: range } }
       );
       let data = response.data;
       console.log("response dashboard", data, query, range);
@@ -963,8 +967,10 @@ const getSegmentFilter = async () => {
       getBacklogMilestoneWise,
       getNewProjectsMonthWise,
       getDeployedProjectsMonthWise,
+
       getDeployedProjectsList,
       getUpcomingDeliveriesList,
+
       getProductsFilter,
       getTeamsFilter,
       getTypeFilter,

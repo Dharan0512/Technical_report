@@ -122,6 +122,14 @@ const ViewDashboardCopy = () => {
     upcomingDeliveryLoader,
     deployedProjectsLoader,
     handleDashboardChange,
+
+    upcommingDeliveriesListCount,
+    deployedDashboardListCount,
+    KPIBoxListLoading,
+    deployedDashboardListTotalCount,
+    upcommingDeliveriesListTotalCount,
+    upCommingListLoading,
+    deployedListLoading,
   } = useDashboardContext();
   
   const captureRef = useRef(null);
@@ -689,11 +697,14 @@ const ViewDashboardCopy = () => {
         </div>
         <div className="Table">
           <Row className="justify-content-center">
-            <Col>
               <Card>
                 <DashTable
-                  apiUrl={() => getDeployedProjectsList(dashboardFilterQuery)}
+                  apiUrl={(query,rangeValue) => getDeployedProjectsList(dashboardFilterQuery,rangeValue)}
                   dataList={deployedDashboardList}
+                  queryList={dashboardFilterQuery}
+                  dataListCount={deployedDashboardListCount}
+                  dataTotalListCount={deployedDashboardListTotalCount}
+                  loader={deployedListLoading}
                   project_id={D_PROJECTID}
                   type={D_TYPE}
                   product={D_PRODUCT}
@@ -712,12 +723,18 @@ const ViewDashboardCopy = () => {
                   }
                 />
               </Card>
-            </Col>
-            <Col>
+          </Row>
+        </div>
+           <div className="Table">
+          <Row className="justify-content-center">
               <Card>
                 <DashTable
-                  apiUrl={() => getUpcomingDeliveriesList(dashboardFilterQuery)}
+                  apiUrl={(query,rangeValue) => getUpcomingDeliveriesList(dashboardFilterQuery,rangeValue)}
+                  queryList={dashboardFilterQuery}
                   dataList={upcommingDeliveriesList}
+                  dataListCount={upcommingDeliveriesListCount}
+                  dataTotalListCount={upcommingDeliveriesListTotalCount}
+                  loader={upCommingListLoading}
                   project_id={U_PROJECTID}
                   type={U_TYPE}
                   product={U_PRODUCT}
@@ -736,7 +753,6 @@ const ViewDashboardCopy = () => {
                   }
                 />
               </Card>
-            </Col>
           </Row>
         </div>
       </Container>
