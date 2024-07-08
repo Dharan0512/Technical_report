@@ -337,7 +337,7 @@ const GanttChart = ({ data, context }) => {
         task.channel +
         `<br/> ${tagsSVG} ` +
         "<b>&nbsp; Tags: &nbsp; </b> " +
-        `<small>${task.tags?task.tags:"not set"}</small>`+
+        `<small>${task.tags?task.tags:"-"}</small>`+
         `<br/> ${prioritySVG} ` +
         "<b>&nbsp; Priority : &nbsp; </b>" +
         `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
@@ -381,7 +381,7 @@ const GanttChart = ({ data, context }) => {
         task.channel +
         `<br/> ${tagsSVG} ` +
         "<b>&nbsp; Tags: &nbsp; </b> " +
-        `<small>${task.tags?task.tags:"not set"}</small>`+
+        `<small>${task.tags?task.tags:"-"}</small>`+
         `<br/> ${prioritySVG} ` +
         "<b>&nbsp; Priority : &nbsp; </b>" +
         `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
@@ -417,7 +417,7 @@ const GanttChart = ({ data, context }) => {
         task.channel +
         `<br/> ${tagsSVG} ` +
         "<b>&nbsp; Tags: &nbsp; </b> " +
-        `<small>${task.tags?task.tags:"not set"}</small>`+
+        `<small>${task.tags?task.tags:"-"}</small>`+
         `<br/> ${prioritySVG} ` +
         "<b>&nbsp; Priority : &nbsp; </b>" +
         `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
