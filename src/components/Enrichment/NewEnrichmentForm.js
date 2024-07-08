@@ -581,7 +581,8 @@ const NewEnrichmentForm = ({ onClose }) => {
             },
           });
           setNoProducts(false);
-
+          // set as null if name is clear: 
+          setSelectedPlatform(null)
           // BUG
           clearPlatformDetailsById();
           setViewPlatformProductsState(false);
@@ -604,6 +605,8 @@ const NewEnrichmentForm = ({ onClose }) => {
           setPlatformCodeLabel("");
           setExisitingFormModal(false);
           setViewPlatformProductsState(false);
+          // set as null if name is clear: 
+          setSelectedPlatform(null)
           // BUG
           clearPlatformDetailsById();
           setExpandedRow(null);

@@ -6,6 +6,7 @@ import OnboardingTable from '../../components/CustomerOnboarding/OnboardingTable
 import { useBoardingContext } from '../../context/customerOnboardingContext/onBoardingContext';
 import { compareDates, formatDate, getNextDate, getPreviousDate } from '../../utils/formatedDates';
 import DatePicker from 'react-date-picker';
+import { useDashboardContext } from '../../context/dashboardContext/dashboardContext';
 
 const CustomerOnboarding = () => {
   const {displayAllOnboardingRequest,
@@ -23,6 +24,8 @@ const CustomerOnboarding = () => {
         onboardingStatusFilterSuggestionsList,
         onboardingFilterQuery
       } = useBoardingContext();
+
+  const {    handleDashboardQueryClear } = useDashboardContext()
 
   const partnerFilterOptions = onboardingPartnerFilterSuggestionsList.map((id)=>{return {value:id.customerName, label:id.customerName}})
   const partnerTypeFilterOptions = partnerTypeFilterSuggestionsList.map((id)=>{return {value:id.id,label:id.name}})
@@ -200,6 +203,7 @@ const CustomerOnboarding = () => {
   },[])
   useEffect(()=>{
     displayAllOnboardingRequest({userId:10001,...onboardingFilterQuery})
+    handleDashboardQueryClear();
   },[onboardingFilterQuery])
 
   return (

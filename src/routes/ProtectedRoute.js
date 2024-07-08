@@ -1,8 +1,4 @@
-import React,{useState,useEffect} from 'react'
-import {Routes, Route,useNavigate, Outlet } from 'react-router-dom';
-import {permissions} from './Roles';
-import { useLoginContext } from '../context/loginContext/loginContext';
-import { getLocalStorageItems } from '../components/Common/utils';
+import {useNavigate} from 'react-router-dom';
 // Assume you have a function getCurrentUserRole() that returns the current user's role
 // and a roles object as defined in the previous example
 

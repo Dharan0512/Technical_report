@@ -112,7 +112,45 @@ useEffect(() => {
         className="table card-table table-vcenter table-hover table-responsive"
         border={0}
         >
-          <TableHead props={projectHeaderConstant}/>
+        {/* <thead
+        style={{
+          position: "sticky",
+          top: "0",
+          zIndex: "9",
+          background: "transparent",
+        }}
+        id="header"
+      >
+        <tr role="row">
+          {projectHeaderConstant.map((data, index) => {
+            return <th key={index}
+            scope="col"
+            className="text-center sorting header"
+            tabIndex="0"
+            style={data === 'PROJECT_ID' ? { width: '12px', zIndex: 1 } : { zIndex: 0 }}
+            >{data}</th>;
+          })}
+        </tr>
+      </thead> */}
+
+        <thead
+        style={{
+          position: "sticky",
+          top: "0",
+          zIndex: "9",
+          background: "transparent",
+        }}
+        id="header"
+      >
+        <tr role="row">
+          <th style={{width: '9%'}} className="text-center">PROJECT_ID</th>
+          <th className="text-center" style={{width: '150px'}}>TYPE</th>
+          <th className="text-center" style={{width: '150px'}}>PRODUCT</th>
+          <th className="text-center" style={{width: '27%'}}>PARTNER</th>
+          <th className="text-center" style={{width: '150px'}}>STATUS</th>
+          <th className="text-center" style={{width: '150px'}}></th>
+        </tr>
+      </thead>
           {loader && (
           <thead>
             <tr>
@@ -120,7 +158,7 @@ useEffect(() => {
                 return (
                   <td key={index} className="px-2" style={{ zIndex: 1 }}>
                     {index ===
-                      Math.floor(projectHeaderConstant.length / 3) && (
+                      Math.floor(projectHeaderConstant.length / 2) && (
                       <div className="loader"></div>
                     )}
                   </td>

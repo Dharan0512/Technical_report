@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -20,7 +20,6 @@ import Description from "../../components/Roadmaps/DescriptionRoadmap";
 import Timeline from "../../components/Roadmaps/Timeline";
 import { Contact } from "../../components/Roadmaps/DescriptionRoadmap";
 import { useRoadmapContext } from "../../context/roadmapContext/roadmapContext";
-import {  Alert } from "../../components/Common/Alert";
 import ProjectTable from "../../components/Roadmaps/ProjectList/ProjectTable";
 
 const ViewRoadmap = () => {

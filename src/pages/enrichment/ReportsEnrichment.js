@@ -4,13 +4,15 @@ import { useEnrichmentContext } from '../../context/enrichmentContext/enrichment
 import { Card } from 'react-bootstrap'
 import EnrichmentReports from '../../components/Enrichment/EnrichmentReports'
 import StaticHeader from '../../components/Common/Title/StaticHeader'
+import { useDashboardContext } from '../../context/dashboardContext/dashboardContext'
 
 const ReportsEnrichment = () => {
 const {getEnrichmentTeams,getEnrichmentReportProduct,enrichmentFilterListOption} = useEnrichmentContext();
 
-
+const {handleDashboardQueryClear} = useDashboardContext()
 
   useEffect(()=>{
+      handleDashboardQueryClear()
       getEnrichmentReportProduct({range: "0-49"})
       enrichmentFilterListOption()
       getEnrichmentTeams()

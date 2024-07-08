@@ -71,7 +71,7 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading }) =>
         }
       },
       tooltip: {
-        enabled: true,
+        enabled: false,
         theme: 'dark',
         style: {
           fontSize: '14px'

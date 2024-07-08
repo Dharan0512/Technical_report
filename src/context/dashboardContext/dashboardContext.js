@@ -89,7 +89,8 @@ import {
   DISPLAY_CATEGORYFILTER_ERROR,
   
   HANDLE_FILTER_CHANGE,
-  HANDLE_FILTER_CHANGE_CLEAR
+  HANDLE_FILTER_CHANGE_CLEAR,
+  HANDLE_FILTER_ALL_CLEAR
 } from "./dashboardAction.js"
 
 import dashboardReducer from "./dashboardReducer.js";
@@ -188,6 +189,12 @@ const DashboardProvider = ({ children }) => {
         payload: { [action.name]: value },
       });
     }
+  }
+
+  const handleDashboardQueryClear = ()=>{
+     dispatch({
+        type: HANDLE_FILTER_ALL_CLEAR
+      });
   }
 
   // const handleDashboardChangeClear = (action)=>{
@@ -949,7 +956,8 @@ const getSegmentFilter = async () => {
       getChannelFilter,
       getSegmentFilter,
       getCategoryFilter,
-      handleDashboardChange
+      handleDashboardChange,
+      handleDashboardQueryClear
     }),
     [
       state,
@@ -977,7 +985,8 @@ const getSegmentFilter = async () => {
       getChannelFilter,
       getSegmentFilter,
       getCategoryFilter,
-      handleDashboardChange
+      handleDashboardChange,
+      handleDashboardQueryClear
     ]
   );
   return (

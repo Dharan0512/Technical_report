@@ -6,9 +6,11 @@ import { useLocation} from 'react-router-dom'
 import PartnerFilter from '../../components/Partners/PartnerFilter'
 import { getUserId } from '../../components/Common/utils/localStorage'
 import PartnerInputFilter from '../../components/Partners/PartnerInputFilter'
+import { useDashboardContext } from '../../context/dashboardContext/dashboardContext'
 const Partners = () => {
   const location = useLocation()
   const {segmentFilterSuggestionsList,getSegmentFilterList,projectsFilterQuery,handlePartnersChange,displayAllParntersList,categoryFilterSuggestionsList,getCategoriesFilterList,getPartnersFilterList,partnerFilterSuggestionsList} = usePartnerContext()
+  const {handleDashboardQueryClear} = useDashboardContext()
   const partnerFilter = partnerFilterSuggestionsList.map((id)=>{return {value: id.name,label:id.name}})
   const categoriesFilter = categoryFilterSuggestionsList.map((id)=>{return {value:id.id,label:id.name}})
   const segmentFilter = segmentFilterSuggestionsList.map((id)=>{return {value:id.id,label:id.name}})
@@ -92,6 +94,7 @@ const Partners = () => {
       }
   }
   useEffect(()=>{
+      handleDashboardQueryClear()
       getPartnersFilterList({userId:getUserId()})
       getCategoriesFilterList()
       displayAllParntersList()

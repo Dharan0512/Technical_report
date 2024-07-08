@@ -87,11 +87,19 @@ import {
 
   HANDLE_FILTER_CHANGE,
   HANDLE_FILTER_CHANGE_CLEAR,
+  HANDLE_FILTER_ALL_CLEAR
 } from "./dashboardAction";
 
   
   const dashboardReducer = (state, action) => {
 
+    if(action.type === HANDLE_FILTER_ALL_CLEAR){
+      return {
+        ...state,
+        dashboardFilterQuery: {},
+      }
+    }
+    
     if(action.type === HANDLE_FILTER_CHANGE){
       const key = Object.keys(action.payload)
       const value = action.payload[key].value

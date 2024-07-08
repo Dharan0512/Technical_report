@@ -1,6 +1,12 @@
 import React from 'react';
 import Button from 'react-bootstrap/Button';
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext';
+import { toast } from 'react-toastify';
+
+const AUTOCLOSE = 3000;
+const notifyError = (str) => {
+  toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
 const FilterButton = () => {
     const {
         getAllBacklogCount,
@@ -23,21 +29,46 @@ const FilterButton = () => {
       } = useDashboardContext();
 
     const handleApiTrigger = ()=>{
-        getAllBacklogCount(dashboardFilterQuery);
-        getAllToBeStartedCount(dashboardFilterQuery);
-        getAllInProgressCount(dashboardFilterQuery);
-        getAllCancelledCount(dashboardFilterQuery);
-        getAllBlockedCount(dashboardFilterQuery);
-        getAllNoUpdateCount(dashboardFilterQuery);
-        getAllNewRequestCount(dashboardFilterQuery);
-        getAllUpcomingDeliveriesCount(dashboardFilterQuery);
-        getAllDeployedCount(dashboardFilterQuery);
-        getBacklogMilestoneWise(dashboardFilterQuery);
-        getBacklogProductWiseCount(dashboardFilterQuery);
-        getNewProjectsMonthWise(dashboardFilterQuery);
-        getDeployedProjectsMonthWise(dashboardFilterQuery);
-        getDeployedProjectsList(dashboardFilterQuery);
-        getUpcomingDeliveriesList(dashboardFilterQuery);
+        console.log("dashbaordFilterQuery:", dashboardFilterQuery)
+        if(dashboardFilterQuery.Month){
+            if(dashboardFilterQuery.Year){
+
+                getAllBacklogCount(dashboardFilterQuery);
+                getAllToBeStartedCount(dashboardFilterQuery);
+                getAllInProgressCount(dashboardFilterQuery);
+                getAllCancelledCount(dashboardFilterQuery);
+                getAllBlockedCount(dashboardFilterQuery);
+                getAllNoUpdateCount(dashboardFilterQuery);
+                getAllNewRequestCount(dashboardFilterQuery);
+                getAllUpcomingDeliveriesCount(dashboardFilterQuery);
+                getAllDeployedCount(dashboardFilterQuery);
+                getBacklogMilestoneWise(dashboardFilterQuery);
+                getBacklogProductWiseCount(dashboardFilterQuery);
+                getNewProjectsMonthWise(dashboardFilterQuery);
+                getDeployedProjectsMonthWise(dashboardFilterQuery);
+                getDeployedProjectsList(dashboardFilterQuery);
+                getUpcomingDeliveriesList(dashboardFilterQuery);
+            }else{
+                console.error("Year is mandatory for month filter");
+                notifyError("Year is mandatory for month filter");
+            }
+        }else if(!dashboardFilterQuery.Month){
+                getAllBacklogCount(dashboardFilterQuery);
+                getAllToBeStartedCount(dashboardFilterQuery);
+                getAllInProgressCount(dashboardFilterQuery);
+                getAllCancelledCount(dashboardFilterQuery);
+                getAllBlockedCount(dashboardFilterQuery);
+                getAllNoUpdateCount(dashboardFilterQuery);
+                getAllNewRequestCount(dashboardFilterQuery);
+                getAllUpcomingDeliveriesCount(dashboardFilterQuery);
+                getAllDeployedCount(dashboardFilterQuery);
+                getBacklogMilestoneWise(dashboardFilterQuery);
+                getBacklogProductWiseCount(dashboardFilterQuery);
+                getNewProjectsMonthWise(dashboardFilterQuery);
+                getDeployedProjectsMonthWise(dashboardFilterQuery);
+                getDeployedProjectsList(dashboardFilterQuery);
+                getUpcomingDeliveriesList(dashboardFilterQuery);
+        }
     }
 
 

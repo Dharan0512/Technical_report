@@ -35,6 +35,7 @@ import SkeletonLoading from "../../components/Common/SkeletonLoading";
 const ViewDashboardCopy = () => {
   //declarations
   const {
+    handleDashboardQueryClear,
     getAllBacklogCount,
     getAllToBeStartedCount,
     getAllInProgressCount,

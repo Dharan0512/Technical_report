@@ -7,11 +7,14 @@ import { Card, Container } from 'react-bootstrap'
 import CreateForm from '../../components/Roadmaps/CreateForm'
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 import EnrichmentFilter2 from '../../components/Enrichment/EnrichmentFilter2'
+import { useDashboardContext } from '../../context/dashboardContext/dashboardContext'
 const Enrichment = () => {
   const location = useLocation()
   const {handleEnrichmentProductsClear,handleAPCodeClear,handleEnrichmentRequestIDDataClear} = useEnrichmentContext()
+    const {    handleDashboardQueryClear } = useDashboardContext()
   useEffect(()=>{
     if(location.pathname === "/v2/enrichment"){
+      handleDashboardQueryClear()
       handleEnrichmentRequestIDDataClear()
       handleAPCodeClear()
       handleEnrichmentProductsClear()
