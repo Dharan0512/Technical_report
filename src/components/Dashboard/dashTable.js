@@ -5,6 +5,7 @@ import usePagination from "../../CustomHooks/usePagination";
 import { Link } from "react-router-dom";
 import { IconEye } from "@tabler/icons-react";
 import TableHead from "../Common/Tables/TableHead";
+import { handleStatus } from "../Enrichment/utils";
 
 const DashTable = ({
   apiUrl,
@@ -203,7 +204,7 @@ useEffect(() => {
                   {item.partner}
                   </td>
                   <td className="text-center border-end">
-                  {item.status}
+                  {handleStatus(item.status)}
                   </td>
                   <td className="text-center">
                     <Link

@@ -49,6 +49,13 @@ const handleStatus = (data)=>{
           </>
         )
         break;
+      case "In-Progress":
+        return(
+          <>
+            <span class="status status-yellow"><small>{data}</small></span>
+          </>
+        )
+        break;
       case "Completed":
         return(
           <>
