@@ -736,9 +736,10 @@ const DashboardProvider = ({ children }) => {
     try {
       const response = await axiosInstance.get(
         ediDashboardFilterApi.getProductsFilter(), //change here from ediDashboard file
-        { params: query || {}, crossdomain: true }
+        { params: {IsEDI:"Y"}, crossdomain: true }
       );
-      let data = response.data;
+      let products = response.data;
+      const data = products.filter(obj => obj.hasOwnProperty('parentId')) 
       console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_PRODUCTS_FILTER,//change here 

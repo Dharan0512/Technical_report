@@ -207,7 +207,7 @@ useEffect(() => {
                   </td>
                   <td className="text-center">
                     <Link
-                      to={`https://niya-uat.cma-cgm.com/projects/show/${item.id}`}
+                      to={`https://niya-uat.cma-cgm.com/projects/show/${item.projectId}`}
                       target="_blank"
                       >
                        <IconEye color="darkblue"/>
