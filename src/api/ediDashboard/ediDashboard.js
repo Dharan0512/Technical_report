@@ -25,6 +25,9 @@ export const ediDashboardKPIApi = {
     },
     getAllDeployedCount : (urlId)=> {
         return `api/dashboard/deployedCount`
+    },
+    getAllUATCount : ()=>{
+        return `api/dashboard/uatCount`
     }
 }
 
@@ -58,7 +61,8 @@ export const ediDashboardListApi = {
 //the filters need to fix it in index or somewhere cuz this is related to the projects module
 export const ediDashboardFilterApi = {
     getProductsFilter : (urlId)=> {
-        return `api/dashboard/productsFilter`
+        // return `api/dashboard/productsFilter`
+        return `api/projects/products`
     },
     getTeamsFilter : (urlId)=> {
         return `api/dashboard/teamsFilter`

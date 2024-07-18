@@ -347,7 +347,7 @@ const ViewDashboardCopy = () => {
         </Col>
       </Row>
 
-      <Container>
+      {/* <Container> */}
         <div>
           <Row className="Filters">
             <Col className="Year">
@@ -424,6 +424,118 @@ const ViewDashboardCopy = () => {
               />
             </Col>
           </Row>
+           <Row className="kpiBox new-request-hightlighter">
+             <Col xs={1} style={{width: "12%"}} className="border-box">
+              {/* <Card> */}
+              <KpiBox
+                apiUrl={() => getAllNewRequestCount(dashboardFilterQuery)}
+                data={newRequestCount}
+                heading="New Requests"
+                icon={
+                  <IconPlaylistAdd
+                    color="#003FB9"
+                    size={20}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  />
+                }
+                loader={newRequestLoader}
+                minHeight={true}
+              />
+              {/* </Card> */}
+            </Col>
+            {/* new request line chart */}
+            <Col className="border-box">
+              <Card>
+                <div
+                  style={{
+                    position: "relative",
+                    marginLeft: "15px",
+                    marginTop: "5px",
+                  }}
+                >
+                  <IconBrandJuejin
+                    color="#002FA8"
+                    size={19} // Adjust icon size
+                    style={{ position: "absolute", top: "3px", left: "-5px" }}
+                  />
+                  <h3 style={{ marginLeft: "15px", fontSize: "12px" }}>
+                    Monthly Progression - New Requests
+                  </h3>
+                </div>
+                <LineChart
+                  apiUrl={() => getNewProjectsMonthWise(dashboardFilterQuery)}
+                  Xaxis={newProjectsChartX}
+                  Yaxis={newProjectsChartY}
+                />
+              </Card>
+            </Col>
+             <Col xs={1} style={{width: "12%"}}>
+              {/* <Card> */}
+              <KpiBox
+                apiUrl={() => getAllDeployedCount(dashboardFilterQuery)}
+                data={deployedProjectsCount}
+                heading="Deployed Projects"
+                icon={
+                  <IconBrowserCheck
+                    color="#348746"
+                    size={19}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  />
+                }
+                loader={deployedProjectsLoader}
+                minHeight={true}
+              />
+              {/* </Card> */}
+            </Col>
+            {/* deployed projects line chart */}
+            <Col>
+              <Card>
+                <div
+                  style={{
+                    position: "relative",
+                    marginLeft: "15px",
+                    marginTop: "5px",
+                  }}
+                >
+                  <IconBrandCodepen
+                    color="#348746"
+                    size={19} // Adjust icon size
+                    style={{ position: "absolute", top: "3px", left: "-5px" }}
+                  />
+                  <h3 style={{ marginLeft: "15px", fontSize: "12px" }}>
+                    Monthly Progression - Deployed Projects
+                  </h3>
+                </div>
+                <LineChart
+                  apiUrl={() =>
+                    getDeployedProjectsMonthWise(dashboardFilterQuery)
+                  }
+                  Xaxis={deployedChartX}
+                  Yaxis={deployedChartY}
+                />
+              </Card>
+            </Col>
+            <Col xs={1} style={{width: "12%"}}>
+              {/* <Card> */}
+              <KpiBox
+                apiUrl={() =>
+                  getAllUpcomingDeliveriesCount(dashboardFilterQuery)
+                }
+                data={upcomingDeliveryCount}
+                heading="Upcoming Delivery"
+                icon={
+                  <IconDeviceDesktopCheck
+                    color="#6100FF"
+                    size={17}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  />
+                }
+                loader={upcomingDeliveryLoader}
+                minHeight={true}
+              />
+              {/* </Card> */}
+            </Col>
+          </Row>
           <Row className="kpiBox">
             <Col>
               {/* <Card> */}
@@ -493,23 +605,24 @@ const ViewDashboardCopy = () => {
               />
               {/* </Card> */}
             </Col>
-            <Col>
-              {/* <Card> */}
-              <KpiBox
-                apiUrl={() => getAllCancelledCount(dashboardFilterQuery)}
-                data={cancelledCount}
-                heading="Cancelled"
-                icon={
-                  <IconBan
-                    color="#E20101"
-                    size={17}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={cancelledLoader}
-              />
               {/* </Card> */}
-            </Col>
+                <Col>
+                  {/* <Card> */}
+                  <KpiBox
+                    apiUrl={() => getAllNewRequestCount(dashboardFilterQuery)}
+                    data={newRequestCount}
+                    heading="In UAT"
+                    icon={
+                      <IconPlaylistAdd
+                        color="#003FB9"
+                        size={20}
+                        style={{ marginTop: "-3px", marginRight: "3px" }}
+                      />
+                    }
+                    loader={newRequestLoader}
+                  />
+                  {/* </Card> */}
+                </Col>
             <Col>
               {/* <Card> */}
               <KpiBox
@@ -518,68 +631,31 @@ const ViewDashboardCopy = () => {
                 heading="No Update"
                 icon={
                   <IconEditCircleOff
-                    color="#C53B00"
-                    size={16}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  color="#C53B00"
+                  size={16}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
                   />
                 }
                 loader={noUpdateLoader}
               />
               {/* </Card> */}
             </Col>
-            <Col>
-              {/* <Card> */}
-              <KpiBox
-                apiUrl={() => getAllNewRequestCount(dashboardFilterQuery)}
-                data={newRequestCount}
-                heading="New Requests"
-                icon={
-                  <IconPlaylistAdd
-                    color="#003FB9"
-                    size={20}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={newRequestLoader}
-              />
-              {/* </Card> */}
-            </Col>
-            <Col>
-              {/* <Card> */}
-              <KpiBox
-                apiUrl={() =>
-                  getAllUpcomingDeliveriesCount(dashboardFilterQuery)
-                }
-                data={upcomingDeliveryCount}
-                heading="Upcoming Delivery"
-                icon={
-                  <IconDeviceDesktopCheck
-                    color="#6100FF"
-                    size={17}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={upcomingDeliveryLoader}
-              />
-              {/* </Card> */}
-            </Col>
-            <Col>
-              {/* <Card> */}
-              <KpiBox
-                apiUrl={() => getAllDeployedCount(dashboardFilterQuery)}
-                data={deployedProjectsCount}
-                heading="Deployed Projects"
-                icon={
-                  <IconBrowserCheck
-                    color="#348746"
-                    size={19}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={deployedProjectsLoader}
-              />
-              {/* </Card> */}
-            </Col>
+              <Col>
+                    {/* <Card> */}
+                <KpiBox
+                      apiUrl={() => getAllCancelledCount(dashboardFilterQuery)}
+                      data={cancelledCount}
+                      heading="Cancelled"
+                      icon={
+                        <IconBan
+                          color="#E20101"
+                          size={17}
+                          style={{ marginTop: "-3px", marginRight: "3px" }}
+                        />
+                      }
+                      loader={cancelledLoader}
+                    />
+                  </Col>
           </Row>
         </div>
         <div className="ColumnChart">
@@ -756,7 +832,7 @@ const ViewDashboardCopy = () => {
               </Card>
           </Row>
         </div>
-      </Container>
+      {/* </Container> */}
     </div>
   );
 };

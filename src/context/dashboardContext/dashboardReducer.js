@@ -87,7 +87,11 @@ import {
 
   HANDLE_FILTER_CHANGE,
   HANDLE_FILTER_CHANGE_CLEAR,
-  HANDLE_FILTER_ALL_CLEAR
+  HANDLE_FILTER_ALL_CLEAR,
+
+  DISPLAY_INUAT_BEGIN,
+  DISPLAY_INUAT_SUCCESS,
+  DISPLAY_INUAT_ERROR
 } from "./dashboardAction";
 
   
@@ -142,6 +146,27 @@ import {
     };
     }
 
+    if(action.type === DISPLAY_INUAT_BEGIN){
+      return{
+        ...state,
+        inUATLoader: true,
+        inUATCount: {},
+      }
+    }
+    if(action.type === DISPLAY_INUAT_SUCCESS){
+      return{
+        ...state,
+        inUATLoader: false,
+        inUATCount: action.payload.data 
+      }
+    }
+    if(action.type === DISPLAY_INUAT_ERROR){
+      return{
+        ...state,
+        inUATLoader: false,
+        inUATCount: {},
+      }
+    }
     if (action.type === DISPLAY_BACKLOG_COUNT_BEGIN){
         return {
             ...state,

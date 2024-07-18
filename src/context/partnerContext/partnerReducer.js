@@ -45,7 +45,6 @@ const partnerReducer = (state, action) => {
       value = action.payload[key].map((id) => id.value).join(",");
     }
     //   const value = action.payload[key].value
-    console.log("handle filter reducer", action.payload, key, value);
     return {
       ...state,
       projectsFilterQuery: {
@@ -59,7 +58,6 @@ const partnerReducer = (state, action) => {
       const key = Object.keys(action.payload)[0];
       let queryList = { ...state.projectsFilterQuery };
       const { [key]: removedKey, ...updatedObj } = queryList;
-      console.log("handle filter reducer clear", action.payload, key,updatedObj);
 
     return {
       ...state,
@@ -68,7 +66,6 @@ const partnerReducer = (state, action) => {
   }
 
   if(action.type === HANDLE_INPUT_CHANGE){
-    console.log("handle input change reducer:",action.payload)
     const key=Object.keys(action.payload)  
     return{
       ...state,
@@ -79,7 +76,6 @@ const partnerReducer = (state, action) => {
     }
   }
   if (action.type === GET_ALL_PARTNERS_LIST_BEGIN) {
-    console.log("partners loader:", action.payload.data);
     return {
       ...state,
       isPartnerListLoading: true,
@@ -89,7 +85,6 @@ const partnerReducer = (state, action) => {
   }
 
   if (action.type === GET_ALL_PARTNERS_LIST) {
-    console.log("reducer partners list:", action.payload);
     return {
       ...state,
       isPartnerListLoading: false,
@@ -177,7 +172,6 @@ const partnerReducer = (state, action) => {
     }
   }
   if(action.type===CREATE_NEW_PARTNER_ERROR){
-    console.log("error msg in reducer",action.payload)
     return{
       ...state,
       isPartnerCreationLoading:false,
@@ -195,7 +189,6 @@ const partnerReducer = (state, action) => {
     }
   }
   if(action.type ===   GET_PARTNER_FILTER_OPTIONS_SUCCESS){
-    console.log("partnerAutoSuggestionList reducer:",action.payload.data)
     return{
       ...state,
       isSuggestionListLoading: false,

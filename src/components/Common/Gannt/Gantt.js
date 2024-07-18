@@ -66,6 +66,8 @@ const GanttChart = ({ data, context }) => {
       return {
         id: id.id,
         team: id.team,
+        title: id.title,
+        projectId: id.projectId,
         // text: id.partnerName.length > 12 ? id.partnerName.slice(0,20)+"...":id.partnerName,
         text: id.partnerName,
         fullPartnerName: id.partnerName,
@@ -177,6 +179,38 @@ const GanttChart = ({ data, context }) => {
     // gantt.config.fit_tasks = true;
     // gantt.config.show_tasks_outside_timescale = true;
     gantt.config.bar_height = 30;
+    // enableing horzontal scroll bar
+    gantt.config.layout = {
+    css: "gantt_container",
+    rows:[
+        {
+            view: "scrollbar", 
+            id:"scrollHor"
+        },
+
+        {
+           cols: [
+            {
+              // the default grid view  
+              view: "grid",  
+              scrollX:"scrollHor", 
+              scrollY:"scrollVer"
+            },
+            { resizer: true, width: 1 },
+            {
+              // the default timeline view
+              view: "timeline", 
+              scrollX:"scrollHor", 
+              scrollY:"scrollVer"
+            },
+            {
+              view: "scrollbar", 
+              id:"scrollVer"
+            }
+        ]},
+    ]
+}
+// horizontal scroll bar end
     gantt.plugins({
       tooltip: true,
       marker: true,
@@ -316,6 +350,8 @@ const GanttChart = ({ data, context }) => {
 </svg>`;
     let projectCountSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-network"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 9a6 6 0 1 0 12 0a6 6 0 0 0 -12 0"/><path d="M12 3c1.333 .333 2 2.333 2 6s-.667 5.667 -2 6"/><path d="M12 3c-1.333 .333 -2 2.333 -2 6s.667 5.667 2 6"/><path d="M6 9h12"/><path d="M3 20h7"/><path d="M14 20h7"/><path d="M10 20a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M12 15v3"/></svg>`
     let tagsSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-tag"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3z"/></svg>`
+    let projectIdSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-id-badge-2"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 12h3v4h-3z"/><path d="M10 6h-6a1 1 0 0 0 -1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1 -1v-12a1 1 0 0 0 -1 -1h-6"/><path d="M10 3m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z"/><path d="M14 16h2"/><path d="M14 12h4"/></svg>`
+    let titleSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-info"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/><path d="M11 14h1v4h1"/><path d="M12 11h.01"/></svg>`
     if (setDelayedStatus === "Yes") {
       return (
         '<h2 class="text-secondary">' +
@@ -324,6 +360,12 @@ const GanttChart = ({ data, context }) => {
          `<b/><h4 class="text-red"> ${task.product} </h4>` +
         "</span></h2>" +
         countryDiv +
+        `<br/>${projectIdSVG}` +
+          `<b>&nbsp; ProjectId: &nbsp; </b>` +
+          `\t\t\t\t\t\t<span>${task.projectId}</span>` +
+          `<br/>${titleSVG}` +
+          `<b>&nbsp; Title: &nbsp; </b>` +
+          `\t\t\t\t\t\t<span>${task.title?task.title:"-"}</span>` +
         `<br/>${delayedSVG}` +
         "<b>&nbsp; Delayed: &nbsp;</b>" +
         `<span>${setDelayedStatus}</span>` +
@@ -370,6 +412,12 @@ const GanttChart = ({ data, context }) => {
         `<b/><h4 class="text-red"> ${task.product} </h4>` +
         "</span></h2>" +
         countryDiv +
+        `<br/>${projectIdSVG}` +
+          `<b>&nbsp; ProjectId: &nbsp; </b>` +
+          `\t\t\t\t\t\t<span>${task.projectId}</span>` +
+        `<br/>${titleSVG}` +
+          `<b>&nbsp; Title: &nbsp; </b>` +
+          `\t\t\t\t\t\t<span>${task.title?task.title:"-"}</span>` +
         `<br/>${delayedSVG}` +
         `<b> &nbsp;To be started: &nbsp;</b>` +
         `<span>Yes</span>` +
@@ -401,7 +449,45 @@ const GanttChart = ({ data, context }) => {
         carrierResult
       );
       // if delayed and isDelayInStart is equal to true write the else if BUG
-    } else {
+    }
+    // else if(task?.title){
+    //   return(
+    //   '<h2 class="text-primary">' +
+    //     task.text +
+    //     // ' <span class="text-red">|</span> <span class="text-secondary">' +
+    //     `<b/><h4 class="text-red"> ${task.product} </h4>` +
+    //     "</span></h2>" +
+    //     countryDiv +
+    //     `<br/>${setStatusSVG}` +
+    //     `<b> &nbsp; Title: ${task.title?task.title: '-'}</b>`
+    //     `<b>&nbsp; Status: &nbsp; </b>` +
+    //     `\t\t\t\t\t\t<span style="color: ${setStatusColor}">${task.status}</span>` +
+    //      `<br/>${projectCountSVG}` +
+    //     "<b>&nbsp; Channel type: &nbsp; </b> " +
+    //     task.channel +
+    //     `<br/> ${tagsSVG} ` +
+    //     "<b>&nbsp; Tags: &nbsp; </b> " +
+    //     `<small>${task.tags?task.tags:"-"}</small>`+
+    //     `<br/> ${prioritySVG} ` +
+    //     "<b>&nbsp; Priority : &nbsp; </b>" +
+    //     `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
+    //     // priority +
+    //     // `${task.status === "On-Hold"?`<b class="cleared>${task.status}</b>`:""}` +
+    //     `<br/>${startDateSVG}` +
+    //     "<b>&nbsp; Start date : &nbsp; </b> " +
+    //     gantt.templates.tooltip_date_format(start) +
+    //     `<br/>${endDateSVG}` +
+    //     "<b>&nbsp; End date : &nbsp; </b> " +
+    //     gantt.templates.tooltip_date_format(end) +
+    //     // `<br/>${projectCountSVG}` +
+    //     // "<b>&nbsp; Project Count : &nbsp; </b> " +
+    //     // task.projectCount +
+    //     `<br/> ${carrierSVG} ` +
+    //     "<b>&nbsp; Carriers : &nbsp; </b> " +
+    //     carrierResult
+    //   )
+    // } 
+    else {
       return (
         '<h2 class="text-primary">' +
         task.text +
@@ -409,10 +495,16 @@ const GanttChart = ({ data, context }) => {
         `<b/><h4 class="text-red"> ${task.product} </h4>` +
         "</span></h2>" +
         countryDiv +
+        `<br/>${projectIdSVG}` +
+          `<b>&nbsp; ProjectId: &nbsp; </b>` +
+          `\t\t\t\t\t\t<span>${task.projectId}</span>` +
+        `<br/>${titleSVG}` +
+          `<b>&nbsp; Title: &nbsp; </b>` +
+          `\t\t\t\t\t\t<span>${task.title?task.title:"-"}</span>` +
         `<br/>${setStatusSVG}` +
-        `<b>&nbsp; Status: &nbsp; </b>` +
-        `\t\t\t\t\t\t<span style="color: ${setStatusColor}">${task.status}</span>` +
-         `<br/>${projectCountSVG}` +
+          `<b>&nbsp; Status: &nbsp; </b>` +
+          `\t\t\t\t\t\t<span style="color: ${setStatusColor}">${task.status}</span>` +
+        `<br/>${projectCountSVG}` +
         "<b>&nbsp; Channel type: &nbsp; </b> " +
         task.channel +
         `<br/> ${tagsSVG} ` +

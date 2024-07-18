@@ -253,7 +253,8 @@ return (
                         <td>
                             <small>{data.ip}</small>
                         </td>
-                        <td  data-bs-toggle="tooltip"
+                        <td  
+                        data-bs-toggle="tooltip"
                         data-bs-placement="top"
                         title={data.createdBy}
                         style={{ position:'relative'}}>

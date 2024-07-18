@@ -118,7 +118,7 @@ const ProjectProvider = ({children})=>{
 
       // const type = projectTypeResponse.data;
       // const priorities = projectPriorities.data;
-      const allProductsList = projectProducts.data;
+      const products = projectProducts.data;
       // const channel = projectChannel.data;
       // const status = projectStatus.data;
       const roadmapStatuses = roadmapStatus.data;
@@ -132,7 +132,7 @@ const ProjectProvider = ({children})=>{
       // const messageType = projectMessageType.data
       // const weather = projectWeather.data
       
-       const products = allProductsList.filter(obj => obj.hasOwnProperty('parentId')) 
+       const parentIdProducts = products.filter(obj => obj.hasOwnProperty('parentId')) 
       
       // console.log("filters context", roadmapStatuses.data,"product list",products)
       dispatch({

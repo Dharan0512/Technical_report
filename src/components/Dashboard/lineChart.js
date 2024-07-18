@@ -2,7 +2,7 @@ import { useDashboardContext } from '../../context/dashboardContext/dashboardCon
 import React, { useState, useEffect } from 'react';
 import ReactApexChart from 'react-apexcharts';
 
-const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading }) =>
+const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor }) =>
 {
   // const {projectsMonthWiseState} = useDashboardContext()
   const chartData = {
@@ -12,7 +12,8 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading }) =>
     }],
     options: {
       chart: {
-        height: 400,
+        background: bgColor?bgColor:"#ffff",
+        height: '100px',
         type: 'line',
         toolbar: {
           show: true,
@@ -46,7 +47,9 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading }) =>
         borderColor: '#e0e0e0'
       },
       xaxis: {
-        categories: Xaxis === undefined ? [] : Xaxis,
+        // categories: Xaxis === undefined ? [] : Xaxis,
+        categories: ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"],
+
         labels: {
           rotate: -45,
           style: {
@@ -74,7 +77,7 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading }) =>
         enabled: false,
         theme: 'dark',
         style: {
-          fontSize: '14px'
+          fontSize: '10px'
         }
       },
       zoom: {
@@ -90,13 +93,15 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading }) =>
 
 
   return (
-    <div>
+    <div className='highlight-before'>
       <div style={{ alignContent: "middle", fontSize: "13px" }}>
-        <h6>{icon}
-          {heading}</h6>
+        <h6>
+          {icon}
+          {heading}
+          </h6>
       </div>
       <div id="chart">
-        <ReactApexChart options={chartData.options} series={chartData.series} type="line" height={350} />
+        <ReactApexChart options={chartData.options} series={chartData.series} type="line" height={150} />
       </div>
       <div id="html-dist"></div>
     </div>

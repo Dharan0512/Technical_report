@@ -90,7 +90,11 @@ import {
   
   HANDLE_FILTER_CHANGE,
   HANDLE_FILTER_CHANGE_CLEAR,
-  HANDLE_FILTER_ALL_CLEAR
+  HANDLE_FILTER_ALL_CLEAR,
+
+  DISPLAY_INUAT_BEGIN,
+  DISPLAY_INUAT_SUCCESS,
+  DISPLAY_INUAT_ERROR
 } from "./dashboardAction.js"
 
 import dashboardReducer from "./dashboardReducer.js";
@@ -161,7 +165,9 @@ export const initialState = {
   noUpdateLoader: false,
   newRequestLoader: false,
   upcomingDeliveryLoader: false,
-  deployedProjectsLoader: false
+  deployedProjectsLoader: false,
+  inUATLoader: false,
+  inUATCount: {},
 };
 
 const localhost = "http://localhost:4000";
@@ -442,6 +448,40 @@ const DashboardProvider = ({ children }) => {
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_NEWREQUESTS_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getAllInUATCount = async (query = {}, range = "0-19") => {
+    console.log("Upcoming Deliveries Viewer", query, range);
+    dispatch({
+      type: DISPLAY_INUAT_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardKPIApi.getAllUATCount(), //change here from ediDashboard file
+        { params: query || {}, crossdomain: true }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_INUAT_SUCCESS,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_INUAT_ERROR,//change here 
         payload: {
           ...state,
           errorMsg,
@@ -943,6 +983,7 @@ const getSegmentFilter = async () => {
       getAllCancelledCount,
       getAllNoUpdateCount,
       getAllNewRequestCount,
+      getAllInUATCount,
       getAllUpcomingDeliveriesCount,
       getAllDeployedCount,
       getBacklogProductWiseCount,
@@ -970,6 +1011,7 @@ const getSegmentFilter = async () => {
       getAllCancelledCount,
       getAllNoUpdateCount,
       getAllNewRequestCount,
+      getAllInUATCount,
       getAllUpcomingDeliveriesCount,
       getAllDeployedCount,
       getBacklogProductWiseCount,

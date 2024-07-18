@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import SkeletonLoading from "../Common/SkeletonLoading";
 import { Card } from "react-bootstrap";
 
-const KpiBox = ({ apiUrl, heading, icon, data, loader = false }) => {
+const KpiBox = ({ apiUrl, heading, icon, data, loader = false,minHeight,bgColor }) => {
   const [currentTotal, setCurrentTotal] = useState(null);
   const [totalDifference, setTotalDifference] = useState(null);
   const [color, setColor] = useState(null);
@@ -46,22 +46,29 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false }) => {
   return (
     <>
       {loader ? (
-        <SkeletonLoading count={1} height={135} width={128} baseColor={"white"} />
+        <SkeletonLoading count={1} height={minHeight ? 226 : 134} width={minHeight ? 156 : 186 } baseColor={"white"} />
       ) : (
-        <Card>
-          <div style={{ textAlign: "center" }}>
+          <Card style={{minHeight : minHeight ? "229px" : "",background: bgColor ? bgColor : "white"}}>
+          <div style={{ textAlign: "center" }} className={minHeight ? "mt-5" : "mt-1"}>
             <div style={{ padding: "10px" }}>
               <div style={{ alignContent: "middle", fontSize: "13px" }}>
+                {minHeight ?
+                <h5>
+                  {icon}
+                  {heading}
+                </h5>
+                :
                 <h6>
                   {icon}
                   {heading}
                 </h6>
+                }
               </div>
               <div>
                 <h1 style={{ fontSize: "36px" }}>{data.currentTotal}</h1>
               </div>
               <p style={{ fontSize: "10px"  }}>
-                < span style={{ fontWeight: "bold", fontSize:"12px"}} className={colorClass}>{signSymbol} {data.totalDifference } </span> vs. the last period
+                < span style={{ fontWeight: "bold", fontSize: minHeight? "20px":"10px"}} className={colorClass}>{signSymbol} {data.totalDifference } </span> vs. the last period
               </p>
             </div>
           </div>

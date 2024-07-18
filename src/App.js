@@ -68,7 +68,7 @@ import RoadmapGanttChart from "./pages/roadmap/RoadmapGanttChart";
 import Enrichment from "./pages/enrichment/Enrichment";
 import Login from "./components/Common/Login";
 import ViewEnrichmentPage from "./pages/enrichment/ViewEnrichmentPage";
-import ViewDashboard from "./pages/dashboard/ViewDashboardCopy";
+import ViewDashboard from "./pages/dashboard/ViewDashboard";
 import { useEnrichmentContext } from "./context/enrichmentContext/enrichmentContext";
 import { useLoginContext } from "./context/loginContext/loginContext";
 import { ProtectedRoute,roles } from "./routes";
@@ -131,17 +131,33 @@ const App = () => {
     setProjectsDropdownOpen(!isProjectsDropdownOpen);
   };
 
+  const handleProjectsDropdownToggleFalse = ()=>{
+    setProjectsDropdownOpen(false)
+  }
+
+
   const handlePartnersDropdownToggle = () => {
     setPartnersDropdownOpen(!isPartnersDropdownOpen);
   };
+  const handlePartnersDropdownToggleFalse = ()=>{
+    setPartnersDropdownOpen(false);
+  }
 
   const handleCustomerDropdownToggle = () => {
     setCustomerDropdownOpen(!isCustomerDropdownOpen);
   };
 
+  const handleCustomerDropdownToggleFalse = ()=>{
+    setCustomerDropdownOpen(false);
+  }
+
   const handleEnrichmentDropdownToggle = () => {
     setEnrichmentDropdownOpen(!isEnrichmentDropdownOpen);
   };
+
+  const handleEnrichmentDropdownToggleFalse=()=>{
+    setEnrichmentDropdownOpen(false);
+  }
 
   const handleL3DropdownToggle = () => {
     setL3DropdownOpen(!isL3DropdownOpen);
@@ -250,7 +266,7 @@ const App = () => {
               <p>&nbsp;{remaining} seconds remaining</p> */}
           </div>
           {/* <div className="d-flex order-lg-2 ml-auto py-3"><h2>User</h2></div> */}
-          {isAuth && (
+          {(isAuth &&  window.location.pathname !== "/v2/login") && (
           <div className="d-flex py-2">
             <Dropdown style={{zIndex:1000}}>
               <Dropdown.Toggle variant="outline" id="dropdown-basic">
@@ -284,7 +300,7 @@ const App = () => {
               className="navbar navbar-inverse fixed-top col-md-3 col-lg-2 index-1000"
               id="sidebar-wrapper"
               role="navigation"
-              style={{ width: isHovered === true ? 220 : 60 }}
+              style={{ width: isHovered === true ? 220 : 60}}
               onMouseEnter={() => handleMouseEnter()}
               onMouseLeave={() => handleMouseLeave()}
             >
@@ -394,7 +410,7 @@ const App = () => {
                  (
                 <NavDropdown
                   active={
-                    window.location.pathname.split("/")[2] === "projects"? true : false
+                    window.location.pathname.split("/")[2] === "projects" && isHovered ? true : false
                   }
                   title={
                     <span
@@ -413,8 +429,9 @@ const App = () => {
                       </span>
                     </span>
                   }
-                  show={isProjectsDropdownOpen}
+                  show={isProjectsDropdownOpen && isHovered}
                   onToggle={handleProjectsDropdownToggle}
+                  onMouseLeave={handleProjectsDropdownToggleFalse}
                   id={`basic-nav-dropdown `}
                   // className={`dropdown dropdown-navbar animated `}
                   className={` dropdown dropdown-navbar animated `}
@@ -425,9 +442,9 @@ const App = () => {
                     // to="/projects"
                     to="https://niya-uat.cma-cgm.com/projects"
                     target="__blank"
-                    className={
-                      location.pathname === "/projects" ? "active" : ""
-                    }
+                    // className={
+                    //   location.pathname === "/projects" ? "active" : ""
+                    // }
                     >
                     Manage Projects 
                 </NavDropdown.Item>
@@ -501,7 +518,7 @@ const App = () => {
                  (
                 <NavDropdown
                  active={
-                    window.location.pathname.split("/")[2] === "partners"? true : false
+                    window.location.pathname.split("/")[2] === "partners" && isHovered ? true : false
                   }
                   title={
                     <span
@@ -520,8 +537,9 @@ const App = () => {
                       </span>
                     </span>
                   }
-                  show={isPartnersDropdownOpen}
+                  show={isPartnersDropdownOpen && isHovered}
                   onToggle={handlePartnersDropdownToggle}
+                  onMouseLeave={handlePartnersDropdownToggleFalse}
                   id="basic-nav-dropdown"
                   className={`dropdown dropdown-navbar animated `}
                 >
@@ -551,7 +569,7 @@ const App = () => {
                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_WRITE","PROJECTS_READ","REPORTS_FULLACCESS","REPORTS_READ"]) && (
                 <NavDropdown
                   active={
-                    window.location.pathname.split("/")[2] === "b2b-onboarding"? true : false
+                    window.location.pathname.split("/")[2] === "b2b-onboarding" && isHovered ? true : false
                   }
                   title={
                     <span
@@ -570,8 +588,9 @@ const App = () => {
                       </span>
                     </span>
                   }
-                  show={isCustomerDropdownOpen}
+                  show={isCustomerDropdownOpen && isHovered}
                   onToggle={handleCustomerDropdownToggle}
+                  onMouseLeave={handleCustomerDropdownToggleFalse}
                   id="basic-nav-dropdown"
                   className={`dropdown dropdown-navbar animated `}
                 >
@@ -603,7 +622,7 @@ const App = () => {
                  (
                 <NavDropdown
                   active={
-                    window.location.pathname.split("/")[2] === "enrichment"? true : false
+                    window.location.pathname.split("/")[2] === "enrichment" && isHovered  ? true : false
                   }
                   title={
                     <span
@@ -622,8 +641,9 @@ const App = () => {
                       </span>
                     </span>
                   }
-                  show={isEnrichmentDropdownOpen}
+                  show={isEnrichmentDropdownOpen && isHovered}
                   onToggle={handleEnrichmentDropdownToggle}
+                  onMouseLeave={handleEnrichmentDropdownToggleFalse}
                   id={`basic-nav-dropdown `}
                   // className={`dropdown dropdown-navbar animated `}
                   className={` dropdown dropdown-navbar animated `}
@@ -687,8 +707,9 @@ const App = () => {
                       </span>
                     </span>
                   }
-                  show={isL3DropdownOpen}
+                  show={isL3DropdownOpen && isHovered}
                   onToggle={handleL3DropdownToggle}
+                  onMouseLeave={handleL3DropdownToggle}
                   id="basic-nav-dropdown"
                   className={`dropdown dropdown-navbar animated `}
                 >

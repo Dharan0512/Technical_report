@@ -1412,8 +1412,9 @@ a.text-reset > .text-muted:hover {
 
 /* charts */
 #charts {
-  max-width: 650px;
+  /* max-width: 650px; */
   margin: 0 auto;
+  max-height: 140px;
 }
 
 /** Accordian **/

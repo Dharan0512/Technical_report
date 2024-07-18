@@ -400,9 +400,9 @@ return (
   const colorBlue = "#0079bf";
   const  handleExportInPNG = () => {
     setActiveHeight(true)
-    setTimeout(()=>{
+    setImmediate(()=>{
       setChartHeight(height)
-    },0)
+    })
     // ganttContainer.current.style.overflow = 'auto';
     setTimeout(()=>{
       ganttContainer.current.scrollTop = ganttContainer.current.scrollHeight;

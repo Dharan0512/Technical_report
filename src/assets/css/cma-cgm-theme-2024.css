@@ -943,6 +943,58 @@ h2 {
   color: black
 }
 
+.new-request-highlighter {
+  display: flex;
+}
+
+ .col-xs-2-5 {
+    flex: 0 0 20.833333%;
+    max-width: 50.833333%; /* 20.833333% is approximately 2.5/12 */
+  }
+
+.border-box1 .card:hover{
+  border: 2px solid black;
+  /* border: 2px solid #003FB9; */
+  /* border-top-right-radius: 5%; */
+  /* border-bottom-right-radius: 5%; */
+}
+
+.highlight-before {
+  border: 2px solid transparent;
+}
+
+.highlight-inline-transboder{
+  border: 2px solid transparent;
+}
+
+.highlight-new-request .card{
+    border: 2px solid #ffcc00;
+    background-color: #f9f9f9; 
+}
+
+.highlight-deploy .card{
+    border: 2px solid blue;
+    background-color: #f9f9f9; 
+}
+
+.highlight-upcomming .card{
+    border: 2px solid darkblue;
+    background-color: #f9f9f9; 
+}
+
+.highlight-backlogs .card{
+    border: 2px solid green;
+    background-color: #f9f9f9; 
+}
+/* .border-box .card:first:hover .border-box .card:first{
+  border: 2px solid black;
+} */
+
+/* .combined-border:hover .border-box:last-child{
+  border-right: 2px solid;
+  border-left: transparent;
+} */
+
 @keyframes l {
   to {
     clip-path: inset(0 -1ch 0 0)
@@ -970,6 +1022,7 @@ h2 {
 
 
 }
+
 
 @media only screen and (max-width: 1300px){
   td {

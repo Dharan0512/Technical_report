@@ -103,5 +103,10 @@ export const getCurrentDate = (dates=null) => {
 
 };
 
+export const getCurrentYear = ()=>{
+  const currentYear = new Date().getFullYear()
+  return currentYear
+}
+
 
 export default formatedDates

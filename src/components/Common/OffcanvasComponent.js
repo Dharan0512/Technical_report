@@ -4,7 +4,6 @@ import { Button, Offcanvas } from 'react-bootstrap'
 
 const OffCanvasComponent = ({ heading, body, onClose, placement, size=null}) => {
 
-  console.log(onClose)
   return (
     <div>
       <div style={{zIndex: 100, position: 'absolute', top: 0, left: "66.7%",opacity: 1,transition: "left 2s ease-in-out 3s", transitionDelay: "1s", marginTop: "3.4%"}}>
