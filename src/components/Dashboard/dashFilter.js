@@ -7,7 +7,9 @@ const DashFilter = ({
   filterOptions,
   handleFilterChange,
   selectedOption,
-  name
+  name,
+  isMulti=false,
+  isDisabledField=false
 }) => {
 const {
   KPIBoxBackLogLoading,
@@ -54,9 +56,10 @@ const {
               noUpdateLoader ||
               newRequestLoader ||
               upcomingDeliveryLoader ||
-              deployedProjectsLoader)} 
+              deployedProjectsLoader || isDisabledField)} 
             name={name}
             styles={customStyles}
+            isMulti={isMulti}
           />
         </Col>
       </Row>

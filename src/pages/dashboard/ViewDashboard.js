@@ -7,7 +7,7 @@ import ColumnChart from "../../components/Dashboard/columnChart";
 import DashTable from "../../components/Dashboard/dashTable";
 import LineChart from "../../components/Dashboard/lineChart";
 import { useDashboardContext } from "../../context/dashboardContext/dashboardContext";
-import { Card, Container, Row, Col, OverlayTrigger, Tooltip } from "react-bootstrap";
+import { Card, Container, Row, Col, OverlayTrigger, Tooltip, Button } from "react-bootstrap";
 import DashFilter from "../../components/Dashboard/dashFilter";
 import FilterButton from "../../components/Dashboard/filterButton";
 import DownloadDashboardPNG from "../../components/Dashboard/downloadDashboardPNG";
@@ -248,15 +248,17 @@ const ViewDashboardCopy = () => {
   const handleFilterChange = (value, action) => {
     // setSelectedOption(value);
     handleDashboardChange(value, action);
-    if (action.action === "select-option") {
+    if (action.action === "select-option" || action.action === "remove-value") {
       switch (action.name) {
         case "Year":
+          console.log("Handle Team Select Option Year:",value,"action",action)
           setYearSelectOption(value);
           break;
         case "Month":
           setMonthSelectOption(value);
           break;
         case "Team":
+          console.log("Handle Team Select Option Team:",value,"action",action)
           setTeamSelectOption(value);
           break;
         case "Type":
@@ -311,6 +313,34 @@ const ViewDashboardCopy = () => {
     // Implement logic to handle selected filter option
     // For example, fetch filtered data based on the selected option
   };
+
+  const handleClearFilter = ()=>{
+    setYearSelectOption(null);
+    setMonthSelectOption(null);
+    setTeamSelectOption(null);
+    setTypeSelectOption(null);
+    setProductSelectOption(null);
+    setChannelSelectOption(null);
+    setSegmentSelectOption(null);
+    setCategorySelectOption(null);
+    handleDashboardQueryClear()
+    getAllBacklogCount({});
+    getAllToBeStartedCount({});
+    getAllInProgressCount({});
+    getAllCancelledCount({});
+    getAllBlockedCount({});
+    getAllNoUpdateCount({});
+    getAllNewRequestCount({});
+    getAllUpcomingDeliveriesCount({});
+    getAllDeployedCount({});
+    getBacklogMilestoneWise({});
+    getBacklogProductWiseCount({});
+    getNewProjectsMonthWise({});
+    getDeployedProjectsMonthWise({});
+    getDeployedProjectsList({});
+    getUpcomingDeliveriesList({});
+    getAllInUATCount({})
+  }
 
   const handleFilterDisable = ()=>{
     return (KPIBoxBackLogLoading || toBeStartedLoader ||
@@ -400,6 +430,11 @@ const ViewDashboardCopy = () => {
             <div style={{ marginRight: "12px" }}>
               <FilterButton />
             </div>
+            <div style={{ marginRight: "12px" }}>
+              <Button variant="danger" size="lg" style={{ fontSize: '16px'}} onClick={()=>handleClearFilter()}>
+                  Clear 
+              </Button>
+            </div>
             <div >
               <DownloadDashboardPNG handleDownload={handleDownload} loader={pngLoader}/>
             </div>
@@ -426,6 +461,7 @@ const ViewDashboardCopy = () => {
                 filterOptions={filteredMonthOptions}
                 handleFilterChange={handleFilterChange}
                 selectedOption={monthSelectOption}
+                isDisabledField={!yearSelectOption || yearSelectOption?.value > getCurrentYear()}
               />
             </Col>
             <Col className="Team">
@@ -435,6 +471,7 @@ const ViewDashboardCopy = () => {
                 filterOptions={teamFilterOptions}
                 handleFilterChange={handleFilterChange}
                 selectedOption={teamSelectOption}
+                isMulti={true}
                 // isDisabled={!teamsFilter}
               />
             </Col>
@@ -445,6 +482,7 @@ const ViewDashboardCopy = () => {
                 filterOptions={typeFilterOptions}
                 handleFilterChange={handleFilterChange}
                 selectedOption={typeSelectOption}
+                isMulti={true}
               />
             </Col>
             <Col className="Product">
@@ -454,6 +492,7 @@ const ViewDashboardCopy = () => {
                 filterOptions={productFilterOptions}
                 handleFilterChange={handleFilterChange}
                 selectedOption={productSelectOption}
+                isMulti={true}
               />
             </Col>
             <Col className="Channel">
@@ -472,6 +511,7 @@ const ViewDashboardCopy = () => {
                 filterOptions={segmentFilterOptions}
                 handleFilterChange={handleFilterChange}
                 selectedOption={segmentSelectOption}
+                isMulti={true}
               />
             </Col>
             <Col className="Category">
@@ -481,6 +521,7 @@ const ViewDashboardCopy = () => {
                 filterOptions={categoryFilterOptions}
                 handleFilterChange={handleFilterChange}
                 selectedOption={categorySelectOption}
+                isMulti={true}
               />
             </Col>
           </Row>

@@ -189,6 +189,11 @@ const DashboardProvider = ({ children }) => {
         type: HANDLE_FILTER_CHANGE,
         payload: { [action.name]: value },
       });
+    }else if(action.action === "remove-value"){
+      dispatch({
+        type: HANDLE_FILTER_CHANGE,
+        payload: { [action.name]: value },
+      });
     }else if(action.action === "clear"){
       dispatch({
         type: HANDLE_FILTER_CHANGE_CLEAR,

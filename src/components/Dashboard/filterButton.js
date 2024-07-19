@@ -29,7 +29,6 @@ const FilterButton = () => {
       } = useDashboardContext();
 
     const handleApiTrigger = ()=>{
-        console.log("dashbaordFilterQuery:", dashboardFilterQuery)
         if(dashboardFilterQuery.Month){
             if(dashboardFilterQuery.Year){
 

@@ -106,7 +106,13 @@ import {
     
     if(action.type === HANDLE_FILTER_CHANGE){
       const key = Object.keys(action.payload)
-      const value = action.payload[key].value
+      // const value = action.payload[key].value
+      let value;
+      if (action.payload[key].value) {
+        value = action.payload[key].value;
+      } else {
+        value = action.payload[key].map((id) => id.value).join(",");
+      }
       return {
         ...state,
         dashboardFilterQuery:{

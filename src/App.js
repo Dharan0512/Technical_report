@@ -414,12 +414,14 @@ const App = () => {
                   }
                   title={
                     <span
-                      className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
+                      className={`dropdown-arrow ${isProjectsDropdownOpen?"show":""}  d-flex justify-content-between align-items-center`}
                     >
-                      <span>
+                      <span className={`${isProjectsDropdownOpen?"nav-content":""}`}>
                         <IconServer2 />
                       </span>
-                      <span>Projects</span>
+                      <span className={`${isProjectsDropdownOpen?"nav-content":""}`}>
+                        Projects
+                        </span>
                       <span className={`dropdown-arrow justify-content-end`}>
                         {isProjectsDropdownOpen ? (
                           <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
@@ -430,6 +432,7 @@ const App = () => {
                     </span>
                   }
                   show={isProjectsDropdownOpen && isHovered}
+                  // show={true}
                   onToggle={handleProjectsDropdownToggle}
                   onMouseLeave={handleProjectsDropdownToggleFalse}
                   id={`basic-nav-dropdown `}
@@ -524,10 +527,11 @@ const App = () => {
                     <span
                       className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
                     >
-                      <span>
+                      <span className={`${isPartnersDropdownOpen?"nav-content":""}`}>
                         <IconUsersGroup />
                       </span>
-                      <span>Partners</span>
+                      <span className={`${isPartnersDropdownOpen?"nav-content":""}`}>
+                        Partners</span>
                       <span className={`dropdown-arrow justify-content-end`}>
                         {isPartnersDropdownOpen ? (
                           <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
@@ -575,10 +579,11 @@ const App = () => {
                     <span
                       className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
                     >
-                      <span>
+                      <span className={`${isCustomerDropdownOpen ?"nav-content":""}`}>
                         <IconCloudComputing />
                       </span>
-                      <span>Cust. Onboarding</span>{" "}
+                      <span className={`${isCustomerDropdownOpen ?"nav-content":""}`}>
+                        Cust. Onboarding</span>{" "}
                       <span className={`dropdown-arrow justify-content-end`}>
                         {isCustomerDropdownOpen ? (
                           <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
@@ -628,10 +633,11 @@ const App = () => {
                     <span
                       className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
                     >
-                      <span>
+                      <span className={`${isEnrichmentDropdownOpen ?"nav-content":""}`}>
                         <IconWebhook />
                       </span>
-                      <span>API Enrichment</span>
+                      <span className={`${isEnrichmentDropdownOpen ?"nav-content":""}`}>
+                        API Enrichment</span>
                       <span className={`dropdown-arrow justify-content-end`}>
                         {isEnrichmentDropdownOpen ? (
                           <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
