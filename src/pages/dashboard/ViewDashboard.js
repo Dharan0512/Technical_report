@@ -517,6 +517,7 @@ const ViewDashboardCopy = () => {
                placement="bottom"
                delay={{ show: 250, hide: 400 }}
                overlay={renderTooltip}
+               trigger={['hover', 'focus']}
              >
               <Card>
                 <div
@@ -577,6 +578,7 @@ const ViewDashboardCopy = () => {
                placement="bottom"
                delay={{ show: 250, hide: 400 }}
                overlay={renderTooltip}
+               trigger={['hover', 'focus']}
              >
               <Card>
                 <div
@@ -609,7 +611,7 @@ const ViewDashboardCopy = () => {
             placement="bottom"
             delay={{ show: 250, hide: 400 }}
             overlay={renderTooltip}
-            trigger={"hover"}
+            trigger={['hover', 'focus']}
           >
             <Col xs={1} style={{width: "12%"}} 
             className={`${isUpcommingHovered ? 'highlight-upcomming' : 'highlight-before'}`}
@@ -665,6 +667,7 @@ const ViewDashboardCopy = () => {
                placement="bottom"
                delay={{ show: 250, hide: 400 }}
                overlay={renderTooltip}
+               trigger={['hover', 'focus']}
              >
             <Col
                className={`${isBackLogsHovered? 'highlight-backlogs' : ''}`}
@@ -727,6 +730,7 @@ const ViewDashboardCopy = () => {
                   />
                 }
                 loader={blockedLoader}
+                trigger={['hover', 'focus']}
               />
               {/* </Card> */}
             </Col>

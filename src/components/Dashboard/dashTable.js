@@ -174,13 +174,13 @@ useEffect(() => {
             <tr>
                {projectHeaderConstant.map((item, index) => {
                 return (
-                  // <td key={index} className="px-2" style={{ zIndex: 1 }}>
-                  //   {index ===
-                  //     Math.floor(projectHeaderConstant.length / 3) && (
-                  //     <div>No Data Found</div>
-                  //   )}
-                  // </td>
-                  <td></td>
+                  <td key={index} className="px-2" style={{ zIndex: 1 }}>
+                    {index ===
+                      Math.floor(projectHeaderConstant.length / 2) && (
+                      <div>No Data Found</div>
+                    )}
+                  </td>
+                  // <td></td>
                 );
               })}
             </tr>

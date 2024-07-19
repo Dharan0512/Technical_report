@@ -354,7 +354,6 @@ const DashboardProvider = ({ children }) => {
   };
 
   const getAllCancelledCount = async (query = {}, range = "0-19") => {
-    console.log("Cancelled Viewer", query, range);
     dispatch({
       type: DISPLAY_CANCELLED_BEGIN,//change here 
       payload: { ...state },
@@ -366,7 +365,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_CANCELLED_COUNT,//change here 
         payload: {
@@ -388,7 +386,6 @@ const DashboardProvider = ({ children }) => {
   };
 
   const getAllNoUpdateCount = async (query = {}, range = "0-19") => {
-    console.log("No Update Viewer", query, range);
     dispatch({
       type: DISPLAY_NOUPDATE_BEGIN,//change here 
       payload: { ...state },
@@ -400,7 +397,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_NOUPDATE_COUNT,//change here 
         payload: {
@@ -423,7 +419,6 @@ const DashboardProvider = ({ children }) => {
 
   
   const getAllNewRequestCount = async (query = {}, range = "0-19") => {
-    console.log("New Requests Viewer", query, range);
     dispatch({
       type: DISPLAY_NEWREQUESTS_BEGIN,//change here 
       payload: { ...state },
@@ -435,7 +430,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_NEWREQUESTS_COUNT,//change here 
         payload: {
@@ -457,7 +451,6 @@ const DashboardProvider = ({ children }) => {
   };
 
   const getAllInUATCount = async (query = {}, range = "0-19") => {
-    console.log("Upcoming Deliveries Viewer", query, range);
     dispatch({
       type: DISPLAY_INUAT_BEGIN,//change here 
       payload: { ...state },
@@ -469,7 +462,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_INUAT_SUCCESS,//change here 
         payload: {
@@ -491,7 +483,6 @@ const DashboardProvider = ({ children }) => {
   };
 
   const getAllUpcomingDeliveriesCount = async (query = {}, range = "0-19") => {
-    console.log("Upcoming Deliveries Viewer", query, range);
     dispatch({
       type: DISPLAY_UPCOMINGDELIVERIES_BEGIN,//change here 
       payload: { ...state },
@@ -503,7 +494,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_UPCOMINGDELIVERIES_COUNT,//change here 
         payload: {
@@ -525,7 +515,6 @@ const DashboardProvider = ({ children }) => {
   };
 
   const getAllDeployedCount = async (query = {}, range = "0-19") => {
-    console.log("Deployed Projects Viewer", query, range);
     dispatch({
       type: DISPLAY_DEPLOYEDPROJECTS_BEGIN,//change here 
       payload: { ...state },
@@ -537,7 +526,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_DEPLOYEDPROJECTS_COUNT,//change here 
         payload: {
@@ -559,7 +547,6 @@ const DashboardProvider = ({ children }) => {
   };
 // charts
   const getBacklogProductWiseCount = async (query = {}, range = "0-19") => {
-    console.log("Projects by product Viewer:", query, range);
     dispatch({
       type: DISPLAY_BYPRODUCT_BEGIN,//change here 
       payload: { ...state },
@@ -571,7 +558,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_BYPRODUCT_CHART,//change here 
         payload: {
@@ -581,7 +567,6 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       const errorMsg = error.response;
-      console.error("Error fetching enrichment request:", error);
 
       dispatch({
         type: DISPLAY_BYPRODUCT_ERROR,//change here 
@@ -594,7 +579,6 @@ const DashboardProvider = ({ children }) => {
   };
 
   const getBacklogMilestoneWise = async (query = {}, range = "0-19") => {
-    console.log("Projects by milestone Viewer", query, range);
     dispatch({
       type: DISPLAY_BYMILESTONE_BEGIN,//change here 
       payload: { ...state },
@@ -606,7 +590,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_BYMILESTONE_CHART,//change here 
         payload: {
@@ -628,7 +611,6 @@ const DashboardProvider = ({ children }) => {
   };
 
   const getNewProjectsMonthWise = async (query = {}, range = "0-19") => {
-    console.log("New projects month wise Viewer", query, range);
     dispatch({
       type: DISPLAY_NEWPROJECTS_BEGIN,//change here 
       payload: { ...state },
@@ -640,7 +622,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_NEWPROJECTS_CHART,//change here 
         payload: {
@@ -663,7 +644,6 @@ const DashboardProvider = ({ children }) => {
 
 
   const getDeployedProjectsMonthWise = async (query = {}, range = "0-19") => {
-    console.log("Deployed projects month wise Viewer", query, range);
     dispatch({
       type: DISPLAY_DEPLOYEDCHART_BEGIN,//change here 
       payload: { ...state },
@@ -675,7 +655,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_DEPLOYEDPROJECTS_CHART,//change here 
         payload: {
@@ -697,7 +676,6 @@ const DashboardProvider = ({ children }) => {
   };
 
   const getDeployedProjectsList = async (query = {}, range = "0-4") => {
-    console.log("Deployed projects month wise Viewer", query, range);
     dispatch({
       type: DISPLAY_DEPLOYEDLIST_BEGIN,//change here 
       payload: { ...state },
@@ -709,7 +687,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true, headers: { range: range } }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_DEPLOYEDPROJECTS_LIST,//change here 
         payload: {
@@ -731,7 +708,6 @@ const DashboardProvider = ({ children }) => {
   };
 
   const getUpcomingDeliveriesList = async (query = {}, range = "0-4") => {
-    console.log("Deployed projects month wise Viewer", query, range);
     dispatch({
       type: DISPLAY_UPCOMINGLIST_BEGIN,//change here 
       payload: { ...state },
@@ -743,7 +719,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true, headers: { range: range } }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_UPCOMINGDELIVERY_LIST,//change here 
         payload: {
@@ -767,7 +742,6 @@ const DashboardProvider = ({ children }) => {
   };
 
   const getProductsFilter = async (query = {}, range = "0-19") => {
-    console.log("Projects by product Viewer", query, range);
     dispatch({
       type: DISPLAY_PRODUCTSFILTER_BEGIN,//change here 
       payload: { ...state },
@@ -780,7 +754,6 @@ const DashboardProvider = ({ children }) => {
       );
       let products = response.data;
       const data = products.filter(obj => obj.hasOwnProperty('parentId')) 
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_PRODUCTS_FILTER,//change here 
         payload: {
@@ -790,7 +763,6 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       const errorMsg = error.response;
-      console.error("Error fetching enrichment request:", error);
 
       dispatch({
         type: DISPLAY_PRODUCTSFILTER_ERROR,//change here 
@@ -824,7 +796,6 @@ const getTeamsFilter = async () => {
       });
     } catch (error) {
       const errorMsg = error.response;
-      console.error("Error fetching enrichment request:", error);
 
       dispatch({
         type: DISPLAY_TEAMSFILTER_ERROR,//change here 
@@ -858,7 +829,6 @@ const getTypeFilter = async () => {
       });
     } catch (error) {
       const errorMsg = error.response;
-      console.error("Error fetching enrichment request:", error);
 
       dispatch({
         type: DISPLAY_TYPEFILTER_ERROR,//change here 
@@ -892,7 +862,6 @@ const getChannelFilter = async () => {
       });
     } catch (error) {
       const errorMsg = error.response;
-      console.error("Error fetching enrichment request:", error);
 
       dispatch({
         type: DISPLAY_CHANNELFILTER_ERROR,//change here 
@@ -926,7 +895,6 @@ const getSegmentFilter = async () => {
       });
     } catch (error) {
       const errorMsg = error.response;
-      console.error("Error fetching enrichment request:", error);
 
       dispatch({
         type: DISPLAY_SEGMENTFILTER_ERROR,//change here 
@@ -960,7 +928,6 @@ const getSegmentFilter = async () => {
       });
     } catch (error) {
       const errorMsg = error.response;
-      console.error("Error fetching enrichment request:", error);
 
       dispatch({
         type: DISPLAY_CATEGORYFILTER_ERROR,//change here 

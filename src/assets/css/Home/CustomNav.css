@@ -68,7 +68,7 @@ $borderLeftColor:#58b5fc; */
 } */
 
 .navbar__li-box:active,
-.navbar__li-box:focus,
+/* .navbar__li-box:focus, */
 .navbar__li-box:hover{
     background-color: #ffffffff;
 }
