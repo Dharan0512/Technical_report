@@ -25,7 +25,7 @@ const FilterButton = () => {
         getDeployedProjectsList,
         getUpcomingDeliveriesList,
         dashboardFilterQuery,
-  
+        getAllInUATCount
       } = useDashboardContext();
 
     const handleApiTrigger = ()=>{
@@ -47,6 +47,7 @@ const FilterButton = () => {
                 getDeployedProjectsMonthWise(dashboardFilterQuery);
                 getDeployedProjectsList(dashboardFilterQuery);
                 getUpcomingDeliveriesList(dashboardFilterQuery);
+                getAllInUATCount(dashboardFilterQuery);
             }else{
                 console.error("Year is mandatory for month filter");
                 notifyError("Year is mandatory for month filter");
@@ -67,6 +68,7 @@ const FilterButton = () => {
                 getDeployedProjectsMonthWise(dashboardFilterQuery);
                 getDeployedProjectsList(dashboardFilterQuery);
                 getUpcomingDeliveriesList(dashboardFilterQuery);
+                getAllInUATCount(dashboardFilterQuery);
         }
     }
 

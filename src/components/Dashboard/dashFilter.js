@@ -20,7 +20,8 @@ const {
   noUpdateLoader,
   newRequestLoader,
   upcomingDeliveryLoader,
-  deployedProjectsLoader
+  deployedProjectsLoader,
+  inUATLoader,
 } = useDashboardContext();
 
 
@@ -56,7 +57,7 @@ const {
               noUpdateLoader ||
               newRequestLoader ||
               upcomingDeliveryLoader ||
-              deployedProjectsLoader || isDisabledField)} 
+              deployedProjectsLoader || inUATLoader || isDisabledField)} 
             name={name}
             styles={customStyles}
             isMulti={isMulti}
