@@ -11,6 +11,7 @@ import {
   useLocation,
   useNavigate,
   Outlet,
+  Navigate
   
 } from "react-router-dom";
 import CustomNav from "./components/Common/VerticalNav";
@@ -410,7 +411,7 @@ const App = () => {
                  (
                 <NavDropdown
                   active={
-                    window.location.pathname.split("/")[2] === "projects" && isHovered ? true : false
+                    window.location.pathname.split("/")[2] === "projects" ? true : false
                   }
                   title={
                     <span
@@ -521,7 +522,7 @@ const App = () => {
                  (
                 <NavDropdown
                  active={
-                    window.location.pathname.split("/")[2] === "partners" && isHovered ? true : false
+                    window.location.pathname.split("/")[2] === "partners" ? true : false
                   }
                   title={
                     <span
@@ -573,7 +574,7 @@ const App = () => {
                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_WRITE","PROJECTS_READ","REPORTS_FULLACCESS","REPORTS_READ"]) && (
                 <NavDropdown
                   active={
-                    window.location.pathname.split("/")[2] === "b2b-onboarding" && isHovered ? true : false
+                    window.location.pathname.split("/")[2] === "b2b-onboarding" ? true : false
                   }
                   title={
                     <span
@@ -627,7 +628,7 @@ const App = () => {
                  (
                 <NavDropdown
                   active={
-                    window.location.pathname.split("/")[2] === "enrichment" && isHovered  ? true : false
+                    window.location.pathname.split("/")[2] === "enrichment"  ? true : false
                   }
                   title={
                     <span
@@ -770,6 +771,7 @@ const App = () => {
                   <div className="col-md-9 col-lg-11 col-lg-offset-2">
                     <Routes>
                       {/* enrichment route */}
+                      <Route path="/v2" element={<Navigate to="/v2/dashboard" />} />
                       <Route exact path={"/v2/login"} element={<Login />} />
                       <Route exact path={"/v2/dashboard"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>

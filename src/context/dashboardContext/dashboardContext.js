@@ -680,7 +680,7 @@ const DashboardProvider = ({ children }) => {
     }
   };
 
-  const getDeployedProjectsList = async (query = {}, range = "0-4") => {
+  const getDeployedProjectsList = async (query = {}, range = "0-49") => {
     dispatch({
       type: DISPLAY_DEPLOYEDLIST_BEGIN,//change here 
       payload: { ...state },
@@ -712,7 +712,7 @@ const DashboardProvider = ({ children }) => {
     }
   };
 
-  const getUpcomingDeliveriesList = async (query = {}, range = "0-4") => {
+  const getUpcomingDeliveriesList = async (query = {}, range = "0-49") => {
     dispatch({
       type: DISPLAY_UPCOMINGLIST_BEGIN,//change here 
       payload: { ...state },

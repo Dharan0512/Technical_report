@@ -5,7 +5,7 @@ import ReactApexChart from 'react-apexcharts';
 import axios from 'axios';
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext';
 
-const ColumnChart = ({ apiUrl, Xaxis, Yaxis, icon, heading }) =>
+const ColumnChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, fileName }) =>
 {
   const { getBacklogProductWiseCount } = useDashboardContext()
   const [productName, setpProductName] = useState([]);
@@ -45,6 +45,17 @@ const ColumnChart = ({ apiUrl, Xaxis, Yaxis, icon, heading }) =>
           zoomout: true,
           pan: true,
           reset: true
+        },
+        export:{
+            csv:{
+              filename: fileName,
+            },
+            svg:{
+              filename: fileName 
+            },
+            png:{
+              filename: fileName 
+            },
         },
         autoSelected: 'zoom'
       }
@@ -148,10 +159,6 @@ const ColumnChart = ({ apiUrl, Xaxis, Yaxis, icon, heading }) =>
 
   return (
     <div>
-      <div style={{ alignContent: "middle", fontSize: "13px" }}>
-        <h6>{icon}
-          {heading}</h6>
-      </div>
       <div id="chart">
         <ReactApexChart options={chartOptions} series={seriesData} type="bar" height={350} />
       </div>

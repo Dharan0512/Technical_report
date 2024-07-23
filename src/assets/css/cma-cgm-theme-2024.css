@@ -219,7 +219,8 @@ body {
 .table thead th,
 .markdown > table thead th {
   font-size: 0.75rem;
-  background-color: #C4D6FF;
+  /* background-color: #C4D6FF; */
+  background-color:#c4d6fff6;
   color: #04246A;
 }
 
@@ -974,7 +975,7 @@ h2 {
 
 .highlight-deploy .card{
     border: 2px solid blue;
-    background-color: #f9f9f9; 
+    /* background-color: #f9f9f9;  */
 }
 
 .highlight-upcomming .card{
@@ -983,7 +984,7 @@ h2 {
 }
 
 .highlight-backlogs .card{
-    border: 2px solid green;
+    border: 2px solid var(--theme-blue-hover);
     background-color: #f9f9f9; 
 }
 /* .border-box .card:first:hover .border-box .card:first{
@@ -994,6 +995,12 @@ h2 {
   border-right: 2px solid;
   border-left: transparent;
 } */
+.border-boxShadow{
+  box-shadow: inset 0px 0px 10px rgba(0, 0, 0, 0.5)
+}
+.border-boxShadow-blue{
+  box-shadow: inset 0px 0px 5px var(--theme-blue-hover);
+}
 
 @keyframes l {
   to {

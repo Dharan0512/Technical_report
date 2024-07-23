@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import SkeletonLoading from "../Common/SkeletonLoading";
 import { Card } from "react-bootstrap";
 
-const KpiBox = ({ apiUrl, heading, icon, data, loader = false,minHeight,bgColor }) => {
+//min height - used for skeleton loading and for card height in kpi boxes,
+const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor,className}) => {
   const [currentTotal, setCurrentTotal] = useState(null);
   const [totalDifference, setTotalDifference] = useState(null);
   const [color, setColor] = useState(null);
@@ -27,14 +28,18 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false,minHeight,bgColor 
 
     if (data.signValue === "Increased") {
       signSymbol = "+";
-    } else {
+    }else if(data.signValue === "Decreased") {
       signSymbol = "-";
+    } else {
+      signSymbol = "";
     }
 
-    if (data.sign === "Positive") {
+    if (data.signValue === "Increased") {
       colorClass = "text-success"; // Green color for positive sign
-    } else {
+    }else if( data.signValue === "Decreased" ){
       colorClass = "text-danger"; // Red color for negative sign
+    } else {
+      colorClass = "font-weight-bold"; // Red color for negative sign
     }
 
     return { colorClass, signSymbol };
@@ -46,9 +51,9 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false,minHeight,bgColor 
   return (
     <>
       {loader ? (
-        <SkeletonLoading count={1} height={minHeight ? 226 : 134} width={minHeight ? 156 : 186 } baseColor={"white"} />
+        <SkeletonLoading count={1} height={minHeight ? 212 : 134} width={minHeight ? 156 : 186 } baseColor={"white"} />
       ) : (
-          <Card style={{minHeight : minHeight ? "229px" : "",background: bgColor ? bgColor : "white"}}>
+          <Card style={{minHeight : minHeight ? "212px" : "",background: bgColor ? bgColor : "white"}} className={className}>
           <div style={{ textAlign: "center" }} className={minHeight ? "mt-5" : "mt-1"}>
             <div style={{ padding: "10px" }}>
               <div style={{ alignContent: "middle", fontSize: "13px" }}>
@@ -67,8 +72,8 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false,minHeight,bgColor 
               <div>
                 <h1 style={{ fontSize: "36px" }}>{data.currentTotal}</h1>
               </div>
-              <p style={{ fontSize: "10px"  }}>
-                < span style={{ fontWeight: "bold", fontSize: minHeight? "20px":"10px"}} className={colorClass}>{signSymbol} {data.totalDifference } </span> vs. the last period
+              <p style={{ fontSize: "11px" }}>
+                < span style={{ fontWeight: "bold", fontSize: minHeight? "20px":"12px"}} className={colorClass}>{signSymbol} {data.totalDifference } </span> vs. the last period
               </p>
             </div>
           </div>

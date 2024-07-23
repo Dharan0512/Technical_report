@@ -31,7 +31,7 @@ import {
   IconTruckDelivery,
 } from "@tabler/icons-react";
 import SkeletonLoading from "../../components/Common/SkeletonLoading";
-import { getCurrentYear } from "../../utils/formatedDates";
+import { formatDateString, getCurrentYear } from "../../utils/formatedDates";
 
 const ViewDashboardCopy = () => {
   //declarations
@@ -216,11 +216,22 @@ const ViewDashboardCopy = () => {
     setIsBackLogsHovered(false);
   }
   //options to dropdown for filters
-  const yearFilterOptions = [
-    { value: "2023", label: "2023" },
-    { value: "2024", label: "2024" },
-    { value: "2025", label: "2025" },
-  ];
+  
+  const yearFilterOptionsFunction = ()=>{
+    const currentYear = getCurrentYear();
+    const years = [];
+    const startYear = "2023"
+    for (let year = startYear; year <= currentYear; year++) {
+      years.push({ value: year.toString(), label: year.toString() });
+    }
+    console.log("years",years)
+    return years;
+  }
+  // const yearFilterOptions = [
+  //   { value: "2023", label: "2023" },
+  //   { value: "2024", label: "2024" },
+  // ];
+  const yearFilterOptions = yearFilterOptionsFunction();
   const monthFilterOptions = [
     { value: "01", label: "January" },
     { value: "02", label: "February" },
@@ -353,6 +364,7 @@ const ViewDashboardCopy = () => {
     deployedProjectsLoader)
   }
   
+  const getTodayDate = formatDateString(new Date())
 
   useEffect(() => {
     if (yearSelectOption?.value === "2024") {
@@ -431,7 +443,18 @@ const ViewDashboardCopy = () => {
               <FilterButton />
             </div>
             <div style={{ marginRight: "12px" }}>
-              <Button variant="danger" size="lg" style={{ fontSize: '16px'}} onClick={()=>handleClearFilter()}>
+              <Button variant="danger" size="lg" style={{ fontSize: '16px'}} onClick={()=>handleClearFilter()}
+               disabled={
+                KPIBoxBackLogLoading || toBeStartedLoader ||
+              inProgressLoader ||
+              blockedLoader ||
+              cancelledLoader ||
+              noUpdateLoader ||
+              newRequestLoader ||
+              upcomingDeliveryLoader ||
+              deployedProjectsLoader
+               } 
+                >
                   Clear 
               </Button>
             </div>
@@ -573,7 +596,7 @@ const ViewDashboardCopy = () => {
                     size={19} // Adjust icon size
                     style={{ position: "absolute", top: "3px", left: "-5px" }}
                   />
-                  <h3 style={{ marginLeft: "15px", fontSize: "12px" }}>
+                  <h3 style={{ marginLeft: "20px", fontSize: "13px" }}>
                     Monthly Progression - New Requests
                   </h3>
                 </div>
@@ -583,11 +606,12 @@ const ViewDashboardCopy = () => {
                   Yaxis={newProjectsChartY}
                 />
               </Card>
-                  </OverlayTrigger>
+              </OverlayTrigger>
             </Col>
 
              <Col xs={1} style={{width: "12%"}}
              className={`${isDeployHovered ? 'highlight-deploy' : 'highlight-before'}`}
+            //  className={`highlight-deploy`}
             onMouseEnter={handleDeployMouseEnter}
             onMouseLeave={handleDeployMouseLeave}
              >
@@ -610,11 +634,12 @@ const ViewDashboardCopy = () => {
               {/* </Card> */}
             </Col>
             {/* deployed projects line chart */}
-            <Col  className={`${isDeployHovered ? 'highlight-deploy' : 'highlight-before'}`}
+            <Col  
+            className={`${isDeployHovered ? 'highlight-deploy' : 'highlight-before'}`}
             onMouseEnter={handleDeployMouseEnter}
             onMouseLeave={handleDeployMouseLeave}
             >
-               <OverlayTrigger
+            <OverlayTrigger
                show={isDeployHovered}
                placement="bottom"
                delay={{ show: 250, hide: 400 }}
@@ -634,7 +659,7 @@ const ViewDashboardCopy = () => {
                     size={19} // Adjust icon size
                     style={{ position: "absolute", top: "3px", left: "-5px" }}
                   />
-                  <h3 style={{ marginLeft: "15px", fontSize: "12px" }}>
+                  <h3 style={{ marginLeft: "20px", fontSize: "13px" }}>
                     Monthly Progression - Deployed Projects
                   </h3>
                 </div>
@@ -700,6 +725,7 @@ const ViewDashboardCopy = () => {
                   />
                 }
                 loader={KPIBoxBackLogLoading}
+                className={`${isBackLogsHovered ? 'border-boxShadow-blue':""}`}
               />
               {/* </Card> */}
             </Col>
@@ -856,6 +882,7 @@ const ViewDashboardCopy = () => {
                   }
                   Xaxis={byProductChartX}
                   Yaxis={byProductChartY}
+                  fileName={`BacklogProjectsbyProducts_${getTodayDate}`}
                   // adjust as needed
                 />
               </Card>
@@ -882,6 +909,7 @@ const ViewDashboardCopy = () => {
                   apiUrl={() => getBacklogMilestoneWise(dashboardFilterQuery)}
                   Xaxis={byMilestoneChartX}
                   Yaxis={byMilestoneChartY}
+                  fileName={`BacklogProjectsbyMilestones_${getTodayDate}`}
                 />
               </Card>
             </Col>
@@ -913,6 +941,7 @@ const ViewDashboardCopy = () => {
                       style={{ marginTop: "-3px", marginRight: "3px" }}
                     />
                   }
+                  fileName={`DeployedProjects_${getTodayDate}`}
                 />
               </Card>
           </Row>
@@ -943,6 +972,7 @@ const ViewDashboardCopy = () => {
                       style={{ marginTop: "-3px", marginRight: "3px" }}
                     />
                   }
+                  fileName={`UpcomingDeliveries_${getTodayDate}`}
                 />
               </Card>
           </Row>

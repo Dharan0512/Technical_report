@@ -46,6 +46,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const [itemOffset, setItemOffset] = useState(0);
 
   const [formData, setFormData] = useState({ textarea: "", messageCode: "" });
+  const [selectAllCheckbox, setSelectAllCheckbox] = useState(false);
   const [limitReached, setLimitReached] = useState(false);
   const [charCount, setCharCount] = useState(0);
   const [nameLabels, setNameLabel] = useState({});
@@ -177,6 +178,9 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const handlePageControlClick = (e) => {
     e.preventDefault();
     const switcher = e.target.className;
+    //user selected the selectall button & if user is on page 2, returns to page 1, 
+    //if the matched data is on page 1 the select all button should true.
+    // selectAllCheckbox && setSelectAllCheckbox(false);
     let newPage = currentPage;
 
     if (switcher.indexOf("previousPage") > -1) {
@@ -252,6 +256,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
             updatedValue = `${existingValue},${id}`;
           }
           return { ...prevValues, textarea: updatedValue };
+
         });
       } else {
         notifyError("Don't add more than 30 values");
@@ -273,14 +278,26 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   };
   const handleAllCheckBox = (e) => {
     if (e.target.checked) {
-      setFormData({ ...formData, textarea: "" });
+      const allIds = laraPartnerData.map(partner=>partner.partnerDescription.code)
+      console.log('handleAllCheckBox', e.target.checked,allIds)
+      setSelectAllCheckbox(true)
+      // handleCheckbox(e,allIds)
+      setFormData((prevValues) => {
+          const existingValue = prevValues.textarea;
+          let updatedValue = allIds.toString();
+          if (existingValue) {
+            updatedValue = `${existingValue},${id}`;
+          }
+          return { ...prevValues, textarea: updatedValue };
+        });
     } else {
+      setSelectAllCheckbox(false)
       setFormData({ ...formData, textarea: "" });
     }
   };
 
   const headerConstant = [
-    "",
+    "INPUT",
     "PARTNER CODE",
     "NAME",
     "ADDRESS",
@@ -571,7 +588,16 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                         /> */}
                       {/* </th> */}
                       {headerConstant.map((data, index) => (
-                        <th key={index}>{data}</th>
+                        <th key={index}>
+                        {data === "INPUT" ? 
+                          <input type="checkbox"
+                            className="form-check-input mt-2"
+                            name="selectAll"
+                            onChange={(e) => handleAllCheckBox(e)}
+                            checked={formData.textarea.length > 0 && selectAllCheckbox ? true : false}
+                            /> 
+                            : data}
+                        </th>
                       ))}
                     </tr>
                   </thead>
@@ -612,6 +638,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                                 handleCheckbox(e, id.partnerDescription.code)
                               }
                               value={id.partnerDescription.code}
+                              checked={formData.textarea.includes(id.partnerDescription.code)}
                             ></input>
                           </td>
                           <td>

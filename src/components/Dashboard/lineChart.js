@@ -2,7 +2,7 @@ import { useDashboardContext } from '../../context/dashboardContext/dashboardCon
 import React, { useState, useEffect } from 'react';
 import ReactApexChart from 'react-apexcharts';
 
-const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor }) =>
+const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor}) =>
 {
   // const {projectsMonthWiseState} = useDashboardContext()
   const chartData = {
@@ -18,7 +18,7 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor }) =>
         toolbar: {
           show: true,
           tools: {
-            download: true,
+            download: false,
             selection: false,
             zoom: false,
             zoomin: false,
@@ -94,12 +94,6 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor }) =>
 
   return (
     <div className='highlight-before'>
-      <div style={{ alignContent: "middle", fontSize: "13px" }}>
-        <h6>
-          {icon}
-          {heading}
-          </h6>
-      </div>
       <div id="chart">
         <ReactApexChart options={chartData.options} series={chartData.series} type="line" height={150} />
       </div>

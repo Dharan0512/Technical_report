@@ -81,6 +81,14 @@ export const formatDate = (date)=>{
   return moment(date).format("yyyy-MM-DD")
 }
 
+export const formatDateString = (date)=>{
+  const day = ("0" + date.getDate()).slice(-2); // Ensure two digits for day
+  const month = date.toLocaleString('default', { month: 'long' }); // Get full month name
+  const year = date.getFullYear();
+
+  return `${day}${month}${year}`;
+}
+
 export const formatMonth = (date)=>{
   const parsedDate = moment(date,"DD-MMM-YYYY")
   return parsedDate.format("DD-MM-YYYY")

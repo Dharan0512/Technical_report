@@ -1,4 +1,4 @@
-import React, { useState,useEffect } from "react";
+import React, { useState,useEffect, useRef } from "react";
 import { Container, Table } from "react-bootstrap";
 import { useDashboardContext } from "../../context/dashboardContext/dashboardContext";
 import usePagination from "../../CustomHooks/usePagination";
@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { IconEye } from "@tabler/icons-react";
 import TableHead from "../Common/Tables/TableHead";
 import { handleStatus } from "../Enrichment/utils";
+import MenuIconDropdown from "../Common/MenuIconDropdown";
 
 const DashTable = ({
   apiUrl,
@@ -24,7 +25,9 @@ const DashTable = ({
   milestone,
   status,
   goliveDate,
+  fileName,
 }) => {
+  const tableRef = useRef(null);
   const projectHeaderConstant = [
     "PROJECT_ID",
     "TYPE",
@@ -35,9 +38,10 @@ const DashTable = ({
   ]
   //pagination
   const [currentPage, setCurrentPage] = useState(1);
-  const [range, setRange] = useState("0-4");
+  const [showAllRows, setShowAllRows] = useState(false);
+  const [range, setRange] = useState("0-49");
   const totalCount = dataTotalListCount;
-  const pageSize = 5;
+  const pageSize = 50;
   const paginationRange = usePagination({ totalCount, pageSize, currentPage });
 
   const fetchDataFromApi = async ({ rangeValue }) => {
@@ -50,8 +54,8 @@ const DashTable = ({
       let lowerBound;
       let upperBound;
       if (pageValue) {
-        lowerBound = (pageValue - 1) * 5;
-        upperBound = pageValue * 5 - 1;
+        lowerBound = (pageValue - 1) * 50;
+        upperBound = pageValue * 50 - 1;
       }
       
       let rangeStr = `${lowerBound}-${upperBound}`;
@@ -62,7 +66,7 @@ const DashTable = ({
     }
   };
 
-    const handlePageControlClick = (e) => {
+  const handlePageControlClick = (e) => {
     const switcher = e.target.className;
     let newPage = currentPage;
 
@@ -75,8 +79,8 @@ const DashTable = ({
     let lowerBound;
     let upperBound;
     if (newPage) {
-      lowerBound = (newPage - 1) * 5;
-      upperBound = newPage * 5 - 1;
+      lowerBound = (newPage - 1) * 50;
+      upperBound = newPage * 50 - 1;
     }
 
     let rangeStr = `${lowerBound}-${upperBound}`;
@@ -87,21 +91,42 @@ const DashTable = ({
     fetchDataFromApi({ rangeValue: rangeStr });
   };
 
+  const handleDownloadCSV = async ()=>{
+      const rows = Array.from(tableRef.current.querySelectorAll('tr'));
+      const data = rows.map(row => {
+        const cells = Array.from(row.querySelectorAll('th, td'));
+        return cells.map(cell => cell.textContent).join(',');
+      }).join('\n');
+      
+      const blob = new Blob([data], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = fileName;
+      link.click();
+      URL.revokeObjectURL(url);
+  }
+  const handleSeeMoreClick = () => {
+    setShowAllRows(true);
+  };
 
-  // useEffect(() => {
-  //   apiUrl();
-  // }, []);
 
 useEffect(() => {
     console.log("dashboard dataList", paginationRange);
-    setRange("0-4")
-    setCurrentPage(1)
+    setRange("0-49");
+    setCurrentPage(1);
+    setShowAllRows(false);
 }, [queryList]);
 
   return (
     <Container>
-    <div style={{ position: 'relative', marginTop: '5px' }}>
-      <h3 style={{ fontSize: '12px' }}>{icon}{heading}</h3>
+      <div  className="d-flex justify-content-between">
+        <div style={{ position: 'relative', marginTop: '5px' }}>
+          <h3 style={{ fontSize: '12px' }}>{icon}{heading}</h3>
+        </div>
+        <div style={{ position: 'relative', marginTop: '5px' }}>
+          <MenuIconDropdown csvFunction={handleDownloadCSV}/>
+        </div>
       </div>
       <div>
       <Table
@@ -112,6 +137,7 @@ useEffect(() => {
         cellSpacing={0}
         className="table card-table table-vcenter table-hover table-responsive"
         border={0}
+        ref={tableRef}
         >
         {/* <thead
         style={{
@@ -187,7 +213,7 @@ useEffect(() => {
           </tbody>
         ) : (
           <tbody>
-            {dataList.map((item, index)=>{
+            {dataList.slice(0, showAllRows ? dataList.length : 5).map((item, index)=>{
                return(
                  <tr key={index}>
                   <td className="text-center border-end">
@@ -217,6 +243,15 @@ useEffect(() => {
                 </tr>              
               )
             })}
+            {!showAllRows && !loader && (
+                <tr>
+                  <td colSpan={6} className="text-center">
+                    <button onClick={handleSeeMoreClick} className="btn btn-link">
+                      Show More
+                    </button>
+                  </td>
+                </tr>
+              )}
           </tbody>
         )}
 
@@ -226,8 +261,8 @@ useEffect(() => {
         <div className="mb-3" style={{alignSelf: "flex-end"}}>
             {`Showing ${
               currentPage === 1
-              ? totalCount === 0 ? 0 : currentPage : (currentPage-1)*5+1
-            } to ${currentPage * 5 -1 >= totalCount ? totalCount : currentPage * 5} of ${dataTotalListCount === undefined ? 0 : dataTotalListCount} Entries`}
+              ? totalCount === 0 ? 0 : currentPage : (currentPage-1)*50+1
+            } to ${currentPage * 50 -1 >= totalCount ? totalCount : currentPage * 50} of ${dataTotalListCount === undefined ? 0 : dataTotalListCount} Entries`}
         </div>
 
         <div className="pagination-container">
