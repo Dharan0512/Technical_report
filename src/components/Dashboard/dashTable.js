@@ -109,6 +109,9 @@ const DashTable = ({
   const handleSeeMoreClick = () => {
     setShowAllRows(true);
   };
+  const handleSeeLessClick = () => {
+    setShowAllRows(false);
+  };
 
 
 useEffect(() => {
@@ -243,7 +246,7 @@ useEffect(() => {
                 </tr>              
               )
             })}
-            {!showAllRows && !loader && (
+            {!showAllRows && !loader && dataList.length > 5 && (
                 <tr>
                   <td colSpan={6} className="text-center">
                     <button onClick={handleSeeMoreClick} className="btn btn-link">
@@ -264,7 +267,15 @@ useEffect(() => {
               ? totalCount === 0 ? 0 : currentPage : (currentPage-1)*50+1
             } to ${currentPage * 50 -1 >= totalCount ? totalCount : currentPage * 50} of ${dataTotalListCount === undefined ? 0 : dataTotalListCount} Entries`}
         </div>
-
+          {
+            showAllRows === true && !loader && dataTotalListCount > 5? 
+            <div>
+            <button onClick={handleSeeLessClick} className="btn btn-link">
+              Show Less 
+            </button>
+          </div>  
+          : null
+          }
         <div className="pagination-container">
             <div className="pagination-controls">
               <button

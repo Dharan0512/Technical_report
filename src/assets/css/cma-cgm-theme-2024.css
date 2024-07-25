@@ -111,7 +111,7 @@ body {
 }
 
 .card {
-    border: 0;
+    /* border: 0; */
     border-radius: 10px;
     /* box-shadow: rgba(149, 157, 165, 0.1) 0px 8px 24px; */
     box-shadow: 0 10px 8px rgba(0, 0, 0, 0.1);
@@ -250,7 +250,7 @@ body {
   border: none;
   border-width: 0 2px !important;
   padding: 8px; 
-  font-size: 14px;
+  font-size: 13px;
   /* Adjust the padding as needed */
 }
 .table tbody > tr >td{
@@ -276,7 +276,7 @@ body {
 
 .text-center{
   border-right-width: 10px;
-  line-height: 20px;
+  line-height: 18px;
   line-break: loose;
 }
 .table td:last-child{
@@ -539,7 +539,8 @@ th{ position: sticky;}
   position: sticky;
   top: 55px ; 
   width: 33.1719px;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 27px;
 }
 
 #renderTables{
@@ -960,7 +961,7 @@ h2 {
   /* border-bottom-right-radius: 5%; */
 }
 
-.highlight-before {
+.highlight-before .card{
   border: 2px solid transparent;
 }
 
@@ -970,7 +971,6 @@ h2 {
 
 .highlight-new-request .card{
     border: 2px solid #ffcc00;
-    background-color: #f9f9f9; 
 }
 
 .highlight-deploy .card{
@@ -980,13 +980,12 @@ h2 {
 
 .highlight-upcomming .card{
     border: 2px solid darkblue;
-    background-color: #f9f9f9; 
 }
 
 .highlight-backlogs .card{
     border: 2px solid var(--theme-blue-hover);
-    background-color: #f9f9f9; 
 }
+
 /* .border-box .card:first:hover .border-box .card:first{
   border: 2px solid black;
 } */

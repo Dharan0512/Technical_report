@@ -9,7 +9,8 @@ const DashFilter = ({
   selectedOption,
   name,
   isMulti=false,
-  isDisabledField=false
+  isDisabledField=false,
+  isClearable=true
 }) => {
 const {
   KPIBoxBackLogLoading,
@@ -49,7 +50,7 @@ const {
             onChange={(value, action) => handleFilterChange(value, action)}
             options={filterOptions}
             placeholder={placeholder}
-            isClearable
+            isClearable={isClearable}
             isDisabled={(KPIBoxBackLogLoading || toBeStartedLoader ||
               inProgressLoader ||
               blockedLoader ||

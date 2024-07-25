@@ -166,6 +166,8 @@ export const initialState = {
   newRequestLoader: false,
   upcomingDeliveryLoader: false,
   deployedProjectsLoader: false,
+  deployedChartLoading: false,
+  newProjectsChartLoading: false,
   inUATLoader: false,
   inUATCount: {},
 };

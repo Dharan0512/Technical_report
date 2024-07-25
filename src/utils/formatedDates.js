@@ -81,12 +81,15 @@ export const formatDate = (date)=>{
   return moment(date).format("yyyy-MM-DD")
 }
 
-export const formatDateString = (date)=>{
+export const formatDateString = (date,standard=null)=>{
   const day = ("0" + date.getDate()).slice(-2); // Ensure two digits for day
   const month = date.toLocaleString('default', { month: 'long' }); // Get full month name
   const year = date.getFullYear();
-
-  return `${day}${month}${year}`;
+  if(standard){
+    return `${day} ${month} ${year}`;
+  }else{
+    return `${day}${month}${year}`;
+  }
 }
 
 export const formatMonth = (date)=>{
@@ -111,10 +114,21 @@ export const getCurrentDate = (dates=null) => {
 
 };
 
+export const getCurrentMonth = ()=>{
+  const currentMonthNumber = new Date();
+  const currentMonth = currentMonthNumber.toLocaleString('default', { month: 'long' });
+  return currentMonth;
+}
+
 export const getCurrentYear = ()=>{
   const currentYear = new Date().getFullYear()
   return currentYear
 }
 
+export const getSelectedMonthLastDate = (year,month)=>{
+  const date = new Date(year, month, 0);
+  // Return the last date of the current month
+  return date.getDate(); 
+}
 
 export default formatedDates

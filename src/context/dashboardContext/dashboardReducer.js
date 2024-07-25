@@ -495,7 +495,7 @@ import {
       if (action.type === DISPLAY_NEWPROJECTS_BEGIN){
         return {
             ...state,
-            KPIBoxLoding: true,
+            newProjectsChartLoading: true,
             newProjectsChartX: [],
             newProjectsChartY: []  
         };
@@ -506,7 +506,7 @@ import {
         const yaxis = action.payload.data.result.data.map((id)=>{return id.projectCount})
         return {
           ...state,
-          KPIBoxLoding: false,
+          newProjectsChartLoading: false,
           newProjectsChartX: xaxis,
           newProjectsChartY: yaxis,
         };
@@ -515,7 +515,7 @@ import {
       if (action.type === DISPLAY_NEWPROJECTS_ERROR) {
         return {
           ...state,
-          KPIBoxLoding: false,
+          newProjectsChartLoading: false,
           newProjectsChartX: [],
           newProjectsChartY: [],
           showAlert: true,
@@ -527,7 +527,7 @@ import {
       if (action.type === DISPLAY_DEPLOYEDCHART_BEGIN){
         return {
             ...state,
-            KPIBoxLoding: true,
+            deployedChartLoading: true,
             deployedChartX: [],
             deployedChartY: []  
         };
@@ -538,7 +538,7 @@ import {
         const yaxis = action.payload.data.result.data.map((id)=>{return id.projectCount})
         return {
           ...state,
-          KPIBoxLoding: false,
+          deployedChartLoading: false,
           deployedChartX: xaxis,
           deployedChartY: yaxis,
         };
@@ -547,7 +547,7 @@ import {
       if (action.type === DISPLAY_DEPLOYEDCHART_ERROR) {
         return {
           ...state,
-          KPIBoxLoding: false,
+          deployedChartLoading: false,
           deployedChartX: [],
           deployedChartY: [],
           showAlert: true,

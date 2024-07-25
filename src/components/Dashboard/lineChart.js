@@ -1,24 +1,39 @@
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext';
 import React, { useState, useEffect } from 'react';
 import ReactApexChart from 'react-apexcharts';
+import SkeletonLoading from '../Common/SkeletonLoading';
 
-const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor}) =>
+const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor,loader=false}) =>
 {
+  const [loading, setLoading] = useState(true);
   // const {projectsMonthWiseState} = useDashboardContext()
   const chartData = {
     series: [{
       name: "Project Count",
-      data: Yaxis === undefined ? [] : Yaxis
+      data: Yaxis ? Yaxis : []
     }],
     options: {
+      noData: {
+        text: loader ? `Loading...`:'No data available',
+        align: 'center',  
+        verticalAlign: 'middle',  
+        offsetX: 0,  
+        offsetY: 0,  
+        style: {  
+        color: "#000000",  
+          fontSize: '14px',  
+          fontFamily: "Helvetica"  
+        }  
+      },
       chart: {
         background: bgColor?bgColor:"#ffff",
         height: '100px',
         type: 'line',
+        // locales: [null],
         toolbar: {
-          show: true,
+          show: false,
           tools: {
-            download: false,
+            download: true,
             selection: false,
             zoom: false,
             zoomin: false,
@@ -27,7 +42,7 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor}) =>
             reset: false
           },
           autoSelected: 'zoom'
-        }
+        },
       },
       dataLabels: {
         enabled: true,
@@ -48,7 +63,7 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor}) =>
       },
       xaxis: {
         // categories: Xaxis === undefined ? [] : Xaxis,
-        categories: ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"],
+        categories: Xaxis ? ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] : ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] ,
 
         labels: {
           rotate: -45,
@@ -91,14 +106,15 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor}) =>
     apiUrl()
   }, []);
 
-
   return (
-    <div className='highlight-before'>
+    <>
+      <div>
       <div id="chart">
         <ReactApexChart options={chartData.options} series={chartData.series} type="line" height={150} />
       </div>
       <div id="html-dist"></div>
     </div>
+    </>
   );
 };
 
