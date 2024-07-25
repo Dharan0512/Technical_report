@@ -486,7 +486,7 @@ const ProjectsFilter = () => {
   }, [inputValue, isProjectFilterLoading]);
 
   return (
-    <Card className="mt-1">
+    <Card className="mt-2">
       {/* <Container className="custom-container project-list"> */}
       <Row>
         <Col>Team</Col>

@@ -405,7 +405,7 @@ useEffect(() => {
 
 
   return (
-    <Card className="mt-3">
+    <Card className="mt-3 mb-4">
       <Row>
         <Col>Team</Col>
         <Col>Partner</Col>

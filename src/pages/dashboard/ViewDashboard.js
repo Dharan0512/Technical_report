@@ -7,12 +7,20 @@ import ColumnChart from "../../components/Dashboard/columnChart";
 import DashTable from "../../components/Dashboard/dashTable";
 import LineChart from "../../components/Dashboard/lineChart";
 import { useDashboardContext } from "../../context/dashboardContext/dashboardContext";
-import { Card, Container, Row, Col, OverlayTrigger, Tooltip, Button } from "react-bootstrap";
+import {
+  Card,
+  Container,
+  Row,
+  Col,
+  OverlayTrigger,
+  Tooltip,
+  Button,
+} from "react-bootstrap";
 import DashFilter from "../../components/Dashboard/dashFilter";
 import FilterButton from "../../components/Dashboard/filterButton";
 import DownloadDashboardPNG from "../../components/Dashboard/downloadDashboardPNG";
-import download from "downloadjs"
-import html2canvas from 'html2canvas';
+import download from "downloadjs";
+import html2canvas from "html2canvas";
 import {
   IconArrowBackUpDouble,
   IconRotate2,
@@ -29,12 +37,17 @@ import {
   IconBrandCodesandbox,
   IconTopologyStarRing3,
   IconTruckDelivery,
-  IconInfoCircle,
   IconInfoCircleFilled,
 } from "@tabler/icons-react";
 import SkeletonLoading from "../../components/Common/SkeletonLoading";
-import { formatDateString, getCurrentDate, getCurrentMonth, getCurrentYear, getSelectedMonthLastDate } from "../../utils/formatedDates";
-import styled from 'styled-components';
+import {
+  formatDateString,
+  getCurrentDate,
+  getCurrentMonth,
+  getCurrentYear,
+  getSelectedMonthLastDate,
+} from "../../utils/formatedDates";
+import styled from "styled-components";
 
 const ViewDashboardCopy = () => {
   //declarations
@@ -143,15 +156,14 @@ const ViewDashboardCopy = () => {
     inUATLoader,
     inUATCount,
   } = useDashboardContext();
-  
-  const captureRef = useRef(null);
-  const [pngLoader, setPngLoader] = useState(false)
 
+  const captureRef = useRef(null);
+  const [pngLoader, setPngLoader] = useState(false);
 
   const handleDownload = () => {
     const element = captureRef.current;
 
-    setPngLoader(true)
+    setPngLoader(true);
     // Capture the element using html2canvas
     html2canvas(element, {
       scrollX: 0,
@@ -160,11 +172,15 @@ const ViewDashboardCopy = () => {
       scale: 2, // Set scale to adjust the resolution of the captured image
     }).then((canvas) => {
       // Convert canvas data to a Blob object with image/png format and quality 1 (100%)
-      canvas.toBlob((blob) => {
-        // Download the image using downloadjs
-        download(blob, 'ediDashboard.png');
-      }, 'image/png', 1);
-      setPngLoader(false)
+      canvas.toBlob(
+        (blob) => {
+          // Download the image using downloadjs
+          download(blob, "ediDashboard.png");
+        },
+        "image/png",
+        1
+      );
+      setPngLoader(false);
     });
   };
 
@@ -172,7 +188,12 @@ const ViewDashboardCopy = () => {
   const [selectedOption, setSelectedOption] = useState(null);
   // filter state
   // const [periodText,setPeriodText] = useState(`Period from 01 January ${getCurrentYear()} until ${formatDateString(new Date(),true)}`)
-  const [periodText,setPeriodText] = useState(`Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(new Date(),true)}`)
+  const [periodText, setPeriodText] = useState(
+    `Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
+      new Date(),
+      true
+    )}`
+  );
   const [teamSelectOption, setTeamSelectOption] = useState(null);
   const [typeSelectOption, setTypeSelectOption] = useState(null);
   const [productSelectOption, setProductSelectOption] = useState(null);
@@ -186,15 +207,14 @@ const ViewDashboardCopy = () => {
   const [isBackLogsHovered, setIsBackLogsHovered] = useState(false);
   const [isUATLogsHovered, setIsUATLogsHovered] = useState(false);
   const [isNoUpdateHovered, setNoUpdateHovered] = useState(false);
-  const [isCancelledHovered,setCancelledHovered] = useState(false);
+  const [isCancelledHovered, setCancelledHovered] = useState(false);
 
-
-    const renderTooltip = ({props,text}) => (
-     <Tooltip id="button-tooltip" {...props}>
+  const renderTooltip = ({ props, text }) => (
+    <Tooltip id="button-tooltip" {...props}>
       {/* Projects with status "To be Started" + "In-Progess" + "Blocked" in the selected period   */}
       {text}
     </Tooltip>
-    );
+  );
 
   const handleMouseEnter = () => {
     setIsHovered(true);
@@ -218,25 +238,25 @@ const ViewDashboardCopy = () => {
 
   const handleUpcommingMouseLeave = () => {
     setIsUpcommingHovered(false);
-  }
+  };
 
   const handleBackLogsMouseEnter = () => {
     setIsBackLogsHovered(true);
-  }
+  };
   const handleBackLogsMouseLeave = () => {
     setIsBackLogsHovered(false);
-  }
+  };
   //options to dropdown for filters
-  
-  const yearFilterOptionsFunction = ()=>{
+
+  const yearFilterOptionsFunction = () => {
     const currentYear = getCurrentYear();
     const years = [];
-    const startYear = "2023"
+    const startYear = "2023";
     for (let year = startYear; year <= currentYear; year++) {
       years.push({ value: year.toString(), label: year.toString() });
     }
     return years;
-  }
+  };
   // const yearFilterOptions = [
   //   { value: "2023", label: "2023" },
   //   { value: "2024", label: "2024" },
@@ -256,10 +276,13 @@ const ViewDashboardCopy = () => {
     { value: "11", label: "November" },
     { value: "12", label: "December" },
   ];
-  const [filteredMonthOptions, setFilteredMonthOptions] = useState(monthFilterOptions);
-  const [yearSelectOption, setYearSelectOption] = useState(yearFilterOptions[yearFilterOptions.length-1]);
+  const [filteredMonthOptions, setFilteredMonthOptions] =
+    useState(monthFilterOptions);
+  const [yearSelectOption, setYearSelectOption] = useState(
+    yearFilterOptions[yearFilterOptions.length - 1]
+  );
   const [monthSelectOption, setMonthSelectOption] = useState(null);
-  const [filterTriggeredOnce,setFilterTriggerOnce]=useState(false);
+  const [filterTriggeredOnce, setFilterTriggerOnce] = useState(false);
 
   const teamFilterOptions = teamsFilter;
   const typeFilterOptions = typeFilter;
@@ -271,31 +294,81 @@ const ViewDashboardCopy = () => {
   //handle the filter changes
   const handleFilterChange = (value, action) => {
     // setSelectedOption(value);
-    console.log("handleFilterChange",value,action);
+    console.log("handleFilterChange", value, action);
     handleDashboardChange(value, action);
     if (action.action === "select-option" || action.action === "remove-value") {
       switch (action.name) {
         case "Year":
-          console.log("Handle Team Select Option Year:",value,"action",action,"checkMonth",monthSelectOption,"checkIf",value.label===getCurrentYear())
+          console.log(
+            "Handle Team Select Option Year:",
+            value,
+            "action",
+            action,
+            "checkMonth",
+            monthSelectOption,
+            "checkIf",
+            value.label === getCurrentYear()
+          );
           setYearSelectOption(value);
-            if(monthSelectOption){
-              setPeriodText(`Period from 01 January ${value.label} until ${getSelectedMonthLastDate(parseInt(yearSelectOption.label), parseInt(value.value))} ${monthSelectOption?.label || getCurrentMonth()} ${value.value}`)
-            }else{
-              if(parseInt(value.label) === getCurrentYear()){
-                // setPeriodText(`Period from 01 January ${value.label} until 31 December ${value.value}`)
-                setPeriodText(`Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(new Date(),true)}`)
-              }else{
-                setPeriodText(`Period from 01 January ${value.label} until 31 December ${value.value}`)
-              }
+          if (monthSelectOption) {
+            setPeriodText(
+              `Period from 01 January ${
+                value.label
+              } until ${getSelectedMonthLastDate(
+                parseInt(yearSelectOption.label),
+                parseInt(value.value)
+              )} ${monthSelectOption?.label || getCurrentMonth()} ${
+                value.value
+              }`
+            );
+          } else {
+            if (parseInt(value.label) === getCurrentYear()) {
+              // setPeriodText(`Period from 01 January ${value.label} until 31 December ${value.value}`)
+              setPeriodText(
+                `Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
+                  new Date(),
+                  true
+                )}`
+              );
+            } else {
+              setPeriodText(
+                `Period from 01 January ${value.label} until 31 December ${value.value}`
+              );
             }
+          }
           break;
         case "Month":
           setMonthSelectOption(value);
-            console.log("Year Match",yearSelectOption.value,getCurrentYear(),"Month match",getCurrentMonth(),value.label,parseInt(yearSelectOption?.value) === getCurrentYear() && getCurrentMonth() === value.label)
-          if(parseInt(yearSelectOption?.value) === getCurrentYear() && getCurrentMonth() === value?.label){
-            setPeriodText(`Period from 01 ${value.label} ${yearSelectOption.label} until ${new Date().getDate()} ${value.label ||  getCurrentMonth()} ${yearSelectOption.label}`)
-          }else{
-            setPeriodText(`Period from 01 ${value.label} ${yearSelectOption.label} until ${getSelectedMonthLastDate(parseInt(yearSelectOption.label), parseInt(value.value))} ${value?.label} ${yearSelectOption?.label}`)
+          console.log(
+            "Year Match",
+            yearSelectOption.value,
+            getCurrentYear(),
+            "Month match",
+            getCurrentMonth(),
+            value.label,
+            parseInt(yearSelectOption?.value) === getCurrentYear() &&
+              getCurrentMonth() === value.label
+          );
+          if (
+            parseInt(yearSelectOption?.value) === getCurrentYear() &&
+            getCurrentMonth() === value?.label
+          ) {
+            setPeriodText(
+              `Period from 01 ${value.label} ${
+                yearSelectOption.label
+              } until ${new Date().getDate()} ${
+                value.label || getCurrentMonth()
+              } ${yearSelectOption.label}`
+            );
+          } else {
+            setPeriodText(
+              `Period from 01 ${value.label} ${
+                yearSelectOption.label
+              } until ${getSelectedMonthLastDate(
+                parseInt(yearSelectOption.label),
+                parseInt(value.value)
+              )} ${value?.label} ${yearSelectOption?.label}`
+            );
           }
           break;
         case "Team":
@@ -326,11 +399,18 @@ const ViewDashboardCopy = () => {
           break;
         case "Month":
           setMonthSelectOption(null);
-           if(parseInt(yearSelectOption.label) === getCurrentYear()){
-                setPeriodText(`Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(new Date(),true)}`)
-              }else{
-                setPeriodText(`Period from 01 January ${yearSelectOption.label} until 31 December ${yearSelectOption.label}`)
-              }
+          if (parseInt(yearSelectOption.label) === getCurrentYear()) {
+            setPeriodText(
+              `Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
+                new Date(),
+                true
+              )}`
+            );
+          } else {
+            setPeriodText(
+              `Period from 01 January ${yearSelectOption.label} until 31 December ${yearSelectOption.label}`
+            );
+          }
           break;
         case "Team":
           setTeamSelectOption(null);
@@ -359,7 +439,7 @@ const ViewDashboardCopy = () => {
     // For example, fetch filtered data based on the selected option
   };
 
-  const handleClearFilter = ()=>{
+  const handleClearFilter = () => {
     setYearSelectOption(null);
     setMonthSelectOption(null);
     setTeamSelectOption(null);
@@ -368,7 +448,7 @@ const ViewDashboardCopy = () => {
     setChannelSelectOption(null);
     setSegmentSelectOption(null);
     setCategorySelectOption(null);
-    handleDashboardQueryClear()
+    handleDashboardQueryClear();
     getAllBacklogCount({});
     getAllToBeStartedCount({});
     getAllInProgressCount({});
@@ -384,31 +464,36 @@ const ViewDashboardCopy = () => {
     getDeployedProjectsMonthWise({});
     getDeployedProjectsList({});
     getUpcomingDeliveriesList({});
-    getAllInUATCount({})
-  }
+    getAllInUATCount({});
+  };
 
-  const handleFilterDisable = ()=>{
-    return (KPIBoxBackLogLoading || toBeStartedLoader ||
-    inProgressLoader ||
-    blockedLoader ||
-    cancelledLoader ||
-    noUpdateLoader ||
-    newRequestLoader ||
-    upcomingDeliveryLoader ||
-    deployedProjectsLoader)
-  }
-  
-  const getTodayDate = formatDateString(new Date())
+  const handleFilterDisable = () => {
+    return (
+      KPIBoxBackLogLoading ||
+      toBeStartedLoader ||
+      inProgressLoader ||
+      blockedLoader ||
+      cancelledLoader ||
+      noUpdateLoader ||
+      newRequestLoader ||
+      upcomingDeliveryLoader ||
+      deployedProjectsLoader
+    );
+  };
+
+  const getTodayDate = formatDateString(new Date());
 
   useEffect(() => {
     // yearSelection value is default getting the current year.
     if (parseInt(yearSelectOption?.value) === getCurrentYear()) {
       const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
-      const filteredOptions = monthFilterOptions.filter(option => parseInt(option.value) <= currentMonth);
-      console.log("filteredOptions",filteredOptions)
+      const filteredOptions = monthFilterOptions.filter(
+        (option) => parseInt(option.value) <= currentMonth
+      );
+      console.log("filteredOptions", filteredOptions);
       setFilteredMonthOptions(filteredOptions);
-    }else if(yearSelectOption?.value > getCurrentYear()){
-      setFilteredMonthOptions([])
+    } else if (yearSelectOption?.value > getCurrentYear()) {
+      setFilteredMonthOptions([]);
     } else {
       setFilteredMonthOptions(monthFilterOptions);
     }
@@ -416,11 +501,19 @@ const ViewDashboardCopy = () => {
   //calling the apis
   useEffect(() => {
     const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
-    const filteredOptions = monthFilterOptions.filter(option => parseInt(option.value) <= currentMonth);
-    console.log("getCurrentYear",getCurrentYear(),typeof getCurrentYear())
-    setMonthSelectOption(filteredOptions[filteredOptions.length -1])
-    handleFilterChange({value:getCurrentYear(),label:getCurrentYear()},{action:"select-option",name:"Year"});
-    handleFilterChange(filteredOptions[filteredOptions.length -1],{action:"select-option",name:"Month"});
+    const filteredOptions = monthFilterOptions.filter(
+      (option) => parseInt(option.value) <= currentMonth
+    );
+    console.log("getCurrentYear", getCurrentYear(), typeof getCurrentYear());
+    setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
+    handleFilterChange(
+      { value: getCurrentYear(), label: getCurrentYear() },
+      { action: "select-option", name: "Year" }
+    );
+    handleFilterChange(filteredOptions[filteredOptions.length - 1], {
+      action: "select-option",
+      name: "Month",
+    });
     getTeamsFilter();
     getProductsFilter();
     getTypeFilter();
@@ -447,10 +540,9 @@ const ViewDashboardCopy = () => {
     getDeployedProjectsMonthWise(dashboardFilterQuery);
     getDeployedProjectsList(dashboardFilterQuery);
     getUpcomingDeliveriesList(dashboardFilterQuery);
-    getAllInUATCount(dashboardFilterQuery)
+    getAllInUATCount(dashboardFilterQuery);
     // }, [dashboardFilterQuery]);
   }, []);
-
 
   return (
     <div ref={captureRef}>
@@ -461,15 +553,15 @@ const ViewDashboardCopy = () => {
             style={{
               paddingTop: "20px",
               //marginBottom: "10px",
-              marginLeft: "20px",
               fontSize: "27px",
               fontWeight: "bold",
-              marginTop: "5px"
+              marginTop: "5px",
             }}
           >
             EDI Dashboard
           </div>
         </Col>
+
         <Col>
           <div
             style={{
@@ -480,175 +572,199 @@ const ViewDashboardCopy = () => {
             }}
           >
             <div style={{ marginRight: "12px" }}>
-              <FilterButton initalFilterState={()=>setFilterTriggerOnce(true)}/>
+              <FilterButton
+                initalFilterState={() => setFilterTriggerOnce(true)}
+              />
             </div>
             <div style={{ marginRight: "12px" }}>
-              <Button variant="danger" size="lg" style={{ fontSize: '16px'}} onClick={()=>handleClearFilter()}
-               disabled={
-                KPIBoxBackLogLoading || toBeStartedLoader ||
-              inProgressLoader ||
-              blockedLoader ||
-              cancelledLoader ||
-              noUpdateLoader ||
-              newRequestLoader ||
-              upcomingDeliveryLoader ||
-              deployedProjectsLoader
-               } 
-                >
-                  Clear 
+              <Button
+                variant="danger"
+                size="lg"
+                style={{ fontSize: "16px" }}
+                onClick={() => handleClearFilter()}
+                disabled={
+                  KPIBoxBackLogLoading ||
+                  toBeStartedLoader ||
+                  inProgressLoader ||
+                  blockedLoader ||
+                  cancelledLoader ||
+                  noUpdateLoader ||
+                  newRequestLoader ||
+                  upcomingDeliveryLoader ||
+                  deployedProjectsLoader
+                }
+              >
+                Clear
               </Button>
             </div>
-            <div >
-              <DownloadDashboardPNG handleDownload={handleDownload} loader={pngLoader}/>
+            <div>
+              <DownloadDashboardPNG
+                handleDownload={handleDownload}
+                loader={pngLoader}
+              />
             </div>
           </div>
         </Col>
       </Row>
       <div>
-        <div className="text-left" style={{fontSize: "12px", fontWeight: "bold",maxWidth:"30%" }}>
-        <Card className="mb-1"style={{borderRadius:"8px"}}>
-          <Card.Body>
-          <Card.Text>
-            <div className="d-flex align-items-center">
-              <span className="info-icon">
-                <IconInfoCircleFilled color="red"/>
-              </span>&nbsp;
-              <span>
-              {periodText}
-              </span>
-            </div>
-          </Card.Text>
-          </Card.Body>
-        </Card>
+        <div
+          className="text-left"
+          style={{ fontSize: "12px", fontWeight: "bold", maxWidth: "29%" }}
+        >
+          <Card className="mb-1" style={{ borderRadius: "8px" }}>
+            <Card.Body>
+              <Card.Text>
+                <div className="d-flex align-items-center">
+                  <span className="info-icon">
+                    <IconInfoCircleFilled color="#ff6666" size={34}/>
+                  </span>
+                  &nbsp;
+                  <span>{periodText}</span>
+                </div>
+              </Card.Text>
+            </Card.Body>
+          </Card>
         </div>
       </div>
+  
       {/* <Container> */}
-        <div>
-          <Row className="Filters">
-            <Col className="Year">
-              <DashFilter
-                placeholder={"Year"}
-                name={"Year"}
-                filterOptions={yearFilterOptions}
-                handleFilterChange={handleFilterChange}
-                selectedOption={yearSelectOption}
-                isClearable={false}
-              />
-            </Col>
-            <Col className="Month">
-              <DashFilter
-                placeholder={"Month"}
-                name={"Month"}
-                filterOptions={filteredMonthOptions}
-                handleFilterChange={handleFilterChange}
-                selectedOption={monthSelectOption}
-                isDisabledField={!yearSelectOption || yearSelectOption?.value > getCurrentYear()}
-              />
-            </Col>
-            <Col className="Team">
-              <DashFilter
-                placeholder={"Team"}
-                name={"Team"}
-                filterOptions={teamFilterOptions}
-                handleFilterChange={handleFilterChange}
-                selectedOption={teamSelectOption}
-                isMulti={true}
-                // isDisabled={!teamsFilter}
-              />
-            </Col>
-            <Col className="Type">
-              <DashFilter
-                placeholder={"Type"}
-                name={"Type"}
-                filterOptions={typeFilterOptions}
-                handleFilterChange={handleFilterChange}
-                selectedOption={typeSelectOption}
-                isMulti={true}
-              />
-            </Col>
-            <Col className="Product">
-              <DashFilter
-                placeholder={"Product"}
-                name={"Product"}
-                filterOptions={productFilterOptions}
-                handleFilterChange={handleFilterChange}
-                selectedOption={productSelectOption}
-                isMulti={true}
-              />
-            </Col>
-            <Col className="Channel">
-              <DashFilter
-                placeholder={"Channel"}
-                name={"Channel"}
-                filterOptions={channelFilterOptions}
-                handleFilterChange={handleFilterChange}
-                selectedOption={channelSelectOption}
-              />
-            </Col>
-            <Col className="Segment">
-              <DashFilter
-                placeholder={"Segment"}
-                name={"Segment"}
-                filterOptions={segmentFilterOptions}
-                handleFilterChange={handleFilterChange}
-                selectedOption={segmentSelectOption}
-                isMulti={true}
-              />
-            </Col>
-            <Col className="Category">
-              <DashFilter
-                placeholder={"Category"}
-                name={"Category"}
-                filterOptions={categoryFilterOptions}
-                handleFilterChange={handleFilterChange}
-                selectedOption={categorySelectOption}
-                isMulti={true}
-              />
-            </Col>
-          </Row>
-    <GridLayout>
-      <div className={`${isHovered ? 'highlight-new-request' : 'highlight-before'} small`}
-      onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave} 
-            >
-        <KpiBox
-                apiUrl={() => getAllNewRequestCount(dashboardFilterQuery)}
-                data={newRequestCount}
-                heading="New Requests"
-                icon={
-                  <IconPlaylistAdd
-                    color="#003FB9"
-                    size={20}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={newRequestLoader}
-                minHeight={true}
-          />
-      </div>
-      <div  className={`box large ${isHovered ? 'highlight-new-request' : 'highlight-before'}`}
+      <div>
+        <Row className="Filters">
+          <Col className="Year">
+            <DashFilter
+              placeholder={"Year"}
+              name={"Year"}
+              filterOptions={yearFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={yearSelectOption}
+              isClearable={false}
+            />
+          </Col>
+          <Col className="Month">
+            <DashFilter
+              placeholder={"Month"}
+              name={"Month"}
+              filterOptions={filteredMonthOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={monthSelectOption}
+              isDisabledField={
+                !yearSelectOption || yearSelectOption?.value > getCurrentYear()
+              }
+            />
+          </Col>
+          <Col className="Team">
+            <DashFilter
+              placeholder={"Team"}
+              name={"Team"}
+              filterOptions={teamFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={teamSelectOption}
+              isMulti={true}
+              // isDisabled={!teamsFilter}
+            />
+          </Col>
+          <Col className="Type">
+            <DashFilter
+              placeholder={"Type"}
+              name={"Type"}
+              filterOptions={typeFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={typeSelectOption}
+              isMulti={true}
+            />
+          </Col>
+          <Col className="Product">
+            <DashFilter
+              placeholder={"Product"}
+              name={"Product"}
+              filterOptions={productFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={productSelectOption}
+              isMulti={true}
+            />
+          </Col>
+          <Col className="Channel">
+            <DashFilter
+              placeholder={"Channel"}
+              name={"Channel"}
+              filterOptions={channelFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={channelSelectOption}
+            />
+          </Col>
+          <Col className="Segment">
+            <DashFilter
+              placeholder={"Segment"}
+              name={"Segment"}
+              filterOptions={segmentFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={segmentSelectOption}
+              isMulti={true}
+            />
+          </Col>
+          <Col className="Category">
+            <DashFilter
+              placeholder={"Category"}
+              name={"Category"}
+              filterOptions={categoryFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={categorySelectOption}
+              isMulti={true}
+            />
+          </Col>
+        </Row>
+        <GridLayout>
+          <div
+            className={`${
+              isHovered ? "highlight-new-request" : "highlight-before"
+            } small`}
             onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}>
+            onMouseLeave={handleMouseLeave}
+          >
+            <KpiBox
+              apiUrl={() => getAllNewRequestCount(dashboardFilterQuery)}
+              data={newRequestCount}
+              heading="New Requests"
+              icon={
+                <IconPlaylistAdd
+                  color="#003FB9"
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+              loader={newRequestLoader}
+              minHeight={true}
+            />
+          </div>
+          <div
+            className={`box large ${
+              isHovered ? "highlight-new-request" : "highlight-before"
+            }`}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+          >
             {/* { newProjectsChartLoading ? (
               <div>
               <SkeletonLoading count={1} height={209} width={"100%"} baseColor={"white"} />
               </div>
               ):( */}
-         <OverlayTrigger
-               show={isHovered}
-               placement="bottom"
-               delay={{ show: 250, hide: 400 }}
-              overlay={renderTooltip({text:`Projects with Estimated Start date in the selected period.`})}
-               trigger={['hover', 'focus']}
-             >
+            <OverlayTrigger
+              show={isHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+                text: `Projects with Estimated Start date in the selected period.`,
+              })}
+              trigger={["hover", "focus"]}
+            >
               <Card className="px-1">
-              <div
-               style={{
+                <div
+                  style={{
                     position: "relative",
                     marginLeft: "15px",
                     marginTop: "5px",
                   }}
-              >
+                >
                   <IconBrandJuejin
                     color="#002FA8"
                     size={19} // Adjust icon size
@@ -657,54 +773,61 @@ const ViewDashboardCopy = () => {
                   <h3 style={{ marginLeft: "20px", fontSize: "13px" }}>
                     Monthly Progression - New Requests
                   </h3>
-                <LineChart
-                  apiUrl={() => getNewProjectsMonthWise(dashboardFilterQuery)}
-                  Xaxis={newProjectsChartX}
-                  Yaxis={newProjectsChartY}
-                  loader={newProjectsChartLoading}
-                />
-              </div>
-              </Card>
-              </OverlayTrigger>
-        {/* )} */}
-      </div>
-      <div className={`${isDeployHovered ? 'highlight-deploy' : 'highlight-before'}  small`}
-       onMouseEnter={handleDeployMouseEnter}
-            onMouseLeave={handleDeployMouseLeave}
-            >
-          <KpiBox
-                apiUrl={() => getAllDeployedCount(dashboardFilterQuery)}
-                data={deployedProjectsCount}
-                heading="Deployed Projects"
-                icon={
-                  <IconBrowserCheck
-                    color="#348746"
-                    size={19}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  <LineChart
+                    apiUrl={() => getNewProjectsMonthWise(dashboardFilterQuery)}
+                    Xaxis={newProjectsChartX}
+                    Yaxis={newProjectsChartY}
+                    loader={newProjectsChartLoading}
                   />
-                }
-                loader={deployedProjectsLoader}
-                minHeight={true}
+                </div>
+              </Card>
+            </OverlayTrigger>
+            {/* )} */}
+          </div>
+          <div
+            className={`${
+              isDeployHovered ? "highlight-deploy" : "highlight-before"
+            }  small`}
+            onMouseEnter={handleDeployMouseEnter}
+            onMouseLeave={handleDeployMouseLeave}
+          >
+            <KpiBox
+              apiUrl={() => getAllDeployedCount(dashboardFilterQuery)}
+              data={deployedProjectsCount}
+              heading="Deployed Projects"
+              icon={
+                <IconBrowserCheck
+                  color="#348746"
+                  size={19}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+              loader={deployedProjectsLoader}
+              minHeight={true}
+            />
+          </div>
 
-          />
-      </div>
-      
-         {/* {deployedChartLoading ? (
+          {/* {deployedChartLoading ? (
               <div className={`${isDeployHovered ? '' : 'highlight-before'} box large`}>
                   <SkeletonLoading count={1} height={209} width={"100%"} baseColor={"white"} />
               </div>
               ):( */}
-                <div  className={`${isDeployHovered ? 'highlight-deploy' : 'highlight-before'} box large`}
-       onMouseEnter={handleDeployMouseEnter}
-            onMouseLeave={handleDeployMouseLeave} 
-      >
-               <OverlayTrigger
-               show={isDeployHovered}
-               placement="bottom"
-               delay={{ show: 250, hide: 400 }}
-                overlay={renderTooltip({text:`Projects with "Go Live" in the selected period.`})}
-               trigger={['hover', 'focus']}
-             >
+          <div
+            className={`${
+              isDeployHovered ? "highlight-deploy" : "highlight-before"
+            } box large`}
+            onMouseEnter={handleDeployMouseEnter}
+            onMouseLeave={handleDeployMouseLeave}
+          >
+            <OverlayTrigger
+              show={isDeployHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+                text: `Projects with "Go Live" in the selected period.`,
+              })}
+              trigger={["hover", "focus"]}
+            >
               <Card className="px-1">
                 <div
                   style={{
@@ -731,22 +854,26 @@ const ViewDashboardCopy = () => {
                   loader={deployedChartLoading}
                 />
               </Card>
-               </OverlayTrigger>
-      </div>
-              {/* )} */}
+            </OverlayTrigger>
+          </div>
+          {/* )} */}
           <OverlayTrigger
-             show={isUpcommingHovered}
-             placement="bottom"
-             delay={{ show: 250, hide: 400 }}
-             overlay={renderTooltip({text:`Projects with Estimated end date in the next period`})}
-             trigger={['hover', 'focus']}
-           >
-
-            <div className={`${isUpcommingHovered ? 'highlight-backlogs' : 'highlight-before'}  small`}
+            show={isUpcommingHovered}
+            placement="bottom"
+            delay={{ show: 250, hide: 400 }}
+            overlay={renderTooltip({
+              text: `Projects with Estimated end date in the next period`,
+            })}
+            trigger={["hover", "focus"]}
+          >
+            <div
+              className={`${
+                isUpcommingHovered ? "highlight-backlogs" : "highlight-before"
+              }  small`}
               onMouseEnter={handleUpcommingMouseEnter}
-              onMouseLeave={handleUpcommingMouseLeave} 
+              onMouseLeave={handleUpcommingMouseLeave}
             >
-            <KpiBox
+              <KpiBox
                 apiUrl={() =>
                   getAllUpcomingDeliveriesCount(dashboardFilterQuery)
                 }
@@ -762,42 +889,48 @@ const ViewDashboardCopy = () => {
                 loader={upcomingDeliveryLoader}
                 minHeight={true}
               />
-          </div>
-           </OverlayTrigger>
-      <div className={`${isBackLogsHovered? 'highlight-backlogs' : 'hightlight-before'}  small`}
-          onMouseEnter={handleBackLogsMouseEnter}
-            onMouseLeave={handleBackLogsMouseLeave} 
-      >
-        <KpiBox
-                apiUrl={() => getAllBacklogCount(dashboardFilterQuery)}
-                data={backLogCount}
-                heading="Backlog Projects"
-                icon={
-                  <IconArrowBackUpDouble
-                    color="#F75431"
-                    size={20}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={KPIBoxBackLogLoading}
-                className={`${isBackLogsHovered ? 'border-boxShadow-blue':""}`}
-              />
-
-      </div>
-      <OverlayTrigger
-             show={isBackLogsHovered}
-             placement="bottom"
-             delay={{ show: 250, hide: 400 }}
-            //  overlay={renderTooltip({text=`Projects with status "To be Started" + "In-Progess" + "Blocked" in the selected period`})}
-             overlay={renderTooltip({text:`Projects with status "To be Started"  "In-Progess" + "Blocked" in the selected period`})}
-             trigger={['hover', 'focus']}
-           >
-      <div className={`${isBackLogsHovered? 'highlight-backlogs' : 'hightlight-before'}  small`}
-        onMouseEnter={handleBackLogsMouseEnter}
-        onMouseLeave={handleBackLogsMouseLeave}  
-      >
-
+            </div>
+          </OverlayTrigger>
+          <div
+            className={`${
+              isBackLogsHovered ? "highlight-backlogs" : "hightlight-before"
+            }  small`}
+            onMouseEnter={handleBackLogsMouseEnter}
+            onMouseLeave={handleBackLogsMouseLeave}
+          >
             <KpiBox
+              apiUrl={() => getAllBacklogCount(dashboardFilterQuery)}
+              data={backLogCount}
+              heading="Backlog Projects"
+              icon={
+                <IconArrowBackUpDouble
+                  color="#F75431"
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+              loader={KPIBoxBackLogLoading}
+              className={`${isBackLogsHovered ? "border-boxShadow-blue" : ""}`}
+            />
+          </div>
+          <OverlayTrigger
+            show={isBackLogsHovered}
+            placement="bottom"
+            delay={{ show: 250, hide: 400 }}
+            //  overlay={renderTooltip({text=`Projects with status "To be Started" + "In-Progess" + "Blocked" in the selected period`})}
+            overlay={renderTooltip({
+              text: `Projects with status "To be Started"  "In-Progess" + "Blocked" in the selected period`,
+            })}
+            trigger={["hover", "focus"]}
+          >
+            <div
+              className={`${
+                isBackLogsHovered ? "highlight-backlogs" : "hightlight-before"
+              }  small`}
+              onMouseEnter={handleBackLogsMouseEnter}
+              onMouseLeave={handleBackLogsMouseLeave}
+            >
+              <KpiBox
                 apiUrl={() => getAllToBeStartedCount(dashboardFilterQuery)}
                 data={toBeStartedCount}
                 heading="To Be Started"
@@ -810,128 +943,146 @@ const ViewDashboardCopy = () => {
                 }
                 loader={toBeStartedLoader}
               />
-      </div>
-             </OverlayTrigger>
-      <div className={`${isBackLogsHovered? 'highlight-backlogs' : 'hightlight-before'}  small`}
-        onMouseEnter={handleBackLogsMouseEnter}
-        onMouseLeave={handleBackLogsMouseLeave}
-        >
-        
-
-           <KpiBox
-                apiUrl={() => getAllInProgressCount(dashboardFilterQuery)}
-                data={inProgressCount}
-                heading="In Progress"
+            </div>
+          </OverlayTrigger>
+          <div
+            className={`${
+              isBackLogsHovered ? "highlight-backlogs" : "hightlight-before"
+            }  small`}
+            onMouseEnter={handleBackLogsMouseEnter}
+            onMouseLeave={handleBackLogsMouseLeave}
+          >
+            <KpiBox
+              apiUrl={() => getAllInProgressCount(dashboardFilterQuery)}
+              data={inProgressCount}
+              heading="In Progress"
+              icon={
+                <IconProgressCheck
+                  color="#44B400"
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+              loader={inProgressLoader}
+            />
+          </div>
+          <div
+            className={`${
+              isBackLogsHovered ? "highlight-backlogs" : "hightlight-before"
+            }  small`}
+            onMouseEnter={handleBackLogsMouseEnter}
+            onMouseLeave={handleBackLogsMouseLeave}
+          >
+            <KpiBox
+              apiUrl={() => getAllBlockedCount(dashboardFilterQuery)}
+              data={blockedCount}
+              heading="Blocked"
+              icon={
+                <IconBarrierBlockOff
+                  color="#9E5500"
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+              loader={blockedLoader}
+              trigger={["hover", "focus"]}
+            />
+          </div>
+          <OverlayTrigger
+            show={isUATLogsHovered}
+            placement="bottom"
+            delay={{ show: 250, hide: 400 }}
+            overlay={renderTooltip({
+              text: `Projects in milestone "UAT - To Be Started" + "UAT - In Progress" in the selected period.`,
+            })}
+            trigger={["hover", "focus"]}
+          >
+            <div
+              className={`small ${
+                isUATLogsHovered ? "highlight-backlogs" : "hightlight-before"
+              }`}
+              onMouseEnter={() => setIsUATLogsHovered(true)}
+              onMouseLeave={() => setIsUATLogsHovered(false)}
+            >
+              <KpiBox
+                apiUrl={() => getAllInUATCount(dashboardFilterQuery)}
+                data={inUATCount}
+                heading="In UAT"
                 icon={
-                  <IconProgressCheck
-                    color="#44B400"
-                    size={20}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                    />
-                  }
-                  loader={inProgressLoader}
-                  />
-      </div>
-      <div className={`${isBackLogsHovered? 'highlight-backlogs' : 'hightlight-before'}  small`}
-        onMouseEnter={handleBackLogsMouseEnter}
-        onMouseLeave={handleBackLogsMouseLeave}
-        >
-        <KpiBox
-                apiUrl={() => getAllBlockedCount(dashboardFilterQuery)}
-                data={blockedCount}
-                heading="Blocked"
-                icon={
-                  <IconBarrierBlockOff
-                    color="#9E5500"
+                  <IconPlaylistAdd
+                    color="#003FB9"
                     size={20}
                     style={{ marginTop: "-3px", marginRight: "3px" }}
                   />
                 }
-                loader={blockedLoader}
-                trigger={['hover', 'focus']}
+                loader={inUATLoader}
               />
-      </div>
-      <OverlayTrigger
-               show={isUATLogsHovered}
-               placement="bottom"
-               delay={{ show: 250, hide: 400 }}
-              overlay={renderTooltip({text:`Projects in milestone "UAT - To Be Started" + "UAT - In Progress" in the selected period.`})}
-               trigger={['hover', 'focus']}
-             >
-      <div className={`small ${isUATLogsHovered? 'highlight-backlogs' : 'hightlight-before'}`}
-          onMouseEnter={()=>setIsUATLogsHovered(true)}
-          onMouseLeave={()=>setIsUATLogsHovered(false)} 
-      >
-         <KpiBox
-                    apiUrl={() => getAllInUATCount(dashboardFilterQuery)}
-                    data={inUATCount}
-                    heading="In UAT"
-                    icon={
-                      <IconPlaylistAdd
-                        color="#003FB9"
-                        size={20}
-                        style={{ marginTop: "-3px", marginRight: "3px" }}
-                      />
-                    }
-                    loader={inUATLoader}
-                  />
-      </div>
-             </OverlayTrigger>
-              <OverlayTrigger
-               show={isNoUpdateHovered}
-               placement="bottom"
-               delay={{ show: 250, hide: 400 }}
-              overlay={renderTooltip({text:`Project with no update for more than 30 days at the end of the selected period`})}
-               trigger={['hover', 'focus']}
-             >
-
-      <div  className={`small ${isNoUpdateHovered ? 'highlight-backlogs' : 'hightlight-before'}`}
-       onMouseEnter={()=>setNoUpdateHovered(true)}
-          onMouseLeave={()=>setNoUpdateHovered(false)}  
-      >
-        <KpiBox
+            </div>
+          </OverlayTrigger>
+          <OverlayTrigger
+            show={isNoUpdateHovered}
+            placement="bottom"
+            delay={{ show: 250, hide: 400 }}
+            overlay={renderTooltip({
+              text: `Project with no update for more than 30 days at the end of the selected period`,
+            })}
+            trigger={["hover", "focus"]}
+          >
+            <div
+              className={`small ${
+                isNoUpdateHovered ? "highlight-backlogs" : "hightlight-before"
+              }`}
+              onMouseEnter={() => setNoUpdateHovered(true)}
+              onMouseLeave={() => setNoUpdateHovered(false)}
+            >
+              <KpiBox
                 apiUrl={() => getAllNoUpdateCount(dashboardFilterQuery)}
                 data={noUpdateCount}
                 heading="No Update"
                 icon={
                   <IconEditCircleOff
-                  color="#C53B00"
-                  size={16}
-                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                    color="#C53B00"
+                    size={16}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
                   />
                 }
                 loader={noUpdateLoader}
               />
             </div>
-             </OverlayTrigger>
-             <OverlayTrigger
-               show={isCancelledHovered}
-               placement="bottom"
-               delay={{ show: 250, hide: 400 }}
-              overlay={renderTooltip({text:`Projects in status “Cancelled“ with Cancellation Date in the selected period`})}
-               trigger={['hover', 'focus']}
-             >
-      <div className={`small ${isCancelledHovered ? 'highlight-backlogs' : 'hightlight-before'}`}
-             onMouseEnter={()=>setCancelledHovered(true)}
-          onMouseLeave={()=>setCancelledHovered(false)}  
-      >
-        <KpiBox
-                      apiUrl={() => getAllCancelledCount(dashboardFilterQuery)}
-                      data={cancelledCount}
-                      heading="Cancelled"
-                      icon={
-                        <IconBan
-                          color="#E20101"
-                          size={17}
-                          style={{ marginTop: "-3px", marginRight: "3px" }}
-                        />
-                      }
-                      loader={cancelledLoader}
-                    />
-      </div>
-             </OverlayTrigger>
-    </GridLayout>
-           {/* <Row className="kpiBox new-request-hightlighter mt-2">
+          </OverlayTrigger>
+          <OverlayTrigger
+            show={isCancelledHovered}
+            placement="bottom"
+            delay={{ show: 250, hide: 400 }}
+            overlay={renderTooltip({
+              text: `Projects in status “Cancelled“ with Cancellation Date in the selected period`,
+            })}
+            trigger={["hover", "focus"]}
+          >
+            <div
+              className={`small ${
+                isCancelledHovered ? "highlight-backlogs" : "hightlight-before"
+              }`}
+              onMouseEnter={() => setCancelledHovered(true)}
+              onMouseLeave={() => setCancelledHovered(false)}
+            >
+              <KpiBox
+                apiUrl={() => getAllCancelledCount(dashboardFilterQuery)}
+                data={cancelledCount}
+                heading="Cancelled"
+                icon={
+                  <IconBan
+                    color="#E20101"
+                    size={17}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  />
+                }
+                loader={cancelledLoader}
+              />
+            </div>
+          </OverlayTrigger>
+        </GridLayout>
+        {/* <Row className="kpiBox new-request-hightlighter mt-2">
             <Col xs={1} style={{width: "12%"}}
             className={`kpiBox ${isHovered ? 'highlight-new-request' : 'highlight-before'}`}
             onMouseEnter={handleMouseEnter}
@@ -1213,129 +1364,131 @@ const ViewDashboardCopy = () => {
                     />
                   </Col>
           </Row> */}
-        </div>
-        <div className="ColumnChart highlight-before mt-2">
-          <Row>
-            <Col>
-              <Card>
-                <div
-                  style={{
-                    position: "relative",
-                    marginLeft: "15px",
-                    marginTop: "5px",
-                  }}
-                >
-                  <IconBrandCodesandbox
-                    color="#B8A922"
-                    size={19} // Adjust icon size
-                    style={{ position: "absolute", top: "3px", left: "-5px" }}
-                  />
-                  <h3 style={{ marginLeft: "15px", fontSize: "12px" }}>
-                    Backlog Projects by products
-                  </h3>
-                </div>
+      </div>
+      <div className="ColumnChart highlight-before mt-2">
+        <Row>
+          <Col>
+            <Card>
+              <div
+                style={{
+                  position: "relative",
+                  marginLeft: "15px",
+                  marginTop: "5px",
+                }}
+              >
+                <IconBrandCodesandbox
+                  color="#B8A922"
+                  size={19} // Adjust icon size
+                  style={{ position: "absolute", top: "3px", left: "-5px" }}
+                />
+                <h3 style={{ marginLeft: "15px", fontSize: "12px" }}>
+                  Backlog Projects by products
+                </h3>
+              </div>
 
-                <ColumnChart
-                  apiUrl={() =>
-                    getBacklogProductWiseCount(dashboardFilterQuery)
-                  }
-                  Xaxis={byProductChartX}
-                  Yaxis={byProductChartY}
-                  fileName={`BacklogProjectsbyProducts_${getTodayDate}`}
-                  // adjust as needed
+              <ColumnChart
+                apiUrl={() => getBacklogProductWiseCount(dashboardFilterQuery)}
+                Xaxis={byProductChartX}
+                Yaxis={byProductChartY}
+                fileName={`BacklogProjectsbyProducts_${getTodayDate}`}
+                // adjust as needed
+              />
+            </Card>
+          </Col>
+          <Col>
+            <Card>
+              <div
+                style={{
+                  position: "relative",
+                  marginLeft: "15px",
+                  marginTop: "5px",
+                }}
+              >
+                <IconTargetArrow
+                  color="#9B0834"
+                  size={19} // Adjust icon size
+                  style={{ position: "absolute", top: "3px", left: "-5px" }}
                 />
-              </Card>
-            </Col>
-            <Col>
-              <Card>
-                <div
-                  style={{
-                    position: "relative",
-                    marginLeft: "15px",
-                    marginTop: "5px",
-                  }}
-                >
-                  <IconTargetArrow
-                    color="#9B0834"
-                    size={19} // Adjust icon size
-                    style={{ position: "absolute", top: "3px", left: "-5px" }}
-                  />
-                  <h3 style={{ marginLeft: "15px", fontSize: "12px" }}>
-                    Backlog Projects by milestones
-                  </h3>
-                </div>
-                <ColumnChart
-                  apiUrl={() => getBacklogMilestoneWise(dashboardFilterQuery)}
-                  Xaxis={byMilestoneChartX}
-                  Yaxis={byMilestoneChartY}
-                  fileName={`BacklogProjectsbyMilestones_${getTodayDate}`}
+                <h3 style={{ marginLeft: "15px", fontSize: "12px" }}>
+                  Backlog Projects by milestones
+                </h3>
+              </div>
+              <ColumnChart
+                apiUrl={() => getBacklogMilestoneWise(dashboardFilterQuery)}
+                Xaxis={byMilestoneChartX}
+                Yaxis={byMilestoneChartY}
+                fileName={`BacklogProjectsbyMilestones_${getTodayDate}`}
+              />
+            </Card>
+          </Col>
+        </Row>
+      </div>
+      <div className="Table">
+        <Row className="justify-content-center">
+          <Card>
+            <DashTable
+              apiUrl={(query, rangeValue) =>
+                getDeployedProjectsList(dashboardFilterQuery, rangeValue)
+              }
+              dataList={deployedDashboardList}
+              queryList={dashboardFilterQuery}
+              dataListCount={deployedDashboardListCount}
+              dataTotalListCount={deployedDashboardListTotalCount}
+              loader={deployedListLoading}
+              project_id={D_PROJECTID}
+              type={D_TYPE}
+              product={D_PRODUCT}
+              partner={D_PARTNER}
+              platform={D_PLATFORM}
+              milestone={D_MILESTONE}
+              status={D_STATUS}
+              goliveDate={D_GOLIVEDATE}
+              heading="Deployed Projects in the last period"
+              icon={
+                <IconTopologyStarRing3
+                  color="#038710"
+                  size={19}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
                 />
-              </Card>
-            </Col>
-          </Row>
-        </div>
-        <div className="Table">
-          <Row className="justify-content-center">
-              <Card>
-                <DashTable
-                  apiUrl={(query,rangeValue) => getDeployedProjectsList(dashboardFilterQuery,rangeValue)}
-                  dataList={deployedDashboardList}
-                  queryList={dashboardFilterQuery}
-                  dataListCount={deployedDashboardListCount}
-                  dataTotalListCount={deployedDashboardListTotalCount}
-                  loader={deployedListLoading}
-                  project_id={D_PROJECTID}
-                  type={D_TYPE}
-                  product={D_PRODUCT}
-                  partner={D_PARTNER}
-                  platform={D_PLATFORM}
-                  milestone={D_MILESTONE}
-                  status={D_STATUS}
-                  goliveDate={D_GOLIVEDATE}
-                  heading="Deployed Projects in the last period"
-                  icon={
-                    <IconTopologyStarRing3
-                      color="#038710"
-                      size={19}
-                      style={{ marginTop: "-3px", marginRight: "3px" }}
-                    />
-                  }
-                  fileName={`DeployedProjects_${getTodayDate}`}
+              }
+              fileName={`DeployedProjects_${getTodayDate}`}
+            />
+          </Card>
+        </Row>
+      </div>
+      <div className="Table">
+        <Row className="justify-content-center">
+          <Card>
+            <DashTable
+              apiUrl={(query, rangeValue) =>
+                getUpcomingDeliveriesList(dashboardFilterQuery, rangeValue)
+              }
+              queryList={dashboardFilterQuery}
+              dataList={upcommingDeliveriesList}
+              dataListCount={upcommingDeliveriesListCount}
+              dataTotalListCount={upcommingDeliveriesListTotalCount}
+              loader={upCommingListLoading}
+              project_id={U_PROJECTID}
+              type={U_TYPE}
+              product={U_PRODUCT}
+              partner={U_PARTNER}
+              platform={U_PLATFORM}
+              milestone={U_MILESTONE}
+              status={U_STATUS}
+              goliveDate={U_GOLIVEDATE}
+              heading="Upcoming Deliveries in the next period"
+              icon={
+                <IconTruckDelivery
+                  color="#A8008D"
+                  size={19}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
                 />
-              </Card>
-          </Row>
-        </div>
-           <div className="Table">
-          <Row className="justify-content-center">
-              <Card>
-                <DashTable
-                  apiUrl={(query,rangeValue) => getUpcomingDeliveriesList(dashboardFilterQuery,rangeValue)}
-                  queryList={dashboardFilterQuery}
-                  dataList={upcommingDeliveriesList}
-                  dataListCount={upcommingDeliveriesListCount}
-                  dataTotalListCount={upcommingDeliveriesListTotalCount}
-                  loader={upCommingListLoading}
-                  project_id={U_PROJECTID}
-                  type={U_TYPE}
-                  product={U_PRODUCT}
-                  partner={U_PARTNER}
-                  platform={U_PLATFORM}
-                  milestone={U_MILESTONE}
-                  status={U_STATUS}
-                  goliveDate={U_GOLIVEDATE}
-                  heading="Upcoming Deliveries in the next period"
-                  icon={
-                    <IconTruckDelivery
-                      color="#A8008D"
-                      size={19}
-                      style={{ marginTop: "-3px", marginRight: "3px" }}
-                    />
-                  }
-                  fileName={`UpcomingDeliveries_${getTodayDate}`}
-                />
-              </Card>
-          </Row>
-        </div>
+              }
+              fileName={`UpcomingDeliveries_${getTodayDate}`}
+            />
+          </Card>
+        </Row>
+      </div>
       {/* </Container> */}
     </div>
   );
@@ -1357,12 +1510,12 @@ const GridLayout = styled.div`
 
     // &.highlight-new-request {
     //   border: 2px solid #ffcc00;
-    //   background-color: #f9f9f9; 
+    //   background-color: #f9f9f9;
     // }
 
     // &.highlight-deploy {
     //     border: 2px solid blue;
-    //   background-color: #f9f9f9; 
+    //   background-color: #f9f9f9;
     // }
 
     &.small {

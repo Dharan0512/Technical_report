@@ -39,7 +39,7 @@ const PartnerFilter = ({
 
   return (
     // <Card className="mt-3" style={{ zIndex: 1 }}>
-    <Card className="mt-2">
+    <Card className="mt-3">
       <Row>
         <Col>
           <Select

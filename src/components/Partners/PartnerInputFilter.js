@@ -14,7 +14,7 @@ const PartnerInputFilter = ({
     const [isValid, setIsValid] = useState(true);
 
   return (
-    <Card className="mt-2" style={{ zIndex: 1 }}>
+    <Card className="mt-3" style={{ zIndex: 1 }}>
       <Row>
         <Col>
           <InputWrapper>
