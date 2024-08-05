@@ -715,7 +715,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                         data-bs-placement="top"
                         title={`${id.prdPlatformGroupingAt || ""}`}
                       >
-                        {setterPlatformLoader && selectedRow.includes(index)
+                        {setterPlatformLoader && selectedRowsIndex.includes(index)
                           ? handleLoader()
                           : (
                               id.layer === "1" ?

@@ -998,7 +998,7 @@ const enrichmentReducer = (state, action) => {
   if(action.type === PLATFORM_GROUPING){
     return{
       ...state,
-      setterPlatformLoader: false,
+      setterPlatformLoader: true,
       showAlert: true,
       setColor: "green",
       alertMsg: [action.payload.successMsg],

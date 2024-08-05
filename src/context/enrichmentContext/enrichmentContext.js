@@ -1384,6 +1384,7 @@ const EnrichmentProvider = ({ children }) => {
           handlePageLoad();
           handleShowAlert();
           handleLoaderIndexRemove("selectedRowsIndex",body.index)
+          handleLoaderFalse();
         }, 1000);
       }
     } catch (error) {
