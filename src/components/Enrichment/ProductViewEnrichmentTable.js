@@ -218,8 +218,8 @@ const ProductViewEnrichmentTable = ({ title }) => {
           className="btn btn-block"
           disabled={
             isDisabled ||
-            !displayCustomerAPCodeDetails?.code && req?.layer === "1" ||
-            // displayCustomerAPCodeDetails?.code && req?.layer === "2" ||
+            !displayCustomerAPCodeDetails?.code && req?.layer === "2" || //false
+            !displayCustomerAPCodeDetails?.code && req?.layer === "1" || 
             !hasProjectFullAccess
           }
           // onClick={()=>messageSetupAPI({requestId: req.requestId, productId: req.productId, userId: 1001})}
@@ -547,7 +547,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                   <th className="px-5">API</th>
                   <th>LEAD</th>
                   <th className="px-5">STATUS</th>
-                  <th>GROUPING LEVEL</th>
+                  <th className="px-1">GROUPING LEVEL</th>
                   <th>MESSAGE</th>
                   <th>PARTNER GROUPING</th>
                   <th>PLATFORM GROUPING</th>
@@ -650,7 +650,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                                 })
                               : SetupButton({
                                   label: "Setup",
-                                  req: id,
+                                  req: {...id,layer: "2"},
                                   index: index,
                                   type: 1,
                                 })
