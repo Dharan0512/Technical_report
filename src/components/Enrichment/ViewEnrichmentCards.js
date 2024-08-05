@@ -52,6 +52,7 @@ import EditForm from "./EditForm";
 import { useAuthValidator } from "../../utils/validators";
 import { getUserId } from "../Common/utils/localStorage";
 import EmailDraft from "../Common/Notify/EmailDraft";
+import ThreeStateToggle from "./ThreeStateToggle";
 
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
@@ -1246,6 +1247,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                   <th className="px-5">API</th>
                   <th>LEAD</th>
                   <th>STATUS</th>
+                  <th>GROUPING LEVEL</th>
                   <th>MESSAGE</th>
                   <th>PARTNER GROUPING</th>
                   <th>PLATFORM GROUPING</th>
@@ -1310,6 +1312,10 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                       <td>
                         {/* {id.status} */}
                         {handleStatus(id.status)}
+                      </td>
+                      {/* user grouping level */}
+                      <td>
+                        <ThreeStateToggle/>
                       </td>
                       {/* message setup */}
                       <td

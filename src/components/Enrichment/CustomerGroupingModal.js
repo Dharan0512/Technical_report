@@ -39,7 +39,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     retreiveFromProductGroupList,
     laraPartnerIsNext,
   } = useEnrichmentContext();
-  const { id } = getEnrichmentIdData;
+  const { id, platformApCode } = getEnrichmentIdData;
   // Here we use item offsets; we could also use page offsets
   // following the API or data you're working with.
   const limit = 1000;
@@ -65,6 +65,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const [countryValue, setCountryValue] = useState("");
   const [uoCodeValue, setUoCodeValue] = useState("");
   const [productGroupValue, setProductGroup] = useState({});
+  const [groupLayer,setGroupingLayer] = useState(0);
   const [searchValue, setSearchValue] = useState("")
 
   // pagination
@@ -85,6 +86,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         idValue: [value.application, value.message],
         label: value.name + " (" + value.message + ")",
         value: index,
+        layer: value.layer
       };
     }
   );
@@ -180,6 +182,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     const switcher = e.target.className;
     //user selected the selectall button & if user is on page 2, returns to page 1, 
     //if the matched data is on page 1 the select all button should true.
+    setSelectAllCheckbox(false);
     // selectAllCheckbox && setSelectAllCheckbox(false);
     let newPage = currentPage;
 
@@ -286,11 +289,13 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
           const existingValue = prevValues.textarea;
           let updatedValue = allIds.toString();
           if (existingValue) {
-            updatedValue = `${existingValue},${id}`;
+            updatedValue = `${existingValue},${updatedValue}`;
           }
           return { ...prevValues, textarea: updatedValue };
         });
-    } else {
+    } else{
+      const allIds = laraPartnerData.map(partner=>partner.partnerDescription.code)
+      console.log('handle deselect CheckBox', e.target.checked,"allIds:",allIds,formData.textarea)
       setSelectAllCheckbox(false)
       setFormData({ ...formData, textarea: "" });
     }
@@ -308,6 +313,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const handleRetrieveFromProductGroup = (value) => {
     const [applicationValue, messageValue] = value.idValue;
     setProductGroup({ applicationValue, messageValue });
+    setGroupingLayer(value.layer)
     console.log(
       "handleRetrieveFromProduct?",
       value,
@@ -317,9 +323,10 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     // console.log("handleRetrieveFromProduct?",value)
     retreiveFromProductGroupList(
       {
-        partnerCode: displayCustomerAPCodeDetails.code,
+        partnerCode: value.layer === '2' ? displayCustomerAPCodeDetails.code : platformApCode,
         Application: applicationValue,
         Message: messageValue,
+        Layer: value.layer,
         AffiliateName: ""
       },
       range
@@ -334,9 +341,11 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       setCurrentPage(1)
       retreiveFromProductGroupList(
       {
-        partnerCode: displayCustomerAPCodeDetails.code,
+        // partnerCode: displayCustomerAPCodeDetails.code,
+        partnerCode: groupLayer === '2' ? displayCustomerAPCodeDetails.code : platformApCode,
         Application: productGroupValue.applicationValue,
         Message: productGroupValue.messageValue,
+        Layer: groupLayer,
         AffiliateNames: searchValue.toLocaleUpperCase()
       },
       range
@@ -348,9 +357,10 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         setCurrentPage(1);
       retreiveFromProductGroupList(
       {
-        partnerCode: displayCustomerAPCodeDetails.code,
+        partnerCode: groupLayer === '2' ? displayCustomerAPCodeDetails.code : platformApCode,
         Application: productGroupValue.applicationValue,
         Message: productGroupValue.messageValue,
+        Layer: groupLayer,
         AffiliateNames: ""
       },
       range
@@ -778,7 +788,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 name="add-partners"
               >
                 <span className="px-2">ADD Partners</span>
-                {isPlatformGroupLoading ? <Spinner animation="border" /> : null}
+                {isPlatformGroupLoading && <Spinner animation="border" /> }
               </Button>
               {/* <Button
                 onClick={() =>

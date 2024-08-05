@@ -9,13 +9,17 @@ import ReasonModal from "./ReasonModal";
 import usePagination from "../../CustomHooks/usePagination";
 import { getUserId } from "../Common/utils/localStorage";
 import styled from "styled-components";
+import PlatformGroupingModal from "./PlatformGroupingModal";
 
-const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
-  const {retreiveFromProductGroupOption,skipPartnerCodesGroupingforCustomer,handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
+const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=false }) => {
+  const {getEnrichmentIdData,retreiveFromProductGroupOption,skipPartnerCodesGroupingforCustomer,handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
+  //platfrom AP code is used for l1 year platform grouping
+  const {platformApCode} = getEnrichmentIdData; 
   // Here we use item offsets; we could also use page offsets
   // following the API or data you're working with.
   const [itemOffset, setItemOffset] = useState(0);
   const [showModal, setShowModal] = useState(false);
+  const [platformModal, setPlaformModal] = useState(false);
   const [reasonModal, setReasonModal] = useState(false);
   const [bodyData, setBodyData] = useState(false)
   const [messageProduct,setMessageProduct] = useState(0);
@@ -73,12 +77,21 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
   // handle add partners modal
   const handleOpenModal = () => {
     retreiveFromProductGroupOption({requestId: ids.reqId})
-    setShowModal(true);
+    console.log("isLayer1",isLayer1)
+    if(isLayer1){
+      setPlaformModal(true)
+    }else{
+      setShowModal(true)
+    }
   };
 
   const handleCloseModal = () =>{
     handleClearLaraPlatform()
-    setShowModal(false)
+    if(isLayer1){
+      setPlaformModal(false)
+    }else{
+      setShowModal(false)
+    }
   }
 
 
@@ -116,14 +129,14 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
     if(searchValue.length > 2 && e.ctrlKey === false){
       setRange("0-7")
       setCurrentPage(1)
-      getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code,AffiliateNameContains:searchValue.toLocaleUpperCase()},range);
+      getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: isLayer1 ? platformApCode :displayCustomerAPCodeDetails.code,AffiliateNameContains:searchValue.toLocaleUpperCase()},range);
     }else if((e.keyCode === 8 && searchValue.length === 1) || (e.keyCode === 8 && searchValue.length === 1) || (e.keyCode === 8 && e.ctrlKey)){
         setRange("0-7");
         setCurrentPage(1);
       getGroupingLevelExisitingList({
         requestId: ids.reqId,
         productId: ids.prodId,
-        partnerCode: displayCustomerAPCodeDetails.code,
+        partnerCode: isLayer1 ? platformApCode :displayCustomerAPCodeDetails.code,
         AffiliateNameContains: ""
       }, range);
     }
@@ -135,7 +148,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
       getGroupingLevelExisitingList({
         requestId: ids.reqId,
         productId: ids.prodId,
-        partnerCode: displayCustomerAPCodeDetails.code,
+        partnerCode: isLayer1 ? platformApCode :displayCustomerAPCodeDetails.code,
         AffiliateNameContains: ""
       }, range);
     }
@@ -167,7 +180,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
   useEffect(()=>{
     if (!isPlatformGroupLoading && showAlert) {
       // onClose();
-      getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code},range)
+      getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: isLayer1 ? platformApCode :displayCustomerAPCodeDetails.code},range)
       
     }
   },[isPlatformGroupLoading])
@@ -175,6 +188,9 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip }) => {
     <>
       {showModal && (
         <CustomerGroupingModal onClose={handleCloseModal} ids={ids}/>
+      )}
+      {platformModal && (
+        <PlatformGroupingModal onClose={handleCloseModal} ids={ids}/>
       )}
       {reasonModal && <ReasonModal onClose={handleReasonClose} reason="delete" type={"Delete"} data={bodyData} ids={{reqId: ids.reqId, prodId: ids.prodId}}/>}
       <Modal show onHide={onClose} backdrop="static" fullscreen id="enrichment-grouping-modal">

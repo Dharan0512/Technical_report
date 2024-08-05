@@ -112,6 +112,9 @@ export const enrichmentApi = {
     },
     deleteEnrichmentRequestAPI:(id)=>{
       return `/api/apienrichment/request/delete/${id}`
+    },
+    updateEnrichmentProductLayerAPI: (id)=>{
+      return `/api/apienrichment/products/update/${id}`
     }
 }
 

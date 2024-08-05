@@ -77,6 +77,7 @@ const NewEnrichmentForm = ({ onClose }) => {
   // manual state to handle bp code for formData
   const [platformBPCode,setPlatformBPCode] = useState([])
   const [platformName, setPlatformNameLabel] = useState([]);
+  const [platformEmail, setPlatformEmailLabel] = useState([]);
   const [platformCode, setPlatformCodeLabel] = useState([]);
   const [loaScopeLabel, setScopeLabel] = useState([]);
   const [filterType, setFilterType] = useState(null);
@@ -86,7 +87,7 @@ const NewEnrichmentForm = ({ onClose }) => {
   const inputRef = useRef(null);
   const [viewPlatformProductsState, setViewPlatformProductsState] =
     useState(false);
-
+  const [closePlatformProducts, setClosePlatformProducts] = useState(false)
   // authorized api list
   const authorizedList = platformInformationById?.authorizedApis
   
@@ -470,6 +471,7 @@ const NewEnrichmentForm = ({ onClose }) => {
           setLoaCreationDate(newValue);
           break;
         case "platformName":
+          console.log("test platformName:",newValue)
           handlePlaformDetailsList(newValue);
           updatePlatform({ name: newValue.label });
             
@@ -524,7 +526,7 @@ const NewEnrichmentForm = ({ onClose }) => {
               // bpCode: newValue.businessPartnerCode, 
               bpCode: platformBPCode,
               email:
-                newValue.contacts.length > 1 ? newValue.contacts[0].email : "",
+                newValue.contacts.length > 0 ? newValue.contacts[0].email : "",
               clientCockpitId: newValue.id,
             },
             projectTeamDetails: {
@@ -532,7 +534,7 @@ const NewEnrichmentForm = ({ onClose }) => {
               teams: "1001,1002",
             },
           });
-          console.log("check platform Name",newValue,formData)
+          console.log("check platform Name",newValue,formData,newValue.contacts.length > 0 ? newValue.contacts[0].email: "")
           break;
         }
         default:
@@ -669,9 +671,31 @@ const NewEnrichmentForm = ({ onClose }) => {
     return <i style={{ color: "red" }}>{str} is a required</i>;
   };
   const handleCloseRedirectNav = ()=>{
+    setExisitingFormModal(()=>{return false})
+    setViewPlatformProductsState(false)
     onClose()
+    // clear platformProducts state
+    getPlatformDetailsClear()
+    // setNoProducts(false);
+    // setSelectedPlatform(null)
+    // clearPlatformDetailsById();
+    // setViewPlatformProductsState(false);
+    // setExpandedRow(null); 
+    // setFormData({
+    //         ...formData,
+    //         platform: {
+    //           ...formData.platform,
+    //           name: "",
+    //           products: [],
+    //           apCode: "",
+    //           bpCode:"",
+    //           email: "",
+    //           clientCockpitId: "",
+    //         },
+    //       });
     navigate("/v2/enrichment")
   }
+
   useEffect(() => {
     if (inputValue.length >= 3) {
       setSuggestions(ProjectPartnerSuggestions);
@@ -794,11 +818,6 @@ const NewEnrichmentForm = ({ onClose }) => {
                       Partner BP Code
                     </label>
                   </Col>
-                  {/* <Col>
-                    <label htmlFor="officeRegNumber" className="new-form">
-                      OfficeRegNumber
-                    </label>
-                  </Col> */}
                 </Row>
                 <Row>
                   <Col>

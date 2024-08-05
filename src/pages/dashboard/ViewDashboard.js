@@ -440,6 +440,11 @@ const ViewDashboardCopy = () => {
   };
 
   const handleClearFilter = () => {
+    setPeriodText(`Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
+      new Date(),
+      true
+    )}`);
+
     setYearSelectOption(null);
     setMonthSelectOption(null);
     setTeamSelectOption(null);
@@ -465,6 +470,13 @@ const ViewDashboardCopy = () => {
     getDeployedProjectsList({});
     getUpcomingDeliveriesList({});
     getAllInUATCount({});
+    setYearSelectOption(yearFilterOptions[yearFilterOptions.length-1]);
+    const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
+    const filteredOptions = monthFilterOptions.filter(
+      (option) => parseInt(option.value) <= currentMonth
+    );
+    console.log("getCurrentYear", getCurrentYear(), typeof getCurrentYear());
+    setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
   };
 
   const handleFilterDisable = () => {

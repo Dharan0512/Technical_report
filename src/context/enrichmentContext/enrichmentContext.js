@@ -156,6 +156,13 @@ import {
 
   HANDLE_ENRICHMENT_FILTER2,
   HANDLE_ENRICHMENT_FILTER2_CLEAR,
+  UPDATE_PRODUCTS_GROUPING_LEVEL_BEGIN,
+  UPDATE_PRODUCTS_GROUPING_LEVEL_1_SUCCESS,
+  UPDATE_PRODUCTS_GROUPING_LEVEL_SUCCESS,
+  UPDATE_PRODUCTS_GROUPING_LEVEL_ERROR,
+  HANDLE_LOADER_FALSE,
+  HANDLE_LOADER_INDEX_APPEND,
+  HANDLE_LOADER_INDEX_REMOVE
 } from "./enrichmentAction";
 
 import enrichmentReducer from "./enrichmentReducer";
@@ -253,7 +260,9 @@ export const initialState = {
   emailNotifyQuery:{},
   isExtractionWithoutLoading: false,
   isExtractionLoading: false,
-  isSendNotifyLoading:false
+  isSendNotifyLoading:false,
+  //used for message loader secquence
+  selectedRowsIndex: [],
 };
 
 const localhostEnv = process.env.REACT_APP_API_URL;
@@ -1032,6 +1041,7 @@ const EnrichmentProvider = ({ children }) => {
   // message setup api
   const messageSetupAPI = async (body) => {
     try {
+      handleLoaderIndexAppend("selectedRowsIndex",body.index)
       dispatch({
         type: ACTIVATE_MESSAGE_SETUP_BEGIN,
         payload: {
@@ -1053,6 +1063,8 @@ const EnrichmentProvider = ({ children }) => {
         });
         setTimeout(() => {
           handleShowAlert();
+          handleLoaderFalse();
+          handleLoaderIndexRemove("selectedRowsIndex",body.index)
         }, 1000);
         handleInProgress(true);
       }
@@ -1062,6 +1074,7 @@ const EnrichmentProvider = ({ children }) => {
         type: ACTIVATE_MESSAGE_SETUP_ERROR,
         payload: { ...state, errorMsg },
       });
+       handleLoaderIndexRemove("selectedRowsIndex",body.index)
       setTimeout(() => {
         handleShowAlert();
       }, 1000);
@@ -1069,6 +1082,7 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const getGroupingLevelExisitingList = async (query, range) => {
+    console.log("getGroupingLevelExisitingList:",query)
     dispatch({
       type: GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN,
       payload: { ...state },
@@ -1349,6 +1363,7 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const partnerCodesGroupingforPlatform = async (body) => {
+    handleLoaderIndexAppend("selectedRowsIndex",body.index)
     try {
       dispatch({ type: PLATFORM_GROUPING_BEGIN, payload: { ...state } });
       const response = await axiosInstance.post(
@@ -1368,6 +1383,7 @@ const EnrichmentProvider = ({ children }) => {
         setTimeout(() => {
           handlePageLoad();
           handleShowAlert();
+          handleLoaderIndexRemove("selectedRowsIndex",body.index)
         }, 1000);
       }
     } catch (error) {
@@ -1437,6 +1453,7 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const retreiveFromProductGroupList = async (query, range = "0-7") => {
+    console.log("getRetrieveProductGroupList:",query)
     dispatch({ type: GET_PRODUCT_GROUP_LIST_BEGIN, payload: { ...state } });
     try {
       const groupOption = await axiosInstance.get(
@@ -2141,8 +2158,73 @@ const sendNotifyEmailDraft = async (query)=>{
     }
   }
 
+  const updateEnrichmentProductsLayer = async (requestId,payload)=>{
+    console.log("updateEnrichmentProductsLayer payload:",payload)
+       try {
+      dispatch({
+        type: UPDATE_PRODUCTS_GROUPING_LEVEL_BEGIN,
+        payload: {
+          ...state,
+        },
+      });
+      const response = await axiosInstance.patch(
+        enrichmentApi.updateEnrichmentProductLayerAPI(requestId),
+        payload
+      );
 
-  const contextValue = useMemo(
+      const data = ["Layer updated successfully"];
+      if(payload.layer === "1"){
+        dispatch({
+          type: UPDATE_PRODUCTS_GROUPING_LEVEL_1_SUCCESS,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+      }else{
+        dispatch({
+          type: UPDATE_PRODUCTS_GROUPING_LEVEL_SUCCESS,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+      }
+        setTimeout(() => {
+          handleShowAlert();
+          handleLoaderFalse();
+        }, 1000);
+    } catch (error) {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_PRODUCTS_GROUPING_LEVEL_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } 
+  }
+
+  const handleLoaderFalse = ()=>{
+    dispatch({type: HANDLE_LOADER_FALSE})
+  }
+
+  const handleLoaderIndexAppend = (indexState,value)=>{
+    console.log("indexState",indexState,value)
+    dispatch({type: HANDLE_LOADER_INDEX_APPEND,payload:{[indexState]:value}})
+    
+  }
+  const handleLoaderIndexRemove = (indexState,value)=>{
+    console.log("indexState",indexState,value)
+    dispatch({type: HANDLE_LOADER_INDEX_REMOVE,payload:{[indexState]:value}})
+    
+  }
+
+ const contextValue = useMemo(
     () => ({
       ...state,
       handleColumnChange,
@@ -2215,7 +2297,9 @@ const sendNotifyEmailDraft = async (query)=>{
       handleReduceElement,
       sendNotifyEmailDraft,
       deleteEnrichmentRequest,
-      handleEnrichmentFilterChange
+      handleEnrichmentFilterChange,
+      updateEnrichmentProductsLayer,
+      handleLoaderIndexAppend
     }),
     [
       state,
@@ -2287,7 +2371,9 @@ const sendNotifyEmailDraft = async (query)=>{
       handleReduceElement,
       sendNotifyEmailDraft,
       deleteEnrichmentRequest,
-      handleEnrichmentFilterChange
+      handleEnrichmentFilterChange,
+      updateEnrichmentProductsLayer,
+      handleLoaderIndexAppend
     ]
   );
   return (

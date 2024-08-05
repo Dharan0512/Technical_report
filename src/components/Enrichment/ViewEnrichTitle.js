@@ -17,7 +17,7 @@ import LogsModal from '../Common/LogsModal';
 import { useAuthValidator } from '../../utils/validators';
 import { useLoginContext } from '../../context/loginContext/loginContext';
 const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = false, flag, visibleOption=true,isModule=true}) => {
-  const {getEnrichmentIdData,getEmailLogsEnrichmentRequest,enrichmentAuditLogList,getAuditLogsEnrichmentRequest} = useEnrichmentContext()
+  const {getEnrichmentIdData,getEmailLogsEnrichmentRequest,enrichmentAuditLogList,getAuditLogsEnrichmentRequest,displayAllEnrichmentRequest} = useEnrichmentContext()
   const {permissions} = useLoginContext()
   const [Modal, setModal] = useState(false)
   // audit log
@@ -118,7 +118,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 }
                 </>
                 )}
-                <Link to={"/v2/enrichment"}>
+                <Link to={"/v2/enrichment"} onClick={()=>{displayAllEnrichmentRequest({}, "0-49")}}>
                   <Button className='btn btn-block' size='xl'>
                       <IconList size={20}/>
                       <span className='px-1'>

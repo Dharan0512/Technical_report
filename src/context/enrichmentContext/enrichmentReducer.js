@@ -193,6 +193,13 @@ import {
   DELETE_ENRICHMENT_REQUEST_BEGIN,
   DELETE_ENRICHMENT_REQUEST,
   DELETE_ENRICHMENT_REQUEST_ERROR,
+  UPDATE_PRODUCTS_GROUPING_LEVEL_SUCCESS,
+  UPDATE_PRODUCTS_GROUPING_LEVEL_1_SUCCESS,
+  UPDATE_PRODUCTS_GROUPING_LEVEL_BEGIN,
+  UPDATE_PRODUCTS_GROUPING_LEVEL_ERROR,
+  HANDLE_LOADER_FALSE,
+  HANDLE_LOADER_INDEX_APPEND,
+  HANDLE_LOADER_INDEX_REMOVE,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -720,13 +727,15 @@ const enrichmentReducer = (state, action) => {
   return{
     ...state,
     setterLoader: true,
+    isUpdateProductsGroupingLevelLoading: true,
   }
  }
  if(action.type === ACTIVATE_MESSAGE_SETUP){
   return{
     ...state,
     showAlert: true,
-    setterLoader: false,
+    setterLoader: true,
+    isUpdateProductsGroupingLevelLoading: true,
     alertMsg: ["Enrichment Message Setup Completed"] 
   }
  }
@@ -735,7 +744,8 @@ const enrichmentReducer = (state, action) => {
   return{
     ...state,
     showAlert: true,
-    setterLoader: false,
+    setterLoader: true,
+    isUpdateProductsGroupingLevelLoading: false,
     setColor: "red",
     alertMsg: [action.payload.errorMsg]
   }
@@ -1542,6 +1552,78 @@ const enrichmentReducer = (state, action) => {
       alertMsg: action.payload.errorMsg,
     }
   }
+
+  if(action.type === UPDATE_PRODUCTS_GROUPING_LEVEL_BEGIN){
+    return{
+      ...state,
+      isUpdateProductsGroupingLevelLoading: true,
+      setterLoader: false,
+    }
+  }
+  if(action.type === UPDATE_PRODUCTS_GROUPING_LEVEL_SUCCESS){
+    console.log('success msg', action.payload.data)
+    return{
+      ...state,
+      isUpdateProductsGroupingLevelLoading: true,
+      setterLoader: true,
+      showAlert: true,
+      setColor: "green",
+      alertMsg: action.payload.data,
+    }
+  }
+  if(action.type === UPDATE_PRODUCTS_GROUPING_LEVEL_1_SUCCESS){
+    return{
+      ...state,
+      isUpdateProductsGroupingLevelLoading: true,
+      setterPlatformLoader: true,
+      showAlert: true,
+      setColor: "green",
+      alertMsg: action.payload.data,
+    }
+  }
+
+  if(action.type === UPDATE_PRODUCTS_GROUPING_LEVEL_ERROR){
+    console.log('error msg', action.payload.errorMsg)
+    return{
+      ...state,
+      isUpdateProductsGroupingLevelLoading: false,
+      setterLoader: false,
+      showAlert: true,
+      setColor: "red",
+      alertMsg: action.payload.errorMsg,
+    }
+  }
+
+  if(action.type === HANDLE_LOADER_FALSE){
+    return{
+      ...state,
+      isUpdateProductsGroupingLevelLoading: false,
+      setterLoader: false,
+      setterPlatformLoader: false,
+    }
+  }
+
+  if(action.type === HANDLE_LOADER_INDEX_APPEND){
+    const key = Object.keys(action.payload)[0];
+    const value = action.payload[key];
+    console.log('index loader value', key,value)
+    return{
+     ...state,
+    //  [action.payload]: action.payload.value 
+      [key]:[...(state[key] || []),value]
+    }
+  }
+  if(action.type === HANDLE_LOADER_INDEX_REMOVE){
+    console.log('index loader decrease', action.payload)
+       const key = Object.keys(action.payload)[0];
+      const value = action.payload[key];
+    return{
+     ...state,
+    //  [action.payload]: action.payload.value 
+      [key]: state[key].filter(item => item !== value),
+    }
+  }
+
 };
 
 export default enrichmentReducer;
