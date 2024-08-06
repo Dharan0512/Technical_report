@@ -561,14 +561,9 @@ const ProductViewEnrichmentTable = ({ title }) => {
                 {isEnrichmentProductsListLoading &&
                   displayEnrichmentProductsList.length === 0 && (
                     <>
-                      {/* <tr className="text-center mt-3">
-                  <td colSpan={11}>
-                    <div className="loader"></div>
-                  </td>
-                </tr> */}
                       <tr>
                         <td
-                          colSpan="7"
+                          colSpan="8"
                           style={{ position: "relative", overflow: "hidden" }}
                         >
                           <div
@@ -622,7 +617,11 @@ const ProductViewEnrichmentTable = ({ title }) => {
                               ? 3
                               : parseInt(id.layer)
                           }
-                          isAlreadyLevelFixedOrIsDisabled={id.isSetupRequired === "N" || id.prdMessageSetupAt || id.prdPartnerGroupingAt}
+                          isAlreadyLevelFixedOrIsDisabled={id.isSetupRequired === "N" || id.prdMessageSetupAt || id.prdPartnerGroupingAt ||
+                            id.cancelledAt !== "" ||
+                              id.productBlocked === "Y" ||
+                              getEnrichmentIdData.status === "Cancelled"}
+                              index={index}
                         />
                       </td>
                       {/* message setup */}
@@ -724,7 +723,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                                   id.productBlocked === "Y"
                                   ? SetupButton({
                                       label: "Group L2",
-                                      isDisabled: false,
+                                      isDisabled: true,
                                       varient: "danger",
                                     })
                                   : SetupButton({

@@ -768,10 +768,12 @@ const enrichmentReducer = (state, action) => {
  }
 
  if(action.type === GROUPL1_PRODUCTS_EXISTING_LIST_ERROR){
+  console.log("errorMsg",action.payload.errorMsg)
   return{
     ...state,
     showAlert: true,
-    alertMsg: [action.payload.errorMsg] 
+    setColor: "red",
+    alertMsg: action.payload.errorMsg
 
   }
  }

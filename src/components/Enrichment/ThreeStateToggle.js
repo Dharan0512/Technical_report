@@ -8,10 +8,12 @@ import {debounce} from "lodash";
 import CustomModal from '../Common/Modal/CustomModal';
 import ModalHeader from '../Common/Modal/ModalHeader';
 import CustomModalBody from '../Common/Modal/CustomModalBody';
-const ThreeStateToggle = ({productDetails,defaultValue,isAlreadyLevelFixedOrIsDisabled}) => {
+const ThreeStateToggle = ({productDetails,defaultValue,isAlreadyLevelFixedOrIsDisabled,index}) => {
   const { updateEnrichmentProductsLayer,alertMsg,setColor,isUpdateProductsGroupingLevelLoading} = useEnrichmentContext();
   const [sliderValue, setSliderValue] = useState(defaultValue || 2);
   const [content, setContent] = useState("")
+  //used to set loader for seprate button
+  const [localIndex, setLocalIndex] = useState(null)
   const [confirmationModal, setConfimationModal] = useState(false)
 
   const debouncedUpdateEnrichment = useCallback(
@@ -91,7 +93,7 @@ const ThreeStateToggle = ({productDetails,defaultValue,isAlreadyLevelFixedOrIsDi
   const getToggleText = () => {
     if (sliderValue === 1) return 'L1';
     if (sliderValue === 2) return '';
-    if (sliderValue === 3) return 'L2';
+    if (sliderValue === 3) return 'L1,L2';
   };
 
   const handleModalClose = ()=>{
@@ -121,7 +123,7 @@ const ThreeStateToggle = ({productDetails,defaultValue,isAlreadyLevelFixedOrIsDi
           <div className='d-flex justify-content-center mt-5'>
             <Button variant='danger' onClick={()=>handleGroupingConfirmation(sliderValue)}>
               Confirm &nbsp;
-              {isUpdateProductsGroupingLevelLoading && (
+              {isUpdateProductsGroupingLevelLoading  && (
                 <Spinner as="span" animation="border" size="sm"/>
               )}
             </Button>

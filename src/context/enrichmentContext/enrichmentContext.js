@@ -203,7 +203,7 @@ export const initialState = {
   getAllEnrichmentDataCount: 0,
   enrichmentTableLoading: true,
   isEnrichmentTableLoading: false,
-  enrichmentListQuery: {},
+  enrichmentListQuery: {SortBy:"D",sort:"desc"},
   isProjectFilterLoading: false,
   projectFilterPartner: [],
   projectFilterPartnerCode: [],
@@ -930,7 +930,7 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
-      const errorMsg = error;
+      const errorMsg = error.response.data;
       dispatch({
         type: EXISTING_AP_CODE_ERROR,
         payload: {
@@ -1348,6 +1348,10 @@ const EnrichmentProvider = ({ children }) => {
             successMsg,
           },
         });
+        setTimeout(() => {
+          handleShowAlert();
+          getEnrichmentRequestById(body.requestId);
+        }, 1000);
       }
     } catch (error) {
       const errorMsg = error.response.data;

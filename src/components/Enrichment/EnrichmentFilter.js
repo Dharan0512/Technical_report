@@ -72,8 +72,8 @@ const EnrichmentFilter = () => {
 
 
   //   const {ProjectSearchFilter} = useRoadmapContext()
-  const [sortByIconDesc, setSortByIconDesc] = useState(false);
-  const [sortByIconAsc, setSortByIconAsc] = useState(true);
+  const [sortByIconDesc, setSortByIconDesc] = useState(true);
+  const [sortByIconAsc, setSortByIconAsc] = useState(false);
   const [selectedSortIcon, setSelectedSortIcon] = useState([
     sortByIconAsc,
     sortByIconDesc,

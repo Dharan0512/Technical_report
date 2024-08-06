@@ -65,6 +65,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
   };
 
   const handleGroupBySkipPartner = (exisitingProductListMessage) => {
+    console.log("existingProductListInEnrichProduct",    existingProductListInEnrichProduct)
     skipPartnerCodesGroupingforCustomer({
       requestId: ids.reqId,
       productId: ids.prodId,

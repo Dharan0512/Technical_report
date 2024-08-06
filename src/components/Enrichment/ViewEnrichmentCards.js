@@ -343,6 +343,9 @@ export const CustomerApCode = ({ title }) => {
     if (displayCustomerAPCodeDetails.code !== customerApCode) {
       setIsLoading(true);
       setIsInfo(false);
+      setTimeout(()=>{
+        setIsLoading(false)
+      },3000)
       displayAPDetails(customerApCode);
     } else if (displayCustomerAPCodeDetails.code === customerApCode) {
       setIsLoading(false);
@@ -361,13 +364,14 @@ export const CustomerApCode = ({ title }) => {
             <CreateAPCodeModal onClose={() => setShowButton(false)} />
           )}
           {/* {isInfo ? renderDescription() : renderButton()} */}
-          {isInfo && isLoading === false
+          {
+            isInfo && isLoading === false
             ? renderDescription()
-            : isLoading || setterLoader === true
+            : isLoading || setterLoader
             ? renderLoading()
-            : renderButton()}
+            : renderButton()
+          }
 
-          {/* {setterLoader && renderLoading()} */}
         </Card.Body>
       </Card>
     </>

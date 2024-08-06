@@ -11,7 +11,7 @@ import Comments from "../../components/Enrichment/Comments";
 
 const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
-  const {displayEnrichmentComments,handleClearAllEnrichmentRequest,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
+  const {handleEnrichmentProductsClear,displayEnrichmentComments,handleClearAllEnrichmentRequest,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
   const {customerName,customerApCode} = getEnrichmentIdData
   // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{
@@ -19,6 +19,7 @@ const ViewEnrichmentPage = ({ ids }) => {
       getEnrichmentRequestById(id)
       handleInProgress(false)
       handleClearAllEnrichmentRequest()
+      handleEnrichmentProductsClear()
       window.scrollTo(0, 0);
       /*
         this is affecting to the customer ap code
