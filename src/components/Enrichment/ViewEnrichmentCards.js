@@ -122,7 +122,7 @@ export const EnrichmentInformationCard = ({ title }) => {
     // if (isLoading || setterLoader) {
     return (
       <SkeletonLoading
-        count={10}
+        count={9}
         height={20}
         width={"80%"}
         style={{ marginTop: "10px" }}
@@ -274,6 +274,7 @@ export const CustomerApCode = ({ title }) => {
   const renderLoading = () => {
     // if (isLoading || setterLoader) {
     return (
+      <div className="mb-1">
       <SkeletonLoading
         count={3}
         height={16}
@@ -281,7 +282,8 @@ export const CustomerApCode = ({ title }) => {
         style={{ marginTop: "10px" }}
         baseColor={"#f1f0f0"}
         highlightColor={"#e1e0e0"}
-      />
+        />
+        </div>
     );
   };
 
@@ -355,7 +357,7 @@ export const CustomerApCode = ({ title }) => {
 
   return (
     <>
-      <Card>
+      <Card style={{height:"92%"}}>
         <Card.Title className="d-flex justify-content-start">
           <h3 className="titles">{title}</h3>
         </Card.Title>

@@ -185,9 +185,9 @@ const ProductViewEnrichmentTable = ({ title }) => {
   }) => {
     // setSelectedRow(()=>{index})
     const handleButtonClick =  () => {
-      console.log("req.layer",selectedRowsIndex)
       // setSelectedRow(index); // handle the selected row as array append the index in the array
       setSelectedRow((prevSelectedRows)=> [...prevSelectedRows, index])
+      console.log("selectedRowsIndex",selectedRowsIndex)
       switch (type) {
         case 1:
            handleMessageSetupAPI(req,index)
@@ -222,6 +222,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
             !displayCustomerAPCodeDetails?.code && req?.layer === "1" || 
             !hasProjectFullAccess
           }
+          key={index}
           // onClick={()=>messageSetupAPI({requestId: req.requestId, productId: req.productId, userId: 1001})}
           onClick={handleButtonClick}
         >
@@ -414,6 +415,36 @@ const ProductViewEnrichmentTable = ({ title }) => {
     handleReduceElement("attachmentedFileCollectionData", []);
   };
 
+  const renderContent = (id,index) => {
+  // Call handleLoader if all the conditions are true
+  if (setterLoader && isUpdateProductsGroupingLevelLoading && selectedRowsIndex.includes(index)) {
+    handleLoader();
+  }
+
+  if (!setterLoader && !isUpdateProductsGroupingLevelLoading && !selectedRowsIndex.includes(index) &&
+      id.layer === "2" && id.isSetupRequired === "Y") {
+
+    if (id.prdMessageSetupAt === "") {
+      if (id.cancelledAt !== "" || id.productBlocked === "Y" || getEnrichmentIdData.status === "Cancelled") {
+        return SetupButton({ label: "Setup", isDisabled: true });
+      } else {
+        return SetupButton({ label: "Setup", req: { ...id, layer: "2" }, index: index, type: 1 });
+      }
+    } else {
+      if (id.cancelledAt !== "" || id.productBlocked === "Y") {
+        return handleChecks({ type: 1, disabled: true });
+      } else {
+        return handleChecks({ type: 1 });
+      }
+    }
+  }
+
+  // Default case
+  if(id.isSetupRequired === "N"){
+    SetupButton({ label: "Setup", isDisabled: true });
+  }
+};
+
   useEffect(() => {
     displayEnrichmentProducts(id);
   }, [id]);
@@ -421,7 +452,9 @@ const ProductViewEnrichmentTable = ({ title }) => {
   useEffect(() => {
     if (showAlert) {
       notify(alertMsg[0], setColor);
-      displayEnrichmentProducts(id);
+      // if(selectedRowsIndex.length === 0){
+        displayEnrichmentProducts(id);
+      // }
       // displayEnrichmentComments(id);
     }
   }, [showAlert]);
@@ -631,18 +664,19 @@ const ProductViewEnrichmentTable = ({ title }) => {
                         data-bs-placement="top"
                         title={`${id.prdMessageSetupAt || ""}`}
                       >
-                        {/* {(isUpdateProductsGroupingLevelLoading && index === selectedRow) && <SetupLoader/>} */}
+                        {/* {renderContent(id,index)} */}
+                        {setterLoader && isUpdateProductsGroupingLevelLoading && selectedRowsIndex.includes(index) && handleLoader()}
                         {
                         setterLoader &&
                         isUpdateProductsGroupingLevelLoading &&
-                        // index === selectedRow
                          selectedRowsIndex.includes(index)
                           ? handleLoader(index)
-                          : id.layer === "2" && id.isSetupRequired === "Y"
+                          : 
+                          id.layer === "2" && id.isSetupRequired === "Y"
                           ? id.prdMessageSetupAt === ""
                             ? id.cancelledAt !== "" ||
                               id.productBlocked === "Y" ||
-                              getEnrichmentIdData.status === "Cancelled"
+                              getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"
                               ? SetupButton({
                                   label: "Setup",
                                   isDisabled: true,
@@ -656,7 +690,8 @@ const ProductViewEnrichmentTable = ({ title }) => {
                             : id.cancelledAt !== "" || id.productBlocked === "Y"
                             ? handleChecks({ type: 1, disabled: true })
                             : handleChecks({ type: 1 })
-                          : SetupButton({ label: "Setup", isDisabled: true })}
+                          : SetupButton({ label: "Setup", isDisabled: true })
+                          }
                         {/* {renderLoaderOrSetupButton(index, selectedRow, id, getEnrichmentIdData, setterLoader)} */}
                       </td>
                       {/* customer grouping*/}
@@ -826,8 +861,9 @@ const ProductViewEnrichmentTable = ({ title }) => {
                             })
                           : null}
                       </td>
-                      {id.status !== "Go Live" ||
-                      getEnrichmentIdData.status !== "Cancelled" ? (
+                      {
+                      id.status !== "Go Live" &&
+                      getEnrichmentIdData.status !== "Cancelled" && getEnrichmentIdData.status !== "Completed" ? (
                         <td>
                           {id.status !== "No setup Required" ? (
                             id.cancelledAt === "" && (

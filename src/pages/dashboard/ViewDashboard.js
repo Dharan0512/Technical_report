@@ -728,8 +728,8 @@ const ViewDashboardCopy = () => {
         <GridLayout>
           <div
             className={`${
-              isHovered ? "highlight-new-request" : "highlight-before"
-            } small`}
+              isHovered ? "" : "highlight-before"
+            } small highlight-new-request`}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
           >
@@ -750,8 +750,8 @@ const ViewDashboardCopy = () => {
           </div>
           <div
             className={`box large ${
-              isHovered ? "highlight-new-request" : "highlight-before"
-            }`}
+              isHovered ? "" : "highlight-before"
+            } highlight-new-request`}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
           >
@@ -798,8 +798,8 @@ const ViewDashboardCopy = () => {
           </div>
           <div
             className={`${
-              isDeployHovered ? "highlight-deploy" : "highlight-before"
-            }  small`}
+              isDeployHovered ? "" : "highlight-before"
+            }  small highlight-deploy`}
             onMouseEnter={handleDeployMouseEnter}
             onMouseLeave={handleDeployMouseLeave}
           >
@@ -826,8 +826,8 @@ const ViewDashboardCopy = () => {
               ):( */}
           <div
             className={`${
-              isDeployHovered ? "highlight-deploy" : "highlight-before"
-            } box large`}
+              isDeployHovered ? "" : "highlight-before"
+            } box large highlight-deploy`}
             onMouseEnter={handleDeployMouseEnter}
             onMouseLeave={handleDeployMouseLeave}
           >
@@ -880,8 +880,8 @@ const ViewDashboardCopy = () => {
           >
             <div
               className={`${
-                isUpcommingHovered ? "highlight-backlogs" : "highlight-before"
-              }  small`}
+                isUpcommingHovered ? "" : "highlight-before"
+              }  small highlight-upcomming`}
               onMouseEnter={handleUpcommingMouseEnter}
               onMouseLeave={handleUpcommingMouseLeave}
             >
@@ -905,8 +905,8 @@ const ViewDashboardCopy = () => {
           </OverlayTrigger>
           <div
             className={`${
-              isBackLogsHovered ? "highlight-backlogs" : "hightlight-before"
-            }  small`}
+              isBackLogsHovered ? "" : "hightlight-before"
+            }  small highlight-backlogs`}
             onMouseEnter={handleBackLogsMouseEnter}
             onMouseLeave={handleBackLogsMouseLeave}
           >
@@ -937,8 +937,8 @@ const ViewDashboardCopy = () => {
           >
             <div
               className={`${
-                isBackLogsHovered ? "highlight-backlogs" : "hightlight-before"
-              }  small`}
+                isBackLogsHovered ? "" : "hightlight-before"
+              }  small highlight-backlogs`}
               onMouseEnter={handleBackLogsMouseEnter}
               onMouseLeave={handleBackLogsMouseLeave}
             >
@@ -960,7 +960,7 @@ const ViewDashboardCopy = () => {
           <div
             className={`${
               isBackLogsHovered ? "highlight-backlogs" : "hightlight-before"
-            }  small`}
+            }  small highlight-backlogs`}
             onMouseEnter={handleBackLogsMouseEnter}
             onMouseLeave={handleBackLogsMouseLeave}
           >
@@ -980,8 +980,8 @@ const ViewDashboardCopy = () => {
           </div>
           <div
             className={`${
-              isBackLogsHovered ? "highlight-backlogs" : "hightlight-before"
-            }  small`}
+              isBackLogsHovered ? "" : "hightlight-before"
+            }  small highlight-backlogs`}
             onMouseEnter={handleBackLogsMouseEnter}
             onMouseLeave={handleBackLogsMouseLeave}
           >
@@ -1011,8 +1011,8 @@ const ViewDashboardCopy = () => {
           >
             <div
               className={`small ${
-                isUATLogsHovered ? "highlight-backlogs" : "hightlight-before"
-              }`}
+                isUATLogsHovered ? "" : "hightlight-before"
+              } highlight-uat`}
               onMouseEnter={() => setIsUATLogsHovered(true)}
               onMouseLeave={() => setIsUATLogsHovered(false)}
             >
@@ -1043,7 +1043,7 @@ const ViewDashboardCopy = () => {
             <div
               className={`small ${
                 isNoUpdateHovered ? "highlight-backlogs" : "hightlight-before"
-              }`}
+              } highlight-noUpdate`}
               onMouseEnter={() => setNoUpdateHovered(true)}
               onMouseLeave={() => setNoUpdateHovered(false)}
             >
@@ -1074,7 +1074,7 @@ const ViewDashboardCopy = () => {
             <div
               className={`small ${
                 isCancelledHovered ? "highlight-backlogs" : "hightlight-before"
-              }`}
+              } highlight-cancelled`}
               onMouseEnter={() => setCancelledHovered(true)}
               onMouseLeave={() => setCancelledHovered(false)}
             >

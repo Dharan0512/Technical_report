@@ -43,7 +43,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const { id,platformApCode } = getEnrichmentIdData;
   // Here we use item offsets; we could also use page offsets
   // following the API or data you're working with.
-  const limit = 1000;
+  const limit = 10000;
   const [itemOffset, setItemOffset] = useState(0);
 
   const [formData, setFormData] = useState({ textarea: "", messageCode: "" });

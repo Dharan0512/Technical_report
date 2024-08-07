@@ -55,6 +55,7 @@ import {
   DISPLAY_ENRICHMENT_PRODUCTS_LIST_CLEAR,
   ACTIVATE_MESSAGE_SETUP_BEGIN,
   ACTIVATE_MESSAGE_SETUP,
+  ACTIVATE_MESSAGE_SETUP_SUCCESS,
   ACTIVATE_MESSAGE_SETUP_ERROR,
   DISPLAY_AP_CODE_BEGIN,
   GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN,
@@ -1040,12 +1041,14 @@ const EnrichmentProvider = ({ children }) => {
 
   // message setup api
   const messageSetupAPI = async (body) => {
+    console.log("messageSetup",body)
     try {
-      handleLoaderIndexAppend("selectedRowsIndex",body.index)
+      // handleLoaderIndexAppend("selectedRowsIndex",body.index)
       dispatch({
         type: ACTIVATE_MESSAGE_SETUP_BEGIN,
         payload: {
           ...state,
+          index:body.index
         },
       });
       const response = await axiosInstance.post(
@@ -1054,20 +1057,28 @@ const EnrichmentProvider = ({ children }) => {
       );
       const data = response.data;
       if (response.status === 200) {
-        dispatch({
-          type: ACTIVATE_MESSAGE_SETUP,
-          payload: {
-            ...state,
-            data,
-          },
-        });
+          dispatch({
+            type: ACTIVATE_MESSAGE_SETUP,
+            payload: {
+              ...state,
+              data,
+            },
+          });
         setTimeout(() => {
           handleShowAlert();
           handleLoaderFalse();
-          handleLoaderIndexRemove("selectedRowsIndex",body.index)
+          dispatch({
+            type: ACTIVATE_MESSAGE_SETUP_SUCCESS,
+            payload: {
+              ...state,
+              index:body.index
+            },
+          });
         }, 1000);
+        // handleLoaderIndexRemove("selectedRowsIndex",body.index)
         handleInProgress(true);
       }
+
     } catch (error) {
       const errorMsg = error.response.data;
       dispatch({
@@ -1304,7 +1315,7 @@ const EnrichmentProvider = ({ children }) => {
         body
       );
       const data = response.data;
-      const successMsg = "Partner code grouped successfully for Customer";
+      const successMsg = "Grouping Completed successfully";
       if (response.status === 200) {
         dispatch({
           type: CUSTOMER_GROUPING,
@@ -1339,7 +1350,7 @@ const EnrichmentProvider = ({ children }) => {
         body
       );
       const data = response.data;
-      const successMsg = "Partner code skipped successfully for Customer";
+      const successMsg = "Grouping skipped successfully";
       if (response.status === 200) {
         dispatch({
           type: CUSTOMER_SKIP_GROUPING,

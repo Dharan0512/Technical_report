@@ -970,11 +970,11 @@ h2 {
 }
 
 .highlight-new-request .card{
-    border: 2px solid #ffcc00;
+    border: 2px solid var(--theme-blue);
 }
 
 .highlight-deploy .card{
-    border: 2px solid blue;
+    border: 2px solid var(--theme-success);
     /* background-color: #f9f9f9;  */
 }
 
@@ -983,9 +983,20 @@ h2 {
 }
 
 .highlight-backlogs .card{
-    border: 2px solid var(--theme-blue-hover);
+    border: 2px solid var(--theme-warning-hover);
 }
 
+.highlight-uat .card{
+    border: 2px solid var(--theme-blue-link);
+}
+
+.highlight-noUpdate .card{
+    border: 2px solid var(--theme-warning);
+}
+
+.highlight-cancelled .card{
+    border: 2px solid var(--theme-red);
+}
 /* .border-box .card:first:hover .border-box .card:first{
   border: 2px solid black;
 } */

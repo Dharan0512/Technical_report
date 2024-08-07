@@ -200,6 +200,7 @@ import {
   HANDLE_LOADER_FALSE,
   HANDLE_LOADER_INDEX_APPEND,
   HANDLE_LOADER_INDEX_REMOVE,
+  ACTIVATE_MESSAGE_SETUP_SUCCESS,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -724,19 +725,30 @@ const enrichmentReducer = (state, action) => {
  }
 
  if(action.type === ACTIVATE_MESSAGE_SETUP_BEGIN){
+  console.log("Activate message reducer:",action.payload.index)
   return{
     ...state,
     setterLoader: true,
     isUpdateProductsGroupingLevelLoading: true,
+    selectedRowsIndex: [...state.selectedRowsIndex,action.payload.index]
   }
  }
  if(action.type === ACTIVATE_MESSAGE_SETUP){
+  console.log("Activate message reducer 2:",action.payload.index,state.selectedRowsIndex)
   return{
     ...state,
     showAlert: true,
     setterLoader: true,
     isUpdateProductsGroupingLevelLoading: true,
-    alertMsg: ["Enrichment Message Setup Completed"] 
+    alertMsg: ["Enrichment Message Setup Completed"],
+    // selectedRowsIndex: state.selectedRowsIndex.filter(item=>item!==action.payload.index)
+  }
+ }
+ if(action.type === ACTIVATE_MESSAGE_SETUP_SUCCESS){
+  console.log("Activate message reducer 2:",action.payload.index,state.selectedRowsIndex)
+  return{
+    ...state,
+    selectedRowsIndex: state.selectedRowsIndex.filter(item=>item!==action.payload.index)
   }
  }
 

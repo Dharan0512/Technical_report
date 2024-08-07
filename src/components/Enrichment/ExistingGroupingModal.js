@@ -61,7 +61,9 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
 
     setCurrentPage(newPage);
     // fetchDataFromApi({ rangeValue: rangeStr });
-    getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: displayCustomerAPCodeDetails.code},rangeStr);
+    getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId,
+        partnerCode: isLayer1 ? platformApCode :displayCustomerAPCodeDetails.code,
+      },rangeStr);
   };
 
   const handleGroupBySkipPartner = (exisitingProductListMessage) => {
