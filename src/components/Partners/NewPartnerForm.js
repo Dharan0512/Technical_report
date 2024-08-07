@@ -27,6 +27,10 @@ const NewPartnerForm = ({onClose}) => {
         {value:"Y",label:"Yes"},
         {value:"N",label:"No"},
     ]
+    const strategicAccount = [
+        {value:"Y",label:"Yes"},
+        {value:"N",label:"No"},
+    ]
     const partnerType = [
         {value: "C",label:"Customer"},
         {value:'P',label: "Partner"}
@@ -47,6 +51,7 @@ const NewPartnerForm = ({onClose}) => {
     const [segmentSelection, setSegmentSelection] = useState(null)
     const [geoScopeSelection, setGeoScopeSelection] = useState(null)
     const [gaFlagSelection, setGaFlagSelection] = useState(null)
+    const [strategicSelection, setStrategicSelection] = useState(null)
     const [isSubmit, setIsSubmit ] = useState(false)
     //modal close
     const handleCloseRedirectNav = ()=>{
@@ -109,6 +114,9 @@ const NewPartnerForm = ({onClose}) => {
                 case "gaFlag":
                     setGaFlagSelection(value)
                     return;
+                case "strategicAccount":
+                    setStrategicSelection(value)
+                    return;
             }
         }else if(action.action === "clear"){
             switch(action.name){
@@ -126,6 +134,9 @@ const NewPartnerForm = ({onClose}) => {
                     return;
                 case "gaFlag":
                     setGaFlagSelection(null)
+                    return;
+                case "strategicAccount":
+                    setStrategicSelection(null)
                     return;
             }
         }
@@ -163,6 +174,7 @@ const NewPartnerForm = ({onClose}) => {
                 "segment":segmentSelection?.value,
                 "geoScope":geoScopeSelection?.value,
                 "gaFlag":gaFlagSelection?.value,
+                "strategicAccount":strategicSelection?.value,
                 "userId":getUserId()
             }
             )
@@ -403,6 +415,20 @@ const NewPartnerForm = ({onClose}) => {
                         {"Global Account field is required"}
                     </span>
                     )}
+                </Col>
+                <Col>
+                    <label for="gaFlag" className="new-form mb-0">
+                        Strategic account
+                        <span style={{ color: "red" }}>&nbsp;*</span>
+                    </label>
+                    <PartnerFilter
+                        placeholder={"Select strategic account"}
+                        filterOptions={strategicAccount}
+                        name={"strategicAccount"}
+                        handleFilterChange={handleFilterChange}
+                        selectedOption={strategicSelection}
+                        isDropdownIndicator={true}
+                    />
                 </Col>
             </Row>
             <div className='d-flex justify-content-center mt-3'>
