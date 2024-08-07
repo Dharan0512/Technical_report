@@ -1093,7 +1093,6 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const getGroupingLevelExisitingList = async (query, range) => {
-    console.log("getGroupingLevelExisitingList:",query)
     dispatch({
       type: GROUPL1_PRODUCTS_EXISTING_LIST_BEGIN,
       payload: { ...state },
@@ -1395,10 +1394,10 @@ const EnrichmentProvider = ({ children }) => {
             successMsg: data.message,
           },
         });
+        setTimeout(() => {handleLoaderIndexRemove("selectedRowsIndex",body.index)}, 1000);
         setTimeout(() => {
           handlePageLoad();
           handleShowAlert();
-          handleLoaderIndexRemove("selectedRowsIndex",body.index)
           handleLoaderFalse();
         }, 1000);
       }
@@ -2127,7 +2126,7 @@ const sendNotifyEmailDraft = async (query)=>{
       let data = response.data;
       let message;
       if(response.status === 200){
-        message = "EmailOutbox Queue"
+        message = "Email sent successfully"
       }
       if(response.status === 201){
         message = "Notification sent successfully."

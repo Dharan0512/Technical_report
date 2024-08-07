@@ -786,7 +786,6 @@ const enrichmentReducer = (state, action) => {
     showAlert: true,
     setColor: "red",
     alertMsg: action.payload.errorMsg
-
   }
  }
 
@@ -918,7 +917,9 @@ const enrichmentReducer = (state, action) => {
       setColor: "",
       showApCodeAlert: false,
       showCommentAlert: false,
-      isProductDetailLoading: false
+      isProductDetailLoading: false,
+      isPlatformGroupLoading: false,
+
     }
   }
 
@@ -975,7 +976,7 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       // set loader
-      // isProductDetailLoading: true
+      // isProductDetailLoading: true,
       setCustomerLoader: true,
       isPlatformGroupLoading: true
     }
@@ -1005,7 +1006,8 @@ const enrichmentReducer = (state, action) => {
   if(action.type === PLATFORM_GROUPING_BEGIN){
     return{
       ...state,
-      setterPlatformLoader: true
+      setterPlatformLoader: true,
+      showAlert: false,
     }
   }
 
@@ -1016,7 +1018,9 @@ const enrichmentReducer = (state, action) => {
       showAlert: true,
       setColor: "green",
       alertMsg: [action.payload.successMsg],
-      isPageLoad: true 
+      // isPageLoad: ,
+      laraPartnerData:[],
+      laraPartnerIsNext: false
     }
   }
 

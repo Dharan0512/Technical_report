@@ -392,7 +392,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         partnerCode: displayCustomerAPCodeDetails.code,
       });
     }
-    //   console.log("existingProductListInEnrichProduct in cgm",existingProductListInEnrichProduct,displayEnrichmentProductsList)
   }, [isPlatformGroupLoading]);
 
   useEffect(() => {

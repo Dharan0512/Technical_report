@@ -452,10 +452,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
   useEffect(() => {
     if (showAlert) {
       notify(alertMsg[0], setColor);
-      // if(selectedRowsIndex.length === 0){
         displayEnrichmentProducts(id);
-      // }
-      // displayEnrichmentComments(id);
     }
   }, [showAlert]);
 
@@ -665,7 +662,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                         title={`${id.prdMessageSetupAt || ""}`}
                       >
                         {/* {renderContent(id,index)} */}
-                        {setterLoader && isUpdateProductsGroupingLevelLoading && selectedRowsIndex.includes(index) && handleLoader()}
+                        {/* {setterLoader && isUpdateProductsGroupingLevelLoading && selectedRowsIndex.includes(index) && handleLoader()} */}
                         {
                         setterLoader &&
                         isUpdateProductsGroupingLevelLoading &&
