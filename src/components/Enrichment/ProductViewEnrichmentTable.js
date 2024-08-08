@@ -135,7 +135,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
   };
 
   const handleGroupLevel1 = (req,partnerCode) => {
-    if (displayCustomerAPCodeDetails.code) {
+    if (displayCustomerAPCodeDetails.code || true) {
       setHKPlatformGrouping(partnerCode === platformApCode)
       getGroupingLevelExisitingList(
         {
@@ -150,7 +150,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
       setProductId(req.productId);
       console.log("hk grouping",partnerCode,platformApCode,typeof platformApCode,partnerCode === platformApCode)
     } else {
-      notify("Please wait for Customer details...", "red");
+        notify("Please wait for Customer details...", "red");
     }
   };
 

@@ -2023,7 +2023,7 @@ const EnrichmentProvider = ({ children }) => {
 
   const uploadNotifyAttachment = async (formData)=>{
     console.log("uploadNotifyAttachment:",formData)
-    // try {
+    try {
       dispatch({ type: UPLOAD_ATTACHMENT_BEGIN,payload: {...state,}});
 
       const response = await axiosInstance.post(
@@ -2039,7 +2039,6 @@ const EnrichmentProvider = ({ children }) => {
         crossdomain: true,
       }
     );
-    console.log("uploadNotifyAttachment error:",response)
 
       let data = response.data;
 
@@ -2054,24 +2053,24 @@ const EnrichmentProvider = ({ children }) => {
       // setTimeout(() => {
       //   handleShowAlert();
       // }, 1000);
-    // } catch (error) {
+    } catch (error) {
 
-    //   console.error("report product 0:", error);
+      console.error("report product 0:", error);
 
-    //   const errorMsg = error.response.data;
+      const errorMsg = error.response.data;
 
-    //   dispatch({
-    //     type: UPLOAD_ATTACHMENT_ERROR,
-    //     payload: {
-    //       ...state,
-    //       errorMsg,
-    //     },
-    //   });
+      dispatch({
+        type: UPLOAD_ATTACHMENT_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
 
-    //   setTimeout(() => {
-    //     handleShowAlert();
-    //   }, 1000);
-    // }
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
   }
 
   const getPolPodNotifyAttachment = async (formData) => {
