@@ -1006,7 +1006,8 @@ const enrichmentReducer = (state, action) => {
       // isProductDetailLoading:false,
       isPlatformGroupLoading: false,
       showAlert: true,
-      alertMsg: [action.payload.successMsg]
+      alertMsg: [action.payload.successMsg],
+      isCompleted: action.payload.completed
     }
   }
 

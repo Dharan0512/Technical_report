@@ -1373,6 +1373,7 @@ const EnrichmentProvider = ({ children }) => {
           payload: {
             ...state,
             successMsg,
+            completed: data.status === "Completed" ? true : false,
           },
         });
         setTimeout(() => {
@@ -1418,6 +1419,9 @@ const EnrichmentProvider = ({ children }) => {
           handlePageLoad();
           handleShowAlert();
           handleLoaderFalse();
+          if(data.status === "Completed"){
+            getEnrichmentRequestById(body.requestId);
+          }
         }, 1000);
       }
     } catch (error) {
@@ -2018,6 +2022,7 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const uploadNotifyAttachment = async (formData)=>{
+    console.log("uploadNotifyAttachment:",formData)
     try {
       dispatch({ type: UPLOAD_ATTACHMENT_BEGIN,payload: {...state,}});
 

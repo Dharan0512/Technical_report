@@ -148,7 +148,7 @@ export const EnrichmentInformationCard = ({ title }) => {
           <div className="d-flex justify-content-between">
             <h3 className="titles">{title}</h3>
             {isHover &&
-              (hasProjectFullAccess ? (
+              (hasProjectFullAccess && status !== "Completed" ? (
                 <IconEdit onClick={handleEditForm} className={"icon-eye"} />
               ) : (
                 <IconEdit className="icon-eye-disabled" />
@@ -778,6 +778,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     handleReduceElement,
     attachmentedFileCollectionData,
     isPolPodEnable,
+    isCompleted
   } = useEnrichmentContext();
   const {
     platformEmail,
@@ -1194,9 +1195,9 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                     <Spinner animation="border" size="sm" />
                   </span>
                 </Button>
-              ) : hasProjectFullAccess &&
+              ) : (hasProjectFullAccess &&
                 notifiedAt === undefined &&
-                status === "Completed" ? (
+                status === "Completed") || isCompleted ? (
                 <Button variant="primary" onClick={() => handleNotify()}>
                   Notify
                   {isHover ? (
