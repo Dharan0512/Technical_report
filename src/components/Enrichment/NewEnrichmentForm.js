@@ -75,7 +75,7 @@ const NewEnrichmentForm = ({ onClose }) => {
   const [suggestionsBPCode, setSuggestionsBPCode] = useState([]);
   const [nameLabel, setNameLabel] = useState({});
   // manual state to handle bp code for formData
-  const [platformBPCode,setPlatformBPCode] = useState([])
+  const [platformBPCode,setPlatformBPCode] = useState("")
   const [platformName, setPlatformNameLabel] = useState([]);
   const [platformEmail, setPlatformEmailLabel] = useState([]);
   const [platformCode, setPlatformCodeLabel] = useState([]);
@@ -500,6 +500,7 @@ const NewEnrichmentForm = ({ onClose }) => {
           updatePlatform({ name: newValue.value });
           setPlatformCodeLabel(newValue);
           setPlatformNameLabel({label:newValue.label.match(/\((.*?)\)/)[1],value:newValue.value});
+          setPlatformBPCode(newValue.value);
           if (platformDetailsList.length === 0) {
             setNoProducts(true);
           } else if (
@@ -519,7 +520,7 @@ const NewEnrichmentForm = ({ onClose }) => {
             (item) => item.projectLead
           );
           const projectLeadValues = getProjectLead.join(",");
-          console.log("platformName label check",platformName,
+          console.log("platformName label check",platformBPCode,
             // platformName.label.match(/^.+?(?=\s\()/)[0],
           )
           updateFormData({
@@ -599,6 +600,7 @@ const NewEnrichmentForm = ({ onClose }) => {
         case "platformBPCode":
           getPlatformDetailsClear();
           setPlatformNameLabel("");
+          setPlatformBPCode("");
           setFormData({
             ...formData,
             platform: {
