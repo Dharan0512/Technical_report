@@ -471,12 +471,13 @@ const NewEnrichmentForm = ({ onClose }) => {
           setLoaCreationDate(newValue);
           break;
         case "platformName":
-          console.log("test platformName:",newValue)
+          console.log("platformName...:",newValue)
           handlePlaformDetailsList(newValue);
           updatePlatform({ name: newValue.label });
             
           setPlatformBPCode(newValue.value);
-          setPlatformNameLabel(newValue);
+          // setPlatformNameLabel(newValue);
+          setPlatformNameLabel({label:newValue.label.match(/^(.+?)\s\(\d+\)$/)[1],value:newValue.value});
           if (platformDetailsList.length === 0) {
             setNoProducts(true);
           } else if (
@@ -498,6 +499,7 @@ const NewEnrichmentForm = ({ onClose }) => {
           handlePlaformDetailsList(newValue);
           updatePlatform({ name: newValue.value });
           setPlatformCodeLabel(newValue);
+          setPlatformNameLabel({label:newValue.label.match(/\((.*?)\)/)[1],value:newValue.value});
           if (platformDetailsList.length === 0) {
             setNoProducts(true);
           } else if (
@@ -517,10 +519,14 @@ const NewEnrichmentForm = ({ onClose }) => {
             (item) => item.projectLead
           );
           const projectLeadValues = getProjectLead.join(",");
+          console.log("platformName label check",platformName,
+            // platformName.label.match(/^.+?(?=\s\()/)[0],
+          )
           updateFormData({
             platform: {
               // name: newValue.name,
-              name: platformName.label.match(/^.+?(?=\s\()/)[0],
+              // name: platformName.label.match(/^.+?(?=\s\()/)[0],
+              name: platformName.label,
               products: authorizedApi,
               apCode: newValue.applicativePartnerCode,
               // bpCode: newValue.businessPartnerCode, 
@@ -592,6 +598,7 @@ const NewEnrichmentForm = ({ onClose }) => {
           break;
         case "platformBPCode":
           getPlatformDetailsClear();
+          setPlatformNameLabel("");
           setFormData({
             ...formData,
             platform: {

@@ -534,18 +534,19 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                     <Button
                       onClick={() => {
                         // apply handle search
-                        if (customerValue.length < 3) {
-                          if(selectedPlatformOption.value === 1){
-                          notifyError(
-                            `Enter atleast 3 characters to Partner Name`
-                          );
+                        if (customerValue.length < 3 && selectedPlatformOption.value === 1) {
+                          if(customerValue.length === 1){
+                            notifyError(
+                              `Enter atleast 3 characters to Partner Name`
+                            );
                           }
-                          if(selectedPlatformOption.value === 2){
-                          notifyError(
-                            "Enter 10 characters to UO Code"
-                          );
+                        }else if(uoCodeValue.length < 10 && selectedPlatformOption.value === 2){
+                          if(uoCodeValue.length < 10){
+                            notifyError(
+                              "Enter 10 characters to UO Code"
+                            );
                           }
-                        } else {
+                        }else {
                           handleApiType(customerValue, "", apiType, "0-7");
                         }
                       }}
