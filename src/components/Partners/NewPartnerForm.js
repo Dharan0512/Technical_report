@@ -223,6 +223,7 @@ const NewPartnerForm = ({onClose}) => {
             notifyError(alertMsg)
         }
         if(showAlert && !isPartnerCreationLoading && setColor === "green"){
+            onClose()
             notifySuccess(alertMsg)
             setPartnerCodeInput("")
             setPartnerTypeSelection(null)
@@ -299,7 +300,11 @@ const NewPartnerForm = ({onClose}) => {
             </Row>
             <Row className='mt-2'>
                 <Col>
-                    <label for="UoCode" className="new-form mb-0">Ulitimate OwnerCode</label>
+                    <label for="UoCode" className="new-form mb-0">Ulitimate OwnerCode
+                    {strategicSelection?.value === "Y" && (
+                        <span style={{ color: "red" }}>&nbsp;*</span>
+                    )}
+                    </label>
                     <PartnerInputFilter
                         selectedOption={uoCodeInput}
                         placeholder={"UO Code"} 
@@ -312,6 +317,11 @@ const NewPartnerForm = ({onClose}) => {
                         // isDisabled={partnerAutoSuggestionList.hasOwnProperty("groupCode")}
                         isDisabled={handleDisabledOption(partnerAutoSuggestionList,"groupCode")}
                     />
+                    {isSubmit && strategicSelection?.value === "Y" && !uoCodeInput && (
+                    <span style={{ color: "red" }}>&nbsp;
+                        {"Partner type field is required"}
+                    </span>
+                    )}
                 </Col>
                 <Col>
                     <label for="partnerType" className="new-form mb-0">Partner Type
@@ -422,7 +432,7 @@ const NewPartnerForm = ({onClose}) => {
                         <span style={{ color: "red" }}>&nbsp;*</span>
                     </label>
                     <PartnerFilter
-                        placeholder={"Select strategic account"}
+                        placeholder={"Select Strategic account"}
                         filterOptions={strategicAccount}
                         name={"strategicAccount"}
                         handleFilterChange={handleFilterChange}

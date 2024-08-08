@@ -201,6 +201,8 @@ import {
   HANDLE_LOADER_INDEX_APPEND,
   HANDLE_LOADER_INDEX_REMOVE,
   ACTIVATE_MESSAGE_SETUP_SUCCESS,
+  HANDLE_COMPLETED_FALSE_STATUS,
+  HANDLE_COMPLETED_STATUS,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -926,7 +928,21 @@ const enrichmentReducer = (state, action) => {
   if(action.type === HANDLE_PROGRESS){
     return{
       ...state,
-      isInProgress: true
+      isInProgress: true,
+    }
+  }
+
+  if(action.type === HANDLE_COMPLETED_FALSE_STATUS){
+    return{
+      ...state,
+      isCompleted: false,
+    }
+  }
+
+  if(action.type === HANDLE_COMPLETED_STATUS){
+    return{
+      ...state,
+      isCompleted: true,
     }
   }
 
@@ -1022,7 +1038,8 @@ const enrichmentReducer = (state, action) => {
       alertMsg: [action.payload.successMsg],
       // isPageLoad: ,
       laraPartnerData:[],
-      laraPartnerIsNext: false
+      laraPartnerIsNext: false,
+      isCompleted: action.payload.completed
     }
   }
 

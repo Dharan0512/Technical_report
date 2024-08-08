@@ -9,7 +9,7 @@ import PartnerInputFilter from '../../components/Partners/PartnerInputFilter'
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext'
 const Partners = () => {
   const location = useLocation()
-  const {segmentFilterSuggestionsList,getSegmentFilterList,projectsFilterQuery,handlePartnersChange,displayAllParntersList,categoryFilterSuggestionsList,getCategoriesFilterList,getPartnersFilterList,partnerFilterSuggestionsList} = usePartnerContext()
+  const {showAlert,isPartnerCreationLoading,setColor,segmentFilterSuggestionsList,getSegmentFilterList,projectsFilterQuery,handlePartnersChange,displayAllParntersList,categoryFilterSuggestionsList,getCategoriesFilterList,getPartnersFilterList,partnerFilterSuggestionsList} = usePartnerContext()
   const {handleDashboardQueryClear} = useDashboardContext()
   const partnerFilter = partnerFilterSuggestionsList.map((id)=>{return {value: id.name,label:id.name}})
   const categoriesFilter = categoryFilterSuggestionsList.map((id)=>{return {value:id.id,label:id.name}})
@@ -101,8 +101,13 @@ const Partners = () => {
       getSegmentFilterList()
   },[])
   useEffect(()=>{
-    displayAllParntersList(projectsFilterQuery)
+      displayAllParntersList(projectsFilterQuery)
   },[projectsFilterQuery])
+  useEffect(()=>{
+    if(showAlert && !isPartnerCreationLoading && setColor === "green" ){
+      getPartnersFilterList({userId:getUserId()})
+    }
+  },[showAlert])
   return (
     <>
     <Card className='mb-5 mt-3 px-3'>

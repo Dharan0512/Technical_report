@@ -168,7 +168,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
       // setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:getUserId(), partnerCodes: deletePartner, message: id.messageSetups[0].messageCode})
     }
   }
-    const handleRemovePartners = ()=>{
+  const handleRemovePartners = ()=>{
       if(deletePartner.length>11){
         setBodyData({productId: ids.prodId, requestId:ids.reqId, userId:getUserId(), partnerCodes: deletePartner, message: messageCode})
         handleReasonOpen()
@@ -183,8 +183,9 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
   useEffect(()=>{
     if (!isPlatformGroupLoading && showAlert) {
       // onClose();
+      setDeletePartner([])
       getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: isLayer1 ? platformApCode :displayCustomerAPCodeDetails.code},range)
-      
+
     }
   },[isPlatformGroupLoading])
   return (
@@ -195,7 +196,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
       {platformModal && (
         <PlatformGroupingModal onClose={handleCloseModal} ids={ids}/>
       )}
-      {reasonModal && <ReasonModal onClose={handleReasonClose} reason="delete" type={"Delete"} data={bodyData} ids={{reqId: ids.reqId, prodId: ids.prodId}}/>}
+      {reasonModal && <ReasonModal onClose={handleReasonClose} reason="delete" type={"Delete"} data={bodyData} ids={{reqId: ids.reqId, prodId: ids.prodId,layer: isLayer1 ? true: false}}/>}
       <Modal show onHide={onClose} backdrop="static" fullscreen id="enrichment-grouping-modal">
         {/* <Modal.Header> */}
         <div className="d-flex mt-2 justify-content-end">

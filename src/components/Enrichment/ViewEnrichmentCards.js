@@ -70,6 +70,7 @@ export const EnrichmentInformationCard = ({ title }) => {
     isEnrichmentInfoLoading,
     isLoading,
     setColor,
+    isCompleted,
   } = useEnrichmentContext();
   const {
     id,
@@ -171,7 +172,7 @@ export const EnrichmentInformationCard = ({ title }) => {
               <Description
                 dt={"Status"}
                 status={
-                  (isInProgress && ["green", "In-progress"]) || statusText
+                  ((isInProgress && isCompleted) && ["green", "Completed"])|| (isInProgress && ["green", "In-progress"]) || (isCompleted && ["green", "Completed"]) || statusText
                 }
               />
               <Description dt={"LOA Signed Date"} dd={loaSignedDate} />

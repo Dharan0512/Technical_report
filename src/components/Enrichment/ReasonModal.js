@@ -98,7 +98,8 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
         break;
       // delete group level
       case "Delete":
-        deleteGroupLevelExistingList({...data,reason:formData.deleteedReason,apCode:displayCustomerAPCodeDetails.code})
+        console.log("data for delete existing list",formData,ids,getEnrichmentIdData,displayCustomerAPCodeDetails.code)
+        deleteGroupLevelExistingList({...data,reason:formData.deleteedReason,apCode:ids.layer?getEnrichmentIdData.platformApCode:displayCustomerAPCodeDetails.code})
         break; 
       case "Cancell": //cancel enrichment request
         console.log("data for cancel",formData)
@@ -166,6 +167,7 @@ useEffect(()=>{
     if ((!isProductDetailLoading && showAlert) || (!isLogLoading && showAlert) || (!isPlatformGroupLoading && showAlert) || (!isProductCancelLoading || showAlert)) {
       if(setColor === "green"){
         onClose();
+        
         getEnrichmentRequestById(id)
       }
     }
@@ -181,7 +183,7 @@ useEffect(()=>{
         navigate("/v2/enrichment");
       }
     }
-
+    console.log("check layer prop",ids)
 },[isDeleteEnrichmentRequestLoading])
   return (
     <>

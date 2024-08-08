@@ -11,13 +11,14 @@ import Comments from "../../components/Enrichment/Comments";
 
 const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
-  const {handleEnrichmentProductsClear,displayEnrichmentComments,handleClearAllEnrichmentRequest,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
+  const {handleCompletedTempStatus,handleEnrichmentProductsClear,displayEnrichmentComments,handleClearAllEnrichmentRequest,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
   const {customerName,customerApCode} = getEnrichmentIdData
   // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{
     if(isPageLoad || id){
       getEnrichmentRequestById(id)
       handleInProgress(false)
+      handleCompletedTempStatus(false)
       handleClearAllEnrichmentRequest()
       handleEnrichmentProductsClear()
       window.scrollTo(0, 0);

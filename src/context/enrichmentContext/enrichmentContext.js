@@ -163,7 +163,9 @@ import {
   UPDATE_PRODUCTS_GROUPING_LEVEL_ERROR,
   HANDLE_LOADER_FALSE,
   HANDLE_LOADER_INDEX_APPEND,
-  HANDLE_LOADER_INDEX_REMOVE
+  HANDLE_LOADER_INDEX_REMOVE,
+  HANDLE_COMPLETED_STATUS,
+  HANDLE_COMPLETED_FALSE_STATUS
 } from "./enrichmentAction";
 
 import enrichmentReducer from "./enrichmentReducer";
@@ -240,6 +242,7 @@ export const initialState = {
   newEnrichmentRequestId: null,
   existingProductListInEnrichProduct: [],
   isInprogress: false,
+  isCompleted: false,
   // TODO set in a code
   isEnrichmentProductsListLoading: false,
   isProductCancelLoading: false,
@@ -381,6 +384,20 @@ const EnrichmentProvider = ({ children }) => {
       dispatch({
         ...state,
         type: HANDLE_FALSE_PROGRESS,
+      });
+    }
+  };
+
+  const handleCompletedTempStatus = (str) => {
+    if (str) {
+      dispatch({
+        ...state,
+        type: HANDLE_COMPLETED_STATUS,
+      });
+    } else {
+      dispatch({
+        ...state,
+        type: HANDLE_COMPLETED_FALSE_STATUS,
       });
     }
   };
@@ -1392,6 +1409,8 @@ const EnrichmentProvider = ({ children }) => {
           payload: {
             ...state,
             successMsg: data.message,
+            //used for completing status
+            completed: data.status === "Completed"? true: false
           },
         });
         setTimeout(() => {handleLoaderIndexRemove("selectedRowsIndex",body.index)}, 1000);
@@ -2314,7 +2333,8 @@ const sendNotifyEmailDraft = async (query)=>{
       deleteEnrichmentRequest,
       handleEnrichmentFilterChange,
       updateEnrichmentProductsLayer,
-      handleLoaderIndexAppend
+      handleLoaderIndexAppend,
+      handleCompletedTempStatus
     }),
     [
       state,
@@ -2388,7 +2408,8 @@ const sendNotifyEmailDraft = async (query)=>{
       deleteEnrichmentRequest,
       handleEnrichmentFilterChange,
       updateEnrichmentProductsLayer,
-      handleLoaderIndexAppend
+      handleLoaderIndexAppend,
+      handleCompletedTempStatus
     ]
   );
   return (
