@@ -205,6 +205,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     setCurrentPage(newPage);
     // fetchDataFromApi({ rangeValue: rangeStr });
     handleApiType(customerValue, "", apiType, rangeStr);
+    setSelectAllCheckbox(false)
   };
 
   const handleGroupPartner = (exisitingProductListMessage) => {
@@ -213,7 +214,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       partnerCodesGroupingforPlatform({
         requestId: ids.reqId,
         productId: ids.prodId,
-        partnerCodes: formData.textarea,
+        partnerCodes: formData.textarea.split(',').filter(val => val.trim() !== '').join(','),
         userId: getUserId(),
       });
     } else {
@@ -250,7 +251,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     if (e.target.checked) {
       // setFormData(prevValues => prevValues.textarea + (prevValues.textarea.length > 0 ? ',' : '') + {textarea: id});
       const splitValue = formData.textarea.split(",");
-      if (splitValue.length < 30) {
+      if (splitValue.length < 1000) {
         setFormData((prevValues) => {
           const existingValue = prevValues.textarea;
           let updatedValue = id.toString();
@@ -261,7 +262,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
 
         });
       } else {
-        notifyError("Don't add more than 30 values");
+        notifyError("Don't add more than 1000 values");
       }
     } else if (!e.target.checked) {
       // setFormData(prevValues => prevValues.split(",").filter(val => val !== id).join(","));
@@ -281,20 +282,26 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const handleAllCheckBox = (e) => {
     if (e.target.checked) {
       const allIds = laraPartnerData.map(partner=>partner.partnerDescription.code)
-      console.log('handleAllCheckBox', e.target.checked,allIds)
       setSelectAllCheckbox(true)
       // handleCheckbox(e,allIds)
       setFormData((prevValues) => {
-          const existingValue = prevValues.textarea;
-          let updatedValue = allIds.toString();
-          if (existingValue) {
-            updatedValue = `${existingValue},${id}`;
-          }
-          return { ...prevValues, textarea: updatedValue };
-        });
+        const existingValue = prevValues.textarea;
+        const combinedArray = [...allIds, ...existingValue.split(",")]
+        const uniqueArray = Array.from(new Set(combinedArray));
+        let updatedValue = allIds.toString();
+        console.log('handleAllCheckBox', combinedArray,uniqueArray)
+        if (existingValue) {
+          updatedValue = `${existingValue},${updatedValue}`;
+        }
+        return { ...prevValues, textarea: uniqueArray.toString() };
+      });
     } else {
+      const allIds = laraPartnerData.map(partner=>partner.partnerDescription.code)
+      const textAreaArray = formData.textarea.split(",");
+      const allIdSet = new Set(allIds);
+      const filterArray = Array.from(new Set(textAreaArray.filter(id => !allIdSet.has(id))))
       setSelectAllCheckbox(false)
-      setFormData({ ...formData, textarea: "" });
+      setFormData({ ...formData, textarea: filterArray.join(',') });
     }
   };
 
@@ -391,8 +398,24 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         partnerCode: platformApCode,
       });
     }
+
     //   console.log("existingProductListInEnrichProduct in cgm",existingProductListInEnrichProduct,displayEnrichmentProductsList)
   }, [isPlatformGroupLoading]);
+  
+  useEffect(()=>{
+    if(!isAddPartnerLoading){
+
+      const laraIds = laraPartnerData.map(partner=>partner.partnerDescription.code)
+      const formIdsArray = formData.textarea.split(",");
+      const allMapped = laraIds.every(id => formIdsArray.includes(id));
+      console.log("allIds:",laraIds,formIdsArray.length,allMapped)
+      if(allMapped && formIdsArray.length > 1){
+        setSelectAllCheckbox(true) 
+      }else{
+        setSelectAllCheckbox(false)
+      }
+    }
+  },[isAddPartnerLoading])
 
   useEffect(() => {
     switch (selectedPlatformOption.value) {
@@ -604,7 +627,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                             className="form-check-input mt-2"
                             name="selectAll"
                             onChange={(e) => handleAllCheckBox(e)}
-                            checked={formData.textarea.length > 0 && selectAllCheckbox ? true : false}
+                            checked={selectAllCheckbox && laraPartnerData.every(id => formData.textarea.includes(id.partnerDescription.code))}
                             /> 
                             : data}
                         </th>
@@ -704,20 +727,6 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                       {"<< Prev"}
                     </button>
                   </div>
-                  {/* <div className="pagination-pages"> */}
-                  {/* {paginationRange.map((page, index) => (
-                      <input
-                        key={index}
-                        type="button"
-                        value={page}
-                        className={`pagination-button pageNumber ${
-                          page === currentPage ? "active" : ""
-                        }`}
-                        onClick={(e) => handlePageClick(e)}
-                      />
-                    ))} */}
-                  {/* </div> */}
-                  {/* TODO: my next btn clicks the reload the page */}
                   <button
                     className="pagination-button switchPage nextPage"
                     onClick={handlePageControlClick}
@@ -772,7 +781,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 className="form-control"
                 name="textarea"
                 onChange={handleInputChange}
-                value={formData.textarea}
+                value={formData.textarea.split(',').filter(val => val.trim() !== '').join(',')}
                 placeholder="Enter Partner Codes"
                 disabled={false}
               ></textarea>
