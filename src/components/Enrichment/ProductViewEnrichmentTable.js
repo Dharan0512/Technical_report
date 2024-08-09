@@ -135,7 +135,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
   };
 
   const handleGroupLevel1 = (req,partnerCode) => {
-    if (displayCustomerAPCodeDetails.code || true) {
+    if (partnerCode === platformApCode || displayCustomerAPCodeDetails.code) {
       setHKPlatformGrouping(partnerCode === platformApCode)
       getGroupingLevelExisitingList(
         {

@@ -99,7 +99,11 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
       // delete group level
       case "Delete":
         console.log("data for delete existing list",formData,ids,getEnrichmentIdData,displayCustomerAPCodeDetails.code)
-        deleteGroupLevelExistingList({...data,reason:formData.deleteedReason,apCode:ids.layer?getEnrichmentIdData.platformApCode:displayCustomerAPCodeDetails.code})
+        if(formData.deleteedReason?.length > 9){
+          deleteGroupLevelExistingList({...data,reason:formData.deleteedReason,apCode:ids.layer?getEnrichmentIdData.platformApCode:displayCustomerAPCodeDetails.code})
+        }else{
+          errorNotify("Reason should be greater than 10 characters")
+        }
         break; 
       case "Cancell": //cancel enrichment request
         console.log("data for cancel",formData)
@@ -232,8 +236,7 @@ useEffect(()=>{
             {/* <TextArea label={"Reason"} reason={`Enter the reason for ${reason} product`} btnCmd={"Delete"} handleSubmit={()=>api(type)}/> */}
              <textarea style={{width: "100%", height: "110px"}} className='form-control' 
                name={`${type.toLowerCase() === "unblock" ? "unblockReason" : `${type.toLowerCase()}edReason`}`}
-              onChange={handleInputChange} disabled={false} minLength={3} maxLength={1000} id='reason'>
-                
+              onChange={handleInputChange} disabled={false} minLength={10} maxLength={1000} id='reason'>
               </textarea>
               {!limitReached && (
             <div className="mt-1">

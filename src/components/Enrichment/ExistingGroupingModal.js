@@ -23,7 +23,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
   const [reasonModal, setReasonModal] = useState(false);
   const [bodyData, setBodyData] = useState(false)
   const [messageProduct,setMessageProduct] = useState(0);
-  const [deletePartner,setDeletePartner] = useState([]);
+  const [deletePartner,setDeletePartner] = useState("");
   const [messageCode, setMessageCode] = useState("");
   const [currentItems, setCurrentItems] = useState(existingProductListInEnrichProduct[messageProduct]);
   const [pageCount, setPageCount] = useState(0);
@@ -114,6 +114,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
         setMessageCode("")
       }
     }
+    console.log("handleCheckbox",id,value,deletePartner);
     // setDeletePartner([deletePartner, e.target.id])
   }
   const handleReasonOpen = ()=>{
@@ -183,7 +184,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
   useEffect(()=>{
     if (!isPlatformGroupLoading && showAlert) {
       // onClose();
-      setDeletePartner([])
+      setDeletePartner("")
       getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: isLayer1 ? platformApCode :displayCustomerAPCodeDetails.code},range)
 
     }
@@ -312,6 +313,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
                                 name={id.partnerDescription.code}
                                 id={pIndex}
                                 onClick={(e)=>handleCheckbox(e,id)}
+                                checked={deletePartner.split(",").includes(id.partnerDescription.code)}  
                               ></input>
                             </td>
                             <td>{id.partnerDescription.code}</td>
