@@ -1117,7 +1117,7 @@ const EnrichmentProvider = ({ children }) => {
     try {
       const response = await axiosInstance.get(
         enrichmentApi.getGroupingLevelExisitingList(),
-        { params: query, crossdomain: true, headers: { range: range } }
+        { params: query, crossdomain: true, headers: { range: range || '0-7' } }
       );
       const data = response.data;
       if (response.status === 200) {
@@ -1415,14 +1415,14 @@ const EnrichmentProvider = ({ children }) => {
           },
         });
         setTimeout(() => {handleLoaderIndexRemove("selectedRowsIndex",body.index)}, 1000);
-        setTimeout(() => {
-          handlePageLoad();
+        setImmediate(() => {
+          // handlePageLoad();
           handleShowAlert();
           handleLoaderFalse();
           if(data.status === "Completed"){
             getEnrichmentRequestById(body.requestId);
           }
-        }, 1000);
+        }, 0);
       }
     } catch (error) {
       const errorMsg = error.response.data;

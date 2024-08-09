@@ -787,7 +787,8 @@ const enrichmentReducer = (state, action) => {
     ...state,
     showAlert: true,
     setColor: "red",
-    alertMsg: action.payload.errorMsg
+    alertMsg: action.payload.errorMsg,
+    isProductDetailLoading: false,
   }
  }
 
@@ -920,8 +921,7 @@ const enrichmentReducer = (state, action) => {
       showApCodeAlert: false,
       showCommentAlert: false,
       isProductDetailLoading: false,
-      isPlatformGroupLoading: false,
-
+      // isPlatformGroupLoading: false,
     }
   }
 
@@ -1017,6 +1017,7 @@ const enrichmentReducer = (state, action) => {
       showAlert: true,
       alertMsg: action.payload.errorMsg,
       setCustomerLoader: false,
+      isPlatformGroupLoading: false,
     }
   }
 

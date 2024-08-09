@@ -12,7 +12,7 @@ import styled from "styled-components";
 import PlatformGroupingModal from "./PlatformGroupingModal";
 
 const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=false }) => {
-  const {getEnrichmentIdData,retreiveFromProductGroupOption,skipPartnerCodesGroupingforCustomer,handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
+  const {getEnrichmentIdData,retreiveFromProductGroupOption,skipPartnerCodesGroupingforCustomer,handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,setColor,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
   //platfrom AP code is used for l1 year platform grouping
   const {platformApCode} = getEnrichmentIdData; 
   // Here we use item offsets; we could also use page offsets
@@ -182,8 +182,8 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
 
 
   useEffect(()=>{
-    if (!isPlatformGroupLoading && showAlert) {
-      // onClose();
+    if (!isPlatformGroupLoading && showAlert && setColor === "green") {
+      console.log("existing products load",showAlert,isPlatformGroupLoading,setColor);
       setDeletePartner("")
       getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: isLayer1 ? platformApCode :displayCustomerAPCodeDetails.code},range)
 
@@ -303,7 +303,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
                       </tr>
                     ) : (
                       existingProductListInEnrichProduct[messageProduct]?.partnerDetails.map((id, pIndex) => {
-                        console.log("existingProductLists", id);
                         return (
                           <tr className="" key={pIndex}>
                             <td>
