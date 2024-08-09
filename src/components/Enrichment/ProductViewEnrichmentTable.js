@@ -241,7 +241,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
       switch (type) {
         case 2:
           setSkipIsTrue(true);
-          if (displayCustomerAPCodeDetails.code) {
+        if (req.partnerCode === platformApCode || displayCustomerAPCodeDetails.code) {
             if (!disabled) {
               handleGroupLevel1(req,req.partnerCode);
               handleModal();
