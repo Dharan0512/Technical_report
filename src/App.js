@@ -79,6 +79,8 @@ import { handleLeads } from "./components/Enrichment/utils";
 import ProjectGanttChart from "./pages/projects/ProjectGanttChart";
 import Partners from "./pages/partners/Partners";
 import CustomerOnboarding from "./pages/customerOnboarding/CustomerOnboarding";
+import NetworkStatusNotifier from "./components/Common/NetworkStatusNotifier";
+// import ViewDashboardListPage from "./pages/dashboard/ViewDashboardListPage";
 const App = () => {
 
   const location = useLocation();
@@ -292,6 +294,7 @@ const App = () => {
         </header>
         <div className="page-wrapper">
           <div id="wrapper" className={`toggled`}>
+            <NetworkStatusNotifier/>
             <ToastContainer />
             <ReactNotifications />
             {/* Sidebar */}
@@ -331,7 +334,6 @@ const App = () => {
                 </Nav.Link>
                   )
                 }
-
                 {/* project modules v1 */}
                 {/* {
                 hasPermission([
@@ -602,19 +604,23 @@ const App = () => {
                 >
                   <NavDropdown.Item
                     as={Link}
-                    to="/v2/b2b-onboarding"
+                    // to="/v2/b2b-onboarding"
                     className={
                       location.pathname === "/v2/b2b-onboarding" ? "active" : ""
                     }
+                    target="_blank"
+                    to="https://niya-uat.cma-cgm.com/b2b-onboarding"
                   >
                     Manage Onboarding
                   </NavDropdown.Item>
                   <NavDropdown.Item
                     as={Link}
-                    to="/v2/b2b-onboarding/create"
+                    // to="/v2/b2b-onboarding/create"
                     className={
                       location.pathname === "/v2/b2b-onboarding/show/new" ? "active" : ""
                     }
+                    target="_blank"
+                    to="https://niya-uat.cma-cgm.com/b2b-onboarding/create"
                   >
                     New Onboarding
                   </NavDropdown.Item>
@@ -779,6 +785,12 @@ const App = () => {
                           </ProtectedRoute>
                         }
                       />
+                      {/* <Route exact path={"/v2/dashboard/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewDashboardListPage/>
+                          </ProtectedRoute>
+                        }
+                      /> */}
                       <Route exact path={"/v2/partners"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <Partners/>

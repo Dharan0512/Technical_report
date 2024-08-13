@@ -1006,6 +1006,7 @@ const enrichmentReducer = (state, action) => {
       // isProductDetailLoading:false,
       isPlatformGroupLoading: false,
       showAlert: true,
+      setColor: "green",
       alertMsg: [action.payload.successMsg],
       isCompleted: action.payload.completed
     }
@@ -1015,6 +1016,7 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       showAlert: true,
+      setColor: "red",
       alertMsg: action.payload.errorMsg,
       setCustomerLoader: false,
       isPlatformGroupLoading: false,
