@@ -80,11 +80,25 @@ import ProjectGanttChart from "./pages/projects/ProjectGanttChart";
 import Partners from "./pages/partners/Partners";
 import CustomerOnboarding from "./pages/customerOnboarding/CustomerOnboarding";
 import NetworkStatusNotifier from "./components/Common/NetworkStatusNotifier";
-// import ViewDashboardListPage from "./pages/dashboard/ViewDashboardListPage";
+import ViewDashboardListPage from "./pages/dashboard/ViewDashboardListPage";
+import { useDashboardContext } from "./context/dashboardContext/dashboardContext";
 const App = () => {
 
   const location = useLocation();
   const navigate = useNavigate();
+  const {
+    getAllDeployedProjectsList,
+    getAllUpComingDeliveriesList,
+    getAllNewRequestList,
+    getAllNoUpdateList,
+    getAllBacklogList,
+    getAllToBeStartedList,
+    getAllInProgressList,
+    getAllBlockedList,
+    getAllInUATList,
+    getAllCancelledList,
+    // dashboardFilterQuery
+  } = useDashboardContext();
   const [isHovered, setIsHovered] = useState(false);
   const [currentMenuItem, setCurrentMenuItem] = useState("");
   const [isMenuVisible, setIsMenuVisible] = useState(false);
@@ -98,8 +112,28 @@ const App = () => {
   const [isEnrichmentDropdownOpen, setEnrichmentDropdownOpen] = useState(false);
   const [isL3DropdownOpen, setL3DropdownOpen] = useState(false);
   const { ClearEnrichmentData } = useEnrichmentContext();
-  const {permissions,userId,isLoading,userDetails} = useLoginContext()
+  const {permissions} = useLoginContext()
   const { id } = useParams(); // to use view enrichment page
+
+  const query = new URLSearchParams(location.search);
+  const filterQueryString = query.get('filter');
+  function queryStringToObject(queryString) {
+    // Create a URLSearchParams object from the query string
+    const params = new URLSearchParams(atob(queryString));
+    console.log("filterQueryString", query,filterQueryString,atob(queryString),params);
+
+  // Convert the parameters to an object
+  const obj = {};
+  params.forEach((value, key) => {
+    obj[key] = value;
+  });
+
+  return obj;
+}
+  // Decode the string and convert to an object
+  const dashboardFilterQuery = filterQueryString
+    ? queryStringToObject(filterQueryString)
+    : {};
 
   // idle-timer
   const [idleState, setIdleState] = useState("Active");
@@ -785,12 +819,66 @@ const App = () => {
                           </ProtectedRoute>
                         }
                       />
-                      {/* <Route exact path={"/v2/dashboard/show"} element={
+                      <Route exact path={"/v2/dashboard/backlog/projects/show"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
-                            <ViewDashboardListPage/>
+                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllBacklogList(dashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
-                      /> */}
+                      />
+                      <Route exact path={"/v2/dashboard/tobestarted/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllToBeStartedList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/dashboard/inprogress/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllInProgressList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/dashboard/blocked/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllBlockedList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/dashboard/inuat/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllInUATList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/dashboard/cancelled/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllCancelledList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/dashboard/noupdate/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllNoUpdateList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/dashboard/newrequest/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllNewRequestList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/dashboard/deployedprojects/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllDeployedProjectsList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/dashboard/upcomingdeliveries/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllUpComingDeliveriesList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
                       <Route exact path={"/v2/partners"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <Partners/>

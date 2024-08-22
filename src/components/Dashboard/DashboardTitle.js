@@ -1,0 +1,114 @@
+import React, { memo } from 'react';
+import { Row, Col, Button, Card } from 'react-bootstrap';
+import {IconInfoCircleFilled} from '@tabler/icons-react'; // Replace with the correct import path
+import FilterButton from './filterButton';
+import DownloadDashboardPNG from './downloadDashboardPNG';
+
+const DashboardTitle = memo(({
+  title,
+  setFilterTriggerOnce,
+  handleClearFilter,
+  handleDownload,
+  periodText,
+  KPIBoxBackLogLoading,
+  toBeStartedLoader,
+  inProgressLoader,
+  blockedLoader,
+  cancelledLoader,
+  noUpdateLoader,
+  newRequestLoader,
+  upcomingDeliveryLoader,
+  deployedProjectsLoader,
+  pngLoader,
+}) => {
+
+
+  return (
+    <div>
+      <Row className="Title & Buttons">
+        <Col>
+          <div
+            className="text-left"
+            style={{
+              paddingTop: '20px',
+              fontSize: '27px',
+              fontWeight: 'bold',
+              marginTop: '5px',
+            }}
+          >
+            {title}
+          </div>
+        </Col>
+
+        <Col>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              marginTop: '25px',
+              marginRight: '18px',
+            }}
+          >
+            {title !== "EDI Dashboard List Page" &&
+            <>
+            <div style={{ marginRight: '12px' }}>
+              <FilterButton initalFilterState={() => setFilterTriggerOnce(true)} />
+            </div>
+            <div style={{ marginRight: '12px' }}>
+              <Button
+                variant="danger"
+                size="lg"
+                style={{ fontSize: '16px' }}
+                onClick={handleClearFilter}
+                disabled={
+                  KPIBoxBackLogLoading ||
+                  toBeStartedLoader ||
+                  inProgressLoader ||
+                  blockedLoader ||
+                  cancelledLoader ||
+                  noUpdateLoader ||
+                  newRequestLoader ||
+                  upcomingDeliveryLoader ||
+                  deployedProjectsLoader
+                }
+                >
+                Clear
+              </Button>
+            </div>
+            </>
+            }
+            <div>
+              <DownloadDashboardPNG
+                handleDownload={handleDownload}
+                loader={pngLoader}
+              />
+            </div>
+          </div>
+        </Col>
+      </Row>
+      <div>
+        <div
+          className="text-left"
+          style={{ fontSize: '12px', fontWeight: 'bold', maxWidth: '29%' }}
+        >
+          <Card className="mb-1" style={{ borderRadius: '8px' }}>
+            <Card.Body>
+              <Card.Text>
+                <div className="d-flex align-items-center">
+                  <span className="info-icon">
+                    <IconInfoCircleFilled color="#ff6666" size={34} />
+                  </span>
+                  &nbsp;
+                  <span>{periodText}</span>
+                </div>
+              </Card.Text>
+            </Card.Body>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+
+export default DashboardTitle

@@ -31,6 +31,42 @@ export const ediDashboardKPIApi = {
     }
 }
 
+export const ediDashboardProjectListApi = {
+    getAllBacklogList : (urlId)=> {
+        return `api/dashboard/backlogList`
+    },
+    getAllToBeStartedList: ()=>{
+        return `api/dashboard/toBeStartedList`
+    },
+    getAllDeloyedList: ()=>{
+        return `api/dashboard/deployedList`
+    },
+    getAllInProgressList: ()=>{
+        return `api/dashboard/inProgressList`
+    },
+    getAllBlockedList: ()=>{
+        return `api/dashboard/blockedList`
+    },
+    getAllUpcomingDeliveriesList: ()=>{
+        return `api/dashboard/upcomingDeliveryList`
+    },
+    getAllUATList: ()=>{
+        return `api/dashboard/uatList`
+    },
+    getAllCancelledList: ()=>{
+        return `api/dashboard/cancelledList`
+    },
+    getAllNoUpdateList: ()=>{
+        return `api/dashboard/noupdateList`
+    },
+    getAllNewRequestList:()=>{
+        return `api/dashboard/newRequestList`
+    },
+    getAllDeployedProjectsList:()=>{
+        return `api/dashboard/deployedProjectsList`
+    },
+}
+
 export const ediDashboardColumnChartApi = {
     getBacklogProductWiseCount : (urlId)=> {
         return `api/dashboard/backlogProductWiseCount`

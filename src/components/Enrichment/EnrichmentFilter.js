@@ -21,7 +21,8 @@ const EnrichmentFilter = () => {
     loaScopeFilterOption,
     statusFilterOption,
     enrichmentFilterListOption,
-    teamFilterOption
+    teamFilterOption,
+    enrichmentListQuery
   } = useEnrichmentContext();
   const today = new Date();
   const [valueFrom, onChangeFrom] = useState(new Date());
@@ -79,13 +80,33 @@ const EnrichmentFilter = () => {
     sortByIconDesc,
   ]);
 
+  // add state to remain the value:
+  const [selectedTeam, setSelectedTeam] = useState([]);
+  const [selectedPartner,setSelectedPartner] = useState([]);
+  const [selectedPlatform, setSelectedPlatform] = useState([]);
+  const [selectedLoaScope, setSelectedScope] = useState([]);
+  const [selectedByFilter,setSelectedByFilter] = useState([]);
+  const [selectedStatus, setSelectedStatus] = useState([]);
+  const [selectedSortBy ,setSelectedSortBy] = useState(SortByData[2]);
+  const [selectedFromDate, setSelectedFromDate] = useState(new Date());
+  const [selectedToDate, setSelectedToDate] = useState(new Date());
+  
   const handleChange = (newValue, type) => {
+    console.log("handleChange newValue", newValue, "type", type);
     let multiFilter = "";
     if (type.name === "partner" || type.name === "Status" || type.name === "Team") {
       newValue.forEach((id) => {
         multiFilter += id.value + ",";
       });
-
+      if(type.name === "Status"){
+        localStorage.setItem("selectedStatus", JSON.stringify(newValue));
+        setSelectedStatus(newValue);
+      }
+      if(type.name === "Team"){
+        localStorage.setItem("selectedTeam", JSON.stringify(newValue));
+        setSelectedTeam(newValue);
+      }
+   
       handleChangeFilter({ value: multiFilter, type: type.name });
     } else if (type.name === "sortDate") {
       if (type.action === "clear") {
@@ -109,7 +130,10 @@ const EnrichmentFilter = () => {
             value: type.action === "clear" ? "" : newValue.value,
             type: "fromDate",
           });
-
+          if(type.action !== "clear"){
+            localStorage.setItem("selectedByFilter", JSON.stringify(newValue));
+            setSelectedByFilter(newValue);
+          } 
           handleChangeFilter({
             value:
               type.action === "clear"
@@ -158,16 +182,24 @@ const EnrichmentFilter = () => {
               value: newValue.value,
               type: "fromDate",
             });
+            localStorage.setItem("selectedFromDate", JSON.stringify(newValue));
+            setSelectedFromDate(newValue);
           }
           if (newValue.label === "toDate") {
             handleChangeFilter({
               value: newValue.value,
               type: "toDate",
             });
+            localStorage.setItem("selectedToDate", JSON.stringify(newValue));
+            setSelectedToDate(newValue);
           }
         }
       }
     } else if (type.name === "SortBy" || type.name === "LoaScope") {
+      if(type.name === "LoaScope"){
+        localStorage.setItem("selectedScope", JSON.stringify(newValue));
+        setSelectedScope(newValue); 
+      }
       handleChangeFilter({
         value: type.action === "clear" ? "" : newValue.value,
         type: type.name,
@@ -230,6 +262,20 @@ const EnrichmentFilter = () => {
         }
       }
     } else {
+      if(type.name === "PlatformName" && newValue !== null){
+        console.log("value exist in platform")
+        localStorage.setItem("selectedPlatform", JSON.stringify(newValue));
+        setSelectedPlatform(newValue); 
+      }
+      if(type.name === "PlatformName" && newValue === null){
+        console.log("value null in platform")
+        setSelectedPlatform([]); 
+      }
+        if (type.action === "clear" && (type.name === "fromDate" || type.name === "toDate")
+        ) {
+            localStorage.removeItem("selectedByFilter");
+            setSelectedByFilter([]);
+        }
       handleChangeFilter({
         value:
           type.action === "clear"
@@ -247,7 +293,11 @@ const EnrichmentFilter = () => {
   };
 
   const handleChanges = (newValue, type) => {
-    console.log("newValue,", newValue, type);
+    console.log("newValue,", newValue, type);   
+    if(type.name === "CustomerName"){
+        localStorage.setItem("selectedPartner", JSON.stringify(newValue));
+        setSelectedPartner(newValue);
+      }
     handleChangeFilter({
       value:
         type.action === "clear"
@@ -278,6 +328,8 @@ const EnrichmentFilter = () => {
     if (type.action === "clear" || newValue.label !== "Custom Date") {
       setSelected(false);
     } else {
+      localStorage.setItem("selectedByFilter", JSON.stringify(newValue))
+      setSelectedByFilter(newValue)
       setSelected(true);
     }
     // type: sortDate
@@ -294,10 +346,14 @@ const EnrichmentFilter = () => {
       setSortByIconDesc(false);
       setSortByIconAsc(false);
       handleChange(newValue, type);
+      localStorage.removeItem("selectedSortBy")
+      setSelectedSortBy([])
       // handleChange(newValue,{action: "clear",name: "sort"})
     }
     // console.log("sortBy type", type);
     if (type.action === "select-option") {
+      localStorage.setItem("selectedSortBy",JSON.stringify(newValue))
+      setSelectedSortBy(newValue);
       handleChange(newValue, type);
     }
   };
@@ -340,12 +396,14 @@ const EnrichmentFilter = () => {
     handleChange({value: date, label: "fromDate" },{name: "sortDate",action: "select-option" })
     // console.log('e date',e)
     setShowToDate(false)
+    localStorage.setItem("selectedFromDate", JSON.stringify(e));
   }
 
   const handleToDateInput = (e) => {
     const date = formatDate(e)
     onChangeTo(e);
     handleChange({value: date, label: "toDate" },{name: "sortDate",action: "select-option" })
+    localStorage.setItem("selectedToDate", JSON.stringify(e));
   };
 
 // Data handle request
@@ -393,6 +451,53 @@ useEffect(()=>{
   enrichmentFilterListOption()
 },[])
 
+useEffect(()=>{
+  window.addEventListener('beforeunload', clearLocalStorage);
+  const storedStatus = JSON.parse(localStorage.getItem('selectedStatus'));
+  const storedTeam = JSON.parse(localStorage.getItem('selectedTeam'));
+  const storedPartner = JSON.parse(localStorage.getItem("selectedPartner"));
+  const storedPlatform = JSON.parse(localStorage.getItem("selectedPlatform"))
+  const storedScope = JSON.parse(localStorage.getItem("selectedScope"))
+
+  const storedSortBy = JSON.parse(localStorage.getItem("selectedSortBy"));
+  const storedFilterBy = JSON.parse(localStorage.getItem("selectedByFilter"));
+  const storedFromDate = JSON.parse(localStorage.getItem("selectedFromDate"));
+  const storedToDate = JSON.parse(localStorage.getItem("selectedToDate"));
+
+  if(storedStatus){
+    setSelectedStatus(storedStatus);
+  }
+  if(storedTeam){
+    setSelectedTeam(storedTeam);
+  }
+  if(storedPartner){
+    setSelectedPartner(storedPartner);
+  }
+  if(storedPlatform){
+    setSelectedPlatform(storedPlatform);
+  }
+  if(storedScope){
+    setSelectedScope(storedScope)
+  }
+  if(storedFilterBy){
+    setSelectedByFilter(storedFilterBy)
+  }
+  if(storedSortBy){
+    setSelectedSortBy(storedSortBy)
+  }
+  if(storedFromDate){
+    onChangeFrom(storedFromDate)
+  }
+  if(storedToDate){
+    onChangeTo(storedToDate)
+  }
+
+
+
+  return () => {
+      window.removeEventListener('beforeunload', clearLocalStorage);
+  };
+},[])
 
 useEffect(() => {
     if (inputValue.length >= 3) {
@@ -403,7 +508,17 @@ useEffect(() => {
     }
 }, [inputValue, isProjectFilterLoading]);
 
-
+const clearLocalStorage = () =>{
+    localStorage.removeItem('selectedStatus');
+    localStorage.removeItem('selectedTeam');
+    localStorage.removeItem("selectedPartner");
+    localStorage.removeItem("selectedPlatform");
+    localStorage.removeItem("selectedByFilter");
+    localStorage.removeItem("selectedSortBy")
+    localStorage.removeItem("selectedFromDate");
+    localStorage.removeItem("selectedToDate");
+    setSelectedPlatform(null)
+}
   return (
     <Card className="mt-3 mb-4">
       <Row>
@@ -426,6 +541,7 @@ useEffect(() => {
             name="Team"
             isMulti
             isClearable
+            value={selectedTeam}
           />
         </Col>
         {/* partner dropdown */}
@@ -444,6 +560,7 @@ useEffect(() => {
             name="CustomerName"
             isSearchable
             isClearable
+            value={selectedPartner}
           />
         </Col>
 
@@ -462,6 +579,7 @@ useEffect(() => {
             name="PlatformName"
             isSearchable
             isClearable
+            value={selectedPlatform}
           />
         </Col>
 
@@ -475,19 +593,22 @@ useEffect(() => {
             name="LoaScope"
             isClearable
             isSearchable={false}
+            value={selectedLoaScope}
           />
         </Col>
 
         {/* sort-by date */}
         <Col>
           <Select
-            defaultValue={SortByData[2]}
+            // defaultValue={SortByData[2]}
+            defaultValue={selectedSortBy}
             onChange={(newValue, type) => handleSortBy(newValue, type)}
             options={SortByData}
             placeholder={"sortby.."}
             name="SortBy"
             isSearchable={false}
             styles={customStyles}
+            value={selectedSortBy}
           />
         </Col>
 
@@ -550,7 +671,7 @@ useEffect(() => {
       <Row className="mt-1">
         <Col>Filter By Date</Col>
         <Col>Status</Col>
-        {selected && (
+        {((selected && selectedByFilter) || selectedByFilter.value === "e") &&(
           <>
             <Col>From Date</Col>
             <Col>To Date</Col>
@@ -567,10 +688,12 @@ useEffect(() => {
             name="sortDate"
             isClearable
             isSearchable={false}
+            value={selectedByFilter}
           />
         </Col>
         <Col>
           <Select
+            value={selectedStatus}
             onChange={(newValue, type) => handleChange(newValue, type)}
             options={statusOptionList}
             placeholder={"Select"}
@@ -581,7 +704,7 @@ useEffect(() => {
             styles={customStyles}
           />
         </Col>
-        {selected && (
+        {((selected && selectedByFilter) || selectedByFilter.value === "e") &&(
           <>
             <Col>
               <DatePicker
@@ -604,7 +727,7 @@ useEffect(() => {
               <DatePicker
                 name="sortDate"
                 className={"form-control"}
-                  onChange={(date)=> handleToDateInput(date)}
+                onChange={(date)=> handleToDateInput(date)}
                 value={valueTo}
                 clearIcon={null}
                 required={true}

@@ -110,6 +110,11 @@ body {
   background: #ebeffd;
 }
 
+a:hover {
+  text-decoration: none;
+  color: none;
+}
+
 .card {
     border: 0;
     border-radius: 10px;
@@ -995,7 +1000,7 @@ h2 {
 }
 
 .highlight-cancelled .card{
-    border: 2px solid var(--theme-red);
+    border: 2px solid var(--theme-dark);
 }
 /* .border-box .card:first:hover .border-box .card:first{
   border: 2px solid black;

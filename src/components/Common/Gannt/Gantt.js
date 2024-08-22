@@ -112,39 +112,6 @@ const GanttChart = ({ data, context }) => {
     gantt.parse({ data: finalData });
   };
 
-  // const initZoom = () => {
-  //   gantt.ext.zoom.init({
-  //     levels: [
-  //       {
-  //         name: "Hours",
-  //         scale_height: 60,
-  //         min_column_width: 30,
-  //         scales: [
-  //           { unit: "day", step: 1, format: "%d %M" },
-  //           { unit: "hour", step: 1, format: "%H" },
-  //         ],
-  //       },
-  //       {
-  //         name: "Days",
-  //         scale_height: 60,
-  //         min_column_width: 70,
-  //         scales: [
-  //           { unit: "week", step: 1, format: "Week #%W" },
-  //           { unit: "day", step: 1, format: "%d %M" },
-  //         ],
-  //       },
-  //       {
-  //         name: "Months",
-  //         scale_height: 60,
-  //         min_column_width: 70,
-  //         scales: [
-  //           { unit: "month", step: 1, format: "%F" },
-  //           { unit: "week", step: 1, format: "#%W" },
-  //         ],
-  //       },
-  //     ],
-  //   });
-  // };
 
   const componentDidMount = () => {
     gantt.config.date_format = "%Y-%m-%d %H:%i";

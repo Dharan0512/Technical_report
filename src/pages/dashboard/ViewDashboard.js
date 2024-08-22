@@ -48,6 +48,8 @@ import {
   getSelectedMonthLastDate,
 } from "../../utils/formatedDates";
 import styled from "styled-components";
+import DashboardTitle from "../../components/Dashboard/DashboardTitle";
+import { Link } from "react-router-dom";
 
 const ViewDashboardCopy = () => {
   //declarations
@@ -310,9 +312,9 @@ const ViewDashboardCopy = () => {
             value.label === getCurrentYear()
           );
           setYearSelectOption(value);
-          if (monthSelectOption) {
+          if(monthSelectOption){
             setPeriodText(
-              `Period from 01 January ${
+              `Period from 01 ${monthSelectOption?.label} ${
                 value.label
               } until ${getSelectedMonthLastDate(
                 parseInt(yearSelectOption.label),
@@ -322,14 +324,15 @@ const ViewDashboardCopy = () => {
               }`
             );
           } else {
-            if (parseInt(value.label) === getCurrentYear()) {
+            if (parseInt(value.label) === getCurrentYear()&& monthSelectOption === null) {
               // setPeriodText(`Period from 01 January ${value.label} until 31 December ${value.value}`)
-              setPeriodText(
-                `Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
-                  new Date(),
-                  true
-                )}`
-              );
+                setPeriodText(
+                  // `Period from 01 January ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
+                  `Period from 01 January ${getCurrentYear()} until ${formatDateString(
+                    new Date(),
+                    true
+                  )}`
+                );
             } else {
               setPeriodText(
                 `Period from 01 January ${value.label} until 31 December ${value.value}`
@@ -401,7 +404,7 @@ const ViewDashboardCopy = () => {
           setMonthSelectOption(null);
           if (parseInt(yearSelectOption.label) === getCurrentYear()) {
             setPeriodText(
-              `Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
+              `Period from 01 January ${getCurrentYear()} until ${formatDateString(
                 new Date(),
                 true
               )}`
@@ -495,6 +498,25 @@ const ViewDashboardCopy = () => {
 
   const getTodayDate = formatDateString(new Date());
 
+  //dashbaord list page
+  const handleBackLogProjectList = () => {
+  // Replace 'your-list-page-url' with the actual URL you want to open
+  const listPageUrl = "https://example.com/backlog-projects";
+  
+  // Open the list page in a new tab
+  window.open(listPageUrl, "_blank");
+};
+
+function objectToQueryString(obj) {
+    // Create an array to hold key-value pairs
+    const queryString = Object.keys(obj)
+        .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(obj[key])}`)
+        .join('&');
+    
+    return btoa(queryString);
+}
+
+
   useEffect(() => {
     // yearSelection value is default getting the current year.
     if (parseInt(yearSelectOption?.value) === getCurrentYear()) {
@@ -558,7 +580,7 @@ const ViewDashboardCopy = () => {
 
   return (
     <div ref={captureRef}>
-      <Row className="Title & Buttons">
+      {/* <Row className="Title & Buttons">
         <Col>
           <div
             className="text-left"
@@ -617,8 +639,25 @@ const ViewDashboardCopy = () => {
             </div>
           </div>
         </Col>
-      </Row>
-      <div>
+      </Row> */}
+      <DashboardTitle
+      title={"EDI Dashboard"}
+      setFilterTriggerOnce={setFilterTriggerOnce}
+      handleClearFilter={handleClearFilter}
+      handleDownload={handleDownload}
+      periodText={periodText}
+      KPIBoxBackLogLoading={KPIBoxBackLogLoading}
+      toBeStartedLoader={toBeStartedLoader}
+      inProgressLoader={inProgressLoader}
+      blockedLoader={blockedLoader}
+      cancelledLoader={cancelledLoader}
+      noUpdateLoader={noUpdateLoader}
+      newRequestLoader={newRequestLoader}
+      upcomingDeliveryLoader={upcomingDeliveryLoader}
+      deployedProjectsLoader={deployedChartLoading}
+      pngLoader={pngLoader}
+      />
+      {/* <div>
         <div
           className="text-left"
           style={{ fontSize: "12px", fontWeight: "bold", maxWidth: "29%" }}
@@ -637,9 +676,9 @@ const ViewDashboardCopy = () => {
             </Card.Body>
           </Card>
         </div>
-      </div>
+      </div> */}
   
-      {/* <Container> */}
+      {/* Filter Container */}
       <div>
         <Row className="Filters">
           <Col className="Year">
@@ -733,6 +772,14 @@ const ViewDashboardCopy = () => {
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
           >
+            <Link
+              to={{
+                pathname: `/v2/dashboard/newrequest/projects/show/`,
+                // search: `?filter=${objectToQueryString(dashboardFilterQuery)}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
+            >
             <KpiBox
               apiUrl={() => getAllNewRequestCount(dashboardFilterQuery)}
               data={newRequestCount}
@@ -747,6 +794,7 @@ const ViewDashboardCopy = () => {
               loader={newRequestLoader}
               minHeight={true}
             />
+            </Link>
           </div>
           <div
             className={`box large ${
@@ -768,6 +816,13 @@ const ViewDashboardCopy = () => {
                 text: `Projects with Estimated Start date in the selected period.`,
               })}
               trigger={["hover", "focus"]}
+            >
+            <Link
+              to={{
+                pathname: `/v2/dashboard/newrequest/projects/show/`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
             >
               <Card className="px-1">
                 <div
@@ -793,6 +848,7 @@ const ViewDashboardCopy = () => {
                   />
                 </div>
               </Card>
+              </Link>
             </OverlayTrigger>
             {/* )} */}
           </div>
@@ -803,6 +859,13 @@ const ViewDashboardCopy = () => {
             onMouseEnter={handleDeployMouseEnter}
             onMouseLeave={handleDeployMouseLeave}
           >
+            <Link
+              to={{
+                pathname: `/v2/dashboard/deployedprojects/projects/show/`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
+            >
             <KpiBox
               apiUrl={() => getAllDeployedCount(dashboardFilterQuery)}
               data={deployedProjectsCount}
@@ -817,6 +880,7 @@ const ViewDashboardCopy = () => {
               loader={deployedProjectsLoader}
               minHeight={true}
             />
+            </Link>
           </div>
 
           {/* {deployedChartLoading ? (
@@ -839,6 +903,13 @@ const ViewDashboardCopy = () => {
                 text: `Projects with "Go Live" in the selected period.`,
               })}
               trigger={["hover", "focus"]}
+            >
+            <Link
+              to={{
+                pathname: `/v2/dashboard/deployedprojects/projects/show/`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
             >
               <Card className="px-1">
                 <div
@@ -866,6 +937,7 @@ const ViewDashboardCopy = () => {
                   loader={deployedChartLoading}
                 />
               </Card>
+              </Link>
             </OverlayTrigger>
           </div>
           {/* )} */}
@@ -885,6 +957,13 @@ const ViewDashboardCopy = () => {
               onMouseEnter={handleUpcommingMouseEnter}
               onMouseLeave={handleUpcommingMouseLeave}
             >
+            <Link
+              to={{
+                pathname: `/v2/dashboard/upcomingdeliveries/projects/show/`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
+            >
               <KpiBox
                 apiUrl={() =>
                   getAllUpcomingDeliveriesCount(dashboardFilterQuery)
@@ -901,6 +980,7 @@ const ViewDashboardCopy = () => {
                 loader={upcomingDeliveryLoader}
                 minHeight={true}
               />
+              </Link>
             </div>
           </OverlayTrigger>
           <div
@@ -909,7 +989,15 @@ const ViewDashboardCopy = () => {
             }  small highlight-backlogs`}
             onMouseEnter={handleBackLogsMouseEnter}
             onMouseLeave={handleBackLogsMouseLeave}
+            // onClick={handleBackLogProjectList} 
           >
+            <Link
+              to={{
+                pathname: `/v2/dashboard/backlog/projects/show/`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
+            >
             <KpiBox
               apiUrl={() => getAllBacklogCount(dashboardFilterQuery)}
               data={backLogCount}
@@ -924,6 +1012,7 @@ const ViewDashboardCopy = () => {
               loader={KPIBoxBackLogLoading}
               className={`${isBackLogsHovered ? "border-boxShadow-blue" : ""}`}
             />
+          </Link>
           </div>
           <OverlayTrigger
             show={isBackLogsHovered}
@@ -931,7 +1020,7 @@ const ViewDashboardCopy = () => {
             delay={{ show: 250, hide: 400 }}
             //  overlay={renderTooltip({text=`Projects with status "To be Started" + "In-Progess" + "Blocked" in the selected period`})}
             overlay={renderTooltip({
-              text: `Projects with status "To be Started"  "In-Progess" + "Blocked" in the selected period`,
+              text: `Projects with status "To be Started"  "In-Progress" + "Blocked" in the selected period`,
             })}
             trigger={["hover", "focus"]}
           >
@@ -941,6 +1030,13 @@ const ViewDashboardCopy = () => {
               }  small highlight-backlogs`}
               onMouseEnter={handleBackLogsMouseEnter}
               onMouseLeave={handleBackLogsMouseLeave}
+            >
+          <Link
+              to={{
+                pathname: `/v2/dashboard/tobestarted/projects/show/`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
             >
               <KpiBox
                 apiUrl={() => getAllToBeStartedCount(dashboardFilterQuery)}
@@ -955,6 +1051,7 @@ const ViewDashboardCopy = () => {
                 }
                 loader={toBeStartedLoader}
               />
+            </Link>
             </div>
           </OverlayTrigger>
           <div
@@ -964,6 +1061,13 @@ const ViewDashboardCopy = () => {
             onMouseEnter={handleBackLogsMouseEnter}
             onMouseLeave={handleBackLogsMouseLeave}
           >
+          <Link
+              to={{
+                pathname: `/v2/dashboard/inprogress/projects/show/`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
+            >
             <KpiBox
               apiUrl={() => getAllInProgressCount(dashboardFilterQuery)}
               data={inProgressCount}
@@ -977,6 +1081,7 @@ const ViewDashboardCopy = () => {
               }
               loader={inProgressLoader}
             />
+            </Link>
           </div>
           <div
             className={`${
@@ -985,6 +1090,13 @@ const ViewDashboardCopy = () => {
             onMouseEnter={handleBackLogsMouseEnter}
             onMouseLeave={handleBackLogsMouseLeave}
           >
+          <Link
+              to={{
+                pathname: `/v2/dashboard/blocked/projects/show/`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
+            >
             <KpiBox
               apiUrl={() => getAllBlockedCount(dashboardFilterQuery)}
               data={blockedCount}
@@ -999,6 +1111,7 @@ const ViewDashboardCopy = () => {
               loader={blockedLoader}
               trigger={["hover", "focus"]}
             />
+            </Link>
           </div>
           <OverlayTrigger
             show={isUATLogsHovered}
@@ -1016,6 +1129,13 @@ const ViewDashboardCopy = () => {
               onMouseEnter={() => setIsUATLogsHovered(true)}
               onMouseLeave={() => setIsUATLogsHovered(false)}
             >
+          <Link
+              to={{
+                pathname: `/v2/dashboard/inuat/projects/show/`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
+            >
               <KpiBox
                 apiUrl={() => getAllInUATCount(dashboardFilterQuery)}
                 data={inUATCount}
@@ -1029,39 +1149,10 @@ const ViewDashboardCopy = () => {
                 }
                 loader={inUATLoader}
               />
+            </Link>
             </div>
           </OverlayTrigger>
-          <OverlayTrigger
-            show={isNoUpdateHovered}
-            placement="bottom"
-            delay={{ show: 250, hide: 400 }}
-            overlay={renderTooltip({
-              text: `Project with no update for more than 30 days at the end of the selected period`,
-            })}
-            trigger={["hover", "focus"]}
-          >
-            <div
-              className={`small ${
-                isNoUpdateHovered ? "highlight-backlogs" : "hightlight-before"
-              } highlight-noUpdate`}
-              onMouseEnter={() => setNoUpdateHovered(true)}
-              onMouseLeave={() => setNoUpdateHovered(false)}
-            >
-              <KpiBox
-                apiUrl={() => getAllNoUpdateCount(dashboardFilterQuery)}
-                data={noUpdateCount}
-                heading="No Update"
-                icon={
-                  <IconEditCircleOff
-                    color="#C53B00"
-                    size={16}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={noUpdateLoader}
-              />
-            </div>
-          </OverlayTrigger>
+       
           <OverlayTrigger
             show={isCancelledHovered}
             placement="bottom"
@@ -1078,6 +1169,13 @@ const ViewDashboardCopy = () => {
               onMouseEnter={() => setCancelledHovered(true)}
               onMouseLeave={() => setCancelledHovered(false)}
             >
+          <Link
+              to={{
+                pathname: `/v2/dashboard/cancelled/projects/show/`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
+            >
               <KpiBox
                 apiUrl={() => getAllCancelledCount(dashboardFilterQuery)}
                 data={cancelledCount}
@@ -1091,6 +1189,47 @@ const ViewDashboardCopy = () => {
                 }
                 loader={cancelledLoader}
               />
+              </Link>
+            </div>
+            
+          </OverlayTrigger>   
+          <OverlayTrigger
+            show={isNoUpdateHovered}
+            placement="bottom"
+            delay={{ show: 250, hide: 400 }}
+            overlay={renderTooltip({
+              text: `Project with no update for more than 30 days at the end of the selected period`,
+            })}
+            trigger={["hover", "focus"]}
+          >
+            <div
+              className={`small ${
+                isNoUpdateHovered ? "highlight-backlogs" : "hightlight-before"
+              } highlight-noUpdate`}
+              onMouseEnter={() => setNoUpdateHovered(true)}
+              onMouseLeave={() => setNoUpdateHovered(false)}
+            >
+          <Link
+              to={{
+                pathname: `/v2/dashboard/noupdate/projects/show/`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+              }}
+              target="_blank"
+            >
+              <KpiBox
+                apiUrl={() => getAllNoUpdateCount(dashboardFilterQuery)}
+                data={noUpdateCount}
+                heading="No Update"
+                icon={
+                  <IconEditCircleOff
+                    color="#C53B00"
+                    size={16}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  />
+                }
+                loader={noUpdateLoader}
+              />
+            </Link>
             </div>
           </OverlayTrigger>
         </GridLayout>

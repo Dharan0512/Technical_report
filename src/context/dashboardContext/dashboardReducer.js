@@ -1,6 +1,34 @@
 //dashboardReducer.js
 
 import { 
+  DISPLAY_BACKLOG_LIST_BEGIN,
+  DISPLAY_BACKLOG_LIST,
+  DISPLAY_BACKLOG_LIST_ERROR,
+
+  DISPLAY_TOBESTARTED_LIST_BEGIN,
+  DISPLAY_TOBESTARTED_LIST,
+  DISPLAY_TOBESTARTED_LIST_ERROR,
+
+  DISPLAY_INPROGRESS_LIST_BEGIN,
+  DISPLAY_INPROGRESS_LIST,
+  DISPLAY_INPROGRESS_LIST_ERROR,
+
+  DISPLAY_BLOCKED_LIST_BEGIN,
+  DISPLAY_BLOCKED_LIST,
+  DISPLAY_BLOCKED_LIST_ERROR,
+
+  DISPLAY_NEWREQUEST_LIST_BEGIN,
+  DISPLAY_NEWREQUEST_LIST,
+  DISPLAY_NEWREQUEST_LIST_ERROR,
+
+  DISPLAY_UPCOMINGDELIVERIES_LIST_BEGIN,
+  DISPLAY_UPCOMINGDELIVERIES_LIST,
+  DISPLAY_UPCOMINGDELIVERIES_LIST_ERROR,
+
+  DISPLAY_DEPLOYEDPROJECTS_LIST_BEGIN,
+  DISPLAY_DEPLOYEDPROJECTS_LIST_SUCCESS,
+  DISPLAY_DEPLOYEDPROJECTS_LIST_ERROR,
+
   DISPLAY_BACKLOG_COUNT, 
   DISPLAY_BACKLOG_COUNT_BEGIN, 
   DISPLAY_BACKLOG_COUNT_ERROR,
@@ -91,7 +119,16 @@ import {
 
   DISPLAY_INUAT_BEGIN,
   DISPLAY_INUAT_SUCCESS,
-  DISPLAY_INUAT_ERROR
+  DISPLAY_INUAT_ERROR,
+  DISPLAY_INUAT_LIST_BEGIN,
+  DISPLAY_INUAT_LIST,
+  DISPLAY_INUAT_LIST_ERROR,
+  DISPLAY_CANCELLED_LIST_BEGIN,
+  DISPLAY_CANCELLED_LIST,
+  DISPLAY_CANCELLED_LIST_ERROR,
+  DISPLAY_NOUPDATE_LIST_BEGIN,
+  DISPLAY_NOUPDATE_LIST,
+  DISPLAY_NOUPDATE_LIST_ERROR,
 } from "./dashboardAction";
 
   
@@ -807,6 +844,304 @@ import {
           setColor: "red"
         };
       }
+
+      //list loading
+    if (action.type === DISPLAY_BACKLOG_LIST_BEGIN){
+        return {
+            ...state,
+            isDashboardListLoading: true,
+            getDashboardListData: [],
+            getDashboardListDataCount:0,
+        };
+    }
+    
+    if (action.type === DISPLAY_BACKLOG_LIST) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: action.payload.data.data,
+          getDashboardListDataCount:action.payload.data.count
+        };
+      }
+
+      if (action.type === DISPLAY_BACKLOG_LIST_ERROR) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: [],
+          getDashboardListDataCount:0,
+          showAlert: true,
+          setColor: "red",
+          alertMsg: ["Something went wrong"]
+        };
+      }
+    if (action.type === DISPLAY_TOBESTARTED_LIST_BEGIN){
+        return {
+            ...state,
+            isDashboardListLoading: true,
+            getDashboardListData: [],
+            getDashboardListDataCount:0,
+        };
+    }
+    
+    if (action.type === DISPLAY_TOBESTARTED_LIST) {
+        return {
+          ...state,
+          // isDashboardToBeStartedListLoading: false,
+          // getDashboardToBeStartedListData: action.payload.data.data,
+          // getDashboardToBeStartedListDataCount:action.payload.data.count
+          isDashboardListLoading: false,
+          getDashboardListData: action.payload.data.data,
+          getDashboardListDataCount:action.payload.data.count
+        };
+      }
+
+    if (action.type === DISPLAY_TOBESTARTED_LIST_ERROR) {
+        return {
+          ...state,
+          // isDashboardToBeStartedListLoading: false,
+          // getDashboardToBeStartedListData: [],
+          // getDashboardToBeStartedListDataCount:0,
+          showAlert: true,
+          setColor: "red",
+          alertMsg: ["Something went wrong"],
+          isDashboardListLoading: false,
+          getDashboardListData: [],
+          getDashboardListDataCount:0,
+        };
+    }
+    if (action.type === DISPLAY_INPROGRESS_LIST_BEGIN){
+        return {
+            ...state,
+            isDashboardListLoading: true,
+            getDashboardListData: [],
+            getDashboardListDataCount:0,
+        };
+    }
+    
+    if (action.type === DISPLAY_INPROGRESS_LIST) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: action.payload.data.data,
+          getDashboardListDataCount:action.payload.data.count
+        };
+      }
+
+      if (action.type === DISPLAY_INPROGRESS_LIST_ERROR) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: [],
+          getDashboardListDataCount:0,
+          showAlert: true,
+          setColor: "red",
+          alertMsg: ["Something went wrong"]
+        };
+      }
+    if (action.type === DISPLAY_BLOCKED_LIST_BEGIN){
+        return {
+            ...state,
+            isDashboardListLoading: true,
+            getDashboardListData: [],
+            getDashboardListDataCount:0,
+        };
+    }
+    
+    if (action.type === DISPLAY_BLOCKED_LIST) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: action.payload.data.data,
+          getDashboardListDataCount:action.payload.data.count
+        };
+      }
+
+      if (action.type === DISPLAY_BLOCKED_LIST_ERROR) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: [],
+          getDashboardListDataCount:0,
+          showAlert: true,
+          setColor: "red",
+          alertMsg: ["Something went wrong"]
+        };
+      }
+    if (action.type === DISPLAY_INUAT_LIST_BEGIN){
+        return {
+            ...state,
+            isDashboardListLoading: true,
+            getDashboardListData: [],
+            getDashboardListDataCount:0,
+        };
+    }
+    
+    if (action.type === DISPLAY_INUAT_LIST) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: action.payload.data.data,
+          getDashboardListDataCount:action.payload.data.count
+        };
+      }
+
+    if (action.type === DISPLAY_INUAT_LIST_ERROR) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: [],
+          getDashboardListDataCount:0,
+          showAlert: true,
+          setColor: "red",
+          alertMsg: ["Something went wrong"]
+        };
+    }
+    if (action.type === DISPLAY_CANCELLED_LIST_BEGIN){
+        return {
+            ...state,
+            isDashboardListLoading: true,
+            getDashboardListData: [],
+            getDashboardListDataCount:0,
+        };
+    }
+    
+    if (action.type === DISPLAY_CANCELLED_LIST) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: action.payload.data.data,
+          getDashboardListDataCount:action.payload.data.count
+        };
+      }
+
+    if (action.type === DISPLAY_CANCELLED_LIST_ERROR) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: [],
+          getDashboardListDataCount:0,
+          showAlert: true,
+          setColor: "red",
+          alertMsg: ["Something went wrong"]
+        };
+    }
+    if (action.type === DISPLAY_NOUPDATE_LIST_BEGIN){
+        return {
+            ...state,
+            isDashboardListLoading: true,
+            getDashboardListData: [],
+            getDashboardListDataCount:0,
+        };
+    }
+    
+    if (action.type === DISPLAY_NOUPDATE_LIST) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: action.payload.data.data,
+          getDashboardListDataCount:action.payload.data.count
+        };
+      }
+
+    if (action.type === DISPLAY_NOUPDATE_LIST_ERROR) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: [],
+          getDashboardListDataCount:0,
+          showAlert: true,
+          setColor: "red",
+          alertMsg: ["Something went wrong"]
+        };
+    }
+    if (action.type === DISPLAY_NEWREQUEST_LIST_BEGIN){
+        return {
+            ...state,
+            isDashboardListLoading: true,
+            getDashboardListData: [],
+            getDashboardListDataCount:0,
+        };
+    }
+    
+    if (action.type === DISPLAY_NEWREQUEST_LIST) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: action.payload.data.data,
+          getDashboardListDataCount:action.payload.data.count
+        };
+      }
+
+    if (action.type === DISPLAY_NEWREQUEST_LIST_ERROR) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: [],
+          getDashboardListDataCount:0,
+          showAlert: true,
+          setColor: "red",
+          alertMsg: ["Something went wrong"]
+        };
+    }
+    if (action.type === DISPLAY_UPCOMINGDELIVERIES_LIST_BEGIN){
+        return {
+            ...state,
+            isDashboardListLoading: true,
+            getDashboardListData: [],
+            getDashboardListDataCount:0,
+        };
+    }
+    
+    if (action.type === DISPLAY_UPCOMINGDELIVERIES_LIST) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: action.payload.data.data,
+          getDashboardListDataCount:action.payload.data.count
+        };
+      }
+
+    if (action.type === DISPLAY_UPCOMINGDELIVERIES_LIST_ERROR) {
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: [],
+          getDashboardListDataCount:0,
+          showAlert: true,
+          setColor: "red",
+          alertMsg: ["Something went wrong"]
+        };
+    }
+    if (action.type === DISPLAY_DEPLOYEDPROJECTS_LIST_BEGIN){
+        return {
+            ...state,
+            isDashboardListLoading: true,
+            getDashboardListData: [],
+            getDashboardListDataCount:0,
+        };
+    }
+    
+    if (action.type === DISPLAY_DEPLOYEDPROJECTS_LIST_SUCCESS){
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: action.payload.data.data,
+          getDashboardListDataCount:action.payload.data.count
+        };
+      }
+
+    if (action.type === DISPLAY_DEPLOYEDPROJECTS_LIST_ERROR){
+        return {
+          ...state,
+          isDashboardListLoading: false,
+          getDashboardListData: [],
+          getDashboardListDataCount:0,
+          showAlert: true,
+          setColor: "red",
+          alertMsg: ["Something went wrong"]
+        };
+    }
   };
   
   export default dashboardReducer;

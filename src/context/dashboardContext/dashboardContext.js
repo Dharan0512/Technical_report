@@ -4,6 +4,18 @@ import React, { useContext, useReducer, useMemo } from "react";
 import axios from "axios";
 // DASHBOARD API endpoints
 import {
+  DISPLAY_BACKLOG_LIST_BEGIN,
+  DISPLAY_BACKLOG_LIST,
+  DISPLAY_BACKLOG_LIST_ERROR,
+
+  DISPLAY_TOBESTARTED_LIST_BEGIN,
+  DISPLAY_TOBESTARTED_LIST,
+  DISPLAY_TOBESTARTED_LIST_ERROR,
+
+  DISPLAY_INPROGRESS_LIST_BEGIN,
+  DISPLAY_INPROGRESS_LIST,
+  DISPLAY_INPROGRESS_LIST_ERROR,
+  
   DISPLAY_BACKLOG_COUNT,
   DISPLAY_BACKLOG_COUNT_BEGIN,
   DISPLAY_BACKLOG_COUNT_ERROR,
@@ -94,11 +106,34 @@ import {
 
   DISPLAY_INUAT_BEGIN,
   DISPLAY_INUAT_SUCCESS,
-  DISPLAY_INUAT_ERROR
+  DISPLAY_INUAT_ERROR,
+
+  DISPLAY_BLOCKED_LIST_BEGIN,
+  DISPLAY_BLOCKED_LIST,
+  DISPLAY_BLOCKED_LIST_ERROR,
+
+  DISPLAY_INUAT_LIST_BEGIN,
+  DISPLAY_INUAT_LIST,
+  DISPLAY_INUAT_LIST_ERROR,
+
+  DISPLAY_CANCELLED_LIST_BEGIN,
+  DISPLAY_CANCELLED_LIST,
+  DISPLAY_CANCELLED_LIST_ERROR,
+  DISPLAY_NEWREQUEST_LIST_BEGIN,
+  DISPLAY_NEWREQUEST_LIST,
+  DISPLAY_NEWREQUEST_LIST_ERROR,
+
+  DISPLAY_UPCOMINGDELIVERIES_LIST_BEGIN,
+  DISPLAY_UPCOMINGDELIVERIES_LIST,
+  DISPLAY_UPCOMINGDELIVERIES_LIST_ERROR,
+
+  DISPLAY_DEPLOYEDPROJECTS_LIST_BEGIN,
+  DISPLAY_DEPLOYEDPROJECTS_LIST_SUCCESS,
+  DISPLAY_DEPLOYEDPROJECTS_LIST_ERROR
 } from "./dashboardAction.js"
 
 import dashboardReducer from "./dashboardReducer.js";
-import { ediDashboardColumnChartApi, ediDashboardKPIApi, ediDashboardLineChartApi, ediDashboardListApi, ediDashboardFilterApi } from "../../api/ediDashboard/index.js";
+import { ediDashboardColumnChartApi, ediDashboardKPIApi, ediDashboardLineChartApi, ediDashboardListApi, ediDashboardFilterApi, ediDashboardProjectListApi } from "../../api/ediDashboard/index.js";
 
 import serverHost from "../globalContext/appContext.js";
 
@@ -170,6 +205,15 @@ export const initialState = {
   newProjectsChartLoading: false,
   inUATLoader: false,
   inUATCount: {},
+  // dashboard project list loader & array data
+  // backlog project list
+  isDashboardListLoading: false,
+  getDashboardListData:[],
+  getDashboardListDataCount: 0,
+  //dashboard tobe started loading
+  isDashboardToBeStartedListLoading: false,
+  getDashboadToBeStartedListData: [],
+  getDashboardToBeStartedListDataCount: 0,
 };
 
 const localhost = "http://localhost:4000";
@@ -185,6 +229,25 @@ const DashboardProvider = ({ children }) => {
 
 //  handleChange filter
   const handleDashboardChange = (value,action)=>{
+    console.log("handleDashboardChange value:",value,action)
+    if(action.action === "select-option"){
+      dispatch({
+        type: HANDLE_FILTER_CHANGE,
+        payload: { [action.name]: value },
+      });
+    }else if(action.action === "remove-value"){
+      dispatch({
+        type: HANDLE_FILTER_CHANGE,
+        payload: { [action.name]: value },
+      });
+    }else if(action.action === "clear"){
+      dispatch({
+        type: HANDLE_FILTER_CHANGE_CLEAR,
+        payload: { [action.name]: value },
+      });
+    }
+  }
+  const handleDashboardListChange = (value,action)=>{
     console.log("handleDashboardChange value:",value,action)
     if(action.action === "select-option"){
       dispatch({
@@ -946,9 +1009,352 @@ const getSegmentFilter = async () => {
     }
   };
 
+  const getAllBacklogList = async (query = {}, range = "0-24") => {
+    console.log("Backlog Count Viewer", query, range);
+    dispatch({
+      type: DISPLAY_BACKLOG_LIST_BEGIN,
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        ediDashboardProjectListApi.getAllBacklogList(),
+        { params: query || {}, crossdomain: true, headers:{range:range} }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_BACKLOG_LIST,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_BACKLOG_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  };
+
+  const getAllToBeStartedList = async(query = {}, range = "0-25") => {
+    console.log("Backlog Count Viewer", query, range);
+    dispatch({
+      type: DISPLAY_TOBESTARTED_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        ediDashboardProjectListApi.getAllToBeStartedList(),
+        { params: query || {}, crossdomain: true, headers:{range:range} }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_TOBESTARTED_LIST,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_TOBESTARTED_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+
+  const getAllInProgressList = async(query = {}, range = "0-25") => {
+    console.log("Backlog Count Viewer", query, range);
+    dispatch({
+      type: DISPLAY_INPROGRESS_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        ediDashboardProjectListApi.getAllInProgressList(),
+        { params: query || {}, crossdomain: true, headers:{range:range} }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_INPROGRESS_LIST,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_INPROGRESS_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+
+  const getAllBlockedList = async(query = {}, range = "0-25") => {
+    console.log("Backlog Count Viewer", query, range);
+    dispatch({
+      type: DISPLAY_BLOCKED_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        ediDashboardProjectListApi.getAllBlockedList(),
+        { params: query || {}, crossdomain: true, headers:{range:range} }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_BLOCKED_LIST,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_BLOCKED_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+
+  const getAllInUATList = async(query = {}, range = "0-25") => {
+    console.log("Backlog Count Viewer", query, range);
+    dispatch({
+      type: DISPLAY_INUAT_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        ediDashboardProjectListApi.getAllUATList(),
+        { params: query || {}, crossdomain: true, headers:{range:range} }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_INUAT_LIST,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_INUAT_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+
+  const getAllCancelledList = async(query = {}, range = "0-25") => {
+    dispatch({
+      type: DISPLAY_CANCELLED_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        ediDashboardProjectListApi.getAllCancelledList(),
+        { params: query || {}, crossdomain: true, headers:{range:range} }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_CANCELLED_LIST,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_CANCELLED_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+
+  const getAllNoUpdateList = async(query = {}, range = "0-25") => {
+    dispatch({
+      type: DISPLAY_CANCELLED_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        ediDashboardProjectListApi.getAllNoUpdateList(),
+        { params: query || {}, crossdomain: true, headers:{range:range} }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_CANCELLED_LIST,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_CANCELLED_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+
+  const getAllNewRequestList = async(query = {}, range = "0-25") => {
+    dispatch({
+      type: DISPLAY_NEWREQUEST_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        ediDashboardProjectListApi.getAllNewRequestList(),
+        { params: query || {}, crossdomain: true, headers:{range:range} }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_NEWREQUEST_LIST,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_NEWREQUEST_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+
+  const getAllUpComingDeliveriesList = async(query = {}, range = "0-25") => {
+    dispatch({
+      type: DISPLAY_UPCOMINGDELIVERIES_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        ediDashboardProjectListApi.getAllUpcomingDeliveriesList(),
+        { params: query || {}, crossdomain: true, headers:{range:range} }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_UPCOMINGDELIVERIES_LIST,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_UPCOMINGDELIVERIES_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+  const getAllDeployedProjectsList = async(query = {}, range = "0-25") => {
+    dispatch({
+      type: DISPLAY_DEPLOYEDPROJECTS_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        ediDashboardProjectListApi.getAllDeployedProjectsList(),
+        { params: query || {}, crossdomain: true, headers:{range:range} }
+      );
+      let data = response.data;
+      console.log("response dashboard", data, query, range);
+      dispatch({
+        type: DISPLAY_DEPLOYEDPROJECTS_LIST_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_DEPLOYEDPROJECTS_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+
   const contextValue = useMemo(
     () => ({
       ...state,
+      getAllBacklogList,
+      getAllInProgressList,
+      getAllToBeStartedList,
+      getAllBlockedList,
+      getAllInUATList,
+      getAllCancelledList,
+      getAllNoUpdateList,
+      getAllNewRequestList,
+      getAllUpComingDeliveriesList,
+      getAllDeployedProjectsList,
       //update here
       getAllBacklogCount,
       getAllToBeStartedCount,
@@ -973,10 +1379,21 @@ const getSegmentFilter = async () => {
       getSegmentFilter,
       getCategoryFilter,
       handleDashboardChange,
-      handleDashboardQueryClear
+      handleDashboardQueryClear,
+      handleDashboardListChange,
     }),
     [
       state,
+      getAllBacklogList,
+      getAllToBeStartedList,
+      getAllInProgressList,
+      getAllBlockedList,
+      getAllInUATList,
+      getAllCancelledList,
+      getAllNoUpdateList,
+      getAllNewRequestList,
+      getAllUpComingDeliveriesList,
+      getAllDeployedProjectsList,
       //update here
       getAllBacklogCount,
       getAllToBeStartedCount,
@@ -1003,7 +1420,8 @@ const getSegmentFilter = async () => {
       getSegmentFilter,
       getCategoryFilter,
       handleDashboardChange,
-      handleDashboardQueryClear
+      handleDashboardQueryClear,
+      handleDashboardListChange,
     ]
   );
   return (
