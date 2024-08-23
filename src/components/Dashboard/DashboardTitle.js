@@ -20,6 +20,7 @@ const DashboardTitle = memo(({
   upcomingDeliveryLoader,
   deployedProjectsLoader,
   pngLoader,
+  filterOff=true,
 }) => {
 
 
@@ -40,7 +41,7 @@ const DashboardTitle = memo(({
           </div>
         </Col>
 
-        {title !== "EDI Dashboard List Page" &&
+        {filterOff &&
               <>
         <Col>
           <div

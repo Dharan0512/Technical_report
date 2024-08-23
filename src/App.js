@@ -820,7 +820,7 @@ const App = () => {
                       />
                       <Route exact path={"/v2/dashboard/backlog/projects/show"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
-                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllBacklogList(dashboardFilterQuery,range)}/>
+                            <ViewDashboardListPage dashAPIURL={(dashboardListFilterQuery,range)=>getAllBacklogList(dashboardListFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
@@ -838,7 +838,7 @@ const App = () => {
                       />
                       <Route exact path={"/v2/dashboard/blocked/projects/show"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
-                            <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllBlockedList(dashboardFilterQuery,range)}/>
+                            <ViewDashboardListPage dashAPIURL={(dashboardListFilterQuery,range)=>getAllBlockedList(dashboardListFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />

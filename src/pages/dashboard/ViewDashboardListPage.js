@@ -468,6 +468,7 @@ useEffect(() => {
       upcomingDeliveryLoader={upcomingDeliveryLoader}
       deployedProjectsLoader={deployedChartLoading}
       pngLoader={pngLoader}
+      filterOff={false}
     />
     <DashboardFilters
         yearFilterOptions={yearFilterOptions}
