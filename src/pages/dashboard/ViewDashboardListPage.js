@@ -119,6 +119,71 @@ const ViewDashboardListPage = ({dashAPIURL}) => {
   const captureRef = useRef(null);
   const [pngLoader, setPngLoader] = useState(false);
 
+  function getQueryValue(queryString,key){
+    const params = new URLSearchParams(queryString);
+    return params.get(key)
+  }
+  const query = new URLSearchParams(location.search);
+  const filterQueryString = query.get('filter');
+  console.log("Dashboard list",filterQueryString);
+
+  const checkParams = atob(filterQueryString).split('&');
+
+
+function getMatchedTypes(transformedArray, labelToMatch, filterArray) {
+    if (!filterArray || filterArray.length === 0) {
+        return []; // Return an empty array if filterArray is not yet available
+    }
+
+    // Find the object in transformedArray with the specified label
+    const matchingObject = transformedArray.find(item => item.label === labelToMatch);
+
+    // If the label is found, process its value
+    if (matchingObject && filterArray.length > 0) {
+        // Decode the value (in case it's URL-encoded) and split by commas
+        let valueCodes = decodeURIComponent(matchingObject.value).split(',');
+
+         valueCodes = valueCodes.map(code => (isNaN(code) ? code : parseInt(code, 10)));
+        // Filter the filterArray to find matching codes
+        const matchedValues = filterArray.filter(filterItem =>
+            valueCodes.includes(isNaN(filterItem.value) ? filterItem.value : parseInt(filterItem.value, 10))
+        );
+        
+        return matchedValues;
+      }
+
+    // If the label is not found, return an empty array
+    return [];
+}
+
+function convertArrayToObject(array) {
+    return array.reduce((acc, item) => {
+        // Decode the value in case it's URL-encoded
+        const decodedValue = decodeURIComponent(item.value);
+        acc[item.label] = decodedValue; // Add label as key and value as the object property
+        return acc;
+    }, {});
+}
+
+  function transformArray(arr) {
+    return arr.map(item => {
+        // Split the string into label and value parts
+        const [label, value] = item.split('=');
+        // Return the object in the desired format
+        return { value: value, label: label };
+    });
+  }
+
+    const TeamSelectedFilter = getMatchedTypes(transformArray(checkParams), "Team", teamsFilter);
+    const TypeSelectedFilter = getMatchedTypes(transformArray(checkParams), "Type", typeFilter );
+    const ProductSelectedFilter = getMatchedTypes(transformArray(checkParams), "Product", productsFilter );
+    const ChannelSelectedFilter = getMatchedTypes(transformArray(checkParams), "Channel", channelFilter );
+    const SegmentSelectedFilter = getMatchedTypes(transformArray(checkParams), "Segment", segmentFilter );
+    const CategorySelectedFilter = getMatchedTypes(transformArray(checkParams), "Category", categoryFilter );
+    console.log("TeamSelectedFilter",TeamSelectedFilter,"TypeSelectedFilter",TypeSelectedFilter,"ProductSelectedFilter",ProductSelectedFilter,"ChannelSelectedFilter",ChannelSelectedFilter,"SegmentSelectedFilter",SegmentSelectedFilter,"CategorySelectedFilter",CategorySelectedFilter,transformArray(checkParams),"checkParams",checkParams,filterQueryString);
+
+    const initalDashboardFilterQuery = convertArrayToObject(transformArray(checkParams));
+
   const handleDownload = async () => {
     const element = captureRef.current;
 
@@ -151,12 +216,12 @@ const ViewDashboardListPage = ({dashAPIURL}) => {
   );
 
 
-  const [teamSelectOption, setTeamSelectOption] = useState(null);
-  const [typeSelectOption, setTypeSelectOption] = useState(null);
-  const [productSelectOption, setProductSelectOption] = useState(null);
-  const [channelSelectOption, setChannelSelectOption] = useState(null);
-  const [segmentSelectOption, setSegmentSelectOption] = useState(null);
-  const [categorySelectOption, setCategorySelectOption] = useState(null);
+  const [teamSelectOption, setTeamSelectOption] = useState( TeamSelectedFilter);
+  const [typeSelectOption, setTypeSelectOption] = useState(TypeSelectedFilter);
+  const [productSelectOption, setProductSelectOption] = useState(ProductSelectedFilter);
+  const [channelSelectOption, setChannelSelectOption] = useState(ChannelSelectedFilter);
+  const [segmentSelectOption, setSegmentSelectOption] = useState(SegmentSelectedFilter);
+  const [categorySelectOption, setCategorySelectOption] = useState(CategorySelectedFilter);
 
   const yearFilterOptionsFunction = () => {
     const currentYear = getCurrentYear();
@@ -381,28 +446,19 @@ const ViewDashboardListPage = ({dashAPIURL}) => {
 useEffect(() => {
     // yearSelection value is default getting the current year.
     if (parseInt(yearSelectOption?.value) === getCurrentYear()) {
-      const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
-      const filteredOptions = monthFilterOptions.filter(
-        (option) => parseInt(option.value) <= currentMonth
-      );
-      console.log("filteredOptions", filteredOptions);
-      setFilteredMonthOptions(filteredOptions);
-    } else if (yearSelectOption?.value > getCurrentYear()) {
-      setFilteredMonthOptions([]);
-    } else {
-      setFilteredMonthOptions(monthFilterOptions);
+      
     }
   }, [yearSelectOption]);
   //calling the apis
   useEffect(() => {
     const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
     const filteredOptions = monthFilterOptions.filter(
-      (option) => parseInt(option.value) <= currentMonth
+      (option) => parseInt(option.value) <= getQueryValue(atob(filterQueryString),"Month") 
     );
     console.log("getCurrentYear", getCurrentYear(), typeof getCurrentYear());
     setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
     handleFilterChange(
-      { value: getCurrentYear(), label: getCurrentYear() },
+      { value: getQueryValue(atob(filterQueryString),"Year"), label: getQueryValue(atob(filterQueryString), "Year") },
       { action: "select-option", name: "Year" }
     );
     handleFilterChange(filteredOptions[filteredOptions.length - 1], {
@@ -419,17 +475,26 @@ useEffect(() => {
   }, []);
 
   useEffect(()=>{
-    console.log("dashboardFilterQuery",dashboardFilterQuery)
+    console.log("dashboardFilterQuery",dashboardFilterQuery,typeSelectOption)
     dashAPIURL(dashboardFilterQuery,"0-24");
   },[dashboardFilterQuery])
 
+  useEffect(()=>{
+  dashAPIURL(initalDashboardFilterQuery,"24-48");
+  setTeamSelectOption(()=> TeamSelectedFilter);
+  setTypeSelectOption(()=>TypeSelectedFilter);
+  setProductSelectOption(()=>ProductSelectedFilter);
+  setChannelSelectOption(()=>ChannelSelectedFilter);
+  setSegmentSelectOption(()=>SegmentSelectedFilter);
+  setCategorySelectOption(()=>CategorySelectedFilter);
+  },[teamsFilter])
   return (
     <>
     <DashboardTitle
       title={"EDI Dashboard List Page"}
       setFilterTriggerOnce={setFilterTriggerOnce}
       handleClearFilter={handleClearFilter}
-      handleDownload={()=>handleDownload()}
+      handleDownload={null}
       periodText={periodText}
       KPIBoxBackLogLoading={KPIBoxBackLogLoading}
       toBeStartedLoader={toBeStartedLoader}

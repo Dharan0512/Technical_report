@@ -3,12 +3,11 @@ import { Table, Button, Row, Col } from "react-bootstrap";
 import TableHead from "../Common/Tables/TableHead";
 import { usePartnerContext } from "../../context/partnerContext/partnerContext";
 import DataRow from "../Common/Tables/DataRow";
-import { IconEdit, IconEditCircle, IconEye, IconPlaylistAdd, IconTrash, IconTrashFilled } from "@tabler/icons-react";
+import { IconEdit, IconEye, IconPlaylistAdd, IconTrash } from "@tabler/icons-react";
 import { Link,useLocation } from "react-router-dom";
 import usePagination from "../../CustomHooks/usePagination";
 import styled from 'styled-components'
 import NewPartnerForm from "./NewPartnerForm";
-import NewEnrichmentForm from "../Enrichment/NewEnrichmentForm";
 
 const PartnersListTable = () => {
    const location = useLocation();

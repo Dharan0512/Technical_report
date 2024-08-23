@@ -40,6 +40,8 @@ const DashboardTitle = memo(({
           </div>
         </Col>
 
+        {title !== "EDI Dashboard List Page" &&
+              <>
         <Col>
           <div
             style={{
@@ -49,8 +51,6 @@ const DashboardTitle = memo(({
               marginRight: '18px',
             }}
           >
-            {title !== "EDI Dashboard List Page" &&
-            <>
             <div style={{ marginRight: '12px' }}>
               <FilterButton initalFilterState={() => setFilterTriggerOnce(true)} />
             </div>
@@ -75,16 +75,16 @@ const DashboardTitle = memo(({
                 Clear
               </Button>
             </div>
-            </>
-            }
             <div>
               <DownloadDashboardPNG
                 handleDownload={handleDownload}
                 loader={pngLoader}
-              />
+                />
             </div>
           </div>
         </Col>
+                </>
+                }
       </Row>
       <div>
         <div

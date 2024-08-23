@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {memo, useEffect, useState} from "react";
 import { Table,Button,Row,Col } from "react-bootstrap";
 import TableHead from "../Common/Tables/TableHead";
 import { IconEdit, IconEye } from "@tabler/icons-react";
@@ -9,7 +9,7 @@ import { useDashboardContext } from "../../context/dashboardContext/dashboardCon
 import { handleLeads } from "../Enrichment/utils";
 import { handleCarrierIcon, handleCountryIcon, handleStatus } from "../Enrichment/utils/tableUI";
 
-const DashboardListTable = ({projectListURL})=>{
+const DashboardListTable = memo(({projectListURL})=>{
     const {dashboardFilterQuery,getDashboardListData,getDashboardListDataCount,isDashboardListLoading} = useDashboardContext();
     const [currentPage, setCurrentPage] = useState(1);
     const [range, setRange] = useState("0-24");
@@ -275,7 +275,7 @@ const DashboardListTable = ({projectListURL})=>{
         </div>
     </>
   )
-}
+})
 
 const ContentStyled = styled.div`
    small{
