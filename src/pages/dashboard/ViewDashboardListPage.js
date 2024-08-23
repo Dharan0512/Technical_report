@@ -7,7 +7,6 @@ import download from 'downloadjs'
 import html2canvas from 'html2canvas'
 import DashboardListTable from '../../components/Dashboard/DashboardListTable'
 import { useLocation } from 'react-router-dom'
-
 const ViewDashboardListPage = ({dashAPIURL}) => {
   const location = useLocation();
   const {
@@ -43,39 +42,6 @@ const ViewDashboardListPage = ({dashAPIURL}) => {
     getChannelFilter,
     getSegmentFilter,
     getCategoryFilter,
-    backLogCount,
-    toBeStartedCount,
-    inProgressCount,
-    blockedCount,
-    cancelledCount,
-    noUpdateCount,
-    newRequestCount,
-    upcomingDeliveryCount,
-    deployedProjectsCount,
-    byProductChartX,
-    byProductChartY,
-    byMilestoneChartX,
-    byMilestoneChartY,
-    newProjectsChartX,
-    newProjectsChartY,
-    deployedChartX,
-    deployedChartY,
-    D_PROJECTID,
-    D_TYPE,
-    D_PRODUCT,
-    D_PARTNER,
-    D_PLATFORM,
-    D_MILESTONE,
-    D_STATUS,
-    D_GOLIVEDATE,
-    U_PROJECTID,
-    U_TYPE,
-    U_PRODUCT,
-    U_PARTNER,
-    U_PLATFORM,
-    U_MILESTONE,
-    U_STATUS,
-    U_GOLIVEDATE,
     teamsFilter,
     productsFilter,
     typeFilter,
@@ -83,15 +49,13 @@ const ViewDashboardListPage = ({dashAPIURL}) => {
     segmentFilter,
     categoryFilter,
     // list data
-    deployedDashboardList,
-    upcommingDeliveriesList,
-    selectedYear,
+
     dashboardFilterQuery,
-    KPIBoxLoding,
+    dashboardListFilterQuery,
+    handleDashboardQueryFiller,
     KPIBoxBackLogLoading,
 
     deployedChartLoading,
-    newProjectsChartLoading,
 
     toBeStartedLoader,
     inProgressLoader,
@@ -100,24 +64,15 @@ const ViewDashboardListPage = ({dashAPIURL}) => {
     noUpdateLoader,
     newRequestLoader,
     upcomingDeliveryLoader,
-    deployedProjectsLoader,
-    handleDashboardChange,
 
-    upcommingDeliveriesListCount,
-    deployedDashboardListCount,
-    KPIBoxListLoading,
-    deployedDashboardListTotalCount,
-    upcommingDeliveriesListTotalCount,
-    upCommingListLoading,
-    deployedListLoading,
     getAllInUATCount,
-    inUATLoader,
-    inUATCount,
+
     handleDashboardListChange
   } = useDashboardContext();
 
   const captureRef = useRef(null);
   const [pngLoader, setPngLoader] = useState(false);
+  const [initialQuery, setInitialQuery] = useState(true);
 
   function getQueryValue(queryString,key){
     const params = new URLSearchParams(queryString);
@@ -180,7 +135,7 @@ function convertArrayToObject(array) {
     const SegmentSelectedFilter = getMatchedTypes(transformArray(checkParams), "Segment", segmentFilter );
     const CategorySelectedFilter = getMatchedTypes(transformArray(checkParams), "Category", categoryFilter );
 
-    const initalDashboardFilterQuery = convertArrayToObject(transformArray(checkParams));
+    let initalDashboardFilterQuery = convertArrayToObject(transformArray(checkParams));
 
   const handleDownload = async () => {
     const element = captureRef.current;
@@ -468,19 +423,33 @@ useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  useEffect(()=>{
-    dashAPIURL(dashboardFilterQuery,"0-24");
-  },[dashboardFilterQuery])
+  // useEffect(()=>{
+  //   dashAPIURL(dashboardFilterQuery,"0-24");
+  // },[dashboardFilterQuery])
 
   useEffect(()=>{
-  dashAPIURL(initalDashboardFilterQuery,"24-48");
     setTeamSelectOption(()=> TeamSelectedFilter);
     setTypeSelectOption(()=>TypeSelectedFilter);
     setProductSelectOption(()=>ProductSelectedFilter);
     setChannelSelectOption(()=>ChannelSelectedFilter);
     setSegmentSelectOption(()=>SegmentSelectedFilter);
     setCategorySelectOption(()=>CategorySelectedFilter);
+    handleDashboardQueryFiller(initalDashboardFilterQuery);
   },[teamsFilter])
+
+  useEffect(()=>{
+    if(initialQuery){
+      dashAPIURL(initalDashboardFilterQuery,"0-24");
+    }else{
+      dashAPIURL(dashboardListFilterQuery,"0-24");
+    }
+    setTimeout(()=>{
+      console.log("setting immediate",initalDashboardFilterQuery)
+      initalDashboardFilterQuery = null;
+      setInitialQuery(false)
+    },0)
+    
+  },[dashboardListFilterQuery])
   return (
     <>
     <DashboardTitle
@@ -520,7 +489,7 @@ useEffect(() => {
         handleFilterChange={handleFilterChange}
         getCurrentYear={getCurrentYear}
     />
-    <DashboardListTable projectListURL={(dashboardFilterQuery,range)=>dashAPIURL(dashboardFilterQuery,range)}/>
+    <DashboardListTable projectListURL={(dashboardListFilterQuery,range)=>dashAPIURL(dashboardListFilterQuery,range)}/>
     </>
   )
 }

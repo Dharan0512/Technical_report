@@ -11,7 +11,7 @@ import { handleCarrierIcon, handleCountryIcon, handlePriorityIcon, handleProduct
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const DashboardListTable = memo(({projectListURL})=>{
-    const {dashboardFilterQuery,getDashboardListData,getDashboardListDataCount,isDashboardListLoading} = useDashboardContext();
+    const {dashboardFilterQuery,getDashboardListData,getDashboardListDataCount,isDashboardListLoading,dashboardListFilterQuery} = useDashboardContext();
     const [currentPage, setCurrentPage] = useState(1);
     const [range, setRange] = useState("0-24");
     const pageSize = 25;
@@ -52,7 +52,7 @@ const DashboardListTable = memo(({projectListURL})=>{
   const fetchDataFromApi = async ({ rangeValue }) => {
     // Replace this with your API endpoint for fetching Gantt chart data
     console.log("rangeValue in api", rangeValue);
-    projectListURL({}, rangeValue); //{} - should be partnersListQuery
+    projectListURL(dashboardListFilterQuery, rangeValue); //{} - should be partnersListQuery
   };
   // pagination control click
   const handlePageControlClick = (e) => {
@@ -176,7 +176,7 @@ const DashboardListTable = memo(({projectListURL})=>{
                         >
                           <small>{handlePriorityIcon(item.priority)}</small>
                         </td>
-                        <td className="text-center border-end">
+                        <td className="border-end">
                          <small>
                             {handleProductSquare(item.productColor)}&nbsp;
                             {item.product}

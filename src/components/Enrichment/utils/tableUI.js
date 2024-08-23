@@ -207,7 +207,7 @@ const handleTypeIcon = (type)=>{
       break;
     case 'Enhancement':
       icon = faLightbulb
-      color = 'yellow';
+      color = 'orange';
       break;
     case 'Bug Fix':
       icon = faBug;
@@ -219,7 +219,7 @@ const handleTypeIcon = (type)=>{
       break;
     case 'Connection Change':
       icon = faCodeBranch;
-      color = 'blue';
+      color = 'lightblue';
       break;
   }
 

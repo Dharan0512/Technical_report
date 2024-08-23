@@ -112,11 +112,11 @@ import {
   DISPLAY_CATEGORYFILTER_BEGIN,
   DISPLAY_CATEGORY_FILTER,
   DISPLAY_CATEGORYFILTER_ERROR,
-
+  
   HANDLE_FILTER_CHANGE,
   HANDLE_FILTER_CHANGE_CLEAR,
   HANDLE_FILTER_ALL_CLEAR,
-
+  
   DISPLAY_INUAT_BEGIN,
   DISPLAY_INUAT_SUCCESS,
   DISPLAY_INUAT_ERROR,
@@ -129,6 +129,10 @@ import {
   DISPLAY_NOUPDATE_LIST_BEGIN,
   DISPLAY_NOUPDATE_LIST,
   DISPLAY_NOUPDATE_LIST_ERROR,
+  HANDLE_LIST_FILTER_ALL_CLEAR,
+  HANDLE_LIST_FILTER_CHANGE_CLEAR,
+  HANDLE_LIST_FILTER_CHANGE,
+  HANDLE_FILTER_ALL,
 } from "./dashboardAction";
 
   
@@ -156,25 +160,6 @@ import {
           ...state.dashboardFilterQuery,
           [key]:value
         },
-        // backLogCount: {},
-        // toBeStartedCount: {},
-        // inProgressCount: {},
-        // blockedCount: {},
-        // cancelledCount: {},
-        // noUpdateCount: {},
-        // newRequestCount: {},
-        // upcomingDeliveryCount: {},
-        // deployedProjectsCount: {},
-        // byProductChartX: [],
-        // byProductChartY: [],
-        // byMilestoneChartX: [],
-        // byMilestoneChartY: [],
-        // newProjectsChartX: [],
-        // newProjectsChartY: [],
-        // deployedChartX: [],
-        // deployedChartY: [],
-        // deployedDashboardList:[],
-        // upcommingDeliveriesList:[],
       }
     } 
 
@@ -186,6 +171,51 @@ import {
       ...state,
       dashboardFilterQuery: updatedObj,
     };
+    }
+
+
+    if(action.type === HANDLE_LIST_FILTER_ALL_CLEAR){
+      return {
+        ...state,
+        dashboardListFilterQuery: {},
+      }
+    }
+    
+
+    if(action.type === HANDLE_LIST_FILTER_CHANGE_CLEAR){
+      const key = Object.keys(action.payload)[0];
+      let queryList = { ...state.dashboardListFilterQuery };
+      const { [key]: removedKey, ...updatedObj } = queryList;
+    return {
+      ...state,
+      dashboardListFilterQuery: updatedObj,
+    };
+    }
+
+    if(action.type === HANDLE_LIST_FILTER_CHANGE){
+      const key = Object.keys(action.payload)
+      // const value = action.payload[key].value
+      let value;
+      if (action.payload[key].value) {
+        value = action.payload[key].value;
+      } else {
+        value = action.payload[key].map((id) => id.value).join(",");
+      }
+      return {
+        ...state,
+        dashboardListFilterQuery:{
+          ...state.dashboardListFilterQuery,
+          [key]:value
+        },
+      }
+    } 
+
+    if(action.type === HANDLE_FILTER_ALL){
+      console.log("HANDLE_FILTER_ALL",action.payload)
+      return {
+        ...state,
+        dashboardListFilterQuery: action.payload
+      }
     }
 
     if(action.type === DISPLAY_INUAT_BEGIN){

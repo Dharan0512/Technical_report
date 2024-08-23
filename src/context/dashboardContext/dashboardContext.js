@@ -104,6 +104,12 @@ import {
   HANDLE_FILTER_CHANGE_CLEAR,
   HANDLE_FILTER_ALL_CLEAR,
 
+  HANDLE_LIST_FILTER_CHANGE,
+  HANDLE_LIST_FILTER_CHANGE_CLEAR,
+  HANDLE_LIST_FILTER_ALL_CLEAR,
+  HANDLE_FILTER_ALL,
+  
+
   DISPLAY_INUAT_BEGIN,
   DISPLAY_INUAT_SUCCESS,
   DISPLAY_INUAT_ERROR,
@@ -214,6 +220,7 @@ export const initialState = {
   isDashboardToBeStartedListLoading: false,
   getDashboadToBeStartedListData: [],
   getDashboardToBeStartedListDataCount: 0,
+  dashboardListFilterQuery:{}
 };
 
 const localhost = "http://localhost:4000";
@@ -250,20 +257,27 @@ const DashboardProvider = ({ children }) => {
   const handleDashboardListChange = (value,action)=>{
     if(action.action === "select-option"){
       dispatch({
-        type: HANDLE_FILTER_CHANGE,
+        type: HANDLE_LIST_FILTER_CHANGE,
         payload: { [action.name]: value },
       });
     }else if(action.action === "remove-value"){
       dispatch({
-        type: HANDLE_FILTER_CHANGE,
+        type: HANDLE_LIST_FILTER_CHANGE,
         payload: { [action.name]: value },
       });
     }else if(action.action === "clear"){
       dispatch({
-        type: HANDLE_FILTER_CHANGE_CLEAR,
+        type: HANDLE_LIST_FILTER_CHANGE_CLEAR,
         payload: { [action.name]: value },
       });
     }
+  }
+
+  const handleDashboardQueryFiller = (query)=>{
+    dispatch({
+      type: HANDLE_FILTER_ALL,
+      payload: query
+    });
   }
 
   const handleDashboardQueryClear = ()=>{
@@ -1380,6 +1394,7 @@ const getSegmentFilter = async () => {
       handleDashboardChange,
       handleDashboardQueryClear,
       handleDashboardListChange,
+      handleDashboardQueryFiller
     }),
     [
       state,
@@ -1421,6 +1436,7 @@ const getSegmentFilter = async () => {
       handleDashboardChange,
       handleDashboardQueryClear,
       handleDashboardListChange,
+      handleDashboardQueryFiller,
     ]
   );
   return (
