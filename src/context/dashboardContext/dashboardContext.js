@@ -248,7 +248,6 @@ const DashboardProvider = ({ children }) => {
     }
   }
   const handleDashboardListChange = (value,action)=>{
-    console.log("handleDashboardChange value:",value,action)
     if(action.action === "select-option"){
       dispatch({
         type: HANDLE_FILTER_CHANGE,

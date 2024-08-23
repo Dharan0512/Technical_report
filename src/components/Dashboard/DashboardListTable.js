@@ -7,7 +7,8 @@ import usePagination from "../../CustomHooks/usePagination";
 import styled from "styled-components";
 import { useDashboardContext } from "../../context/dashboardContext/dashboardContext";
 import { handleLeads } from "../Enrichment/utils";
-import { handleCarrierIcon, handleCountryIcon, handleStatus } from "../Enrichment/utils/tableUI";
+import { handleCarrierIcon, handleCountryIcon, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon } from "../Enrichment/utils/tableUI";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const DashboardListTable = memo(({projectListURL})=>{
     const {dashboardFilterQuery,getDashboardListData,getDashboardListDataCount,isDashboardListLoading} = useDashboardContext();
@@ -96,9 +97,7 @@ const DashboardListTable = memo(({projectListURL})=>{
       fetchDataFromApi({ rangeValue: rangeStr });
     }
   };
-  useEffect(()=>{
-    console.log("dashboardFilterQuery",dashboardFilterQuery,"getDashboardListData",getDashboardListData,"count",getDashboardListDataCount)
-  },[])
+  
   return(
     <>
     <div className="d-flex flex-row filtertable justify-content-start">
@@ -158,19 +157,30 @@ const DashboardListTable = memo(({projectListURL})=>{
                             className="border-end" 
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title={`${item.id}`
+                            title={`${item.lead}`
                           } 
                             >
                           <small>{handleLeads([item.lead])}</small>
                         </td>
-                        <td className="text-center border-end">
-                          <small>{item.channelType}</small>
+                        <td className="text-center border-end"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title={`${item.channelType}`} 
+                        >
+                          <small>{handleTypeIcon(item.channelType)}</small>
+                        </td>
+                        <td className="text-center border-end"
+                           data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title={`${item.priority}`} 
+                        >
+                          <small>{handlePriorityIcon(item.priority)}</small>
                         </td>
                         <td className="text-center border-end">
-                          <small>{item.priority}</small>
-                        </td>
-                        <td className="text-center border-end">
-                          <small>{item.product}</small>
+                         <small>
+                            {handleProductSquare(item.productColor)}&nbsp;
+                            {item.product}
+                          </small>
                         </td>
                         <td className="text-center border-end">
                           <small>{item.channel}</small>
