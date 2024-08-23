@@ -1,6 +1,6 @@
  import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCircleXmark, faCircleCheck } from '@fortawesome/free-solid-svg-icons';
+import { faCircleXmark, faCircleCheck, faCaretUp, faCaretDown, faCaretRight, faHandshake, faLightbulb, faBug, faCodeBranch, faSquare } from '@fortawesome/free-solid-svg-icons';
  
  const handleLeads = (data,zindex) => {
     return data.map((char, index) => {
@@ -167,8 +167,75 @@ const handleReqIconStatus = ({status})=>{
   );
 };
 
+const handlePriorityIcon = (priority)=>{
+  let icon;
+  let color;
+  switch (priority) {
+    case 'High':
+      icon = faCaretUp;
+      color = 'red';
+      break;
+    case 'Medium':
+      icon = faCaretRight;
+      color = 'orange';
+      break;
+    case 'Low':
+      icon = faCaretDown;
+      color = 'green';
+      break;
+    default:
+      icon = faCaretDown;
+      color = 'green';
+      break;
+  }
+  return (
+    <FontAwesomeIcon
+      icon={icon}
+      color={color}
+      size="xl"
+    />
+  );
+}
 
+const handleTypeIcon = (type)=>{
+  let icon;
+  let color;
+  switch (type) {
+    case 'New Deployment':
+      icon = faHandshake;
+      color = 'green';
+      break;
+    case 'Enhancement':
+      icon = faLightbulb
+      color = 'yellow';
+      break;
+    case 'Bug Fix':
+      icon = faBug;
+      color = 'red';
+      break;
+    case 'Acknowledgement':
+      icon = faHandshake;
+      color = 'blue';
+      break;
+    case 'Connection Change':
+      icon = faCodeBranch;
+      color = 'blue';
+      break;
+  }
 
+  return (
+    <FontAwesomeIcon
+      icon={icon}
+      color={color}
+      size="lg"
+    />
+  );
+}
 
+const handleProductSquare = (color)=>{
+    return (
+    <FontAwesomeIcon icon={faSquare} color={color}/>
+  );
+}
 
-export {handleLeads,handleStatus,handleReqIconStatus,handleCountryIcon,handleCarrierIcon}
+export {handleProductSquare,handleTypeIcon,handlePriorityIcon,handleLeads,handleStatus,handleReqIconStatus,handleCountryIcon,handleCarrierIcon}

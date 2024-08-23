@@ -182,7 +182,6 @@ import {
       const key = Object.keys(action.payload)[0];
       let queryList = { ...state.dashboardFilterQuery };
       const { [key]: removedKey, ...updatedObj } = queryList;
-
     return {
       ...state,
       dashboardFilterQuery: updatedObj,

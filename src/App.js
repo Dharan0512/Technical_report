@@ -120,7 +120,6 @@ const App = () => {
   function queryStringToObject(queryString) {
     // Create a URLSearchParams object from the query string
     const params = new URLSearchParams(atob(queryString));
-    console.log("filterQueryString", query,filterQueryString,atob(queryString),params);
 
   // Convert the parameters to an object
   const obj = {};
@@ -360,7 +359,7 @@ const App = () => {
                   ]) && (
                 <Nav.Link
                   as={Link}
-                  active={window.location.pathname === "/v2/dashboard" ? true : false}
+                  active={window.location.pathname.split("/")[2] === "dashboard" ? true : false}
                   to="/v2/dashboard"
                   >
                   <IconBrandNetflix />

@@ -125,7 +125,6 @@ const ViewDashboardListPage = ({dashAPIURL}) => {
   }
   const query = new URLSearchParams(location.search);
   const filterQueryString = query.get('filter');
-  console.log("Dashboard list",filterQueryString);
 
   const checkParams = atob(filterQueryString).split('&');
 
@@ -180,7 +179,6 @@ function convertArrayToObject(array) {
     const ChannelSelectedFilter = getMatchedTypes(transformArray(checkParams), "Channel", channelFilter );
     const SegmentSelectedFilter = getMatchedTypes(transformArray(checkParams), "Segment", segmentFilter );
     const CategorySelectedFilter = getMatchedTypes(transformArray(checkParams), "Category", categoryFilter );
-    console.log("TeamSelectedFilter",TeamSelectedFilter,"TypeSelectedFilter",TypeSelectedFilter,"ProductSelectedFilter",ProductSelectedFilter,"ChannelSelectedFilter",ChannelSelectedFilter,"SegmentSelectedFilter",SegmentSelectedFilter,"CategorySelectedFilter",CategorySelectedFilter,transformArray(checkParams),"checkParams",checkParams,filterQueryString);
 
     const initalDashboardFilterQuery = convertArrayToObject(transformArray(checkParams));
 
@@ -265,25 +263,14 @@ function convertArrayToObject(array) {
   //handle the filter changes
   const handleFilterChange = (value, action) => {
 
-    handleDashboardChange(value, action);
-
+    handleDashboardListChange(value, action);
     if (action.action === "select-option" || action.action === "remove-value") {
       switch (action.name) {
         case "Year":
-          console.log(
-            "Handle Team Select Option Year:",
-            value,
-            "action",
-            action,
-            "checkMonth",
-            monthSelectOption,
-            "checkIf",
-            value.label === getCurrentYear()
-          );
           setYearSelectOption(value);
-           if(monthSelectOption){
+          if(monthSelectOption){
             setPeriodText(
-              `Period from 01 ${monthSelectOption?.label} ${
+              `Period from 01 ${monthSelectOption?.label === undefined ?"January":monthSelectOption?.label} ${
                 value.label
               } until ${getSelectedMonthLastDate(
                 parseInt(yearSelectOption.label),
@@ -436,18 +423,26 @@ function convertArrayToObject(array) {
     const filteredOptions = monthFilterOptions.filter(
       (option) => parseInt(option.value) <= currentMonth
     );
-    console.log("getCurrentYear", getCurrentYear(), typeof getCurrentYear());
     setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
   };
 
 
-  const getTodayDate = formatDateString(new Date());
-
+  const handleTitleText = () => {
+    const name = location.pathname.split("/")[3];
+    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+  }
 useEffect(() => {
-    // yearSelection value is default getting the current year.
-    if (parseInt(yearSelectOption?.value) === getCurrentYear()) {
-      
-    }
+ if (parseInt(yearSelectOption?.value) === getCurrentYear()) {
+      const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
+      const filteredOptions = monthFilterOptions.filter(
+        (option) => parseInt(option.value) <= currentMonth
+      );
+      setFilteredMonthOptions(filteredOptions);
+    } else if (yearSelectOption?.value > getCurrentYear()) {
+      setFilteredMonthOptions([]);
+    } else {
+      setFilteredMonthOptions(monthFilterOptions);
+    }      
   }, [yearSelectOption]);
   //calling the apis
   useEffect(() => {
@@ -455,7 +450,6 @@ useEffect(() => {
     const filteredOptions = monthFilterOptions.filter(
       (option) => parseInt(option.value) <= getQueryValue(atob(filterQueryString),"Month") 
     );
-    console.log("getCurrentYear", getCurrentYear(), typeof getCurrentYear());
     setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
     handleFilterChange(
       { value: getQueryValue(atob(filterQueryString),"Year"), label: getQueryValue(atob(filterQueryString), "Year") },
@@ -475,23 +469,22 @@ useEffect(() => {
   }, []);
 
   useEffect(()=>{
-    console.log("dashboardFilterQuery",dashboardFilterQuery,typeSelectOption)
     dashAPIURL(dashboardFilterQuery,"0-24");
   },[dashboardFilterQuery])
 
   useEffect(()=>{
   dashAPIURL(initalDashboardFilterQuery,"24-48");
-  setTeamSelectOption(()=> TeamSelectedFilter);
-  setTypeSelectOption(()=>TypeSelectedFilter);
-  setProductSelectOption(()=>ProductSelectedFilter);
-  setChannelSelectOption(()=>ChannelSelectedFilter);
-  setSegmentSelectOption(()=>SegmentSelectedFilter);
-  setCategorySelectOption(()=>CategorySelectedFilter);
+    setTeamSelectOption(()=> TeamSelectedFilter);
+    setTypeSelectOption(()=>TypeSelectedFilter);
+    setProductSelectOption(()=>ProductSelectedFilter);
+    setChannelSelectOption(()=>ChannelSelectedFilter);
+    setSegmentSelectOption(()=>SegmentSelectedFilter);
+    setCategorySelectOption(()=>CategorySelectedFilter);
   },[teamsFilter])
   return (
     <>
     <DashboardTitle
-      title={"EDI Dashboard List Page"}
+      title={`EDI ${handleTitleText()} List Page`}
       setFilterTriggerOnce={setFilterTriggerOnce}
       handleClearFilter={handleClearFilter}
       handleDownload={null}
