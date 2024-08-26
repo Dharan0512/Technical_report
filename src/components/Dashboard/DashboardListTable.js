@@ -225,7 +225,7 @@ const DashboardListTable = memo(({projectListURL})=>{
                         </td>
                         <td>
                       <Link
-                      to={`https://niya-uat.cma-cgm.com/projects/partners/show/${item.id}`}
+                      to={`https://niya-uat.cma-cgm.com/projects/show/${item.id}`}
                       target="_blank"
                       >
                        <IconEye color="darkblue"/>
