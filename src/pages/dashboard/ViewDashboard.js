@@ -817,13 +817,6 @@ function objectToQueryString(obj) {
               })}
               trigger={["hover", "focus"]}
             >
-            <Link
-              to={{
-                pathname: `/v2/dashboard/newrequest/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
-              }}
-              target="_blank"
-            >
               <Card className="px-1">
                 <div
                   style={{
@@ -848,7 +841,6 @@ function objectToQueryString(obj) {
                   />
                 </div>
               </Card>
-              </Link>
             </OverlayTrigger>
             {/* )} */}
           </div>
@@ -904,13 +896,7 @@ function objectToQueryString(obj) {
               })}
               trigger={["hover", "focus"]}
             >
-            <Link
-              to={{
-                pathname: `/v2/dashboard/deployedprojects/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
-              }}
-              target="_blank"
-            >
+            
               <Card className="px-1">
                 <div
                   style={{
@@ -937,7 +923,6 @@ function objectToQueryString(obj) {
                   loader={deployedChartLoading}
                 />
               </Card>
-              </Link>
             </OverlayTrigger>
           </div>
           {/* )} */}

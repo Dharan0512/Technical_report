@@ -386,8 +386,44 @@ const [periodText, setPeriodText] = useState(
 
 
   const handleTitleText = () => {
+    let title = ""
     const name = location.pathname.split("/")[3];
-    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+    switch(name){
+      case "backlog" : 
+        title = "Back Log"
+      break; 
+      case "tobestarted" : 
+        title = "To be Started"
+      break; 
+      case "inprogress":
+        title = "In Progress"
+      break; 
+      case "blocked":
+        title = "Blocked"
+      break; 
+      case "inuat":
+        title = "In UAT"
+      break; 
+      case "cancelled":
+        title = "Cancelled"
+      break; 
+      case "noupdate":
+        title = "No Update"
+      break;
+      case "newrequest":
+        title = "New Request"
+      break;
+      case "deployedprojects":
+        title = "Deployed Projects"
+      break; 
+      case "upcomingdeliveries":
+        title = "Upcoming Deliveries"
+      break;
+      default:
+        title = name;
+      break;
+    }
+    return title;
   }
 useEffect(() => {
  if (parseInt(yearSelectOption?.value) === getCurrentYear()) {
@@ -411,7 +447,7 @@ useEffect(() => {
     const filteredYearOptions = yearFilterOptions.filter(
       (option) => parseInt(option.value) <= getQueryValue(atob(filterQueryString),"Year") 
     );
-    setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
+    setMonthSelectOption(filteredOptions[filteredOptions.length - 1]|| null);
     setYearSelectOption(filteredYearOptions[filteredYearOptions.length - 1]);
     // handleFilterChange(
     //   { value: getQueryValue(atob(filterQueryString),"Year"), label: getQueryValue(atob(filterQueryString), "Year") },
