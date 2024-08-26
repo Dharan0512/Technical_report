@@ -75,7 +75,6 @@ const ViewDashboardListPage = ({dashAPIURL}) => {
   const [initialQuery, setInitialQuery] = useState(true);
 
   function getQueryValue(queryString,key){
-    console.log("query",queryString,key)
     const params = new URLSearchParams(queryString);
     return params.get(key)
   }
@@ -131,7 +130,6 @@ function convertArrayToObject(array) {
 }
 
   function transformArray(arr) {
-    console.log("trans:",arr)
     return arr.map(item => {
         // Split the string into label and value parts
         const [label, value] = item.split('=');
@@ -148,7 +146,6 @@ function convertArrayToObject(array) {
     const SegmentSelectedFilter = getMatchedTypes(transformArray(checkParams), "Segment", segmentFilter );
     const CategorySelectedFilter = getMatchedTypes(transformArray(checkParams), "Category", categoryFilter );
     let initalDashboardFilterQuery = convertArrayToObject(transformArray(checkParams));
-    console.log("isMonth",isMonthFilter,"isYear",parseInt(isYearFilter) === getCurrentYear(),isYearFilter)
 
   // const [periodText, setPeriodText] = useState(
   //   `Period from 01 ${isMonthFilter ?getMonthStringByNumber(isMonthFilter):"January"} ${getCurrentYear()} until ${isMonthFilter ?  
@@ -189,7 +186,6 @@ const [periodText, setPeriodText] = useState(
     for (let year = startYear; year <= currentYear; year++) {
       years.push({ value: year.toString(), label: year.toString() });
     }
-    console.log("return years", years);
     return years;
   };
   const yearFilterOptions = yearFilterOptionsFunction();
@@ -229,7 +225,6 @@ const [periodText, setPeriodText] = useState(
     if (action.action === "select-option" || action.action === "remove-value") {
       switch (action.name) {
         case "Year":
-            console.log("periodvalue",value)
           setYearSelectOption(value);
           if(monthSelectOption){
             setPeriodText(
@@ -456,7 +451,6 @@ useEffect(() => {
       dashAPIURL(dashboardListFilterQuery,"0-24");
     }
     setTimeout(()=>{
-      console.log("setting immediate",initalDashboardFilterQuery)
       initalDashboardFilterQuery = null;
       setInitialQuery(false)
     },0)

@@ -1574,7 +1574,7 @@ function objectToQueryString(obj) {
           </Col>
         </Row>
       </div>
-      <div className="Table">
+      {/* <div className="Table">
         <Row className="justify-content-center">
           <Card>
             <DashTable
@@ -1639,7 +1639,7 @@ function objectToQueryString(obj) {
             />
           </Card>
         </Row>
-      </div>
+      </div> */}
       {/* </Container> */}
     </div>
   );
