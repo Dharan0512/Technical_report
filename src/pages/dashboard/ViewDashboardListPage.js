@@ -75,6 +75,7 @@ const ViewDashboardListPage = ({dashAPIURL}) => {
   const [initialQuery, setInitialQuery] = useState(true);
 
   function getQueryValue(queryString,key){
+    console.log("query",queryString,key)
     const params = new URLSearchParams(queryString);
     return params.get(key)
   }
@@ -110,6 +111,16 @@ function getMatchedTypes(transformedArray, labelToMatch, filterArray) {
     return [];
 }
 
+function getMonthStringByNumber(monthNumber) {
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+
+  // Since the monthNumber is expected to be 1-12, subtract 1 to get the correct index
+  return months[monthNumber - 1] || "Invalid month";
+}
+
 function convertArrayToObject(array) {
     return array.reduce((acc, item) => {
         // Decode the value in case it's URL-encoded
@@ -120,6 +131,7 @@ function convertArrayToObject(array) {
 }
 
   function transformArray(arr) {
+    console.log("trans:",arr)
     return arr.map(item => {
         // Split the string into label and value parts
         const [label, value] = item.split('=');
@@ -127,46 +139,30 @@ function convertArrayToObject(array) {
         return { value: value, label: label };
     });
   }
-
+    const isYearFilter = getQueryValue(atob(filterQueryString), "Year"); 
+    const isMonthFilter = getQueryValue(atob(filterQueryString), "Month"); 
     const TeamSelectedFilter = getMatchedTypes(transformArray(checkParams), "Team", teamsFilter);
     const TypeSelectedFilter = getMatchedTypes(transformArray(checkParams), "Type", typeFilter );
     const ProductSelectedFilter = getMatchedTypes(transformArray(checkParams), "Product", productsFilter );
     const ChannelSelectedFilter = getMatchedTypes(transformArray(checkParams), "Channel", channelFilter );
     const SegmentSelectedFilter = getMatchedTypes(transformArray(checkParams), "Segment", segmentFilter );
     const CategorySelectedFilter = getMatchedTypes(transformArray(checkParams), "Category", categoryFilter );
-
     let initalDashboardFilterQuery = convertArrayToObject(transformArray(checkParams));
+    console.log("isMonth",isMonthFilter,"isYear",parseInt(isYearFilter) === getCurrentYear())
 
-  const handleDownload = async () => {
-    const element = captureRef.current;
+  // const [periodText, setPeriodText] = useState(
+  //   `Period from 01 ${isMonthFilter ?getMonthStringByNumber(isMonthFilter):"January"} ${getCurrentYear()} until ${isMonthFilter ?  
+  //     ${getSelectedMonthLastDate(parseInt(getCurrentYear()),parseInt(isMonthFilter))} ${getMonthStringByNumber(isMonthFilter)} ${isYearFilter}
 
-    setPngLoader(true);
-    // Capture the element using html2canvas
-    await html2canvas(element, {
-      scrollX: 0,
-      scrollY: 1300,
-      useCORS: true, // Set useCORS to true to capture cross-origin content
-      scale: 2, // Set scale to adjust the resolution of the captured image
-    }).then((canvas) => {
-      // Convert canvas data to a Blob object with image/png format and quality 1 (100%)
-      canvas.toBlob(
-        (blob) => {
-          // Download the image using downloadjs
-          download(blob, "ediDashboard.png");
-        },
-        "image/png",
-        1
-      );
-      setPngLoader(false);
-    });
-  };
+  //     :`December ${getCurrentYear()}`}`
+  // );
 
   const [periodText, setPeriodText] = useState(
-    `Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
-      new Date(),
-      true
-    )}`
-  );
+  `Period from 01 ${isMonthFilter ? getMonthStringByNumber(isMonthFilter) : "January"} ${getCurrentYear()} until ${isMonthFilter ?  
+    `${getSelectedMonthLastDate(parseInt(getCurrentYear()), parseInt(isMonthFilter))} ${getMonthStringByNumber(isMonthFilter)} ${isYearFilter}` 
+    : `December ${getCurrentYear()}`}`
+);
+
 
 
   const [teamSelectOption, setTeamSelectOption] = useState( TeamSelectedFilter);
@@ -222,6 +218,7 @@ function convertArrayToObject(array) {
     if (action.action === "select-option" || action.action === "remove-value") {
       switch (action.name) {
         case "Year":
+            console.log("periodvalue",value)
           setYearSelectOption(value);
           if(monthSelectOption){
             setPeriodText(
@@ -406,14 +403,14 @@ useEffect(() => {
       (option) => parseInt(option.value) <= getQueryValue(atob(filterQueryString),"Month") 
     );
     setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
-    handleFilterChange(
-      { value: getQueryValue(atob(filterQueryString),"Year"), label: getQueryValue(atob(filterQueryString), "Year") },
-      { action: "select-option", name: "Year" }
-    );
-    handleFilterChange(filteredOptions[filteredOptions.length - 1], {
-      action: "select-option",
-      name: "Month",
-    });
+    // handleFilterChange(
+    //   { value: getQueryValue(atob(filterQueryString),"Year"), label: getQueryValue(atob(filterQueryString), "Year") },
+    //   { action: "select-option", name: "Year" }
+    // );
+    // handleFilterChange(filteredOptions[filteredOptions.length - 1], {
+    //   action: "select-option",
+    //   name: "Month",
+    // });
     getTeamsFilter();
     getProductsFilter();
     getTypeFilter();
