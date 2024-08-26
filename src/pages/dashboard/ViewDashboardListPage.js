@@ -148,7 +148,7 @@ function convertArrayToObject(array) {
     const SegmentSelectedFilter = getMatchedTypes(transformArray(checkParams), "Segment", segmentFilter );
     const CategorySelectedFilter = getMatchedTypes(transformArray(checkParams), "Category", categoryFilter );
     let initalDashboardFilterQuery = convertArrayToObject(transformArray(checkParams));
-    console.log("isMonth",isMonthFilter,"isYear",parseInt(isYearFilter) === getCurrentYear())
+    console.log("isMonth",isMonthFilter,"isYear",parseInt(isYearFilter) === getCurrentYear(),isYearFilter)
 
   // const [periodText, setPeriodText] = useState(
   //   `Period from 01 ${isMonthFilter ?getMonthStringByNumber(isMonthFilter):"January"} ${getCurrentYear()} until ${isMonthFilter ?  
@@ -157,10 +157,20 @@ function convertArrayToObject(array) {
   //     :`December ${getCurrentYear()}`}`
   // );
 
-  const [periodText, setPeriodText] = useState(
-  `Period from 01 ${isMonthFilter ? getMonthStringByNumber(isMonthFilter) : "January"} ${getCurrentYear()} until ${isMonthFilter ?  
+//   const [periodText, setPeriodText] = useState(
+//   `Period from 01 ${isMonthFilter ? getMonthStringByNumber(isMonthFilter) : "January"} ${parseInt(isYearFilter) === getCurrentYear()?getCurrentYear():parseInt(isYearFilter)} until ${isMonthFilter ?  
+//     `${getSelectedMonthLastDate(parseInt(getCurrentYear()), parseInt(isMonthFilter))} ${getMonthStringByNumber(isMonthFilter)} ${isYearFilter}` 
+//     : parseInt(isYearFilter) === getCurrentYear() ?  ${formatDateString(
+//       new Date(),
+//       true
+//     )}` :  `December ${getCurrentYear()}`}`
+// );
+
+const [periodText, setPeriodText] = useState(
+  `Period from 01 ${isMonthFilter ? getMonthStringByNumber(isMonthFilter) : "January"} ${parseInt(isYearFilter) === getCurrentYear() ? getCurrentYear() : parseInt(isYearFilter)} until ${isMonthFilter ? 
     `${getSelectedMonthLastDate(parseInt(getCurrentYear()), parseInt(isMonthFilter))} ${getMonthStringByNumber(isMonthFilter)} ${isYearFilter}` 
-    : `December ${getCurrentYear()}`}`
+    : parseInt(isYearFilter) === getCurrentYear() ? 
+    `${formatDateString(new Date(), true)}` : `December ${isYearFilter}`}`
 );
 
 
@@ -179,6 +189,7 @@ function convertArrayToObject(array) {
     for (let year = startYear; year <= currentYear; year++) {
       years.push({ value: year.toString(), label: year.toString() });
     }
+    console.log("return years", years);
     return years;
   };
   const yearFilterOptions = yearFilterOptionsFunction();
@@ -199,7 +210,7 @@ function convertArrayToObject(array) {
   const [filteredMonthOptions, setFilteredMonthOptions] =
     useState(monthFilterOptions);
   const [yearSelectOption, setYearSelectOption] = useState(
-    yearFilterOptions[yearFilterOptions.length - 1]
+    yearFilterOptions[parseInt(isYearFilter === getCurrentMonth()) ? 1: 0]
   );
   const [monthSelectOption, setMonthSelectOption] = useState(null);
   const [filterTriggeredOnce, setFilterTriggerOnce] = useState(false);
@@ -402,7 +413,11 @@ useEffect(() => {
     const filteredOptions = monthFilterOptions.filter(
       (option) => parseInt(option.value) <= getQueryValue(atob(filterQueryString),"Month") 
     );
+    const filteredYearOptions = yearFilterOptions.filter(
+      (option) => parseInt(option.value) <= getQueryValue(atob(filterQueryString),"Year") 
+    );
     setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
+    setYearSelectOption(filteredYearOptions[filteredYearOptions.length - 1]);
     // handleFilterChange(
     //   { value: getQueryValue(atob(filterQueryString),"Year"), label: getQueryValue(atob(filterQueryString), "Year") },
     //   { action: "select-option", name: "Year" }
