@@ -207,7 +207,7 @@ const PartnersListTable = () => {
                     </Col>
                     <Col className="mx-1">
                     <Link
-                      to={`https://niya-uat.cma-cgm.com/projects/partners/show/${item.id}`}
+                      to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects/partners/show/${item.id}`}
                       target="_blank"
                       >
                        <IconEye color="darkblue"/>

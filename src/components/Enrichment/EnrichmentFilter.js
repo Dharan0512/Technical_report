@@ -92,7 +92,6 @@ const EnrichmentFilter = () => {
   const [selectedToDate, setSelectedToDate] = useState(new Date());
   
   const handleChange = (newValue, type) => {
-    console.log("handleChange newValue", newValue, "type", type);
     let multiFilter = "";
     if (type.name === "partner" || type.name === "Status" || type.name === "Team") {
       newValue.forEach((id) => {
@@ -263,12 +262,10 @@ const EnrichmentFilter = () => {
       }
     } else {
       if(type.name === "PlatformName" && newValue !== null){
-        console.log("value exist in platform")
         localStorage.setItem("selectedPlatform", JSON.stringify(newValue));
         setSelectedPlatform(newValue); 
       }
       if(type.name === "PlatformName" && newValue === null){
-        console.log("value null in platform")
         setSelectedPlatform([]); 
       }
         if (type.action === "clear" && (type.name === "fromDate" || type.name === "toDate")
@@ -293,7 +290,6 @@ const EnrichmentFilter = () => {
   };
 
   const handleChanges = (newValue, type) => {
-    console.log("newValue,", newValue, type);   
     if(type.name === "CustomerName"){
         localStorage.setItem("selectedPartner", JSON.stringify(newValue));
         setSelectedPartner(newValue);
@@ -341,7 +337,6 @@ const EnrichmentFilter = () => {
 
   // sortby option select
   const handleSortBy = (newValue, type) => {
-    console.log("newValue", newValue, "type", type);
     if (type.action === "clear") {
       setSortByIconDesc(false);
       setSortByIconAsc(false);

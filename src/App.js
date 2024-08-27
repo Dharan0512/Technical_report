@@ -479,7 +479,8 @@ const App = () => {
                 <NavDropdown.Item
                     as={Link}
                     // to="/projects"
-                    to="https://niya-uat.cma-cgm.com/projects"
+                    // to="https://niya-uat.cma-cgm.com/projects"
+                    to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects`}
                     target="__blank"
                     // className={
                     //   location.pathname === "/projects" ? "active" : ""
@@ -491,7 +492,7 @@ const App = () => {
                   {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to="https://niya-uat.cma-cgm.com/projects/create"
+                    to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects/create`}
                     target="__blank"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
@@ -503,7 +504,8 @@ const App = () => {
                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY","REPORTS_FULL_ACCESS","REPORTS_READ"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to="https://niya-uat.cma-cgm.com/projects/reports"
+                    // to="https://niya-uat.cma-cgm.com/projects/reports"
+                    to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects/reports`}
                     target="__blank"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
@@ -642,7 +644,8 @@ const App = () => {
                       location.pathname === "/v2/b2b-onboarding" ? "active" : ""
                     }
                     target="_blank"
-                    to="https://niya-uat.cma-cgm.com/b2b-onboarding"
+                    // to="https://niya-uat.cma-cgm.com/b2b-onboarding"
+                    to={`https://${process.env.REACT_APP_REDIRECT_LINK}/b2b-onboarding`}
                   >
                     Manage Onboarding
                   </NavDropdown.Item>
@@ -653,7 +656,8 @@ const App = () => {
                       location.pathname === "/v2/b2b-onboarding/show/new" ? "active" : ""
                     }
                     target="_blank"
-                    to="https://niya-uat.cma-cgm.com/b2b-onboarding/create"
+                    // to="https://niya-uat.cma-cgm.com/b2b-onboarding/create"
+                    to={`https://${process.env.REACT_APP_REDIRECT_LINK}/b2b-onboarding/create`}
                   >
                     New Onboarding
                   </NavDropdown.Item>
@@ -790,7 +794,8 @@ const App = () => {
                 <Nav.Link
                   as={Link}
                   active={window.location.pathname === "/reports" ? true : false}
-                  to="https://niya-uat.cma-cgm.com/reports"
+                  // to="https://niya-uat.cma-cgm.com/reports"
+                  to={`https://${process.env.REACT_APP_REDIRECT_LINK}/reports`}
                   target="_blank"
                   // onClick={() => navigate('/login')}
                   >

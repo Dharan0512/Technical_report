@@ -1,6 +1,7 @@
  import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleXmark, faCircleCheck, faCaretUp, faCaretDown, faCaretRight, faHandshake, faLightbulb, faBug, faCodeBranch, faSquare } from '@fortawesome/free-solid-svg-icons';
+import styled from 'styled-components';
  
  const handleLeads = (data,zindex) => {
     return data.map((char, index) => {
@@ -127,10 +128,10 @@ const handleCountryIcon = (data)=>{
 const handleCarrierIcon = (item)=>{
   let carrierSplit = item.carrier.split(",");
                     let icons = {
-                        "0001": `<img class="w-4 mah-4" src="https://niya.cma-cgm.com/images/logo/carrier-logo/icons/h25/0001.png" alt="0001">`,
-                        "0002": `<img class="w-3 mah-4" src="https://niya.cma-cgm.com/images/logo/carrier-logo/icons/h25/0002.png" alt="0002">`,
-                        "0011": `<img class="w-3 mah-4" src="https://niya.cma-cgm.com/images/logo/carrier-logo/icons/h25/0011.png" alt="0011">`,
-                        "0015": `<img class="w-4 mah-4" src="https://niya.cma-cgm.com/images/logo/carrier-logo/icons/h25/0015.png" alt="0015">`,
+                        "0001": `<img class="w-4 mah-4" src="https://${process.env.REACT_APP_REDIRECT_LINK}/images/logo/carrier-logo/icons/h25/0001.png" alt="0001">`,
+                        "0002": `<img class="w-3 mah-4" src="https://${process.env.REACT_APP_REDIRECT_LINK}/images/logo/carrier-logo/icons/h25/0002.png" alt="0002">`,
+                        "0011": `<img class="w-3 mah-4" src="https://${process.env.REACT_APP_REDIRECT_LINK}/images/logo/carrier-logo/icons/h25/0011.png" alt="0011">`,
+                        "0015": `<img class="w-4 mah-4" src="https://${process.env.REACT_APP_REDIRECT_LINK}/images/logo/carrier-logo/icons/h25/0015.png" alt="0015">`,
                       };
                     const carrierResult = carrierSplit.map((value) => icons[value])
     .join("&nbsp");
@@ -193,9 +194,10 @@ const handlePriorityIcon = (priority)=>{
       icon={icon}
       color={color}
       size="xl"
-    />
+      />
   );
 }
+
 
 const handleTypeIcon = (type)=>{
   let icon;

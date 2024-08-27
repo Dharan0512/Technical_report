@@ -57,7 +57,7 @@ const Description = ({
                         <img
                           className="w-4 mx-1"
                           key={index}
-                          src={`https://niya.cma-cgm.com/images/logo/carrier-logo/icons/h25/${id}.png`}
+                          src={`https://${process.env.REACT_APP_REDIRECT_LINK}/images/logo/carrier-logo/icons/h25/${id}.png`}
                         />
                       );
                     })}

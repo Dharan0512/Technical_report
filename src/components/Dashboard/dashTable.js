@@ -45,7 +45,6 @@ const DashTable = ({
   const paginationRange = usePagination({ totalCount, pageSize, currentPage });
 
   const fetchDataFromApi = async ({ rangeValue }) => {
-    console.log("rangeValue in api",rangeValue) 
     apiUrl({}, rangeValue); //{} - should be partnersListQuery
   };
   const handlePageClick = (e) => {
@@ -237,7 +236,7 @@ useEffect(() => {
                   </td>
                   <td className="text-center">
                     <Link
-                      to={`https://niya-uat.cma-cgm.com/projects/show/${item.projectId}`}
+                      to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects/show/${item.projectId}`}
                       target="_blank"
                       >
                        <IconEye color="darkblue"/>

@@ -776,7 +776,7 @@ const GanttChart = ({ data, context }) => {
       const clickedElement = e.target;
       if (clickedElement.classList.contains("gantt_task_content")) {
         window.open(
-          `https://niya-uat.cma-cgm.com/projects/show/${id}`,
+          `https://${process.env.REACT_APP_REDIRECT_LINK}/projects/show/${id}`,
           "_blank"
         );
       }

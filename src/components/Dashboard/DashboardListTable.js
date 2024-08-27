@@ -51,7 +51,6 @@ const DashboardListTable = memo(({projectListURL})=>{
   ];
   const fetchDataFromApi = async ({ rangeValue }) => {
     // Replace this with your API endpoint for fetching Gantt chart data
-    console.log("rangeValue in api", rangeValue);
     projectListURL(dashboardListFilterQuery, rangeValue); //{} - should be partnersListQuery
   };
   // pagination control click
@@ -123,7 +122,7 @@ const DashboardListTable = memo(({projectListURL})=>{
                         {dashboardHeaderConstant.map((item,index)=>{
                             return(
                                 <td key={index} className="px-2" style={{zIndex:1}}>
-                                    {index === Math.floor(dashboardHeaderConstant.length /2) && (
+                                    {index === Math.floor(15 /2) && (
                                         <div className="loader"></div>
                                     )}
                                 </td>
@@ -174,7 +173,9 @@ const DashboardListTable = memo(({projectListURL})=>{
                             data-bs-placement="top"
                             title={`${item.priority}`} 
                         >
-                          <small>{handlePriorityIcon(item.priority)}</small>
+                          <span className="icon-circle">
+                            <small>{handlePriorityIcon(item.priority)}</small>
+                          </span>
                         </td>
                         <td className="border-end">
                          <small>
@@ -194,7 +195,7 @@ const DashboardListTable = memo(({projectListURL})=>{
                         <td className="text-center border-end">
                           <small dangerouslySetInnerHTML={{ __html: handleCarrierIcon(item)}} />
                         </td>
-                        <td className="text-center border-end">
+                        <td className="text-center border-end" >
                           <small>{item.partner}</small>
                         </td>
                         <td className="text-center border-end">
@@ -225,7 +226,7 @@ const DashboardListTable = memo(({projectListURL})=>{
                         </td>
                         <td>
                       <Link
-                      to={`https://niya-uat.cma-cgm.com/projects/show/${item.id}`}
+                      to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects/show/${item.id}`}
                       target="_blank"
                       >
                        <IconEye color="darkblue"/>

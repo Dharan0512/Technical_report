@@ -1016,6 +1016,16 @@ h2 {
 .border-boxShadow-blue{
   box-shadow: inset 0px 0px 5px var(--theme-blue-hover);
 }
+.icon-circle {
+  background-color: #f0f0f0; /* Replace with your desired background color */
+  border-radius: 50%; /* Makes the div circular */
+  width: 30px; /* Adjust size as needed */
+  height: 30px; /* Adjust size as needed */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
 
 @keyframes l {
   to {

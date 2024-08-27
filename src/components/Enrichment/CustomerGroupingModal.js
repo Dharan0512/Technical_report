@@ -283,7 +283,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
   const handleAllCheckBox = (e) => {
     if (e.target.checked) {
       const allIds = laraPartnerData.map(partner=>partner.partnerDescription.code)
-      console.log('handleAllCheckBox', e.target.checked,allIds)
       setSelectAllCheckbox(true)
       // handleCheckbox(e,allIds)
       setFormData((prevValues) => {
@@ -319,12 +318,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     const [applicationValue, messageValue] = value.idValue;
     setProductGroup({ applicationValue, messageValue });
     setGroupingLayer(value.layer)
-    console.log(
-      "handleRetrieveFromProduct?",
-      value,
-      applicationValue,
-      messageValue
-    );
     // console.log("handleRetrieveFromProduct?",value)
     retreiveFromProductGroupList(
       {
@@ -405,7 +398,6 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       const laraIds = laraPartnerData.map(partner=>partner.partnerDescription.code)
       const formIdsArray = formData.textarea.split(",");
       const allMapped = laraIds.every(id => formIdsArray.includes(id));
-      console.log("allIds:",laraIds,formIdsArray.length,allMapped)
       if(allMapped && formIdsArray.length > 1){
         setSelectAllCheckbox(true) 
       }else{
