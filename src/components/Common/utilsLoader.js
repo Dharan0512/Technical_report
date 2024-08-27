@@ -9,6 +9,7 @@ const UtilsLoader = (str) => {
       className="w-5 mah-4"
       // src={`https://niya-uat.cma-cgm.com/images/logo/carrier-logo/icons/h25/${value}.png`}
       src={`https://${currentDomain}/images/logo/carrier-logo/icons/h25/${value}.png`}
+      // src={"src/assets/images/logo/carrier-logo/icons/h25/" + value + ".png"}
     /> // ['0001', '0002', '0011']
   ));
   return strSplit;

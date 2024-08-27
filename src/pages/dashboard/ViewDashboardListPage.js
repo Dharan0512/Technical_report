@@ -163,22 +163,16 @@ function convertArrayToObject(array) {
 //     )}` :  `December ${getCurrentYear()}`}`
 // );
 
-const [periodText, setPeriodText] = useState(
-  `Period from 01 ${isMonthFilter ? getMonthStringByNumber(isMonthFilter) : "January"} ${parseInt(isYearFilter) === getCurrentYear() ? getCurrentYear() : parseInt(isYearFilter)} until ${isMonthFilter ? 
-    `${getSelectedMonthLastDate(parseInt(getCurrentYear()), parseInt(isMonthFilter))} ${getMonthStringByNumber(isMonthFilter)} ${isYearFilter}` 
-    : parseInt(isYearFilter) === getCurrentYear() ? 
-    `${formatDateString(new Date(), true)}` : `December ${isYearFilter}`}`
-);
 
 
 
-  const [teamSelectOption, setTeamSelectOption] = useState( TeamSelectedFilter);
-  const [typeSelectOption, setTypeSelectOption] = useState(TypeSelectedFilter);
-  const [productSelectOption, setProductSelectOption] = useState(ProductSelectedFilter);
+const [teamSelectOption, setTeamSelectOption] = useState( TeamSelectedFilter);
+const [typeSelectOption, setTypeSelectOption] = useState(TypeSelectedFilter);
+const [productSelectOption, setProductSelectOption] = useState(ProductSelectedFilter);
   const [channelSelectOption, setChannelSelectOption] = useState(ChannelSelectedFilter);
   const [segmentSelectOption, setSegmentSelectOption] = useState(SegmentSelectedFilter);
   const [categorySelectOption, setCategorySelectOption] = useState(CategorySelectedFilter);
-
+  
   const yearFilterOptionsFunction = () => {
     const currentYear = getCurrentYear();
     const years = [];
@@ -204,12 +198,21 @@ const [periodText, setPeriodText] = useState(
     { value: "12", label: "December" },
   ];
   const [filteredMonthOptions, setFilteredMonthOptions] =
-    useState(monthFilterOptions);
+  useState(monthFilterOptions);
   const [yearSelectOption, setYearSelectOption] = useState(
     yearFilterOptions[parseInt(isYearFilter === getCurrentMonth()) ? 1: 0]
   );
   const [monthSelectOption, setMonthSelectOption] = useState(null);
   const [filterTriggeredOnce, setFilterTriggerOnce] = useState(false);
+  const [periodText, setPeriodText] = useState(
+    `Period from 01 ${isMonthFilter ? getMonthStringByNumber(isMonthFilter) : "January"} ${parseInt(isYearFilter) === getCurrentYear() ? getCurrentYear() : parseInt(isYearFilter)} until ${isMonthFilter ? 
+      parseInt(isYearFilter) === getCurrentYear() && "August" === getCurrentMonth() ? formatDateString(new Date(),true):
+      `${getSelectedMonthLastDate(parseInt(getCurrentYear()), parseInt(isMonthFilter))} ${getMonthStringByNumber(isMonthFilter)} ${isYearFilter}` 
+      : 
+      parseInt(isYearFilter) === getCurrentYear() ? 
+      `${formatDateString(new Date(), true)}` : `31 December ${isYearFilter}`}`
+  );
+  console.log("isMonthFilter",parseInt(isYearFilter) === getCurrentYear() && isMonthFilter === getCurrentMonth(),parseInt(isYearFilter) === getCurrentYear(),isMonthFilter)
 
   const teamFilterOptions = teamsFilter;
   const typeFilterOptions = typeFilter;
@@ -225,17 +228,25 @@ const [periodText, setPeriodText] = useState(
     if (action.action === "select-option" || action.action === "remove-value") {
       switch (action.name) {
         case "Year":
+          console.log("year value",value,monthSelectOption,getCurrentMonth(),value.value === getCurrentYear() && monthSelectOption.label === getCurrentMonth(),value.value == getCurrentYear())
           setYearSelectOption(value);
           if(monthSelectOption){
             setPeriodText(
               `Period from 01 ${monthSelectOption?.label === undefined ?"January":monthSelectOption?.label} ${
                 value.label
-              } until ${getSelectedMonthLastDate(
-                parseInt(yearSelectOption.label),
-                parseInt(value.value)
-              )} ${monthSelectOption?.label || getCurrentMonth()} ${
-                value.value
-              }`
+              } until ${
+                monthSelectOption.label === getCurrentMonth() && value.value == getCurrentYear()
+                ?
+                formatDateString(
+                    new Date(),
+                    true
+                  ) //today date
+                : getSelectedMonthLastDate(parseInt(yearSelectOption.label),parseInt(value.value))
+                
+              }
+                ${parseInt(value.label) == getCurrentYear() && monthSelectOption.label === getCurrentMonth() ? "" : monthSelectOption?.label || getCurrentMonth()}
+                 ${ monthSelectOption.label === getCurrentMonth() && value.value == getCurrentYear() ? "" : value.value}
+                `
             );
           } else {
             if (parseInt(value.label) === getCurrentYear()&& monthSelectOption === null) {
@@ -254,7 +265,6 @@ const [periodText, setPeriodText] = useState(
           break;
         case "Month":
           setMonthSelectOption(value);
-          
           if (
             parseInt(yearSelectOption?.value) === getCurrentYear() &&
             getCurrentMonth() === value?.label
@@ -299,6 +309,12 @@ const [periodText, setPeriodText] = useState(
           break;
       }
     } else if (action.action === "clear") {
+      console.log("check month",getCurrentMonth(),parseInt(yearSelectOption.label),getCurrentYear(),parseInt(yearSelectOption.label) === getCurrentYear()) 
+      console.log(`Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
+                new Date(),
+                true
+              )}`
+            )
       switch (action.name) {
         case "Year":
           setYearSelectOption(null);
@@ -307,7 +323,7 @@ const [periodText, setPeriodText] = useState(
           setMonthSelectOption(null);
           if (parseInt(yearSelectOption.label) === getCurrentYear()) {
             setPeriodText(
-              `Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
+              `Period from 01 January ${getCurrentYear()} until ${formatDateString(
                 new Date(),
                 true
               )}`
