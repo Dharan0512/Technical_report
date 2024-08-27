@@ -22,3 +22,4 @@ provisionFor:
 - develop
 - deploy-test-react
 - niya-v2-uat-release
+- release_prod_1.0.0
