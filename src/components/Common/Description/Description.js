@@ -5,6 +5,8 @@ import { useAppContext } from "../../../context/appContext";
 import UtilsLoader from "../../Common/utilsLoader";
 import { useRoadmapContext } from "../../../context/roadmapContext/roadmapContext";
 import "../../../assets/css/Roadmap/spinner.css";
+import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
+const currentDomain = REDIRECTDOMAIN;
 const Description = ({
   dt,
   dd,
@@ -57,7 +59,7 @@ const Description = ({
                         <img
                           className="w-4 mx-1"
                           key={index}
-                          src={`https://${process.env.REACT_APP_REDIRECT_LINK}/images/logo/carrier-logo/icons/h25/${id}.png`}
+                          src={`https://${currentDomain}/images/logo/carrier-logo/icons/h25/${id}.png`}
                         />
                       );
                     })}

@@ -13,6 +13,8 @@ import { usePagination } from "../../../CustomHooks/usePagination";
 import data1 from "./data1.json";
 import { getNextDate } from "../../../utils/formatedDates";
 import moment from "moment";
+import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
+const currentDomain = REDIRECTDOMAIN;
 
 const GanttChart = ({ data }) => {
   const ganttContainer = useRef(null);
@@ -244,10 +246,10 @@ const GanttChart = ({ data }) => {
     let countryDiv = "";
     let carrierSplit = task.carrier.split(",");
     let icons = {
-      "0001": `<img class="w-4 mah-4" src="https://${process.env.REACT_APP_REDIRECT_LINK}/images/logo/carrier-logo/icons/h25/0001.png" alt="0001">`,
-      "0002": `<img class="w-3 mah-4" src="https://${process.env.REACT_APP_REDIRECT_LINK}/images/logo/carrier-logo/icons/h25/0002.png" alt="0002">`,
-      "0011": `<img class="w-3 mah-4" src="https://${process.env.REACT_APP_REDIRECT_LINK}/images/logo/carrier-logo/icons/h25/0011.png" alt="0011">`,
-      "0015": `<img class="w-4 mah-4" src="https://${process.env.REACT_APP_REDIRECT_LINK}/images/logo/carrier-logo/icons/h25/0015.png" alt="0015">`,
+      "0001": `<img class="w-4 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0001.png" alt="0001">`,
+      "0002": `<img class="w-3 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0002.png" alt="0002">`,
+      "0011": `<img class="w-3 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0011.png" alt="0011">`,
+      "0015": `<img class="w-4 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0015.png" alt="0015">`,
     };
     const carrierResult = carrierSplit
       .map((value) => icons[value])
@@ -648,7 +650,7 @@ return (
       const clickedElement = e.target;
       if (clickedElement.classList.contains("gantt_task_content")) {
         window.open(
-          `https://${process.env.REACT_APP_REDIRECT_LINK}/projects/show/${id}`,
+          `https://${currentDomain}/projects/show/${id}`,
           "_blank"
         );
       }

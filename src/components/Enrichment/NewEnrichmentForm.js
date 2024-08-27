@@ -31,7 +31,8 @@ import {
 import { toast } from "react-toastify";
 import SkeletonLoading from "../Common/SkeletonLoading";
 import { getUserId } from "../Common/utils/localStorage";
-
+import { REDIRECTDOMAIN } from "../../context/globalContext/redirectContext";
+const currentDomain = REDIRECTDOMAIN;
 const NewEnrichmentForm = ({ onClose }) => {
   const {
     handleColumnChange,
@@ -843,7 +844,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                               <span className="d-flex justify-content-between">
                                 <i>No options found</i>{" "}
                                 <Button variant="primary" size="sm" 
-                                href={`https://${process.env.REACT_APP_REDIRECT_LINK}/v2/partners/show/new`}
+                                href={`https://${currentDomain}/v2/partners/show/new`}
                                 target="_blank">
                                   Create Partner 
                                 </Button>
@@ -1114,7 +1115,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                               <span className="d-flex justify-content-between">
                                 <i>No options found</i>{" "}
                                 <Button variant="primary" size="sm" 
-                                href={`https://${process.env.REACT_APP_REDIRECT_LINK}/v2/partners/show/new`} 
+                                href={`https://${currentDomain}/v2/partners/show/new`} 
                                 target="_blank">
                                   Create Partner 
                                 </Button>

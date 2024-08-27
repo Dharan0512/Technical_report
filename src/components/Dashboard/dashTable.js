@@ -7,7 +7,8 @@ import { IconEye } from "@tabler/icons-react";
 import TableHead from "../Common/Tables/TableHead";
 import { handleStatus } from "../Enrichment/utils";
 import MenuIconDropdown from "../Common/MenuIconDropdown";
-
+import { REDIRECTDOMAIN } from "../../context/globalContext/redirectContext";
+const currentDomain = REDIRECTDOMAIN;
 const DashTable = ({
   apiUrl,
   heading,
@@ -236,7 +237,7 @@ useEffect(() => {
                   </td>
                   <td className="text-center">
                     <Link
-                      to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects/show/${item.projectId}`}
+                      to={`https://${currentDomain}/projects/show/${item.projectId}`}
                       target="_blank"
                       >
                        <IconEye color="darkblue"/>

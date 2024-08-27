@@ -8,7 +8,8 @@ import { Link,useLocation } from "react-router-dom";
 import usePagination from "../../CustomHooks/usePagination";
 import styled from 'styled-components'
 import NewPartnerForm from "./NewPartnerForm";
-
+import { REDIRECTDOMAIN } from "../../context/globalContext/redirectContext";
+const currentDomain = REDIRECTDOMAIN;
 const PartnersListTable = () => {
    const location = useLocation();
   const { isPartnerListLoading, partnerDetailsList,partnerDetailsListCount,displayAllParntersList } = usePartnerContext();
@@ -207,7 +208,7 @@ const PartnersListTable = () => {
                     </Col>
                     <Col className="mx-1">
                     <Link
-                      to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects/partners/show/${item.id}`}
+                      to={`https://${currentDomain}/projects/partners/show/${item.id}`}
                       target="_blank"
                       >
                        <IconEye color="darkblue"/>

@@ -82,6 +82,7 @@ import CustomerOnboarding from "./pages/customerOnboarding/CustomerOnboarding";
 import NetworkStatusNotifier from "./components/Common/NetworkStatusNotifier";
 import ViewDashboardListPage from "./pages/dashboard/ViewDashboardListPage";
 import { useDashboardContext } from "./context/dashboardContext/dashboardContext";
+import { REDIRECTDOMAIN } from "./context/globalContext/redirectContext";
 const App = () => {
 
   const location = useLocation();
@@ -114,7 +115,7 @@ const App = () => {
   const { ClearEnrichmentData } = useEnrichmentContext();
   const {permissions} = useLoginContext()
   const { id } = useParams(); // to use view enrichment page
-
+  const currentDomain = REDIRECTDOMAIN;
   const query = new URLSearchParams(location.search);
   const filterQueryString = query.get('filter');
   function queryStringToObject(queryString) {
@@ -480,7 +481,7 @@ const App = () => {
                     as={Link}
                     // to="/projects"
                     // to="https://niya-uat.cma-cgm.com/projects"
-                    to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects`}
+                    to={`https://${currentDomain}/projects`}
                     target="__blank"
                     // className={
                     //   location.pathname === "/projects" ? "active" : ""
@@ -492,7 +493,7 @@ const App = () => {
                   {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects/create`}
+                    to={`https://${currentDomain}/projects/create`}
                     target="__blank"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
@@ -505,7 +506,7 @@ const App = () => {
                   <NavDropdown.Item
                     as={Link}
                     // to="https://niya-uat.cma-cgm.com/projects/reports"
-                    to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects/reports`}
+                    to={`https://${currentDomain}/projects/reports`}
                     target="__blank"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
@@ -645,7 +646,7 @@ const App = () => {
                     }
                     target="_blank"
                     // to="https://niya-uat.cma-cgm.com/b2b-onboarding"
-                    to={`https://${process.env.REACT_APP_REDIRECT_LINK}/b2b-onboarding`}
+                    to={`https://${currentDomain}/b2b-onboarding`}
                   >
                     Manage Onboarding
                   </NavDropdown.Item>
@@ -657,7 +658,7 @@ const App = () => {
                     }
                     target="_blank"
                     // to="https://niya-uat.cma-cgm.com/b2b-onboarding/create"
-                    to={`https://${process.env.REACT_APP_REDIRECT_LINK}/b2b-onboarding/create`}
+                    to={`https://${currentDomain}/b2b-onboarding/create`}
                   >
                     New Onboarding
                   </NavDropdown.Item>
@@ -795,7 +796,7 @@ const App = () => {
                   as={Link}
                   active={window.location.pathname === "/reports" ? true : false}
                   // to="https://niya-uat.cma-cgm.com/reports"
-                  to={`https://${process.env.REACT_APP_REDIRECT_LINK}/reports`}
+                  to={`https://${currentDomain}/reports`}
                   target="_blank"
                   // onClick={() => navigate('/login')}
                   >

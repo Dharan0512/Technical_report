@@ -14,6 +14,8 @@ import data1 from "./data1.json";
 import { getNextDate } from "../../../utils/formatedDates";
 import moment from "moment";
 import { toast } from "react-toastify";
+import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
+const currentDomain = REDIRECTDOMAIN;
 const AUTOCLOSE = 3000;
 const errorNotify = (str) => {
   toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
@@ -776,7 +778,7 @@ const GanttChart = ({ data, context }) => {
       const clickedElement = e.target;
       if (clickedElement.classList.contains("gantt_task_content")) {
         window.open(
-          `https://${process.env.REACT_APP_REDIRECT_LINK}/projects/show/${id}`,
+          `https://${currentDomain}/projects/show/${id}`,
           "_blank"
         );
       }

@@ -9,7 +9,9 @@ import { useDashboardContext } from "../../context/dashboardContext/dashboardCon
 import { handleLeads } from "../Enrichment/utils";
 import { handleCarrierIcon, handleCountryIcon, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon } from "../Enrichment/utils/tableUI";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { REDIRECTDOMAIN } from "../../context/globalContext/redirectContext";
 
+const currentDomain = REDIRECTDOMAIN;
 const DashboardListTable = memo(({projectListURL})=>{
     const {dashboardFilterQuery,getDashboardListData,getDashboardListDataCount,isDashboardListLoading,dashboardListFilterQuery} = useDashboardContext();
     const [currentPage, setCurrentPage] = useState(1);
@@ -226,7 +228,7 @@ const DashboardListTable = memo(({projectListURL})=>{
                         </td>
                         <td>
                       <Link
-                      to={`https://${process.env.REACT_APP_REDIRECT_LINK}/projects/show/${item.id}`}
+                      to={`https://${currentDomain}/projects/show/${item.id}`}
                       target="_blank"
                       >
                        <IconEye color="darkblue"/>
