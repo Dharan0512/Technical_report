@@ -968,6 +968,16 @@ function objectToQueryString(obj) {
               </Link>
             </div>
           </OverlayTrigger>
+          <OverlayTrigger
+            show={isBackLogsHovered}
+            placement="bottom"
+            delay={{ show: 250, hide: 400 }}
+            //  overlay={renderTooltip({text=`Projects with status "To be Started" + "In-Progess" + "Blocked" in the selected period`})}
+            overlay={renderTooltip({
+              text: `Projects with status "To be Started"  "In-Progress" + "Blocked" in the selected period`,
+            })}
+            trigger={["hover", "focus"]}
+          >
           <div
             className={`${
               isBackLogsHovered ? "" : "hightlight-before"
@@ -999,16 +1009,7 @@ function objectToQueryString(obj) {
             />
           </Link>
           </div>
-          <OverlayTrigger
-            show={isBackLogsHovered}
-            placement="bottom"
-            delay={{ show: 250, hide: 400 }}
-            //  overlay={renderTooltip({text=`Projects with status "To be Started" + "In-Progess" + "Blocked" in the selected period`})}
-            overlay={renderTooltip({
-              text: `Projects with status "To be Started"  "In-Progress" + "Blocked" in the selected period`,
-            })}
-            trigger={["hover", "focus"]}
-          >
+          </OverlayTrigger>
             <div
               className={`${
                 isBackLogsHovered ? "" : "hightlight-before"
@@ -1038,7 +1039,6 @@ function objectToQueryString(obj) {
               />
             </Link>
             </div>
-          </OverlayTrigger>
           <div
             className={`${
               isBackLogsHovered ? "highlight-backlogs" : "hightlight-before"
@@ -1218,288 +1218,6 @@ function objectToQueryString(obj) {
             </div>
           </OverlayTrigger>
         </GridLayout>
-        {/* <Row className="kpiBox new-request-hightlighter mt-2">
-            <Col xs={1} style={{width: "12%"}}
-            className={`kpiBox ${isHovered ? 'highlight-new-request' : 'highlight-before'}`}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            >
-              <KpiBox
-                apiUrl={() => getAllNewRequestCount(dashboardFilterQuery)}
-                data={newRequestCount}
-                heading="New Requests"
-                icon={
-                  <IconPlaylistAdd
-                    color="#003FB9"
-                    size={20}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={newRequestLoader}
-                minHeight={true}
-              />
-            </Col>
-            <Col className={`${isHovered ? 'highlight-new-request' : 'highlight-before'}`}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            >
-             <OverlayTrigger
-               show={isHovered}
-               placement="bottom"
-               delay={{ show: 250, hide: 400 }}
-               overlay={renderTooltip}
-               trigger={['hover', 'focus']}
-             >
-              <Card>
-                <div
-                  style={{
-                    position: "relative",
-                    marginLeft: "15px",
-                    marginTop: "5px",
-                  }}
-                >
-                  <IconBrandJuejin
-                    color="#002FA8"
-                    size={19} // Adjust icon size
-                    style={{ position: "absolute", top: "3px", left: "-5px" }}
-                  />
-                  <h3 style={{ marginLeft: "20px", fontSize: "13px" }}>
-                    Monthly Progression - New Requests
-                  </h3>
-                </div>
-                <LineChart
-                  apiUrl={() => getNewProjectsMonthWise(dashboardFilterQuery)}
-                  Xaxis={newProjectsChartX}
-                  Yaxis={newProjectsChartY}
-                />
-              </Card>
-              </OverlayTrigger>
-            </Col>
-
-             <Col xs={1} style={{width: "12%"}}
-             className={`${isDeployHovered ? 'highlight-deploy' : 'highlight-before'}`}
-            onMouseEnter={handleDeployMouseEnter}
-            onMouseLeave={handleDeployMouseLeave}
-             >
-              <KpiBox
-                apiUrl={() => getAllDeployedCount(dashboardFilterQuery)}
-                data={deployedProjectsCount}
-                heading="Deployed Projects"
-                icon={
-                  <IconBrowserCheck
-                    color="#348746"
-                    size={19}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={deployedProjectsLoader}
-                minHeight={true}
-
-              />
-            </Col>
-            <Col  
-            className={`${isDeployHovered ? 'highlight-deploy' : 'highlight-before'}`}
-            onMouseEnter={handleDeployMouseEnter}
-            onMouseLeave={handleDeployMouseLeave}
-            >
-            <OverlayTrigger
-               show={isDeployHovered}
-               placement="bottom"
-               delay={{ show: 250, hide: 400 }}
-               overlay={renderTooltip}
-               trigger={['hover', 'focus']}
-             >
-              <Card>
-                <div
-                  style={{
-                    position: "relative",
-                    marginLeft: "15px",
-                    marginTop: "5px",
-                  }}
-                >
-                  <IconBrandCodepen
-                    color="#348746"
-                    size={19} // Adjust icon size
-                    style={{ position: "absolute", top: "3px", left: "-5px" }}
-                  />
-                  <h3 style={{ marginLeft: "20px", fontSize: "13px" }}>
-                    Monthly Progression - Deployed Projects
-                  </h3>
-                </div>
-                <LineChart
-                  apiUrl={() =>
-                    getDeployedProjectsMonthWise(dashboardFilterQuery)
-                  }
-                  Xaxis={deployedChartX}
-                  Yaxis={deployedChartY}
-                />
-              </Card>
-               </OverlayTrigger>
-            </Col>
-            <OverlayTrigger
-            placement="bottom"
-            delay={{ show: 250, hide: 400 }}
-            overlay={renderTooltip}
-            trigger={['hover', 'focus']}
-          >
-            <Col xs={1} style={{width: "12%"}} 
-            className={`${isUpcommingHovered ? 'highlight-upcomming' : 'highlight-before'}`}
-            onMouseEnter={handleUpcommingMouseEnter}
-            onMouseLeave={handleUpcommingMouseLeave}
-            >
-              <KpiBox
-                apiUrl={() =>
-                  getAllUpcomingDeliveriesCount(dashboardFilterQuery)
-                }
-                data={upcomingDeliveryCount}
-                heading="Upcoming Delivery"
-                icon={
-                  <IconDeviceDesktopCheck
-                    color="#6100FF"
-                    size={17}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={upcomingDeliveryLoader}
-                minHeight={true}
-              />
-            </Col>
-             </OverlayTrigger>
-          </Row>
-          <Row className="kpiBox">
-            <Col 
-             className={`${isBackLogsHovered? 'highlight-backlogs' : ''}`}
-            onMouseEnter={handleBackLogsMouseEnter}
-            onMouseLeave={handleBackLogsMouseLeave}
-            >
-              <KpiBox
-                apiUrl={() => getAllBacklogCount(dashboardFilterQuery)}
-                data={backLogCount}
-                heading="Backlog Projects"
-                icon={
-                  <IconArrowBackUpDouble
-                    color="#F75431"
-                    size={20}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={KPIBoxBackLogLoading}
-                className={`${isBackLogsHovered ? 'border-boxShadow-blue':""}`}
-              />
-            </Col>
-             <OverlayTrigger
-               show={isBackLogsHovered}
-               placement="bottom"
-               delay={{ show: 250, hide: 400 }}
-               overlay={renderTooltip}
-               trigger={['hover', 'focus']}
-             >
-            <Col
-               className={`${isBackLogsHovered? 'highlight-backlogs' : ''}`}
-            onMouseEnter={handleBackLogsMouseEnter}
-            onMouseLeave={handleBackLogsMouseLeave}
-            >
-              <KpiBox
-                apiUrl={() => getAllToBeStartedCount(dashboardFilterQuery)}
-                data={toBeStartedCount}
-                heading="To Be Started"
-                icon={
-                  <IconRotate2
-                    color="#0079BF"
-                    size={20}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={toBeStartedLoader}
-              />
-            </Col>
-             </OverlayTrigger>
-            <Col
-               className={`${isBackLogsHovered? 'highlight-backlogs' : ''}`}
-            onMouseEnter={handleBackLogsMouseEnter}
-            onMouseLeave={handleBackLogsMouseLeave}
-            >
-              <KpiBox
-                apiUrl={() => getAllInProgressCount(dashboardFilterQuery)}
-                data={inProgressCount}
-                heading="In Progress"
-                icon={
-                  <IconProgressCheck
-                    color="#44B400"
-                    size={20}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={inProgressLoader}
-              />
-            </Col>
-            <Col
-               className={`${isBackLogsHovered? 'highlight-backlogs' : ''}`}
-            onMouseEnter={handleBackLogsMouseEnter}
-            onMouseLeave={handleBackLogsMouseLeave}
-            >
-              <KpiBox
-                apiUrl={() => getAllBlockedCount(dashboardFilterQuery)}
-                data={blockedCount}
-                heading="Blocked"
-                icon={
-                  <IconBarrierBlockOff
-                    color="#9E5500"
-                    size={20}
-                    style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={blockedLoader}
-                trigger={['hover', 'focus']}
-              />
-            </Col>
-                <Col>
-                  <KpiBox
-                    apiUrl={() => getAllInUATCount(dashboardFilterQuery)}
-                    data={inUATCount}
-                    heading="In UAT"
-                    icon={
-                      <IconPlaylistAdd
-                        color="#003FB9"
-                        size={20}
-                        style={{ marginTop: "-3px", marginRight: "3px" }}
-                      />
-                    }
-                    loader={inUATLoader}
-                  />
-                </Col>
-            <Col
-            >
-              <KpiBox
-                apiUrl={() => getAllNoUpdateCount(dashboardFilterQuery)}
-                data={noUpdateCount}
-                heading="No Update"
-                icon={
-                  <IconEditCircleOff
-                  color="#C53B00"
-                  size={16}
-                  style={{ marginTop: "-3px", marginRight: "3px" }}
-                  />
-                }
-                loader={noUpdateLoader}
-              />
-            </Col>
-              <Col>
-                <KpiBox
-                      apiUrl={() => getAllCancelledCount(dashboardFilterQuery)}
-                      data={cancelledCount}
-                      heading="Cancelled"
-                      icon={
-                        <IconBan
-                          color="#E20101"
-                          size={17}
-                          style={{ marginTop: "-3px", marginRight: "3px" }}
-                        />
-                      }
-                      loader={cancelledLoader}
-                    />
-                  </Col>
-          </Row> */}
       </div>
       <div className="ColumnChart highlight-before mt-2">
         <Row>

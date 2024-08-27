@@ -29,7 +29,6 @@ const Enrichment = () => {
         <Card className='mb-5 mt-3'>
             <Container>
                 <EnrichmentFilter/>
-                {/* <EnrichmentFilter2/> */}
             </Container>
         </Card>
         {/* <Card>

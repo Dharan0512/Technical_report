@@ -35,7 +35,6 @@ const handlePageControlClick = (e) => {
     }
     
     let rangeStr = `${lowerBound}-${upperBound}`;
-    // console.log("newPage", newPage,currentPage,switcher.indexOf('previousPage')>-1,rangeStr,apiType);
     setRange(rangeStr);
 
     setCurrentPage(newPage);

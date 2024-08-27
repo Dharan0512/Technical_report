@@ -47,7 +47,6 @@ const EditComment = ({ onClose, comment, date, reqId }) => {
     } else {
       // const htmlOutput = editorContent
       const finalDate = date;
-      console.log("finalDate", date);
       // editRoadmapComments({id,htmlOutput,finalDate})
       editEnrichmentComments({
         requestId: parseInt(id),

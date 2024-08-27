@@ -216,7 +216,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   };
 
   const checkMandatoryFieldsStepOne = () => {
-    console.log("name ----------", formData.customerDetails.name);
     if (!formData.customerDetails.name) {
       // set state for view validation
       updateValidation("name", true);
@@ -270,7 +269,6 @@ const NewEnrichmentForm = ({ onClose }) => {
     } else {
       updateValidation("platformCockpitId", false);
     }
-    console.log("formData", formData.platform);
     return (
       formData.platform.name &&
       // formData.platform.apCode &&
@@ -305,14 +303,12 @@ const NewEnrichmentForm = ({ onClose }) => {
           return prev + 1;
         });
       } else {
-        console.log("throw message");
         errorNotify("Mandatory fields are not filled");
         // setThrowAlert(true);
       }
     } else if (stepCount === 2) {
       // submit
       const newId = await createNewEnrichmentRequest(formData);
-      console.log("newId", newId);
       // async code
       // notify("Enrichment request created successfully");
     }
@@ -326,20 +322,10 @@ const NewEnrichmentForm = ({ onClose }) => {
       ProjectSearchFilter(inputValue, filterType);
     }
   };
-   const loadOptions = (inputValue, callback) => {
-    console.log("inputValue load", inputValue);
-    // Load options based on input value
-    if (inputValue.length >= 3) {
-      // Call your async function here
-      handleApiType(inputValue, 'meta', 'Partner');
-    }
-    // callback(suggestions);
-  };
 
   const handleApiTypeBp = (input, meta, type) => {
     setFilterType(type);
     setInputBpValue(input);
-    console.log("handleAPIType", input, meta, type,"inputValue:",input.length); 
     //get the additional details with get platform details list
     if (input.length > 2) {
       ProjectSearchFilter(input, filterType);
@@ -347,7 +333,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   };
 
   const handleApiTypeBpCode = (input, meta, type) => {
-    console.log("handleApiTypeBpCode", input, meta, type);
     setFilterType(type);
     setInputValue(input);
     //get the additional details with get platform details list
@@ -857,7 +842,9 @@ const NewEnrichmentForm = ({ onClose }) => {
                             noOptions && (
                               <span className="d-flex justify-content-between">
                                 <i>No options found</i>{" "}
-                                <Button variant="primary" size="sm" href="https://niya-uat.cma-cgm.com/v2/partners/show/new" target="_blank">
+                                <Button variant="primary" size="sm" 
+                                href={`https://${process.env.REACT_APP_REDIRECT_LINK}/v2/partners/show/new`}
+                                target="_blank">
                                   Create Partner 
                                 </Button>
                               </span>
@@ -1126,7 +1113,9 @@ const NewEnrichmentForm = ({ onClose }) => {
                             noOptions && (
                               <span className="d-flex justify-content-between">
                                 <i>No options found</i>{" "}
-                                <Button variant="primary" size="sm" href="https://niya-uat.cma-cgm.com/v2/partners/show/new" target="_blank">
+                                <Button variant="primary" size="sm" 
+                                href={`https://${process.env.REACT_APP_REDIRECT_LINK}/v2/partners/show/new`} 
+                                target="_blank">
                                   Create Partner 
                                 </Button>
                               </span>

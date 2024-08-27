@@ -10,7 +10,6 @@ const ExistingPartnerModal = ({ onClose, data }) => {
     displayPlatformDetailsById(e.target.id)
   }
   useEffect(()=>{
-    console.log("platformInformationById",platformInformationById,existingData,platformDetailsFill,platformDetailsCount,data)
     setExistingData(platformDetailsFill)
   },[data])
   return (
@@ -48,7 +47,6 @@ const ExistingPartnerModal = ({ onClose, data }) => {
             <tbody>
               {existingData.map(
                 (platform, index) => {
-                  console.log("contact", platform);
                   return (
                     <tr key={platform.id}>
                       <td>{platform.name}</td>

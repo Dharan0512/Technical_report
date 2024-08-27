@@ -67,7 +67,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
   };
 
   const handleGroupBySkipPartner = (exisitingProductListMessage) => {
-    console.log("existingProductListInEnrichProduct",    existingProductListInEnrichProduct)
     skipPartnerCodesGroupingforCustomer({
       requestId: ids.reqId,
       productId: ids.prodId,
@@ -80,7 +79,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
   // handle add partners modal
   const handleOpenModal = () => {
     retreiveFromProductGroupOption({requestId: ids.reqId})
-    console.log("isLayer1",isLayer1)
     if(isLayer1){
       setPlaformModal(true)
     }else{
@@ -114,7 +112,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
         setMessageCode("")
       }
     }
-    console.log("handleCheckbox",id,value,deletePartner);
     // setDeletePartner([deletePartner, e.target.id])
   }
   const handleReasonOpen = ()=>{
@@ -183,7 +180,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
 
   useEffect(()=>{
     if (!isPlatformGroupLoading && showAlert && setColor === "green") {
-      console.log("existing products load",showAlert,isPlatformGroupLoading,setColor);
       setDeletePartner("")
       getGroupingLevelExisitingList({requestId: ids.reqId, productId: ids.prodId, partnerCode: isLayer1 ? platformApCode :displayCustomerAPCodeDetails.code},range)
 
@@ -235,7 +231,6 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
               <div className="mt-4 justify-content-between">
                 {!isProductDetailLoading &&
                   existingProductListInEnrichProduct.map((item, index) => {
-                    console.log("Button item", item,index);
                     if (
                       !item.message ||
                       item.message.length === 0
