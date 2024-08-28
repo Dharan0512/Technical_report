@@ -3,6 +3,8 @@ import { useAppContext } from '../../context/appContext'
 import EditComment from '../Common/EditComment'
 import { useRoadmapContext } from '../../context/roadmapContext/roadmapContext'
 import { useAuthValidator } from '../../utils/validators';
+import RichTextComponent from '../../utils/RichTextComponent';
+
 const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
     const [isHover, setIsHover] = useState(false)
     const [isModal, setIsModal] = useState(false)
@@ -57,39 +59,9 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
                 )
                }
                {isModal && <EditComment onClose={handleCloseModal} comment={desc} date={dates} reqId={id}/>}
-              <div className="d-block text-muted text-truncate" key={id}>
-                {/* {desc[0]==='<'?
-                 <span
-                 dangerouslySetInnerHTML={{
-                   __html: `${desc}`,
-                  }}
-                  />
-                  :
-                  desc
-                } */}
-                  {desc.length > 80 ? (
-    <>
-      {desc.match(/.{1,80}/g).map((line, index) => (
-        <span key={index}>
-          {line}
-          <br />
-        </span>
-      ))}
-    </>
-  ) : (
-    <>
-      {desc[0] === '<' ? (
-        <span
-          dangerouslySetInnerHTML={{
-            __html: `${desc}`,
-          }}
-        />
-      ) : (
-        desc
-      )}
-    </>
-  )}
-              </div>
+              <span className="d-block text-muted text-truncate" key={id}>
+                <RichTextComponent richText={desc}/>
+              </span>
             </div>
           </div>
         </div>

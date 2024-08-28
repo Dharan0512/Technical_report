@@ -5,7 +5,9 @@ import {
   IconSquareRoundedArrowLeftFilled,
   IconSquareRoundedArrowRightFilled,
 } from "@tabler/icons-react";
-import QuillComment from "../Roadmaps/QuillComment";
+// import QuillComment from "../Roadmaps/QuillComment";
+import QuillComment from "../Common/Quill/QuillComment";
+
 import ReactQuill from "react-quill";
 import "quill/dist/quill.snow.css";
 import PerfectScrollbar from "react-perfect-scrollbar";

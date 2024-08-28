@@ -46,7 +46,6 @@ import ExistingGroupingModal from "./ExistingGroupingModal";
 import ReasonModal from "./ReasonModal";
 import { saveAs } from "file-saver";
 import axios from "axios";
-import e from "cors";
 import { ModalClose } from "./utils/modalClose";
 import EditForm from "./EditForm";
 import { useAuthValidator } from "../../utils/validators";
@@ -70,7 +69,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
     messageSetupAPI,
     getGroupingLevelExisitingList,
     partnerCodesGroupingforPlatform,
-    handleInProgress,
     displayCustomerAPCodeDetails,
     showAlert,
     alertMsg,
@@ -80,8 +78,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
     isEnrichmentProductsListLoading,
     isExtractionLoading,
     setterPlatformLoader,
-    blockEnrichmentProduct,
-    displayEnrichmentComments,
     // notification
     sendNotification,
     getPolPodNotifyAttachment,
@@ -650,7 +646,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                           isAlreadyLevelFixedOrIsDisabled={id.isSetupRequired === "N" || id.prdMessageSetupAt || id.prdPartnerGroupingAt ||
                             id.cancelledAt !== "" ||
                               id.productBlocked === "Y" ||
-                              getEnrichmentIdData.status === "Cancelled"}
+                              getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"}
                               index={index}
                         />
                       </td>
@@ -703,7 +699,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                           ? handleLoader()
                           : id.prdMessageSetupAt !== ""
                           ? id.prdCustomerGroupingAt === "" //not yet done
-                            ? id.cancelledAt !== "" || id.productBlocked === "Y"
+                            ? id.cancelledAt !== "" || id.productBlocked === "Y" || getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"
                               ? SetupButton({
                                   label: "Group L1",
                                   isDisabled: true,
@@ -722,7 +718,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                                     requestId: id.requestId,
                                   },
                                 })
-                            : id.cancelledAt !== "" || id.productBlocked === "Y"
+                            : id.cancelledAt !== "" || id.productBlocked === "Y" || getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"
                             ? handleChecks({ type: 2, disabled: true })
                             : handleChecks({
                                 type: 2,
@@ -752,7 +748,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                               id.layer === "1" ?
                               (id.prdPartnerGroupingAt === ""
                                 ? id.cancelledAt !== "" ||
-                                  id.productBlocked === "Y"
+                                  id.productBlocked === "Y" || getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"
                                   ? SetupButton({
                                       label: "Group L2",
                                       isDisabled: true,
@@ -772,7 +768,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                                       },
                                     })
                                 : id.cancelledAt !== "" ||
-                                id.productBlocked === "Y"
+                                id.productBlocked === "Y" ||  getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"
                               ? handleChecks({ type: 2, disabled: true })
                               : handleChecks({ type: 2,req: {productId: id.productId,partnerCode: platformApCode,requestId: id.requestId}, })) 
                                 //layer === 2 part
@@ -783,7 +779,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                                               id.prdCustomerGroupingAt !== ""
                                               ? id.prdPartnerGroupingAt === "" //not yet done
                                                 ? id.cancelledAt !== "" ||
-                                                id.productBlocked === "Y"
+                                                id.productBlocked === "Y" ||  getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"
                                             ? SetupButton({
                                     label: "Group L2",
                                     isDisabled: true,
@@ -803,7 +799,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                                     },
                                   })
                               : id.cancelledAt !== "" ||
-                                id.productBlocked === "Y"
+                                id.productBlocked === "Y" ||  getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"
                               ? handleChecks({ type: 3, disabled: true })
                               : handleChecks({ type: 3 })
                             : id.layer === "2" &&
@@ -860,7 +856,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                       </td>
                       {
                       id.status !== "Go Live" &&
-                      getEnrichmentIdData.status !== "Cancelled" && getEnrichmentIdData.status !== "Completed" ? (
+                      getEnrichmentIdData.status !== "Cancelled" && getEnrichmentIdData.status !== "Completed" && getEnrichmentIdData.status !== "Blocked" ? (
                         <td>
                           {id.status !== "No setup Required" ? (
                             id.cancelledAt === "" && (
@@ -958,7 +954,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                           )}
                         </td>
                       ) : (
-                        <td></td>
+                        <td className="px-5">&nbsp;</td>
                       )}
                     </tr>
                   );

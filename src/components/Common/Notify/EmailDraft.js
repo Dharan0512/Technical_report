@@ -16,7 +16,7 @@ import SkeletonLoading from "../SkeletonLoading";
 import CustomTextArea from "../FormFields/CustomTextArea";
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFileExcel, faFilePdf } from "@fortawesome/free-solid-svg-icons";
+import { faFile, faFileCsv, faFileExcel, faFilePdf } from "@fortawesome/free-solid-svg-icons";
 import {
   IconDownload,
   IconFileSearch,
@@ -110,9 +110,13 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     setSelectedFile(null);
   };
   // end
-
+  function getFileExtension(filePath) {
+    // Use the split method to get the part after the last dot
+    return filePath.split('.').pop();
+}
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files);
+    console.log("event change",event.target.files)
   };
 
   const handleAttachments = async () => {
@@ -170,8 +174,12 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
         return <FontAwesomeIcon icon={faFilePdf} size="md" color="#ff0000" />;
       case "xlsx":
         return <FontAwesomeIcon icon={faFileExcel} size="xl" color="#006400" />;
-      default:
+      case "csv":
+        return <FontAwesomeIcon icon={faFileCsv} size="xl" color="#006400" />;
+      case "png":
         return <IconFileTypePng />;
+      default:
+        return <FontAwesomeIcon icon={faFile} size="xl" color="#006400" />;
     }
   };
   function truncateText(text, maxLength) {
@@ -296,8 +304,8 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
 
           <Modal.Body className="p-0">
             <FileUploadWrapper>
-              <div className="d-flex justify-content-center">
-                <Form onSubmit={handleAttachments}>
+              <div className="d-flex justify-content-center" style={{cursor:"pointer"}}>
+                <Form onSubmit={handleAttachments} >
                     {selectedFile === null && (
                   <Row style={{width:"100"}}>
                       <label
@@ -329,7 +337,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                                 />
                               </span>
                             </div>
-                            <div className="mt-3">
+                            <div className="mt-3 hightlighter">
                               <b>
                                 <u>Click to Browse File</u>
                               </b>
@@ -361,7 +369,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                                   style={{ alignItems: "center" }}
                                 >
                                   <div className="col-auto">
-                                    {handleFileExtensionIcon("pdf")}
+                                    {handleFileExtensionIcon(getFileExtension(selectedFile[0].name || "file"))}
                                     <div
                                     className="top-0 end-0 me-1"
                                     style={{
@@ -713,6 +721,13 @@ const Wrapper = styled.div`
 //   }
 // `;
 const FileUploadWrapper = styled.div`
+ *{
+cursor:pointer;
+}
+.hightlighter > b > u:hover{
+  font-weight: 700;
+}
+
   input[type="file"] {
     display: none;
   }

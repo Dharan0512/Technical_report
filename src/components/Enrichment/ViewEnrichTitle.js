@@ -53,7 +53,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
 
   const handleAuditLinks = ()=>{
   setLogModal(true)
-  getAuditLogsEnrichmentRequest(id,"0-12")
+  getAuditLogsEnrichmentRequest(id,"0-11")
   console.log("auditLinks")
 }
  const handleCancel = ()=>{
@@ -62,7 +62,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
  const handleEmail = ()=>{
    setEmailLogModal(true)
   //  getEmailLogsEnrichmentRequest(id,"0-7")
-   getEmailLogsEnrichmentRequest({id,range:"0-12"})
+   getEmailLogsEnrichmentRequest({id,range:"0-11"})
  }
 
  const handleDeleteEnrichmentRequest = ()=>{

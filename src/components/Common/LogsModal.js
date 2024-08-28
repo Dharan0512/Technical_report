@@ -245,8 +245,8 @@ return (
                         </td>
                         <td>
                             <small>
-                                {data.event}
-                                {expandedRow === index ? data.event : truncateText(data.event, 20)}
+                                {/* {data.event} */}
+                                {expandedRow === index ? data.event : truncateText(data.event, 30)}
                             </small>
                         </td>
                         <td>
@@ -335,9 +335,9 @@ return (
            <div className="d-flex  justify-content-between pagination-ui">
             <div className='mb-3'  style={{ alignSelf: "flex-end" }}>
                   {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
-                    itemOffset + 8 >= enrichmentAuditLogList.count 
+                    itemOffset + 12 >= enrichmentAuditLogList.count 
                       ? enrichmentAuditLogList.count 
-                      : itemOffset + 8
+                      : itemOffset + 12
                   } of ${enrichmentAuditLogList.count || "loading..."} entries`}
                 </div>
 
@@ -379,9 +379,9 @@ return (
            <div className="d-flex  justify-content-between pagination-ui">
                 <div className='mb-3'  style={{ alignSelf: "flex-end" }}>
                   {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
-                    itemOffset + 8 >= enrichmentEmailLogList.count 
+                    itemOffset + 12 >= enrichmentEmailLogList.count 
                       ? enrichmentEmailLogList.count 
-                      : itemOffset + 8
+                      : itemOffset + 12 
                   } of ${enrichmentEmailLogList.count || "loading..."} entries`}
                 </div>
 
