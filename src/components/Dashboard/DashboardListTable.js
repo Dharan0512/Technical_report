@@ -1,5 +1,5 @@
 import React, {memo, useEffect, useState} from "react";
-import { Table,Button,Row,Col } from "react-bootstrap";
+import { Table,Button,Row,Col, Image } from "react-bootstrap";
 import TableHead from "../Common/Tables/TableHead";
 import { IconEdit, IconEye } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
@@ -100,7 +100,7 @@ const DashboardListTable = memo(({projectListURL})=>{
   };
   
   return(
-    <>
+    <div>
     <div className="d-flex flex-row filtertable justify-content-start">
       <div className="d-flex me-auto">
         <div className="filter-btn mt-4">
@@ -141,7 +141,7 @@ const DashboardListTable = memo(({projectListURL})=>{
                 return (
                   <td key={index} className="px-2" style={{ zIndex: 1 }}>
                     {index ===
-                      Math.floor(12 / 2) && (
+                      Math.floor(15 / 2) && (
                       <span>No Data Found</span>
                     )}
                   </td>
@@ -195,7 +195,7 @@ const DashboardListTable = memo(({projectListURL})=>{
                           <small>{!item.platform?"-":item.platform}</small>
                         </td>
                         <td className="text-center border-end">
-                          <small dangerouslySetInnerHTML={{ __html: handleCarrierIcon(item)}} />
+                          <small>{handleCarrierIcon(item)}</small>
                         </td>
                         <td className="text-center border-end" >
                           <small>{item.partner}</small>
@@ -286,7 +286,7 @@ const DashboardListTable = memo(({projectListURL})=>{
               </button>
             </div>
         </div>
-    </>
+    </div>
   )
 })
 

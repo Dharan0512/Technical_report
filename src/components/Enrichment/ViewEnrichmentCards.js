@@ -466,7 +466,7 @@ export const DataExtraction = ({ title }) => {
         setValidated(false);
         setIsLoading(true);
         const response = await axios.get(
-          `${process.env.REACT_APP_API_URL}api/apienrichment/codes/extraction`,
+          `${process.env.REACT_APP_API_URL}/api/apienrichment/codes/extraction`,
           {
             responseType: "blob", // Ensure response is treated as a blob
             params: {

@@ -15,6 +15,10 @@ import { getNextDate } from "../../../utils/formatedDates";
 import moment from "moment";
 import { toast } from "react-toastify";
 import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
+import cma from "../../../assets/images/carrierIcons/0001.png"
+import anl from "../../../assets/images/carrierIcons/0002.png"
+import apl from "../../../assets/images/carrierIcons/0011.png"
+import cnc from "../../../assets/images/carrierIcons/0015.png"
 const currentDomain = REDIRECTDOMAIN;
 const AUTOCLOSE = 3000;
 const errorNotify = (str) => {
@@ -270,11 +274,17 @@ const GanttChart = ({ data, context }) => {
     let countryDiv = "";
     let carrierSplit = task.carrier.split(",");
     let icons = {
-      "0001": `<img class="w-4 mah-4" src="https://niya.cma-cgm.com/images/logo/carrier-logo/icons/h25/0001.png" alt="0001">`,
-      "0002": `<img class="w-3 mah-4" src="https://niya.cma-cgm.com/images/logo/carrier-logo/icons/h25/0002.png" alt="0002">`,
-      "0011": `<img class="w-3 mah-4" src="https://niya.cma-cgm.com/images/logo/carrier-logo/icons/h25/0011.png" alt="0011">`,
-      "0015": `<img class="w-4 mah-4" src="https://niya.cma-cgm.com/images/logo/carrier-logo/icons/h25/0015.png" alt="0015">`,
+      "0001": `<img class="w-4 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0001.png" alt="0001">`,
+      "0002": `<img class="w-3 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0002.png" alt="0002">`,
+      "0011": `<img class="w-3 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0011.png" alt="0011">`,
+      "0015": `<img class="w-4 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0015.png" alt="0015">`,
     };
+  //   let icons= {
+  //   "0001": cma,
+  //   "0002": anl,
+  //   "0011": apl,
+  //   "0015": cnc,
+  // };
     const carrierResult = carrierSplit
       .map((value) => icons[value])
       .join("&nbsp");

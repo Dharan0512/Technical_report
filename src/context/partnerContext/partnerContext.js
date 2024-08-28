@@ -286,6 +286,9 @@ const PartnerProvider = ({ children }) => {
            data
           }
         })
+    setTimeout(()=>{
+      handleShowAlert()
+    },2000)
   }catch(error){
     const errorMsg = error.response.data;
     dispatch({
@@ -295,6 +298,9 @@ const PartnerProvider = ({ children }) => {
         errorMsg,
       },
     });
+    setTimeout(()=>{
+      handleShowAlert()
+    },2000)
   }
 }
 

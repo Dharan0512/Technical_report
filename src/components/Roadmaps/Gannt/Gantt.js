@@ -14,6 +14,10 @@ import data1 from "./data1.json";
 import { getNextDate } from "../../../utils/formatedDates";
 import moment from "moment";
 import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
+import cma from "../../../assets/images/carrierIcons/0001.png"
+import anl from "../../../assets/images/carrierIcons/0002.png"
+import apl from "../../../assets/images/carrierIcons/0011.png"
+import cnc from "../../../assets/images/carrierIcons/0015.png"
 const currentDomain = REDIRECTDOMAIN;
 
 const GanttChart = ({ data }) => {
@@ -251,6 +255,12 @@ const GanttChart = ({ data }) => {
       "0011": `<img class="w-3 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0011.png" alt="0011">`,
       "0015": `<img class="w-4 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0015.png" alt="0015">`,
     };
+  //   let icons= {
+  //   "0001": cma,
+  //   "0002": anl,
+  //   "0011": apl,
+  //   "0015": cnc,
+  // };
     const carrierResult = carrierSplit
       .map((value) => icons[value])
       .join("&nbsp");
