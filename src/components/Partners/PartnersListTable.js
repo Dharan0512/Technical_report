@@ -21,7 +21,6 @@ const PartnersListTable = () => {
   const totalCount = partnerDetailsListCount; 
   const pageSize = 25;
   const paginationRange = usePagination({totalCount,pageSize,currentPage})
-  console.log("paginationRange:",paginationRange,currentPage);
   const partnersHeaderConstant = [
     "Name",
     "Partner type",

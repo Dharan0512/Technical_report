@@ -249,7 +249,6 @@ const EnrichmentFilter2 = () => {
   };
 
   const handleChanges = (newValue, type) => {
-    console.log("newValue,", newValue, type);
     handleChangeFilter({
       value:
         type.action === "clear"

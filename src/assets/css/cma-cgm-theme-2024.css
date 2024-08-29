@@ -591,8 +591,9 @@ label.new-form{
     height: 84% !important;
     /* margin: 0 !important; */
     max-width: none !important;
-    width: 94vw !important;
-    margin: 30px 51px !important;
+    width: 82vw !important;
+    /* margin: 30px 51px !important; */
+    margin: 4% 10% !important;
 }
  .modal-mediumscreen.new-form {
   width: 100vw;
@@ -768,7 +769,7 @@ h2 {
     width: 95vw;
     max-width: 95%;
     height: 92%;
-    margin: 1% 50px;
+    margin: 1.8% 48px;
 }
 
 .modal-mediumscreen {
@@ -781,7 +782,7 @@ h2 {
     width: 95vw;
     max-width: 100%;
     height: 90%;
-    margin: 1% 50px;
+    margin: 2% 50px;
 }
 
 .offcanvas-comments {

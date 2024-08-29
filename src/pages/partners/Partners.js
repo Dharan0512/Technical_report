@@ -7,9 +7,10 @@ import PartnerFilter from '../../components/Partners/PartnerFilter'
 import { getUserId } from '../../components/Common/utils/localStorage'
 import PartnerInputFilter from '../../components/Partners/PartnerInputFilter'
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext'
+import OopsPage from '../../utils/OopsPage'
 const Partners = () => {
   const location = useLocation()
-  const {showAlert,isPartnerCreationLoading,setColor,segmentFilterSuggestionsList,getSegmentFilterList,projectsFilterQuery,handlePartnersChange,displayAllParntersList,categoryFilterSuggestionsList,getCategoriesFilterList,getPartnersFilterList,partnerFilterSuggestionsList} = usePartnerContext()
+  const {showAlert,isPartnerCreationLoading,setColor,segmentFilterSuggestionsList,getSegmentFilterList,projectsFilterQuery,handlePartnersChange,displayAllParntersList,categoryFilterSuggestionsList,getCategoriesFilterList,getPartnersFilterList,partnerFilterSuggestionsList,triggerPageNotFound} = usePartnerContext()
   const {handleDashboardQueryClear} = useDashboardContext()
   const partnerFilter = partnerFilterSuggestionsList.map((id)=>{return {value: id.name,label:id.name}})
   const categoriesFilter = categoryFilterSuggestionsList.map((id)=>{return {value:id.id,label:id.name}})
@@ -108,6 +109,11 @@ const Partners = () => {
       getPartnersFilterList({userId:getUserId()})
     }
   },[showAlert])
+  if(triggerPageNotFound){
+    return(
+      <OopsPage/>
+    )
+  }
   return (
     <>
     <Card className='mb-5 mt-3 px-3'>

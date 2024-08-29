@@ -1,16 +1,13 @@
 import React,{useContext, useMemo, useReducer} from "react"
-import axios from "axios";
 import serverHost from "../globalContext/appContext";
 import loginReducer from "../loginContext/loginReducer"
 import { login } from "../../api/login";
 import {
     CLEAR_ALERT,
-    DISPLAY_ALERT,
     LOGIN_USER_BEGIN,
     LOGIN_USER_SUCCESS,
     LOGIN_USER_ERROR,
     HANDLE_CHANGE,
-    LOGOUT_USER,
     LOGIN_CLEAR
 } from "./loginAction"
 import { RemoveUserFromLocalStorage } from "../../utils";
@@ -35,11 +32,11 @@ const axiosInstance = serverHost
 const LoginProvider = ({children})=>{
     const [state, dispatch] = useReducer(loginReducer, initialState);
 
-    const clearAlert = () => {
-        setTimeout(() => {
-            dispatch({ type: CLEAR_ALERT });
-        }, 3000);
-    };
+    // const clearAlert = () => {
+    //     setTimeout(() => {
+    //         dispatch({ type: CLEAR_ALERT });
+    //     }, 3000);
+    // };
 
     const handleChange = ({name, value})=>{
         dispatch({

@@ -11,8 +11,11 @@ import ProjectGanttChartUI from '../../components/Projects/ProjectGanttChartUI';
 import ProjectsFilter from '../../components/Projects/ProjectsFilter';
 import RoadmapFilters from '../../components/Roadmaps/RoadmapFilters';
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext';
+import { useProjectContext } from '../../context/projectContext/projectContext';
+import OopsPage from '../../utils/OopsPage';
 const ProjectGanttChart = () => {
   const {handleDashboardQueryClear} = useDashboardContext()
+  const {triggerPageNotFound} = useProjectContext()
     const createIcon= (
       <FontAwesomeIcon icon={faPlusSquare} style={{ color: "#ef343d" }} />
     );
@@ -25,6 +28,12 @@ const ProjectGanttChart = () => {
    useEffect(() => {
      handleDashboardQueryClear()
    },[]) 
+
+   if(triggerPageNotFound){
+    return(
+      <OopsPage/>
+    )
+  }
   return (
     <>
     <div>

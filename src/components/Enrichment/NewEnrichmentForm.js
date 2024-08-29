@@ -343,7 +343,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   };
 
   const handleChanges = (newValue, type) => {
-    console.log("handleChanges", newValue, type);
 
     handleChangeNewFormInput({
       value: type.action === "clear" ? "" : newValue.value,
@@ -373,7 +372,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   };
 
   const handlePlaformDetailsList = (query) => {
-    console.log("handlePlaformDetailsList", query);
     getPlatformDetails(query);
     // getPlatformDetailsWithName(query)
   };
@@ -383,7 +381,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   // };
 
   const handleObjChange = (obj, newValue, type) => {
-    console.log("handle Obj change name:", obj, newValue, type);
 
     const containSpecialChar = (inputValue) => {
       return /[ `!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~]/.test(inputValue);
@@ -457,7 +454,6 @@ const NewEnrichmentForm = ({ onClose }) => {
           setLoaCreationDate(newValue);
           break;
         case "platformName":
-          console.log("platformName...:",newValue)
           handlePlaformDetailsList(newValue);
           updatePlatform({ name: newValue.label });
             
@@ -481,7 +477,6 @@ const NewEnrichmentForm = ({ onClose }) => {
           // console.log("check platform Name",newValue,formData)
           break;
         case "platformBPCode":
-          console.log("platformBPCode...", newValue);
           handlePlaformDetailsList(newValue);
           updatePlatform({ name: newValue.value });
           setPlatformCodeLabel(newValue);
@@ -498,7 +493,6 @@ const NewEnrichmentForm = ({ onClose }) => {
           }
           break;
         case "platformDetails":
-          console.log("platformDetails...", newValue, type);
           break;
           // BUG:
         case "platformProductDetails": {
@@ -506,9 +500,6 @@ const NewEnrichmentForm = ({ onClose }) => {
             (item) => item.projectLead
           );
           const projectLeadValues = getProjectLead.join(",");
-          console.log("platformName label check",platformBPCode,
-            // platformName.label.match(/^.+?(?=\s\()/)[0],
-          )
           updateFormData({
             platform: {
               // name: newValue.name,
@@ -527,7 +518,6 @@ const NewEnrichmentForm = ({ onClose }) => {
               teams: "1001,1002",
             },
           });
-          console.log("check platform Name",newValue,formData,newValue.contacts.length > 0 ? newValue.contacts[0].email: "")
           break;
         }
         default:
@@ -632,7 +622,6 @@ const NewEnrichmentForm = ({ onClose }) => {
     return { value: id.partner.code, label: id.nameWithBpCode };
   });
   const ProjectPartnerSuggestionsBPCode = projectFilterPartnerCode.map((id) => {
-    console.log("find the value number partnerSuggestionsBpCode",id)
     return { value: id.partner.code, label: id.nameWithBpCode};
   });
 
@@ -646,7 +635,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   ];
 
   const handleAuthorizedApiRemove = (index)=>{
-    console.log("handleAuthorizedApiRemove",index,authorizedApi,platformInformationById?.authorizedApis)
     const updatedList = authorizedApi.filter(item=>item.id !== index);
     setAuthorizedApi(updatedList)
     setFormData((prevFormData) => ({ ...prevFormData, platform: { ...prevFormData.platform, products: updatedList } }));
@@ -718,7 +706,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   }, [inputBpValue, isProjectFilterLoading]);
 
   useEffect(() => {
-    console.log("call back check");
     if (isPlatformListLoading === false && platformDetailsCount > 0) {
       setExisitingFormModal(true);
       setNoProducts(false);
@@ -727,17 +714,10 @@ const NewEnrichmentForm = ({ onClose }) => {
       setViewPlatformProductsState(true);
     }
 
-    console.log(
-      "is the platform Details account check",
-      platformDetailsCount,
-      isPlatformListLoading,
-      isProductDetailLoading
-    );
     if (platformDetailsCount === 0 && isPlatformListLoading === false) {
       setNoProducts(true);
       setExisitingFormModal(false);
     }
-    console.log("formData", formData);
   }, [platformDetailsCount, isPlatformListLoading, isProductDetailLoading]);
 
   useEffect(() => {
@@ -750,14 +730,23 @@ const NewEnrichmentForm = ({ onClose }) => {
   }, [newEnrichmentRequestId]);
   useEffect(()=>{
     setAuthorizedApi(authorizedList)    
-    console.log("authorizedApi:",authorizedApi,authorizedList)
   },[authorizedList])
   return (
     <>
       <Modal
         show
         onHide={onClose}
-        style={{ height: "92%", width: "94vw" }}
+        style={{ 
+          height: "92%", width: "94vw",  
+          marginTop:"2% auto"
+          // display: "flex",
+          // justifyContent: "center",
+          // alignItems: "center",
+          // maxHeight: "99%",
+          // maxWidth: "99%",
+          // padding: "1%",
+          
+        }}
         // size=""
         fullscreen
         className="modal-fullscreen new-form"

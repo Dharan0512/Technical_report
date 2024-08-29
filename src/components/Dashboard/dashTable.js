@@ -86,7 +86,6 @@ const DashTable = ({
     let rangeStr = `${lowerBound}-${upperBound}`;
     setRange(rangeStr);
 
-      console.log("rangeValue",rangeStr) 
     setCurrentPage(newPage);
     fetchDataFromApi({ rangeValue: rangeStr });
   };
@@ -115,7 +114,6 @@ const DashTable = ({
 
 
 useEffect(() => {
-    console.log("dashboard dataList", paginationRange);
     setRange("0-49");
     setCurrentPage(1);
     setShowAllRows(false);

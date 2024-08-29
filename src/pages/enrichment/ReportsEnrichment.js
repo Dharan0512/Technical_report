@@ -5,9 +5,10 @@ import { Card } from 'react-bootstrap'
 import EnrichmentReports from '../../components/Enrichment/EnrichmentReports'
 import StaticHeader from '../../components/Common/Title/StaticHeader'
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext'
+import OopsPage from '../../utils/OopsPage'
 
 const ReportsEnrichment = () => {
-const {getEnrichmentTeams,getEnrichmentReportProduct,enrichmentFilterListOption} = useEnrichmentContext();
+const {triggerPageNotFound,getEnrichmentTeams,getEnrichmentReportProduct,enrichmentFilterListOption} = useEnrichmentContext();
 
 const {handleDashboardQueryClear} = useDashboardContext()
 
@@ -18,6 +19,12 @@ const {handleDashboardQueryClear} = useDashboardContext()
       getEnrichmentTeams()
       window.scrollTo(0, 0);
   },[])
+
+  if(triggerPageNotFound){
+    return(
+      <OopsPage/>
+    )
+  }
   return (
     <>
     <div className='d-flex'>

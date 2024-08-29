@@ -5,16 +5,12 @@ import {
   Routes,
   Route,
   Link,
-  BrowserRouter,
   useParams,
-  useSearchParams,
   useLocation,
   useNavigate,
-  Outlet,
   Navigate
   
 } from "react-router-dom";
-import CustomNav from "./components/Common/VerticalNav";
 // import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import WebFont from "webfontloader";
 
@@ -29,15 +25,15 @@ import "react-notifications-component/dist/theme.css";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import logo from "./assets/images/cmacgm-bluelogo.png";
 import niyaLogo from "./assets/images/logo-niya.png";
 import { useIdleTimer } from "react-idle-timer";
+
+import "./sidebar.css"
 
 import {
   IconArrowBadgeDownFilled,
   IconArrowBadgeUpFilled,
   IconBrandNetflix,
-  IconRoad,
   IconServer2,
   IconUsersGroup,
   IconCloudComputing,
@@ -52,20 +48,14 @@ import {
   Nav,
   Navbar,
   NavDropdown,
-  Card,
-  Container,
   Dropdown,
 } from "react-bootstrap";
 
 // Styles
-import "./assets/css/required-2023.css";
 import "./assets/css/cma-cgm-theme-2024.css";
 // import "./assets/css/cma-cgm-theme-2023.css";
 
 // Pages
-import ViewRoadmap from "./pages/roadmap/ViewRoadmap";
-import CreateRoadmapForm from "./pages/roadmap/CreateRoadmapForm";
-import RoadmapGanttChart from "./pages/roadmap/RoadmapGanttChart";
 import Enrichment from "./pages/enrichment/Enrichment";
 import Login from "./components/Common/Login";
 import ViewEnrichmentPage from "./pages/enrichment/ViewEnrichmentPage";
@@ -75,7 +65,6 @@ import { useLoginContext } from "./context/loginContext/loginContext";
 import { ProtectedRoute,roles } from "./routes";
 import { getLocalStorageItems } from "./components/Common/utils";
 import ReportsEnrichment from "./pages/enrichment/ReportsEnrichment";
-import { handleLeads } from "./components/Enrichment/utils";
 import ProjectGanttChart from "./pages/projects/ProjectGanttChart";
 import Partners from "./pages/partners/Partners";
 import CustomerOnboarding from "./pages/customerOnboarding/CustomerOnboarding";
@@ -640,13 +629,13 @@ const App = () => {
                 >
                   <NavDropdown.Item
                     as={Link}
-                    // to="/v2/b2b-onboarding"
+                    to="/v2/b2b-onboarding"
                     className={
                       location.pathname === "/v2/b2b-onboarding" ? "active" : ""
                     }
                     target="_blank"
                     // to="https://niya-uat.cma-cgm.com/b2b-onboarding"
-                    to={`https://${currentDomain}/b2b-onboarding`}
+                    // to={`https://${currentDomain}/b2b-onboarding`}
                   >
                     Manage Onboarding
                   </NavDropdown.Item>

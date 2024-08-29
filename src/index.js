@@ -2,7 +2,6 @@ import React,{Profiler} from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
 import App from "./App";
-import Apps from "./Apps";
 import reportWebVitals from "./reportWebVitals";
 import { AppProvider } from "./context/appContext";
 import { RoadmapProvider } from "./context/roadmapContext/roadmapContext";

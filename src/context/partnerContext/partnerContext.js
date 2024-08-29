@@ -1,7 +1,5 @@
 import React, { useContext, useMemo,useReducer } from "react";
 import partnerReducer from "./partnerReducer"
-import axios from "axios";
-import { commonfilterListApi } from "../../api/common";
 import { partnerFilterApi, partnersApi } from "../../api/partners/partners";
 import {
     GET_ALL_PARTNERS_LIST_BEGIN,
@@ -26,10 +24,14 @@ import {
     GET_PARTNER_FILTER_OPTIONS_ERROR,
     GET_PARTNER_FILTER_OPTIONS_SUCCESS,
     CLEAR_PARTNERS_LIST,
-    HANDLE_ALERT
+    HANDLE_ALERT,
+    ERR_NETWORK,
+    ERR_NETWORK_CLEAR,
+    ERR_NETWORK_SHOW
 } from "./partnerAction"
 import serverHost from "../globalContext/appContext";
 export const initialState = {
+  triggerPageNotFound: false,
    isPartnerListLoading: false, 
    isSuggestionListLoading: false,
    partnerDetailsList: [],
@@ -45,7 +47,7 @@ export const initialState = {
     setColor: "",
 };
 
-const localhostEnv = process.env.REACT_APP_API_URL;
+// const localhostEnv = process.env.REACT_APP_API_URL;
 // const localhost = "http://localhost:4000";
 // const axiosInstance = axios.create({ baseURL: localhostEnv });
 const axiosInstance = serverHost;
@@ -77,6 +79,12 @@ const PartnerProvider = ({ children }) => {
         })
       } 
     } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+        setTimeout(()=>{
+          dispatch({type: ERR_NETWORK_CLEAR})
+        },5000)
+      }else{
       // console.error("Error fetching enrichment request:", error);
       const errorMsg = error.response.data;
       dispatch({
@@ -86,7 +94,7 @@ const PartnerProvider = ({ children }) => {
           errorMsg,
         },
       });
-      
+    } 
     } 
   };
 
@@ -146,6 +154,9 @@ const PartnerProvider = ({ children }) => {
         })
       } 
     } catch (error) {
+            if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       // console.error("Error fetching enrichment request:", error);
       const errorMsg = error.response.data;
       dispatch({
@@ -155,7 +166,7 @@ const PartnerProvider = ({ children }) => {
           errorMsg,
         },
       });
-      
+    } 
     } 
   }
 
@@ -182,6 +193,9 @@ const PartnerProvider = ({ children }) => {
         })
       } 
     } catch (error) {
+            if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       // console.error("Error fetching enrichment request:", error);
       const errorMsg = error.response.data;
       dispatch({
@@ -191,7 +205,7 @@ const PartnerProvider = ({ children }) => {
           errorMsg,
         },
       });
-      
+    } 
     } 
   }
 
@@ -217,7 +231,9 @@ const PartnerProvider = ({ children }) => {
         })
       } 
     } catch (error) {
-      // console.error("Error fetching enrichment request:", error);
+           if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{ // console.error("Error fetching enrichment request:", error);
       const errorMsg = error.response.data;
       dispatch({
         type: GET_SEGMENT_FILTER_ERROR,
@@ -226,7 +242,7 @@ const PartnerProvider = ({ children }) => {
           errorMsg,
         },
       });
-      
+    } 
     } 
   }
 
@@ -256,6 +272,9 @@ const PartnerProvider = ({ children }) => {
         },2000)
       }
   }catch(error){
+          if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
     const errorMsg = error.response.data;
     dispatch({
       type: CREATE_NEW_PARTNER_ERROR,
@@ -268,6 +287,7 @@ const PartnerProvider = ({ children }) => {
       handleShowAlert()
     },2000)
   }
+}
 }
   const getParterSuggestionCreateForm = async(query={})=>{
       dispatch({
@@ -290,6 +310,9 @@ const PartnerProvider = ({ children }) => {
       handleShowAlert()
     },2000)
   }catch(error){
+          if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
     const errorMsg = error.response.data;
     dispatch({
       type: GET_PARTNER_FILTER_OPTIONS_ERROR,
@@ -302,6 +325,7 @@ const PartnerProvider = ({ children }) => {
       handleShowAlert()
     },2000)
   }
+}
 }
 
   const clearPartnerList = (action,value)=>{

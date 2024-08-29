@@ -66,7 +66,6 @@ const NewPartnerForm = ({onClose}) => {
     }
     // handle input function
     const handleInputChange=(e,action,meta)=>{
-        console.log("input change in partner",e,action.name,action,meta) 
         switch(action.name){
             case "BpCode":
                 setPartnerCodeInput(e)
@@ -95,7 +94,6 @@ const NewPartnerForm = ({onClose}) => {
        }
     }
     const handleFilterChange = (value,action)=>{
-        console.log("filter change in partner:",value,action.name);
         
         if(action.action === 'select-option' || action.action === "remove-value"){
             switch(action.name){
@@ -182,7 +180,6 @@ const NewPartnerForm = ({onClose}) => {
     }
 
     useEffect(()=>{
-        console.log("partnerAutoSuggestionList form:",partnerAutoSuggestionList)
         // once get the autoSuggestionsList.
         if(partnerAutoSuggestionList){
             if(partnerAutoSuggestionList?.category){
@@ -218,7 +215,6 @@ const NewPartnerForm = ({onClose}) => {
     },[partnerAutoSuggestionList])
 
     useEffect(()=>{
-        console.log("error msg",alertMsg)
         if(showAlert && !isPartnerCreationLoading && setColor === "red"){
             notifyError(alertMsg)
         }

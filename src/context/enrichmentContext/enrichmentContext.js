@@ -165,7 +165,11 @@ import {
   HANDLE_LOADER_INDEX_APPEND,
   HANDLE_LOADER_INDEX_REMOVE,
   HANDLE_COMPLETED_STATUS,
-  HANDLE_COMPLETED_FALSE_STATUS
+  HANDLE_COMPLETED_FALSE_STATUS,
+
+  ERR_NETWORK,
+  ERR_NETWORK_SHOW,
+  ERR_NETWORK_CLEAR,
 } from "./enrichmentAction";
 
 import enrichmentReducer from "./enrichmentReducer";
@@ -180,6 +184,7 @@ import serverHost from "../globalContext/appContext";
 
 export const initialState = {
   // main usage for headers,filter columns, edited context reducer
+  triggerPageNotFounds: false,
   viewEnrichmentColumn: {
     id: true,
     projectLeads: true,
@@ -335,6 +340,12 @@ const EnrichmentProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+        setTimeout(()=>{
+          dispatch({type: ERR_NETWORK_CLEAR})
+        },5000)
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_ALL_ENRICHMENT_REQUEST_ERROR,
@@ -343,6 +354,7 @@ const EnrichmentProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     } finally {
       // Clear the latest request reference
       if (controller === latestFilterRequest) {
@@ -483,7 +495,6 @@ const EnrichmentProvider = ({ children }) => {
   /*  Filters */
   const ProjectSearchFilter = async (query, type) => {
     dispatch({ type: GET_PROJECTLIST_FILTEROPTION_BEGIN });
-    console.log("searchFilter", query, type);
     try {
       if (type === "Platform") {
         const filterResponse = await axiosInstance.get(
@@ -542,6 +553,9 @@ const EnrichmentProvider = ({ children }) => {
         }
       }
     } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       dispatch({
         type: GET_PROJECTLIST_FILTEROPTION_ERROR,
         payload: {
@@ -552,6 +566,7 @@ const EnrichmentProvider = ({ children }) => {
       dispatch({
         type: GET_PROJECTLIST_FILTEROPTION_CLEAR,
       });
+    }
     }
   };
 
@@ -616,7 +631,14 @@ const EnrichmentProvider = ({ children }) => {
         },
       });
     } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      dispatch({
+        type: GET_ENRICHMENT_FILTER_OPTION_ERROR
+      })
     }
+  }
   };
 
   const getPlatformDetails = async (query) => {
@@ -845,6 +867,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 2000);
       }
     } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: CREATE_NEW_ENRICHMENT_REQ_ERROR,
@@ -854,6 +879,7 @@ const EnrichmentProvider = ({ children }) => {
         },
       });
       handleShowAlert();
+    }
     }
   };
 
@@ -871,7 +897,11 @@ const EnrichmentProvider = ({ children }) => {
         },
       });
     } catch (error) {
-      dispatch({ type: GET_ENRICHMENT_ID_DATA_ERROR });
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
+        dispatch({ type: GET_ENRICHMENT_ID_DATA_ERROR });
+      }
     }
   };
 
@@ -904,6 +934,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: CREATE_NEW_AP_CODE_ERROR,
@@ -915,7 +948,7 @@ const EnrichmentProvider = ({ children }) => {
       setTimeout(() => {
         handleShowAlert();
       }, 1000);
-
+    }
     }
   };
 
@@ -948,6 +981,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: EXISTING_AP_CODE_ERROR,
@@ -960,6 +996,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   // get AP code
@@ -985,6 +1022,9 @@ const EnrichmentProvider = ({ children }) => {
         });
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_AP_CODE_ERROR,
@@ -993,6 +1033,7 @@ const EnrichmentProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
   // clear APcode
@@ -1035,6 +1076,9 @@ const EnrichmentProvider = ({ children }) => {
         });
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response
         ? error.response.data
         : "server is unable to connect";
@@ -1044,6 +1088,7 @@ const EnrichmentProvider = ({ children }) => {
         payload: { ...state, errorMsg },
       });
     }
+  }
   };
 
   // clear Enrichment products
@@ -1058,7 +1103,6 @@ const EnrichmentProvider = ({ children }) => {
 
   // message setup api
   const messageSetupAPI = async (body) => {
-    console.log("messageSetup",body)
     try {
       // handleLoaderIndexAppend("selectedRowsIndex",body.index)
       dispatch({
@@ -1097,6 +1141,9 @@ const EnrichmentProvider = ({ children }) => {
       }
 
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: ACTIVATE_MESSAGE_SETUP_ERROR,
@@ -1107,6 +1154,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const getGroupingLevelExisitingList = async (query, range) => {
@@ -1133,6 +1181,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: GROUPL1_PRODUCTS_EXISTING_LIST_ERROR,
@@ -1141,6 +1192,7 @@ const EnrichmentProvider = ({ children }) => {
       setTimeout(() => {
         handleShowAlert();
       }, 1000);
+    }
     }
   };
 
@@ -1168,6 +1220,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DELETE_PRODUCTS_EXSITING_LIST_ERROR,
@@ -1177,6 +1232,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const deleteEnrichmentRequest = async (body,id)=>{
@@ -1203,6 +1259,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DELETE_ENRICHMENT_REQUEST_ERROR,
@@ -1211,6 +1270,7 @@ const EnrichmentProvider = ({ children }) => {
       setTimeout(() => {
         handleShowAlert();
       }, 1000);
+    }
     }
   }
 
@@ -1242,6 +1302,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 2000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: ENRICHMENT_PRODUCTS_BLOCK_ERROR,
@@ -1251,6 +1314,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 2000);
     }
+  }
   };
 
   const unblockEnrichProduct = async (body) => {
@@ -1277,6 +1341,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: ENRICHMENT_PRODUCTS_UNBLOCK_ERROR,
@@ -1286,6 +1353,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const cancelEnrichmentProduct = async (body) => {
@@ -1312,6 +1380,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: ENRICHMENT_PRODUCTS_CANCEL_ERROR,
@@ -1321,6 +1392,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const partnerCodesGroupingforCustomer = async (body) => {
@@ -1346,6 +1418,9 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       const errorStatus = error.response.status;
       dispatch({
@@ -1356,6 +1431,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const skipPartnerCodesGroupingforCustomer = async (body) => {
@@ -1382,6 +1458,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       // const errorStatus = error.response.status;
       dispatch({
@@ -1392,6 +1471,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const partnerCodesGroupingforPlatform = async (body) => {
@@ -1425,8 +1505,10 @@ const EnrichmentProvider = ({ children }) => {
         }, 0);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
-      const errorStatus = error.response.status;
       dispatch({
         type: PLATFORM_GROUPING_ERROR,
         payload: { ...state, errorMsg },
@@ -1435,6 +1517,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const GetPlatformDataLara = async (query, range) => {
@@ -1450,8 +1533,10 @@ const EnrichmentProvider = ({ children }) => {
         payload: { ...state, platformFilter },
       });
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
-      const errorStatus = error.response.status;
       dispatch({
         type: GET_LARA_PLATFORM_OPTION_ERROR,
         payload: { ...state, errorMsg },
@@ -1460,6 +1545,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const handleClearLaraPlatform = () => {
@@ -1479,6 +1565,9 @@ const EnrichmentProvider = ({ children }) => {
         payload: { ...state, productGroupOption },
       });
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: GET_PRODUCT_GROUP_OPTION_ERROR,
@@ -1488,10 +1577,10 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const retreiveFromProductGroupList = async (query, range = "0-7") => {
-    console.log("getRetrieveProductGroupList:",query)
     dispatch({ type: GET_PRODUCT_GROUP_LIST_BEGIN, payload: { ...state } });
     try {
       const groupOption = await axiosInstance.get(
@@ -1504,6 +1593,9 @@ const EnrichmentProvider = ({ children }) => {
         payload: { ...state, productGroupList },
       });
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: GET_PRODUCT_GROUP_LIST_ERROR,
@@ -1513,6 +1605,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const displayEnrichmentComments = async (id) => {
@@ -1527,6 +1620,9 @@ const EnrichmentProvider = ({ children }) => {
         payload: { ...state, comments },
       });
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: GET_ENRICHMENT_COMMENTS_ERROR,
@@ -1536,6 +1632,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const addEnrichmentComments = async (data) => {
@@ -1571,6 +1668,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 2000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: ADD_ENRICHMENT_COMMENTS_ERROR,
@@ -1581,6 +1681,7 @@ const EnrichmentProvider = ({ children }) => {
       });
       handleShowAlert();
     }
+  }
   };
 
   const editEnrichmentComments = async (body) => {
@@ -1608,6 +1709,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error;
       dispatch({
         type: UPDATE_ENRICHMENT_COMMENTS_ERROR,
@@ -1620,6 +1724,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const enrichmentExtractBpCodes = async (query) => {
@@ -1646,6 +1751,9 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       console.error("Error fetching in extract:", error.response);
       const errorMsg = error.response.data;
       dispatch({
@@ -1659,6 +1767,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const onHoldEnrichmentRequest = async (body) => {
@@ -1687,6 +1796,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: ONHOLD_ENRICHMENT_REQUEST_ERROR,
@@ -1699,6 +1811,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const unBlockEnrichmentRequest = async (body) => {
@@ -1727,6 +1840,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error;
       dispatch({
         type: UNBLOCK_ENRICHMENT_REQUEST_ERROR,
@@ -1739,6 +1855,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const cancelEnrichmentRequest = async (body) => {
@@ -1765,6 +1882,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: ENRICHMENT_REQUEST_CANCEL_ERROR,
@@ -1774,6 +1894,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
   const getAuditLogsEnrichmentRequest = async (id, range) => {
     try {
@@ -1799,6 +1920,9 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       console.error("Error fetching in extract:", error.response);
       const errorMsg = error.response.data;
       dispatch({
@@ -1812,6 +1936,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
   const getEmailLogsEnrichmentRequest = async ({ id, range }) => {
     const query = { mappedId: id, module: "API_ENRICHMENT" };
@@ -1840,6 +1965,9 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       console.error("Error fetching in extract:", error);
       let errorMsg;
       if(error.response.data){
@@ -1859,6 +1987,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const updateEnrichmentRequest = async (id, datas) => {
@@ -1889,6 +2018,9 @@ const EnrichmentProvider = ({ children }) => {
         }, 1000);
       }
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: UPDATE_ENRICHMENT_REQUEST_ERROR,
@@ -1901,6 +2033,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const getEnrichmentReportProduct = async ({ range }) => {
@@ -1927,6 +2060,9 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: GET_ENRICHMENT_REPORT_PRODUCT_ERROR,
@@ -1939,6 +2075,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const getEnrichmentTeams = async () => {
@@ -1964,6 +2101,9 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       console.error("report product 0:", error);
       const errorMsg = error.response.data;
       dispatch({
@@ -1977,6 +2117,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const sendNotification = async ({id}) => {
@@ -2002,7 +2143,9 @@ const EnrichmentProvider = ({ children }) => {
       //   handleShowAlert();
       // }, 1000);
     } catch (error) {
-
+   if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       console.error("report product 0:", error);
 
       const errorMsg = error.response.data;
@@ -2019,10 +2162,10 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   };
 
   const uploadNotifyAttachment = async (formData)=>{
-    console.log("uploadNotifyAttachment:",formData)
     try {
       dispatch({ type: UPLOAD_ATTACHMENT_BEGIN,payload: {...state,}});
 
@@ -2054,7 +2197,9 @@ const EnrichmentProvider = ({ children }) => {
       //   handleShowAlert();
       // }, 1000);
     } catch (error) {
-
+   if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       console.error("report product 0:", error);
 
       const errorMsg = error.response.data;
@@ -2071,6 +2216,7 @@ const EnrichmentProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }
+  }
   }
 
   const getPolPodNotifyAttachment = async (formData) => {
@@ -2090,6 +2236,9 @@ const EnrichmentProvider = ({ children }) => {
       });
     
   } catch (error) {
+       if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
     console.error("report product 0:", error);
 
     dispatch({
@@ -2104,6 +2253,7 @@ const EnrichmentProvider = ({ children }) => {
       handleShowAlert();
     }, 1000);
   }
+}
 };
 
   const getPolPodNotifyAttachmentWithOutFMC = async (formData) => {
@@ -2168,7 +2318,9 @@ const sendNotifyEmailDraft = async (query)=>{
         handleShowAlert();
       }, 1000);
     } catch (error) {
-
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       console.error("report product 0:", error);
 
       const errorMsg = error.response.data;
@@ -2185,6 +2337,7 @@ const sendNotifyEmailDraft = async (query)=>{
         handleShowAlert();
       }, 1000);
     }
+  }
 }
 
 
@@ -2198,7 +2351,6 @@ const sendNotifyEmailDraft = async (query)=>{
   }
 
   const updateEnrichmentProductsLayer = async (requestId,payload)=>{
-    console.log("updateEnrichmentProductsLayer payload:",payload)
        try {
       dispatch({
         type: UPDATE_PRODUCTS_GROUPING_LEVEL_BEGIN,
@@ -2234,6 +2386,9 @@ const sendNotifyEmailDraft = async (query)=>{
           handleLoaderFalse();
         }, 1000);
     } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: UPDATE_PRODUCTS_GROUPING_LEVEL_ERROR,
@@ -2247,18 +2402,17 @@ const sendNotifyEmailDraft = async (query)=>{
       }, 1000);
     } 
   }
+  }
 
   const handleLoaderFalse = ()=>{
     dispatch({type: HANDLE_LOADER_FALSE})
   }
 
   const handleLoaderIndexAppend = (indexState,value)=>{
-    console.log("indexState",indexState,value)
     dispatch({type: HANDLE_LOADER_INDEX_APPEND,payload:{[indexState]:value}})
     
   }
   const handleLoaderIndexRemove = (indexState,value)=>{
-    console.log("indexState",indexState,value)
     dispatch({type: HANDLE_LOADER_INDEX_REMOVE,payload:{[indexState]:value}})
     
   }

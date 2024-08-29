@@ -7,11 +7,12 @@ import ProductViewEnrichmentTables from "../../components/Enrichment/ProductView
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import { IconSquareRoundedArrowLeftFilled } from "@tabler/icons-react";
 import Comments from "../../components/Enrichment/Comments";
+import OopsPage from "../../utils/OopsPage";
 
 
 const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
-  const {handleCompletedTempStatus,handleEnrichmentProductsClear,displayEnrichmentComments,handleClearAllEnrichmentRequest,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress} = useEnrichmentContext()
+  const {handleCompletedTempStatus,handleEnrichmentProductsClear,displayEnrichmentComments,handleClearAllEnrichmentRequest,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress,triggerPageNotFound} = useEnrichmentContext()
   const {customerName,customerApCode} = getEnrichmentIdData
   // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{
@@ -31,6 +32,11 @@ const ViewEnrichmentPage = ({ ids }) => {
        // }
       }
   },[id,isPageLoad])
+  if(triggerPageNotFound){
+    return(
+      <OopsPage/>
+    )
+  }
   return (
     // list all the collections of components
     /*

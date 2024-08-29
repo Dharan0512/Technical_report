@@ -144,7 +144,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
       );
       setRequestId(req.requestId);
       setProductId(req.productId);
-      console.log("hk grouping",partnerCode,platformApCode,typeof platformApCode,partnerCode === platformApCode)
     } else {
         notify("Please wait for Customer details...", "red");
     }
@@ -183,7 +182,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
     const handleButtonClick =  () => {
       // setSelectedRow(index); // handle the selected row as array append the index in the array
       setSelectedRow((prevSelectedRows)=> [...prevSelectedRows, index])
-      console.log("selectedRowsIndex",selectedRowsIndex)
       switch (type) {
         case 1:
            handleMessageSetupAPI(req,index)
@@ -339,7 +337,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
             },
           }
         );
-        console.log("response data:", response.data);
         setIsFileDownload(true);
         setIsPolPodLoading(false);
       } catch (error) {
@@ -350,7 +347,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
         reader.onload = function () {
           const text = reader.result; // This will be the blob data as a string
 
-          console.log("Blob data:", text, JSON.parse(text));
           const jsonError = JSON.parse(text);
           notify(jsonError.errors[0], "red");
         };

@@ -7,9 +7,11 @@ import download from 'downloadjs'
 import html2canvas from 'html2canvas'
 import DashboardListTable from '../../components/Dashboard/DashboardListTable'
 import { useLocation } from 'react-router-dom'
+import OopsPage from "../../utils/OopsPage.js"
 const ViewDashboardListPage = ({dashAPIURL}) => {
   const location = useLocation();
   const {
+    triggerPageNotFound,
     handleDashboardQueryClear,
     getAllBacklogCount,
     getAllToBeStartedCount,
@@ -212,7 +214,6 @@ const [productSelectOption, setProductSelectOption] = useState(ProductSelectedFi
       parseInt(isYearFilter) === getCurrentYear() ? 
       `${formatDateString(new Date(), true)}` : `31 December ${isYearFilter}`}`
   );
-  console.log("isMonthFilter",parseInt(isYearFilter) === getCurrentYear() && isMonthFilter === getCurrentMonth(),parseInt(isYearFilter) === getCurrentYear(),isMonthFilter)
 
   const teamFilterOptions = teamsFilter;
   const typeFilterOptions = typeFilter;
@@ -228,7 +229,6 @@ const [productSelectOption, setProductSelectOption] = useState(ProductSelectedFi
     if (action.action === "select-option" || action.action === "remove-value") {
       switch (action.name) {
         case "Year":
-          console.log("year value",value,monthSelectOption,getCurrentMonth(),value.value === getCurrentYear() && monthSelectOption.label === getCurrentMonth(),value.value == getCurrentYear())
           setYearSelectOption(value);
           if(monthSelectOption){
             setPeriodText(
@@ -309,12 +309,6 @@ const [productSelectOption, setProductSelectOption] = useState(ProductSelectedFi
           break;
       }
     } else if (action.action === "clear") {
-      console.log("check month",getCurrentMonth(),parseInt(yearSelectOption.label),getCurrentYear(),parseInt(yearSelectOption.label) === getCurrentYear()) 
-      console.log(`Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
-                new Date(),
-                true
-              )}`
-            )
       switch (action.name) {
         case "Year":
           setYearSelectOption(null);
@@ -508,6 +502,13 @@ useEffect(() => {
     },0)
     
   },[dashboardListFilterQuery])
+
+  if(triggerPageNotFound){
+    return(
+      <OopsPage/>
+    )
+  }
+  
   return (
     <>
     <DashboardTitle

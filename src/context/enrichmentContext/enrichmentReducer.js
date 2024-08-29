@@ -203,6 +203,9 @@ import {
   ACTIVATE_MESSAGE_SETUP_SUCCESS,
   HANDLE_COMPLETED_FALSE_STATUS,
   HANDLE_COMPLETED_STATUS,
+  ERR_NETWORK,
+  ERR_NETWORK_SHOW,
+  ERR_NETWORK_CLEAR,
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -426,6 +429,15 @@ const enrichmentReducer = (state, action) => {
       teamFilterOption:action.payload.teamFilterOption,
       loaScopeFilterOption: action.payload.loaScopeOption,
       statusFilterOption: action.payload.statusOption,
+      triggerPageNotFound: false,
+    }
+  }
+
+  if(action.type === GET_ENRICHMENT_FILTER_OPTION_ERROR){
+  
+    return{
+      ...state,
+
     }
   }
 
@@ -584,7 +596,8 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
     isEnrichmentInfoLoading: false,
-      getEnrichmentIdData: action.payload.data
+      getEnrichmentIdData: action.payload.data,
+      triggerPageNotFound:false,
     }
   }
 
@@ -727,7 +740,6 @@ const enrichmentReducer = (state, action) => {
  }
 
  if(action.type === ACTIVATE_MESSAGE_SETUP_BEGIN){
-  console.log("Activate message reducer:",action.payload.index)
   return{
     ...state,
     setterLoader: true,
@@ -736,7 +748,6 @@ const enrichmentReducer = (state, action) => {
   }
  }
  if(action.type === ACTIVATE_MESSAGE_SETUP){
-  console.log("Activate message reducer 2:",action.payload.index,state.selectedRowsIndex)
   return{
     ...state,
     showAlert: true,
@@ -747,7 +758,6 @@ const enrichmentReducer = (state, action) => {
   }
  }
  if(action.type === ACTIVATE_MESSAGE_SETUP_SUCCESS){
-  console.log("Activate message reducer 2:",action.payload.index,state.selectedRowsIndex)
   return{
     ...state,
     selectedRowsIndex: state.selectedRowsIndex.filter(item=>item!==action.payload.index)
@@ -782,7 +792,6 @@ const enrichmentReducer = (state, action) => {
  }
 
  if(action.type === GROUPL1_PRODUCTS_EXISTING_LIST_ERROR){
-  console.log("errorMsg",action.payload.errorMsg)
   return{
     ...state,
     showAlert: true,
@@ -1602,7 +1611,6 @@ const enrichmentReducer = (state, action) => {
     }
   }
   if(action.type === UPDATE_PRODUCTS_GROUPING_LEVEL_SUCCESS){
-    console.log('success msg', action.payload.data)
     return{
       ...state,
       isUpdateProductsGroupingLevelLoading: true,
@@ -1624,7 +1632,6 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === UPDATE_PRODUCTS_GROUPING_LEVEL_ERROR){
-    console.log('error msg', action.payload.errorMsg)
     return{
       ...state,
       isUpdateProductsGroupingLevelLoading: false,
@@ -1647,7 +1654,6 @@ const enrichmentReducer = (state, action) => {
   if(action.type === HANDLE_LOADER_INDEX_APPEND){
     const key = Object.keys(action.payload)[0];
     const value = action.payload[key];
-    console.log('index loader value', key,value)
     return{
      ...state,
     //  [action.payload]: action.payload.value 
@@ -1655,7 +1661,6 @@ const enrichmentReducer = (state, action) => {
     }
   }
   if(action.type === HANDLE_LOADER_INDEX_REMOVE){
-    console.log('index loader decrease', action.payload)
        const key = Object.keys(action.payload)[0];
       const value = action.payload[key];
     return{
@@ -1665,6 +1670,25 @@ const enrichmentReducer = (state, action) => {
     }
   }
 
+  
+  if(ERR_NETWORK){
+      return{
+        ...state,
+        triggerPageNotFound: true 
+     }
+    }
+  if(ERR_NETWORK_SHOW){
+      return{
+        ...state,
+        triggerPageNotFound: true 
+      }
+ }
+  if(ERR_NETWORK_CLEAR){
+      return{
+        ...state,
+        triggerPageNotFound: false 
+      }
+ }
 };
 
 export default enrichmentReducer;

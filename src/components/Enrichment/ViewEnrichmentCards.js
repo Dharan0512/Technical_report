@@ -545,7 +545,6 @@ export const DataExtraction = ({ title }) => {
           reader.onload = function () {
             const text = reader.result; // This will be the blob data as a string
 
-            console.log("Blob data:", text, JSON.parse(text));
             const jsonError = JSON.parse(text);
             notify(jsonError.errors[0], "red");
           };
@@ -1019,7 +1018,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
             },
           }
         );
-        console.log("response data:", response.data);
         setIsFileDownload(true);
         setIsPolPodLoading(false);
       } catch (error) {
@@ -1030,7 +1028,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
         reader.onload = function () {
           const text = reader.result; // This will be the blob data as a string
 
-          console.log("Blob data:", text, JSON.parse(text));
           const jsonError = JSON.parse(text);
           notify(jsonError.errors[0], "red");
         };

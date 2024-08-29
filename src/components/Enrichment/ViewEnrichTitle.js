@@ -48,13 +48,11 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
   ]
   const handleOnHold = ()=>{
     setModal(true) 
-    console.log("onHold",id)
   }
 
   const handleAuditLinks = ()=>{
   setLogModal(true)
   getAuditLogsEnrichmentRequest(id,"0-11")
-  console.log("auditLinks")
 }
  const handleCancel = ()=>{
   setCancelModal(true)
@@ -73,7 +71,6 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
 
  const handleEmailLogBody = ()=>{
   const {id, subject, emailTo, sent, updatedAt} = enrichmentAuditLogList;
-  console.log("handleEmailLogBody",id, subject, emailTo, sent, updatedAt)
  }
  useEffect(()=>{},[getEnrichmentIdData])
   return (

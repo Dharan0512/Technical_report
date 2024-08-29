@@ -22,7 +22,6 @@ const EnrichmentFilter = () => {
     statusFilterOption,
     enrichmentFilterListOption,
     teamFilterOption,
-    enrichmentListQuery
   } = useEnrichmentContext();
   const today = new Date();
   const [valueFrom, onChangeFrom] = useState(new Date());

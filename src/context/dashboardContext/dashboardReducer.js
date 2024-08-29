@@ -133,6 +133,9 @@ import {
   HANDLE_LIST_FILTER_CHANGE_CLEAR,
   HANDLE_LIST_FILTER_CHANGE,
   HANDLE_FILTER_ALL,
+  ERR_NETWORK,
+  ERR_NETWORK_CLEAR,
+  ERR_NETWORK_SHOW,
 } from "./dashboardAction";
 
   
@@ -211,7 +214,6 @@ import {
     } 
 
     if(action.type === HANDLE_FILTER_ALL){
-      console.log("HANDLE_FILTER_ALL",action.payload)
       return {
         ...state,
         dashboardListFilterQuery: action.payload
@@ -575,6 +577,7 @@ import {
           newProjectsChartLoading: false,
           newProjectsChartX: xaxis,
           newProjectsChartY: yaxis,
+          triggerPageNotFound: false,
         };
       }
 
@@ -585,7 +588,8 @@ import {
           newProjectsChartX: [],
           newProjectsChartY: [],
           showAlert: true,
-          setColor: "red"
+          setColor: "red",
+          triggerPageNotFound: false,
         };
       }
 
@@ -644,7 +648,6 @@ import {
         // console.log("Result Data:", action.payload.data);
         // console.log("Result Array:", action.payload.data.result);
         
-        console.log("kpi dashboard deployed",action.payload.data)
         return {
           ...state,
           deployedListLoading: false,
@@ -682,7 +685,6 @@ import {
 
 
       if (action.type === DISPLAY_UPCOMINGDELIVERY_LIST) {
-        console.log("upcomming delivery list",action.payload.data)
         return {
           ...state,
           upCommingListLoading: false,
@@ -747,7 +749,8 @@ import {
         return {
           ...state,
           KPIBoxLoding: false,
-          teamsFilter: mapData
+          teamsFilter: mapData,
+          triggerPageNotFound:false,
         };
       }
 
@@ -755,6 +758,7 @@ import {
         return {
           ...state,
           KPIBoxLoding: false,
+          triggerPageNotFound:false,
           teamsFilter: [],
           showAlert: true,
           setColor: "red"
@@ -1170,6 +1174,18 @@ import {
           setColor: "red",
           alertMsg: ["Something went wrong"]
         };
+    }
+
+    if(ERR_NETWORK_SHOW){
+      return{
+        ...state,
+        triggerPageNotFound: true 
+      }
+    }
+    if(ERR_NETWORK){
+      return{
+        ...state
+     }
     }
   };
   

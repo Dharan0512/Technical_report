@@ -289,7 +289,6 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         const combinedArray = [...allIds, ...existingValue.split(",")]
         const uniqueArray = Array.from(new Set(combinedArray));
         let updatedValue = allIds.toString();
-        console.log('handleAllCheckBox', combinedArray,uniqueArray)
         if (existingValue) {
           updatedValue = `${existingValue},${updatedValue}`;
         }
@@ -318,14 +317,6 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     const [applicationValue, messageValue] = value.idValue;
     setProductGroup({ applicationValue, messageValue });
     setGroupingLayer(value.layer)
-    console.log(
-      "handleRetrieveFromProduct?",
-      value,
-      applicationValue,
-      messageValue,
-      value.layer === '2' ? displayCustomerAPCodeDetails.code : platformApCode,
-      platformApCode
-    );
     // console.log("handleRetrieveFromProduct?",value)
     retreiveFromProductGroupList(
       {
@@ -408,7 +399,6 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       const laraIds = laraPartnerData.map(partner=>partner.partnerDescription.code)
       const formIdsArray = formData.textarea.split(",");
       const allMapped = laraIds.every(id => formIdsArray.includes(id));
-      console.log("allIds:",laraIds,formIdsArray.length,allMapped)
       if(allMapped && formIdsArray.length > 1){
         setSelectAllCheckbox(true) 
       }else{

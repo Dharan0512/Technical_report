@@ -4,21 +4,16 @@
 import React, { useEffect, useState, useRef } from "react";
 import KpiBox from "../../components/Dashboard/kpiBox";
 import ColumnChart from "../../components/Dashboard/columnChart";
-import DashTable from "../../components/Dashboard/dashTable";
 import LineChart from "../../components/Dashboard/lineChart";
 import { useDashboardContext } from "../../context/dashboardContext/dashboardContext";
 import {
   Card,
-  Container,
   Row,
   Col,
   OverlayTrigger,
   Tooltip,
-  Button,
 } from "react-bootstrap";
 import DashFilter from "../../components/Dashboard/dashFilter";
-import FilterButton from "../../components/Dashboard/filterButton";
-import DownloadDashboardPNG from "../../components/Dashboard/downloadDashboardPNG";
 import download from "downloadjs";
 import html2canvas from "html2canvas";
 import {
@@ -39,10 +34,8 @@ import {
   IconTruckDelivery,
   IconInfoCircleFilled,
 } from "@tabler/icons-react";
-import SkeletonLoading from "../../components/Common/SkeletonLoading";
 import {
   formatDateString,
-  getCurrentDate,
   getCurrentMonth,
   getCurrentYear,
   getSelectedMonthLastDate,
@@ -50,6 +43,7 @@ import {
 import styled from "styled-components";
 import DashboardTitle from "../../components/Dashboard/DashboardTitle";
 import { Link } from "react-router-dom";
+import OopsPage from "../../utils/OopsPage";
 
 const ViewDashboardCopy = () => {
   //declarations
@@ -64,15 +58,15 @@ const ViewDashboardCopy = () => {
     getAllNewRequestCount,
     getAllUpcomingDeliveriesCount,
     getAllDeployedCount,
-    getBackLogCount,
-    getToBeStartedCount,
-    getInProgressCount,
-    getBlockedCount,
-    getCancelledCount,
-    getNoUpdateCount,
-    getNewRequestsCount,
-    getUpcomingDeliveriesCount,
-    getDeployedProjectsCount,
+    // getBackLogCount,
+    // getToBeStartedCount,
+    // getInProgressCount,
+    // getBlockedCount,
+    // getCancelledCount,
+    // getNoUpdateCount,
+    // getNewRequestsCount,
+    // getUpcomingDeliveriesCount,
+    // getDeployedProjectsCount,
     getBacklogProductWiseCount,
     getProjectsByMilestone,
     getBacklogMilestoneWise,
@@ -103,22 +97,6 @@ const ViewDashboardCopy = () => {
     newProjectsChartY,
     deployedChartX,
     deployedChartY,
-    D_PROJECTID,
-    D_TYPE,
-    D_PRODUCT,
-    D_PARTNER,
-    D_PLATFORM,
-    D_MILESTONE,
-    D_STATUS,
-    D_GOLIVEDATE,
-    U_PROJECTID,
-    U_TYPE,
-    U_PRODUCT,
-    U_PARTNER,
-    U_PLATFORM,
-    U_MILESTONE,
-    U_STATUS,
-    U_GOLIVEDATE,
     teamsFilter,
     productsFilter,
     typeFilter,
@@ -126,12 +104,12 @@ const ViewDashboardCopy = () => {
     segmentFilter,
     categoryFilter,
     // list data
-    deployedDashboardList,
-    upcommingDeliveriesList,
-    selectedYear,
-    dashAPIURL,
+    // deployedDashboardList,
+    // upcommingDeliveriesList,
+    // selectedYear,
+    // dashAPIURL,
     dashboardFilterQuery,
-    KPIBoxLoding,
+    // KPIBoxLoding,
     KPIBoxBackLogLoading,
 
     deployedChartLoading,
@@ -147,16 +125,17 @@ const ViewDashboardCopy = () => {
     deployedProjectsLoader,
     handleDashboardChange,
 
-    upcommingDeliveriesListCount,
-    deployedDashboardListCount,
-    KPIBoxListLoading,
-    deployedDashboardListTotalCount,
-    upcommingDeliveriesListTotalCount,
-    upCommingListLoading,
-    deployedListLoading,
+    // upcommingDeliveriesListCount,
+    // deployedDashboardListCount,
+    // KPIBoxListLoading,
+    // deployedDashboardListTotalCount,
+    // upcommingDeliveriesListTotalCount,
+    // upCommingListLoading,
+    // deployedListLoading,
     getAllInUATCount,
     inUATLoader,
     inUATCount,
+    triggerPageNotFound
   } = useDashboardContext();
 
   const captureRef = useRef(null);
@@ -187,7 +166,6 @@ const ViewDashboardCopy = () => {
   };
 
   //selected option for the filter
-  const [selectedOption, setSelectedOption] = useState(null);
   // filter state
   // const [periodText,setPeriodText] = useState(`Period from 01 January ${getCurrentYear()} until ${formatDateString(new Date(),true)}`)
   const [periodText, setPeriodText] = useState(
@@ -296,21 +274,10 @@ const ViewDashboardCopy = () => {
   //handle the filter changes
   const handleFilterChange = (value, action) => {
     // setSelectedOption(value);
-    console.log("handleFilterChange", value, action);
     handleDashboardChange(value, action);
     if (action.action === "select-option" || action.action === "remove-value") {
       switch (action.name) {
         case "Year":
-          console.log(
-            "Handle Team Select Option Year:",
-            value,
-            "action",
-            action,
-            "checkMonth",
-            monthSelectOption,
-            "checkIf",
-            value.label === getCurrentYear()
-          );
           setYearSelectOption(value);
           if(monthSelectOption){
             setPeriodText(
@@ -342,16 +309,6 @@ const ViewDashboardCopy = () => {
           break;
         case "Month":
           setMonthSelectOption(value);
-          console.log(
-            "Year Match",
-            yearSelectOption.value,
-            getCurrentYear(),
-            "Month match",
-            getCurrentMonth(),
-            value.label,
-            parseInt(yearSelectOption?.value) === getCurrentYear() &&
-              getCurrentMonth() === value.label
-          );
           if (
             parseInt(yearSelectOption?.value) === getCurrentYear() &&
             getCurrentMonth() === value?.label
@@ -478,34 +435,26 @@ const ViewDashboardCopy = () => {
     const filteredOptions = monthFilterOptions.filter(
       (option) => parseInt(option.value) <= currentMonth
     );
-    console.log("getCurrentYear", getCurrentYear(), typeof getCurrentYear());
     setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
   };
 
-  const handleFilterDisable = () => {
-    return (
-      KPIBoxBackLogLoading ||
-      toBeStartedLoader ||
-      inProgressLoader ||
-      blockedLoader ||
-      cancelledLoader ||
-      noUpdateLoader ||
-      newRequestLoader ||
-      upcomingDeliveryLoader ||
-      deployedProjectsLoader
-    );
-  };
+  // const handleFilterDisable = () => {
+  //   return (
+  //     KPIBoxBackLogLoading ||
+  //     toBeStartedLoader ||
+  //     inProgressLoader ||
+  //     blockedLoader ||
+  //     cancelledLoader ||
+  //     noUpdateLoader ||
+  //     newRequestLoader ||
+  //     upcomingDeliveryLoader ||
+  //     deployedProjectsLoader
+  //   );
+  // };
 
   const getTodayDate = formatDateString(new Date());
 
   //dashbaord list page
-  const handleBackLogProjectList = () => {
-  // Replace 'your-list-page-url' with the actual URL you want to open
-  const listPageUrl = "https://example.com/backlog-projects";
-  
-  // Open the list page in a new tab
-  window.open(listPageUrl, "_blank");
-};
 
 function objectToQueryString(obj) {
     // Create an array to hold key-value pairs
@@ -524,7 +473,6 @@ function objectToQueryString(obj) {
       const filteredOptions = monthFilterOptions.filter(
         (option) => parseInt(option.value) <= currentMonth
       );
-      console.log("filteredOptions", filteredOptions);
       setFilteredMonthOptions(filteredOptions);
     } else if (yearSelectOption?.value > getCurrentYear()) {
       setFilteredMonthOptions([]);
@@ -538,7 +486,6 @@ function objectToQueryString(obj) {
     const filteredOptions = monthFilterOptions.filter(
       (option) => parseInt(option.value) <= currentMonth
     );
-    console.log("getCurrentYear", getCurrentYear(), typeof getCurrentYear());
     setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
     handleFilterChange(
       { value: getCurrentYear(), label: getCurrentYear() },
@@ -578,68 +525,11 @@ function objectToQueryString(obj) {
     // }, [dashboardFilterQuery]);
   }, []);
 
+  if(triggerPageNotFound){
+    return <OopsPage/>
+  }
   return (
     <div ref={captureRef}>
-      {/* <Row className="Title & Buttons">
-        <Col>
-          <div
-            className="text-left"
-            style={{
-              paddingTop: "20px",
-              //marginBottom: "10px",
-              fontSize: "27px",
-              fontWeight: "bold",
-              marginTop: "5px",
-            }}
-          >
-            EDI Dashboard
-          </div>
-        </Col>
-
-        <Col>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              marginTop: "25px",
-              marginRight: "18px",
-            }}
-          >
-            <div style={{ marginRight: "12px" }}>
-              <FilterButton
-                initalFilterState={() => setFilterTriggerOnce(true)}
-              />
-            </div>
-            <div style={{ marginRight: "12px" }}>
-              <Button
-                variant="danger"
-                size="lg"
-                style={{ fontSize: "16px" }}
-                onClick={() => handleClearFilter()}
-                disabled={
-                  KPIBoxBackLogLoading ||
-                  toBeStartedLoader ||
-                  inProgressLoader ||
-                  blockedLoader ||
-                  cancelledLoader ||
-                  noUpdateLoader ||
-                  newRequestLoader ||
-                  upcomingDeliveryLoader ||
-                  deployedProjectsLoader
-                }
-              >
-                Clear
-              </Button>
-            </div>
-            <div>
-              <DownloadDashboardPNG
-                handleDownload={handleDownload}
-                loader={pngLoader}
-              />
-            </div>
-          </div>
-        </Col>
-      </Row> */}
       <DashboardTitle
       title={"EDI Dashboard"}
       setFilterTriggerOnce={setFilterTriggerOnce}

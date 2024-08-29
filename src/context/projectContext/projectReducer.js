@@ -10,6 +10,10 @@ import{
     GET_PROJECTLIST_OPTION,
     GET_PROJECTLIST_OPTION_ERROR,
 
+    ERR_NETWORK,
+    ERR_NETWORK_CLEAR,
+    ERR_NETWORK_SHOW,
+
 } from "./projectAction"
 
 
@@ -103,6 +107,26 @@ const projectReducer = (state, action)=>{
       isProjectListLoading: false 
     }
   }
+
+    
+  if(ERR_NETWORK){
+      return{
+        ...state,
+        triggerPageNotFound: true 
+     }
+    }
+  if(ERR_NETWORK_SHOW){
+      return{
+        ...state,
+        triggerPageNotFound: true 
+      }
+ }
+  if(ERR_NETWORK_CLEAR){
+      return{
+        ...state,
+        triggerPageNotFound: false 
+      }
+ }
 }
 
 

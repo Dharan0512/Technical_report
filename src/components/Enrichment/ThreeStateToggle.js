@@ -31,24 +31,20 @@ const ThreeStateToggle = ({productDetails,defaultValue,isAlreadyLevelFixedOrIsDi
           userId: getUserId(),
           layer: value.toString(),
         }).then((status)=>{
-          console.log("status :",status)
         });
       }else{
-        console.log("nothing to update!")
       }
     }, 300), // Adjust the debounce delay as necessary
     [productDetails]
   );
 
   const handleGroupingConfirmation = (value)=>{
-    console.log("grouping value:",value)
       if (value === 3) {
        debouncedUpdateEnrichment(value); 
       } else if(value === 1) {
 
        debouncedUpdateEnrichment(value); 
       }else{
-        console.log("nothing to update!")
       }
   }
 
@@ -80,7 +76,6 @@ const ThreeStateToggle = ({productDetails,defaultValue,isAlreadyLevelFixedOrIsDi
     }else{
       return ""
     }
-    console.log("handleSliderchange label click",value)
     }
   };
 

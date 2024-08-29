@@ -135,7 +135,9 @@ import {
 
   DISPLAY_DEPLOYEDPROJECTS_LIST_BEGIN,
   DISPLAY_DEPLOYEDPROJECTS_LIST_SUCCESS,
-  DISPLAY_DEPLOYEDPROJECTS_LIST_ERROR
+  DISPLAY_DEPLOYEDPROJECTS_LIST_ERROR,
+  ERR_NETWORK,
+  ERR_NETWORK_SHOW,
 } from "./dashboardAction.js"
 
 import dashboardReducer from "./dashboardReducer.js";
@@ -146,6 +148,7 @@ import serverHost from "../globalContext/appContext.js";
 export const initialState = {
   // main usage for headers,filter columns, edited context reducer
   //keep adding variables for each api
+  triggerPageNotFound: false,
   backLogCount: {},
   toBeStartedCount: {},
   inProgressCount: {},
@@ -236,7 +239,6 @@ const DashboardProvider = ({ children }) => {
 
 //  handleChange filter
   const handleDashboardChange = (value,action)=>{
-    console.log("handleDashboardChange value:",value,action)
     if(action.action === "select-option"){
       dispatch({
         type: HANDLE_FILTER_CHANGE,
@@ -299,7 +301,6 @@ const DashboardProvider = ({ children }) => {
 
   //replicate this bit as required
   const getAllBacklogCount = async (query = {}, range = "0-19") => {
-    console.log("Backlog Count Viewer", query, range);
     dispatch({
       type: DISPLAY_BACKLOG_COUNT_BEGIN,
       payload: { ...state },
@@ -312,7 +313,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_BACKLOG_COUNT,
         payload: {
@@ -322,6 +322,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_BACKLOG_COUNT_ERROR,
@@ -331,10 +334,10 @@ const DashboardProvider = ({ children }) => {
         },
       });
     }
+    }
   };
 
   const getAllToBeStartedCount = async (query = {}, range = "0-19") => {
-    console.log("To Be Started Count Viewer", query, range);
     dispatch({
       type: DISPLAY_TOBESTARTED_BEGIN,
       payload: { ...state },
@@ -347,7 +350,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_TOBESTARTED_COUNT,
         payload: {
@@ -357,6 +359,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_TOBESTARTED_ERROR,
@@ -366,10 +371,10 @@ const DashboardProvider = ({ children }) => {
         },
       });
     }
+    }
   };
 
   const getAllInProgressCount = async (query = {}, range = "0-19") => {
-    console.log("In Progress Viewer", query, range);
     dispatch({
       type: DISPLAY_INPROGRESS_BEGIN,
       payload: { ...state },
@@ -381,7 +386,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_INPROGRESS_COUNT,
         payload: {
@@ -391,6 +395,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_INPROGRESS_ERROR,
@@ -400,10 +407,10 @@ const DashboardProvider = ({ children }) => {
         },
       });
     }
+    }
   };
 
   const getAllBlockedCount = async (query = {}, range = "0-19") => {
-    console.log("Blocked Viewer", query, range);
     dispatch({
       type: DISPLAY_BLOCKED_BEGIN,//change here 
       payload: { ...state },
@@ -415,7 +422,6 @@ const DashboardProvider = ({ children }) => {
         { params: query || {}, crossdomain: true }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_BLOCKED_COUNT,//change here 
         payload: {
@@ -425,6 +431,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_BLOCKED_ERROR,//change here 
@@ -433,6 +442,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -457,6 +467,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_CANCELLED_ERROR,//change here 
@@ -465,6 +478,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -489,6 +503,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_NOUPDATE_ERROR,//change here 
@@ -497,6 +514,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -522,6 +540,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_NEWREQUESTS_ERROR,//change here 
@@ -530,6 +551,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -554,6 +576,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_INUAT_ERROR,//change here 
@@ -562,6 +587,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -586,6 +612,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_UPCOMINGDELIVERIES_ERROR,//change here 
@@ -594,6 +623,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -618,6 +648,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_DEPLOYEDPROJECTS_ERROR,//change here 
@@ -626,6 +659,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 // charts
@@ -649,6 +683,9 @@ const DashboardProvider = ({ children }) => {
         },
       });
     } catch (error) {
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response;
 
       dispatch({
@@ -658,6 +695,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -682,6 +720,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_BYMILESTONE_ERROR,//change here 
@@ -690,6 +731,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -713,15 +755,18 @@ const DashboardProvider = ({ children }) => {
         },
       });
     } catch (error) {
-      // console.error("Error fetching enrichment request:", error);
-      const errorMsg = error.response.data;
-      dispatch({
-        type: DISPLAY_NEWPROJECTS_ERROR,//change here 
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
+        const errorMsg = error.response.data;
+        dispatch({
+          type: DISPLAY_NEWPROJECTS_ERROR,//change here 
         payload: {
           ...state,
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -747,6 +792,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_DEPLOYEDCHART_ERROR,//change here 
@@ -755,6 +803,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -779,6 +828,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+       if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_DEPLOYEDLIST_ERROR,//change here 
@@ -787,6 +839,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -811,6 +864,9 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+       if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_UPCOMINGLIST_ERROR,//change here 
@@ -819,6 +875,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
 
 
@@ -845,6 +902,10 @@ const DashboardProvider = ({ children }) => {
         },
       });
     } catch (error) {
+
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response;
 
       dispatch({
@@ -854,6 +915,7 @@ const DashboardProvider = ({ children }) => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -878,6 +940,9 @@ const getTeamsFilter = async () => {
         },
       });
     } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
       const errorMsg = error.response;
 
       dispatch({
@@ -887,6 +952,7 @@ const getTeamsFilter = async () => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -911,6 +977,9 @@ const getTypeFilter = async () => {
         },
       });
     } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response;
 
       dispatch({
@@ -920,6 +989,7 @@ const getTypeFilter = async () => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -944,6 +1014,9 @@ const getChannelFilter = async () => {
         },
       });
     } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response;
 
       dispatch({
@@ -953,6 +1026,7 @@ const getChannelFilter = async () => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -977,6 +1051,9 @@ const getSegmentFilter = async () => {
         },
       });
     } catch (error) {
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response;
 
       dispatch({
@@ -986,6 +1063,7 @@ const getSegmentFilter = async () => {
           errorMsg,
         },
       });
+    }
     }
   };
 
@@ -1010,6 +1088,9 @@ const getSegmentFilter = async () => {
         },
       });
     } catch (error) {
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response;
 
       dispatch({
@@ -1020,10 +1101,10 @@ const getSegmentFilter = async () => {
         },
       });
     }
+    }
   };
 
   const getAllBacklogList = async (query = {}, range = "0-24") => {
-    console.log("Backlog Count Viewer", query, range);
     dispatch({
       type: DISPLAY_BACKLOG_LIST_BEGIN,
       payload: { ...state },
@@ -1036,7 +1117,6 @@ const getSegmentFilter = async () => {
         { params: query || {}, crossdomain: true, headers:{range:range} }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_BACKLOG_LIST,
         payload: {
@@ -1045,6 +1125,9 @@ const getSegmentFilter = async () => {
         },
       });
     } catch (error) {
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       // console.error("Error fetching enrichment request:", error);
       const errorMsg = error.response.data;
       dispatch({
@@ -1055,10 +1138,10 @@ const getSegmentFilter = async () => {
         },
       });
     }
+    }
   };
 
   const getAllToBeStartedList = async(query = {}, range = "0-25") => {
-    console.log("Backlog Count Viewer", query, range);
     dispatch({
       type: DISPLAY_TOBESTARTED_LIST_BEGIN,
       payload: { ...state },
@@ -1070,7 +1153,6 @@ const getSegmentFilter = async () => {
         { params: query || {}, crossdomain: true, headers:{range:range} }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_TOBESTARTED_LIST,
         payload: {
@@ -1080,6 +1162,9 @@ const getSegmentFilter = async () => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_TOBESTARTED_LIST_ERROR,
@@ -1089,10 +1174,10 @@ const getSegmentFilter = async () => {
         },
       });
     }
+    }
   }
 
   const getAllInProgressList = async(query = {}, range = "0-25") => {
-    console.log("Backlog Count Viewer", query, range);
     dispatch({
       type: DISPLAY_INPROGRESS_LIST_BEGIN,
       payload: { ...state },
@@ -1104,7 +1189,6 @@ const getSegmentFilter = async () => {
         { params: query || {}, crossdomain: true, headers:{range:range} }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_INPROGRESS_LIST,
         payload: {
@@ -1114,6 +1198,9 @@ const getSegmentFilter = async () => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_INPROGRESS_LIST_ERROR,
@@ -1123,10 +1210,10 @@ const getSegmentFilter = async () => {
         },
       });
     }
+    }
   }
 
   const getAllBlockedList = async(query = {}, range = "0-25") => {
-    console.log("Backlog Count Viewer", query, range);
     dispatch({
       type: DISPLAY_BLOCKED_LIST_BEGIN,
       payload: { ...state },
@@ -1138,7 +1225,6 @@ const getSegmentFilter = async () => {
         { params: query || {}, crossdomain: true, headers:{range:range} }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_BLOCKED_LIST,
         payload: {
@@ -1148,6 +1234,9 @@ const getSegmentFilter = async () => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_BLOCKED_LIST_ERROR,
@@ -1157,10 +1246,10 @@ const getSegmentFilter = async () => {
         },
       });
     }
+    }
   }
 
   const getAllInUATList = async(query = {}, range = "0-25") => {
-    console.log("Backlog Count Viewer", query, range);
     dispatch({
       type: DISPLAY_INUAT_LIST_BEGIN,
       payload: { ...state },
@@ -1172,7 +1261,6 @@ const getSegmentFilter = async () => {
         { params: query || {}, crossdomain: true, headers:{range:range} }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_INUAT_LIST,
         payload: {
@@ -1182,6 +1270,9 @@ const getSegmentFilter = async () => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_INUAT_LIST_ERROR,
@@ -1190,6 +1281,7 @@ const getSegmentFilter = async () => {
           errorMsg,
         },
       });
+    }
     }
   }
 
@@ -1205,7 +1297,6 @@ const getSegmentFilter = async () => {
         { params: query || {}, crossdomain: true, headers:{range:range} }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_CANCELLED_LIST,
         payload: {
@@ -1214,6 +1305,9 @@ const getSegmentFilter = async () => {
         },
       });
     } catch (error) {
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_CANCELLED_LIST_ERROR,
@@ -1222,6 +1316,7 @@ const getSegmentFilter = async () => {
           errorMsg,
         },
       });
+    }
     }
   }
 
@@ -1237,7 +1332,6 @@ const getSegmentFilter = async () => {
         { params: query || {}, crossdomain: true, headers:{range:range} }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_CANCELLED_LIST,
         payload: {
@@ -1247,6 +1341,9 @@ const getSegmentFilter = async () => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_CANCELLED_LIST_ERROR,
@@ -1255,6 +1352,7 @@ const getSegmentFilter = async () => {
           errorMsg,
         },
       });
+    }
     }
   }
 
@@ -1270,7 +1368,6 @@ const getSegmentFilter = async () => {
         { params: query || {}, crossdomain: true, headers:{range:range} }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_NEWREQUEST_LIST,
         payload: {
@@ -1280,6 +1377,9 @@ const getSegmentFilter = async () => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_NEWREQUEST_LIST_ERROR,
@@ -1288,6 +1388,7 @@ const getSegmentFilter = async () => {
           errorMsg,
         },
       });
+    }
     }
   }
 
@@ -1303,7 +1404,6 @@ const getSegmentFilter = async () => {
         { params: query || {}, crossdomain: true, headers:{range:range} }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_UPCOMINGDELIVERIES_LIST,
         payload: {
@@ -1313,6 +1413,9 @@ const getSegmentFilter = async () => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_UPCOMINGDELIVERIES_LIST_ERROR,
@@ -1321,6 +1424,7 @@ const getSegmentFilter = async () => {
           errorMsg,
         },
       });
+    }
     }
   }
   const getAllDeployedProjectsList = async(query = {}, range = "0-25") => {
@@ -1334,7 +1438,6 @@ const getSegmentFilter = async () => {
         { params: query || {}, crossdomain: true, headers:{range:range} }
       );
       let data = response.data;
-      console.log("response dashboard", data, query, range);
       dispatch({
         type: DISPLAY_DEPLOYEDPROJECTS_LIST_SUCCESS,
         payload: {
@@ -1344,6 +1447,9 @@ const getSegmentFilter = async () => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
+        if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       const errorMsg = error.response.data;
       dispatch({
         type: DISPLAY_DEPLOYEDPROJECTS_LIST_ERROR,
@@ -1352,6 +1458,7 @@ const getSegmentFilter = async () => {
           errorMsg,
         },
       });
+    }
     }
   }
 

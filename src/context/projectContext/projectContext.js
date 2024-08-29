@@ -1,5 +1,4 @@
 import React, { useContext, useReducer, useMemo } from "react";
-import axios from "axios";
 import {
     DISPLAY_ALL_PROJECT_DETAILS_BEGIN,
     DISPLAY_ALL_PROJECT_DETAILS,
@@ -12,6 +11,10 @@ import {
     GET_PROJECTLIST_OPTION,
     GET_PROJECTLIST_OPTION_ERROR,
 
+    ERR_NETWORK,
+    ERR_NETWORK_CLEAR,
+    ERR_NETWORK_SHOW
+
 } from "./projectAction";
 import projectReducer from "./projectReducer";
 import { projectApi } from "../../api/project";
@@ -20,6 +23,7 @@ import serverHost from "../globalContext/appContext";
 
 // initial state
 export const initialState = {
+    triggerPageNotFound:false,
     isListLoading: false,
     dataList: [],
     dataListCount: 0,
@@ -37,9 +41,9 @@ export const initialState = {
 
 }
 
-const localhost = "http://localhost:4000";
-const localhostEnv = process.env.REACT_APP_API_URL;
-const REACT_APP_API_URL = "http://10.30.99.160:4000/api";
+// const localhost = "http://localhost:4000";
+// const localhostEnv = process.env.REACT_APP_API_URL;
+// const REACT_APP_API_URL = "http://10.30.99.160:4000/api";
 // const axiosInstance = axios.create({ baseURL: localhostEnv });
 const axiosInstance = serverHost;
 
@@ -132,7 +136,7 @@ const ProjectProvider = ({children})=>{
       // const messageType = projectMessageType.data
       // const weather = projectWeather.data
       
-       const parentIdProducts = products.filter(obj => obj.hasOwnProperty('parentId')) 
+      //  const parentIdProducts = products.filter(obj => obj.hasOwnProperty('parentId')) 
       
       // console.log("filters context", roadmapStatuses.data,"product list",products)
       dispatch({
@@ -158,6 +162,14 @@ const ProjectProvider = ({children})=>{
       });
       
     } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+        setTimeout(()=>{
+          dispatch({type: ERR_NETWORK_CLEAR})
+        },5000)
+      }else{  
+        return
+      }
     }
   };
 
@@ -183,6 +195,9 @@ const ProjectProvider = ({children})=>{
         },
       });
     } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
       // console.error("Error fetching enrichment request:", error);
       const errorMsg = error.response.data;
       dispatch({
@@ -193,6 +208,7 @@ const ProjectProvider = ({children})=>{
         },
       });
     }
+  }
   };
 
 

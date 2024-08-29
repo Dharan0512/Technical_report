@@ -23,7 +23,10 @@ import {
   GET_PARTNER_FILTER_OPTIONS_ERROR,
 
   CLEAR_PARTNERS_LIST,
-  HANDLE_ALERT
+  HANDLE_ALERT,
+  ERR_NETWORK_CLEAR,
+  ERR_NETWORK_SHOW,
+  ERR_NETWORK
 } from "./partnerAction";
 const partnerReducer = (state, action) => {
 
@@ -212,6 +215,25 @@ const partnerReducer = (state, action) => {
       [key]: value,
     }
   }
+
+    if(ERR_NETWORK){
+      return{
+        ...state,
+        triggerPageNotFound: true 
+     }
+    }
+  if(ERR_NETWORK_SHOW){
+      return{
+        ...state,
+        triggerPageNotFound: true 
+      }
+ }
+  if(ERR_NETWORK_CLEAR){
+      return{
+        ...state,
+        triggerPageNotFound: false 
+      }
+ }
 };
 
 export default partnerReducer;

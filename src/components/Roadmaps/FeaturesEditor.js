@@ -88,12 +88,6 @@ const FeaturesEditor = ({ onClose, title, type}) => {
     // update status Submit logic
     if (type === "update" && htmlOutput.length > 10) {
       const updatedAt = finalDate;
-      console.log(
-        "UPDATE FORM SUBMISSON IS WORKING........",
-        type,
-        finalDate,
-        selectStatusId
-      );
       if (selectStatusId == null) {
         InfoAlert("Message", "Please select status");
       } else {

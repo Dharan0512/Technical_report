@@ -92,13 +92,11 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
     switch(str){
       // delete enrichment request
       case "deleteEnrichmentRequeset":
-        console.log("data for delete",formData)
         const body = {...data,reason:formData.deleteenrichmentrequesetedReason,reasonParty:formData.deleteenrichmentrequesetedReasonParty,updatedAt:formData.effectiveDate,userId:formData.userId}
         deleteEnrichmentRequest(body,id)
         break;
       // delete group level
       case "Delete":
-        console.log("data for delete existing list",formData,ids,getEnrichmentIdData,displayCustomerAPCodeDetails.code)
         if(formData.deleteedReason?.length > 9){
           deleteGroupLevelExistingList({...data,reason:formData.deleteedReason,apCode:ids.layer?getEnrichmentIdData.platformApCode:displayCustomerAPCodeDetails.code})
         }else{
@@ -106,18 +104,15 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
         }
         break; 
       case "Cancell": //cancel enrichment request
-        console.log("data for cancel",formData)
         cancelEnrichmentProduct(formData)
         break;
       case "Block":
-        console.log("data for block",data)
         blockEnrichmentProduct(formData)
         break;
       case "Unblock":
         unblockEnrichProduct(formData)
         break;
       case 'Blocked':
-        console.log("check the form Data for block reason:",formData)
         onHoldEnrichmentRequest({reasonParty:formData.blockededReasonParty,reason:formData.blockededReason,updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
         break;
       case 'Resume':
@@ -125,46 +120,38 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
         break;
       case 'CancelRequest':
         //cancelEnrichmentRequest 
-        console.log("cancel Request form data",formData,{reasonParty: formData.cancelrequestedReasonParty, reason: formData.cancelrequestedReason, userId: formData.userId, requestId: id,updatedAt:formData.effectiveDate})
         cancelEnrichmentRequest( {reasonParty: formData.cancelrequestedReasonParty, reason: formData.cancelrequestedReason, userId: parseInt(formData.userId), requestId: id,updatedAt:formData.effectiveDate} )
         break;
       default:
         break;
     }
-    console.log("stlr",str)
     // blockEnrichmentProduct()
   }
     const handleInputChange = (e) => { 
      const inputText = e.target.value;
      const charCount = inputText.length;
      if (inputText.length <= Number(limit)) {
-         console.log(e.target.name,e.target.value)
        setFormData({ ...formData, [e.target.name]: e.target.value });
        setCharCount(charCount);
        setLimitReached(false)
     } else {
-        console.log("limit is reached")
         setLimitReached(true)
     }
-    console.log("form Data:",formData,ids)
   };
   
   const handleSelectStatus = (e,label)=>{
-    console.log("select status",e,label)
     if(label.action === "clear" && e === null){
       // if()
       setFormData({...formData,[label.name]:""})
     }else{
       setFormData({...formData,[label.name]:e.value})
     }
-    console.log("form data:",formData,ids)
   }
 
   const handleFromDateInput = (e)=>{
     const date = formatDate(e.target.value)
     onChangeFrom((prev)=>e.target.value)
     setFormData({...formData,[e.target.name]:date})
-    console.log("value fromDateinput",date,e,formData)
   }
 
 useEffect(()=>{
@@ -176,7 +163,6 @@ useEffect(()=>{
       }
     }
     
-    console.log("check the form Data for block reason:",setColor)
 },[isPlatformGroupLoading,isLogLoading,isProductDetailLoading,isProductCancelLoading])
 
 useEffect(()=>{
@@ -187,7 +173,6 @@ useEffect(()=>{
         navigate("/v2/enrichment");
       }
     }
-    console.log("check layer prop",ids)
 },[isDeleteEnrichmentRequestLoading])
   return (
     <>
