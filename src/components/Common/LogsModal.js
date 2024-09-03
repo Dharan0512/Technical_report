@@ -60,8 +60,9 @@ const handlePageControlClick = (e) => {
 return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" fullscreen style={{ 
-          height: "98%", width: "94vw",  
-          marginTop:"2% auto"}}>
+          height: "98%", width: "100vw",  
+          marginTop:"2% auto", overflow: "hidden",
+          justifyContent:"center",display:'flex',alignItems:"center"}}>
         <ModalHeader title={title} onClose={onClose}/>
         <Modal.Body style={{width:"96%"}}>
           <div className='table-container' style={{background:"white"}}>
