@@ -27,7 +27,7 @@ const Description = ({
   return (
     <>
       {desc && descTitle ? (
-        <div className="mb-2">
+        <div className="mb-2 lh-lg">
           {icon ? icon : null}
           {<span dangerouslySetInnerHTML={{ __html: `&nbsp;${descTitle}` }} />}
           {flag ? (
@@ -49,7 +49,7 @@ const Description = ({
             </div>
           ) :  */}
           {/* ( */}
-            <div className="d-flex mb-2">
+            <div className="d-flex mb-2 lh-lg">
               <dt className={`col-${colsize}`}>{dt} :</dt>
               <dd className={`col-${12 - colsize}`}>
                 {cIcon ? (

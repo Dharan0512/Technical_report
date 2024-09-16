@@ -237,10 +237,10 @@ const EnrichmentTable = () => {
         </div>
       </div>
       <div className="row">
-        <div className="col-sm-12">
+        <div className="col-sm-12" style={{overflow:"hidden"}}>
           <Table
-            id="enrichTable"
-            className="table card-table table-vcenter table-hover table-responsive"
+            // id="enrichTable"
+            className="table card-table table-vcenter table-hover "
             role="grid"
             aria-describedby="ProjectsTable_info"
             cellPadding={0}
@@ -334,15 +334,17 @@ const EnrichmentTable = () => {
                           return (
                             <React.Fragment key={colIndex}>
                               <td
-                                className="text-center  border-end "
-                                data-bs-toggle="tooltip"
-                                data-bs-placement="top"
-                                title={`${data[column[0]]}`}
-                                style={{ position:'relative' }}
+                                className="text-item-center text-align border-end "
                               >
                                 <div
+                                  data-bs-toggle="tooltip"
+                                  data-bs-placement="top"
+                                  title={`${data[column[0]]}`}
+                                  style={{ position:'relative' }}
+                                >
+                                <div
                                   className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center"
-                                  style={{ zIndex: 0, position:'absolute',top:'10px' }}
+                                  style={{ zIndex: 0 }}
                                 >
                                   {handleLeads(data[column[0]].split(","), 0)}
                                   {/* <span
@@ -351,6 +353,7 @@ const EnrichmentTable = () => {
                                   >
                                     {`${data[column[0][0]]}`}
                                   </span> */}
+                                </div>
                                 </div>
                               </td>
                             </React.Fragment>
@@ -374,9 +377,14 @@ const EnrichmentTable = () => {
                                 style={{ position:'relative' }}
                               >
                                 <Link to={`/v2/enrichment/show/${data.id}`}>
+                                <div className="text-align-center text-center" style={{position:"absolute",top:"18px",left:"30%"}}>
                                   {/* <a href={`http://localhost:3000/enrichment/show/${data.id}`} target="_blank"> */}
-                                  <IconEye className="icon-eye mx-1" style={{zIndex:0,position:"absolute",top:"13px",right:"47px"}} />
+                                  <IconEye className="icon-eye mx-1" style={{zIndex:0,
+                                    position:"sticky",
+                                    top:"13px",
+                                    }} />
                                   {/* </a> */}
+                                </div>
                                 </Link>
                               </td>
                             </React.Fragment>

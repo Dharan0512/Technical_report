@@ -14,7 +14,7 @@ const PartnerInputFilter = ({
     const [isValid, setIsValid] = useState(true);
 
   return (
-    <Card className="mt-3" style={{ zIndex: 1 }}>
+    <div style={{ zIndex: 1 }}>
       <Row>
         <Col>
           <InputWrapper>
@@ -36,7 +36,7 @@ const PartnerInputFilter = ({
               </Form.Control.Feedback>
         </Col>
       </Row>
-    </Card>
+    </div>
   )
 }
 

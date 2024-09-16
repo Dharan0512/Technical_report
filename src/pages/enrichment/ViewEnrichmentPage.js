@@ -75,7 +75,7 @@ const ViewEnrichmentPage = ({ ids }) => {
         <div className="grid-4">
           <DataExtraction title={"DATA EXTRACTION"}/>
         </div>
-        <div className="grid-5" style={{display: "inline-grid"}}>
+        <div className="grid-5">
           {/* <EnrichmentInformationCard title={"PRODUCT DETAILS"} /> */}
           <ProductViewEnrichmentTables title={"PRODUCTS TO ENRICH"}/>
         </div>

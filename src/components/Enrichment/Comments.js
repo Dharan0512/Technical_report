@@ -91,7 +91,7 @@ const Comments = () => {
             show
             onHide={handleClose}
             placement="end"
-            style={{ zIndex: 100, marginTop: "3.7%", width: "734px",borderRadius: "0.325rem"}}
+            style={{ zIndex: 100, marginTop: "3.7%", width: "734px",borderRadius: "0.325rem" }}
             // backdrop="static"
           >
             <div style={{position:"absolute",top:"0px",left:"-35px",opacity: 1,transition: "left 2s ease-in-out 3s",
@@ -145,7 +145,7 @@ const Comments = () => {
                         <div className="loader"></div>
                       </div>
                     )}
-                    <div className="list-group list-group-flush list-group-hoverable mt-3">
+                    <div className="list-group list-group-flush list-group-hoverable mt-3 ">
                       {enrichmentCommentList.map((item, index) => {
                         const updateColor =
                           item.type === "STA"

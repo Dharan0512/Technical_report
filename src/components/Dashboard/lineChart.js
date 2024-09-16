@@ -13,18 +13,18 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor,loader=false})
       data: Yaxis ? Yaxis : []
     }],
     options: {
-      noData: {
-        text: loader ? `Loading...`:'No data available',
-        align: 'center',  
-        verticalAlign: 'middle',  
-        offsetX: 0,  
-        offsetY: 0,  
-        style: {  
-        color: "#000000",  
-          fontSize: '14px',  
-          fontFamily: "Helvetica"  
-        }  
-      },
+      // noData: {
+      //   text: loader ? `Processing...`:'No data available',
+      //   align: 'center',  
+      //   verticalAlign: 'middle',  
+      //   offsetX: 0,  
+      //   offsetY: 0,  
+      //   style: {  
+      //   color: "#000000",  
+      //     fontSize: '14px',  
+      //     fontFamily: "Helvetica"  
+      //   }  
+      // },
       chart: {
         background: bgColor?bgColor:"#ffff",
         height: '100px',
@@ -96,7 +96,9 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor,loader=false})
         }
       },
       zoom: {
-        enabled: false
+        enabled: true,
+        type: 'x', 
+        autoScaleYaxis: true,
       }
     }
   };

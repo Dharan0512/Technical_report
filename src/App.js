@@ -269,6 +269,7 @@ const App = () => {
   return (
     <>
       <div className="page" id="page" style={{ minHeight: "954px" }}>
+      {/* <div className="page" id="page"> */}
         {/* header */}
         <header
           className="navbar navbar-expand-md navbar-light d-print-none justify-content-between"
@@ -279,7 +280,7 @@ const App = () => {
             {/* <span className="niya-logo">
               <span className="navbar-brand-image">Niya</span>
             </span> */}
-            <h1 className="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3 index-1000">
+            <h1 className="navbar-brand navbar-brand-autodark d-none-navbar-horizontal index-1000">
               <a href="/v2/login">
                 <Image
                   src={niyaLogo}
@@ -301,7 +302,7 @@ const App = () => {
               </Dropdown.Toggle>
               <Dropdown.Menu
                 style={{ position: "relative", whiteSpace: "normal" }}
-                className="small-width"
+                // className="small-width"
               >
                 <Dropdown.Item
                   href="#"
@@ -629,13 +630,13 @@ const App = () => {
                 >
                   <NavDropdown.Item
                     as={Link}
-                    to="/v2/b2b-onboarding"
+                    // to="/v2/b2b-onboarding"
                     className={
                       location.pathname === "/v2/b2b-onboarding" ? "active" : ""
                     }
-                    target="_blank"
+                    target="_self"
                     // to="https://niya-uat.cma-cgm.com/b2b-onboarding"
-                    // to={`https://${currentDomain}/b2b-onboarding`}
+                    to={`https://${currentDomain}/b2b-onboarding`}
                   >
                     Manage Onboarding
                   </NavDropdown.Item>
@@ -645,8 +646,7 @@ const App = () => {
                     className={
                       location.pathname === "/v2/b2b-onboarding/show/new" ? "active" : ""
                     }
-                    target="_blank"
-                    // to="https://niya-uat.cma-cgm.com/b2b-onboarding/create"
+                    target="_self"
                     to={`https://${currentDomain}/b2b-onboarding/create`}
                   >
                     New Onboarding
@@ -786,7 +786,7 @@ const App = () => {
                   active={window.location.pathname === "/reports" ? true : false}
                   // to="https://niya-uat.cma-cgm.com/reports"
                   to={`https://${currentDomain}/reports`}
-                  target="_blank"
+                  target="_self"
                   // onClick={() => navigate('/login')}
                   >
                   <Icon24Hours />
@@ -802,7 +802,7 @@ const App = () => {
             <div id="page-content-wrapper">
               <div className="page-begin ">
                 <div className="row">
-                  <div className="col-md-9 col-lg-11 col-lg-offset-2">
+                  <div className="col-md-11 col-lg-11 col-lg-offset-2">
                     <Routes>
                       {/* enrichment route */}
                       <Route path="/v2" element={<Navigate to="/v2/dashboard" />} />

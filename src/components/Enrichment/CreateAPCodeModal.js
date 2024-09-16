@@ -43,7 +43,7 @@ const CreateAPCodeModal = ({ onClose, data }) => {
       <Modal
         show
         onHide={onClose}
-        style={{ marginTop: "80px", height: "100%", width: "100%" }}
+        style={{ display:"block",top:"65%",left:"50%",transform: "translate(-50%, -50%)",margin: "0 auto",height: "100%", width: "100%",alignItems:"center",justifyContent:"center" }}
         size="md"
       >
          <div class="d-flex mt-4 justify-content-between modal-head">

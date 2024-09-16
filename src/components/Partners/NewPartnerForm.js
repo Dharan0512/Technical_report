@@ -256,7 +256,7 @@ const NewPartnerForm = ({onClose}) => {
             </div>
             }
         <Form>
-            <Row>
+            <Row >
                 <Col>
                     <label for="Bpcode" className="new-form mb-0">Business Partner Code
                     <span style={{ color: "red" }}>&nbsp;*</span>
@@ -294,7 +294,7 @@ const NewPartnerForm = ({onClose}) => {
                     )} */}
                 </Col>
             </Row>
-            <Row className='mt-2'>
+            <Row className='mt-5'>
                 <Col>
                     <label for="UoCode" className="new-form mb-0">Ulitimate OwnerCode
                     {strategicSelection?.value === "Y" && (
@@ -338,7 +338,7 @@ const NewPartnerForm = ({onClose}) => {
                     )}
                 </Col>
             </Row>
-            <Row className='mt-2'>
+            <Row className='mt-5'>
                 <Col>
                     <label for="category" className="new-form mb-0">Category
                     <span style={{ color: "red" }}>&nbsp;*</span>
@@ -380,7 +380,7 @@ const NewPartnerForm = ({onClose}) => {
                     )}
                 </Col>
             </Row>
-            <Row className='mt-2'>
+            <Row className='mt-5'>
                 <Col>
                     <label for="geoScope" className="new-form mb-0">Geographical Scope
                         <span style={{ color: "red" }}>&nbsp;*</span>
@@ -437,7 +437,7 @@ const NewPartnerForm = ({onClose}) => {
                     />
                 </Col>
             </Row>
-            <div className='d-flex justify-content-center mt-3'>
+            <div className='d-flex justify-content-center mt-7'>
                 <Button size='xl' className='btn btn-lg btn-primary' onClick={handleCreatePartner}>
                     Create Partner
                     {isPartnerCreationLoading && <Spinner animation="border" variant="light" size="sm" className='ms-2'/>}

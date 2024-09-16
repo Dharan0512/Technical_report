@@ -160,42 +160,42 @@ const PartnersListTable = () => {
             {partnerDetailsList.map((item, index)=>{
                return(
                  <tr key={index}>
-                  <td className="border-end" 
+                  <td className="border-end text-center" 
                     data-bs-toggle="tooltip"
                     data-bs-placement="top"
                     title={`${item.name}`}
                   >
-                  <small>{item.name}</small>
+                  {item.name}
                   </td>
                   <td className="text-center border-end">
-                  <small>{item.partnerType}</small>
+                  {item.partnerType}
                   </td>
                   <td className="text-center border-end">
-                  <small>{item.category}</small>
+                  {item.category}
                   </td>
                   <td className="text-center border-end">
-                  <small>{!item.partnerCode ? "NA" : item.partnerCode}</small>
+                  {!item.partnerCode ? "NA" : item.partnerCode}
                   </td>
                   <td className="text-center border-end">
-                  <small>{!item.uoCode ? "NA" : item.uoCode }</small>
+                  {!item.uoCode ? "NA" : item.uoCode }
                   </td>
                   <td className="text-center border-end">
-                  <small>{item.segment}</small>
+                 {item.segment}
                   </td>
                   <td className="text-center border-end">
-                  <small className={`status ${item.gaFlag === 'Y' ? 'status-green': 'status-red'}`}>
+                  <span className={`status ${item.gaFlag === 'Y' ? 'status-green': 'status-red'}`}>
                     {item.gaFlag? item.gaFlag: "-"}  
-                  </small>
+                  </span>
                   </td>
                   <td className="text-center border-end">
-                  <small className={`status ${item.strategicAccount === 'Y' ? 'status-green': 'status-red'}`}>
+                  <span className={`status ${item.strategicAccount === 'Y' ? 'status-green': 'status-red'}`}>
                     {item.strategicAccount ? item.strategicAccount : "-"}  
-                  </small>
+                  </span>
                   </td>
                   <td className="text-center border-end">
-                     <small className={`status ${item.active === 'Y' ? 'status-green': 'status-red'}`}>
+                     <span className={`status ${item.active === 'Y' ? 'status-green': 'status-red'}`}>
                       {item.active}
-                     </small>
+                     </span>
                   </td>
                   <td className="text-center">
                     <Row>

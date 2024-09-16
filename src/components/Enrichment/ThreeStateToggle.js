@@ -9,6 +9,10 @@ import CustomModal from '../Common/Modal/CustomModal';
 import ModalHeader from '../Common/Modal/ModalHeader';
 import CustomModalBody from '../Common/Modal/CustomModalBody';
 const ThreeStateToggle = ({productDetails,defaultValue,isAlreadyLevelFixedOrIsDisabled,index}) => {
+  /*
+    updateEnrichmentProductsLayer API - to update the layer in niya DB
+
+  */
   const { updateEnrichmentProductsLayer,alertMsg,setColor,isUpdateProductsGroupingLevelLoading} = useEnrichmentContext();
   const [sliderValue, setSliderValue] = useState(defaultValue || 2);
   const [content, setContent] = useState("")
@@ -33,6 +37,7 @@ const ThreeStateToggle = ({productDetails,defaultValue,isAlreadyLevelFixedOrIsDi
         }).then((status)=>{
         });
       }else{
+        return ""
       }
     }, 300), // Adjust the debounce delay as necessary
     [productDetails]
@@ -50,17 +55,19 @@ const ThreeStateToggle = ({productDetails,defaultValue,isAlreadyLevelFixedOrIsDi
 
   const handleSliderChange = (event) => {
     const value = parseInt(event.target.value, 10);
-    setSliderValue(value);
-    if(value === 3){
-      setContent("Do you confirm to Customer & Platform Grouping?")
-      setConfimationModal(true)
-      setSliderValue(value);
-    }else if(value === 1){
-      setContent("Do you confirm to Only Platform Grouping?")
-      setConfimationModal(true)
-      setSliderValue(value);
-    }else{
+    if(value === 2){
       return ""
+    }else{
+      setSliderValue(value);
+      if(value === 3){
+        setContent("Do you confirm to Customer & Platform Grouping?")
+        setConfimationModal(true)
+        setSliderValue(value);
+      }else if(value === 1){
+        setContent("Do you confirm to Only Platform Grouping?")
+        setConfimationModal(true)
+        setSliderValue(value);
+      }
     }
   };
 

@@ -710,7 +710,7 @@ import {
         return {
             ...state,
             KPIBoxLoding: true,
-            productsFilter: {} 
+            productsFilter: []
         };
     }
     

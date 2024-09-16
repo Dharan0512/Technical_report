@@ -188,6 +188,7 @@ const ViewDashboardCopy = () => {
   const [isUATLogsHovered, setIsUATLogsHovered] = useState(false);
   const [isNoUpdateHovered, setNoUpdateHovered] = useState(false);
   const [isCancelledHovered, setCancelledHovered] = useState(false);
+  const mouseLeaveTimeout = useRef(null);
 
   const renderTooltip = ({ props, text }) => (
     <Tooltip id="button-tooltip" {...props}>
@@ -200,8 +201,14 @@ const ViewDashboardCopy = () => {
     setIsHovered(true);
   };
 
-  const handleMouseLeave = () => {
-    setIsHovered(false);
+  const handleMouseLeave = (event) => {
+    console.log("is mouse leaving check")
+    event.stopPropagation();
+    clearTimeout(mouseLeaveTimeout.current);
+    mouseLeaveTimeout.current = setTimeout(() => {
+        // setIsMouseLeft(true); // Trigger mouse leave event after verification
+        setIsHovered(false);
+    },100)  
   };
 
   const handleDeployMouseEnter = () => {
@@ -427,8 +434,8 @@ const ViewDashboardCopy = () => {
     getBacklogProductWiseCount({});
     getNewProjectsMonthWise({});
     getDeployedProjectsMonthWise({});
-    getDeployedProjectsList({});
-    getUpcomingDeliveriesList({});
+    // getDeployedProjectsList({});
+    // getUpcomingDeliveriesList({});
     getAllInUATCount({});
     setYearSelectOption(yearFilterOptions[yearFilterOptions.length-1]);
     const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
@@ -502,6 +509,7 @@ function objectToQueryString(obj) {
     getSegmentFilter();
     getCategoryFilter();
     window.scrollTo(0, 0);
+    console.log("productFilterOptions",productFilterOptions,productsFilter)
   }, []);
 
   //passing param in api?
@@ -519,8 +527,8 @@ function objectToQueryString(obj) {
     getBacklogProductWiseCount(dashboardFilterQuery);
     getNewProjectsMonthWise(dashboardFilterQuery);
     getDeployedProjectsMonthWise(dashboardFilterQuery);
-    getDeployedProjectsList(dashboardFilterQuery);
-    getUpcomingDeliveriesList(dashboardFilterQuery);
+    // getDeployedProjectsList(dashboardFilterQuery);
+    // getUpcomingDeliveriesList(dashboardFilterQuery);
     getAllInUATCount(dashboardFilterQuery);
     // }, [dashboardFilterQuery]);
   }, []);
@@ -655,6 +663,15 @@ function objectToQueryString(obj) {
           </Col>
         </Row>
         <GridLayout>
+           <OverlayTrigger
+              show={isHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+                text: `Projects with Estimated Start date in the selected period.`,
+              })}
+              trigger={["hover", "focus"]}
+            >
           <div
             className={`${
               isHovered ? "" : "highlight-before"
@@ -668,7 +685,7 @@ function objectToQueryString(obj) {
                 // search: `?filter=${objectToQueryString(dashboardFilterQuery)}`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_blank"
+              target="_self"
             >
             <KpiBox
               apiUrl={() => getAllNewRequestCount(dashboardFilterQuery)}
@@ -686,6 +703,7 @@ function objectToQueryString(obj) {
             />
             </Link>
           </div>
+          </OverlayTrigger>
           <div
             className={`box large ${
               isHovered ? "" : "highlight-before"
@@ -698,15 +716,7 @@ function objectToQueryString(obj) {
               <SkeletonLoading count={1} height={209} width={"100%"} baseColor={"white"} />
               </div>
               ):( */}
-            <OverlayTrigger
-              show={isHovered}
-              placement="bottom"
-              delay={{ show: 250, hide: 400 }}
-              overlay={renderTooltip({
-                text: `Projects with Estimated Start date in the selected period.`,
-              })}
-              trigger={["hover", "focus"]}
-            >
+           
               <Card className="px-1">
                 <div
                   style={{
@@ -731,9 +741,18 @@ function objectToQueryString(obj) {
                   />
                 </div>
               </Card>
-            </OverlayTrigger>
             {/* )} */}
           </div>
+           <OverlayTrigger
+              show={isDeployHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+                text: `Projects with "Go Live" in the selected period.`,
+              })}
+              trigger={["hover", "focus"]}
+            >
+
           <div
             className={`${
               isDeployHovered ? "" : "highlight-before"
@@ -746,7 +765,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/deployedprojects/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_blank"
+              target="_self"
             >
             <KpiBox
               apiUrl={() => getAllDeployedCount(dashboardFilterQuery)}
@@ -764,6 +783,7 @@ function objectToQueryString(obj) {
             />
             </Link>
           </div>
+          </OverlayTrigger>
 
           {/* {deployedChartLoading ? (
               <div className={`${isDeployHovered ? '' : 'highlight-before'} box large`}>
@@ -777,16 +797,6 @@ function objectToQueryString(obj) {
             onMouseEnter={handleDeployMouseEnter}
             onMouseLeave={handleDeployMouseLeave}
           >
-            <OverlayTrigger
-              show={isDeployHovered}
-              placement="bottom"
-              delay={{ show: 250, hide: 400 }}
-              overlay={renderTooltip({
-                text: `Projects with "Go Live" in the selected period.`,
-              })}
-              trigger={["hover", "focus"]}
-            >
-            
               <Card className="px-1">
                 <div
                   style={{
@@ -813,7 +823,6 @@ function objectToQueryString(obj) {
                   loader={deployedChartLoading}
                 />
               </Card>
-            </OverlayTrigger>
           </div>
           {/* )} */}
           <OverlayTrigger
@@ -837,7 +846,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/upcomingdeliveries/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_blank"
+              target="_self"
             >
               <KpiBox
                 apiUrl={() =>
@@ -881,7 +890,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/backlog/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_blank"
+              target="_self"
             >
             <KpiBox
               apiUrl={() => getAllBacklogCount(dashboardFilterQuery)}
@@ -912,7 +921,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/tobestarted/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_blank"
+              target="_self"
             >
               <KpiBox
                 apiUrl={() => getAllToBeStartedCount(dashboardFilterQuery)}
@@ -941,7 +950,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/inprogress/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_blank"
+              target="_self"
             >
             <KpiBox
               apiUrl={() => getAllInProgressCount(dashboardFilterQuery)}
@@ -970,7 +979,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/blocked/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_blank"
+              target="_self"
             >
             <KpiBox
               apiUrl={() => getAllBlockedCount(dashboardFilterQuery)}
@@ -1009,7 +1018,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/inuat/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_blank"
+              target="_self"
             >
               <KpiBox
                 apiUrl={() => getAllInUATCount(dashboardFilterQuery)}
@@ -1049,7 +1058,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/cancelled/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_blank"
+              target="_self"
             >
               <KpiBox
                 apiUrl={() => getAllCancelledCount(dashboardFilterQuery)}
@@ -1089,7 +1098,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/noupdate/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_blank"
+              target="_self"
             >
               <KpiBox
                 apiUrl={() => getAllNoUpdateCount(dashboardFilterQuery)}

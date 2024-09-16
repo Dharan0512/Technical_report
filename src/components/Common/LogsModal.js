@@ -202,7 +202,7 @@ return (
                       
             }}
             </Table> */}
-            <Table className='table table-bordered table-hover table-responsive' style={{
+            <Table className={`table ${isLogLoading ? "" : "table-bordered table-hover"} table-responsive`} style={{
     position: "relative",
     borderCollapse: "collapse",
     borderSpacing: 0,
@@ -217,7 +217,9 @@ return (
                         return (
                             <td key={index} className="text-center" style={{ zIndex: 1 }}>
                                 {index === Math.floor(header.length / 3) && (
-                                    <div className="loader"></div>
+                                    <div className="loader-container" style={{marginTop:"6%"}}>
+                                      <div className="loader"></div>
+                                    </div>
                                 )}
                             </td>
                         );
@@ -286,8 +288,10 @@ return (
                     {header.map((item, index) => {
                         return (
                             <td key={index} className="" style={{ zIndex: 1 }}>
-                                {index === Math.floor(header.length / 2) && (
-                                    <div className="loader"></div>
+                                {index === Math.floor(6 / 2) && (
+                                    <div className="loader-container">
+                                      <div className="loader"></div>
+                                    </div>
                                 )}
                             </td>
                         );

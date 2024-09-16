@@ -116,7 +116,7 @@ const Partners = () => {
   }
   return (
     <>
-    <Card className='mb-5 mt-3 px-3'>
+    <Card className='mb-5 mt-3 px-3 pt-3 pb-3'>
         {/* <Container> */}
           <Row className="Filters">
             <Col>

@@ -6,13 +6,13 @@ import {toast} from 'react-toastify'
 import { useEmailValidator } from '../../utils/validators/index';
 import "../../assets/css/Home/login.css"
 import { useLoginContext } from '../../context/loginContext/loginContext'
-import useIdleTimeout from '../../CustomHooks/useIdleTimeout'
 const AUTOCLOSE = 3000;
 const notifyError = (str)=>{toast.error(str,{position: "top-center",theme:"colored",autoClose: AUTOCLOSE})}
 const Login = () => {
 
   const [values, setValues] = useState({username: "",password: ""});
   const { isValid } = useEmailValidator(values.username);
+  const isAuth = localStorage.getItem("auth");
   const [email, setEmail] = useState('');
   const [isValidEmail, setIsValidEmail] = useState(false);
   const [errorMessages, setErrorMessages] = useState({});
@@ -69,9 +69,9 @@ const Login = () => {
 
 
   const renderForm = (
-    <div className='form'>
+    <div className='form_container rounded bg-white'>
         <Form onSubmit={handleSubmit}>
-            <div className='input-container'>
+            <div className='input-container mt-6'>
                 <label htmlFor='emailaddress'>Email address</label>
                 <input className='form-control' type="text" name='username' placeholder='enter email' onChange={handleChanges} value={values.username} required/>
                 {renderErrorMessage("uname")}
@@ -80,7 +80,7 @@ const Login = () => {
                   {(!isValid && !isLogedIn && isSubmitted) && <div className='error'>Invalid email format.{isLogedIn ?"true":"false"}</div>}
                   {/* {!isLogedIn&& <div className='error'>Invalid email format.{isLogedIn?"true":"false"}</div>} */}
             </div>
-            <div className='input-container'>
+            <div className='input-container mt-3'>
                 <label htmlFor="password" >Password</label>
                 <input className='form-control' type="password" name='password' placeholder='enter password' onChange={handleChanges} value={values.password} required />
                 {renderErrorMessage("pass")}
@@ -113,7 +113,6 @@ const Login = () => {
         localStorage.setItem("userDetails",JSON.stringify(userDetails))
       }
       if(showAlert && !isLogedIn){
-        console.log("login alertText",alertText)
         // notify(alertText);
         notifyError(alertText)
       }
@@ -123,12 +122,14 @@ const Login = () => {
       // }
   },[alertText,showAlert])
 
+  isAuth === "Active" && navigate("/v2/dashboard")
+
   return (
     <>
     <div className="app">
       <div className="login-form">
-        <Row className='px-5'>
-          <div className="title">Login to your account</div>
+        <Row className='px-5 mb-3'>
+          <h3 className="title">Login to your account</h3>
         </Row>
         {isSubmitted && isValid && isLogedIn ?  navigate("/v2/dashboard") : renderForm}
       </div>

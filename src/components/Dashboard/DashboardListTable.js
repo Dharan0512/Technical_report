@@ -150,8 +150,8 @@ const DashboardListTable = memo(({projectListURL})=>{
             </tr>
           </tbody> ) :(
             <tbody id="renderTable">
-                {getDashboardListData.map((item,index)=>{
-                    const isExpanded = expandedRows.includes(item.title);
+                {getDashboardListData && getDashboardListData.map((item,index)=>{
+                    const isExpanded = item && expandedRows.includes(item.title);
                     return(
                         <tr key={index}  onClick={() => handleRowClick(item.title)}>
                         <td

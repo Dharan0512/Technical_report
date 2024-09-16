@@ -20,7 +20,6 @@ import {
   IconClipboard,
 } from "@tabler/icons-react";
 import Select from "react-select";
-import AsyncSelect from "react-select/async";
 
 import {
   getCurrentDate,
@@ -32,6 +31,7 @@ import { toast } from "react-toastify";
 import SkeletonLoading from "../Common/SkeletonLoading";
 import { getUserId } from "../Common/utils/localStorage";
 import { REDIRECTDOMAIN } from "../../context/globalContext/redirectContext";
+import { PartnerFormField } from "../Common/FormFields";
 const currentDomain = REDIRECTDOMAIN;
 const NewEnrichmentForm = ({ onClose }) => {
   const {
@@ -806,7 +806,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                 <Row>
                   <Col>
                     <Form.Group>
-                      <Select
+                      {/* <Select
                         // onChange={(newValue, type) => handleChanges(newValue, type)}
                         onChange={(newValue, type) =>
                           handleObjChange("name", newValue, type)
@@ -841,8 +841,20 @@ const NewEnrichmentForm = ({ onClose }) => {
                             )
                           );
                         }}
+                      /> */}
+                      <PartnerFormField
+                        handleObjChange={handleObjChange}
+                        handleApiType={handleApiType}
+                        suggestions={suggestions}
+                        value={nameLabel} 
+                        placeholder={"Search.."}
+                        name={"customerName"}
+                        isSearchable={true}
+                        isClearable={true}
+                        required={true}
+                        customStyles={customStyles}
+                        redirectUrl={`https://${currentDomain}/v2/partners/show/new`}
                       />
-
                       {/* <AsyncSelect
                         onChange={(newValue, type) =>
                           handleObjChange("name", newValue, type)
@@ -969,9 +981,9 @@ const NewEnrichmentForm = ({ onClose }) => {
                       required
                       menuPlacement="top"
                       styles={customStyles}
-                      components={{
-                        DropdownIndicator: DropdownIndicatorCustoms,
-                      }}
+                      // components={{
+                      //   DropdownIndicator: DropdownIndicatorCustoms,
+                      // }}
                     />
                     {validated.loaDetailsScope &&
                       !formData.loaDetails.scope &&

@@ -1,6 +1,6 @@
 
 .app {
-  font-family: sans-serif;
+  font-family: 'Roboto',sans-serif;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,7 +12,7 @@
   /* background-color: #f8f9fd; */
 }
 
-/* .app {
+/* .app 
 
   --s: 200px; 
   --c1: #b2b2b2;
@@ -33,11 +33,11 @@ height: 200%;
 
 } */
 
+
 input[type="text"],
 input[type="password"] {
   height: 30px;
   border: 1px solid rgba(0, 0, 0, 0.2);
-  margin-top: 0.4rem;
   border-color: #04246a;
 }
 

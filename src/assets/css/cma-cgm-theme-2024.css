@@ -92,6 +92,8 @@
   --theme-blue-table-head: #6b7790;
 
   /* table */
+  --table-background-clr: #c4d6fff6;
+  --table-primary-clr: #04246A;
 }
 
 body {
@@ -102,7 +104,20 @@ body {
   font-weight: normal;
   width: 100% !important;
   flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  min-height: 100vh;
   /* overflow: -moz-hidden-unscrollable !important; */
+}
+
+ p,small {
+    overflow-wrap: break-word;
+  }
+
+html {
+  -moz-text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
 }
 
 *::-webkit-scrollbar-track {
@@ -225,8 +240,8 @@ a:hover {
 .markdown > table thead th {
   font-size: 0.75rem;
   /* background-color: #C4D6FF; */
-  background-color:#c4d6fff6;
-  color: #04246A;
+  background-color:var(--table-background-clr);
+  color: var(--table-primary-clr);
 }
 
 
@@ -293,7 +308,13 @@ a:hover {
 }
 
 .table thead th{
-  line-height: 2rem
+  line-height: 2rem;
+  text-align: center;
+}
+
+.table > tbody, .markdown > table > tbody {
+    vertical-align: inherit;
+    background-color: white;
 }
 
 
@@ -595,12 +616,12 @@ label.new-form{
     /* margin: 30px 51px !important; */
     margin: 4% 10% !important;
 }
- .modal-mediumscreen.new-form {
+ /* .modal-mediumscreen.new-form {
   width: 100vw;
   max-width: none !important;
   height: 76vh;
   margin: 4% 2%;
-}
+} */
 }
 
 /* .modal-fullscreen.new-form {
@@ -639,6 +660,7 @@ tr.collapse.in {
   background: linear-gradient(to bottom right, white 30%, #93B3ff 100%);
   border-bottom-left-radius: 10px;
   border-bottom-right-radius: 10px;
+  margin-top: 1rem;
 }
 
 .title-align{
@@ -647,6 +669,15 @@ tr.collapse.in {
 
 h2 {
   margin: 0;
+}
+
+h3.title{
+  margin: 0;
+}
+
+.input-container > label{
+  /* margin-bottom: 0.5rem; */
+  gap:0px;
 }
 
 .titles {
@@ -677,12 +708,13 @@ h2 {
 
 .grid-container{
   display: grid;
-  gap: 0.7rem;
-  grid-template-rows: repeat(3,7fr);
+  /* gap: 0.7rem; */
+  grid-template-rows: repeat(4,7fr);
   grid-template-columns: 2.5fr 3fr 3fr;
   /* grid-template-rows: 1fr 1fr 1fr 1fr; */
-  margin-top: 1.10rem;
+  margin-top: 0.5rem;
   justify-items: stretch;
+  column-gap: 1rem;
 }
 
 .grid-1{
@@ -751,9 +783,7 @@ h2 {
 }
 .icon-eye:hover,.icon-eye:focus{
   color: darkblue;
-  width: 30px;
-  height: 30px;
-  
+  transform: scale(1.2);  
 }
 
 .dropdown-item.small-width {
@@ -1028,6 +1058,41 @@ h2 {
   margin: 0 auto;
 }
 
+
+/* custom scrollbar for enrichment products table */
+/* Target a specific element's scrollbar */
+.custom-scrollbar {
+  overflow-y: scroll; /* Ensure the element has a scrollable content */
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 12px; /* Width of the scrollbar */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f1f1; /* Track background color */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #888; /* Thumb (scroll handle) color */
+  border-radius: 6px; /* Optional: Rounded corners */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #555; /* Thumb color on hover */
+}
+
+.custom-scrollbar {
+  scrollbar-color: var(--theme-blue-table-head) #f1f1f1; /* thumb color, track color */
+  scrollbar-width: thin; /* Can be 'auto', 'thin', or 'none' */
+}
+
+.tooltip-inner{
+  background-color: #333 !important; /* Tooltip background color */
+  color: #fff !important;            /* Tooltip text color */
+  font-size: 14px !important;        /* Tooltip text size */
+  border-radius: 5px !important;     /* Rounded corners */
+}
 @keyframes l {
   to {
     clip-path: inset(0 -1ch 0 0)
@@ -1061,7 +1126,7 @@ h2 {
   td {
     white-space: nowrap;
     } 
-    .scroll-bar-control{
+  .scroll-bar-control{
       width: 100%;
       height: "700px" !important;
     }
@@ -1082,13 +1147,32 @@ h2 {
             th {
                 background-color: #f2f2f2;
             }
-        }
+  }
 
-@media (min-width: 1745px) and (min-height: 835px) {
+/* @media (min-width: 1745px) and (min-height: 835px) { */
 
  .container-xxl, .container-xl, .container-lg, .container-md, .container-sm, .container {
-     max-width: 1681px;
+     max-width: 90%;
   }
 
 
+/* } */
+.grid-container2{
+  display: grid;
+  grid-template-columns: 400px;
+}
+
+/* loader */
+.loader-container{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.8);
+    z-index: 1;
+    margin-top: 3.5%;
 }

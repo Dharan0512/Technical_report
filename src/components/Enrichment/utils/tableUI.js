@@ -20,7 +20,7 @@ import cma3 from "../../../assets/images/carrierIcons/0011.png";
 import cma4 from "../../../assets/images/carrierIcons/0015.png";
 import { Image } from "react-bootstrap";
 const currentDomain = REDIRECTDOMAIN;
-const handleLeads = (data, zindex) => {
+const handleLeadss = (data, zindex=0) => {
   return data.map((char, index) => {
     if (data.length >= 2) {
       if (index <= 1) {
@@ -28,7 +28,8 @@ const handleLeads = (data, zindex) => {
           <>
             <span
               className="avatar avatar-sm round icon-eye"
-              style={{ zIndex: zindex }}
+              key={index}
+              style={{ zIndex: zindex}}
             >
               {`${char[0][0]}...`}
             </span>
@@ -40,9 +41,43 @@ const handleLeads = (data, zindex) => {
         <>
           <span
             className="avatar avatar-sm round icon-eye"
-            style={{ zIndex: zindex }}
+            style={{ zIndex: zindex}}
+              key={index}
           >
             {`${char[0][0]}`}
+          </span>
+        </>
+      );
+    }
+  });
+};
+
+const handleLeads = (data, zindex=0) => {
+  return data.map((char, index) => {
+    if (data.length >= 2) {
+      if (index <= 1) {
+        return (
+          <>
+            <span
+              className="avatar avatar-sm round icon-eye"
+              key={index}
+              style={{ zIndex: zindex}}
+            >
+              {`${char[0][0]}${data.length>2?"...":""}`}
+            </span>
+          </>
+        );
+      }
+    } else {
+      let charSplit = char.split(" ");
+      return (
+        <>
+          <span
+            className="avatar avatar-sm round icon-eye"
+            style={{ zIndex: zindex}}
+              key={index}
+          >
+            {`${charSplit[0][0]+charSplit[1][0]}`}
           </span>
         </>
       );
