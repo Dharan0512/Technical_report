@@ -202,6 +202,29 @@ const EnrichmentTable = () => {
     }
   };
 
+  const handleGoToFirstPage = ()=>{
+    setCurrentPage(1)
+    setRange("0-24")
+    fetchDataFromApi({ rangeValue: "0-24" });
+  }
+
+  const handleGoToLastPage = ()=>{
+    let newPage = Math.ceil(totalCount/pageSize); 
+
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = totalCount - 25;
+      upperBound = totalCount;
+    }
+
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    fetchDataFromApi({ rangeValue: rangeStr });
+  }
+
   useEffect(() => {
     TableDataMapping();
   }, [
@@ -422,6 +445,18 @@ const EnrichmentTable = () => {
             } of ${totalCount} Entries`}</div>
 
             <div className="pagination-container">
+                {/* first 50 */}
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage previousPage"
+                  onClick={handleGoToFirstPage}
+                  disabled={currentPage === 1}
+                  title="Go to the first page"
+                >
+                  {"|<<"}
+                </button>
+              </div>
+              {/* prev button */}
               <div className="pagination-controls">
                 <button
                   className="pagination-button switchPage previousPage"
@@ -444,6 +479,7 @@ const EnrichmentTable = () => {
                   />
                 ))}
               </div>
+              <div>
               <button
                 className="pagination-button switchPage nextPage"
                 onClick={handlePageControlClick}
@@ -452,6 +488,17 @@ const EnrichmentTable = () => {
               >
                 {">>"}
               </button>
+              </div>
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage nextPage"
+                  onClick={handleGoToLastPage}
+                  disabled={paginationRange[paginationRange.length - 1] === currentPage}
+                  title="Go to the last page"
+                >
+                  {">>|"}
+                </button>
+              </div>
             </div>
           </div>
         </div>

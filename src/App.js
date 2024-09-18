@@ -220,6 +220,7 @@ const App = () => {
     // return permission.some((role)=>permissions.includes(role))
     if (permissions.length === 0) {
       const localStorePermissions = getLocalStorageItems("userDetails");
+      console.log("permission",permission,permission.some((role) => JSON.parse(localStorePermissions)?.permissions.includes(role)))
       return permission.some((role) => JSON.parse(localStorePermissions)?.permissions.includes(role));
     } else {
       return permission.some((role) => permissions.includes(role));
@@ -294,20 +295,21 @@ const App = () => {
           </div>
           {/* <div className="d-flex order-lg-2 ml-auto py-3"><h2>User</h2></div> */}
           {(isAuth &&  window.location.pathname !== "/v2/login") && (
-          <div className="d-flex py-2">
+          <div className="d-flex py-2" style={{marginRight:"1.5%"}}>
             <Dropdown style={{zIndex:1000}}>
               <Dropdown.Toggle variant="outline" id="dropdown-basic">
                 <IconUser size={25}/><h2>{JSON.parse(user).userName?.split(" ")[0]}</h2>{" "}
                 <IconArrowBadgeDownFilled className="mt-1" />
               </Dropdown.Toggle>
               <Dropdown.Menu
-                style={{ position: "relative", whiteSpace: "normal" }}
+                style={{ position: "relative", whiteSpace: "normal",minWidth:"90%" }}
                 // className="small-width"
               >
                 <Dropdown.Item
                   href="#"
                   className="small-width index-1000"
                   onClick={removeUserFromLocalStorage}
+                  active
                 >
                   Logout
                 </Dropdown.Item>
@@ -432,8 +434,12 @@ const App = () => {
                 </NavDropdown>
                 )} */}
                 {
-                 hasPermission(["SUPER-USER",,
-                  "PROJECTS_MANAGER","PROJECTS_FULLACCESS","PROJECTS_WRITE","PROJECTS_READ","REPORTS_FULLACCESS","REPORTS_READ"]) && 
+                 hasPermission([
+                  "SUPER-USER",
+                  "PROJECTS_MANAGER",
+                  "PROJECTS_FULLACCESS",
+                  "PROJECTS_READONLY",
+                ]) && 
                  (
                 <NavDropdown
                   active={
@@ -467,6 +473,13 @@ const App = () => {
                   className={` dropdown dropdown-navbar animated `}
                 >
                                       
+                {
+                 hasPermission([
+                  "SUPER-USER",
+                  "PROJECTS_FULLACCESS",
+                  "PROJECTS_READONLY",
+                ]) && 
+                 (
                 <NavDropdown.Item
                     as={Link}
                     // to="/projects"
@@ -479,7 +492,7 @@ const App = () => {
                     >
                     Manage Projects 
                 </NavDropdown.Item>
-                 
+                 )} 
                   {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
@@ -492,7 +505,7 @@ const App = () => {
                     New Projects 
                   </NavDropdown.Item>
                  )}
-                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY","REPORTS_FULL_ACCESS","REPORTS_READ"]) &&(
+                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) &&(
                   <NavDropdown.Item
                     as={Link}
                     // to="https://niya-uat.cma-cgm.com/projects/reports"
@@ -505,7 +518,7 @@ const App = () => {
                     Projects Reports
                   </NavDropdown.Item>
                  )}
-                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY","REPORTS_FULL_ACCESS","REPORTS_READ"]) &&(
+                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/projects/gantt"
@@ -576,6 +589,11 @@ const App = () => {
                   id="basic-nav-dropdown"
                   className={`dropdown dropdown-navbar animated `}
                 >
+                {  hasPermission([
+                  "SUPER-USER",
+                  "PROJECTS_READONLY",
+                  "PROJECTS_FULLACCESS",
+                ]) && 
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/partners"
@@ -585,6 +603,12 @@ const App = () => {
                   >
                     Manage Partners
                   </NavDropdown.Item>
+                  }
+
+                { hasPermission([
+                  "SUPER-USER",
+                  "PROJECTS_FULLACCESS",
+                ]) && 
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/partners/show/new"
@@ -594,12 +618,25 @@ const App = () => {
                   >
                     New Partners
                   </NavDropdown.Item>
+              }
+                { hasPermission([
+                  "SUPER-USER",
+                  "PROJECTS_FULLACCESS",
+                ]) && 
+                  <NavDropdown.Item
+                    as={Link}
+                    to={`https://${currentDomain}/projects/partners/reports`}
+                    target="_top"
+                  >
+                    Reports 
+                  </NavDropdown.Item>
+              }
                 </NavDropdown>
                 )}
                 {/* Partners modules end*/}
 
                 {/* Customer onboarding modules */}
-                {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_WRITE","PROJECTS_READ","REPORTS_FULLACCESS","REPORTS_READ"]) && (
+                {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) && (
                 <NavDropdown
                   active={
                     window.location.pathname.split("/")[2] === "b2b-onboarding" ? true : false
@@ -628,36 +665,39 @@ const App = () => {
                   id="basic-nav-dropdown"
                   className={`dropdown dropdown-navbar animated `}
                 >
+                {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) && (
                   <NavDropdown.Item
                     as={Link}
                     // to="/v2/b2b-onboarding"
                     className={
                       location.pathname === "/v2/b2b-onboarding" ? "active" : ""
                     }
-                    target="_self"
-                    // to="https://niya-uat.cma-cgm.com/b2b-onboarding"
+                    target="_top"
                     to={`https://${currentDomain}/b2b-onboarding`}
                   >
                     Manage Onboarding
                   </NavDropdown.Item>
+                  )}
+                {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) && (
                   <NavDropdown.Item
                     as={Link}
                     // to="/v2/b2b-onboarding/create"
                     className={
                       location.pathname === "/v2/b2b-onboarding/show/new" ? "active" : ""
                     }
-                    target="_self"
+                    target=""
                     to={`https://${currentDomain}/b2b-onboarding/create`}
                   >
                     New Onboarding
                   </NavDropdown.Item>
+                  )}
                 </NavDropdown>
                 )}
                 {/* Customer onboarding modules end */}
 
                 {/* Enrichment onboarding modules */}
                  {
-                 hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_WRITE","PROJECTS_READ","REPORTS_FULLACCESS","REPORTS_READ"]) && 
+                 hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) && 
                  (
                 <NavDropdown
                   active={
@@ -689,6 +729,7 @@ const App = () => {
                   className={` dropdown dropdown-navbar animated `}
                 >
                                       
+                {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) && (
                 <NavDropdown.Item
                     as={Link}
                     to="/v2/enrichment"
@@ -698,8 +739,9 @@ const App = () => {
                     >
                     Manage Enrichment 
                 </NavDropdown.Item>
+              )}
                  
-                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
+              {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/enrichment/show/new"
@@ -710,7 +752,7 @@ const App = () => {
                     New Enrichment 
                   </NavDropdown.Item>
                  )}
-                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY","REPORTS_FULL_ACCESS","REPORTS_READ"]) &&(
+                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/enrichment/reports"
@@ -777,16 +819,18 @@ const App = () => {
                 {/* Reports start */}
                 {
                 hasPermission([
-                  "SUPER-USER",
-                  "PROJECTS_READONLY",
-                  "PROJECTS_FULLACCESS",
+                  // "SUPER-USER",
+                  // "PROJECTS_READONLY",
+                  // "PROJECTS_FULLACCESS",
+                  "REPORTS-MANAGEMENT",
+                  "REPORTS-READONLY"
                 ]) && (
                 <Nav.Link
                   as={Link}
                   active={window.location.pathname === "/reports" ? true : false}
                   // to="https://niya-uat.cma-cgm.com/reports"
                   to={`https://${currentDomain}/reports`}
-                  target="_self"
+                  target="_top"
                   // onClick={() => navigate('/login')}
                   >
                   <Icon24Hours />

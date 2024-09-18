@@ -685,7 +685,7 @@ function objectToQueryString(obj) {
                 // search: `?filter=${objectToQueryString(dashboardFilterQuery)}`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_self"
+              target="_top"
             >
             <KpiBox
               apiUrl={() => getAllNewRequestCount(dashboardFilterQuery)}
@@ -765,7 +765,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/deployedprojects/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_self"
+              target="_top"
             >
             <KpiBox
               apiUrl={() => getAllDeployedCount(dashboardFilterQuery)}
@@ -846,7 +846,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/upcomingdeliveries/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_self"
+              target="_top"
             >
               <KpiBox
                 apiUrl={() =>
@@ -890,7 +890,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/backlog/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_self"
+              target="_top"
             >
             <KpiBox
               apiUrl={() => getAllBacklogCount(dashboardFilterQuery)}
@@ -921,7 +921,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/tobestarted/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_self"
+              target="_top"
             >
               <KpiBox
                 apiUrl={() => getAllToBeStartedCount(dashboardFilterQuery)}
@@ -950,7 +950,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/inprogress/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_self"
+              target="_top"
             >
             <KpiBox
               apiUrl={() => getAllInProgressCount(dashboardFilterQuery)}
@@ -979,7 +979,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/blocked/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_self"
+              target="_top"
             >
             <KpiBox
               apiUrl={() => getAllBlockedCount(dashboardFilterQuery)}
@@ -1018,7 +1018,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/inuat/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_self"
+              target="_top"
             >
               <KpiBox
                 apiUrl={() => getAllInUATCount(dashboardFilterQuery)}
@@ -1058,7 +1058,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/cancelled/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_self"
+              target="_top"
             >
               <KpiBox
                 apiUrl={() => getAllCancelledCount(dashboardFilterQuery)}
@@ -1098,7 +1098,7 @@ function objectToQueryString(obj) {
                 pathname: `/v2/dashboard/noupdate/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
-              target="_self"
+              target="_top"
             >
               <KpiBox
                 apiUrl={() => getAllNoUpdateCount(dashboardFilterQuery)}

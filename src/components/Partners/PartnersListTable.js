@@ -95,6 +95,32 @@ const PartnersListTable = () => {
       fetchDataFromApi({ rangeValue: rangeStr });
     }
   };
+
+   const handleGoToFirstPage = ()=>{
+    setCurrentPage(1)
+    setRange("0-24")
+    fetchDataFromApi({ rangeValue: "0-24" });
+  }
+
+  const handleGoToLastPage = ()=>{
+
+    let newPage = Math.ceil(totalCount/pageSize)
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = totalCount - 25;
+      upperBound = totalCount;
+    }
+
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    fetchDataFromApi({ rangeValue: rangeStr });
+  }
+
+
+
     useEffect(()=>{
     const newFormPath = location.pathname === "/v2/partners/show/new"
     if(newFormPath){
@@ -210,7 +236,7 @@ const PartnersListTable = () => {
                       to={`https://${currentDomain}/projects/partners/show/${item.id}`}
                       target="_blank"
                       >
-                       <IconEye color="darkblue"/>
+                       <IconEye color="darkblue" className="icon-eye"/>
                       </Link>
                     </Col>
                     </Row>
@@ -237,6 +263,16 @@ const PartnersListTable = () => {
               <div className="pagination-controls">
                 <button
                   className="pagination-button switchPage previousPage"
+                  onClick={handleGoToFirstPage}
+                  disabled={currentPage === 1}
+                  title="Go to the first page"
+                >
+                  {"|<<"}
+                </button>
+              </div>
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage previousPage"
                   onClick={handlePageControlClick}
                   disabled={currentPage === 1}
                 >
@@ -256,6 +292,7 @@ const PartnersListTable = () => {
                   />
                 ))}
               </div>
+              <div>
               <button
                 className="pagination-button switchPage nextPage"
                 onClick={handlePageControlClick}
@@ -264,6 +301,17 @@ const PartnersListTable = () => {
               >
                 {">>"}
               </button>
+              </div>
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage nextPage"
+                  onClick={handleGoToLastPage}
+                  disabled={paginationRange[paginationRange.length - 1] === currentPage}
+                  title="Go to the last page"
+                >
+                  {">>|"}
+                </button>
+              </div>
             </div>
           </div>
     </>
