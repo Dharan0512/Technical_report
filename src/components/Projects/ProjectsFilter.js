@@ -13,6 +13,7 @@ import {
 import { InfoAlert } from "../Common/Alert";
 import { useRoadmapContext } from "../../context/roadmapContext/roadmapContext";
 import { useProjectContext } from "../../context/projectContext/projectContext";
+import PartnerInputFilter from "../Partners/PartnerInputFilter";
 
 const ProjectsFilter = () => {
   // const defaultOption = { value: "", label: "-" };
@@ -32,7 +33,7 @@ const ProjectsFilter = () => {
   const [valueFrom, onChangeFrom] = useState(new Date());
   const [valueTo, onChangeTo] = useState(new Date());
   const [showToDate, setShowToDate] = useState(true)
-  const todayDate = today.toISOString().slice(0,10)
+  const todayDate = today.toISOString().slice(0,10);
   const lastDayOfCurrentYear = getPreviousDate(null,"CurrentYearOfLastDay")
   const lastDayofNextYear = getNextDate(null,"NextYearOfLastDay")
   // console.log("todayDate",todayDate,today.getMonth())
@@ -45,7 +46,8 @@ const ProjectsFilter = () => {
     { value: getPreviousDate(null,"CurrentYearOfFirstDay"), label: "Current year" },
     { value: "e", label: "Custom Date" },
   ];
-
+  
+  const [uoCodeSelectOption,setuoCodeSelectOption] = useState([])
   const [filterType, setFilterType] = useState(null);
   // option selected
   const [selected, setSelected] = useState(false);
@@ -70,7 +72,7 @@ const ProjectsFilter = () => {
     // handleChangeFilter,
     createFormTeamList,
   } = useRoadmapContext();
-  const {projectListFilterOption,teamListOptions,projectProductsFilterList,projectStatusFilterList,projectFilterMilestone,projectFilterTags,handleFilterQuery,channelTypeOptionList} = useProjectContext()
+  const {projectListFilterOption,teamListOptions,projectProductsFilterList,projectStatusFilterList,projectFilterMilestone,projectFilterTags,handleFilterQuery} = useProjectContext()
   const {ProjectSearchFilter,projectFilterPartner,isProjectFilterLoading} = useEnrichmentContext()
   // console.log("filters match", createFormTeamList);
   const ProjectTeams = [
@@ -118,7 +120,7 @@ const ProjectsFilter = () => {
   });
 
   const handleChange = (newValue, type) => {
-
+    console.log("newValue",newValue,type)
     // handleChangeFilter({value: type.action === "clear"?"":type.name !== 'status' || type.name !== 'milestone'?typeof(newValue.value) === 'number'?newValue.label: newValue.value, type: type.name: ""})
     let multiFilter = "";
     // if(0){
@@ -315,6 +317,24 @@ const ProjectsFilter = () => {
         multiFilter = id.value + "," + multiFilter;
       })
       handleFilterQuery({value: type.action === "clear"?"":multiFilter.trim().replace(/,$/, ''), type: type.name})
+    }else if(type.name==="uoCode"){
+      if(newValue.length > 9 && newValue.length < 11){
+        handleFilterQuery({value: type.action === "clear"?"":newValue, type: type.name})
+      }else{
+              handleFilterQuery({
+        value:
+          type.action === "clear"
+            ? ""
+            : type.name === "status" || type.name === "sort"
+            ? newValue.value
+            : typeof newValue.value === "number"
+          ? type.name === "team" || type.name === "plaform"
+              ? newValue.value
+              : newValue.label
+            : newValue.label,
+        type: type.name,
+      });
+      }
     } else {
       // handleChangeFilter({
       //   value:
@@ -648,6 +668,7 @@ const ProjectsFilter = () => {
         </Col>
       </Row>
       <Row className="mt-1">
+        <Col>UO Code</Col>
         <Col>Product</Col>
         <Col>Tags</Col>
         <Col>Status</Col>
@@ -660,13 +681,23 @@ const ProjectsFilter = () => {
       </Row>
       <Row>
         <Col>
+          <PartnerInputFilter
+            placeholder={"Search.."} 
+            name={"uoCode"}
+            minLength={10}
+            selectedOption={uoCodeSelectOption}
+            isSearchable={true}
+            handleFilterChange={handleChange}
+            isDropdownIndicator={false}
+          />
+        </Col>
+        <Col>
           <Select
             onChange={(newValue, type) => handleChange(newValue, type)}
             options={ProjectProducts}
             placeholder={"Select"}
             name="product"
             styles={customStyles}
-            components={{ SingleValue: formatOptionLabel }}
             isMulti
           />
         </Col>

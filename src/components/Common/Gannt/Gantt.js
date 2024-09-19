@@ -205,7 +205,6 @@ const GanttChart = ({ data, context }) => {
   // });
 
   gantt.templates.tooltip_text = function (start, end, task) {
-    console.log("tooltip_text", task,task.tags);
     let setPriorityColor;
     let setDelayedStatus;
     let setStatusColor;
@@ -645,6 +644,29 @@ const GanttChart = ({ data, context }) => {
     }
   };
 
+  const handleGoToFirstPage = ()=>{
+    setCurrentPage(1)
+    setRange("0-24")
+    fetchDataFromApi({ rangeValue: "0-24" });
+  }
+
+  const handleGoToLastPage = ()=>{
+    let newPage = Math.ceil(totalCount/pageSize); 
+
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = totalCount - 50;
+      upperBound = totalCount;
+    }
+
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    fetchDataFromApi({ rangeValue: rangeStr });
+  }
+
   const handlePageControlClick = (e) => {
     const switcher = e.target.className;
     let newPage = currentPage;
@@ -953,6 +975,17 @@ const GanttChart = ({ data, context }) => {
         } of ${totalCount} Entries`}</div>
 
         <div className="pagination-container">
+          {/* go to first */}
+                       <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage previousPage"
+                  onClick={handleGoToFirstPage}
+                  disabled={currentPage === 1}
+                  title="Go to the first page"
+                >
+                  {"|<<"}
+                </button>
+              </div>
           <div className="pagination-controls">
             <button
               className="pagination-button switchPage previousPage"
@@ -975,6 +1008,7 @@ const GanttChart = ({ data, context }) => {
               />
             ))}
           </div>
+          <div>
           <button
             className="pagination-button switchPage nextPage"
             onClick={handlePageControlClick}
@@ -984,6 +1018,17 @@ const GanttChart = ({ data, context }) => {
           >
             {">>"}
           </button>
+        </div>
+        <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage nextPage"
+                  onClick={handleGoToLastPage}
+                  disabled={paginationRange[paginationRange.length - 1] === currentPage}
+                  title="Go to the last page"
+                >
+                  {">>|"}
+                </button>
+        </div>
         </div>
       </div>
     </>

@@ -220,7 +220,6 @@ const App = () => {
     // return permission.some((role)=>permissions.includes(role))
     if (permissions.length === 0) {
       const localStorePermissions = getLocalStorageItems("userDetails");
-      console.log("permission",permission,permission.some((role) => JSON.parse(localStorePermissions)?.permissions.includes(role)))
       return permission.some((role) => JSON.parse(localStorePermissions)?.permissions.includes(role));
     } else {
       return permission.some((role) => permissions.includes(role));

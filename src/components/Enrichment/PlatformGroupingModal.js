@@ -57,10 +57,8 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     .join(",");
   const [selectedValues, setSelectedValues] = useState(selectedValue);
 
-  const [suggestions, setSuggestions] = useState([]);
 
   const [filterType, setFilterType] = useState(null);
-  const [inputValue, setInputValue] = useState("");
 
   const [customerValue, setCustomerValue] = useState("");
   const [countryValue, setCountryValue] = useState("");
@@ -771,7 +769,8 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 className="form-control"
                 name="textarea"
                 onChange={handleInputChange}
-                value={formData.textarea.split(',').filter(val => val.trim() !== '').join(',')}
+                // value={formData.textarea.split(',').filter(val => val.trim() !== '').join(',')}
+                value={formData.textarea.trim().replace(/(\d{10})(?=\d)/g, '$1,')}
                 placeholder="Enter Partner Codes"
                 disabled={false}
               ></textarea>
