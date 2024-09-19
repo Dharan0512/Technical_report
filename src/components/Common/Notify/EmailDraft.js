@@ -93,7 +93,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     userId: getUserId(),
   });
   // email states
-  const [emailTo, setEmailTo] = useState(emailNotifyQuery?.To?true:null);
+  const [emailTo, setEmailTo] = useState(emailNotifyQuery?.To ? true:null);
   const [emailCc, setEmailCc] = useState(emailNotifyQuery?.Cc ? true: null);
   const [emailBcc, setEmailBcc] = useState(emailNotifyQuery?.Bcc ? true: null);
   const emailRegex = /^(?:[a-zA-Z0-9._%+-]+@gmail\.com|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(?:com|mx))(?:,[a-zA-Z0-9._%+-]+@gmail\.com|,[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(?:com|mx))*$/
@@ -279,9 +279,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     if (!emailNotifyQuery?.To) {
       notify("A recipient address is required", "red");
       return;
-    }else if(true){
-
-    } else {
+    }else {
       sendNotifyEmailDraft(sendNotificationQuery);
     }
   };
