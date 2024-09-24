@@ -1476,6 +1476,7 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const partnerCodesGroupingforPlatform = async (body) => {
+    handleLoaderIndexAppend("selectedRowsIndex",body.index)
     try {
       dispatch({ type: PLATFORM_GROUPING_BEGIN, payload: { ...state } });
       const response = await axiosInstance.post(

@@ -132,7 +132,7 @@ export const EnrichmentInformationCard = ({ title }) => {
     );
   };
 
-  useEffect(() => {}, [isInProgress]);
+  useEffect(() => {}, [isInProgress,status]);
   return (
     <>
       {showModal && (

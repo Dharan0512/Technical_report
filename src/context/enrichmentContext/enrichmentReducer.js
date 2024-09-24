@@ -986,7 +986,8 @@ const enrichmentReducer = (state, action) => {
       isPlatformGroupLoading: false,
       showAlert: true,
       alertMsg: [action.payload.successMsg],
-      setColor: "green"
+      setColor: "green",
+      getEnrichmentIdData:{status:action.payload.data?.status === "In-Progress"? "In-progress":action.payload?.data?.status,...state.getEnrichmentIdData}
     }
   }
 
@@ -1021,7 +1022,9 @@ const enrichmentReducer = (state, action) => {
       showAlert: true,
       setColor: "green",
       alertMsg: [action.payload.successMsg],
-      isCompleted: action.payload.completed
+      isCompleted: false,
+      getEnrichmentIdData:{status:action.payload.data?.status === "In-Progress"? "In-progress":action.payload?.data?.status,...state.getEnrichmentIdData},
+      isInProgress: true
     }
   }
 
@@ -1046,7 +1049,6 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === PLATFORM_GROUPING){
-    console.log("action.paylad",action.payload.data)
     return{
       ...state,
       setterPlatformLoader: true,
@@ -1057,8 +1059,9 @@ const enrichmentReducer = (state, action) => {
       // isPageLoad: ,
       laraPartnerData:[],
       laraPartnerIsNext: false,
-      isCompleted: action.payload.completed,
-      getEnrichmentIdData:{status:action.payload.data?.status === "In-Progress"? "In-progress":action.payload?.data?.status,...state.getEnrichmentIdData}
+      isCompleted: action.payload?.completed,
+      getEnrichmentIdData:{status:action.payload.data?.status === "In-Progress"? "In-progress":action.payload?.data?.status,...state.getEnrichmentIdData},
+      isInProgress: true
     }
   }
 
