@@ -25,7 +25,7 @@ const PartnerFormField = ({handleObjChange,handleApiType,suggestions,value,
                         <span className="d-flex justify-content-between">
                             <i>No options found</i>{" "}
                             <Button variant="primary" size="sm"
-                            href={redirectUrl} target='_self' 
+                            href={redirectUrl} target='_blank' 
                             >
                                 Create Partner 
                             </Button>

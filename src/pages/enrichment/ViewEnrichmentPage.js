@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useParams } from "react-router-dom";
 
 import ViewEnrichTitle from "../../components/Enrichment/ViewEnrichTitle";
-import { CustomerApCode, DataExtraction, EnrichmentInformationCard, ProductViewEnrichmentTable, ThirdPartyDetails } from "../../components/Enrichment/ViewEnrichmentCards";
+import { CustomerApCode, DataExtraction, EnrichmentInformationCard, ThirdPartyDetails } from "../../components/Enrichment/ViewEnrichmentCards";
 import ProductViewEnrichmentTables from "../../components/Enrichment/ProductViewEnrichmentTable";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import { IconSquareRoundedArrowLeftFilled } from "@tabler/icons-react";

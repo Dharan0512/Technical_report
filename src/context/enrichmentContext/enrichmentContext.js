@@ -195,6 +195,7 @@ export const initialState = {
     status: true,
     loaSignedDate: true,
     updatedAt: true,
+    notifiedFlag:true,
     view: true,
   },
   DragDropEnrichmentColumn: [
@@ -1475,7 +1476,6 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const partnerCodesGroupingforPlatform = async (body) => {
-    handleLoaderIndexAppend("selectedRowsIndex",body.index)
     try {
       dispatch({ type: PLATFORM_GROUPING_BEGIN, payload: { ...state } });
       const response = await axiosInstance.post(
@@ -1490,6 +1490,7 @@ const EnrichmentProvider = ({ children }) => {
           payload: {
             ...state,
             successMsg: data.message,
+            data: data,
             //used for completing status
             completed: data.status === "Completed"? true: false
           },

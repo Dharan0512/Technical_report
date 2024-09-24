@@ -289,7 +289,7 @@ return (
                         return (
                             <td key={index} className="" style={{ zIndex: 1 }}>
                                 {index === Math.floor(6 / 2) && (
-                                    <div className="loader-container">
+                                    <div className="loader-container" style={{marginTop:"5%"}}>
                                       <div className="loader"></div>
                                     </div>
                                 )}

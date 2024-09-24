@@ -255,7 +255,7 @@ const GanttChart = ({ data, context }) => {
       task.status === "On-Hold" ||
       task.status === "To be Validated" || 
       task.status === "Blocked" ||
-      task.status === "To Be Started"
+      task.status === "To be Started"
     ) {
       if (task.status === "On-Hold" || task.status === "To be Validated") {
         setStatusColor = "orange";

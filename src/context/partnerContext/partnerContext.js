@@ -141,7 +141,7 @@ const PartnerProvider = ({ children }) => {
     try {
       const response = await axiosInstance.get(
         partnerFilterApi.getPartnerFilterListAPI(),
-        { params: {"WithPartnerCode":"N",...query} || {}, crossdomain: true,range:"0-99"}
+        { params: {"WithPartnerCode":"N",...query} || {"WithPartnerCode":"N"}, crossdomain: true,range:"0-99"}
       );
       let data = response.data.partners;
      if(response.status){

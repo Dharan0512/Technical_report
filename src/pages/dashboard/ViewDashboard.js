@@ -1042,7 +1042,8 @@ function objectToQueryString(obj) {
             placement="bottom"
             delay={{ show: 250, hide: 400 }}
             overlay={renderTooltip({
-              text: `Projects in status “Cancelled“ with Cancellation Date in the selected period`,
+              // text: `Projects in status “Cancelled“ with Cancellation Date in the selected period`,
+              text: `Projects in status “Cancelled“ as on last date of the period`,
             })}
             trigger={["hover", "focus"]}
           >

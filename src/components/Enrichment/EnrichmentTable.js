@@ -66,6 +66,7 @@ const EnrichmentTable = () => {
     "STATUS",
     "LOA DATE",
     "UPDATED AT",
+    "NOTIFIED",
     "VIEW",
   ];
 
@@ -311,9 +312,11 @@ const EnrichmentTable = () => {
                 <tr>
                   {headData1.map((item, index) => {
                     return (
-                      <td key={index} className="px-2" style={{ zIndex: 1 }}>
-                        {index === Math.floor(headData1.length / 2) && (
-                          <div className="loader"></div>
+                      <td key={index} style={{ zIndex: 1 }}>
+                        {index === 4 && (
+                          <div className="loader-containers">
+                              <div className="loader"></div>
+                          </div>
                         )}
                       </td>
                     );
@@ -327,8 +330,8 @@ const EnrichmentTable = () => {
                   {/*headData1 is async code  */}
                   {headData1.map((item, index) => {
                     return (
-                      <td key={index} className="px-2" style={{ zIndex: 1 }}>
-                        {index === Math.floor(headData1.length / 2) ? (
+                      <td key={index}  style={{ zIndex: 1 }}>
+                        {index === 4 ? (
                           <div>No Data Found</div>
                         ) : (
                           <div></div>
@@ -389,7 +392,19 @@ const EnrichmentTable = () => {
                               </td>
                             </React.Fragment>
                           );
-                        } else if (column[0] === "view") {
+                        }else if(column[0] === "notifiedFlag"){
+                          return (
+                            <React.Fragment key={colIndex}>
+                              <td className="text-center border-end">
+                                <span class={`status ${data.notifiedFlag === "Y" ? "status-green":"status-red"}`}>
+                                {
+                                  `${data.notifiedFlag}`
+                                }
+                                </span>
+                              </td>
+                            </React.Fragment>
+                          );
+                        }else if (column[0] === "view"){
                           return (
                             <React.Fragment key={colIndex}>
                               <td

@@ -122,10 +122,10 @@ export const EnrichmentInformationCard = ({ title }) => {
     // if (isLoading || setterLoader) {
     return (
       <SkeletonLoading
-        count={9}
+        count={10}
         height={20}
         width={"80%"}
-        style={{ marginTop: "10px" }}
+        style={{ marginTop: "8px" }}
         baseColor={"#f1f0f0"}
         highlightColor={"#e1e0e0"}
       />
@@ -277,9 +277,9 @@ export const CustomerApCode = ({ title }) => {
       <div className="mb-1">
       <SkeletonLoading
         count={3}
-        height={16}
+        height={18}
         width={"80%"}
-        style={{ marginTop: "10px" }}
+        style={{ marginTop: "8px" }}
         baseColor={"#f1f0f0"}
         highlightColor={"#e1e0e0"}
         />
@@ -776,7 +776,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     handleReduceElement,
     attachmentedFileCollectionData,
     isPolPodEnable,
-    isCompleted
+    isCompleted,
+    notifiedStatus
   } = useEnrichmentContext();
   const {
     platformEmail,
@@ -1193,7 +1194,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                 </Button>
               ) : (hasProjectFullAccess &&
                 notifiedAt === undefined &&
-                status === "Completed") || isCompleted ? (
+                notifiedStatus === "Y") || isCompleted ? (
                 <Button variant="primary" onClick={() => handleNotify()}>
                   Notify
                   {isHover ? (

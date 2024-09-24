@@ -96,6 +96,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
     platformApCode,
     status,
     notifiedAt,
+    notifiedStatus,
   } = getEnrichmentIdData;
   const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
@@ -511,7 +512,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                 </Button>
               ) : hasProjectFullAccess &&
                 notifiedAt === undefined &&
-                status === "Completed" ? (
+                notifiedStatus === "Y" ? (
                 <Button variant="primary" onClick={() => handleNotify()}>
                   Notify
                   {isHover ? (

@@ -112,9 +112,11 @@ import {
   DELETE_PRODUCTS_EXSITING_LIST_ERROR,
   DELETE_PRODUCTS_EXSITING_LIST,
   DELETE_PRODUCTS_EXSITING_LIST_BEGIN,
+
   PLATFORM_GROUPING_BEGIN,
   PLATFORM_GROUPING_ERROR,
   PLATFORM_GROUPING,
+
   GET_ENRICHMENT_ID_DATA_ERROR,
   DISPLAY_ENRICHMENT_PRODUCTS_LIST_CLEAR,
   DISPLAY_ENRICHMENT_PRODUCTS_LIST_BEGIN,
@@ -754,6 +756,7 @@ const enrichmentReducer = (state, action) => {
     setterLoader: true,
     isUpdateProductsGroupingLevelLoading: true,
     alertMsg: ["Enrichment Message Setup Completed"],
+    getEnrichmentIdData:{status:"In-progress",...state.getEnrichmentIdData} 
     // selectedRowsIndex: state.selectedRowsIndex.filter(item=>item!==action.payload.index)
   }
  }
@@ -787,7 +790,8 @@ const enrichmentReducer = (state, action) => {
   return{
     ...state,
     isProductDetailLoading: false,
-    existingProductListInEnrichProduct: action.payload.data.data
+    existingProductListInEnrichProduct: action.payload.data.data,
+    getEnrichmentIdData:{status:action.payload.data.data?.status === "In-Progress"? "In-progress":action.payload?.data?.data?.status,...state.getEnrichmentIdData}
   }
  }
 
@@ -1042,6 +1046,7 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === PLATFORM_GROUPING){
+    console.log("action.paylad",action.payload.data)
     return{
       ...state,
       setterPlatformLoader: true,
@@ -1052,7 +1057,8 @@ const enrichmentReducer = (state, action) => {
       // isPageLoad: ,
       laraPartnerData:[],
       laraPartnerIsNext: false,
-      isCompleted: action.payload.completed
+      isCompleted: action.payload.completed,
+      getEnrichmentIdData:{status:action.payload.data?.status === "In-Progress"? "In-progress":action.payload?.data?.status,...state.getEnrichmentIdData}
     }
   }
 

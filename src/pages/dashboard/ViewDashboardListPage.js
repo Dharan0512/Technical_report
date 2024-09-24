@@ -400,7 +400,7 @@ const [productSelectOption, setProductSelectOption] = useState(ProductSelectedFi
     const name = location.pathname.split("/")[3];
     switch(name){
       case "backlog" : 
-        title = "Back Log"
+        title = "Backlog"
       break; 
       case "tobestarted" : 
         title = "To be Started"

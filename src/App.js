@@ -295,13 +295,13 @@ const App = () => {
           {/* <div className="d-flex order-lg-2 ml-auto py-3"><h2>User</h2></div> */}
           {(isAuth &&  window.location.pathname !== "/v2/login") && (
           <div className="d-flex py-2" style={{marginRight:"1.5%"}}>
-            <Dropdown style={{zIndex:1000}}>
-              <Dropdown.Toggle variant="outline" id="dropdown-basic">
+            <Dropdown style={{zIndex:1000,boxShadow:"none"}}>
+              <Dropdown.Toggle variant="outline" id="dropdown-basic" style={{boxShadow:"none"}}>
                 <IconUser size={25}/><h2>{JSON.parse(user).userName?.split(" ")[0]}</h2>{" "}
-                <IconArrowBadgeDownFilled className="mt-1" />
+                <IconArrowBadgeDownFilled className="mt-1" stroke={9}/>
               </Dropdown.Toggle>
               <Dropdown.Menu
-                style={{ position: "relative", whiteSpace: "normal",minWidth:"90%" }}
+                style={{ position: "relative", whiteSpace: "normal",minWidth:"100%" }}
                 // className="small-width"
               >
                 <Dropdown.Item
