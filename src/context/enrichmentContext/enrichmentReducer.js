@@ -1548,7 +1548,8 @@ const enrichmentReducer = (state, action) => {
   if(action.type === SEND_NOTIFY_DRAFT_BEGIN){
     return{
       ...state,
-      isSendNotifyLoading: true
+      isSendNotifyLoading: true,
+      isInProgress: false,
     }
   }
   if(action.type === SEND_NOTIFY_DRAFT){
@@ -1558,7 +1559,7 @@ const enrichmentReducer = (state, action) => {
       showAlert: true,
       setColor: "green",
       alertMsg: [action.payload.message],
-      emailNotifyQuery:{}
+      emailNotifyQuery:{},
     }
   }
   if(action.type === SEND_NOTIFY_DRAFT_ERROR){
