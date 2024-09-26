@@ -681,7 +681,7 @@ const App = () => {
                     className={
                       location.pathname === "/v2/b2b-onboarding/show/new" ? "active" : ""
                     }
-                    target=""
+                    target="_top"
                     to={`https://${currentDomain}/b2b-onboarding/create`}
                   >
                     New Onboarding
