@@ -1059,7 +1059,8 @@ const enrichmentReducer = (state, action) => {
       // isPageLoad: ,
       laraPartnerData:[],
       laraPartnerIsNext: false,
-      isCompleted: action.payload?.completed,
+      // isCompleted: action.payload?.completed,
+      isCompleted: false,
       getEnrichmentIdData:{status:action.payload.data?.status === "In-Progress"? "In-progress":action.payload?.data?.status,...state.getEnrichmentIdData},
       isInProgress: true
     }
