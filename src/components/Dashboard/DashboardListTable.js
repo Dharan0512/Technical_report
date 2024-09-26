@@ -145,7 +145,7 @@ const DashboardListTable = memo(({projectListURL})=>{
             <TableHead props={dashboardHeaderConstant}/>
             {isDashboardListLoading && (
                 <thead>
-                    <tr>
+                    <tr style={{backgroundColor:"white"}}>
                         {dashboardHeaderConstant.map((item,index)=>{
                             return(
                                 <td key={index} className="px-2" style={{zIndex:1}}>
@@ -160,7 +160,7 @@ const DashboardListTable = memo(({projectListURL})=>{
             )}
 
         {getDashboardListDataCount === 0 && !isDashboardListLoading? (
-          <tbody>
+          <tbody style={{backgroundColor:"white"}}>
             <tr>
                {dashboardHeaderConstant.map((item, index) => {
                 return (
@@ -254,7 +254,7 @@ const DashboardListTable = memo(({projectListURL})=>{
                         <td>
                       <Link
                       to={`https://${currentDomain}/projects/show/${item.id}`}
-                      target="_blank"
+                      target="_top"
                       >
                        <IconEye color="darkblue" className="icon-eye"/>
                       </Link>

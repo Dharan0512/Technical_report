@@ -118,10 +118,19 @@ const Partners = () => {
     <>
     <Card className='mb-5 mt-3 px-3 pt-3 pb-3'>
         {/* <Container> */}
+        <Row>
+          <Col>Name</Col>
+          <Col>Partner</Col>
+          <Col>Category</Col>
+          <Col>UO Code</Col>
+          <Col>Segment</Col>
+          <Col>GA</Col>
+          <Col>Active</Col>
+        </Row>
           <Row className="Filters">
             <Col>
               <PartnerFilter
-                placeholder={"Name"} 
+                placeholder={"Search"} 
                 name={"PartnerName"}
                 filterOptions={partnerFilter}
                 handleFilterChange={handleFilterChange}
@@ -132,7 +141,7 @@ const Partners = () => {
             </Col>
             <Col>
               <PartnerFilter
-                placeholder={"Partner type"} 
+                placeholder={"Select"} 
                 name={"PartnerType"}
                 filterOptions={partnerType}
                 handleFilterChange={handleFilterChange}
@@ -142,7 +151,7 @@ const Partners = () => {
             </Col>
             <Col>
               <PartnerFilter
-                placeholder={"Category"} 
+                placeholder={"Select"} 
                 name={"Category"}
                 filterOptions={categoriesFilter}
                 handleFilterChange={handleFilterChange}
@@ -154,7 +163,7 @@ const Partners = () => {
             </Col>
             <Col>
               <PartnerInputFilter
-                placeholder={"UO Code"} 
+                placeholder={"Search"} 
                 name={"uoCode"}
                 selectedOption={uoCodeSelectOption}
                 isSearchable={true}
@@ -165,7 +174,7 @@ const Partners = () => {
             </Col>
             <Col>
               <PartnerFilter
-                placeholder={"Segment"} 
+                placeholder={"Select"} 
                 name={"Segment"} 
                 filterOptions={segmentFilter}
                 handleFilterChange={handleFilterChange}
@@ -177,7 +186,7 @@ const Partners = () => {
             </Col>
             <Col>
               <PartnerFilter
-                placeholder={"GA"} 
+                placeholder={"Select"} 
                 filterOptions={GlobalScope}
                 name={"GaFlag"}
                 handleFilterChange={handleFilterChange}
@@ -187,7 +196,7 @@ const Partners = () => {
             </Col>
             <Col>
               <PartnerFilter
-                placeholder={"Active"} 
+                placeholder={"Select"} 
                 filterOptions={activeFilter}
                 name={"Active"}
                 handleFilterChange={handleFilterChange}

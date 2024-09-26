@@ -484,7 +484,7 @@ const App = () => {
                     // to="/projects"
                     // to="https://niya-uat.cma-cgm.com/projects"
                     to={`https://${currentDomain}/projects`}
-                    target="__blank"
+                    target="_top"
                     // className={
                     //   location.pathname === "/projects" ? "active" : ""
                     // }
@@ -496,7 +496,7 @@ const App = () => {
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/create`}
-                    target="__blank"
+                    target="_top"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
                     // }
@@ -509,7 +509,7 @@ const App = () => {
                     as={Link}
                     // to="https://niya-uat.cma-cgm.com/projects/reports"
                     to={`https://${currentDomain}/projects/reports`}
-                    target="__blank"
+                    target="_top"
                     // className={
                     //   location.pathname === "/newprojects" ? "active" : ""
                     // }
@@ -521,9 +521,6 @@ const App = () => {
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/projects/gantt"
-                    // className={
-                    //   location.pathname === "/newprojects" ? "active" : ""
-                    // }
                   >
                       Gantt Chart 
                   </NavDropdown.Item>

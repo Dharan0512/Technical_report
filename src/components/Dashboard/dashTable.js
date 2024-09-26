@@ -236,7 +236,7 @@ useEffect(() => {
                   <td className="text-center">
                     <Link
                       to={`https://${currentDomain}/projects/show/${item.projectId}`}
-                      target="_blank"
+                      target="_top"
                       >
                        <IconEye color="darkblue"/>
                       </Link>

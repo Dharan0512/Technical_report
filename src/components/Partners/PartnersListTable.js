@@ -155,7 +155,7 @@ const PartnersListTable = () => {
             <tr>
               {partnersHeaderConstant.map((item, index) => {
                 return (
-                  <td key={index} className="px-2" style={{ zIndex: 1 }}>
+                  <td key={index} className="px-2" style={{ zIndex: 1,backgroundColor:"white" }}>
                     {index ===
                       Math.floor(partnersHeaderConstant.length / 3) && (
                       <div className="loader"></div>
@@ -234,7 +234,7 @@ const PartnersListTable = () => {
                     <Col className="mx-1">
                     <Link
                       to={`https://${currentDomain}/projects/partners/show/${item.id}`}
-                      target="_blank"
+                      target="_top"
                       >
                        <IconEye color="darkblue" className="icon-eye"/>
                       </Link>
