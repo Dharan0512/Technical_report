@@ -22,12 +22,12 @@ const PartnersListTable = () => {
   const pageSize = 25;
   const paginationRange = usePagination({totalCount,pageSize,currentPage})
   const partnersHeaderConstant = [
-    "Name",
-    "Partner type",
-    "Category",
-    "Partner Code",
-    "UO Code",
-    "Segment",
+    "NAME",
+    "PARTNER TYPE",
+    "CATEGORY",
+    "PARTNER CODE",
+    "UO CODE",
+    "SEGMENT",
     "GA",
     "SA",
     "ACTIVE",
@@ -149,7 +149,7 @@ const PartnersListTable = () => {
         className="table card-table table-vcenter table-hover table-responsive"
         border={0}
       >
-        <TableHead props={partnersHeaderConstant} />
+        <TableHead props={partnersHeaderConstant} tableType={"PARTNERS"}/>
         {isPartnerListLoading && (
           <thead>
             <tr>
@@ -171,9 +171,9 @@ const PartnersListTable = () => {
             <tr>
                {partnersHeaderConstant.map((item, index) => {
                 return (
-                  <td key={index} className="px-2" style={{ zIndex: 1 }}>
+                  <td key={index} className="px-5" style={{ zIndex: 1 }}>
                     {index ===
-                      Math.floor(partnersHeaderConstant.length / 3) && (
+                      Math.floor(partnersHeaderConstant.length / 2) && (
                       <div>No Data Found</div>
                     )}
                   </td>

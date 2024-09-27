@@ -203,11 +203,12 @@ return (
             }}
             </Table> */}
             <Table className={`table ${isLogLoading ? "" : "table-bordered table-hover"} table-responsive`} style={{
-    position: "relative",
-    borderCollapse: "collapse",
-    borderSpacing: 0,
+              position: "relative",
+             borderCollapse: "collapse",
+              borderSpacing: 0,
+              overflowX:"scroll"
 }}>
-    <TableHead props={header}/>
+    <TableHead props={header} tableType={"AUDIT"}/>
     {type === "audit" && 
         <tbody>
         {
@@ -242,36 +243,36 @@ return (
 
                 enrichmentAuditLogList.data.map((data, index) => (
                     <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'} onClick={() => handleRowClick(index)}>
-                        <td>
-                            <small>{data.id}</small>
+                        <td className='text-center'>
+                            <p>{data.id}</p>
                         </td>
-                        <td>
-                            <small>{data.eventCategory}</small>
+                        <td className='text-center'>
+                            <p>{data.eventCategory}</p>
                         </td>
-                        <td>
-                            <small>
-                                {/* {data.event} */}
-                                {expandedRow === index ? data.event : truncateText(data.event, 30)}
-                            </small>
+                        <td className='text-center'>
+                            <p>
+                                {expandedRow === index ? data.event : truncateText(data.event, 50)}
+                            </p>
                         </td>
-                        <td>
-                            <small>{data.ip}</small>
+                        <td className='text-center'>
+                            <p>{data.ip}</p>
                         </td>
                         <td  
                         data-bs-toggle="tooltip"
                         data-bs-placement="top"
                         title={data.createdBy}
+                        className='text-center'
                         style={{ position:'relative'}}>
-                        <div className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center" style={{ zIndex: 0, position:'absolute',top:'10px' }}
+                        <div className="text-center avatar-list avatar-list-stacked d-flex justify-content-center align-content-center" style={{ zIndex: 0, position:'absolute',top:'10px' }}
                         >
-                            <small>{handleLeads([data.createdBy])}</small>
+                            <p>{handleLeads([data.createdBy])}</p>
                         </div>
                         </td>
-                        <td>
-                            <small>{formatDate(data.createdAt)}</small>
+                        <td className='text-center'>
+                            <p>{formatDate(data.createdAt)}</p>
                         </td>
-                        <td style={{position:"relative"}}>
-                            <small>{expandedRow === index ? data.data : truncateText(data.data, 30)}</small>
+                        <td style={{position:"relative"}} className="text-center">
+                            <p>{expandedRow === index ? data.data : truncateText(data.data, 50)}</p>
                         </td>
                         <td></td>
                     </tr>
@@ -313,20 +314,20 @@ return (
                 ) : (
                    enrichmentEmailLogList.data.map((data, index) => (
                         <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'} onClick={() => handleRowClick(index)}>
-                            <td>
-                                <small>{data.id}</small>
+                            <td className='text-center'>
+                                <p>{data.id}</p>
                             </td>
-                            <td>
-                                <small>{data.subject}</small>
+                            <td className='text-center'>
+                                <p>{data.subject}</p>
                             </td>
-                            <td>
-                                <small>{data.emailTo}</small>
+                            <td className='text-center'>
+                                <p>{data.emailTo}</p>
                             </td>
-                            <td>
-                                <small>{data.sent}</small>
+                            <td className='text-center'>
+                                <p>{data.sent}</p>
                             </td>
-                            <td>
-                                <small>{formatDate(data.updatedAt)}</small>
+                            <td className='text-center'>
+                                <p>{formatDate(data.updatedAt)}</p>
                             </td>
                         </tr>
                     ))

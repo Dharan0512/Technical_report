@@ -305,7 +305,7 @@ const EnrichmentTable = () => {
                 })}
               </tr>
             </thead> */}
-            <TableHead props={headerConstant}/>
+            <TableHead props={headerConstant} tableType={"ENRICHMENT"} />
             {/* loader */}
             {isEnrichmentTableLoading && (
               <tbody>

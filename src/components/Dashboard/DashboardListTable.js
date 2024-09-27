@@ -49,7 +49,7 @@ const DashboardListTable = memo(({projectListURL})=>{
         "STATUS",
         "MILESTONE",
         "UPDATED",
-        "",
+        "VIEW",
   ];
   const fetchDataFromApi = async ({ rangeValue }) => {
     // Replace this with your API endpoint for fetching Gantt chart data
@@ -142,15 +142,15 @@ const DashboardListTable = memo(({projectListURL})=>{
         className="table card-table table-vcenter table-hover table-responsive"
         border={0} 
         >
-            <TableHead props={dashboardHeaderConstant}/>
+            <TableHead props={dashboardHeaderConstant} tableType={"DASHBOARD"}/>
             {isDashboardListLoading && (
                 <thead>
                     <tr style={{backgroundColor:"white"}}>
                         {dashboardHeaderConstant.map((item,index)=>{
                             return(
-                                <td key={index} className="px-2" style={{zIndex:1}}>
+                                <td key={index} style={{zIndex:1}}>
                                     {index === Math.floor(15 /2) && (
-                                        <div className="loader"></div>
+                                          <div className="loader"></div>
                                     )}
                                 </td>
                             )

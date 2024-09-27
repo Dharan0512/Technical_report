@@ -1,6 +1,7 @@
 import React from "react";
+import { handleHeaderWidth } from "../utils/handleHeaderWidth";
 
-const TableHead = ({ props, style }) => {
+const TableHead = ({ props, tableType}) => {
   return (
     <>
       <thead
@@ -21,8 +22,10 @@ const TableHead = ({ props, style }) => {
                         // style={
                         //   data === "Lead" ? { zIndex: 1 } : { zIndex: 0 }
                         // }
-                        style={data === 'Name' ? { width: '200px', zIndex: 1 } : { zIndex: 0 }}
-            >{data}</th>;
+                        // style={data === 'Name' ? { width: '200px', zIndex: 1 } : { zIndex: 0 }}
+                        style={handleHeaderWidth(data,tableType)}
+            >{data}
+            </th>;
           })}
         </tr>
       </thead>
