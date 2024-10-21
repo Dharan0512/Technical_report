@@ -4,7 +4,7 @@ import { Card, Col, Row } from 'react-bootstrap'
 import DashFilter from '../../components/Dashboard/dashFilter'
 import styled from 'styled-components'
 import KpiBox from '../../components/Dashboard/kpiBox'
-import { IconArrowBackUpDouble, IconBan, IconBarrierBlockOff, IconBrandJuejin, IconFileCheck, IconPlaylistAdd, IconProgressCheck, IconRotate2, IconUsers, IconUsersGroup } from '@tabler/icons-react'
+import { IconArrowBackUpDouble, IconBan, IconBarrierBlockOff, IconBrandJuejin, IconBrowserCheck, IconFileCheck, IconPlaylistAdd, IconProgressCheck, IconRotate2, IconUsers, IconUsersGroup } from '@tabler/icons-react'
 import LineChart from '../../components/Dashboard/lineChart'
 import PieChart from '../../components/Dashboard/pieChart'
 import { useApiDashboardContext } from '../../context/apiDashboardContext/apiDashboardContext'
@@ -112,6 +112,7 @@ const ViewAPIDashboard = () => {
   getBackLogByProducts,
   getBackLogOnboardingByProducts,
   getBackLogEnrichmentPlatformChart,
+  handleChartVisible
 } = useApiDashboardContext(); 
 const {
   teamsFilter,
@@ -251,10 +252,10 @@ const {
         case "Segment":
           setSegmentSelectOption(value);
           break;
-        case "Global Account":
+        case "globalAccount":
           setGobalAccountSelectOption(value);
           break;
-        case "Strategic Account":
+        case "strategicAccount":
           setStrategicAccountSelectOption(value);
           break;
         default:
@@ -295,10 +296,10 @@ const {
         case "Segment":
           setSegmentSelectOption(null);
           break;
-        case "Global Account":
+        case "globalAccount":
           setGobalAccountSelectOption(null);
           break;
-        case "Strategic Account":
+        case "strategicAccount":
           setStrategicAccountSelectOption(null);
           break;
         default:
@@ -311,12 +312,8 @@ const {
       new Date(),
       true
     )}`)
-    setYearSelectOption(yearFilterOptions[yearFilterOptions.length-1]);
-    const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
-    const filteredOptions = monthFilterOptions.filter(
-      (option) => parseInt(option.value) <= currentMonth
-    );
-    setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
+
+    console.log("isYear",yearSelectOption)
     //clear all state:
     setYearSelectOption(null);
     setMonthSelectOption(null);
@@ -330,6 +327,7 @@ const {
     handleApiDashboardQueryClear()
     getAllNewRequestAPICount({})
       // getAllNewRequestList()
+      
     getAllCompletedCount({})
     getAllTATCount({})
     getAllBackLogRequestCount({})
@@ -339,6 +337,18 @@ const {
     getTotalEnrichmentPlatformCount({})
     getAllNewRequestMonthlyWiseRequestCount({})
     getAllCompletedMonthlyWiseRequestCount({})
+    getInProgressCount({})
+    getBlockedCount({})
+    getCancelledCount({})
+    handleChartVisible("0")
+
+    //reset the value to year and month as current date
+    setYearSelectOption(yearFilterOptions[yearFilterOptions.length - 1]);
+    const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
+    const filteredOptions = monthFilterOptions.filter(
+      (option) => parseInt(option.value) <= currentMonth
+    );
+    setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
   }
 
   useEffect(() => {
@@ -511,7 +521,7 @@ const {
           <Col className="Global Account">
             <DashFilter
               placeholder={"Global Account"} 
-              name={"Global Account"}
+              name={"globalAccount"}
               isClearable={true}
               filterOptions={globalFilterOptions}
               handleFilterChange={handleFilterChange}
@@ -521,7 +531,7 @@ const {
           <Col className="Strategic Account">
             <DashFilter
               placeholder={"Strategic Account"} 
-              name={"Strategic Account"}
+              name={"strategicAccount"}
               isClearable={true}
               filterOptions={strategicAccountOptions}
               handleFilterChange={handleFilterChange}
@@ -534,7 +544,7 @@ const {
       <GridLayout>
         <div className={chartIsVisable === "1" || chartIsVisable === "2" ? 'first-row-tat' : 'first-row'}>
         <div className='box small'>
-          <span>
+          <span className='highlight-new-request'>
             {/* <Link
             to={{
               pathname: "/v2/api/dashboard/newrequest/projects/show",
@@ -559,7 +569,7 @@ const {
             {/* </Link> */}
           </span>
         </div>
-        <div className='box large'>
+        <div className='box large highlight-new-request'>
           <Card className="px-1">
                 <div
                   style={{
@@ -585,9 +595,16 @@ const {
                 </div>
               </Card>
         </div>
-        <div className='box small'>
+        <div className='box small highlight-deploy'>
           <span>
             <KpiBox
+             icon={
+                <IconBrowserCheck
+                  color="#348746"
+                  size={19}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
               heading={"Completed"} 
               data={completedCountData}
               loader={completedCountLoading}
@@ -595,7 +612,7 @@ const {
             />
           </span>
         </div>
-        <div className='box large'>
+        <div className='box large highlight-deploy'>
           <Card className="px-1">
                 <div
                   style={{
@@ -604,8 +621,8 @@ const {
                     marginTop: "5px",
                   }}
                 >
-                  <IconBrandJuejin
-                    color="#002FA8"
+                  <IconBrowserCheck
+                    color="#348746"
                     size={19} // Adjust icon size
                     style={{ position: "absolute", top: "3px", left: "-5px" }}
                   />
@@ -623,7 +640,7 @@ const {
         </div>
         {
           (chartIsVisable === "1" || chartIsVisable === "2") && (
-            <div className='box small'>
+            <div className='box small highlight-upcomming'>
           <span>
             <KpiBox
               heading={"Turn Around Time"} 
@@ -638,9 +655,7 @@ const {
         </div>
         <div className='second-row'>
 
-        <div className='small'>
-            {/* backlog onboarding */}
-          <Card>
+        <div className='small highlight-backlogs'>
             <KpiBox
               heading={"BackLog Onboarding"} 
               data={backlogRequestCountData}
@@ -654,11 +669,8 @@ const {
                 />
               }
             />
-          </Card>
           </div>
-        <div className='small'>
-            {/* To be started */}
-          <Card>
+        <div className='small highlight-backlogs'>
             <KpiBox
               heading={"To be started"} 
               data={toBeStartedCountData}
@@ -672,10 +684,8 @@ const {
                 />
               }
             />
-          </Card>
           </div>
-        <div className='small'>
-          <Card>
+        <div className='small highlight-backlogs'>
             <KpiBox
               heading={"In-Progress"} 
               data={inProgressCountData}
@@ -689,10 +699,8 @@ const {
                 />
               }
             />
-          </Card>
           </div>
-        <div className='small'>
-          <Card>
+        <div className='small highlight-backlogs'>
             <KpiBox
               heading={"Blocked"} 
               data={blockedCountData}
@@ -706,10 +714,8 @@ const {
                 />
               }
             />
-          </Card>
           </div>
-        <div className='small'>
-          <Card>
+        <div className='small highlight-cancelled'>
             <KpiBox
               heading={"Cancelled"} 
               data={cancelledCountData}
@@ -723,10 +729,8 @@ const {
                   />
               }
             />
-          </Card>
           </div>
-        <div className='small'>
-          <Card>
+        <div className='small highlight-noUpdate'>
             <KpiBox
               heading={"Total Documents"} 
               data={totalDocumentCountData}
@@ -734,16 +738,14 @@ const {
               minHeight={false}
               icon={
                   <IconFileCheck
-                    color="green"
+                    color="#DE5D06"
                     size={17}
                     style={{ marginTop: "-3px", marginRight: "3px" }}
                   />
               }
             />
-          </Card>
           </div>
-        <div className='small'>
-          <Card>
+        <div className='small highlight-noUpdate'>
             <KpiBox
               heading={"Total Customers"} 
               data={totalCustomerCountData}
@@ -751,16 +753,14 @@ const {
               minHeight={false}
               icon={
                   <IconUsers
-                    color="blue"
+                    color="#DE5D06"
                     size={17}
                     style={{ marginTop: "-3px", marginRight: "3px" }}
                   />
               }
             />
-          </Card>
           </div>
-        <div className='small'>
-          <Card>
+        <div className='small highlight-noUpdate'>
             <KpiBox
               heading={"Enrichment Platform"} 
               data={totalEnrichmentPlatformCountData}
@@ -768,13 +768,12 @@ const {
               minHeight={false}
               icon={
                   <IconUsersGroup
-                    color="#f44336;"
+                    color="#DE5D06"
                     size={17}
                     style={{ marginTop: "-3px", marginRight: "3px" }}
                   />
               }
             />
-          </Card>
           </div>
         </div>
         {/* <div className={typeSelectOption?.value === "Enrichment" && chartIsVisable === 1 ? 'third-row-split' : typeSelectOption?.value === "Onboarding" && chartIsVisable === 2 ? 'third-row-split' : 'third-row-default'}> */}
