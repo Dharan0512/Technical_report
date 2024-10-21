@@ -13,6 +13,7 @@ import { formatDateString,getCurrentMonth,getCurrentYear,getSelectedMonthLastDat
 import OopsPage from '../../utils/OopsPage'
 import ColumnChart from '../../components/Dashboard/columnChart'
 import { Link } from 'react-router-dom'
+
 const ViewAPIDashboard = () => {
  const {
   chartIsVisable,
@@ -531,7 +532,7 @@ const {
       </section>
 
       <GridLayout>
-        <div className={typeSelectOption ? 'first-row-tat' : 'first-row'}>
+        <div className={chartIsVisable === "1" || chartIsVisable === "2" ? 'first-row-tat' : 'first-row'}>
         <div className='box small'>
           <span>
             {/* <Link
@@ -621,7 +622,7 @@ const {
               </Card>
         </div>
         {
-          typeSelectOption && (
+          (chartIsVisable === "1" || chartIsVisable === "2") && (
             <div className='box small'>
           <span>
             <KpiBox
