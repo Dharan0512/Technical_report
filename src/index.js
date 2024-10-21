@@ -12,6 +12,7 @@ import { ProjectProvider } from "./context/projectContext/projectContext";
 import { PartnerProvider } from "./context/partnerContext/partnerContext";
 import { DashboardProvider } from "./context/dashboardContext/dashboardContext";
 import { OnBoardingProvider } from "./context/customerOnboardingContext/onBoardingContext";
+import { ApiDashboardProvider } from "./context/apiDashboardContext/apiDashboardContext";
   const onRender = (
     id,
     phase,
@@ -28,7 +29,8 @@ root.render(
     {/* <AppProvider> */}
       <LoginProvider>
         <DashboardProvider>
-          <ProjectProvider>
+          <ApiDashboardProvider>
+            <ProjectProvider>
               <OnBoardingProvider>
             <PartnerProvider>
               <EnrichmentProvider>
@@ -44,6 +46,7 @@ root.render(
           </PartnerProvider>
           </OnBoardingProvider>
         </ProjectProvider>
+          </ApiDashboardProvider>
         </DashboardProvider>
       </LoginProvider>
     {/* </AppProvider> */}

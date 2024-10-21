@@ -52,7 +52,7 @@ export function handleHeaderWidth(data,tableType){
                 default:
                     return "";
             }
-            
+
         case "DASHBOARD":
             switch (data) {
                 case "LEAD":
@@ -115,6 +115,37 @@ export function handleHeaderWidth(data,tableType){
                 case "SENT":
                     return {"width": "5%"}  
                 case "UPDATED AT":
+                    return {"width": "5%"}  
+                default:
+                    break;
+            }
+        case "COCKPIT_EQUIVALENTS":
+            switch (data) {
+                    case "PARTNER CODE":
+                        return {"width": "25%"}  
+                    case "PARTNER NAME":
+                        return {"width": "25%"}  
+                    case "CATEGORY":
+                        return {"width": "15%"}  
+                    case "STATUS":
+                        return {"width": "20%"}  
+                    case "":
+                        return {"width": "5%"}  
+                    default:
+            }
+        case "Existing Grouping":
+            switch (data) {
+                case "":
+                    return {"width": "2%"}  
+                case "PARTNER CODE":
+                    return {"width": "2%"}  
+                case "NAME":
+                    return {"width": "10%"}  
+                case "ADDRESS":
+                    return {"width": "10%"}  
+                case "TOWN":
+                    return {"width": "10%"}  
+                case "COUNTRY":
                     return {"width": "5%"}  
                 default:
                     break;

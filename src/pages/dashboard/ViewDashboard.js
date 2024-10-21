@@ -168,9 +168,10 @@ const ViewDashboardCopy = () => {
   //selected option for the filter
   // filter state
   // const [periodText,setPeriodText] = useState(`Period from 01 January ${getCurrentYear()} until ${formatDateString(new Date(),true)}`)
+  const newDate = new Date()
   const [periodText, setPeriodText] = useState(
     `Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
-      new Date(),
+      newDate,
       true
     )}`
   );
@@ -323,7 +324,7 @@ const ViewDashboardCopy = () => {
             setPeriodText(
               `Period from 01 ${value.label} ${
                 yearSelectOption.label
-              } until ${new Date().getDate()} ${
+              } until ${newDate.getDate() < 10 ? '0'+newDate.getDate(): newDate.getDate()} ${
                 value.label || getCurrentMonth()
               } ${yearSelectOption.label}`
             );
@@ -509,7 +510,6 @@ function objectToQueryString(obj) {
     getSegmentFilter();
     getCategoryFilter();
     window.scrollTo(0, 0);
-    console.log("productFilterOptions",productFilterOptions,productsFilter)
   }, []);
 
   //passing param in api?
@@ -554,6 +554,7 @@ function objectToQueryString(obj) {
       upcomingDeliveryLoader={upcomingDeliveryLoader}
       deployedProjectsLoader={deployedChartLoading}
       pngLoader={pngLoader}
+      type={"EDI"}
       />
       {/* <div>
         <div

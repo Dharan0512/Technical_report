@@ -10,6 +10,7 @@ import usePagination from "../../CustomHooks/usePagination";
 import { getUserId } from "../Common/utils/localStorage";
 import styled from "styled-components";
 import PlatformGroupingModal from "./PlatformGroupingModal";
+import TableHead from "../Common/Tables/TableHead";
 
 const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=false }) => {
   const {getEnrichmentIdData,retreiveFromProductGroupOption,skipPartnerCodesGroupingforCustomer,handleClearLaraPlatform,existingProductListInEnrichProduct, isProductDetailLoading,isPlatformGroupLoading,showAlert,setColor,getGroupingLevelExisitingList,displayCustomerAPCodeDetails } = useEnrichmentContext();
@@ -262,9 +263,9 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
                 />
               </div>
             </div>
-           <div className="table-scroll">
-            <Table className="table table-vcenter table-hover table-bordered mt-3 flex-widths" >
-              <thead  style={{
+           <div className="table-scroll mt-3">
+            <Table className="table table-vcenter table-hover table-bordered flex-widths" >
+              {/* <thead  style={{
                 position: "sticky",
                 top: "0px",
                 background: "white",
@@ -275,14 +276,15 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
                     <th key={index}>{data}</th>
                   ))}
                 </tr>
-              </thead>
+              </thead> */}
+              <TableHead props={headerConstant} tableType={"Existing Grouping"}/>
               <tbody className="scroll">
                 {isProductDetailLoading && (
                   <tr>
                      {headerConstant.map((item,index)=>{
                       return(
-                        <td key={index} colSpan="0" className="">
-                            {index === Math.floor(headerConstant.length/2) && <div className="loader"></div>}
+                        <td key={index} colSpan="0" className="text-center">
+                            {index === Math.floor(6/2) && <div className="loader" style={{margin:"auto"}}></div>}
                         </td>
                          )
                     })}
@@ -291,8 +293,8 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
                 {!isProductDetailLoading &&
                   (existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 ? (
                   // (currentItems?.partnerDetails.length === 0 ? (
-                      <tr>
-                        <td colSpan="7" className="text-center table-center-text">
+                      <tr style={{position:"absolute"}}>
+                      <td colSpan="7" className="text-center table-center-text">
                             No data found 
                         </td>
                       </tr>
@@ -300,7 +302,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
                       existingProductListInEnrichProduct[messageProduct]?.partnerDetails.map((id, pIndex) => {
                         return (
                           <tr className="" key={pIndex}>
-                            <td>
+                            <td style={{width:"2%"}}>
                               <input
                                 type="checkbox"
                                 className="form-check-input"
@@ -310,16 +312,18 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
                                 checked={deletePartner.split(",").includes(id.partnerDescription.code)}  
                               ></input>
                             </td>
-                            <td>{id.partnerDescription.code}</td>
-                            <td>{id.partnerDescription.fullName}</td>
-                            <td>
+                            <td style={{width:"2%"}} className="text-center">
+                              {id.partnerDescription.code}</td>
+                            <td style={{width:"10%"}} className="text-center">
+                              {id.partnerDescription.fullName}</td>
+                            <td style={{width:"12%"}} className="text-center">
                               {id.addresses.map((address, addressIndex) => (
                                 <div key={addressIndex}>
                                   {address.addressLine1}
                                 </div>
                               ))}
                             </td>
-                            <td>
+                            <td style={{width:"10%"}} className="text-center">
                               {id.addresses.map((address, addressIndex) => (
                                 <div key={addressIndex}>
                                   {address.town.name}
@@ -329,6 +333,8 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
                             <td
                                 data-bs-toggle="tooltip"
                                 data-bs-placement="top"
+                                style={{width:"2%"}}
+                                className="text-center"
                                 >
                               {id.addresses.map((address, addressIndex) => (
                                 <div key={addressIndex} title={address.country.name}>

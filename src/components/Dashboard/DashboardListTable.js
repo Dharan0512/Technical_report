@@ -123,6 +123,10 @@ const DashboardListTable = memo(({projectListURL})=>{
     fetchDataFromApi({ rangeValue: rangeStr });
   }
 
+  useEffect(()=>{
+    projectListURL(dashboardListFilterQuery,"0-24")
+    setCurrentPage(1)
+  },[dashboardListFilterQuery])
   
   return(
     <div>
@@ -149,8 +153,8 @@ const DashboardListTable = memo(({projectListURL})=>{
                         {dashboardHeaderConstant.map((item,index)=>{
                             return(
                                 <td key={index} style={{zIndex:1}}>
-                                    {index === Math.floor(15 /2) && (
-                                          <div className="loader"></div>
+                                    {index === Math.floor(16 /2) && (
+                                        <div className="loader" style={{margin:"auto"}}></div>
                                     )}
                                 </td>
                             )
@@ -166,7 +170,7 @@ const DashboardListTable = memo(({projectListURL})=>{
                 return (
                   <td key={index} className="px-2" style={{ zIndex: 1 }}>
                     {index ===
-                      Math.floor(15 / 2) && (
+                      Math.floor(16 / 2) && (
                       <span>No Data Found</span>
                     )}
                   </td>

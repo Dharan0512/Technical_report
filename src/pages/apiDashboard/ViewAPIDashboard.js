@@ -1,0 +1,1001 @@
+import React, { useEffect, useState} from 'react'
+import DashboardTitle from '../../components/Dashboard/DashboardTitle'
+import { Card, Col, Row } from 'react-bootstrap'
+import DashFilter from '../../components/Dashboard/dashFilter'
+import styled from 'styled-components'
+import KpiBox from '../../components/Dashboard/kpiBox'
+import { IconArrowBackUpDouble, IconBan, IconBarrierBlockOff, IconBrandJuejin, IconFileCheck, IconPlaylistAdd, IconProgressCheck, IconRotate2, IconUsers, IconUsersGroup } from '@tabler/icons-react'
+import LineChart from '../../components/Dashboard/lineChart'
+import PieChart from '../../components/Dashboard/pieChart'
+import { useApiDashboardContext } from '../../context/apiDashboardContext/apiDashboardContext'
+import { useDashboardContext } from '../../context/dashboardContext/dashboardContext'
+import { formatDateString,getCurrentMonth,getCurrentYear,getSelectedMonthLastDate } from '../../utils/formatedDates'
+import OopsPage from '../../utils/OopsPage'
+import ColumnChart from '../../components/Dashboard/columnChart'
+import { Link } from 'react-router-dom'
+const ViewAPIDashboard = () => {
+ const {
+  getAllNewRequestAPICount,
+  newRequestCountLoading,
+  newRequestCountData,
+
+  getAllNewRequestList,
+  newRequestListLoading,
+  newRequestListData,
+
+  getAllCompletedCount,
+  completedCountLoading,
+  completedCountData,
+
+  getAllTATCount,
+  TATCountLoading,
+  TATCountData,
+
+  getAllBackLogRequestCount,
+  backlogRequestCountLoading,
+  backlogRequestCountData,
+
+  getToBeStartedCount,
+  toBeStartedCountLoading,
+  toBeStartedCountData,
+
+  getTotalDocumentCount,
+  totalDocumentCountLoading,
+  totalDocumentCountData,
+
+  getTotalCustomerCount,
+  totalCustomerCountLoading,
+  totalCustomerCountData,
+
+  getTotalEnrichmentPlatformCount,
+  totalEnrichmentPlatformLoading,
+  totalEnrichmentPlatformCountData,
+
+  getAllNewRequestMonthlyWiseRequestCount,
+  getAllCompletedMonthlyWiseRequestCount,
+
+  getInProgressCount,
+  inProgressCountLoading,
+  inProgressCountData,
+
+  getBlockedCount,
+  blockedCountLoading,
+  blockedCountData,
+
+  getCancelledCount,
+  cancelledCountLoading,
+  cancelledCountData,
+
+  newRequestMonthlyWiseLoading,
+  newRequestMonthlyWiseYaxis,
+  newRequestMonthlyWiseXaxis,
+
+  completedMonthlyWiseLoading,
+  completedMonthlyWiseXaxis,
+  completedMonthlyWiseYaxis,
+
+  handleApiDashboardFilterChange,
+  handleApiDashboardQueryClear,
+  triggerPageNotFound,
+  apiDashboardFilterQuery,
+
+  getLoaByScopePIEChart,
+  loaByScopeLoading,
+  loaByScopeXaxisData,
+  loaByScopeYaxisData,
+
+  getEnrichmentByLayerPIEChart,
+  enrichmentByLayer,
+  enrichmentByLayerXaxisData,
+  enrichmentByLayerYaxisData,
+
+  getEnrichmentByTeamPIEChart,
+  enrichmentByTeam,
+  enrichmentByTeamXaxisData,
+  enrichmentByTeamYaxisData,
+
+  // bar charts
+  backLogByProductsLoading,
+  backLogByProductsXaxisData,
+  backLogByProductsYaxisData,
+
+  backLogOnboardingByProductsLoading,
+  backLogOnboardingByProductsXaxisData,
+  backLogOnboardingByProductsYaxisData,
+
+  backLogEnrichmentPlatformLoading,
+  backLogEnrichmentPlatformXaxisData,
+  backLogEnrichmentPlatformYaxisData,
+
+  getBackLogByProducts,
+  getBackLogOnboardingByProducts,
+  getBackLogEnrichmentPlatformChart,
+} = useApiDashboardContext(); 
+const {
+  teamsFilter,
+  channelFilter,
+  productsFilter,
+  categoryFilter,
+  segmentFilter,
+  getTeamsFilter,
+  getProductsFilter,
+  getTypeFilter,
+  getChannelFilter,
+  getSegmentFilter,
+  getCategoryFilter,
+} = useDashboardContext();
+  const newDate = new Date()
+  const [periodText, setPeriodText] = useState(
+    `Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
+      new Date(),
+      true
+    )}`
+  );
+
+  const yearFilterOptionsFunction = () => {
+    const currentYear = getCurrentYear();
+    const years = [];
+    const startYear = "2023";
+    for (let year = startYear; year <= currentYear; year++) {
+      years.push({ value: year.toString(), label: year.toString() });
+    }
+    return years;
+  };
+
+  const yearFilterOptions = yearFilterOptionsFunction();
+  const monthFilterOptions = [
+    { value: "01", label: "January" },
+    { value: "02", label: "February" },
+    { value: "03", label: "March" },
+    { value: "04", label: "April" },
+    { value: "05", label: "May" },
+    { value: "06", label: "June" },
+    { value: "07", label: "July" },
+    { value: "08", label: "August" },
+    { value: "09", label: "September" },
+    { value: "10", label: "October" },
+    { value: "11", label: "November" },
+    { value: "12", label: "December" },
+  ];
+
+
+  const [filteredMonthOptions, setFilteredMonthOptions] = useState(monthFilterOptions);
+  const [yearSelectOption, setYearSelectOption] = useState(
+    yearFilterOptions[yearFilterOptions.length - 1]
+  );
+  const [monthSelectOption, setMonthSelectOption] = useState(null);
+  const [typeSelectOption, setTypeSelectOption] = useState(null);
+  const [teamSelectOption, setTeamSelectOption] = useState(null);
+  const [productSelectOption, setProductSelectOption] = useState(null);
+  const [categorySelectOption, setCategorySelectOption] = useState(null);
+  const [segmentSelectOption, setSegmentSelectOption] = useState(null);
+  const [gobalAccountSelectOption, setGobalAccountSelectOption] = useState(null);
+  const [strategicAccountSelectOption, setStrategicAccountSelectOption] = useState(null);
+
+
+  const typeFilterOptions = [{label:"Enrichment",value:"Enrichment"},{label:"Onboarding",value:"Onboarding"}];
+  const teamFilterOptions = teamsFilter;
+  const productFilterOptions = productsFilter;
+  const channelFilterOptions = channelFilter;
+  const segmentFilterOptions = segmentFilter;
+  const categoryFilterOptions = categoryFilter;
+
+  const globalFilterOptions = [{label:"YES",value:"Y"},{label:"NO",value:"N"}]
+  const strategicAccountOptions = [{label:"YES",value:"Y"},{label:"NO",value:"N"}]
+
+
+  const dummyData = {"currentTotal": 190,
+    "previousTotal": 191,
+    "totalDifference": 1,
+    "sign": "Positive",
+    "signValue": "Decreased"}
+
+  function objectToQueryString(obj) {
+    // Create an array to hold key-value pairs
+    const queryString = Object.keys(obj)
+        .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(obj[key])}`)
+        .join('&');
+    
+    return btoa(queryString);
+}
+
+  const handleFilterChange = (value,action)=>{
+    handleApiDashboardFilterChange(value,action);
+    if(action.action === "select-option" || action.action === "remove-value"){
+      switch (action.name) {
+        case "Year":
+          setYearSelectOption(value); 
+          if(monthSelectOption){
+            setPeriodText(`Period from 01 ${monthSelectOption?.label} ${value.label} until ${getSelectedMonthLastDate(parseInt(yearSelectOption.label),parseInt(value.value))} ${monthSelectOption?.label} ${value.value}`)
+          }else if(parseInt(value.label) === getCurrentYear()&& monthSelectOption === null){
+              setPeriodText(`Period from 01 January ${value.label} until ${formatDateString(new Date(),true)}`)
+          }else{
+            setPeriodText(`Period from 01 January ${value.label} until 31 December ${value.value}`)
+          }
+          break;
+        case "Month":
+          setMonthSelectOption(value);
+          if(parseInt(yearSelectOption.value) === getCurrentYear() && getCurrentMonth() === value?.label){
+            setPeriodText(
+              `Period from 01 ${value.label} ${
+                yearSelectOption.label
+              } until ${newDate.getDate() < 10 ? '0'+newDate.getDate(): newDate.getDate()} ${
+                value.label || getCurrentMonth()
+              } ${yearSelectOption.label}`
+            );
+          }else{
+            setPeriodText(
+              `Period from 01 ${value.label} ${
+                yearSelectOption.label
+              } until ${getSelectedMonthLastDate(
+                parseInt(yearSelectOption.label),
+                parseInt(value.value)
+              )} ${value?.label} ${yearSelectOption?.label}`
+            );
+          }
+          break;
+        case "Module":
+          setTypeSelectOption(value);
+          break;
+        case "Team":
+          setTeamSelectOption(value);
+          break;
+        case "Product":
+          setProductSelectOption(value);
+          break;
+        case "Category":
+          setCategorySelectOption(value);
+          break;
+        case "Segment":
+          setSegmentSelectOption(value);
+          break;
+        case "Global Account":
+          setGobalAccountSelectOption(value);
+          break;
+        case "Strategic Account":
+          setStrategicAccountSelectOption(value);
+          break;
+        default:
+          break;
+      } 
+    }else if(action.action === "clear"){
+      switch (action.name) {
+        case "Year":
+          setYearSelectOption(null);
+          break;
+        case "Month":
+          setMonthSelectOption(null);
+          if (parseInt(yearSelectOption.label) === getCurrentYear()) {
+            setPeriodText(
+              `Period from 01 January ${getCurrentYear()} until ${formatDateString(
+                new Date(),
+                true
+              )}`
+            );
+          } else {
+            setPeriodText(
+              `Period from 01 January ${yearSelectOption.label} until 31 December ${yearSelectOption.label}`
+            );
+          }
+          break;
+        case "Module":
+          setTypeSelectOption(null);
+          break;
+        case "Team":
+          setTeamSelectOption(null);
+          break;
+        case "Product":
+          setProductSelectOption(null);
+          break;
+        case "Category":
+          setCategorySelectOption(null);
+          break;
+        case "Segment":
+          setSegmentSelectOption(null);
+          break;
+        case "Global Account":
+          setGobalAccountSelectOption(null);
+          break;
+        case "Strategic Account":
+          setStrategicAccountSelectOption(null);
+          break;
+        default:
+          break;
+      }
+    }
+  }
+  const handleClearFilter = ()=>{
+    setPeriodText(`Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
+      new Date(),
+      true
+    )}`)
+    setYearSelectOption(yearFilterOptions[yearFilterOptions.length-1]);
+    const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
+    const filteredOptions = monthFilterOptions.filter(
+      (option) => parseInt(option.value) <= currentMonth
+    );
+    setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
+    //clear all state:
+    setYearSelectOption(null);
+    setMonthSelectOption(null);
+    setTeamSelectOption(null);
+    setTypeSelectOption(null);
+    setProductSelectOption(null);
+    setCategorySelectOption(null);
+    setSegmentSelectOption(null)
+    setGobalAccountSelectOption(null);
+    setStrategicAccountSelectOption(null);
+    handleApiDashboardQueryClear()
+    getAllNewRequestAPICount({})
+      // getAllNewRequestList()
+    getAllCompletedCount({})
+    getAllTATCount({})
+    getAllBackLogRequestCount({})
+    getToBeStartedCount({})
+    getTotalDocumentCount({})
+    getTotalCustomerCount({})
+    getTotalEnrichmentPlatformCount({})
+    getAllNewRequestMonthlyWiseRequestCount({})
+    getAllCompletedMonthlyWiseRequestCount({})
+  }
+
+  useEffect(() => {
+    // yearSelection value is default getting the current year.
+    if (parseInt(yearSelectOption?.value) === getCurrentYear()) {
+      const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
+      const filteredOptions = monthFilterOptions.filter(
+        (option) => parseInt(option.value) <= currentMonth
+      );
+      setFilteredMonthOptions(filteredOptions);
+    } else if (yearSelectOption?.value > getCurrentYear()) {
+      setFilteredMonthOptions([]);
+    } else {
+      setFilteredMonthOptions(monthFilterOptions);
+    }
+  }, [yearSelectOption]);
+
+  useEffect(()=>{
+    const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
+    const filteredOptions = monthFilterOptions.filter(
+      (option) => parseInt(option.value) <= currentMonth
+    );
+    setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
+    handleFilterChange(
+      { value: getCurrentYear(), label: getCurrentYear() },
+      { action: "select-option", name: "Year" }
+    );
+    handleFilterChange(filteredOptions[filteredOptions.length - 1], {
+      action: "select-option",
+      name: "Month",
+    });
+    getTeamsFilter();
+    getTypeFilter();
+    getChannelFilter();
+    getProductsFilter();
+    getSegmentFilter();
+    getCategoryFilter();
+    window.scrollTo(0, 0);
+  },[])
+
+    useEffect(()=>{
+      getAllNewRequestAPICount(apiDashboardFilterQuery)
+      // getAllNewRequestList()
+      getAllCompletedCount(apiDashboardFilterQuery)
+      if(typeSelectOption){
+        getAllTATCount(apiDashboardFilterQuery)
+      }
+      getAllBackLogRequestCount(apiDashboardFilterQuery)
+      getToBeStartedCount(apiDashboardFilterQuery)
+      getTotalDocumentCount(apiDashboardFilterQuery)
+      getTotalCustomerCount(apiDashboardFilterQuery)
+      getTotalEnrichmentPlatformCount(apiDashboardFilterQuery)
+      getAllNewRequestMonthlyWiseRequestCount(apiDashboardFilterQuery)
+      getAllCompletedMonthlyWiseRequestCount(apiDashboardFilterQuery)
+
+      getInProgressCount(apiDashboardFilterQuery)
+      getBlockedCount(apiDashboardFilterQuery)
+      getCancelledCount(apiDashboardFilterQuery)
+
+        
+      if(typeSelectOption?.value === "Onboarding"){
+        getBackLogByProducts(apiDashboardFilterQuery)
+        getBackLogOnboardingByProducts(apiDashboardFilterQuery)
+      }
+
+      //enrichment
+      if(typeSelectOption?.value === "Enrichment"){
+        getLoaByScopePIEChart(apiDashboardFilterQuery)
+        getEnrichmentByLayerPIEChart(apiDashboardFilterQuery)
+        getEnrichmentByTeamPIEChart(apiDashboardFilterQuery)
+        getBackLogEnrichmentPlatformChart(apiDashboardFilterQuery)
+      }
+
+    },[])
+
+  if(triggerPageNotFound){
+    return <OopsPage/>
+  }
+  return (
+    <div>
+      <DashboardTitle
+        title={"API Dashboard"} 
+        setFilterTriggerOnce={false}
+        handleClearFilter={handleClearFilter}
+        periodText={periodText}
+        KPIBoxBackLogLoading={newRequestCountLoading}
+        toBeStartedLoader={toBeStartedCountLoading}
+        inProgressLoader={inProgressCountLoading}
+        blockedLoader={backlogRequestCountLoading}
+        cancelledLoader={cancelledCountLoading}
+        noUpdateLoader={newRequestListLoading}
+        newRequestLoader={enrichmentByLayer}
+        upcomingDeliveryLoader={enrichmentByTeam}
+        deployedProjectsLoader={backLogByProductsLoading}
+        type={"API"}
+      />
+      <section>
+        <Row className='Filters'>
+          <Col className="Year">
+            <DashFilter
+              placeholder={"Year"} 
+              name={"Year"}
+              isClearable={false}
+              filterOptions={yearFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={yearSelectOption}
+            />
+          </Col>
+          <Col className="Month">
+            <DashFilter
+              placeholder={"Month"} 
+              name={"Month"}
+              isClearable={true}
+              filterOptions={filteredMonthOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={monthSelectOption}
+              isDisabledField={!yearSelectOption || yearSelectOption?.value > getCurrentYear()}
+            />
+          </Col>
+          <Col className="Type">
+            <DashFilter
+              placeholder={"Type"} 
+              name={"Module"}
+              isClearable={true}
+              filterOptions={typeFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={typeSelectOption}
+            />
+          </Col>
+          <Col className="Team">
+            <DashFilter
+              placeholder={"Team"} 
+              name={"Team"}
+              isClearable={true}
+              filterOptions={teamFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={teamSelectOption}
+            />
+          </Col>
+          <Col className="Product">
+            <DashFilter
+              placeholder={"Product"} 
+              name={"Product"}
+              isClearable={true}
+              filterOptions={productFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={productSelectOption}
+            />
+          </Col>
+          <Col className="Category">
+            <DashFilter
+              placeholder={"Category"} 
+              name={"Category"}
+              isClearable={true}
+              filterOptions={categoryFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={categorySelectOption}
+            />
+          </Col>
+          <Col className="Segment">
+            <DashFilter
+              placeholder={"Segment"} 
+              name={"Segment"}
+              isClearable={true}
+              filterOptions={segmentFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={segmentSelectOption}
+            />
+          </Col>
+          <Col className="Global Account">
+            <DashFilter
+              placeholder={"Global Account"} 
+              name={"Global Account"}
+              isClearable={true}
+              filterOptions={globalFilterOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={gobalAccountSelectOption}
+            />
+          </Col>
+          <Col className="Strategic Account">
+            <DashFilter
+              placeholder={"Strategic Account"} 
+              name={"Strategic Account"}
+              isClearable={true}
+              filterOptions={strategicAccountOptions}
+              handleFilterChange={handleFilterChange}
+              selectedOption={strategicAccountSelectOption}
+            />
+          </Col>
+        </Row>
+      </section>
+
+      <GridLayout>
+        <div className={typeSelectOption ? 'first-row-tat' : 'first-row'}>
+        <div className='box small'>
+          <span>
+            {/* <Link
+            to={{
+              pathname: "/v2/api/dashboard/newrequest/projects/show",
+              search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
+            }}
+            target='_top'
+            > */}
+            <KpiBox
+              apiUrl={()=>getAllNewRequestAPICount()}
+              heading={"New Requests"} 
+              data={newRequestCountData}
+              loader={newRequestCountLoading}
+              minHeight={true}
+              icon={
+                <IconPlaylistAdd
+                  color="#003FB9"
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+            />
+            {/* </Link> */}
+          </span>
+        </div>
+        <div className='box large'>
+          <Card className="px-1">
+                <div
+                  style={{
+                    position: "relative",
+                    marginLeft: "15px",
+                    marginTop: "5px",
+                  }}
+                >
+                  <IconBrandJuejin
+                    color="#002FA8"
+                    size={19} // Adjust icon size
+                    style={{ position: "absolute", top: "3px", left: "-5px" }}
+                  />
+                  <h3 style={{ marginLeft: "20px", fontSize: "13px" }}>
+                    Monthly Progression - New Requests
+                  </h3>
+                  <LineChart
+                    apiUrl={() => {}}
+                    Xaxis={newRequestMonthlyWiseXaxis}
+                    Yaxis={newRequestMonthlyWiseYaxis}
+                    loader={false}
+                  />
+                </div>
+              </Card>
+        </div>
+        <div className='box small'>
+          <span>
+            <KpiBox
+              heading={"Completed"} 
+              data={completedCountData}
+              loader={completedCountLoading}
+              minHeight={true}
+            />
+          </span>
+        </div>
+        <div className='box large'>
+          <Card className="px-1">
+                <div
+                  style={{
+                    position: "relative",
+                    marginLeft: "15px",
+                    marginTop: "5px",
+                  }}
+                >
+                  <IconBrandJuejin
+                    color="#002FA8"
+                    size={19} // Adjust icon size
+                    style={{ position: "absolute", top: "3px", left: "-5px" }}
+                  />
+                  <h3 style={{ marginLeft: "20px", fontSize: "13px" }}>
+                    Monthly Progression - Completed Enrichments 
+                  </h3>
+                  <LineChart
+                    apiUrl={() => {}}
+                    Xaxis={completedMonthlyWiseXaxis}
+                    Yaxis={completedMonthlyWiseYaxis}
+                    loader={false}
+                  />
+                </div>
+              </Card>
+        </div>
+        {
+          typeSelectOption && (
+            <div className='box small'>
+          <span>
+            <KpiBox
+              heading={"Turn Around Time"} 
+              data={TATCountData}
+              loader={TATCountLoading}
+              minHeight={true}
+              />
+          </span>
+        </div>
+            )
+            }
+        </div>
+        <div className='second-row'>
+
+        <div className='small'>
+            {/* backlog onboarding */}
+          <Card>
+            <KpiBox
+              heading={"BackLog Onboarding"} 
+              data={backlogRequestCountData}
+              loader={backlogRequestCountLoading}
+              minHeight={false}
+              icon={
+                <IconArrowBackUpDouble
+                  color="#F75431"
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+            />
+          </Card>
+          </div>
+        <div className='small'>
+            {/* To be started */}
+          <Card>
+            <KpiBox
+              heading={"To be started"} 
+              data={toBeStartedCountData}
+              loader={toBeStartedCountLoading}
+              minHeight={false}
+              icon={
+                <IconRotate2
+                  color='#0079BF'
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+            />
+          </Card>
+          </div>
+        <div className='small'>
+          <Card>
+            <KpiBox
+              heading={"In-Progress"} 
+              data={inProgressCountData}
+              loader={inProgressCountLoading}
+              minHeight={false}
+              icon={
+                <IconProgressCheck
+                  color='#0079BF'
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+            />
+          </Card>
+          </div>
+        <div className='small'>
+          <Card>
+            <KpiBox
+              heading={"Blocked"} 
+              data={blockedCountData}
+              loader={blockedCountLoading}
+              minHeight={false}
+              icon={
+                <IconBarrierBlockOff
+                  color='#0079BF'
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+            />
+          </Card>
+          </div>
+        <div className='small'>
+          <Card>
+            <KpiBox
+              heading={"Cancelled"} 
+              data={cancelledCountData}
+              loader={cancelledCountLoading}
+              minHeight={false}
+              icon={
+                  <IconBan
+                    color="#E20101"
+                    size={17}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  />
+              }
+            />
+          </Card>
+          </div>
+        <div className='small'>
+          <Card>
+            <KpiBox
+              heading={"Total Documents"} 
+              data={totalDocumentCountData}
+              loader={totalDocumentCountLoading}
+              minHeight={false}
+              icon={
+                  <IconFileCheck
+                    color="green"
+                    size={17}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  />
+              }
+            />
+          </Card>
+          </div>
+        <div className='small'>
+          <Card>
+            <KpiBox
+              heading={"Total Customers"} 
+              data={totalCustomerCountData}
+              loader={totalCustomerCountLoading}
+              minHeight={false}
+              icon={
+                  <IconUsers
+                    color="blue"
+                    size={17}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  />
+              }
+            />
+          </Card>
+          </div>
+        <div className='small'>
+          <Card>
+            <KpiBox
+              heading={"Enrichment Platform"} 
+              data={totalEnrichmentPlatformCountData}
+              loader={totalEnrichmentPlatformLoading}
+              minHeight={false}
+              icon={
+                  <IconUsersGroup
+                    color="#f44336;"
+                    size={17}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  />
+              }
+            />
+          </Card>
+          </div>
+        </div>
+        <div className={typeSelectOption?.value === "Enrichment" ? 'third-row-split' : typeSelectOption?.value === "Onboarding" ? 'third-row-split' : 'third-row-default'}>
+          {typeSelectOption?.value === "Onboarding" && (
+          <>
+            <div>
+              <Card>
+                <div className='mx-5 mt-2'>
+                  <IconBrandJuejin
+                    color="#002FA8"
+                    size={19} 
+                    style={{ position: "absolute", top: "10px", left: "20px"}}
+                  />
+                  <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
+                    BackLog by Products 
+                  </h3>
+                </div>
+                <div>
+                  <ColumnChart Xaxis={backLogByProductsXaxisData} Yaxis={backLogByProductsYaxisData} loader={backLogByProductsLoading} apiUrl={()=>{}}/>
+                </div>
+              </Card>
+            </div>
+            <div>
+              <Card>
+                <div className='mx-5 mt-2'>
+                  <IconBrandJuejin
+                    color="#002FA8"
+                    size={19} 
+                    style={{ position: "absolute", top: "10px", left: "20px"}}
+                  />
+                  <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
+                    BackLog Onboarding by Product Status 
+                  </h3>
+                </div>
+                <div>
+                  <ColumnChart Xaxis={backLogOnboardingByProductsXaxisData} Yaxis={backLogOnboardingByProductsYaxisData} loader={backLogOnboardingByProductsLoading} apiUrl={()=>{}}/>
+                </div>
+              </Card>
+            </div>
+          </>
+          )}
+            { typeSelectOption?.value === "Enrichment"  &&(
+              <>
+            <div>
+              <Card>
+                <div className='mx-5 mt-2'>
+                  <IconBrandJuejin
+                    color="#002FA8"
+                    size={19} 
+                    style={{ position: "absolute", top: "10px", left: "20px"}}
+                  />
+                  <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
+                    Backlog Enrichments - Top 7 Platforms 
+                  </h3>
+                </div>
+                <div>
+                  <ColumnChart Xaxis={backLogEnrichmentPlatformXaxisData} Yaxis={backLogEnrichmentPlatformYaxisData} loader={backLogEnrichmentPlatformLoading} apiUrl={()=>{}}/>
+                </div>
+              </Card>
+            </div>
+            <div>
+              <Card>
+                <div className='mx-5 mt-2'>
+                  <IconBrandJuejin
+                    color="#002FA8"
+                    size={19} 
+                    style={{ position: "absolute", top: "10px", left: "20px"}}
+                  />
+                  <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
+                    Enrichment By Team 
+                  </h3>
+                </div>
+                <div>
+                  <PieChart Xaxis={enrichmentByTeamXaxisData} Yaxis={enrichmentByTeamYaxisData} loader={enrichmentByTeam}/>
+                </div>
+              </Card>
+            </div>
+              </>
+          )}
+        </div>
+        {typeSelectOption?.value === "Enrichment" &&(
+        <div className='fourth-row'>
+            <div>
+              <Card>
+                <div className='mx-5 mt-2'>
+                  <IconBrandJuejin
+                    color="#002FA8"
+                    size={19} 
+                    style={{ position: "absolute", top: "10px", left: "20px"}}
+                  />
+                  <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
+                    LOA By Scope
+                  </h3>
+                </div>
+                <div>
+                  <PieChart Xaxis={loaByScopeXaxisData} Yaxis={loaByScopeYaxisData} loader={loaByScopeLoading}/>
+                </div>
+              </Card>
+            </div>
+            <div>
+              <Card>
+                <div className='mx-5 mt-2'>
+                  <IconBrandJuejin
+                    color="#002FA8"
+                    size={19} 
+                    style={{ position: "absolute", top: "10px", left: "20px"}}
+                  />
+                  <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
+                    Enrichment By Layer 
+                  </h3>
+                </div>
+                <div>
+                  <PieChart Xaxis={enrichmentByLayerXaxisData} Yaxis={enrichmentByLayerYaxisData} loader={enrichmentByLayer}/>
+                </div>
+              </Card>
+            </div>
+            {/* <div>
+              <Card>
+                <div className='mx-5 mt-2'>
+                  <IconBrandJuejin
+                    color="#002FA8"
+                    size={19} 
+                    style={{ position: "absolute", top: "10px", left: "20px"}}
+                  />
+                  <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
+                    Enrichment By Team 
+                  </h3>
+                </div>
+                <div>
+                  <PieChart Xaxis={enrichmentByTeamXaxisData} Yaxis={enrichmentByTeamYaxisData} loader={enrichmentByTeam}/>
+                </div>
+              </Card>
+            </div> */}
+        </div>
+          )}
+      </GridLayout>
+    </div>
+  )
+}
+
+const GridLayout = styled.div`
+  display: grid;
+
+  .first-row{
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+
+  .first-row-tat{
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+  }
+
+  .second-row{
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px;
+  }
+
+  .third-row{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .third-row-default{
+    display: none;
+    gap: 10px;
+  }
+  .third-row-split{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .fourth-row{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .box {
+    &.small {
+      grid-column: span 1;
+  }
+
+    &.large {
+      grid-column: span 2;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      .number {
+        font-size: 36px;
+        font-weight: bold;
+      }
+
+      .change {
+        font-size: 14px;
+
+        &.positive {
+          color: #4caf50; /* Positive change color */
+        }
+
+        &.negative {
+          color: #f44336; /* Negative change color */
+        }
+
+        &.neutral {
+          color: #ff9800; /* Neutral change color */
+        }
+      }
+    }
+  }
+
+`
+
+export default ViewAPIDashboard 

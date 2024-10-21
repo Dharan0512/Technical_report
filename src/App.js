@@ -60,6 +60,7 @@ import Enrichment from "./pages/enrichment/Enrichment";
 import Login from "./components/Common/Login";
 import ViewEnrichmentPage from "./pages/enrichment/ViewEnrichmentPage";
 import ViewDashboard from "./pages/dashboard/ViewDashboard";
+import ViewAPIDashboard from "./pages/apiDashboard/ViewAPIDashboard";
 import { useEnrichmentContext } from "./context/enrichmentContext/enrichmentContext";
 import { useLoginContext } from "./context/loginContext/loginContext";
 import { ProtectedRoute,roles } from "./routes";
@@ -71,7 +72,9 @@ import CustomerOnboarding from "./pages/customerOnboarding/CustomerOnboarding";
 import NetworkStatusNotifier from "./components/Common/NetworkStatusNotifier";
 import ViewDashboardListPage from "./pages/dashboard/ViewDashboardListPage";
 import { useDashboardContext } from "./context/dashboardContext/dashboardContext";
+import { useApiDashboardContext } from "./context/apiDashboardContext/apiDashboardContext";
 import { REDIRECTDOMAIN } from "./context/globalContext/redirectContext";
+import ViewAPIDashboardListPage from "./pages/apiDashboard/ViewAPIDashboardListPage";
 const App = () => {
 
   const location = useLocation();
@@ -89,6 +92,10 @@ const App = () => {
     getAllCancelledList,
     // dashboardFilterQuery
   } = useDashboardContext();
+  const {
+    getAllNewRequestAPIList,
+    getAllCompletedList,
+  } = useApiDashboardContext();
   const [isHovered, setIsHovered] = useState(false);
   const [currentMenuItem, setCurrentMenuItem] = useState("");
   const [isMenuVisible, setIsMenuVisible] = useState(false);
@@ -105,24 +112,24 @@ const App = () => {
   const {permissions} = useLoginContext()
   const { id } = useParams(); // to use view enrichment page
   const currentDomain = REDIRECTDOMAIN;
-  const query = new URLSearchParams(location.search);
-  const filterQueryString = query.get('filter');
-  function queryStringToObject(queryString) {
-    // Create a URLSearchParams object from the query string
-    const params = new URLSearchParams(atob(queryString));
+  // const query = new URLSearchParams(location.search);
+//   const filterQueryString = query.get('filter');
+//   function queryStringToObject(queryString) {
+//     // Create a URLSearchParams object from the query string
+//     const params = new URLSearchParams(atob(queryString));
 
-  // Convert the parameters to an object
-  const obj = {};
-  params.forEach((value, key) => {
-    obj[key] = value;
-  });
+//   // Convert the parameters to an object
+//   const obj = {};
+//   params.forEach((value, key) => {
+//     obj[key] = value;
+//   });
 
-  return obj;
-}
-  // Decode the string and convert to an object
-  const dashboardFilterQuery = filterQueryString
-    ? queryStringToObject(filterQueryString)
-    : {};
+//   return obj;
+// }
+//   // Decode the string and convert to an object
+//   const dashboardFilterQuery = filterQueryString
+//     ? queryStringToObject(filterQueryString)
+//     : {};
 
   // idle-timer
   const [idleState, setIdleState] = useState("Active");
@@ -191,6 +198,9 @@ const App = () => {
 
   const handleDropdownToggle = (e) => {
     setDropdownOpen(!isDropdownOpen);
+  };
+  const handleDropdownToggleFalse = (e) => {
+    setDropdownOpen(false);
   };
 
   // Function to handle mouse enter event
@@ -336,18 +346,68 @@ const App = () => {
               <Nav className="nav sidebar-nav flex-column dropdown-title">
                 {
                 hasPermission([
-                  // "SUPER-USER",
-                  // "REPORTS-MANAGEMENT",
-                  // "L3-SUPPORT",
-                  // "REPORTS-RO",
-                  // "REPORTS-RO-MEI",
-                  // "REPORTS-L3",
-                  // "CAMPAIGN-MANAGEMENT",
-                  // "PROJECTS_READONLY",
                   "PROJECTS_FULLACCESS",
-                  // "PRICING",
-                  // "REPORTS-READONLY",
-                  // "PROJECTS_MANAGER"
+                  ]) && (
+                <NavDropdown
+                  as={Link}
+                  title={
+                    <span
+                      className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
+                    >
+                      <span className={`${isDropdownOpen?"nav-content":""}`}>
+                        <IconBrandNetflix />
+                      </span>
+                      <span className={`${isDropdownOpen?"nav-content":""}`}>
+                        Dashboard</span>
+                      <span className={`dropdown-arrow justify-content-end`}>
+                        {isDropdownOpen ? (
+                          <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
+                        ) : (
+                          <IconArrowBadgeDownFilled className="icon-arrow-Badge" />
+                        )}
+                      </span>
+                    </span>
+                  }
+                  active={window.location.pathname.split("/")[2] === "dashboard" || window.location.pathname.split("/")[2] === "api" ? true : false}
+                  to="/v2/dashboard"
+                  show={isDropdownOpen && isHovered}
+                  onToggle={handleDropdownToggle}
+                  onMouseLeave={handleDropdownToggleFalse}
+                  id="basic-nav-dropdown"
+                  className={`dropdown dropdown-navbar animated `}
+                  >
+                {
+                hasPermission([
+                  "PROJECTS_FULLACCESS",
+                  ]) && (
+                <NavDropdown.Item
+                  as={Link}
+                  active={window.location.pathname.split("/")[2] === "dashboard" ? true : false}
+                  to="/v2/dashboard"
+                  >
+                  EDI Dashboard
+                </NavDropdown.Item>
+                  )
+                }
+                {
+                hasPermission([
+                  "PROJECTS_FULLACCESS",
+                  ]) && (
+                <NavDropdown.Item
+                  as={Link}
+                  active={window.location.pathname.split("/")[2] === "api" ? true : false}
+                  to="/v2/api/dashboard"
+                  >
+                  API Dashboard
+                </NavDropdown.Item>
+                  )
+                }
+                </NavDropdown>
+                  )
+                }
+                {/* {
+                hasPermission([
+                  "PROJECTS_FULLACCESS",
                   ]) && (
                 <Nav.Link
                   as={Link}
@@ -355,10 +415,11 @@ const App = () => {
                   to="/v2/dashboard"
                   >
                   <IconBrandNetflix />
-                  <span>Dashboard</span>
+                  <span>EDI Dashboard</span>
                 </Nav.Link>
                   )
-                }
+                } */}
+                {/* API dashboard */}
                 {/* project modules v1 */}
                 {/* {
                 hasPermission([
@@ -481,13 +542,8 @@ const App = () => {
                  (
                 <NavDropdown.Item
                     as={Link}
-                    // to="/projects"
-                    // to="https://niya-uat.cma-cgm.com/projects"
                     to={`https://${currentDomain}/projects`}
                     target="_top"
-                    // className={
-                    //   location.pathname === "/projects" ? "active" : ""
-                    // }
                     >
                     Manage Projects 
                 </NavDropdown.Item>
@@ -497,37 +553,58 @@ const App = () => {
                     as={Link}
                     to={`https://${currentDomain}/projects/create`}
                     target="_top"
-                    // className={
-                    //   location.pathname === "/newprojects" ? "active" : ""
-                    // }
                   >
                     New Projects 
                   </NavDropdown.Item>
                  )}
+                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
+                   <NavDropdown.Item
+                   as={Link}
+                   to="/v2/projects/gantt"
+                   >
+                      Gantt Chart 
+                  </NavDropdown.Item>
+                 )}
                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) &&(
+                   <NavDropdown.Item
+                   as={Link}
+                   to={`https://${currentDomain}/projects/reports`}
+                   target="_top"
+                   >
+                    Reports
+                  </NavDropdown.Item>
+                 )}
+                 <NavDropdown.Divider/>
+                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    // to="https://niya-uat.cma-cgm.com/projects/reports"
-                    to={`https://${currentDomain}/projects/reports`}
+                    to={`https://${currentDomain}/projects/tags`}
                     target="_top"
-                    // className={
-                    //   location.pathname === "/newprojects" ? "active" : ""
-                    // }
                   >
-                    Projects Reports
+                    Tags
                   </NavDropdown.Item>
                  )}
                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to="/v2/projects/gantt"
+                    to={`https://${currentDomain}/projects/productsetups`}
+                    target="_top"
                   >
-                      Gantt Chart 
+                    Product Setup
+                  </NavDropdown.Item>
+                 )}
+                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
+                  <NavDropdown.Item
+                    as={Link}
+                    to={`https://${currentDomain}/projects/milestonesetups`}
+                    target="_top"
+                  >
+                    Milestone Setup
                   </NavDropdown.Item>
                  )}
                 </NavDropdown>
                  )
-                 }
+                }
                 {/* project modules end */}
 
                 {/* Partners modules */}
@@ -537,34 +614,34 @@ const App = () => {
                   "SUPER-USER",
                   "PROJECTS_READONLY",
                   "PROJECTS_FULLACCESS",
-                ]) && (
-                <Nav.Link
-                  as={Link}
-                  active={window.location.pathname === "/partners" ? true : false}
-                  to="https://niya.cma-cgm.com/projects/partners"
+                  ]) && (
+                    <Nav.Link
+                    as={Link}
+                    active={window.location.pathname === "/partners" ? true : false}
+                    to="https://niya.cma-cgm.com/projects/partners"
                   target="_blank"
                   // onClick={() => navigate('/login')}
                   >
                   <IconUsersGroup />
                   <span>Partners</span>
-                </Nav.Link>
+                  </Nav.Link>
                   )
-                } */}
+                  } */}
                 {
-                 hasPermission([
-                  "SUPER-USER",
-                  "PROJECTS_READONLY",
-                  "PROJECTS_FULLACCESS",
-                ]) && 
-                 (
-                <NavDropdown
-                 active={
-                    window.location.pathname.split("/")[2] === "partners" ? true : false
-                  }
-                  title={
-                    <span
+                  hasPermission([
+                    "SUPER-USER",
+                    "PROJECTS_READONLY",
+                    "PROJECTS_FULLACCESS",
+                  ]) && 
+                  (
+                    <NavDropdown
+                    active={
+                      window.location.pathname.split("/")[2] === "partners" ? true : false
+                    }
+                    title={
+                      <span
                       className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
-                    >
+                      >
                       <span className={`${isPartnersDropdownOpen?"nav-content":""}`}>
                         <IconUsersGroup />
                       </span>
@@ -847,6 +924,7 @@ const App = () => {
                       {/* enrichment route */}
                       <Route path="/v2" element={<Navigate to="/v2/dashboard" />} />
                       <Route exact path={"/v2/login"} element={<Login />} />
+                      {/* EDI dashbaord */}
                       <Route exact path={"/v2/dashboard"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewDashboard/>
@@ -913,6 +991,33 @@ const App = () => {
                           </ProtectedRoute>
                         }
                       />
+                      {/* EDI dashboard end */}
+                      {/* API dashboard start*/}
+                       <Route exact path={"/v2/api/dashboard"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewAPIDashboard/>
+                          </ProtectedRoute>
+                        }
+                      />
+                        <Route exact path={"/v2/api/dashboard/newrequest/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewAPIDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllNewRequestAPIList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                        <Route exact path={"/v2/api/dashboard/completed/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewAPIDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllCompletedList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                        <Route exact path={"/v2/api/dashboard/backlog/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewAPIDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllCompletedList(dashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      {/* API dashboard end */}
                       <Route exact path={"/v2/partners"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <Partners/>

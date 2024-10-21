@@ -21,6 +21,7 @@ const DashboardTitle = memo(({
   deployedProjectsLoader,
   pngLoader,
   filterOff=true,
+  type,
 }) => {
 
 
@@ -53,7 +54,7 @@ const DashboardTitle = memo(({
             }}
           >
             <div style={{ marginRight: '12px' }}>
-              <FilterButton initalFilterState={() => setFilterTriggerOnce(true)} />
+              <FilterButton initalFilterState={() => setFilterTriggerOnce(true)} type={type}/>
             </div>
             <div style={{ marginRight: '12px' }}>
               <Button

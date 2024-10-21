@@ -82,7 +82,9 @@ export const formatDate = (date)=>{
 }
 
 export const formatDateString = (date,standard=null)=>{
-  const day = ("0" + date.getDate()).slice(-2); // Ensure two digits for day
+  // const date = ("0" + date.getDate()).slice(-2); // Ensure two digits for day
+  const dateDigit = date.getDate()
+  const day = dateDigit < 10 ? '0'+dateDigit : dateDigit; 
   const month = date.toLocaleString('default', { month: 'long' }); // Get full month name
   const year = date.getFullYear();
   if(standard){

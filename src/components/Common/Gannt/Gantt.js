@@ -656,7 +656,7 @@ const GanttChart = ({ data, context }) => {
     let lowerBound;
     let upperBound;
     if (newPage) {
-      lowerBound = totalCount - 50;
+      lowerBound = totalCount - 49;
       upperBound = totalCount;
     }
 

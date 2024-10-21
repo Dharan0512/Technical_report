@@ -2,12 +2,13 @@ import React from 'react';
 import Button from 'react-bootstrap/Button';
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext';
 import { toast } from 'react-toastify';
-
+import { useApiDashboardContext } from '../../context/apiDashboardContext/apiDashboardContext';
 const AUTOCLOSE = 3000;
 const notifyError = (str) => {
   toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
 };
-const FilterButton = () => {
+const FilterButton = ({type}) => {
+
     const {
         getAllBacklogCount,
         getAllToBeStartedCount,
@@ -22,16 +23,47 @@ const FilterButton = () => {
         getBacklogMilestoneWise,
         getNewProjectsMonthWise,
         getDeployedProjectsMonthWise,
-        getDeployedProjectsList,
-        getUpcomingDeliveriesList,
         dashboardFilterQuery,
         getAllInUATCount
       } = useDashboardContext();
+      const {
+  getAllNewRequestAPICount,
+  
 
+  getAllCompletedCount,
+
+  getAllTATCount,
+
+  getAllBackLogRequestCount,
+
+  getToBeStartedCount,
+
+  getTotalDocumentCount,
+
+  getTotalCustomerCount,
+
+  getTotalEnrichmentPlatformCount,
+
+  getAllNewRequestMonthlyWiseRequestCount,
+  getAllCompletedMonthlyWiseRequestCount,
+
+  apiDashboardFilterQuery,
+  getInProgressCount,
+  getBlockedCount,
+  getCancelledCount,
+  getLoaByScopePIEChart,
+  getEnrichmentByLayerPIEChart,
+  getEnrichmentByTeamPIEChart,
+
+  getBackLogByProducts,
+  getBackLogOnboardingByProducts,
+  getBackLogEnrichmentPlatformChart,
+} = useApiDashboardContext(); 
     const handleApiTrigger = ()=>{
+        if(type === "EDI"){
+
         if(dashboardFilterQuery.Month){
             if(dashboardFilterQuery.Year){
-
                 getAllBacklogCount(dashboardFilterQuery);
                 getAllToBeStartedCount(dashboardFilterQuery);
                 getAllInProgressCount(dashboardFilterQuery);
@@ -45,11 +77,10 @@ const FilterButton = () => {
                 getBacklogProductWiseCount(dashboardFilterQuery);
                 getNewProjectsMonthWise(dashboardFilterQuery);
                 getDeployedProjectsMonthWise(dashboardFilterQuery);
-                getDeployedProjectsList(dashboardFilterQuery);
-                getUpcomingDeliveriesList(dashboardFilterQuery);
+                // getDeployedProjectsList(dashboardFilterQuery);
+                // getUpcomingDeliveriesList(dashboardFilterQuery);
                 getAllInUATCount(dashboardFilterQuery);
             }else{
-                console.error("Year is mandatory for month filter");
                 notifyError("Year is mandatory for month filter");
             }
         }else if(!dashboardFilterQuery.Month){
@@ -66,9 +97,62 @@ const FilterButton = () => {
                 getBacklogProductWiseCount(dashboardFilterQuery);
                 getNewProjectsMonthWise(dashboardFilterQuery);
                 getDeployedProjectsMonthWise(dashboardFilterQuery);
-                getDeployedProjectsList(dashboardFilterQuery);
-                getUpcomingDeliveriesList(dashboardFilterQuery);
+                // getDeployedProjectsList(dashboardFilterQuery);
+                // getUpcomingDeliveriesList(dashboardFilterQuery);
                 getAllInUATCount(dashboardFilterQuery);
+        }
+        }else if(type === "API"){
+                    if(apiDashboardFilterQuery.Month){
+            if(apiDashboardFilterQuery.Year){
+                getAllNewRequestAPICount(apiDashboardFilterQuery)
+                getAllCompletedCount(apiDashboardFilterQuery)
+                getAllTATCount(apiDashboardFilterQuery)
+                getAllBackLogRequestCount(apiDashboardFilterQuery)
+                getToBeStartedCount(apiDashboardFilterQuery)
+                getTotalDocumentCount(apiDashboardFilterQuery)
+                getTotalCustomerCount(apiDashboardFilterQuery)
+                getTotalEnrichmentPlatformCount(apiDashboardFilterQuery)
+                getAllNewRequestMonthlyWiseRequestCount(apiDashboardFilterQuery)
+                getAllCompletedMonthlyWiseRequestCount(apiDashboardFilterQuery)
+
+                getInProgressCount(apiDashboardFilterQuery)
+                getBlockedCount(apiDashboardFilterQuery)
+                getCancelledCount(apiDashboardFilterQuery)
+
+                getLoaByScopePIEChart(apiDashboardFilterQuery)
+                getEnrichmentByLayerPIEChart(apiDashboardFilterQuery)
+                getEnrichmentByTeamPIEChart(apiDashboardFilterQuery)
+
+                getBackLogByProducts(apiDashboardFilterQuery)
+                getBackLogOnboardingByProducts(apiDashboardFilterQuery)
+                getBackLogEnrichmentPlatformChart(apiDashboardFilterQuery)
+            }else{
+                notifyError("Year is mandatory for month filter");
+            }
+        }else if(!apiDashboardFilterQuery.Month){
+                getAllNewRequestCount(apiDashboardFilterQuery)
+                getAllCompletedCount(apiDashboardFilterQuery)
+                getAllTATCount(apiDashboardFilterQuery)
+                getAllBackLogRequestCount(apiDashboardFilterQuery)
+                getToBeStartedCount(apiDashboardFilterQuery)
+                getTotalDocumentCount(apiDashboardFilterQuery)
+                getTotalCustomerCount(apiDashboardFilterQuery)
+                getTotalEnrichmentPlatformCount(apiDashboardFilterQuery)
+                getAllNewRequestMonthlyWiseRequestCount(apiDashboardFilterQuery)
+                getAllCompletedMonthlyWiseRequestCount(apiDashboardFilterQuery)
+
+                getInProgressCount(apiDashboardFilterQuery)
+                getBlockedCount(apiDashboardFilterQuery)
+                getCancelledCount(apiDashboardFilterQuery)
+
+                getLoaByScopePIEChart(apiDashboardFilterQuery)
+                getEnrichmentByLayerPIEChart(apiDashboardFilterQuery)
+                getEnrichmentByTeamPIEChart(apiDashboardFilterQuery)
+
+                getBackLogByProducts(apiDashboardFilterQuery)
+                getBackLogOnboardingByProducts(apiDashboardFilterQuery)
+                getBackLogEnrichmentPlatformChart(apiDashboardFilterQuery)
+        }
         }
     }
 

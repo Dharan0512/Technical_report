@@ -12,7 +12,7 @@ import { REDIRECTDOMAIN } from "../../context/globalContext/redirectContext";
 const currentDomain = REDIRECTDOMAIN;
 const PartnersListTable = () => {
    const location = useLocation();
-  const { isPartnerListLoading, partnerDetailsList,partnerDetailsListCount,displayAllParntersList } = usePartnerContext();
+  const { isPartnerListLoading, partnerDetailsList,partnerDetailsListCount,displayAllParntersList,projectsFilterQuery } = usePartnerContext();
   // handling modal
   const [isNewFormModal, setNewFormModal] = useState(false);
   // pagination state
@@ -44,7 +44,7 @@ const PartnersListTable = () => {
 
   const fetchDataFromApi = async ({ rangeValue }) => {
     // Replace this with your API endpoint for fetching Gantt chart data
-    displayAllParntersList({}, rangeValue); //{} - should be partnersListQuery
+    displayAllParntersList(projectsFilterQuery, rangeValue); //{} - should be partnersListQuery
   };
   // pagination control click
   const handlePageControlClick = (e) => {
@@ -119,14 +119,19 @@ const PartnersListTable = () => {
     fetchDataFromApi({ rangeValue: rangeStr });
   }
 
-
-
-    useEffect(()=>{
+  
+  useEffect(()=>{
     const newFormPath = location.pathname === "/v2/partners/show/new"
     if(newFormPath){
       handleNewFormModel()
     }
   },[location])
+
+  //goto first page once filter applied
+  useEffect(() => {
+    displayAllParntersList(projectsFilterQuery, "0-24");
+    setCurrentPage(1)
+  }, [projectsFilterQuery]);
   return (
     <>
     {isNewFormModal && <NewPartnerForm onClose={handleCloseModal}/>}

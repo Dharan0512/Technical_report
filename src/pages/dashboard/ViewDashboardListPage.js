@@ -528,6 +528,7 @@ useEffect(() => {
       deployedProjectsLoader={deployedChartLoading}
       pngLoader={pngLoader}
       filterOff={false}
+      type={"EDI"}
     />
     <DashboardFilters
         yearFilterOptions={yearFilterOptions}

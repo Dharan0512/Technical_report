@@ -1,96 +1,96 @@
 export const ediDashboardKPIApi = {
     getAllBacklogCount : (urlId)=> {
-        return `api/dashboard/backlogCount`
+        return `api/dashboard/edi/backlogCount`
     },
     getAllToBeStartedCount : (urlId)=> {
-        return `api/dashboard/toBeStartedCount`
+        return `api/dashboard/edi/toBeStartedCount`
     },
     getAllInProgressCount : (urlId)=> {
-        return `api/dashboard/inProgressCount`
+        return `api/dashboard/edi/inProgressCount`
     },
     getAllCancelledCount : (urlId)=> {
-        return `api/dashboard/cancelledCount`
+        return `api/dashboard/edi/cancelledCount`
     },
     getAllBlockedCount : (urlId)=> {
-        return `api/dashboard/blockedCount`
+        return `api/dashboard/edi/blockedCount`
     },
     getAllNoUpdateCount : (urlId)=> {
-        return `api/dashboard/noUpdateCount`
+        return `api/dashboard/edi/noUpdateCount`
     },
     getAllNewRequestCount : (urlId)=> {
-        return `api/dashboard/newRequestCount`
+        return `api/dashboard/edi/newRequestCount`
     },
     getAllUpcomingDeliveriesCount : (urlId)=> {
-        return `api/dashboard/upcomingDeliveryCount`
+        return `api/dashboard/edi/upcomingDeliveryCount`
     },
     getAllDeployedCount : (urlId)=> {
-        return `api/dashboard/deployedCount`
+        return `api/dashboard/edi/deployedCount`
     },
     getAllUATCount : ()=>{
-        return `api/dashboard/uatCount`
+        return `api/dashboard/edi/uatCount`
     }
 }
 
 export const ediDashboardProjectListApi = {
     getAllBacklogList : (urlId)=> {
-        return `api/dashboard/backlogList`
+        return `api/dashboard/edi/backlogList`
     },
     getAllToBeStartedList: ()=>{
-        return `api/dashboard/toBeStartedList`
+        return `api/dashboard/edi/toBeStartedList`
     },
     getAllDeloyedList: ()=>{
-        return `api/dashboard/deployedList`
+        return `api/dashboard/edi/deployedList`
     },
     getAllInProgressList: ()=>{
-        return `api/dashboard/inProgressList`
+        return `api/dashboard/edi/inProgressList`
     },
     getAllBlockedList: ()=>{
-        return `api/dashboard/blockedList`
+        return `api/dashboard/edi/blockedList`
     },
     getAllUpcomingDeliveriesList: ()=>{
-        return `api/dashboard/upcomingDeliveryList`
+        return `api/dashboard/edi/upcomingDeliveryList`
     },
     getAllUATList: ()=>{
-        return `api/dashboard/uatList`
+        return `api/dashboard/edi/uatList`
     },
     getAllCancelledList: ()=>{
-        return `api/dashboard/cancelledList`
+        return `api/dashboard/edi/cancelledList`
     },
     getAllNoUpdateList: ()=>{
-        return `api/dashboard/noupdateList`
+        return `api/dashboard/edi/noupdateList`
     },
     getAllNewRequestList:()=>{
-        return `api/dashboard/newRequestList`
+        return `api/dashboard/edi/newRequestList`
     },
     getAllDeployedProjectsList:()=>{
-        return `api/dashboard/deployedProjectsList`
+        return `api/dashboard/edi/deployedProjectsList`
     },
 }
 
 export const ediDashboardColumnChartApi = {
     getBacklogProductWiseCount : (urlId)=> {
-        return `api/dashboard/backlogProductWiseCount`
+        return `api/dashboard/edi/backlogProductWiseCount`
     },
     getBacklogMilestoneWise : (urlId)=> {
-        return `api/dashboard/backlogMilestonetWise`
+        return `api/dashboard/edi/backlogMilestonetWise`
     }
 }
 
 export const ediDashboardLineChartApi = {
     getNewProjectsMonthWise : (urlId)=> {
-        return `api/dashboard/newProjectsMonthWise`
+        return `api/dashboard/edi/newProjectsMonthWise`
     },
     getDeployedProjectsMonthWise : (urlId)=> {
-        return `api/dashboard/deployedProjectsMonthWise`
+        return `api/dashboard/edi/deployedProjectsMonthWise`
     }
 }
 
 export const ediDashboardListApi = {
     getDeployedProjectsList : (urlId)=> {
-        return `api/dashboard/deployedProjectsList`
+        return `api/dashboard/edi/deployedProjectsList`
     },
     getUpcomingDeliveriesList : (urlId)=> {
-        return `api/dashboard/upcomingDeliveriesList`
+        return `api/dashboard/edi/upcomingDeliveriesList`
     }
 }
 
@@ -101,18 +101,18 @@ export const ediDashboardFilterApi = {
         return `api/projects/products`
     },
     getTeamsFilter : (urlId)=> {
-        return `api/dashboard/teamsFilter`
+        return `api/dashboard/edi/teamsFilter`
     },
     getTypeFilter : (urlId)=> {
-        return `api/dashboard/typeFilter`
+        return `api/dashboard/edi/typeFilter`
     },
     getChannelFilter : (urlId)=> {
-        return `api/dashboard/channelFilter`
+        return `api/dashboard/edi/channelFilter`
     },
     getSegmentFilter : (urlId)=> {
-        return `api/dashboard/segmentFilter`
+        return `api/dashboard/edi/segmentFilter`
     },
     getCategoryFilter : (urlId)=> {
-        return `api/dashboard/categoryFilter`
+        return `api/dashboard/edi/categoryFilter`
     },
 }
