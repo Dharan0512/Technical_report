@@ -15,6 +15,7 @@ import ColumnChart from '../../components/Dashboard/columnChart'
 import { Link } from 'react-router-dom'
 const ViewAPIDashboard = () => {
  const {
+  chartIsVisable,
   getAllNewRequestAPICount,
   newRequestCountLoading,
   newRequestCountData,
@@ -775,8 +776,9 @@ const {
           </Card>
           </div>
         </div>
-        <div className={typeSelectOption?.value === "Enrichment" ? 'third-row-split' : typeSelectOption?.value === "Onboarding" ? 'third-row-split' : 'third-row-default'}>
-          {typeSelectOption?.value === "Onboarding" && (
+        {/* <div className={typeSelectOption?.value === "Enrichment" && chartIsVisable === 1 ? 'third-row-split' : typeSelectOption?.value === "Onboarding" && chartIsVisable === 2 ? 'third-row-split' : 'third-row-default'}> */}
+        <div className={ chartIsVisable === "1" ? 'third-row-split' : chartIsVisable === "2" ? 'third-row-split' : 'third-row-default'}>
+          {chartIsVisable === "2" && (
           <>
             <div>
               <Card>
@@ -787,7 +789,7 @@ const {
                     style={{ position: "absolute", top: "10px", left: "20px"}}
                   />
                   <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
-                    BackLog by Products 
+                    Backlog by Products 
                   </h3>
                 </div>
                 <div>
@@ -804,7 +806,7 @@ const {
                     style={{ position: "absolute", top: "10px", left: "20px"}}
                   />
                   <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
-                    BackLog Onboarding by Product Status 
+                    Backlog Onboarding by Product Status 
                   </h3>
                 </div>
                 <div>
@@ -814,7 +816,7 @@ const {
             </div>
           </>
           )}
-            { typeSelectOption?.value === "Enrichment"  &&(
+            { chartIsVisable === "1" &&(
               <>
             <div>
               <Card>
@@ -853,7 +855,7 @@ const {
               </>
           )}
         </div>
-        {typeSelectOption?.value === "Enrichment" &&(
+        {chartIsVisable === "1" &&(
         <div className='fourth-row'>
             <div>
               <Card>

@@ -27,37 +27,28 @@ const FilterButton = ({type}) => {
         getAllInUATCount
       } = useDashboardContext();
       const {
-  getAllNewRequestAPICount,
-  
+        getAllNewRequestAPICount,
+        getAllCompletedCount,
+        getAllTATCount,
+        getAllBackLogRequestCount,
+        getToBeStartedCount,
+        getTotalDocumentCount,
+        getTotalCustomerCount,
+        getTotalEnrichmentPlatformCount,
+        getAllNewRequestMonthlyWiseRequestCount,
+        getAllCompletedMonthlyWiseRequestCount,
+        apiDashboardFilterQuery,
+        getInProgressCount,
+        getBlockedCount,
+        getCancelledCount,
+        getLoaByScopePIEChart,
+        getEnrichmentByLayerPIEChart,
+        getEnrichmentByTeamPIEChart,
 
-  getAllCompletedCount,
-
-  getAllTATCount,
-
-  getAllBackLogRequestCount,
-
-  getToBeStartedCount,
-
-  getTotalDocumentCount,
-
-  getTotalCustomerCount,
-
-  getTotalEnrichmentPlatformCount,
-
-  getAllNewRequestMonthlyWiseRequestCount,
-  getAllCompletedMonthlyWiseRequestCount,
-
-  apiDashboardFilterQuery,
-  getInProgressCount,
-  getBlockedCount,
-  getCancelledCount,
-  getLoaByScopePIEChart,
-  getEnrichmentByLayerPIEChart,
-  getEnrichmentByTeamPIEChart,
-
-  getBackLogByProducts,
-  getBackLogOnboardingByProducts,
-  getBackLogEnrichmentPlatformChart,
+        getBackLogByProducts,
+        getBackLogOnboardingByProducts,
+        getBackLogEnrichmentPlatformChart,
+        handleChartVisible,
 } = useApiDashboardContext(); 
     const handleApiTrigger = ()=>{
         if(type === "EDI"){
@@ -102,7 +93,8 @@ const FilterButton = ({type}) => {
                 getAllInUATCount(dashboardFilterQuery);
         }
         }else if(type === "API"){
-                    if(apiDashboardFilterQuery.Month){
+        if(apiDashboardFilterQuery.Month){
+            console.log("apiDashboardFilterQuery",apiDashboardFilterQuery)
             if(apiDashboardFilterQuery.Year){
                 getAllNewRequestAPICount(apiDashboardFilterQuery)
                 getAllCompletedCount(apiDashboardFilterQuery)
@@ -119,13 +111,29 @@ const FilterButton = ({type}) => {
                 getBlockedCount(apiDashboardFilterQuery)
                 getCancelledCount(apiDashboardFilterQuery)
 
-                getLoaByScopePIEChart(apiDashboardFilterQuery)
-                getEnrichmentByLayerPIEChart(apiDashboardFilterQuery)
-                getEnrichmentByTeamPIEChart(apiDashboardFilterQuery)
+                // getLoaByScopePIEChart(apiDashboardFilterQuery)
+                // getEnrichmentByLayerPIEChart(apiDashboardFilterQuery)
+                // getEnrichmentByTeamPIEChart(apiDashboardFilterQuery)
 
-                getBackLogByProducts(apiDashboardFilterQuery)
-                getBackLogOnboardingByProducts(apiDashboardFilterQuery)
-                getBackLogEnrichmentPlatformChart(apiDashboardFilterQuery)
+                // getBackLogByProducts(apiDashboardFilterQuery)
+                // getBackLogOnboardingByProducts(apiDashboardFilterQuery)
+                // getBackLogEnrichmentPlatformChart(apiDashboardFilterQuery)
+
+                if(apiDashboardFilterQuery?.Module === "Enrichment"){
+                    handleChartVisible("1")
+
+                    getLoaByScopePIEChart(apiDashboardFilterQuery)
+                    getEnrichmentByLayerPIEChart(apiDashboardFilterQuery)
+                    getEnrichmentByTeamPIEChart(apiDashboardFilterQuery)
+                    getBackLogEnrichmentPlatformChart(apiDashboardFilterQuery)
+                }else if(apiDashboardFilterQuery?.Module === "Onboarding"){
+                    handleChartVisible("2")
+
+                    getBackLogByProducts(apiDashboardFilterQuery)
+                    getBackLogOnboardingByProducts(apiDashboardFilterQuery)
+                }else{
+                    handleChartVisible("0")
+                }
             }else{
                 notifyError("Year is mandatory for month filter");
             }
@@ -145,13 +153,26 @@ const FilterButton = ({type}) => {
                 getBlockedCount(apiDashboardFilterQuery)
                 getCancelledCount(apiDashboardFilterQuery)
 
-                getLoaByScopePIEChart(apiDashboardFilterQuery)
-                getEnrichmentByLayerPIEChart(apiDashboardFilterQuery)
-                getEnrichmentByTeamPIEChart(apiDashboardFilterQuery)
+                // getLoaByScopePIEChart(apiDashboardFilterQuery)
+                // getEnrichmentByLayerPIEChart(apiDashboardFilterQuery)
+                // getEnrichmentByTeamPIEChart(apiDashboardFilterQuery)
 
-                getBackLogByProducts(apiDashboardFilterQuery)
-                getBackLogOnboardingByProducts(apiDashboardFilterQuery)
-                getBackLogEnrichmentPlatformChart(apiDashboardFilterQuery)
+                // getBackLogEnrichmentPlatformChart(apiDashboardFilterQuery)
+                if(apiDashboardFilterQuery?.Module === "Enrichment"){
+                    handleChartVisible("1")
+
+                    getLoaByScopePIEChart(apiDashboardFilterQuery)
+                    getEnrichmentByLayerPIEChart(apiDashboardFilterQuery)
+                    getEnrichmentByTeamPIEChart(apiDashboardFilterQuery)
+                    getBackLogEnrichmentPlatformChart(apiDashboardFilterQuery)
+                }else if(apiDashboardFilterQuery?.Module === "Onboarding"){
+                    handleChartVisible("2")
+
+                    getBackLogByProducts(apiDashboardFilterQuery)
+                    getBackLogOnboardingByProducts(apiDashboardFilterQuery)
+                }else{
+                    handleChartVisible("0")
+                }
         }
         }
     }

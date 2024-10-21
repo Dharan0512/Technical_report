@@ -97,6 +97,8 @@ import {
     DISPLAY_TOBESTARTETD_REQUEST_LIST_SUCCESS,
     DISPLAY_TOBESTARTETD_REQUEST_LIST_ERROR,
 
+    HANDLE_CHART_CONTROL,
+
 } from "./apiDashboardAction.js";
 
 import apiDashboardReducer from "./apiDashboardReducer.js";
@@ -104,6 +106,7 @@ import serverHost from "../globalContext/appContext.js";
 import { apiDashboardKPIApi, apiDashboardListAPI,apiDashboardChartApi } from "../../api/apiDashboard/index.js";
 
 export const initialState = {
+    chartIsVisable: false,
     apiDashboardFilterQuery: {},
     newRequestCountLoading: false,
     newRequestCountData:{},
@@ -192,6 +195,13 @@ const ApiDashboardProvider = ({ children }) => {
         payload: { [action.name]: value },
       });
     }
+  }
+
+  const handleChartVisible = (value)=>{
+    dispatch({
+      type: HANDLE_CHART_CONTROL,
+      payload: { chartIsVisable: value }
+    });
   }
 
   const handleApiDashboardQueryClear = ()=>{
@@ -1037,6 +1047,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
         getBackLogByProducts,
         getBackLogOnboardingByProducts,
         getBackLogEnrichmentPlatformChart,
+        handleChartVisible,
     }),[
         state,
         getAllNewRequestAPICount,
@@ -1069,6 +1080,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
         getBackLogByProducts,
         getBackLogOnboardingByProducts,
         getBackLogEnrichmentPlatformChart,
+        handleChartVisible,
     ])
 
   return (

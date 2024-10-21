@@ -83,14 +83,22 @@ import {
     DISPLAY_COMPLETED_LIST_BEGIN,
     DISPLAY_COMPLETED_LIST_SUCCESS,
     DISPLAY_COMPLETED_LIST_ERROR,
+    HANDLE_CHART_CONTROL,
 } from "./apiDashboardAction.js"
 const apiDashboardReducer = (state, action) =>{
 
-      if(action.type === HANDLE_FILTER_ALL_CLEAR){
+    if(action.type === HANDLE_FILTER_ALL_CLEAR){
       return {
         ...state,
         apiDashboardFilterQuery: {},
       }
+    }
+
+    if(action.type === HANDLE_CHART_CONTROL){
+        return{
+            ...state,
+            chartIsVisable: action.payload.chartIsVisable
+        }
     }
     
     if(action.type === HANDLE_FILTER_CHANGE){
