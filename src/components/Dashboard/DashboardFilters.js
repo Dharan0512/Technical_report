@@ -4,9 +4,12 @@ import DashboardTitle from './DashboardTitle'
 import { Row, Col } from 'react-bootstrap';
 import DashFilter from './dashFilter';
 const DashboardFilters = ({
+  // edi dashboard
   yearFilterOptions,
   yearSelectOption,
   monthSelectOption,
+  moduleFilterOptions,
+  moduleSelectOption,
   filteredMonthOptions,
   teamFilterOptions,
   teamSelectOption,
@@ -22,6 +25,13 @@ const DashboardFilters = ({
   categorySelectOption,
   handleFilterChange,
   getCurrentYear,
+  GAFilterOptions,
+  GASelectOption,
+  SAFilterOptions,
+  SASelectOption,
+  FILTERTYPE,
+  // api dashboard
+
 }) => {
   return (
     <Row className="Filters">
@@ -47,6 +57,18 @@ const DashboardFilters = ({
           }
         />
       </Col>
+      {FILTERTYPE === "API" && (
+      <Col className="Module">
+        <DashFilter
+          placeholder={"Module"}
+          name={"Module"}
+          filterOptions={moduleFilterOptions}
+          handleFilterChange={handleFilterChange}
+          selectedOption={moduleSelectOption}
+          isDisabledField={true}
+          />
+      </Col>
+        )}
       <Col className="Team">
         <DashFilter
           placeholder={"Team"}
@@ -57,6 +79,7 @@ const DashboardFilters = ({
           isMulti={true}
         />
       </Col>
+      {FILTERTYPE === "EDI" && (
       <Col className="Type">
         <DashFilter
           placeholder={"Type"}
@@ -67,6 +90,7 @@ const DashboardFilters = ({
           isMulti={true}
         />
       </Col>
+      )}
       <Col className="Product">
         <DashFilter
           placeholder={"Product"}
@@ -77,6 +101,7 @@ const DashboardFilters = ({
           isMulti={true}
         />
       </Col>
+      {FILTERTYPE === "EDI" && (
       <Col className="Channel">
         <DashFilter
           placeholder={"Channel"}
@@ -84,6 +109,17 @@ const DashboardFilters = ({
           filterOptions={channelFilterOptions}
           handleFilterChange={handleFilterChange}
           selectedOption={channelSelectOption}
+          />
+      </Col>
+        )}
+      <Col className="Category">
+        <DashFilter
+          placeholder={"Category"}
+          name={"Category"}
+          filterOptions={categoryFilterOptions}
+          handleFilterChange={handleFilterChange}
+          selectedOption={categorySelectOption}
+          isMulti={true}
         />
       </Col>
       <Col className="Segment">
@@ -96,16 +132,28 @@ const DashboardFilters = ({
           isMulti={true}
         />
       </Col>
-      <Col className="Category">
+      {FILTERTYPE === "API" && (
+      <>
+      <Col className="Global Account">
         <DashFilter
-          placeholder={"Category"}
-          name={"Category"}
-          filterOptions={categoryFilterOptions}
+          placeholder={"Global Account"}
+          name={"GlobalAccount"}
+          filterOptions={GAFilterOptions}
           handleFilterChange={handleFilterChange}
-          selectedOption={categorySelectOption}
-          isMulti={true}
+          selectedOption={GASelectOption}
         />
       </Col>
+      <Col className="Strategic Account">
+        <DashFilter
+          placeholder={"Strategic Account"}
+          name={"StrategicAccount"}
+          filterOptions={SAFilterOptions}
+          handleFilterChange={handleFilterChange}
+          selectedOption={SASelectOption}
+        />
+      </Col>
+      </>
+      )}
     </Row>
   );
 };

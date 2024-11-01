@@ -95,6 +95,14 @@ const App = () => {
   const {
     getAllNewRequestAPIList,
     getAllCompletedList,
+    getAllBacklogAPIList,
+    getAllToBeStartedAPIList,
+    getAllInProgressAPIList,
+    getAllBlockedAPIList,
+    getAllCancelledAPIList,
+    getAllTotalCustomerAPIList,
+    getAllTotalEnrichmentAPIList,
+    apiDashboardFilterQuery,
   } = useApiDashboardContext();
   const [isHovered, setIsHovered] = useState(false);
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -1001,19 +1009,55 @@ const App = () => {
                       />
                         <Route exact path={"/v2/api/dashboard/newrequest/projects/show"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
-                            <ViewAPIDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllNewRequestAPIList(dashboardFilterQuery,range)}/>
+                            <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllNewRequestAPIList(apiDashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                         <Route exact path={"/v2/api/dashboard/completed/projects/show"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
-                            <ViewAPIDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllCompletedList(dashboardFilterQuery,range)}/>
+                            <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllCompletedList(apiDashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
-                        <Route exact path={"/v2/api/dashboard/backlog/projects/show"} element={
+                      <Route exact path={"/v2/api/dashboard/backlog/projects/show"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
-                            <ViewAPIDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllCompletedList(dashboardFilterQuery,range)}/>
+                            <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllBacklogAPIList(apiDashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/api/dashboard/tobeStarted/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllToBeStartedAPIList(apiDashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/api/dashboard/inprogress/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllInProgressAPIList(apiDashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/api/dashboard/blocked/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllBlockedAPIList(apiDashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/api/dashboard/cancelled/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllCancelledAPIList(apiDashboardFilterQuery,range)}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/api/dashboard/totalcustomer/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllTotalCustomerAPIList(apiDashboardFilterQuery,range)} isPartnerHeader={true}/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/api/dashboard/totalenrichment/projects/show"} element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllTotalEnrichmentAPIList(apiDashboardFilterQuery,range)} isPartnerHeader={true}/>
                           </ProtectedRoute>
                         }
                       />

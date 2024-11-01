@@ -293,11 +293,23 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
                 {!isProductDetailLoading &&
                   (existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 ? (
                   // (currentItems?.partnerDetails.length === 0 ? (
-                      <tr style={{position:"absolute"}}>
-                      <td colSpan="7" className="text-center table-center-text">
-                            No data found 
+                      // <tr style={{position:"absolute"}}>
+                      // <td colSpan="7" className="text-center table-center-text">
+                      //       No data found 
+                      //   </td>
+                      // </tr>
+                      //  <tr>
+                    <tr>
+                     {headerConstant.map((item,index)=>{
+                      return(
+                        <td key={index} colSpan="0" className="text-center">
+                            {index === Math.floor(6/2) && (
+                              <span>No Data Found</span>
+                            )}
                         </td>
-                      </tr>
+                         )
+                    })}
+                  </tr>
                     ) : (
                       existingProductListInEnrichProduct[messageProduct]?.partnerDetails.map((id, pIndex) => {
                         return (

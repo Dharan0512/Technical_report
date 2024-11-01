@@ -764,7 +764,7 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/deployedprojects/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
@@ -845,7 +845,7 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/upcomingdeliveries/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
@@ -889,7 +889,7 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/backlog/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
@@ -920,7 +920,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/tobestarted/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
@@ -949,7 +949,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/inprogress/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
@@ -978,7 +978,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/blocked/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
@@ -1017,7 +1017,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/inuat/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
@@ -1058,7 +1058,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/cancelled/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
@@ -1098,7 +1098,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/noupdate/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >

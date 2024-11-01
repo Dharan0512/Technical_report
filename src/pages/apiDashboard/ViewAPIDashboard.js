@@ -199,7 +199,7 @@ const {
         .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(obj[key])}`)
         .join('&');
     
-    return btoa(queryString);
+    return queryString;
 }
 
   const handleFilterChange = (value,action)=>{
@@ -313,7 +313,6 @@ const {
       true
     )}`)
 
-    console.log("isYear",yearSelectOption)
     //clear all state:
     setYearSelectOption(null);
     setMonthSelectOption(null);
@@ -427,6 +426,87 @@ const {
   if(triggerPageNotFound){
     return <OopsPage/>
   }
+  const DummyOptions = [
+  {
+    label: "group 1",
+    options: [
+      {
+        label: ">>> nested group 1",
+        options: [
+          {
+            label: "nested 1",
+            value: 1
+          },
+          {
+            label: "nested 2",
+            value: 2
+          }
+        ]
+      },
+      {
+        label: ">>> nested group 2",
+        options: [
+          {
+            label: "nested 1",
+            value: 3
+          }
+        ]
+      },
+      {
+        label: ">>> nested group 3",
+        options: [
+          {
+            label: ">>> >>> nested group 3b",
+            value: 4,
+            options: [
+              {
+                label: "nested 1",
+                value: 5
+              },
+              {
+                label: "nested 2",
+                value: 6
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    label: "group 2",
+    options: [
+      {
+        label: ">>> nested group 1",
+        options: [
+          {
+            label: "nested 1",
+            value: 7
+          },
+          {
+            label: "nested 2",
+            value: 8
+          },
+          {
+            label: "nested 3",
+            value: 9
+          },
+          {
+            label: "nested 4",
+            value: 10
+          },
+          {
+            label: "nested 5",
+            value: 11
+          }
+        ]
+      }
+    ]
+  }
+];
+
+
+
   return (
     <div>
       <DashboardTitle
@@ -468,9 +548,9 @@ const {
               isDisabledField={!yearSelectOption || yearSelectOption?.value > getCurrentYear()}
             />
           </Col>
-          <Col className="Type">
+          <Col className="Module">
             <DashFilter
-              placeholder={"Type"} 
+              placeholder={"Module"} 
               name={"Module"}
               isClearable={true}
               filterOptions={typeFilterOptions}
@@ -486,6 +566,7 @@ const {
               filterOptions={teamFilterOptions}
               handleFilterChange={handleFilterChange}
               selectedOption={teamSelectOption}
+              isMulti={true}
             />
           </Col>
           <Col className="Product">
@@ -496,6 +577,7 @@ const {
               filterOptions={productFilterOptions}
               handleFilterChange={handleFilterChange}
               selectedOption={productSelectOption}
+              isMulti={true}
             />
           </Col>
           <Col className="Category">
@@ -506,6 +588,7 @@ const {
               filterOptions={categoryFilterOptions}
               handleFilterChange={handleFilterChange}
               selectedOption={categorySelectOption}
+              isMulti={true}
             />
           </Col>
           <Col className="Segment">
@@ -516,6 +599,7 @@ const {
               filterOptions={segmentFilterOptions}
               handleFilterChange={handleFilterChange}
               selectedOption={segmentSelectOption}
+              isMulti={true}
             />
           </Col>
           <Col className="Global Account">
@@ -545,13 +629,14 @@ const {
         <div className={chartIsVisable === "1" || chartIsVisable === "2" ? 'first-row-tat' : 'first-row'}>
         <div className='box small'>
           <span className='highlight-new-request'>
-            {/* <Link
-            to={{
-              pathname: "/v2/api/dashboard/newrequest/projects/show",
-              search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
-            }}
-            target='_top'
-            > */}
+            {chartIsVisable === "1" || chartIsVisable === "2"? (
+            <Link
+              to={{
+                pathname: "/v2/api/dashboard/newrequest/projects/show",
+                search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
+              }}
+              target='_top'
+              >
             <KpiBox
               apiUrl={()=>getAllNewRequestAPICount()}
               heading={"New Requests"} 
@@ -560,13 +645,29 @@ const {
               minHeight={true}
               icon={
                 <IconPlaylistAdd
-                  color="#003FB9"
-                  size={20}
-                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                color="#003FB9"
+                size={20}
+                style={{ marginTop: "-3px", marginRight: "3px" }}
                 />
               }
-            />
-            {/* </Link> */}
+                />
+            </Link>
+            ) : (
+              <KpiBox
+                apiUrl={()=>getAllNewRequestAPICount()}
+                heading={"New Requests"} 
+                data={newRequestCountData}
+                loader={newRequestCountLoading}
+                minHeight={true}
+                icon={
+                  <IconPlaylistAdd
+                    color="#003FB9"
+                    size={20}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                    />
+                  }
+                  />
+              )}
           </span>
         </div>
         <div className='box large highlight-new-request'>
@@ -595,9 +696,18 @@ const {
                 </div>
               </Card>
         </div>
-        <div className='box small highlight-deploy'>
-          <span>
-            <KpiBox
+         <div className='box small highlight-deploy'>
+          <span className='highlight-new-request'>
+            {chartIsVisable === "1" || chartIsVisable === "2"? (
+            <Link
+              to={{
+                pathname: "/v2/api/dashboard/completed/projects/show",
+                search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
+              }}
+              target='_top'
+              >
+                <KpiBox
+                apiUrl={()=>getAllCompletedCount()}
              icon={
                 <IconBrowserCheck
                   color="#348746"
@@ -609,7 +719,24 @@ const {
               data={completedCountData}
               loader={completedCountLoading}
               minHeight={true}
-            />
+              />
+            </Link>
+            ) : (
+                <KpiBox
+                  apiUrl={()=>getAllCompletedCount()}
+                  icon={
+                    <IconBrowserCheck
+                      color="#348746"
+                      size={19}
+                      style={{ marginTop: "-3px", marginRight: "3px" }}
+                    />
+              }
+              heading={"Completed"} 
+              data={completedCountData}
+              loader={completedCountLoading}
+              minHeight={true}
+              />
+              )}
           </span>
         </div>
         <div className='box large highlight-deploy'>
@@ -627,7 +754,7 @@ const {
                     style={{ position: "absolute", top: "3px", left: "-5px" }}
                   />
                   <h3 style={{ marginLeft: "20px", fontSize: "13px" }}>
-                    Monthly Progression - Completed Enrichments 
+                    Monthly Progression - Completed Requests 
                   </h3>
                   <LineChart
                     apiUrl={() => {}}
@@ -641,23 +768,38 @@ const {
         {
           (chartIsVisable === "1" || chartIsVisable === "2") && (
             <div className='box small highlight-upcomming'>
-          <span>
+            {/* <Link
+            to={{
+              pathname: "/v2/api/dashboard/tat/projects/show",
+              search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
+            }}
+            target='_top'
+            > */}
             <KpiBox
               heading={"Turn Around Time"} 
               data={TATCountData}
               loader={TATCountLoading}
               minHeight={true}
               />
-          </span>
-        </div>
+            {/* </Link> */}
+            </div>
             )
             }
         </div>
-        <div className='second-row'>
+        <div className={chartIsVisable === "1" || chartIsVisable === "0" ? 'second-row' : 'second-row-default'}>
 
         <div className='small highlight-backlogs'>
+            <div className='box small highlight-upcomming'>
+            {(chartIsVisable === "1" || chartIsVisable === "2")? (
+            <Link
+            to={{
+              pathname: "/v2/api/dashboard/backlog/projects/show",
+              search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
+            }}
+            target='_top'
+            >
             <KpiBox
-              heading={"BackLog Onboarding"} 
+              heading={"Active Requests"} 
               data={backlogRequestCountData}
               loader={backlogRequestCountLoading}
               minHeight={false}
@@ -669,8 +811,35 @@ const {
                 />
               }
             />
+            </Link>
+            )
+            :(
+            <KpiBox
+              heading={"Active Requests"} 
+              data={backlogRequestCountData}
+              loader={backlogRequestCountLoading}
+              minHeight={false}
+              icon={
+                <IconArrowBackUpDouble
+                  color="#F75431"
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+            />
+            )
+            }
+            </div>
           </div>
         <div className='small highlight-backlogs'>
+            {chartIsVisable === "1" || chartIsVisable === "2"? (
+            <Link
+            to={{
+              pathname: "/v2/api/dashboard/tobeStarted/projects/show",
+              search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
+            }}
+            target='_top'
+            >
             <KpiBox
               heading={"To be started"} 
               data={toBeStartedCountData}
@@ -684,8 +853,32 @@ const {
                 />
               }
             />
+            </Link>
+            ):(
+            <KpiBox
+              heading={"To be started"} 
+              data={toBeStartedCountData}
+              loader={toBeStartedCountLoading}
+              minHeight={false}
+              icon={
+                <IconRotate2
+                  color='#0079BF'
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+            />
+            )}
           </div>
         <div className='small highlight-backlogs'>
+            {chartIsVisable === "1" || chartIsVisable === "2"? (
+            <Link
+            to={{
+              pathname: "/v2/api/dashboard/inprogress/projects/show",
+              search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
+            }}
+            target='_top'
+            >
             <KpiBox
               heading={"In-Progress"} 
               data={inProgressCountData}
@@ -699,8 +892,31 @@ const {
                 />
               }
             />
+            </Link>):(
+            <KpiBox
+              heading={"In-Progress"} 
+              data={inProgressCountData}
+              loader={inProgressCountLoading}
+              minHeight={false}
+              icon={
+                <IconProgressCheck
+                  color='#0079BF'
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+            />
+            )}
           </div>
         <div className='small highlight-backlogs'>
+            {chartIsVisable === "1" || chartIsVisable === "2"? (
+            <Link
+            to={{
+              pathname: "/v2/api/dashboard/backlog/projects/show",
+              search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
+            }}
+            target='_top'
+            >
             <KpiBox
               heading={"Blocked"} 
               data={blockedCountData}
@@ -714,8 +930,34 @@ const {
                 />
               }
             />
+            </Link>
+            )
+            :(
+            <KpiBox
+              heading={"Blocked"} 
+              data={blockedCountData}
+              loader={blockedCountLoading}
+              minHeight={false}
+              icon={
+                <IconBarrierBlockOff
+                  color='#0079BF'
+                  size={20}
+                  style={{ marginTop: "-3px", marginRight: "3px" }}
+                />
+              }
+            />
+
+            )}
           </div>
         <div className='small highlight-cancelled'>
+            {chartIsVisable === "1" || chartIsVisable === "2"? (
+            <Link
+            to={{
+              pathname: "/v2/api/dashboard/cancelled/projects/show",
+              search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
+            }}
+            target='_top'
+            >
             <KpiBox
               heading={"Cancelled"} 
               data={cancelledCountData}
@@ -729,6 +971,22 @@ const {
                   />
               }
             />
+            </Link>
+            ):(
+            <KpiBox
+              heading={"Cancelled"} 
+              data={cancelledCountData}
+              loader={cancelledCountLoading}
+              minHeight={false}
+              icon={
+                  <IconBan
+                    color="#E20101"
+                    size={17}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  />  
+                }
+             /> 
+              )}
           </div>
         <div className='small highlight-noUpdate'>
             <KpiBox
@@ -746,6 +1004,14 @@ const {
             />
           </div>
         <div className='small highlight-noUpdate'>
+            {chartIsVisable === "1" || chartIsVisable === "2"? (
+            <Link
+            to={{
+              pathname: "/v2/api/dashboard/totalcustomer/projects/show",
+              search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
+            }}
+            target='_top'
+            >
             <KpiBox
               heading={"Total Customers"} 
               data={totalCustomerCountData}
@@ -758,9 +1024,34 @@ const {
                     style={{ marginTop: "-3px", marginRight: "3px" }}
                   />
               }
-            />
+              />
+              </Link>
+            ) :(
+            <KpiBox
+              heading={"Total Customers"} 
+              data={totalCustomerCountData}
+              loader={totalCustomerCountLoading}
+              minHeight={false}
+              icon={
+                  <IconUsers
+                    color="#DE5D06"
+                    size={17}
+                    style={{ marginTop: "-3px", marginRight: "3px" }}
+                  />
+              }
+              />
+              )
+            }
           </div>
         <div className='small highlight-noUpdate'>
+            {(chartIsVisable === "1" || chartIsVisable === "0") && (
+            <Link
+            to={{
+              pathname: "/v2/api/dashboard/totalenrichment/projects/show",
+              search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
+            }}
+            target='_top'
+            >
             <KpiBox
               heading={"Enrichment Platform"} 
               data={totalEnrichmentPlatformCountData}
@@ -774,6 +1065,8 @@ const {
                   />
               }
             />
+              </Link>
+            )}
           </div>
         </div>
         {/* <div className={typeSelectOption?.value === "Enrichment" && chartIsVisable === 1 ? 'third-row-split' : typeSelectOption?.value === "Onboarding" && chartIsVisable === 2 ? 'third-row-split' : 'third-row-default'}> */}
@@ -827,7 +1120,7 @@ const {
                     style={{ position: "absolute", top: "10px", left: "20px"}}
                   />
                   <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
-                    Backlog Enrichments - Top 7 Platforms 
+                    Backlog Enrichment - Top 7 Platforms 
                   </h3>
                 </div>
                 <div>
@@ -933,6 +1226,12 @@ const GridLayout = styled.div`
   .second-row{
     display: grid;
     grid-template-columns: repeat(8, 1fr);
+    gap: 10px;
+  }
+
+  .second-row-default{
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
     gap: 10px;
   }
 

@@ -86,7 +86,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   const [sendNotificationQuery, setSendNotificationQuery] = useState({
     mappedId: id,
     emailTo: emailNotifyQuery?.To,
-    emailCc: emailNotifyQuery?.Cc,
+    emailCc: `${emailNotifyQuery?.Cc},ho.api-ecommerce@cma-cgm.com,mdr.api-ecommerce@cma-cgm.com`,
     emailBcc: emailNotifyQuery?.Bcc,
     subject: `${customerName} - Enrichment Completed for ${platformName}!`,
     attachments: null,
@@ -200,8 +200,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
         default:
           break;
       }
-      console.log("why invalid",value,emailRegex.test(value.trim()))
-      console.log("invalid email format")
+      // console.log("why invalid",value,emailRegex.test(value.trim()))
     }
 
   };

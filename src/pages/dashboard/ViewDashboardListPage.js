@@ -549,6 +549,7 @@ useEffect(() => {
         categorySelectOption={categorySelectOption}
         handleFilterChange={handleFilterChange}
         getCurrentYear={getCurrentYear}
+        FILTERTYPE={"EDI"}
     />
     <DashboardListTable projectListURL={(dashboardListFilterQuery,range)=>dashAPIURL(dashboardListFilterQuery,range)}/>
     </>

@@ -163,7 +163,7 @@ const PartnersListTable = () => {
                   <td key={index} className="px-2" style={{ zIndex: 1,backgroundColor:"white" }}>
                     {index ===
                       Math.floor(partnersHeaderConstant.length / 3) && (
-                      <div className="loader"></div>
+                      <div className="loader" style={{margin:"auto"}}></div>
                     )}
                   </td>
                 );
@@ -192,9 +192,6 @@ const PartnersListTable = () => {
                return(
                  <tr key={index}>
                   <td className="border-end text-center" 
-                    data-bs-toggle="tooltip"
-                    data-bs-placement="top"
-                    title={`${item.name}`}
                   >
                   {item.name}
                   </td>

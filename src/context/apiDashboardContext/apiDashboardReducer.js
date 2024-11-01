@@ -84,13 +84,56 @@ import {
     DISPLAY_COMPLETED_LIST_SUCCESS,
     DISPLAY_COMPLETED_LIST_ERROR,
     HANDLE_CHART_CONTROL,
+
+    HANDLE_FILTER_ALL,
+
+    DISPLAY_TOBESTARTETD_REQUEST_LIST_BEGIN,
+    DISPLAY_TOBESTARTETD_REQUEST_LIST_SUCCESS,
+    DISPLAY_TOBESTARTETD_REQUEST_LIST_ERROR,
+
+    DISPLAY_INPROGRESS_REQUEST_LIST_BEGIN,
+    DISPLAY_INPROGRESS_REQUEST_LIST_SUCCESS,
+    DISPLAY_INPROGRESS_REQUEST_LIST_ERROR,
+
+    DISPLAY_BLOCKED_REQUEST_LIST_BEGIN,
+    DISPLAY_BLOCKED_REQUEST_LIST_SUCCESS,
+    DISPLAY_BLOCKED_REQUEST_LIST_ERROR,
+
+    DISPLAY_CANCELLED_REQUEST_LIST_BEGIN,
+    DISPLAY_CANCELLED_REQUEST_LIST_SUCCESS,
+    DISPLAY_CANCELLED_REQUEST_LIST_ERROR,
+
+    DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_BEGIN,
+    DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_SUCCESS,
+    DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_ERROR,
+
+    DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_BEGIN,
+    DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_SUCCESS,
+    DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_ERROR,
+    HANDLE_LIST_FILTER_CHANGE_CLEAR,
+    HANDLE_LIST_FILTER_CHANGE,
 } from "./apiDashboardAction.js"
 const apiDashboardReducer = (state, action) =>{
+
+    //list filter
+    if(action.type === HANDLE_FILTER_ALL){
+      return {
+        ...state,
+        apiDashboardListFilterQuery: action.payload
+      }
+    }
+
+    if(action.type === HANDLE_FILTER_ALL){
+      return {
+        ...state,
+        apiDashboardFilterQuery: action.payload,
+      }
+    }
 
     if(action.type === HANDLE_FILTER_ALL_CLEAR){
       return {
         ...state,
-        apiDashboardFilterQuery: {},
+        apiDashboardListFilterQuery: {},
       }
     }
 
@@ -121,20 +164,50 @@ const apiDashboardReducer = (state, action) =>{
 
     if(action.type === HANDLE_FILTER_CHANGE_CLEAR){
       const key = Object.keys(action.payload)[0];
-      let queryList = { ...state.apiDashboardFilterQuery };
+      let queryList = { ...state.apiDashboardListFilterQuery };
       const { [key]: removedKey, ...updatedObj } = queryList;
     return {
       ...state,
       apiDashboardFilterQuery: updatedObj,
+    //   apiDashboardListFilterQuery: {},
     };
     }
 
     if(action.type === HANDLE_LIST_FILTER_ALL_CLEAR){
       return {
         ...state,
-        apiDashboardFilterQuery: {},
+        apiDashboardListFilterQuery: {},
       }
     }
+
+    if(action.type === HANDLE_LIST_FILTER_CHANGE_CLEAR){
+      const key = Object.keys(action.payload)[0];
+      let queryList = { ...state.apiDashboardListFilterQuery};
+      const { [key]: removedKey, ...updatedObj } = queryList;
+    return {
+      ...state,
+      apiDashboardListFilterQuery: updatedObj,
+    };
+    }
+
+    if(action.type === HANDLE_LIST_FILTER_CHANGE){
+      const key = Object.keys(action.payload)
+      // const value = action.payload[key].value
+      let value;
+      if (action.payload[key].value) {
+        value = action.payload[key].value;
+      } else {
+        value = action.payload[key].map((id) => id.value).join(",");
+      }
+      return {
+        ...state,
+        apiDashboardListFilterQuery:{
+          ...state.apiDashboardListFilterQuery,
+          [key]:value
+        },
+      }
+    } 
+
     // newrequest kpi count starts
     if(action.type === DISPLAY_NEWREQUEST_COUNT_BEGIN){
         return{ 
@@ -163,22 +236,26 @@ const apiDashboardReducer = (state, action) =>{
     if(action.type === DISPLAY_NEWREQUEST_LIST_BEGIN){
         return{ 
             ...state,
-            newRequestListLoading: true,
-            newRequestListData: []
+            isApiDashboardListLoading: true,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
         }
     }
     if(action.type === DISPLAY_NEWREQUEST_LIST_SUCCESS){
+        console.log("reducer",action.payload)
         return{ 
             ...state,
-            newRequestListLoading: false,
-            newRequestListData: action.payload.data
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: action.payload.data.data,
+            getApiDashboardListDataCount: action.payload.data.count
         }
     }
     if(action.type === DISPLAY_NEWREQUEST_LIST_ERROR){
         return{ 
             ...state,
-            newRequestListLoading: false,
-            newRequestListData: []
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
         }
     }
     // newrequest list count end 
@@ -189,7 +266,7 @@ const apiDashboardReducer = (state, action) =>{
         return{ 
             ...state,
             completedCountLoading: true,
-            completedCountData: {}
+            completedCountData: {} 
         }
     }
     if(action.type === DISPLAY_COMPLETED_COUNT_SUCCESS){
@@ -207,28 +284,32 @@ const apiDashboardReducer = (state, action) =>{
         }
     }
     // completed count end 
-
-
+    
+    
     // completed list count starts
     if(action.type === DISPLAY_COMPLETED_LIST_BEGIN){
         return{ 
             ...state,
-            completedListLoading: true,
-            completedListData: []
+            isApiDashboardListLoading: true,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
         }
     }
     if(action.type === DISPLAY_COMPLETED_LIST_SUCCESS){
         return{ 
             ...state,
-            completedListLoading: false,
-            completedListData: action.payload.data
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: action.payload.data.data,
+            getApiDashboardListDataCount: action.payload.data.count, 
+          
         }
     }
     if(action.type === DISPLAY_COMPLETED_LIST_ERROR){
         return{ 
             ...state,
-            completedListLoading: false,
-            completedListData: []
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
         }
     }
     // completed list count end 
@@ -295,22 +376,25 @@ const apiDashboardReducer = (state, action) =>{
     if(action.type === DISPLAY_BACKLOG_REQUEST_LIST_BEGIN){
         return{ 
             ...state,
-            backLogListLoading: true,
-            backLogListData: {}
+            isApiDashboardListLoading: true,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
         }
     }
     if(action.type === DISPLAY_BACKLOG_REQUEST_LIST_SUCCESS){
         return{ 
             ...state,
-            backLogListLoading: false,
-            backLogListData: action.payload.data
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: action.payload.data.data,
+            getApiDashboardListDataCount: action.payload.data.count, 
         }
     }
     if(action.type === DISPLAY_BACKLOG_REQUEST_LIST_ERROR){
         return{ 
             ...state,
-            backLogListLoading: false,
-            backLogListData: {}
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
         }
     }
     // backlog list count end 
@@ -337,6 +421,33 @@ const apiDashboardReducer = (state, action) =>{
         }
     }
 
+    if(action.type === DISPLAY_TOBESTARTETD_REQUEST_LIST_BEGIN){
+        return{
+            ...state,
+            isApiDashboardListLoading: true,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
+        }
+    }
+
+    if(action.type === DISPLAY_TOBESTARTETD_REQUEST_LIST_SUCCESS){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: action.payload.data.data,
+            getApiDashboardListDataCount: action.payload.data.count, 
+        }
+    }
+
+    if(action.type === DISPLAY_TOBESTARTETD_REQUEST_LIST_ERROR){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
+        }
+    }
+
     if(action.type === DISPLAY_IN_PROGRESS_COUNT_BEGIN){
         return{
             ...state,
@@ -356,6 +467,32 @@ const apiDashboardReducer = (state, action) =>{
             ...state,
             inProgressCountLoading: true,
             inProgressCountData: {}
+        }
+    }
+
+    if(action.type === DISPLAY_INPROGRESS_REQUEST_LIST_BEGIN){
+        return{
+            ...state,
+            isApiDashboardListLoading: true,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
+        }
+    }
+    if(action.type === DISPLAY_INPROGRESS_REQUEST_LIST_SUCCESS){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: action.payload.data.data,
+            getApiDashboardListDataCount: action.payload.data.count, 
+        }
+    }
+
+    if(action.type === DISPLAY_INPROGRESS_REQUEST_LIST_ERROR){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
         }
     }
 
@@ -382,6 +519,33 @@ const apiDashboardReducer = (state, action) =>{
         }
     }
 
+    if(action.type === DISPLAY_BLOCKED_REQUEST_LIST_BEGIN){
+        return{
+            ...state,
+            isApiDashboardListLoading: true,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
+        }
+    }
+
+    if(action.type === DISPLAY_BLOCKED_REQUEST_LIST_SUCCESS){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: action.payload.data.data,
+            getApiDashboardListDataCount: action.payload.data.count, 
+        }
+    }
+
+    if(action.type === DISPLAY_BLOCKED_REQUEST_LIST_ERROR){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
+        }
+    }
+
     if(action.type === DISPLAY_CANCELLED_COUNT_BEGIN){
         return{
             ...state,
@@ -403,6 +567,35 @@ const apiDashboardReducer = (state, action) =>{
             cancelledCountData: {}
         }
     }
+
+    if(action.type === DISPLAY_CANCELLED_REQUEST_LIST_BEGIN){
+        return{
+            ...state,
+            isApiDashboardListLoading: true,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
+        }
+    }
+
+    if(action.type === DISPLAY_CANCELLED_REQUEST_LIST_SUCCESS){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: action.payload.data.data,
+            getApiDashboardListDataCount: action.payload.data.count, 
+        }
+    }
+
+    if(action.type === DISPLAY_CANCELLED_REQUEST_LIST_ERROR){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
+        }
+    }
+
+
 
     if(action.type === DISPLAY_TOTAL_DOCUMENT_COUNT_BEGIN){
         return{
@@ -448,6 +641,33 @@ const apiDashboardReducer = (state, action) =>{
         }
     }
 
+    if(action.type === DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_BEGIN){
+        return{
+            ...state,
+            isApiDashboardListLoading: true,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
+        }
+    }
+
+    if(action.type === DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_SUCCESS){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: action.payload.data.data,
+            getApiDashboardListDataCount: action.payload.data.count, 
+        }
+    }
+
+    if(action.type === DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_ERROR){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
+        }
+    }
+
     if(action.type === DISPLAY_TOTAL_ENRICHMENT_PLATFORM_COUNT_BEGIN){
         return{
             ...state,
@@ -467,6 +687,33 @@ const apiDashboardReducer = (state, action) =>{
             ...state,
             totalEnrichmentPlatformLoading: false,
             totalEnrichmentPlatformCountData: {}
+        }
+    }
+
+    if(action.type === DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_BEGIN){
+        return{
+            ...state,
+            isApiDashboardListLoading: true,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
+        }
+    }
+
+    if(action.type === DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_SUCCESS){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: action.payload.data.data,
+            getApiDashboardListDataCount: action.payload.data.count, 
+        }
+    }
+
+    if(action.type === DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_ERROR){
+        return{
+            ...state,
+            isApiDashboardListLoading: false,
+            getApiDashboardListData: [],
+            getApiDashboardListDataCount: 0, 
         }
     }
 

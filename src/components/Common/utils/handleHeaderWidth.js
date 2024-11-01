@@ -25,6 +25,7 @@ export function handleHeaderWidth(data,tableType){
                     return {"width": "5%"} 
                 default:
                     return "";
+                
             }
         case "PARTNERS":
             switch (data) {
@@ -52,7 +53,6 @@ export function handleHeaderWidth(data,tableType){
                 default:
                     return "";
             }
-
         case "DASHBOARD":
             switch (data) {
                 case "LEAD":
@@ -90,6 +90,29 @@ export function handleHeaderWidth(data,tableType){
                 default:
                     return {zindex:"0",width:"5%"};
             }
+        case "Enrichment":
+            switch (data) {
+                case "ID":
+                    return {"width": "5%"}
+                case "LEAD":
+                    return {"width": "8%"}
+                case "PARTNER NAME":
+                    return {"width": "16%"}
+                case "PLATFORM NAME":
+                    return {"width": "16%"}
+                case "LOA SCOPE":
+                    return {"width": "10%"}
+                case "STATUS":
+                    return {"width": "8%"}
+                case "LOA DATE":
+                    return {"width": "11%"}
+                case "UPDATED AT":
+                    return {"width": "11%"}
+                case " ":
+                    return {"width": "11%"}
+                default:
+                    return {"width":"12%"}
+        }
         case "AUDIT":
             switch (data) {
                 case "EVENT ID":
@@ -150,5 +173,114 @@ export function handleHeaderWidth(data,tableType){
                 default:
                     break;
             }
+        case "Onboarding":{
+            switch (data) {
+                case "ID":
+                    return {"width": "5%"}  
+                // case "CRMID":
+                //     return {"width": "9%"}  
+                case "TYPE":
+                    return {"width": "13%"}  
+                case "CHANNEL":
+                    return {"width": "9%"}  
+                case "PARTNER":
+                    return {"width": "19%"}  
+                case "COUNTRY":
+                    return {"width": "11%"}  
+                case "RO":
+                    return {"width": "7%"}  
+                case "REQUESTED ON":
+                    return {"width": "8%"}  
+                case "STATUS":
+                    return {"width": "11%"}  
+                case "UPDATED AT":
+                    return {"width": "11%"}  
+                case "":
+                    return {"width": "4%"}  
+                default:
+                    break;
+            }
+        }
+        case "EDI":{
+            switch (data) {
+                case "LEAD":
+                    return {"width": "5%"}  
+                case "TYPE":
+                    return {"width": "5%"}  
+                case "PRTY":
+                    return {"width": "5%"}  
+                case "PRODUCT":
+                    return {"width": "5%"}  
+                case "CHANNEL":
+                    return {"width": "5%"}  
+                case "FORMAT":
+                    return {"width": "5%"}  
+                case "PLATFORM":
+                    return {"width": "5%"}  
+                case "CARRIER":
+                    return {"width": "5%"}  
+                case "TITLE":
+                    return {"width": "5%"}  
+                case "TAGS":
+                    return {"width": "1%"}  
+                case "REGION":
+                    return {"width": "1%"}  
+                case "STATUS":
+                    return {"width": "1%"}  
+                case "MILESTONE":
+                    return {"width": "1%"}  
+                case "UPDATED":
+                    return {"width": "1%"}  
+                case "VIEW":
+                    return {"width": "1%"}  
+                default:
+                    break;
+            }
+        }
+        case "Partner":{
+            switch (data) {
+                // case "NAME":
+                //     return {"width": "10%"}  
+                // case "PARTNER TYPE":
+                //     return {"width": "10%"}  
+                // case "CATEGORY":
+                //     return {"width": "10%"}  
+                // case "PARTNER CODE":
+                //     return {"width": "10%"}  
+                // case "UO CODE":
+                //     return {"width": "10%"}  
+                // case "SEGMENT":
+                //     return {"width": "10%"}  
+                // case "GA":
+                //     return {"width": "5%"}  
+                // case "SA":
+                //     return {"width": "10%"}  
+                // case "ACTIVE":
+                //     return {"width": "10%"}  
+                // default:
+                //     return {"width": "10%"}
+                    
+                case "NAME":
+                    return {"width": "16%"} 
+                case "PARTNER TYPE":
+                    return {"width": "10%"} 
+                case "CATEGORY":
+                    return {"width": "10%"} 
+                case "PARTNER CODE":
+                    return {"width": "10%"} 
+                case "UO CODE":
+                    return {"width": "10%"} 
+                case "SEGMENT":
+                    return {"width": "10%"} 
+                case "GA":
+                    return {"width": "6%"} 
+                case "SA":
+                    return {"width": "6%"} 
+                case "ACTIVE":
+                    return {"width": "6%"} 
+                default:
+                    return {"width": "7%"} 
+            }
+        }
        }
     }

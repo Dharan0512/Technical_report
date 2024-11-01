@@ -87,6 +87,7 @@ import {
 
     HANDLE_FILTER_CHANGE,
     HANDLE_FILTER_CHANGE_CLEAR,
+    HANDLE_FILTER_ALL,
     HANDLE_FILTER_ALL_CLEAR,
 
     DISPLAY_BACKLOG_REQUEST_LIST_BEGIN,
@@ -99,6 +100,29 @@ import {
 
     HANDLE_CHART_CONTROL,
 
+    DISPLAY_INPROGRESS_REQUEST_LIST_BEGIN,
+    DISPLAY_INPROGRESS_REQUEST_LIST_SUCCESS,
+    DISPLAY_INPROGRESS_REQUEST_LIST_ERROR,
+
+    DISPLAY_BLOCKED_REQUEST_LIST_BEGIN,
+    DISPLAY_BLOCKED_REQUEST_LIST_SUCCESS,
+    DISPLAY_BLOCKED_REQUEST_LIST_ERROR,
+
+    DISPLAY_CANCELLED_REQUEST_LIST_BEGIN,
+    DISPLAY_CANCELLED_REQUEST_LIST_SUCCESS,
+    DISPLAY_CANCELLED_REQUEST_LIST_ERROR,
+
+    DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_BEGIN,
+    DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_SUCCESS,
+    DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_ERROR,
+
+    DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_BEGIN,
+    DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_SUCCESS,
+    DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_ERROR,
+
+    HANDLE_LIST_FILTER_CHANGE,
+    HANDLE_LIST_FILTER_CHANGE_CLEAR,
+
 } from "./apiDashboardAction.js";
 
 import apiDashboardReducer from "./apiDashboardReducer.js";
@@ -108,10 +132,12 @@ import { apiDashboardKPIApi, apiDashboardListAPI,apiDashboardChartApi } from "..
 export const initialState = {
     chartIsVisable: false,
     apiDashboardFilterQuery: {},
+    apiDashboardListFilterQuery:{},
+    getApiDashboardListData: [],
+    getApiDashboardListDataCount: 0,
     newRequestCountLoading: false,
     newRequestCountData:{},
-    newRequestListLoading: false,
-    newRequestListData:[],
+
     completedCountLoading: false,
     completedCountData:{},
     completedListLoading: false,
@@ -195,6 +221,40 @@ const ApiDashboardProvider = ({ children }) => {
         payload: { [action.name]: value },
       });
     }
+
+  }
+
+  const handleAPIDashboardListChange = (value,action)=>{
+    if(action.action === "select-option"){
+      dispatch({
+        type: HANDLE_LIST_FILTER_CHANGE,
+        payload: { [action.name]: value },
+      });
+    }else if(action.action === "remove-value"){
+      dispatch({
+        type: HANDLE_LIST_FILTER_CHANGE,
+        payload: { [action.name]: value },
+      });
+    }else if(action.action === "clear"){
+      dispatch({
+        type: HANDLE_LIST_FILTER_CHANGE_CLEAR,
+        payload: { [action.name]: value },
+      });
+    }
+  }
+
+
+  const handleDashboardListQueryFiller = (query)=>{
+    dispatch({
+      type: HANDLE_FILTER_ALL,
+      payload: query
+    });
+  }
+
+  const handleDashboardListQueryClear = ()=>{
+     dispatch({
+        type: HANDLE_FILTER_ALL_CLEAR
+      });
   }
 
   const handleChartVisible = (value)=>{
@@ -246,6 +306,7 @@ const ApiDashboardProvider = ({ children }) => {
   };
 
 const getAllNewRequestAPIList = async (query={},range)=>{
+  console.log("query",query)
     dispatch({
       type: DISPLAY_NEWREQUEST_LIST_BEGIN,
       payload: { ...state },
@@ -384,7 +445,6 @@ const getAllNewRequestAPIList = async (query={},range)=>{
       }
     }
   }
-
 
   const getAllBackLogRequestCount = async(query={})=>{
     dispatch({
@@ -560,7 +620,43 @@ const getAllNewRequestAPIList = async (query={},range)=>{
       }
     }
   }
-    const getBlockedCount = async(query={})=>{
+
+  const getAllInProgressAPIList = async(query={},range)=>{
+    dispatch({
+      type: DISPLAY_INPROGRESS_REQUEST_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        apiDashboardListAPI.getInProgressList(),
+        { params: query || {}, crossdomain: true,headers:{range:range}}
+      );
+      let data = response.data;
+      dispatch({
+        type: DISPLAY_INPROGRESS_REQUEST_LIST_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      if (!error.response) {
+        dispatch({ type: ERR_NETWORK });
+      } else {
+        const errorMsg = error.response.data;
+        dispatch({
+          type: DISPLAY_INPROGRESS_REQUEST_LIST_ERROR,
+          payload: {
+            ...state,
+            errorMsg,
+          },
+        });
+      }
+    }
+  }
+
+  const getBlockedCount = async(query={})=>{
     dispatch({
       type: DISPLAY_BLOCKED_COUNT_BEGIN,
       payload: { ...state },
@@ -594,6 +690,42 @@ const getAllNewRequestAPIList = async (query={},range)=>{
       }
     }
   }
+
+  const getAllBlockedAPIList = async(query={},range)=>{
+    dispatch({
+      type: DISPLAY_BLOCKED_REQUEST_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        apiDashboardListAPI.getInProgressList(),
+        { params: query || {}, crossdomain: true,headers:{range:range}}
+      );
+      let data = response.data;
+      dispatch({
+        type: DISPLAY_BLOCKED_REQUEST_LIST_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      if (!error.response) {
+        dispatch({ type: ERR_NETWORK });
+      } else {
+        const errorMsg = error.response.data;
+        dispatch({
+          type: DISPLAY_BLOCKED_REQUEST_LIST_ERROR,
+          payload: {
+            ...state,
+            errorMsg,
+          },
+        });
+      }
+    }
+  }
+  
     const getCancelledCount = async(query={})=>{
     dispatch({
       type: DISPLAY_CANCELLED_COUNT_BEGIN,
@@ -620,6 +752,41 @@ const getAllNewRequestAPIList = async (query={},range)=>{
         const errorMsg = error.response.data;
         dispatch({
           type: DISPLAY_CANCELLED_COUNT_ERROR,
+          payload: {
+            ...state,
+            errorMsg,
+          },
+        });
+      }
+    }
+  }
+
+  const getAllCancelledAPIList = async(query={},range)=>{
+    dispatch({
+      type: DISPLAY_CANCELLED_REQUEST_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        apiDashboardListAPI.getInProgressList(),
+        { params: query || {}, crossdomain: true,headers:{range:range}}
+      );
+      let data = response.data;
+      dispatch({
+        type: DISPLAY_CANCELLED_REQUEST_LIST_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      if (!error.response) {
+        dispatch({ type: ERR_NETWORK });
+      } else {
+        const errorMsg = error.response.data;
+        dispatch({
+          type: DISPLAY_CANCELLED_REQUEST_LIST_ERROR,
           payload: {
             ...state,
             errorMsg,
@@ -700,6 +867,41 @@ const getAllNewRequestAPIList = async (query={},range)=>{
     }
   }
 
+  const getAllTotalCustomerAPIList = async(query={},range)=>{
+    dispatch({
+      type: DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        apiDashboardListAPI.getTotalCustomerLists(),
+        { params: query || {}, crossdomain: true,headers:{range:range}}
+      );
+      let data = response.data;
+      dispatch({
+        type: DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      if (!error.response) {
+        dispatch({ type: ERR_NETWORK });
+      } else {
+        const errorMsg = error.response.data;
+        dispatch({
+          type: DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_ERROR,
+          payload: {
+            ...state,
+            errorMsg,
+          },
+        });
+      }
+    }
+  }
+
   const getTotalEnrichmentPlatformCount = async(query={})=>{
         dispatch({
       type: DISPLAY_TOTAL_ENRICHMENT_PLATFORM_COUNT_BEGIN,
@@ -726,6 +928,41 @@ const getAllNewRequestAPIList = async (query={},range)=>{
         const errorMsg = error.response.data;
         dispatch({
           type: DISPLAY_TOTAL_ENRICHMENT_PLATFORM_COUNT_ERROR,
+          payload: {
+            ...state,
+            errorMsg,
+          },
+        });
+      }
+    }
+  }
+
+  const getAllTotalEnrichmentAPIList = async(query={},range)=>{
+    dispatch({
+      type: DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        apiDashboardListAPI.getTotalEnrichmentPlatformList(),
+        { params: query || {}, crossdomain: true,headers:{range:range}}
+      );
+      let data = response.data;
+      dispatch({
+        type: DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      if (!error.response) {
+        dispatch({ type: ERR_NETWORK });
+      } else {
+        const errorMsg = error.response.data;
+        dispatch({
+          type: DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_ERROR,
           payload: {
             ...state,
             errorMsg,
@@ -1028,11 +1265,16 @@ const getAllNewRequestAPIList = async (query={},range)=>{
         getToBeStartedCount,
         getAllToBeStartedAPIList,
         getInProgressCount,
+        getAllInProgressAPIList,
         getBlockedCount,
+        getAllBlockedAPIList,
         getCancelledCount,
+        getAllCancelledAPIList,
         getTotalDocumentCount,
         getTotalCustomerCount,
         getTotalEnrichmentPlatformCount,
+        getAllTotalCustomerAPIList,
+        getAllTotalEnrichmentAPIList,
 
         getAllNewRequestMonthlyWiseRequestCount,
         getAllCompletedMonthlyWiseRequestCount,
@@ -1048,6 +1290,8 @@ const getAllNewRequestAPIList = async (query={},range)=>{
         getBackLogOnboardingByProducts,
         getBackLogEnrichmentPlatformChart,
         handleChartVisible,
+        handleAPIDashboardListChange,
+        handleDashboardListQueryFiller,
     }),[
         state,
         getAllNewRequestAPICount,
@@ -1061,11 +1305,16 @@ const getAllNewRequestAPIList = async (query={},range)=>{
         getToBeStartedCount,
         getAllToBeStartedAPIList,
         getInProgressCount,
+        getAllInProgressAPIList,
         getBlockedCount,
+        getAllBlockedAPIList,
         getCancelledCount,
+        getAllCancelledAPIList,
         getTotalDocumentCount,
         getTotalCustomerCount,
         getTotalEnrichmentPlatformCount,
+        getAllTotalCustomerAPIList,
+        getAllTotalEnrichmentAPIList,
 
         getAllNewRequestMonthlyWiseRequestCount,
         getAllCompletedMonthlyWiseRequestCount,
@@ -1081,6 +1330,8 @@ const getAllNewRequestAPIList = async (query={},range)=>{
         getBackLogOnboardingByProducts,
         getBackLogEnrichmentPlatformChart,
         handleChartVisible,
+        handleAPIDashboardListChange,
+        handleDashboardListQueryFiller,
     ])
 
   return (
