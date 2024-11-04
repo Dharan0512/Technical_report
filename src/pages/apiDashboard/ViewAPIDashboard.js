@@ -1,6 +1,6 @@
-import React, { useEffect, useState} from 'react'
+import React, { useEffect, useRef, useState} from 'react'
 import DashboardTitle from '../../components/Dashboard/DashboardTitle'
-import { Card, Col, Row } from 'react-bootstrap'
+import { Card, Col, OverlayTrigger, Row, Tooltip } from 'react-bootstrap'
 import DashFilter from '../../components/Dashboard/dashFilter'
 import styled from 'styled-components'
 import KpiBox from '../../components/Dashboard/kpiBox'
@@ -13,6 +13,8 @@ import { formatDateString,getCurrentMonth,getCurrentYear,getSelectedMonthLastDat
 import OopsPage from '../../utils/OopsPage'
 import ColumnChart from '../../components/Dashboard/columnChart'
 import { Link } from 'react-router-dom'
+import html2canvas from 'html2canvas'
+import download from 'downloadjs'
 
 const ViewAPIDashboard = () => {
  const {
@@ -167,7 +169,7 @@ const {
     yearFilterOptions[yearFilterOptions.length - 1]
   );
   const [monthSelectOption, setMonthSelectOption] = useState(null);
-  const [typeSelectOption, setTypeSelectOption] = useState(null);
+  const [typeSelectOption, setTypeSelectOption] = useState(JSON.parse(localStorage.getItem("Module")) || null);
   const [teamSelectOption, setTeamSelectOption] = useState(null);
   const [productSelectOption, setProductSelectOption] = useState(null);
   const [categorySelectOption, setCategorySelectOption] = useState(null);
@@ -186,12 +188,25 @@ const {
   const globalFilterOptions = [{label:"YES",value:"Y"},{label:"NO",value:"N"}]
   const strategicAccountOptions = [{label:"YES",value:"Y"},{label:"NO",value:"N"}]
 
+  const [isHovered, setIsHovered] = useState(false);
+  const [isCompletedHovered, setCompletedIsHovered] = useState(false);
+  const [isTATHovered,setTATHovered] = useState(false);
+  const [isBackLogsHovered,setBackLogsHovered] = useState(false);
+  const [isCancelledHovered, setCancelledHovered] = useState(false);
+  const [totalDocumentsHovered, setTotalDocumentsHovered] = useState(false);
+  const [totalCustomersHovered, setTotalCustomersHovered] = useState(false);
+  const [enrichmentPlatformsHovered, setEnrichmentPlatformsHovered] = useState(false);
 
-  const dummyData = {"currentTotal": 190,
-    "previousTotal": 191,
-    "totalDifference": 1,
-    "sign": "Positive",
-    "signValue": "Decreased"}
+
+  const handleMouseEnter = (setState) => {
+    setState(()=>true);
+  };
+
+  const handleMouseLeave = (event,setState) => {
+    event.stopPropagation();
+    setState(()=> false);
+  };
+
 
   function objectToQueryString(obj) {
     // Create an array to hold key-value pairs
@@ -201,7 +216,31 @@ const {
     
     return queryString;
 }
+  const captureRef = useRef(null);
+  const [pngLoader, setPngLoader] = useState(false);
+   const handleDownload = () => {
+    const element = captureRef.current;
 
+    setPngLoader(true);
+    // Capture the element using html2canvas
+    html2canvas(element, {
+      scrollX: 0,
+      scrollY: 1300,
+      useCORS: true, // Set useCORS to true to capture cross-origin content
+      scale: 2, // Set scale to adjust the resolution of the captured image
+    }).then((canvas) => {
+      // Convert canvas data to a Blob object with image/png format and quality 1 (100%)
+      canvas.toBlob(
+        (blob) => {
+          // Download the image using downloadjs
+          download(blob, "apiDashboard.png");
+        },
+        "image/png",
+        1
+      );
+      setPngLoader(false);
+    });
+  };
   const handleFilterChange = (value,action)=>{
     handleApiDashboardFilterChange(value,action);
     if(action.action === "select-option" || action.action === "remove-value"){
@@ -238,6 +277,7 @@ const {
           }
           break;
         case "Module":
+          // localStorage.setItem("Module",JSON.stringify(value));
           setTypeSelectOption(value);
           break;
         case "Team":
@@ -282,6 +322,7 @@ const {
           }
           break;
         case "Module":
+          // localStorage.removeItem("Module");
           setTypeSelectOption(null);
           break;
         case "Team":
@@ -312,6 +353,7 @@ const {
       new Date(),
       true
     )}`)
+    // localStorage.removeItem("Module");
 
     //clear all state:
     setYearSelectOption(null);
@@ -349,6 +391,11 @@ const {
     );
     setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
   }
+  const renderTooltip = ({ props, text }) => (
+    <Tooltip id="button-tooltip" {...props}>
+      {text}
+    </Tooltip>
+  );
 
   useEffect(() => {
     // yearSelection value is default getting the current year.
@@ -379,6 +426,20 @@ const {
       action: "select-option",
       name: "Month",
     });
+    // if(typeSelectOption){
+    //   handleFilterChange(
+    //     JSON.parse(localStorage.getItem("Module")),
+    //     { action: "select-option", name: "Module" }
+    //   );
+    //   if(typeSelectOption?.value === "Onboarding" || JSON.parse(localStorage.getItem("Module"))?.value === "Onboarding"){
+    //     handleChartVisible("2")
+    //   }else if(typeSelectOption?.value === "Enrichment" || JSON.parse(localStorage.getItem("Module"))?.value === "Enrichment"){
+    //     handleChartVisible("1")
+    //   }else{
+    //     handleChartVisible("0")
+    //   }
+    // }
+   
     getTeamsFilter();
     getTypeFilter();
     getChannelFilter();
@@ -508,11 +569,12 @@ const {
 
 
   return (
-    <div>
+    <div ref={captureRef}>
       <DashboardTitle
         title={"API Dashboard"} 
         setFilterTriggerOnce={false}
         handleClearFilter={handleClearFilter}
+        handleDownload={handleDownload}
         periodText={periodText}
         KPIBoxBackLogLoading={newRequestCountLoading}
         toBeStartedLoader={toBeStartedCountLoading}
@@ -523,6 +585,7 @@ const {
         newRequestLoader={enrichmentByLayer}
         upcomingDeliveryLoader={enrichmentByTeam}
         deployedProjectsLoader={backLogByProductsLoading}
+        pngLoader={pngLoader}
         type={"API"}
       />
       <section>
@@ -627,8 +690,22 @@ const {
 
       <GridLayout>
         <div className={chartIsVisable === "1" || chartIsVisable === "2" ? 'first-row-tat' : 'first-row'}>
-        <div className='box small'>
-          <span className='highlight-new-request'>
+          <OverlayTrigger
+            show={isHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+                text: `Projects with Estimated Start date in the selected period.`,
+              })}
+              trigger={["hover", "focus"]}
+          >
+        <div className='box small'
+          style={{ cursor: "pointer" }}
+          onMouseEnter={()=>handleMouseEnter(setIsHovered)}
+          onMouseLeave={(e)=>handleMouseLeave(e, setIsHovered)}
+        >
+          <span className='highlight-new-request'
+          >
             {chartIsVisable === "1" || chartIsVisable === "2"? (
             <Link
               to={{
@@ -670,6 +747,7 @@ const {
               )}
           </span>
         </div>
+          </OverlayTrigger>
         <div className='box large highlight-new-request'>
           <Card className="px-1">
                 <div
@@ -696,7 +774,19 @@ const {
                 </div>
               </Card>
         </div>
-         <div className='box small highlight-deploy'>
+        <OverlayTrigger
+              show={isCompletedHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+                text: `Projects with "Go Live" in the selected period.`,
+              })}
+              trigger={["hover", "focus"]}
+        >
+         <div className='box small highlight-deploy'
+          onMouseEnter={()=>handleMouseEnter(setCompletedIsHovered)}
+          onMouseLeave={(e)=>handleMouseLeave(e, setCompletedIsHovered)}
+         >
           <span className='highlight-new-request'>
             {chartIsVisable === "1" || chartIsVisable === "2"? (
             <Link
@@ -739,6 +829,7 @@ const {
               )}
           </span>
         </div>
+        </OverlayTrigger>
         <div className='box large highlight-deploy'>
           <Card className="px-1">
                 <div
@@ -767,7 +858,20 @@ const {
         </div>
         {
           (chartIsVisable === "1" || chartIsVisable === "2") && (
-            <div className='box small highlight-upcomming'>
+            <OverlayTrigger
+              show={isTATHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+                text: `Turn Around Time of projects with "Go Live" in the selected period.`,
+              })}
+              trigger={["hover", "focus"]}
+              >
+            <div className='box small highlight-upcomming'
+            
+            onMouseEnter={()=>handleMouseEnter(setTATHovered)}
+            onMouseLeave={(e)=>handleMouseLeave(e, setTATHovered)}
+            >
             {/* <Link
             to={{
               pathname: "/v2/api/dashboard/tat/projects/show",
@@ -783,12 +887,24 @@ const {
               />
             {/* </Link> */}
             </div>
+              </OverlayTrigger>
             )
             }
         </div>
         <div className={chartIsVisable === "1" || chartIsVisable === "0" ? 'second-row' : 'second-row-default'}>
-
-        <div className='small highlight-backlogs'>
+          <OverlayTrigger
+              show={isBackLogsHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+              text: `Projects with status "To be Started"  "In-Progress" + "Blocked" in the selected period`,
+              })}
+              trigger={["hover", "focus"]}
+              >
+        <div className='small highlight-backlogs'
+        onMouseEnter={()=>handleMouseEnter(setBackLogsHovered)}
+        onMouseLeave={(e)=>handleMouseLeave(e, setBackLogsHovered)}
+        >
             <div className='box small highlight-upcomming'>
             {(chartIsVisable === "1" || chartIsVisable === "2")? (
             <Link
@@ -831,7 +947,11 @@ const {
             }
             </div>
           </div>
-        <div className='small highlight-backlogs'>
+      </OverlayTrigger>
+        <div className='small highlight-backlogs'
+           onMouseEnter={()=>handleMouseEnter(setBackLogsHovered)}
+        onMouseLeave={(e)=>handleMouseLeave(e, setBackLogsHovered)}
+        >
             {chartIsVisable === "1" || chartIsVisable === "2"? (
             <Link
             to={{
@@ -870,7 +990,11 @@ const {
             />
             )}
           </div>
-        <div className='small highlight-backlogs'>
+        <div className='small highlight-backlogs'
+        onMouseEnter={()=>handleMouseEnter(setBackLogsHovered)}
+        onMouseLeave={(e)=>handleMouseLeave(e, setBackLogsHovered)} 
+                
+        >
             {chartIsVisable === "1" || chartIsVisable === "2"? (
             <Link
             to={{
@@ -908,7 +1032,10 @@ const {
             />
             )}
           </div>
-        <div className='small highlight-backlogs'>
+        <div className='small highlight-backlogs'
+          onMouseEnter={()=>handleMouseEnter(setBackLogsHovered)}
+        onMouseLeave={(e)=>handleMouseLeave(e, setBackLogsHovered)} 
+        >
             {chartIsVisable === "1" || chartIsVisable === "2"? (
             <Link
             to={{
@@ -949,7 +1076,21 @@ const {
 
             )}
           </div>
-        <div className='small highlight-cancelled'>
+           <OverlayTrigger
+            show={isCancelledHovered}
+            placement="bottom"
+            delay={{ show: 250, hide: 400 }}
+            overlay={renderTooltip({
+              // text: `Projects in status “Cancelled“ with Cancellation Date in the selected period`,
+              text: `Projects in status “Cancelled“ as on last date of the period`,
+            })}
+            trigger={["hover", "focus"]}
+          >
+
+        <div className='small highlight-cancelled'
+        onMouseEnter={()=>handleMouseEnter(setCancelledHovered)}
+        onMouseLeave={(e)=>handleMouseLeave(e, setCancelledHovered)}
+        >
             {chartIsVisable === "1" || chartIsVisable === "2"? (
             <Link
             to={{
@@ -988,7 +1129,23 @@ const {
              /> 
               )}
           </div>
-        <div className='small highlight-noUpdate'>
+        </OverlayTrigger>
+
+         <OverlayTrigger
+            show={totalDocumentsHovered}
+            placement="bottom"
+            delay={{ show: 250, hide: 400 }}
+            overlay={renderTooltip({
+              // text: `Projects in status “Cancelled“ with Cancellation Date in the selected period`,
+              text: `Projects in status “Cancelled“ as on last date of the period`,
+            })}
+            trigger={["hover", "focus"]}
+          >
+
+        <div className='small highlight-noUpdate'
+        onMouseEnter={()=>handleMouseEnter(setTotalDocumentsHovered)}
+        onMouseLeave={(e)=>handleMouseLeave(e, setTotalDocumentsHovered)}
+        >
             <KpiBox
               heading={"Total Documents"} 
               data={totalDocumentCountData}
@@ -1003,7 +1160,22 @@ const {
               }
             />
           </div>
-        <div className='small highlight-noUpdate'>
+          </OverlayTrigger>
+
+            <OverlayTrigger
+            show={totalCustomersHovered}
+            placement="bottom"
+            delay={{ show: 250, hide: 400 }}
+            overlay={renderTooltip({
+              // text: `Projects in status “Cancelled“ with Cancellation Date in the selected period`,
+              text: `Projects in status “Cancelled“ as on last date of the period`,
+            })}
+            trigger={["hover", "focus"]}
+          >
+        <div className='small highlight-noUpdate'
+        onMouseEnter={()=>handleMouseEnter(setTotalCustomersHovered)}
+        onMouseLeave={(e)=>handleMouseLeave(e, setTotalCustomersHovered)}
+        >
             {chartIsVisable === "1" || chartIsVisable === "2"? (
             <Link
             to={{
@@ -1043,7 +1215,21 @@ const {
               )
             }
           </div>
-        <div className='small highlight-noUpdate'>
+          </OverlayTrigger>
+        <OverlayTrigger
+            show={enrichmentPlatformsHovered}
+            placement="bottom"
+            delay={{ show: 250, hide: 400 }}
+            overlay={renderTooltip({
+              // text: `Projects in status “Cancelled“ with Cancellation Date in the selected period`,
+              text: `Projects in status “Cancelled“ as on last date of the period`,
+            })}
+            trigger={["hover", "focus"]}
+          >
+        <div className='small highlight-noUpdate'
+        onMouseEnter={()=>handleMouseEnter(setEnrichmentPlatformsHovered)} 
+        onMouseLeave={(e)=>handleMouseLeave(e, setEnrichmentPlatformsHovered)}
+        >
             {(chartIsVisable === "1" || chartIsVisable === "0") && (
             <Link
             to={{
@@ -1068,6 +1254,7 @@ const {
               </Link>
             )}
           </div>
+          </OverlayTrigger>
         </div>
         {/* <div className={typeSelectOption?.value === "Enrichment" && chartIsVisable === 1 ? 'third-row-split' : typeSelectOption?.value === "Onboarding" && chartIsVisable === 2 ? 'third-row-split' : 'third-row-default'}> */}
         <div className={ chartIsVisable === "1" ? 'third-row-split' : chartIsVisable === "2" ? 'third-row-split' : 'third-row-default'}>

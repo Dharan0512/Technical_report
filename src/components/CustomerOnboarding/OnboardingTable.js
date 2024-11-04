@@ -32,7 +32,7 @@ const OnboardingTable = () => {
   ]
 
   //localstate
-   const [isCreateFormModal, setCreateFormModal] = useState(false)
+  const [isCreateFormModal, setCreateFormModal] = useState(false)
 
   const fetchDataFromApi = async ({ rangeValue }) => {
     // Replace this with your API endpoint for fetching Gantt chart data
@@ -63,7 +63,7 @@ const OnboardingTable = () => {
     fetchDataFromApi({ rangeValue: rangeStr });
   };
 
-   const handlePageClick = (e) => {
+  const handlePageClick = (e) => {
     const pageValue = parseInt(e.target.value);
     if (!isNaN(pageValue)) {
       let lowerBound;
@@ -80,6 +80,30 @@ const OnboardingTable = () => {
       fetchDataFromApi({ rangeValue: rangeStr });
     }
   };
+
+    const handleGoToFirstPage = ()=>{
+    setCurrentPage(1)
+    setRange("0-24")
+    fetchDataFromApi({ rangeValue: "0-24" });
+  }
+
+  const handleGoToLastPage = ()=>{
+    let newPage = Math.ceil(totalCount/pageSize); 
+    let lastCountValue = ((newPage * 25) - 1) >= totalCount? totalCount :  ((newPage * 25) - 1);
+
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = (newPage - 1) * 25 ;
+      upperBound = lastCountValue;
+    }
+
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    fetchDataFromApi({ rangeValue: rangeStr });
+  }
 
   const handleNewFormModel = ()=>{
     setCreateFormModal(true)
@@ -107,8 +131,8 @@ const OnboardingTable = () => {
         </div>
       </div>
       <Table
-          id="enrichTable"
-          className="table card-table table-vcenter table-hover table-responsive"
+          // id="enrichTable"
+          className={`table card-table table-vcenter ${isOnboardingListLoading ? "": "table-hover"} table-responsive`}
           role="grid"
           aria-describedby="ProjectsTable_info"
           cellPadding={0}
@@ -126,9 +150,13 @@ const OnboardingTable = () => {
                 <tr>
                   {onBoardingHeaderConstant.map((item, index) => {
                     return (
-                      <td key={index} className="px-2" style={{ zIndex: 1 }}>
+                      <td key={index} className="pt-6" style={{ zIndex: 1 }}>
                         {index === Math.floor(onBoardingHeaderConstant.length / 2) && (
-                          <div className="loader"></div>
+                          <div>
+                          <div className="loader-container">
+                            <div className="loader"></div>
+                          </div>
+                          </div>
                         )}
                       </td>
                     );
@@ -158,7 +186,7 @@ const OnboardingTable = () => {
                 return(
                 <>
                   <tr key={index}>
-                    <td className='text-center border-end'>{data.crmId}</td>
+                    <td className='text-center border-end'datatype='text' headers='CRM ID'>{data.crmId}</td>
                     <td className='text-center border-end'>{data.partner}</td>
                     <td className='text-center border-end'>
                      <span className={`flag flag-ssm flag-country-${data.country.toLowerCase()} mx-1`}/>
@@ -168,10 +196,21 @@ const OnboardingTable = () => {
                     <td className='text-center border-end'>{data.requested_date}</td>
                     <td className='text-center border-end'>{handleStatus(data.status)}</td>
                     <td className='text-center border-end'>{data.updated_at}</td>
-                    <td className='text-center border-end'>
-                      <Link to={`/onboarding/${data.id}`}>
-                        <IconEye className="icon-eye mx-1" style={{zIndex:0,top:"13px"}}/>
-                      </Link>
+                    <td className='text-center border-end'
+                    style={{position:"relative"}}
+                    >
+                        <Link to={`/onboarding/${data.id}`}>
+                          <div className="text-align-center text-center" style={{position:"absolute",top:"12px",left:"24%"}}>
+                            <IconEye className="icon-eye mx-1" style={{
+                              zIndex:0,
+                              top:"14px",
+                              right:"47px",
+                              position:"sticky",
+                              // top: "15px",
+                              // left: "24%",
+                              }}/>
+                          </div>
+                        </Link>
                     </td>
                   </tr>
                 </>
@@ -196,6 +235,16 @@ const OnboardingTable = () => {
               <div className="pagination-controls">
                 <button
                   className="pagination-button switchPage previousPage"
+                  onClick={handleGoToFirstPage}
+                  disabled={currentPage === 1}
+                  title="Go to the first page"
+                >
+                  {"|<<"}
+                </button>
+              </div>
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage previousPage"
                   onClick={handlePageControlClick}
                   disabled={currentPage === 1}
                 >
@@ -215,6 +264,8 @@ const OnboardingTable = () => {
                   />
                 ))}
               </div>
+              <div>
+
               <button
                 className="pagination-button switchPage nextPage"
                 onClick={handlePageControlClick}
@@ -224,6 +275,17 @@ const OnboardingTable = () => {
                 {">>"}
               </button>
             </div>
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage nextPage"
+                  onClick={handleGoToLastPage}
+                  disabled={paginationRange[paginationRange.length - 1] === currentPage}
+                  title="Go to the last page"
+                >
+                  {">>|"}
+                </button>
+              </div>
+              </div>
           </div>
     </>
   )

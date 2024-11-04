@@ -1,4 +1,4 @@
-import React, {memo, useEffect, useState} from "react";
+import React, {memo, useCallback, useEffect, useState} from "react";
 import { Table,Button,Row,Col, Image } from "react-bootstrap";
 import TableHead from "../Common/Tables/TableHead";
 import { IconEdit, IconEye } from "@tabler/icons-react";
@@ -90,14 +90,14 @@ const DashboardAPIListTable = ({projectListURL,tableType,headerConstant}) => {
   }
 
   const handleGoToLastPage = ()=>{
-    let newPage = Math.ceil(totalCount/pageSize);
-
-
+    // let newPage = Math.ceil(totalCount/pageSize);
+    let newPage = Math.ceil(totalCount/pageSize); 
+    let lastCountValue = ((newPage * 25) - 1) >= totalCount? totalCount :  ((newPage * 25) - 1);
     let lowerBound;
     let upperBound;
     if (newPage) {
-      lowerBound = totalCount - 25;
-      upperBound = totalCount;
+      lowerBound = (newPage - 1) * 25 ;
+      upperBound = lastCountValue;
     }
 
     let rangeStr = `${lowerBound}-${upperBound}`;
@@ -185,14 +185,17 @@ const DashboardAPIListTable = ({projectListURL,tableType,headerConstant}) => {
                           <td className="border-end text-center">{item.type}</td>
                           <td className="border-end text-center">{item.channel}</td>
                           <td className="border-end text-center">{item.partner}</td>
-                          <td className="border-end text-center">{item.country}</td>
+                          <td className="border-end text-center">
+                            {/* handleCountryIcon(item?.country.toLowerCase()) */}
+                            <small className="text-info"><span className={`flag flag-xm flag-country-${item?.country.toLowerCase()}`}></span> &nbsp;</small>	
+                            </td>
                           <td className="border-end text-center">{item.ro}</td>
                           <td className="border-end text-center">{item.requestedOn}</td>
-                          <td className="border-end text-center">{item.status}</td>
+                          <td className="border-end text-center">{handleStatus(item.status)}</td>
                           <td className="border-end text-center">{item.updatedAt}</td>
                           <td className="text-center">
                             <Link
-                              to={`https://${currentDomain}/projects/show/${item.id}`}
+                              to={`https://${currentDomain}/b2b-onboarding/show/${item.id}`}
                               target="_top"
                             >
                               <IconEye color="darkblue" className="icon-eye"/>
@@ -224,12 +227,12 @@ const DashboardAPIListTable = ({projectListURL,tableType,headerConstant}) => {
                           <td className="border-end text-center">{item.partnerName}</td>
                           <td className="border-end text-center">{item.platformName}</td>
                           <td className="border-end text-center">{item.loaScope}</td>
-                          <td className="border-end text-center">{item.status}</td>
+                          <td className="border-end text-center">{handleStatus(item.status)}</td>
                           <td className="border-end text-center">{item.loaDate}</td>
                           <td className="border-end text-center">{item.updatedAt}</td>
                           <td className="text-center">
                             <Link
-                              to={`https://${currentDomain}/projects/show/${item.id}`}
+                              to={`https://${currentDomain}/v2/enrichment/show/${item.id}`}
                               target="_top"
                             >
                               <IconEye color="darkblue" className="icon-eye"/>

@@ -94,7 +94,6 @@ const FilterButton = ({type}) => {
         }
         }else if(type === "API"){
         if(apiDashboardFilterQuery.Month){
-            console.log("apiDashboardFilterQuery",apiDashboardFilterQuery)
             if(apiDashboardFilterQuery.Year){
                 getAllNewRequestAPICount(apiDashboardFilterQuery)
                 getAllCompletedCount(apiDashboardFilterQuery)
@@ -138,7 +137,7 @@ const FilterButton = ({type}) => {
                 notifyError("Year is mandatory for month filter");
             }
         }else if(!apiDashboardFilterQuery.Month){
-                getAllNewRequestCount(apiDashboardFilterQuery)
+                getAllNewRequestAPICount(apiDashboardFilterQuery)
                 getAllCompletedCount(apiDashboardFilterQuery)
                 getAllTATCount(apiDashboardFilterQuery)
                 getAllBackLogRequestCount(apiDashboardFilterQuery)

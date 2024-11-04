@@ -208,15 +208,24 @@ const EnrichmentTable = () => {
     setRange("0-24")
     fetchDataFromApi({ rangeValue: "0-24" });
   }
-
+  const handlePaginationClick = (e) => {
+    setCurrentPage(e.target.value);
+    let lowerBound = (e.target.value - 1) * 25;
+    let upperBound = e.target.value * 25 - 1;
+    if(upperBound >= totalCount){
+      upperBound = totalCount;
+    }
+    setRange(`${lowerBound}-${upperBound}`);
+    fetchDataFromApi({ rangeValue: `${lowerBound}-${upperBound}` }); 
+  }
   const handleGoToLastPage = ()=>{
     let newPage = Math.ceil(totalCount/pageSize); 
-
+    let lastCountValue = ((newPage * 25) - 1) >= totalCount? totalCount :  ((newPage * 25) - 1);
     let lowerBound;
     let upperBound;
     if (newPage) {
-      lowerBound = totalCount - 25;
-      upperBound = totalCount;
+      lowerBound = (newPage - 1) * 25 ;
+      upperBound = lastCountValue;
     }
 
     let rangeStr = `${lowerBound}-${upperBound}`;
@@ -464,7 +473,8 @@ const EnrichmentTable = () => {
               <div className="pagination-controls">
                 <button
                   className="pagination-button switchPage previousPage"
-                  onClick={handleGoToFirstPage}
+                  id="1"
+                  onClick={(e)=>handlePaginationClick(e)}
                   disabled={currentPage === 1}
                   title="Go to the first page"
                 >

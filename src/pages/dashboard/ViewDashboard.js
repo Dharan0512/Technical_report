@@ -203,7 +203,6 @@ const ViewDashboardCopy = () => {
   };
 
   const handleMouseLeave = (event) => {
-    console.log("is mouse leaving check")
     event.stopPropagation();
     clearTimeout(mouseLeaveTimeout.current);
     mouseLeaveTimeout.current = setTimeout(() => {

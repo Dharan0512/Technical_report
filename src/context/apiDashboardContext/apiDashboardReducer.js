@@ -145,13 +145,14 @@ const apiDashboardReducer = (state, action) =>{
     }
     
     if(action.type === HANDLE_FILTER_CHANGE){
+        console.log("handle filter change",action.payload)
       const key = Object.keys(action.payload)
       // const value = action.payload[key].value
       let value;
       if (action.payload[key].value) {
-        value = action.payload[key].value;
-      } else {
-        value = action.payload[key].map((id) => id.value).join(",");
+        value = action.payload[key]?.value;
+      } else if(action.payload[key].length > 1) {
+        value = action.payload[key]?.map((id) => id.value).join(",");
       }
       return {
         ...state,
@@ -164,7 +165,7 @@ const apiDashboardReducer = (state, action) =>{
 
     if(action.type === HANDLE_FILTER_CHANGE_CLEAR){
       const key = Object.keys(action.payload)[0];
-      let queryList = { ...state.apiDashboardListFilterQuery };
+      let queryList = { ...state.apiDashboardFilterQuery };
       const { [key]: removedKey, ...updatedObj } = queryList;
     return {
       ...state,
@@ -886,8 +887,8 @@ const apiDashboardReducer = (state, action) =>{
         }
     }
     if(action.type === DISPLAY_ENRICHMENT_BY_LAYER_PIE_SUCCESS){
-        const xaxis = action.payload.data.finalData.map((id)=>{return id.layer})
-        const yaxis = action.payload.data.finalData.map((id)=>{return id.countPercentage})
+        const xaxis = action.payload.data?.finalData.map((id)=>{return id.layer})
+        const yaxis = action.payload.data?.finalData.map((id)=>{return id.countPercentage})
         return{
             ...state,
             enrichmentByLayer:false,

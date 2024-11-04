@@ -652,12 +652,13 @@ const GanttChart = ({ data, context }) => {
 
   const handleGoToLastPage = ()=>{
     let newPage = Math.ceil(totalCount/pageSize); 
+    let lastCountValue = ((newPage * 25) - 1) >= totalCount? totalCount :  ((newPage * 25) - 1);
 
     let lowerBound;
     let upperBound;
     if (newPage) {
-      lowerBound = totalCount - 49;
-      upperBound = totalCount;
+      lowerBound = (newPage - 1) * 25 ;
+      upperBound = lastCountValue;
     }
 
     let rangeStr = `${lowerBound}-${upperBound}`;
