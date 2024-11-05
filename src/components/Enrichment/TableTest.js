@@ -35,7 +35,6 @@ const TableTest = () => {
           <tbody>
             <>
             {roadmapList.data.map((data, index)=>{
-                console.log("index",index)
                 return(
                     <>
                     <tr className={`pointer-cursor ${index % 2 === 0 ? "odd": "even"}`} role="row">

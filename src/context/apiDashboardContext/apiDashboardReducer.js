@@ -112,6 +112,10 @@ import {
     DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_ERROR,
     HANDLE_LIST_FILTER_CHANGE_CLEAR,
     HANDLE_LIST_FILTER_CHANGE,
+
+    DISPLAY_PRODUCTSFILTER_BEGIN,
+    DISPLAY_PRODUCTS_FILTER,
+    DISPLAY_PRODUCTSFILTER_ERROR,
 } from "./apiDashboardAction.js"
 const apiDashboardReducer = (state, action) =>{
 
@@ -145,7 +149,6 @@ const apiDashboardReducer = (state, action) =>{
     }
     
     if(action.type === HANDLE_FILTER_CHANGE){
-        console.log("handle filter change",action.payload)
       const key = Object.keys(action.payload)
       // const value = action.payload[key].value
       let value;
@@ -188,6 +191,7 @@ const apiDashboardReducer = (state, action) =>{
     return {
       ...state,
       apiDashboardListFilterQuery: updatedObj,
+      apiDashboardFilterQuery: updatedObj,
     };
     }
 
@@ -206,8 +210,56 @@ const apiDashboardReducer = (state, action) =>{
           ...state.apiDashboardListFilterQuery,
           [key]:value
         },
-      }
+        apiDashboardFilterQuery: {
+            ...state.apiDashboardFilterQuery,
+            [key]:value
+        },
+    }
     } 
+
+    if (action.type === DISPLAY_PRODUCTSFILTER_BEGIN){
+        return {
+            ...state,
+            KPIBoxLoding: true,
+            productsFilter: []
+        };
+    }
+    
+    if (action.type === DISPLAY_PRODUCTS_FILTER) {
+      const data = action.payload.data.products;
+
+      const groupedOptions = data.reduce((acc, product) => {
+      const { productId, name, id } = product;
+    
+        let group = acc.find(g => g.label === productId);
+        if (!group) {
+            group = { label: productId, options: [] };
+            acc.push(group);
+        }
+
+        group.options.push({ value: productId, label: name });
+        return acc;
+    }, []);
+
+      
+      console.log("reducer data",data)
+      const mapData = data.map((id)=>{return {value: id.productId,label:id.name}})
+        return {
+          ...state,
+          KPIBoxLoding: false,
+          productsFilter: groupedOptions
+        };
+      }
+
+      if (action.type === DISPLAY_PRODUCTSFILTER_ERROR) {
+        return {
+          ...state,
+          KPIBoxLoding: false,
+          productsFilter: [],
+          showAlert: true,
+          setColor: "red"
+        };
+      }
 
     // newrequest kpi count starts
     if(action.type === DISPLAY_NEWREQUEST_COUNT_BEGIN){

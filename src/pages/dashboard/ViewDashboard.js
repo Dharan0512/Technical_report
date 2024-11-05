@@ -895,7 +895,7 @@ function objectToQueryString(obj) {
             <KpiBox
               apiUrl={() => getAllBacklogCount(dashboardFilterQuery)}
               data={backLogCount}
-              heading="Backlog Projects"
+              heading="Active Projects"
               icon={
                 <IconArrowBackUpDouble
                   color="#F75431"

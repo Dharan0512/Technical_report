@@ -9,15 +9,13 @@ import { useLocation } from 'react-router-dom'
 import { getCurrentYear,getCurrentMonth,formatDateString,getSelectedMonthLastDate } from '../../utils/formatedDates'
 import DashboardFilters from '../../components/Dashboard/DashboardFilters'
 const ViewAPIDashboardListPage = ({dashAPIURL,isPartnerHeader}) => {
-  const {handleDashboardListQueryFiller,handleAPIDashboardListChange,apiDashboardFilterQuery,apiDashboardListFilterQuery} = useApiDashboardContext()
+  const {getProductsFilter,productsFilter,handleDashboardListQueryFiller,handleAPIDashboardListChange,apiDashboardFilterQuery,apiDashboardListFilterQuery} = useApiDashboardContext()
   const {
     teamsFilter,
     channelFilter,
-    productsFilter,
     categoryFilter,
     segmentFilter,
     getTeamsFilter,
-    getProductsFilter,
     getTypeFilter,
     getChannelFilter,
     getSegmentFilter,
@@ -147,14 +145,14 @@ const [SASelectOption,setSASelectOption] = useState(SASelectedFilter);
   const categoryFilterOptions = categoryFilter;
 
 
-  function convertArrayToObject(array) {
-    return array.reduce((acc, item) => {
-        // Decode the value in case it's URL-encoded
-        const decodedValue = decodeURIComponent(item.value);
-        acc[item.label] = decodedValue; // Add label as key and value as the object property
-        return acc;
-    }, {});
-}
+//   function convertArrayToObject(array) {
+//     return array.reduce((acc, item) => {
+//         // Decode the value in case it's URL-encoded
+//         const decodedValue = decodeURIComponent(item.value);
+//         acc[item.label] = decodedValue; // Add label as key and value as the object property
+//         return acc;
+//     }, {});
+// }
 function getMonthStringByNumber(monthNumber) {
   const months = [
     "January", "February", "March", "April", "May", "June",
@@ -403,7 +401,7 @@ function getMonthStringByNumber(monthNumber) {
     setSegmentSelectOption(()=>SegmentSelectedFilter);
     setCategorySelectOption(()=>CategorySelectedFilter);
     handleDashboardListQueryFiller(initalDashboardFilterQuery);
-  },[teamsFilter])
+  },[])
   
   // useEffect(()=>{
   //   // if(initialQuery){

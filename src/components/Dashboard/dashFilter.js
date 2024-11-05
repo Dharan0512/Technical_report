@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Select from "react-select";
 import { Card, Row, Col } from "react-bootstrap";
 import { useDashboardContext } from "../../context/dashboardContext/dashboardContext";
+import { useApiDashboardContext } from "../../context/apiDashboardContext/apiDashboardContext";
 const DashFilter = ({
   placeholder,
   filterOptions,
@@ -24,6 +25,20 @@ const {
   deployedProjectsLoader,
   inUATLoader,
 } = useDashboardContext();
+
+const {
+  newRequestCountLoading,
+  completedCountLoading,
+  TATCountLoading,
+  backlogRequestCountLoading,
+  toBeStartedCountLoading,
+  inProgressCountLoading,
+  blockedCountLoading,
+  cancelledCountLoading,
+  totalDocumentCountLoading,
+  totalCustomerCountLoading,
+  totalEnrichmentPlatformLoading,
+} = useApiDashboardContext();
 
 
   const customStyles = {
@@ -58,7 +73,20 @@ const {
               noUpdateLoader ||
               newRequestLoader ||
               upcomingDeliveryLoader ||
-              deployedProjectsLoader || inUATLoader || isDisabledField)} 
+              deployedProjectsLoader || inUATLoader || 
+              newRequestCountLoading ||
+              completedCountLoading ||
+              TATCountLoading ||
+              backlogRequestCountLoading ||
+              toBeStartedCountLoading ||
+              inProgressCountLoading ||
+              blockedCountLoading ||
+              cancelledCountLoading ||
+              totalDocumentCountLoading ||
+              totalCustomerCountLoading ||
+              totalEnrichmentPlatformLoading || 
+              isDisabledField
+            )} 
             name={name}
             styles={customStyles}
             isMulti={isMulti}

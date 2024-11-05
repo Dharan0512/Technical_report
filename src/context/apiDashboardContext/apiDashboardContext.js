@@ -123,11 +123,16 @@ import {
     HANDLE_LIST_FILTER_CHANGE,
     HANDLE_LIST_FILTER_CHANGE_CLEAR,
 
+    DISPLAY_PRODUCTSFILTER_BEGIN,
+    DISPLAY_PRODUCTS_FILTER,
+    DISPLAY_PRODUCTSFILTER_ERROR,
+
 } from "./apiDashboardAction.js";
 
 import apiDashboardReducer from "./apiDashboardReducer.js";
 import serverHost from "../globalContext/appContext.js";
 import { apiDashboardKPIApi, apiDashboardListAPI,apiDashboardChartApi } from "../../api/apiDashboard/index.js";
+import { apiDashboardFilterAPI } from "../../api/apiDashboard/apiDashboard.js";
 
 export const initialState = {
     chartIsVisable: false,
@@ -135,6 +140,8 @@ export const initialState = {
     apiDashboardListFilterQuery:{},
     getApiDashboardListData: [],
     getApiDashboardListDataCount: 0,
+    // filter
+    productsFilter: [],
     newRequestCountLoading: false,
     newRequestCountData:{},
 
@@ -269,6 +276,42 @@ const ApiDashboardProvider = ({ children }) => {
         type: HANDLE_FILTER_ALL_CLEAR
       });
   }
+  const getProductsFilter = async (query = {}, range = "0-19") => {
+    dispatch({
+      type: DISPLAY_PRODUCTSFILTER_BEGIN,//change here 
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        apiDashboardFilterAPI.getProductsFilter(), //change here from ediDashboard file
+        { params: {}, crossdomain: true }
+      );
+      let data = response.data;
+      dispatch({
+        type: DISPLAY_PRODUCTS_FILTER,//change here 
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response;
+
+      dispatch({
+        type: DISPLAY_PRODUCTSFILTER_ERROR,//change here 
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+    }
+  };
   const getAllNewRequestAPICount = async (query = {}) => {
     dispatch({
       type: DISPLAY_NEWREQUEST_COUNT_BEGIN,
@@ -306,6 +349,7 @@ const ApiDashboardProvider = ({ children }) => {
   };
 
 const getAllNewRequestAPIList = async (query={},range)=>{
+  if (!query.Module) return;
   console.log("query",query)
     dispatch({
       type: DISPLAY_NEWREQUEST_LIST_BEGIN,
@@ -377,6 +421,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
   }
 
   const getAllCompletedList = async(query={},range)=>{
+    if (!query.Module) return;
     dispatch({
       type: DISPLAY_COMPLETED_LIST_BEGIN,
       payload: { ...state },
@@ -482,6 +527,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
   }
 
   const getAllBacklogAPIList = async(query={},range)=>{
+    if (!query.Module) return;
     dispatch({
       type: DISPLAY_BACKLOG_REQUEST_LIST_BEGIN,
       payload: { ...state },
@@ -552,6 +598,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
   }
 
   const getAllToBeStartedAPIList = async(query={},range)=>{
+    if (!query.Module) return;
     dispatch({
       type: DISPLAY_TOBESTARTETD_REQUEST_LIST_BEGIN,
       payload: { ...state },
@@ -622,6 +669,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
   }
 
   const getAllInProgressAPIList = async(query={},range)=>{
+    if (!query.Module) return;
     dispatch({
       type: DISPLAY_INPROGRESS_REQUEST_LIST_BEGIN,
       payload: { ...state },
@@ -692,13 +740,14 @@ const getAllNewRequestAPIList = async (query={},range)=>{
   }
 
   const getAllBlockedAPIList = async(query={},range)=>{
+    if (!query.Module) return;
     dispatch({
       type: DISPLAY_BLOCKED_REQUEST_LIST_BEGIN,
       payload: { ...state },
     });
     try {
       const response = await axiosInstance.get(
-        apiDashboardListAPI.getInProgressList(),
+        apiDashboardListAPI.getBlockedList(),
         { params: query || {}, crossdomain: true,headers:{range:range}}
       );
       let data = response.data;
@@ -762,13 +811,14 @@ const getAllNewRequestAPIList = async (query={},range)=>{
   }
 
   const getAllCancelledAPIList = async(query={},range)=>{
+    if (!query.Module) return;
     dispatch({
       type: DISPLAY_CANCELLED_REQUEST_LIST_BEGIN,
       payload: { ...state },
     });
     try {
       const response = await axiosInstance.get(
-        apiDashboardListAPI.getInProgressList(),
+        apiDashboardListAPI.getCancelledList(),
         { params: query || {}, crossdomain: true,headers:{range:range}}
       );
       let data = response.data;
@@ -868,6 +918,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
   }
 
   const getAllTotalCustomerAPIList = async(query={},range)=>{
+    if (!query.Module) return;
     dispatch({
       type: DISPLAY_TOTAL_CUSTOMER_PLATFORM_LIST_BEGIN,
       payload: { ...state },
@@ -938,6 +989,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
   }
 
   const getAllTotalEnrichmentAPIList = async(query={},range)=>{
+    if (!query.Module) return;
     dispatch({
       type: DISPLAY_TOTAL_ENRICHMENT_PLATFORM_LIST_BEGIN,
       payload: { ...state },
@@ -1254,6 +1306,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
 
   const contextValue = useMemo(()=>({
     ...state,
+        getProductsFilter,
         getAllNewRequestAPICount,
         getAllNewRequestAPIList,
         getAllCompletedCount,
@@ -1294,6 +1347,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
         handleDashboardListQueryFiller,
     }),[
         state,
+        getProductsFilter,
         getAllNewRequestAPICount,
         getAllNewRequestAPIList,
         getAllCompletedCount,

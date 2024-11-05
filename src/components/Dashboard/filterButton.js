@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Button from 'react-bootstrap/Button';
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext';
 import { toast } from 'react-toastify';
 import { useApiDashboardContext } from '../../context/apiDashboardContext/apiDashboardContext';
+import { useNavigate, useLocation } from 'react-router-dom';
 const AUTOCLOSE = 3000;
 const notifyError = (str) => {
   toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
@@ -50,6 +51,23 @@ const FilterButton = ({type}) => {
         getBackLogEnrichmentPlatformChart,
         handleChartVisible,
 } = useApiDashboardContext(); 
+
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    // Initialize the filter state, e.g., with an empty string or a default value
+    const [filter, setFilter] = useState('');
+
+    function objectToQueryString(obj) {
+    // Create an array to hold key-value pairs
+    const queryString = Object.keys(obj)
+        .map(key => `${decodeURIComponent(key)}=${decodeURIComponent(obj[key])}`)
+        .join('&');
+    
+    return queryString;
+}
+
+
     const handleApiTrigger = ()=>{
         if(type === "EDI"){
 
@@ -93,6 +111,15 @@ const FilterButton = ({type}) => {
                 getAllInUATCount(dashboardFilterQuery);
         }
         }else if(type === "API"){
+            setFilter(apiDashboardFilterQuery);
+            console.log("apiDashboardFIlter",apiDashboardFilterQuery)
+             const searchParams = new URLSearchParams(location.search);
+        // searchParams.set('filter', JSON.stringify(apiDashboardFilterQuery));
+        searchParams.set('filter', objectToQueryString(apiDashboardFilterQuery));
+        navigate({
+            pathname: location.pathname,
+            search: searchParams.toString(),
+        });
         if(apiDashboardFilterQuery.Month){
             if(apiDashboardFilterQuery.Year){
                 getAllNewRequestAPICount(apiDashboardFilterQuery)
@@ -176,6 +203,11 @@ const FilterButton = ({type}) => {
         }
     }
 
+useEffect(() => {
+        const searchParams = new URLSearchParams(location.search);
+        const initialFilter = searchParams.get('filter') || '';
+        setFilter(initialFilter);
+    }, [location.search]);
 
     return(
         <Button variant="primary" size="lg" style={{backgroundColor: '#0052E7', fontSize: '16px'}}

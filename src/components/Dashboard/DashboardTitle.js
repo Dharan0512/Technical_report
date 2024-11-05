@@ -1,9 +1,9 @@
 import React, { memo } from 'react';
 import { Row, Col, Button, Card } from 'react-bootstrap';
-import {IconInfoCircleFilled} from '@tabler/icons-react'; // Replace with the correct import path
+import {IconArrowLeft, IconInfoCircleFilled, IconSquareArrowLeftFilled} from '@tabler/icons-react'; // Replace with the correct import path
 import FilterButton from './filterButton';
 import DownloadDashboardPNG from './downloadDashboardPNG';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 const DashboardTitle = memo(({
   title,
@@ -25,7 +25,11 @@ const DashboardTitle = memo(({
   type,
 }) => {
  const location = useLocation();
+ const navigate = useNavigate();
 
+ const handleBack = () => {
+   navigate(-1);
+ }
   const isEdiDashboardActive = location.pathname === '/v2/dashboard';
   const isApiDashboardActive = location.pathname === '/v2/api/dashboard';
 
@@ -33,18 +37,31 @@ const DashboardTitle = memo(({
   return (
     <div>
       <Row className="Title & Buttons">
-        <Col>
+        <Col className='pt-3'>
+          <div style={{ display: 'flex', justifyContent: 'flex-start',alignItems:"center" }}>
+              <IconSquareArrowLeftFilled
+                onClick={handleBack}
+                size={30}
+                stroke={2}
+                color="#206BC4"
+                cursor={"pointer"}
+              />
           <div
             className="text-left"
             style={{
-              paddingTop: '20px',
-              fontSize: '27px',
-              fontWeight: 'bold',
-              marginTop: '5px',
+              // paddingTop: '20px',
+              // fontSize: '27px',
+              // fontWeight: 'bold',
+              // marginTop: '5px',
+
+               paddingLeft: '10px',
+                        fontSize: '27px',
+                        fontWeight: 'bold'
             }}
           >
             {title}
           </div>
+        </div>
         </Col>
        {filterOff &&
         <Col>
@@ -63,6 +80,8 @@ const DashboardTitle = memo(({
                 <Col className="tab-item1 pr-0" id="1" name="1"
                   style={{paddingRight:"0px"}}
                 >
+                  <Link
+                  to="/v2/dashboard">
                  <Button
                  variant = {isEdiDashboardActive ? "primary" : "secondary"}
                   // className={"1"=== "1"? "tabs-header" : "btn-block btn-lg "}
@@ -74,9 +93,12 @@ const DashboardTitle = memo(({
                   >
                    EDI Dashboard 
                   </Button>
+                  </Link>
                 </Col>
                 <Col className="tab-item2" id="2" name="2"
-                                  style={{marginLeft:"-8px"}}>
+                                  style={{marginLeft:"-9px"}}>
+                  <Link
+                  to="/v2/api/dashboard">
                   <Button
                   // variant={ "2"=== "2"? "primary" : "secondary"}
                   variant={isApiDashboardActive ? "primary" : "secondary"}
@@ -84,11 +106,10 @@ const DashboardTitle = memo(({
                   size="lg"
                   className={isApiDashboardActive ? "tabs-header" : "btn-block"}
                   style={{marginRight:"0",borderTopLeftRadius: "0px",borderBottomLeftRadius: "0px"}}
-                  // className={"2"=== "2"? "tabs-header" : "btn-block"}
-                  href='/v2/api/dashboard'
                   >
                    API Dashboard 
                   </Button>
+                  </Link>
                 </Col>
              </Row>
           </div>

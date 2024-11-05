@@ -1,8 +1,9 @@
 import React, { memo } from 'react';
 import { Row, Col, Button, Card } from 'react-bootstrap';
-import {IconInfoCircleFilled} from '@tabler/icons-react'; // Replace with the correct import path
+import {IconArrowLeft, IconInfoCircleFilled} from '@tabler/icons-react'; // Replace with the correct import path
 import FilterButton from './FilterButton';
 import DownloadDashboardPNG from './downloadDashboardPNG';
+import { useNavigate } from 'react-router-dom';
 
 const DashboardTitle = memo(({
   title,
@@ -20,12 +21,25 @@ const DashboardTitle = memo(({
   pngLoader,
   filterOff=true,
 }) => {
-
-
+const navigate = useNavigate();
+  const handleBack = () => {
+        navigate(-1); // Goes back one step in the history stack
+    };
   return (
     <div>
       <Row className="Title & Buttons">
         <Col>
+        <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+          <div>
+            <Button>
+              <IconArrowLeft
+                onClick={handleBack}
+                size={30}
+                color="#ff6666"
+              />
+              Back
+            </Button>
+          </div>
           <div
             className="text-left"
             style={{
@@ -37,6 +51,7 @@ const DashboardTitle = memo(({
           >
             {title}
           </div>
+        </div>
         </Col>
 
         {filterOff &&

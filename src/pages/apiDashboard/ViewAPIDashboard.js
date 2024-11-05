@@ -19,6 +19,8 @@ import download from 'downloadjs'
 const ViewAPIDashboard = () => {
  const {
   chartIsVisable,
+  getProductsFilter,
+  productsFilter,
   getAllNewRequestAPICount,
   newRequestCountLoading,
   newRequestCountData,
@@ -119,11 +121,9 @@ const ViewAPIDashboard = () => {
 const {
   teamsFilter,
   channelFilter,
-  productsFilter,
   categoryFilter,
   segmentFilter,
   getTeamsFilter,
-  getProductsFilter,
   getTypeFilter,
   getChannelFilter,
   getSegmentFilter,
@@ -163,13 +163,21 @@ const {
     { value: "12", label: "December" },
   ];
 
+  const handleURLSearchParams = () => {
+    // const parsedURL = JSON.parse(new URLSearchParams(window.location.search).get("Module")) || null;
+    const parsedURL = decodeURIComponent(new URLSearchParams(window.location.search).get("filter")) || null;
+    const params = parsedURL ? Object.fromEntries(new URLSearchParams(parsedURL).entries()) : null;
+    if (params?.Module) {
+      setTypeSelectOption({value: params?.Module, label: params?.Module})
+    }
+  }
 
   const [filteredMonthOptions, setFilteredMonthOptions] = useState(monthFilterOptions);
   const [yearSelectOption, setYearSelectOption] = useState(
     yearFilterOptions[yearFilterOptions.length - 1]
   );
   const [monthSelectOption, setMonthSelectOption] = useState(null);
-  const [typeSelectOption, setTypeSelectOption] = useState(JSON.parse(localStorage.getItem("Module")) || null);
+  const [typeSelectOption, setTypeSelectOption] = useState(null);
   const [teamSelectOption, setTeamSelectOption] = useState(null);
   const [productSelectOption, setProductSelectOption] = useState(null);
   const [categorySelectOption, setCategorySelectOption] = useState(null);
@@ -192,6 +200,9 @@ const {
   const [isCompletedHovered, setCompletedIsHovered] = useState(false);
   const [isTATHovered,setTATHovered] = useState(false);
   const [isBackLogsHovered,setBackLogsHovered] = useState(false);
+  const [tobeStartedHovered,setTobeStartedHovered] = useState(false);
+  const [inProgressHovered,setInProgressHovered] = useState(false)
+  const [blockedHovered,setBlockedHovered] = useState(false)
   const [isCancelledHovered, setCancelledHovered] = useState(false);
   const [totalDocumentsHovered, setTotalDocumentsHovered] = useState(false);
   const [totalCustomersHovered, setTotalCustomersHovered] = useState(false);
@@ -278,12 +289,14 @@ const {
           break;
         case "Module":
           // localStorage.setItem("Module",JSON.stringify(value));
+
           setTypeSelectOption(value);
           break;
         case "Team":
           setTeamSelectOption(value);
           break;
         case "Product":
+          console.log("list products value",value)
           setProductSelectOption(value);
           break;
         case "Category":
@@ -426,6 +439,7 @@ const {
       action: "select-option",
       name: "Month",
     });
+    handleURLSearchParams()
     // if(typeSelectOption){
     //   handleFilterChange(
     //     JSON.parse(localStorage.getItem("Module")),
@@ -695,12 +709,11 @@ const {
               placement="bottom"
               delay={{ show: 250, hide: 400 }}
               overlay={renderTooltip({
-                text: `Projects with Estimated Start date in the selected period.`,
+                text: `${chartIsVisable === "1" ? "Enrichments created within the selected period" :chartIsVisable === "2"?"Onboardings requested within the selected period.":"Shows both Onboarding requests and Enrichments created within the selected period" }`  
               })}
               trigger={["hover", "focus"]}
           >
         <div className='box small'
-          style={{ cursor: "pointer" }}
           onMouseEnter={()=>handleMouseEnter(setIsHovered)}
           onMouseLeave={(e)=>handleMouseLeave(e, setIsHovered)}
         >
@@ -779,7 +792,7 @@ const {
               placement="bottom"
               delay={{ show: 250, hide: 400 }}
               overlay={renderTooltip({
-                text: `Projects with "Go Live" in the selected period.`,
+                text: `${chartIsVisable === "1" ? "Enrichments with an actual end date in the selected period." :chartIsVisable === "2"?"Onboardings with an actual end date in the selected period.":"Displays both Onboardings and Enrichments that have an actual end date in the selected period." }`  
               })}
               trigger={["hover", "focus"]}
         >
@@ -863,7 +876,7 @@ const {
               placement="bottom"
               delay={{ show: 250, hide: 400 }}
               overlay={renderTooltip({
-                text: `Turn Around Time of projects with "Go Live" in the selected period.`,
+                text: `${chartIsVisable === "1" && "Average difference between actual end date and actual start date for enrichments completed in the selected period." || chartIsVisable === "2"&&"Average difference between actual end date and validated date for onboardings completed in the selected period." }`  
               })}
               trigger={["hover", "focus"]}
               >
@@ -897,7 +910,7 @@ const {
               placement="bottom"
               delay={{ show: 250, hide: 400 }}
               overlay={renderTooltip({
-              text: `Projects with status "To be Started"  "In-Progress" + "Blocked" in the selected period`,
+              text: `${chartIsVisable === "1" ? `Enrichments with status "To Be Started" + In-Progress" + "Blocked" in the selected period` :chartIsVisable === "2"?`Onboarding with status "To Be Started" + In-Progress" + "Blocked" in the selected period`:`Onboarding & Enrichments with status "To Be Started" + In-Progress" + "Blocked" in the selected period` }`  
               })}
               trigger={["hover", "focus"]}
               >
@@ -948,9 +961,21 @@ const {
             </div>
           </div>
       </OverlayTrigger>
+      <OverlayTrigger
+              show={tobeStartedHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+              text: `${chartIsVisable === "1" ? `Enrichments with status "To Be Started" in the selected period` 
+                :chartIsVisable === "2"?`Onboarding with status "To Be Started" in the selected period`
+                :`Onboarding & Enrichments with status "To Be Started" in the selected period` }`  
+              })}
+              trigger={["hover", "focus"]}
+              >
+
         <div className='small highlight-backlogs'
-           onMouseEnter={()=>handleMouseEnter(setBackLogsHovered)}
-        onMouseLeave={(e)=>handleMouseLeave(e, setBackLogsHovered)}
+           onMouseEnter={()=>handleMouseEnter(setTobeStartedHovered)}
+        onMouseLeave={(e)=>handleMouseLeave(e, setTobeStartedHovered)}
         >
             {chartIsVisable === "1" || chartIsVisable === "2"? (
             <Link
@@ -990,9 +1015,21 @@ const {
             />
             )}
           </div>
+          </OverlayTrigger>
+        <OverlayTrigger
+              show={inProgressHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+              text: `${chartIsVisable === "1" ? `Enrichments with status "In-Progress" in the selected period` 
+                :chartIsVisable === "2"?`Onboarding with status "In-Progress" in the selected period`
+                :`Onboarding & Enrichments with status "In-Progress" in the selected period` }`  
+              })}
+              trigger={["hover", "focus"]}
+              >
         <div className='small highlight-backlogs'
-        onMouseEnter={()=>handleMouseEnter(setBackLogsHovered)}
-        onMouseLeave={(e)=>handleMouseLeave(e, setBackLogsHovered)} 
+        onMouseEnter={()=>handleMouseEnter(setInProgressHovered)}
+        onMouseLeave={(e)=>handleMouseLeave(e, setInProgressHovered)} 
                 
         >
             {chartIsVisable === "1" || chartIsVisable === "2"? (
@@ -1032,14 +1069,26 @@ const {
             />
             )}
           </div>
+        </OverlayTrigger>
+        <OverlayTrigger
+              show={blockedHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+              text: `${chartIsVisable === "1" ? `Onboarding & Enrichments with status "Blocked" in the selected period` 
+                :chartIsVisable === "2"?`Onboarding with status "Blocked" in the selected period`
+                :`Enrichments with status "Blocked" in the selected period` }`  
+              })}
+              trigger={["hover", "focus"]}
+              >
         <div className='small highlight-backlogs'
-          onMouseEnter={()=>handleMouseEnter(setBackLogsHovered)}
-        onMouseLeave={(e)=>handleMouseLeave(e, setBackLogsHovered)} 
+          onMouseEnter={()=>handleMouseEnter(setBlockedHovered)}
+        onMouseLeave={(e)=>handleMouseLeave(e, setBlockedHovered)} 
         >
             {chartIsVisable === "1" || chartIsVisable === "2"? (
             <Link
             to={{
-              pathname: "/v2/api/dashboard/backlog/projects/show",
+              pathname: "/v2/api/dashboard/blocked/projects/show",
               search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
             }}
             target='_top'
@@ -1076,16 +1125,18 @@ const {
 
             )}
           </div>
-           <OverlayTrigger
-            show={isCancelledHovered}
-            placement="bottom"
-            delay={{ show: 250, hide: 400 }}
-            overlay={renderTooltip({
-              // text: `Projects in status “Cancelled“ with Cancellation Date in the selected period`,
-              text: `Projects in status “Cancelled“ as on last date of the period`,
-            })}
-            trigger={["hover", "focus"]}
-          >
+          </OverlayTrigger>
+             <OverlayTrigger
+              show={isCancelledHovered}
+              placement="bottom"
+              delay={{ show: 250, hide: 400 }}
+              overlay={renderTooltip({
+              text: `${chartIsVisable === "1" ? `Enrichments with status "Cancelled" in the selected period` 
+                :chartIsVisable === "2"?`Onboarding with status "Cancelled" in the selected period`
+                :`Onboarding & Enrichments with status "Cancelled" in the selected period` }`  
+              })}
+              trigger={["hover", "focus"]}
+              >
 
         <div className='small highlight-cancelled'
         onMouseEnter={()=>handleMouseEnter(setCancelledHovered)}
@@ -1137,7 +1188,9 @@ const {
             delay={{ show: 250, hide: 400 }}
             overlay={renderTooltip({
               // text: `Projects in status “Cancelled“ with Cancellation Date in the selected period`,
-              text: `Projects in status “Cancelled“ as on last date of the period`,
+              text: `${chartIsVisable === "1" ? `LOA issued as on the last date on the selected period` 
+                :chartIsVisable === "2"?`Service Contracts issued as on the last date on the selected period`
+                :`Service Contracts & LOA issued as on the last date on the selected period` }`  
             })}
             trigger={["hover", "focus"]}
           >
@@ -1167,8 +1220,9 @@ const {
             placement="bottom"
             delay={{ show: 250, hide: 400 }}
             overlay={renderTooltip({
-              // text: `Projects in status “Cancelled“ with Cancellation Date in the selected period`,
-              text: `Projects in status “Cancelled“ as on last date of the period`,
+              text: `${chartIsVisable === "1" ? `Distinct count of Enrichment customers as on the last date of the selected period` 
+                :chartIsVisable === "2"?`Distinct count of Onboarding customers as on the last date of the selected period`
+                :`Distinct count of Onboarding & Enrichment customers as on the last date of the selected period` }`  
             })}
             trigger={["hover", "focus"]}
           >
@@ -1221,8 +1275,7 @@ const {
             placement="bottom"
             delay={{ show: 250, hide: 400 }}
             overlay={renderTooltip({
-              // text: `Projects in status “Cancelled“ with Cancellation Date in the selected period`,
-              text: `Projects in status “Cancelled“ as on last date of the period`,
+              text: `${chartIsVisable === "1" && `Distinct count of Enrichment platforms as on the last date of the selected period` }`  
             })}
             trigger={["hover", "focus"]}
           >

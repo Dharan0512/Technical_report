@@ -488,7 +488,7 @@ useEffect(() => {
     setSegmentSelectOption(()=>SegmentSelectedFilter);
     setCategorySelectOption(()=>CategorySelectedFilter);
     handleDashboardQueryFiller(initalDashboardFilterQuery);
-  },[teamsFilter])
+  },[])
 
   useEffect(()=>{
     if(initialQuery){

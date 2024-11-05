@@ -123,3 +123,9 @@ export const apiDashboardListAPI = {
     //TODO ---------------end----------------
 
 }
+
+export const apiDashboardFilterAPI = {
+    getProductsFilter : ()=> {
+        return `api/dashboard/api/productsFilter`
+    },
+} 
