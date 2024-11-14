@@ -33,7 +33,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import ModalHeader from "../Modal/ModalHeader";
 import { getUserId } from "../utils/localStorage";
-import DomainModal from "./DomainModal";
+// import DomainModal from "./DomainModal";
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
   if (type === "red") {
@@ -468,9 +468,9 @@ const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domai
           </Modal.Body>
         </Modal>
       )}
-      {handleDomainModal && (
+      {/* {handleDomainModal && (
             <DomainModal isCloseModal={()=>setHandleDomainModal(false)}/>
-      )}
+      )} */}
       <Modal show onHide={onClose} className="modal-lg">
         {/* <ModalHeader title="NOTIFY DRAFT" onClose={onClose} /> */}
         <div className="d-flex justify-content-between mt-2">
@@ -544,9 +544,9 @@ const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domai
                     actAs={emailNotifyQuery?.To?.length>51?"textarea":"input"}
                     /> */}
                     </Col>
-                    <Col xs={1} className="mt-2">
+                    {/* <Col xs={1} className="mt-2">
                       <IconZoomInArea stroke={2} color="#04246A" cursor={"pointer"} onClick={()=>setHandleDomainModal(true)}/>
-                    </Col>
+                    </Col> */}
                   </Row>
                   {/* <CustomTextArea name={"To"} handleChange={handleChange} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
                   <Row>
