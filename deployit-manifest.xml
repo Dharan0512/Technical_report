@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<udm.DeploymentPackage version="deployment_version-version_suffix" application="CMACGM-ASIA/MIDDLEWARE/JavaScript/Niya-v2-React">
+<udm.DeploymentPackage version="deployment_version-version_suffix" application="customer-sales-and-service/India-Agency/NIYA/Niya-v2-React">
   <orchestrator>
     <value>sequential-by-container</value>
   </orchestrator>
