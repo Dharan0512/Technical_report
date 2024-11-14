@@ -314,7 +314,6 @@ const apiDashboardReducer = (state, action) =>{
         }
     }
     if(action.type === DISPLAY_NEWREQUEST_LIST_SUCCESS){
-        console.log("reducer",action.payload)
         return{ 
             ...state,
             isApiDashboardListLoading: false,

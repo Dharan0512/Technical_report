@@ -338,7 +338,6 @@ function convertArrayToObject(array) {
     // const parsedURL = JSON.parse(new URLSearchParams(window.location.search).get("Module")) || null;
     const parsedURL = decodeURIComponent(new URLSearchParams(window.location.search).get("filter")) || null;
     const params = parsedURL ? Object.fromEntries(new URLSearchParams(parsedURL).entries()) : null;
-    console.log("params",params,parsedURL);
     if(params?.Year){
       setYearSelectOption({value: params?.Year, label: params?.Year})
     }

@@ -350,7 +350,6 @@ const ApiDashboardProvider = ({ children }) => {
 
 const getAllNewRequestAPIList = async (query={},range)=>{
   if (!query.Module) return;
-  console.log("query",query)
     dispatch({
       type: DISPLAY_NEWREQUEST_LIST_BEGIN,
       payload: { ...state },

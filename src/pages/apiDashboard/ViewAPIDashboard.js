@@ -255,7 +255,6 @@ const {teamsFilter,productsFilter,categoryFilter,segmentFilter} = useApiDashboar
                 valueCodes.includes(isNaN(filterItem.value) ? filterItem.value : parseInt(filterItem.value, 10))
             );
 
-            console.log("transformedArray", transformedArray, "labelToMatch", labelToMatch,"matchedValues",matchedValues);
             return matchedValues;
         }
     }
@@ -428,7 +427,6 @@ function convertArrayToObject(array) {
           setTeamSelectOption(value);
           break;
         case "Product":
-          console.log("list products value",value)
           setProductSelectOption(value);
           break;
         case "Category":

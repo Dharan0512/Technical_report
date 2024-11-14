@@ -120,7 +120,6 @@ const ProjectsFilter = () => {
   });
 
   const handleChange = (newValue, type) => {
-    console.log("newValue",newValue,type)
     // handleChangeFilter({value: type.action === "clear"?"":type.name !== 'status' || type.name !== 'milestone'?typeof(newValue.value) === 'number'?newValue.label: newValue.value, type: type.name: ""})
     let multiFilter = "";
     // if(0){

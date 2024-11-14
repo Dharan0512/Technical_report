@@ -126,7 +126,6 @@ function getMonthStringByNumber(monthNumber) {
 }
 
 function convertArrayToObject(array) {
-  console.log("convertArray",array)
     return array.reduce((acc, item) => {
         // Decode the value in case it's URL-encoded
         const decodedValue = decodeURIComponent(item.value);
@@ -136,7 +135,6 @@ function convertArrayToObject(array) {
 }
 
   function transformArray(arr) {
-    console.log("transformArray",arr,checkParams)
     return arr.map(item => {
         // Split the string into label and value parts
         const [label, value] = item.split('=');

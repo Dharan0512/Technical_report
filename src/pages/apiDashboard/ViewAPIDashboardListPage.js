@@ -50,7 +50,6 @@ function getMatchedTypes(transformedArray, labelToMatch, filterArray) {
         const matchedValues = filterArray.filter(filterItem =>
             valueCodes.includes(isNaN(filterItem.value) ? filterItem.value : parseInt(filterItem.value, 10))
         );
-       console.log("matchedValues",matchedValues,filterArray)
         return matchedValues;
       }
 

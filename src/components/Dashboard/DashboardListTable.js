@@ -123,8 +123,10 @@ const DashboardListTable = ({projectListURL})=>{
   }
 
   useEffect(()=>{
-    projectListURL(dashboardListFilterQuery,"0-24")
-    setCurrentPage(1)
+    if(Object.keys(dashboardListFilterQuery).length > 0){
+      projectListURL(dashboardListFilterQuery,"0-24")
+      setCurrentPage(1)
+    }
   },[dashboardListFilterQuery])
   
   return(
