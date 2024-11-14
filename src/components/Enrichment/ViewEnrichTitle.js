@@ -1,24 +1,14 @@
 import React, { useEffect, useState } from 'react'
-import Title from '../Roadmaps/Title'
-import { IconDeviceImacCode, IconList, IconPlayerPlayFilled } from '@tabler/icons-react';
-import { Button, Card, Row } from 'react-bootstrap';
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faRoad,
-  faGlobe,
-  faHandshake,
-  faPlusCircle,
-} from "@fortawesome/free-solid-svg-icons";
+import { IconDeviceImacCode, IconList} from '@tabler/icons-react';
+import { Button, Card} from 'react-bootstrap';
 import { Link} from 'react-router-dom';
 import RequestController from '../Common/RequestController';
 import ReasonModal from './ReasonModal';
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 import LogsModal from '../Common/LogsModal';
 import { useAuthValidator } from '../../utils/validators';
-import { useLoginContext } from '../../context/loginContext/loginContext';
 const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = false, flag, visibleOption=true,isModule=true}) => {
-  const {enrichmentListQuery,getEnrichmentIdData,getEmailLogsEnrichmentRequest,enrichmentAuditLogList,getAuditLogsEnrichmentRequest,displayAllEnrichmentRequest} = useEnrichmentContext()
-  const {permissions} = useLoginContext()
+  const {getEnrichmentIdData,getEmailLogsEnrichmentRequest,enrichmentAuditLogList,getAuditLogsEnrichmentRequest} = useEnrichmentContext()
   const [Modal, setModal] = useState(false)
   // audit log
   const [LogModal,setLogModal] = useState(false)
@@ -26,7 +16,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
   const [emailLogModal, setEmailLogModal] = useState(false)
   const [deleteModal,setDeleteModal] = useState(false)
   const {status} = getEnrichmentIdData;
-  const { hasPermission,hasAnyPermission } = useAuthValidator();
+  const { hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
   const DeleteAccess = hasAnyPermission(["PROJECTS_MANAGER","SUPER-USER",])
   const headData = [
@@ -66,12 +56,8 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
  const handleDeleteEnrichmentRequest = ()=>{
   setDeleteModal(true)
   // api call
-
  }
 
- const handleEmailLogBody = ()=>{
-  const {id, subject, emailTo, sent, updatedAt} = enrichmentAuditLogList;
- }
  useEffect(()=>{},[getEnrichmentIdData])
   return (
     <>
@@ -115,7 +101,6 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 }
                 </>
                 )}
-                {/* <Link to={"/v2/enrichment"} onClick={()=>{displayAllEnrichmentRequest(enrichmentListQuery, "0-49")}}> */}
                 <Link to={"/v2/enrichment"}>
                   <Button className='btn btn-block' size='xl'>
                       <IconList size={20}/>

@@ -12,15 +12,17 @@ import { useDashboardContext } from '../../context/dashboardContext/dashboardCon
 import { formatDateString,getCurrentMonth,getCurrentYear,getSelectedMonthLastDate } from '../../utils/formatedDates'
 import OopsPage from '../../utils/OopsPage'
 import ColumnChart from '../../components/Dashboard/columnChart'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import html2canvas from 'html2canvas'
 import download from 'downloadjs'
+import { objectToQueryString } from '../../utils/urlSupports'
+import useApiDashboardFilter from '../../CustomHooks/FilterHooks/useAPIDashboardFilter'
 
 const ViewAPIDashboard = () => {
  const {
   chartIsVisable,
   getProductsFilter,
-  productsFilter,
+  // productsFilter,
   getAllNewRequestAPICount,
   newRequestCountLoading,
   newRequestCountData,
@@ -118,17 +120,7 @@ const ViewAPIDashboard = () => {
   getBackLogEnrichmentPlatformChart,
   handleChartVisible
 } = useApiDashboardContext(); 
-const {
-  teamsFilter,
-  channelFilter,
-  categoryFilter,
-  segmentFilter,
-  getTeamsFilter,
-  getTypeFilter,
-  getChannelFilter,
-  getSegmentFilter,
-  getCategoryFilter,
-} = useDashboardContext();
+const {teamsFilter,productsFilter,categoryFilter,segmentFilter} = useApiDashboardFilter("API");
   const newDate = new Date()
   const [periodText, setPeriodText] = useState(
     `Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
@@ -136,6 +128,16 @@ const {
       true
     )}`
   );
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [params, setParams] = useState(()=>{
+      const parsedURL = decodeURIComponent(new URLSearchParams(window.location.search).get("filter")) || null;
+    
+    const params = parsedURL ? Object.fromEntries(new URLSearchParams(parsedURL).entries()) : null;
+
+    return params.hasOwnProperty(null) ? null : params;
+  });
+  const checkParams = decodeURIComponent(new URLSearchParams(window.location.search).get("filter"))?.split("&")
 
   const yearFilterOptionsFunction = () => {
     const currentYear = getCurrentYear();
@@ -163,14 +165,7 @@ const {
     { value: "12", label: "December" },
   ];
 
-  const handleURLSearchParams = () => {
-    // const parsedURL = JSON.parse(new URLSearchParams(window.location.search).get("Module")) || null;
-    const parsedURL = decodeURIComponent(new URLSearchParams(window.location.search).get("filter")) || null;
-    const params = parsedURL ? Object.fromEntries(new URLSearchParams(parsedURL).entries()) : null;
-    if (params?.Module) {
-      setTypeSelectOption({value: params?.Module, label: params?.Module})
-    }
-  }
+
 
   const [filteredMonthOptions, setFilteredMonthOptions] = useState(monthFilterOptions);
   const [yearSelectOption, setYearSelectOption] = useState(
@@ -189,7 +184,6 @@ const {
   const typeFilterOptions = [{label:"Enrichment",value:"Enrichment"},{label:"Onboarding",value:"Onboarding"}];
   const teamFilterOptions = teamsFilter;
   const productFilterOptions = productsFilter;
-  const channelFilterOptions = channelFilter;
   const segmentFilterOptions = segmentFilter;
   const categoryFilterOptions = categoryFilter;
 
@@ -207,7 +201,153 @@ const {
   const [totalDocumentsHovered, setTotalDocumentsHovered] = useState(false);
   const [totalCustomersHovered, setTotalCustomersHovered] = useState(false);
   const [enrichmentPlatformsHovered, setEnrichmentPlatformsHovered] = useState(false);
+  function getMatchedTypes(transformedArray, labelToMatch, filterArray) {
+  if (!filterArray || filterArray.length === 0) {
+    return []; // Return an empty array if filterArray is not yet available
+  }
+  
+  // Find the object in transformedArray with the specified label
+  // const matchingObject = transformedArray.find(item => item.label === labelToMatch);
 
+  //   // If the label is found, process its value
+  //   if (matchingObject && filterArray.length > 0) {
+  //       // Decode the value (in case it's URL-encoded) and split by commas
+  //       let valueCodes = decodeURIComponent(matchingObject.value).split(',');
+
+  //        valueCodes = valueCodes.map(code => (isNaN(code) ? code : parseInt(code, 10)));
+  //       // Filter the filterArray to find matching codes
+  //       const matchedValues = filterArray.filter(filterItem =>
+  //           valueCodes.includes(isNaN(filterItem.value) ? filterItem.value : parseInt(filterItem.value, 10))
+  //       );
+        
+  //       return matchedValues;
+  //     }
+      // Check if we're matching against a product filter
+    if (labelToMatch === 'Product') {
+        // Find the object in transformedArray with the specified product label
+        const productCategory = transformedArray.find(item => item.label === labelToMatch);
+        const filterArrayOptions = filterArray.map(code => code.options).flat();
+        if (productCategory) {
+            // Collect all option values for the matching label
+            const allOptions = productCategory;
+            const valuesToMatch = allOptions?.value.split(',').map(Number); // => [1,2]
+            // Decode and parse the filter values if necessary
+            const matchedObjects = filterArrayOptions?.filter(item => valuesToMatch.includes(item.value));
+            const resultMatchedObjects = matchedObjects.length === 1 ? matchedObjects[0] : matchedObjects
+            // let valueCodes = filterArrayOptions.map(code => isNaN(code) ? code : parseInt(code, 10));
+
+          // console.log("allOptions",allOptions,"filterArray",filterArrayOptions, "labelToMatch", valuesToMatch);
+
+
+            return resultMatchedObjects;
+        }
+    } else {
+        // Handle the team filter format (single level with `label` and `value` properties)
+        const matchingObject = transformedArray.find(item => item.label === labelToMatch);
+
+        if (matchingObject) {
+            // Decode the value (in case it's URL-encoded) and split by commas
+            let valueCodes = decodeURIComponent(matchingObject.value).split(',');
+            valueCodes = valueCodes.map(code => (isNaN(code) ? code : parseInt(code, 10)));
+
+            // Filter the filterArray to find matching codes
+            const matchedValues = filterArray.filter(filterItem =>
+                valueCodes.includes(isNaN(filterItem.value) ? filterItem.value : parseInt(filterItem.value, 10))
+            );
+
+            console.log("transformedArray", transformedArray, "labelToMatch", labelToMatch,"matchedValues",matchedValues);
+            return matchedValues;
+        }
+    }
+
+    // If the label is not found, return an empty array
+    return [];
+}
+function convertArrayToObject(array) {
+    return array.reduce((acc, item) => {
+        // Decode the value in case it's URL-encoded
+        const decodedValue = decodeURIComponent(item.value);
+        acc[item.label] = decodedValue; // Add label as key and value as the object property
+        return acc;
+    }, {});
+}
+  function transformArray(arr) {
+    return arr.map(item => {
+        // Split the string into label and value parts
+        const [label, value] = item.split('=');
+        // Return the object in the desired format
+        return { value: value, label: label };
+    });
+  }
+
+
+  const handleURLSearchParams = async () => {
+    // const parsedURL = JSON.parse(new URLSearchParams(window.location.search).get("Module")) || null;
+    const parsedURL = decodeURIComponent(new URLSearchParams(window.location.search).get("filter")) || null;
+    const params = parsedURL ? Object.fromEntries(new URLSearchParams(parsedURL).entries()) : null;
+    if(params?.Year){
+      // handleFilterChange(
+      // { value: params.Year, label: params.Year },
+      // { action: "select-option", name: "Year" }
+      // );
+      setYearSelectOption({value: params?.Year, label: params?.Year})
+    }
+  if(params?.Month){
+    const findMonthOption = monthFilterOptions.find((option) => option.value === params?.Month);
+    setMonthSelectOption(findMonthOption)
+    // handleFilterChange(findMonthOption, {
+    //   action: "select-option",
+    //   name: "Month",
+    // });
+  }
+  if(params?.Team){
+    const TeamSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Team",teamsFilter);
+    setTeamSelectOption(TeamSelectedFilter)
+    handleFilterChange(TeamSelectedFilter,{name:"Team",action:"select-option"})
+  }
+  if(params?.Product){
+    const ProductSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Product",productsFilter);
+    setProductSelectOption(ProductSelectedFilter)
+    handleFilterChange(ProductSelectedFilter,{name:"Product",action:"select-option"})
+  }
+  if(params?.Category){
+    const CategorySelectedFilter = await getMatchedTypes(transformArray(checkParams),"Category",categoryFilter);
+    setCategorySelectOption(CategorySelectedFilter)
+    handleFilterChange(CategorySelectedFilter,{name:"Category",action:"select-option"})
+  }
+  if(params?.Segment){
+    const SegmentSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Segment",segmentFilter);
+    setSegmentSelectOption(SegmentSelectedFilter)
+    handleFilterChange(SegmentSelectedFilter,{name:"Segment",action:"select-option"})
+  }
+
+  if(params?.globalAccount){
+    setGobalAccountSelectOption({value: params?.globalAccount, label: params?.globalAccount})
+    handleFilterChange({value: params?.globalAccount, label: params?.globalAccount},{name:"globalAccount",action:"select-option"})
+  }
+  if(params?.strategicAccount){
+    setStrategicAccountSelectOption({value: params?.strategicAccount, label: params?.strategicAccount})
+    handleFilterChange({value: params?.strategicAccount, label: params?.strategicAccount},{name:"strategicAccount",action:"select-option"})
+  }
+  if (params?.Module) {
+      setTypeSelectOption({value: params?.Module, label: params?.Module})
+
+      handleFilterChange({value: params?.Module, label: params?.Module},{name:"Module",action:"select-option"})
+      if(params?.Module === "Enrichment"){
+          handleChartVisible("1")
+          getLoaByScopePIEChart(params)
+          getEnrichmentByLayerPIEChart(params)
+          getEnrichmentByTeamPIEChart(params)
+          getBackLogEnrichmentPlatformChart(params)
+      }else if(params?.Module === "Onboarding"){
+          handleChartVisible("2")
+          getBackLogByProducts(params)
+          getBackLogOnboardingByProducts(params)
+      }else{
+          handleChartVisible("0")
+      }
+    }
+  }
 
   const handleMouseEnter = (setState) => {
     setState(()=>true);
@@ -219,14 +359,6 @@ const {
   };
 
 
-  function objectToQueryString(obj) {
-    // Create an array to hold key-value pairs
-    const queryString = Object.keys(obj)
-        .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(obj[key])}`)
-        .join('&');
-    
-    return queryString;
-}
   const captureRef = useRef(null);
   const [pngLoader, setPngLoader] = useState(false);
    const handleDownload = () => {
@@ -244,7 +376,7 @@ const {
       canvas.toBlob(
         (blob) => {
           // Download the image using downloadjs
-          download(blob, "apiDashboard.png");
+          download(blob, `${chartIsVisable === "1" ? "apiDashboard-enrichment.png" : chartIsVisable === "2"? "apiDashboard-onboarding.png":"apiDashboard.png"}`);
         },
         "image/png",
         1
@@ -454,136 +586,55 @@ const {
     //   }
     // }
    
-    getTeamsFilter();
-    getTypeFilter();
-    getChannelFilter();
-    getProductsFilter();
-    getSegmentFilter();
-    getCategoryFilter();
+    // getTeamsFilter();
+    // getTypeFilter();
+    // getChannelFilter();
+    // getProductsFilter();
+    // getSegmentFilter();
+    // getCategoryFilter();
     window.scrollTo(0, 0);
   },[])
 
     useEffect(()=>{
-      getAllNewRequestAPICount(apiDashboardFilterQuery)
+      getAllNewRequestAPICount( params || apiDashboardFilterQuery)
       // getAllNewRequestList()
-      getAllCompletedCount(apiDashboardFilterQuery)
+      getAllCompletedCount(params || apiDashboardFilterQuery)
       if(typeSelectOption){
-        getAllTATCount(apiDashboardFilterQuery)
+        getAllTATCount(params || apiDashboardFilterQuery)
       }
-      getAllBackLogRequestCount(apiDashboardFilterQuery)
-      getToBeStartedCount(apiDashboardFilterQuery)
-      getTotalDocumentCount(apiDashboardFilterQuery)
-      getTotalCustomerCount(apiDashboardFilterQuery)
-      getTotalEnrichmentPlatformCount(apiDashboardFilterQuery)
-      getAllNewRequestMonthlyWiseRequestCount(apiDashboardFilterQuery)
-      getAllCompletedMonthlyWiseRequestCount(apiDashboardFilterQuery)
+      getAllBackLogRequestCount(params || apiDashboardFilterQuery)
+      getToBeStartedCount(params || apiDashboardFilterQuery)
+      getTotalDocumentCount(params || apiDashboardFilterQuery)
+      getTotalCustomerCount(params || apiDashboardFilterQuery)
+      getTotalEnrichmentPlatformCount(params || apiDashboardFilterQuery)
+      getAllNewRequestMonthlyWiseRequestCount(params || apiDashboardFilterQuery)
+      getAllCompletedMonthlyWiseRequestCount(params || apiDashboardFilterQuery)
 
-      getInProgressCount(apiDashboardFilterQuery)
-      getBlockedCount(apiDashboardFilterQuery)
-      getCancelledCount(apiDashboardFilterQuery)
+      getInProgressCount(params || apiDashboardFilterQuery)
+      getBlockedCount(params || apiDashboardFilterQuery)
+      getCancelledCount(params || apiDashboardFilterQuery)
 
         
       if(typeSelectOption?.value === "Onboarding"){
-        getBackLogByProducts(apiDashboardFilterQuery)
-        getBackLogOnboardingByProducts(apiDashboardFilterQuery)
+        getBackLogByProducts(params || apiDashboardFilterQuery)
+        getBackLogOnboardingByProducts(params || apiDashboardFilterQuery)
       }
 
       //enrichment
       if(typeSelectOption?.value === "Enrichment"){
-        getLoaByScopePIEChart(apiDashboardFilterQuery)
-        getEnrichmentByLayerPIEChart(apiDashboardFilterQuery)
-        getEnrichmentByTeamPIEChart(apiDashboardFilterQuery)
-        getBackLogEnrichmentPlatformChart(apiDashboardFilterQuery)
+        getLoaByScopePIEChart(params || apiDashboardFilterQuery)
+        getEnrichmentByLayerPIEChart(params || apiDashboardFilterQuery)
+        getEnrichmentByTeamPIEChart(params || apiDashboardFilterQuery)
+        getBackLogEnrichmentPlatformChart(params || apiDashboardFilterQuery)
       }
-
     },[])
 
   if(triggerPageNotFound){
     return <OopsPage/>
   }
-  const DummyOptions = [
-  {
-    label: "group 1",
-    options: [
-      {
-        label: ">>> nested group 1",
-        options: [
-          {
-            label: "nested 1",
-            value: 1
-          },
-          {
-            label: "nested 2",
-            value: 2
-          }
-        ]
-      },
-      {
-        label: ">>> nested group 2",
-        options: [
-          {
-            label: "nested 1",
-            value: 3
-          }
-        ]
-      },
-      {
-        label: ">>> nested group 3",
-        options: [
-          {
-            label: ">>> >>> nested group 3b",
-            value: 4,
-            options: [
-              {
-                label: "nested 1",
-                value: 5
-              },
-              {
-                label: "nested 2",
-                value: 6
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    label: "group 2",
-    options: [
-      {
-        label: ">>> nested group 1",
-        options: [
-          {
-            label: "nested 1",
-            value: 7
-          },
-          {
-            label: "nested 2",
-            value: 8
-          },
-          {
-            label: "nested 3",
-            value: 9
-          },
-          {
-            label: "nested 4",
-            value: 10
-          },
-          {
-            label: "nested 5",
-            value: 11
-          }
-        ]
-      }
-    ]
-  }
-];
-
-
 
   return (
-    <div ref={captureRef}>
+    <div ref={captureRef} style={pngLoader ? { padding: '30px' } : {}}>
       <DashboardTitle
         title={"API Dashboard"} 
         setFilterTriggerOnce={false}
@@ -709,7 +760,9 @@ const {
               placement="bottom"
               delay={{ show: 250, hide: 400 }}
               overlay={renderTooltip({
-                text: `${chartIsVisable === "1" ? "Enrichments created within the selected period" :chartIsVisable === "2"?"Onboardings requested within the selected period.":"Shows both Onboarding requests and Enrichments created within the selected period" }`  
+                text: `${chartIsVisable === "1" ? "Enrichments with created data in the selected period" :
+                  chartIsVisable === "2"?"Onboardings with requested date in the selected period."
+                  :"Onboarding requests and Enrichments created within the selected period" }`  
               })}
               trigger={["hover", "focus"]}
           >
@@ -792,7 +845,9 @@ const {
               placement="bottom"
               delay={{ show: 250, hide: 400 }}
               overlay={renderTooltip({
-                text: `${chartIsVisable === "1" ? "Enrichments with an actual end date in the selected period." :chartIsVisable === "2"?"Onboardings with an actual end date in the selected period.":"Displays both Onboardings and Enrichments that have an actual end date in the selected period." }`  
+                text: `${chartIsVisable === "1" ? "Enrichments with an actual end date in the selected period." 
+                  :chartIsVisable === "2"?"Onboardings with an actual end date in the selected period."
+                  :"Onboardings and Enrichments with actual end date in the selected period." }`  
               })}
               trigger={["hover", "focus"]}
         >
@@ -818,7 +873,7 @@ const {
                   style={{ marginTop: "-3px", marginRight: "3px" }}
                 />
               }
-              heading={"Completed"} 
+              heading={"Completed Requests"} 
               data={completedCountData}
               loader={completedCountLoading}
               minHeight={true}
@@ -834,7 +889,7 @@ const {
                       style={{ marginTop: "-3px", marginRight: "3px" }}
                     />
               }
-              heading={"Completed"} 
+              heading={"Completed Requests"} 
               data={completedCountData}
               loader={completedCountLoading}
               minHeight={true}
@@ -876,7 +931,8 @@ const {
               placement="bottom"
               delay={{ show: 250, hide: 400 }}
               overlay={renderTooltip({
-                text: `${chartIsVisable === "1" && "Average difference between actual end date and actual start date for enrichments completed in the selected period." || chartIsVisable === "2"&&"Average difference between actual end date and validated date for onboardings completed in the selected period." }`  
+                text: `${chartIsVisable === "1" && "Average difference between actual end date and actual start date for enrichments completed in the selected period." || 
+                  chartIsVisable === "2"&&"Average difference between actual end date and validated date for onboardings completed in the selected period." }`  
               })}
               trigger={["hover", "focus"]}
               >
@@ -897,6 +953,7 @@ const {
               data={TATCountData}
               loader={TATCountLoading}
               minHeight={true}
+              isToolTip={true}
               />
             {/* </Link> */}
             </div>
@@ -1074,10 +1131,10 @@ const {
               show={blockedHovered}
               placement="bottom"
               delay={{ show: 250, hide: 400 }}
-              overlay={renderTooltip({
-              text: `${chartIsVisable === "1" ? `Onboarding & Enrichments with status "Blocked" in the selected period` 
+              overlay={renderTooltip({  
+              text: `${chartIsVisable === "1" ? `Enrichments with status "Blocked" in the selected period` 
                 :chartIsVisable === "2"?`Onboarding with status "Blocked" in the selected period`
-                :`Enrichments with status "Blocked" in the selected period` }`  
+                :`Onboarding & Enrichments with status "Blocked" in the selected period` }`  
               })}
               trigger={["hover", "focus"]}
               >

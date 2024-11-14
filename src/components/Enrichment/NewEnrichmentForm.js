@@ -309,7 +309,7 @@ const NewEnrichmentForm = ({ onClose }) => {
       }
     } else if (stepCount === 2) {
       // submit
-      const newId = await createNewEnrichmentRequest(formData);
+      await createNewEnrichmentRequest(formData);
       // async code
       // notify("Enrichment request created successfully");
     }
@@ -636,8 +636,10 @@ const NewEnrichmentForm = ({ onClose }) => {
 
   const handleAuthorizedApiRemove = (index)=>{
     const updatedList = authorizedApi.filter(item=>item.id !== index);
+    const updatedLeads = updatedList.map((leadId,index)=>{return leadId.projectLead.toString() })
+    // const updatedLeads = formData.projectTeamDetails.leads.split(",").filter(item=>item !== index);
     setAuthorizedApi(updatedList)
-    setFormData((prevFormData) => ({ ...prevFormData, platform: { ...prevFormData.platform, products: updatedList } }));
+    setFormData((prevFormData) => ({ ...prevFormData,projectTeamDetails: { ...prevFormData.projectTeamDetails, leads: updatedLeads.join(",") }, platform: { ...prevFormData.platform, products: updatedList } }));
   }
 
   const handleRadioAndEnrichmentSelect = (e, index, id) => {

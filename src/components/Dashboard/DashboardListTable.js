@@ -12,8 +12,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { REDIRECTDOMAIN } from "../../context/globalContext/redirectContext";
 
 const currentDomain = REDIRECTDOMAIN;
-const DashboardListTable = memo(({projectListURL})=>{
-    const {dashboardFilterQuery,getDashboardListData,getDashboardListDataCount,isDashboardListLoading,dashboardListFilterQuery} = useDashboardContext();
+const DashboardListTable = ({projectListURL})=>{
+    const {getDashboardListData,getDashboardListDataCount,isDashboardListLoading,dashboardListFilterQuery} = useDashboardContext();
     const [currentPage, setCurrentPage] = useState(1);
     const [range, setRange] = useState("0-24");
     const pageSize = 25;
@@ -338,7 +338,7 @@ const DashboardListTable = memo(({projectListURL})=>{
         </div>
     </div>
   )
-})
+}
 
 const ContentStyled = styled.div`
    small{

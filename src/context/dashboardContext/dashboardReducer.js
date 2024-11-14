@@ -201,8 +201,14 @@ import {
       let value;
       if (action.payload[key].value) {
         value = action.payload[key].value;
+      }else if(action.payload[key].length > 0){
+        value = action.payload[key]?.map((id) => id.value).join(",");
       } else {
-        value = action.payload[key].map((id) => id.value).join(",");
+      const { [key]: removed, ...newFilterQuery } = state.dashboardListFilterQuery;
+            return {
+                ...state,
+                dashboardListFilterQuery: newFilterQuery,
+            };
       }
       return {
         ...state,
@@ -216,7 +222,7 @@ import {
     if(action.type === HANDLE_FILTER_ALL){
       return {
         ...state,
-        dashboardListFilterQuery: action.payload
+        dashboardListFilterQuery: action.payload,
       }
     }
 
@@ -710,7 +716,7 @@ import {
         return {
             ...state,
             KPIBoxLoding: true,
-            productsFilter: []
+            productsFilterEDI: []
         };
     }
     
@@ -720,7 +726,7 @@ import {
         return {
           ...state,
           KPIBoxLoding: false,
-          productsFilter: mapData
+          productsFilterEDI: mapData
         };
       }
 
@@ -728,7 +734,7 @@ import {
         return {
           ...state,
           KPIBoxLoding: false,
-          productsFilter: [],
+          productsFilterEDI: [],
           showAlert: true,
           setColor: "red"
         };

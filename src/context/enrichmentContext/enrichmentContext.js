@@ -170,6 +170,9 @@ import {
   ERR_NETWORK,
   ERR_NETWORK_SHOW,
   ERR_NETWORK_CLEAR,
+  GET_NOTIFY_DOMAIN_LIST_BEGIN,
+  GET_NOTIFY_DOMAIN_LIST,
+  GET_NOTIFY_DOMAIN_LIST_ERROR,
 } from "./enrichmentAction";
 
 import enrichmentReducer from "./enrichmentReducer";
@@ -271,6 +274,7 @@ export const initialState = {
   isExtractionWithoutLoading: false,
   isExtractionLoading: false,
   isSendNotifyLoading:false,
+  notifyEmailDomainsList:[],
   //used for message loader secquence
   selectedRowsIndex: [],
 };
@@ -2342,6 +2346,38 @@ const sendNotifyEmailDraft = async (query)=>{
   }
 }
 
+const getNotifyDomainList = async () => {
+  try {
+    dispatch({ type: GET_NOTIFY_DOMAIN_LIST_BEGIN,payload: {...state,}});
+
+    const response = await axiosInstance.get(
+      enrichmentApi.getNotifyDomainListAPI(),
+    );
+    let data = response.data;
+      dispatch({
+        type: GET_NOTIFY_DOMAIN_LIST,
+        payload: {
+          ...state,
+          data,
+        },
+      });  
+  } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      console.error("report product 0:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_NOTIFY_DOMAIN_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+}
+
 
 
   const handleReduceElement = (array,value) => {
@@ -2491,6 +2527,7 @@ const sendNotifyEmailDraft = async (query)=>{
       getPolPodNotifyAttachment,
       handleReduceElement,
       sendNotifyEmailDraft,
+      getNotifyDomainList,
       deleteEnrichmentRequest,
       handleEnrichmentFilterChange,
       updateEnrichmentProductsLayer,
@@ -2566,6 +2603,7 @@ const sendNotifyEmailDraft = async (query)=>{
       getPolPodNotifyAttachment,
       handleReduceElement,
       sendNotifyEmailDraft,
+      getNotifyDomainList,
       deleteEnrichmentRequest,
       handleEnrichmentFilterChange,
       updateEnrichmentProductsLayer,

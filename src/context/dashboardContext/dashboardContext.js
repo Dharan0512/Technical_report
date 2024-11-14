@@ -188,7 +188,7 @@ export const initialState = {
   U_MILESTONE: {},
   U_STATUS:{},
   U_GOLIVEDATE: {},
-  productsFilter: [],
+  productsFilterEDI: [],
   teamsFilter: [],
   typeFilter: [],
   channelFilter: [],
@@ -881,7 +881,7 @@ const DashboardProvider = ({ children }) => {
 
   };
 
-  const getProductsFilter = async (query = {}, range = "0-19") => {
+  const getProductsFilterEDI = async (query = {}, range = "0-19") => {
     dispatch({
       type: DISPLAY_PRODUCTSFILTER_BEGIN,//change here 
       payload: { ...state },
@@ -1492,7 +1492,7 @@ const getSegmentFilter = async () => {
       getDeployedProjectsMonthWise,
       getDeployedProjectsList,
       getUpcomingDeliveriesList,
-      getProductsFilter,
+      getProductsFilterEDI,
       getTeamsFilter,
       getTypeFilter,
       getChannelFilter,
@@ -1534,7 +1534,7 @@ const getSegmentFilter = async () => {
       getDeployedProjectsList,
       getUpcomingDeliveriesList,
 
-      getProductsFilter,
+      getProductsFilterEDI,
       getTeamsFilter,
       getTypeFilter,
       getChannelFilter,

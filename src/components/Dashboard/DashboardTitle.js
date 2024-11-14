@@ -39,6 +39,7 @@ const DashboardTitle = memo(({
       <Row className="Title & Buttons">
         <Col className='pt-3'>
           <div style={{ display: 'flex', justifyContent: 'flex-start',alignItems:"center" }}>
+            {!filterOff && (
               <IconSquareArrowLeftFilled
                 onClick={handleBack}
                 size={30}
@@ -46,6 +47,7 @@ const DashboardTitle = memo(({
                 color="#206BC4"
                 cursor={"pointer"}
               />
+            )}
           <div
             className="text-left"
             style={{

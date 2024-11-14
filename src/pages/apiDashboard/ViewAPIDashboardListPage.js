@@ -8,19 +8,17 @@ import DashboardAPIListTable from '../../components/Dashboard/DashboardAPIListTa
 import { useLocation } from 'react-router-dom'
 import { getCurrentYear,getCurrentMonth,formatDateString,getSelectedMonthLastDate } from '../../utils/formatedDates'
 import DashboardFilters from '../../components/Dashboard/DashboardFilters'
+import useApiDashboardFilter from '../../CustomHooks/FilterHooks/useAPIDashboardFilter'
 const ViewAPIDashboardListPage = ({dashAPIURL,isPartnerHeader}) => {
-  const {getProductsFilter,productsFilter,handleDashboardListQueryFiller,handleAPIDashboardListChange,apiDashboardFilterQuery,apiDashboardListFilterQuery} = useApiDashboardContext()
+  const {getProductsFilter,handleDashboardListQueryFiller,handleAPIDashboardListChange,apiDashboardFilterQuery,apiDashboardListFilterQuery} = useApiDashboardContext()
   const {
-    teamsFilter,
-    channelFilter,
-    categoryFilter,
-    segmentFilter,
     getTeamsFilter,
-    getTypeFilter,
-    getChannelFilter,
     getSegmentFilter,
     getCategoryFilter,
 } = useDashboardContext();
+const {teamsFilter,categoryFilter,segmentFilter,productsFilter,globalFilterOptionsList,strategicAccountFilterOptionsList,moduleFilterOptionsList 
+
+} = useApiDashboardFilter("API");
   const location = useLocation();
   const headerType = "EDI"
   const [initialQuery, setInitialQuery] = useState(true);
@@ -52,7 +50,7 @@ function getMatchedTypes(transformedArray, labelToMatch, filterArray) {
         const matchedValues = filterArray.filter(filterItem =>
             valueCodes.includes(isNaN(filterItem.value) ? filterItem.value : parseInt(filterItem.value, 10))
         );
-        
+       console.log("matchedValues",matchedValues,filterArray)
         return matchedValues;
       }
 
@@ -77,9 +75,13 @@ function convertArrayToObject(array) {
 //         return { value: atob(value), label: label };
 //     });
 //   }
-  const globalFilterOptions = [{label:"YES",value:"Y"},{label:"NO",value:"N"}]
-  const strategicAccountFilterOptions = [{label:"YES",value:"Y"},{label:"NO",value:"N"}]
-  const moduleFilterOptions = [{label:"Enrichment",value:"Enrichment"},{label:"Onboarding",value:"Onboarding"}];
+  // const globalFilterOptions = [{label:"YES",value:"Y"},{label:"NO",value:"N"}]
+  // const strategicAccountFilterOptions = [{label:"YES",value:"Y"},{label:"NO",value:"N"}]
+  // const moduleFilterOptions = [{label:"Enrichment",value:"Enrichment"},{label:"Onboarding",value:"Onboarding"}];
+
+  const globalFilterOptions = globalFilterOptionsList;
+  const strategicAccountFilterOptions = strategicAccountFilterOptionsList;
+  const moduleFilterOptions = moduleFilterOptionsList;
 
   const isYearFilter = getQueryValue(filterQueryString,"Year");
   const isMonthFilter = getQueryValue(filterQueryString, "Month"); 
@@ -91,7 +93,7 @@ function convertArrayToObject(array) {
   const GASelectedFilter = getMatchedTypes(transformArray(checkParams), "GA", globalFilterOptions);
   const SASelectedFilter = getMatchedTypes(transformArray(checkParams), "SA", strategicAccountFilterOptions);
 
-const [teamSelectOption, setTeamSelectOption] = useState( TeamSelectedFilter);
+const [teamSelectOption, setTeamSelectOption] = useState(TeamSelectedFilter);
 const [moduleSelectOption, setModuleSelectOption] = useState(ModuleSelectedFilter);
 const [productSelectOption, setProductSelectOption] = useState(ProductSelectedFilter);
 const [segmentSelectOption, setSegmentSelectOption] = useState(SegmentSelectedFilter);
@@ -387,10 +389,10 @@ function getMonthStringByNumber(monthNumber) {
     );
     setMonthSelectOption(filteredOptions[filteredOptions.length - 1]|| null);
     setYearSelectOption(filteredYearOptions[filteredYearOptions.length - 1]);
-    getTeamsFilter();
-    getProductsFilter();
-    getCategoryFilter();
-    getSegmentFilter();
+    // getTeamsFilter();
+    // getProductsFilter();
+    // getCategoryFilter();
+    // getSegmentFilter();
     window.scrollTo(0, 0);
   },[])
 
@@ -401,7 +403,7 @@ function getMonthStringByNumber(monthNumber) {
     setSegmentSelectOption(()=>SegmentSelectedFilter);
     setCategorySelectOption(()=>CategorySelectedFilter);
     handleDashboardListQueryFiller(initalDashboardFilterQuery);
-  },[])
+  },[]);
   
   // useEffect(()=>{
   //   // if(initialQuery){

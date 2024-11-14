@@ -1,27 +1,24 @@
 import { IconCircleDashedCheck, IconCircleDashedX } from '@tabler/icons-react';
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Form } from 'react-bootstrap';
 import styled from 'styled-components';
 const CustomTextArea = ({name,handleChange,readOnly,data,defaultValue,actAs,validated}) => {
-  //  const [inputValue, setInputValue] = useState('');
-  // const [values, setValues] = useState([]);
 
-  // // Handle when user presses Enter or comma
-  // const handleKeyPress = (e) => {
-  //   if (e.key === 'Enter' || e.key === ',') {
-  //     e.preventDefault();
-  //     if (inputValue.trim() !== '') {
-  //       setValues([...values, inputValue.trim()]);
-  //       setInputValue('');
-  //     }
-  //   }
-  // };
+  const inputRef = useRef(null);
 
-  // // Handle removing a value (chip)
-  // const handleRemove = (index) => {
-  //   const newValues = values.filter((_, i) => i !== index);
-  //   setValues(newValues);
-  // };
+  useEffect(() => {
+    if (actAs === "textarea" && inputRef.current) {
+      inputRef.current.focus();
+        const length = inputRef.current.value.length;
+        inputRef.current.setSelectionRange(length, length);
+    }
+    if (actAs === "input" && inputRef.current) {
+      inputRef.current.focus();
+        const length = inputRef.current.value.length;
+        inputRef.current.setSelectionRange(length, length);
+    }
+  }, [actAs]);
+  useEffect(()=>{},[validated])
   return (
     <>
     <Wrapper>
@@ -29,6 +26,7 @@ const CustomTextArea = ({name,handleChange,readOnly,data,defaultValue,actAs,vali
      <Form.Control
       // as={textarea?"textarea":"input"}
       as={actAs}
+      ref={inputRef}
       className="form-inputbox"
       name={name}
       value={data}

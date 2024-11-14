@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import SkeletonLoading from "../Common/SkeletonLoading";
 import { Card } from "react-bootstrap";
-
+import NumberTransition from "../Common/Animations/NumberTransition";
 //min height - used for skeleton loading and for card height in kpi boxes,
-const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor,className}) => {
+const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor,className,isToolTip=false}) => {
   const [currentTotal, setCurrentTotal] = useState(null);
   const [totalDifference, setTotalDifference] = useState(null);
   const [color, setColor] = useState(null);
@@ -60,19 +60,17 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor
             <div style={{ padding: "10px" }}>
               <div style={{ alignContent: "middle", fontSize: "13px" }}>
                 {minHeight ?
-                <h5>
-                  {icon}
-                  {heading}
-                </h5>
+                <h5>{icon}{heading}</h5>
                 :
-                <h6>
-                  {icon}
-                  {heading}
-                </h6>
+                <h6>{icon}{heading}</h6>
                 }
               </div>
-              <div>
-                <h1 style={{ fontSize: "36px" }}>{data.currentTotal}</h1>
+              <div className="d-flex justify-content-center">
+                {/* <h1 style={{ fontSize: "36px" }}>{data.currentTotal}</h1> */}
+                <h1 style={{ fontSize: "36px" }}>
+                  <NumberTransition isVisible={true}>{data?.currentTotal}</NumberTransition>
+                </h1>
+                <h4 className="pt-2 mt-1">{isToolTip && `${data?.currentTotal >= 1 ? 'Day' : 'Days'}`}</h4>
               </div>
               <p style={{ fontSize: "11px" }}>
                 < span style={{ fontWeight: "bold", fontSize: minHeight? "20px":"12px"}} className={colorClass}>{signSymbol} {data.totalDifference } </span> vs. the last period

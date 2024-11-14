@@ -208,6 +208,11 @@ import {
   ERR_NETWORK,
   ERR_NETWORK_SHOW,
   ERR_NETWORK_CLEAR,
+
+  GET_NOTIFY_DOMAIN_LIST_BEGIN,
+  GET_NOTIFY_DOMAIN_LIST,
+  GET_NOTIFY_DOMAIN_LIST_ERROR
+
 } from "./enrichmentAction";
 
 const enrichmentReducer = (state, action) => {
@@ -224,6 +229,26 @@ const enrichmentReducer = (state, action) => {
       }
     }
   }
+
+  if(action.type === GET_NOTIFY_DOMAIN_LIST_BEGIN){
+    return{
+      ...state,
+      notifyEmailDomainsList: []
+    }
+  }
+  if(action.type === GET_NOTIFY_DOMAIN_LIST){
+    return{
+      ...state,
+      notifyEmailDomainsList: action.payload.data 
+    }
+  }
+  if(action.type === GET_NOTIFY_DOMAIN_LIST_ERROR){
+    return{
+      ...state,
+      notifyEmailDomainsList: []
+    }
+  }
+
   if(action.type === HANDLE_VALUE_CHANGE_CLEAR){
     return{
       ...state,

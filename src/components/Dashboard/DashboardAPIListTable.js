@@ -15,7 +15,7 @@ const currentDomain = REDIRECTDOMAIN;
 // tableType = handle if the enrichment or onboarding header
 // headerConstant = Partners,Enrichment,Onboarding
 const DashboardAPIListTable = ({projectListURL,tableType,headerConstant}) => {
-    const {apiDashboardFilterQuery,getApiDashboardListData,getApiDashboardListDataCount,isApiDashboardListLoading,apiDashboardListFilterQuery} = useApiDashboardContext();
+    const {getApiDashboardListData,getApiDashboardListDataCount,isApiDashboardListLoading,apiDashboardListFilterQuery} = useApiDashboardContext();
     const [currentPage, setCurrentPage] = useState(1);
     const [range, setRange] = useState("0-24");
     const pageSize = 25;

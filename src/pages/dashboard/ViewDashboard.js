@@ -42,8 +42,9 @@ import {
 } from "../../utils/formatedDates";
 import styled from "styled-components";
 import DashboardTitle from "../../components/Dashboard/DashboardTitle";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import OopsPage from "../../utils/OopsPage";
+import useApiDashboardFilter from "../../CustomHooks/FilterHooks/useAPIDashboardFilter";
 
 const ViewDashboardCopy = () => {
   //declarations
@@ -75,10 +76,10 @@ const ViewDashboardCopy = () => {
     getDeployedProjectsList,
     getUpcomingDeliveriesList,
     getProductsFilter,
-    getTeamsFilter,
-    getTypeFilter,
-    getChannelFilter,
-    getSegmentFilter,
+    // getTeamsFilter,
+    // getTypeFilter,
+    // getChannelFilter,
+    // getSegmentFilter,
     getCategoryFilter,
     backLogCount,
     toBeStartedCount,
@@ -97,12 +98,6 @@ const ViewDashboardCopy = () => {
     newProjectsChartY,
     deployedChartX,
     deployedChartY,
-    teamsFilter,
-    productsFilter,
-    typeFilter,
-    channelFilter,
-    segmentFilter,
-    categoryFilter,
     // list data
     // deployedDashboardList,
     // upcommingDeliveriesList,
@@ -137,6 +132,9 @@ const ViewDashboardCopy = () => {
     inUATCount,
     triggerPageNotFound
   } = useDashboardContext();
+
+  const location = useLocation();
+  const {teamsFilter, productsFilterEDI, typeFilter, channelFilter, segmentFilter, categoryFilter} = useApiDashboardFilter("EDI");
 
   const captureRef = useRef(null);
   const [pngLoader, setPngLoader] = useState(false);
@@ -191,6 +189,15 @@ const ViewDashboardCopy = () => {
   const [isCancelledHovered, setCancelledHovered] = useState(false);
   const mouseLeaveTimeout = useRef(null);
 
+   const [params, setParams] = useState(()=>{
+      const parsedURL = decodeURIComponent(new URLSearchParams(window.location.search).get("filter")) || null;
+    
+    const params = parsedURL ? Object.fromEntries(new URLSearchParams(parsedURL).entries()) : null;
+
+    return params.hasOwnProperty(null) ? null : params;
+  });
+  const checkParams = decodeURIComponent(new URLSearchParams(window.location.search).get("filter"))?.split("&")
+
   const renderTooltip = ({ props, text }) => (
     <Tooltip id="button-tooltip" {...props}>
       {/* Projects with status "To be Started" + "In-Progess" + "Blocked" in the selected period   */}
@@ -234,7 +241,56 @@ const ViewDashboardCopy = () => {
     setIsBackLogsHovered(false);
   };
   //options to dropdown for filters
+    function getQueryValue(queryString,key){
+    const params = new URLSearchParams(queryString);
+    return params.get(key)
+  }
+  const query = new URLSearchParams(location.search);
+  const filterQueryString = query.get('filter');
 
+  // const checkParams = filterQueryString?.split('&');
+
+  function getMatchedTypes(transformedArray, labelToMatch, filterArray) {
+    if (!filterArray || filterArray.length === 0) {
+        return []; // Return an empty array if filterArray is not yet available
+    }
+    // Find the object in transformedArray with the specified label
+    const matchingObject = transformedArray.find(item => item.label === labelToMatch);
+
+    // If the label is found, process its value
+    if (matchingObject && filterArray.length > 0) {
+        // Decode the value (in case it's URL-encoded) and split by commas
+        let valueCodes = decodeURIComponent(matchingObject.value).split(',');
+
+         valueCodes = valueCodes.map(code => (isNaN(code) ? code : parseInt(code, 10)));
+        // Filter the filterArray to find matching codes
+        const matchedValues = filterArray.filter(filterItem =>
+            valueCodes.includes(isNaN(filterItem.value) ? filterItem.value : parseInt(filterItem.value, 10))
+        );
+        
+        return matchedValues;
+      }
+
+    // If the label is not found, return an empty array
+    return [];
+}
+function convertArrayToObject(array) {
+    return array.reduce((acc, item) => {
+        // Decode the value in case it's URL-encoded
+        const decodedValue = decodeURIComponent(item.value);
+        acc[item.label] = decodedValue; // Add label as key and value as the object property
+        return acc;
+    }, {});
+}
+
+  function transformArray(arr) {
+    return arr.map(item => {
+        // Split the string into label and value parts
+        const [label, value] = item.split('=');
+        // Return the object in the desired format
+        return { value: value, label: label };
+    });
+  }
   const yearFilterOptionsFunction = () => {
     const currentYear = getCurrentYear();
     const years = [];
@@ -273,11 +329,54 @@ const ViewDashboardCopy = () => {
 
   const teamFilterOptions = teamsFilter;
   const typeFilterOptions = typeFilter;
-  const productFilterOptions = productsFilter;
+  const productFilterOptions = productsFilterEDI;
   const channelFilterOptions = channelFilter;
   const segmentFilterOptions = segmentFilter;
   const categoryFilterOptions = categoryFilter;
 
+    const handleURLSearchParams = async () => {
+    // const parsedURL = JSON.parse(new URLSearchParams(window.location.search).get("Module")) || null;
+    const parsedURL = decodeURIComponent(new URLSearchParams(window.location.search).get("filter")) || null;
+    const params = parsedURL ? Object.fromEntries(new URLSearchParams(parsedURL).entries()) : null;
+    console.log("params",params,parsedURL);
+    if(params?.Year){
+      setYearSelectOption({value: params?.Year, label: params?.Year})
+    }
+  if(params?.Month){
+    const findMonthOption = monthFilterOptions.find((option) => option.value === params?.Month);
+    setMonthSelectOption(findMonthOption)
+  }
+  if(params?.Team){
+    const TeamSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Team",teamsFilter);
+    setTeamSelectOption(TeamSelectedFilter)
+    handleFilterChange(TeamSelectedFilter,{name:"Team",action:"select-option"})
+  }
+  if(params?.Type){
+    const TypeSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Type",typeFilter);
+    setTypeSelectOption(TypeSelectedFilter)
+    handleFilterChange(TypeSelectedFilter,{name:"Type",action:"select-option"})
+  }
+  if(params?.Product){
+    const ProductSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Product",productsFilterEDI);
+    setProductSelectOption(ProductSelectedFilter)
+    handleFilterChange(ProductSelectedFilter,{name:"Product",action:"select-option"})
+  }
+  if(params?.Channel){
+    const ChannelSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Channel",channelFilter);
+    setChannelSelectOption(ChannelSelectedFilter)
+    handleFilterChange(ChannelSelectedFilter,{name:"Channel",action:"select-option"})
+  }
+  if(params?.Category){
+    const CategorySelectedFilter = await getMatchedTypes(transformArray(checkParams),"Category",categoryFilter);
+    setCategorySelectOption(CategorySelectedFilter)
+    handleFilterChange(CategorySelectedFilter,{name:"Category",action:"select-option"})
+  }
+  if(params?.Segment){
+    const SegmentSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Segment",segmentFilter);
+    setSegmentSelectOption(SegmentSelectedFilter)
+    handleFilterChange(SegmentSelectedFilter,{name:"Segment",action:"select-option"})
+  }
+  }
   //handle the filter changes
   const handleFilterChange = (value, action) => {
     // setSelectedOption(value);
@@ -469,7 +568,7 @@ function objectToQueryString(obj) {
         .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(obj[key])}`)
         .join('&');
     
-    return btoa(queryString);
+    return queryString;
 }
 
 
@@ -502,33 +601,29 @@ function objectToQueryString(obj) {
       action: "select-option",
       name: "Month",
     });
-    getTeamsFilter();
-    getProductsFilter();
-    getTypeFilter();
-    getChannelFilter();
-    getSegmentFilter();
-    getCategoryFilter();
+    handleURLSearchParams()
+
     window.scrollTo(0, 0);
   }, []);
 
   //passing param in api?
   useEffect(() => {
-    getAllBacklogCount(dashboardFilterQuery);
-    getAllToBeStartedCount(dashboardFilterQuery);
-    getAllInProgressCount(dashboardFilterQuery);
-    getAllCancelledCount(dashboardFilterQuery);
-    getAllBlockedCount(dashboardFilterQuery);
-    getAllNoUpdateCount(dashboardFilterQuery);
-    getAllNewRequestCount(dashboardFilterQuery);
-    getAllUpcomingDeliveriesCount(dashboardFilterQuery);
-    getAllDeployedCount(dashboardFilterQuery);
-    getBacklogMilestoneWise(dashboardFilterQuery);
-    getBacklogProductWiseCount(dashboardFilterQuery);
-    getNewProjectsMonthWise(dashboardFilterQuery);
-    getDeployedProjectsMonthWise(dashboardFilterQuery);
+    getAllBacklogCount(params || dashboardFilterQuery);
+    getAllToBeStartedCount(params || dashboardFilterQuery);
+    getAllInProgressCount(params || dashboardFilterQuery);
+    getAllCancelledCount(params || dashboardFilterQuery);
+    getAllBlockedCount(params || dashboardFilterQuery);
+    getAllNoUpdateCount(params || dashboardFilterQuery);
+    getAllNewRequestCount(params || dashboardFilterQuery);
+    getAllUpcomingDeliveriesCount(params || dashboardFilterQuery);
+    getAllDeployedCount(params || dashboardFilterQuery);
+    getBacklogMilestoneWise(params || dashboardFilterQuery);
+    getBacklogProductWiseCount(params || dashboardFilterQuery);
+    getNewProjectsMonthWise(params || dashboardFilterQuery);
+    getDeployedProjectsMonthWise(params || dashboardFilterQuery);
     // getDeployedProjectsList(dashboardFilterQuery);
     // getUpcomingDeliveriesList(dashboardFilterQuery);
-    getAllInUATCount(dashboardFilterQuery);
+    getAllInUATCount(params || dashboardFilterQuery);
     // }, [dashboardFilterQuery]);
   }, []);
 
@@ -688,7 +783,6 @@ function objectToQueryString(obj) {
               target="_top"
             >
             <KpiBox
-              apiUrl={() => getAllNewRequestCount(dashboardFilterQuery)}
               data={newRequestCount}
               heading="New Requests"
               icon={
@@ -763,12 +857,11 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/deployedprojects/projects/show/`,
-                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
             <KpiBox
-              apiUrl={() => getAllDeployedCount(dashboardFilterQuery)}
               data={deployedProjectsCount}
               heading="Deployed Projects"
               icon={
@@ -824,7 +917,6 @@ function objectToQueryString(obj) {
                 />
               </Card>
           </div>
-          {/* )} */}
           <OverlayTrigger
             show={isUpcommingHovered}
             placement="bottom"
@@ -844,14 +936,11 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/upcomingdeliveries/projects/show/`,
-                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
               <KpiBox
-                apiUrl={() =>
-                  getAllUpcomingDeliveriesCount(dashboardFilterQuery)
-                }
                 data={upcomingDeliveryCount}
                 heading="Upcoming Delivery"
                 icon={
@@ -888,12 +977,11 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/backlog/projects/show/`,
-                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
             <KpiBox
-              apiUrl={() => getAllBacklogCount(dashboardFilterQuery)}
               data={backLogCount}
               heading="Active Projects"
               icon={
@@ -919,12 +1007,11 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/tobestarted/projects/show/`,
-                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
               <KpiBox
-                apiUrl={() => getAllToBeStartedCount(dashboardFilterQuery)}
                 data={toBeStartedCount}
                 heading="To Be Started"
                 icon={
@@ -948,12 +1035,11 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/inprogress/projects/show/`,
-                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
             <KpiBox
-              apiUrl={() => getAllInProgressCount(dashboardFilterQuery)}
               data={inProgressCount}
               heading="In Progress"
               icon={
@@ -977,12 +1063,11 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/blocked/projects/show/`,
-                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
             <KpiBox
-              apiUrl={() => getAllBlockedCount(dashboardFilterQuery)}
               data={blockedCount}
               heading="Blocked"
               icon={
@@ -1016,12 +1101,11 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/inuat/projects/show/`,
-                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
               <KpiBox
-                apiUrl={() => getAllInUATCount(dashboardFilterQuery)}
                 data={inUATCount}
                 heading="In UAT"
                 icon={
@@ -1057,12 +1141,11 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/cancelled/projects/show/`,
-                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
               <KpiBox
-                apiUrl={() => getAllCancelledCount(dashboardFilterQuery)}
                 data={cancelledCount}
                 heading="Cancelled"
                 icon={
@@ -1097,12 +1180,11 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/noupdate/projects/show/`,
-                search: `?filter=${decodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
             >
               <KpiBox
-                apiUrl={() => getAllNoUpdateCount(dashboardFilterQuery)}
                 data={noUpdateCount}
                 heading="No Update"
                 icon={

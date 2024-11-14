@@ -4,6 +4,7 @@ import { useDashboardContext } from '../../context/dashboardContext/dashboardCon
 import { toast } from 'react-toastify';
 import { useApiDashboardContext } from '../../context/apiDashboardContext/apiDashboardContext';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { objectToQueryString } from '../../utils/urlSupports';
 const AUTOCLOSE = 3000;
 const notifyError = (str) => {
   toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
@@ -58,19 +59,18 @@ const FilterButton = ({type}) => {
     // Initialize the filter state, e.g., with an empty string or a default value
     const [filter, setFilter] = useState('');
 
-    function objectToQueryString(obj) {
-    // Create an array to hold key-value pairs
-    const queryString = Object.keys(obj)
-        .map(key => `${decodeURIComponent(key)}=${decodeURIComponent(obj[key])}`)
-        .join('&');
-    
-    return queryString;
-}
-
 
     const handleApiTrigger = ()=>{
         if(type === "EDI"){
+            const filterQuery = objectToQueryString(dashboardFilterQuery);
 
+            const searchParams = new URLSearchParams(location.search);
+            searchParams.set('filter', filterQuery);  // Updates or adds the filter
+
+            navigate({
+                pathname: location.pathname,
+                search: searchParams.toString(),  // This now correctly handles the filter parameter
+            });
         if(dashboardFilterQuery.Month){
             if(dashboardFilterQuery.Year){
                 getAllBacklogCount(dashboardFilterQuery);
@@ -112,14 +112,16 @@ const FilterButton = ({type}) => {
         }
         }else if(type === "API"){
             setFilter(apiDashboardFilterQuery);
-            console.log("apiDashboardFIlter",apiDashboardFilterQuery)
-             const searchParams = new URLSearchParams(location.search);
-        // searchParams.set('filter', JSON.stringify(apiDashboardFilterQuery));
-        searchParams.set('filter', objectToQueryString(apiDashboardFilterQuery));
-        navigate({
-            pathname: location.pathname,
-            search: searchParams.toString(),
-        });
+            const filterQuery = objectToQueryString(apiDashboardFilterQuery);
+
+            const searchParams = new URLSearchParams(location.search);
+            searchParams.set('filter', filterQuery);  // Updates or adds the filter
+
+            navigate({
+                pathname: location.pathname,
+                search: searchParams.toString(),  // This now correctly handles the filter parameter
+            });
+        
         if(apiDashboardFilterQuery.Month){
             if(apiDashboardFilterQuery.Year){
                 getAllNewRequestAPICount(apiDashboardFilterQuery)

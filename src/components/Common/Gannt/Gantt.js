@@ -646,18 +646,18 @@ const GanttChart = ({ data, context }) => {
 
   const handleGoToFirstPage = ()=>{
     setCurrentPage(1)
-    setRange("0-24")
-    fetchDataFromApi({ rangeValue: "0-24" });
+    setRange("0-50")
+    fetchDataFromApi({ rangeValue: "0-50" });
   }
 
   const handleGoToLastPage = ()=>{
     let newPage = Math.ceil(totalCount/pageSize); 
-    let lastCountValue = ((newPage * 25) - 1) >= totalCount? totalCount :  ((newPage * 25) - 1);
+    let lastCountValue = ((newPage * 50) - 1) >= totalCount? totalCount :  ((newPage * 50) - 1);
 
     let lowerBound;
     let upperBound;
     if (newPage) {
-      lowerBound = (newPage - 1) * 25 ;
+      lowerBound = (newPage - 1) * 50 ;
       upperBound = lastCountValue;
     }
 

@@ -1,11 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Modal,
   Button,
   Form,
   Row,
   Col,
-  Container,
   Card,
   Spinner,
 } from "react-bootstrap";
@@ -19,7 +18,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFile, faFileCsv, faFileExcel, faFilePdf } from "@fortawesome/free-solid-svg-icons";
 import {
   IconDownload,
-  IconFileSearch,
   IconFileTypePng,
   IconFile,
   IconCloudUpload,
@@ -27,6 +25,7 @@ import {
   IconSend2,
   IconSquareRoundedXFilled,
   IconUpload,
+  IconZoomInArea,
 } from "@tabler/icons-react";
 import { saveAs } from "file-saver";
 import { ModalClose } from "../../Enrichment/utils/modalClose";
@@ -34,6 +33,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import ModalHeader from "../Modal/ModalHeader";
 import { getUserId } from "../utils/localStorage";
+import DomainModal from "./DomainModal";
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
   if (type === "red") {
@@ -47,7 +47,6 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   const {
     handleValueChange,
     getEnrichmentIdData,
-    sendNotification,
     loadEmailTemplate,
     isTemplateLoading,
     // attachments context
@@ -71,33 +70,38 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     platformEmail,
     representativeEmail,
     customerName,
-    customerApCode,
-    platformApCode,
     platformName,
     id,
   } = getEnrichmentIdData;
   const [handleModal, setHandleModal] = useState(false);
+  const [handleDomainModal, setHandleDomainModal] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
-  const [msg, setMsg] = useState(null);
-  const [isPolPodLoading, setIsPolPodLoading] = useState(false);
-  const [isFileDownload, setIsFileDownload] = useState(false);
 
   // notification
   const [sendNotificationQuery, setSendNotificationQuery] = useState({
     mappedId: id,
     emailTo: emailNotifyQuery?.To,
-    emailCc: `${emailNotifyQuery?.Cc},ho.api-ecommerce@cma-cgm.com,mdr.api-ecommerce@cma-cgm.com`,
+    emailCc: emailNotifyQuery?.Cc,
     emailBcc: emailNotifyQuery?.Bcc,
     subject: `${customerName} - Enrichment Completed for ${platformName}!`,
     attachments: null,
     userId: getUserId(),
   });
-  // email states
-  const [emailTo, setEmailTo] = useState(emailNotifyQuery?.To ? true:null);
-  const [emailCc, setEmailCc] = useState(emailNotifyQuery?.Cc ? true: null);
-  const [emailBcc, setEmailBcc] = useState(emailNotifyQuery?.Bcc ? true: null);
-  const emailRegex = /^(?:[a-zA-Z0-9._%+-]+@gmail\.com|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(?:com|mx))(?:,[a-zA-Z0-9._%+-]+@gmail\.com|,[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(?:com|mx))*$/
+
+  // const emailRegex = /^(?:[a-zA-Z0-9._%+-]+@gmail\.com|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(?:com|mx))(?:,[a-zA-Z0-9._%+-]+@gmail\.com|,[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(?:com|mx))*$/
   
+  // const emailRange = ['com', 'COM', 'com.mx', 'eu', 'pt', 'cn', 'com.ar', 'it', 'co', 'se', 'dk', 'co.uk', 'COM.AR', 'de', 'olc-group.com']
+
+const domains = [
+  'com', 'COM', 'com.mx', 'eu', 'pt', 'cn', 'com.ar', 'it', 'co', 'se', 'dk', 'co.uk', 'COM.AR', 'de', 'olc-group.com'
+];
+
+// Create a regex pattern to match the domains
+const domainPattern = domains.map(domain => domain).join("|");
+
+// Create the final email regex
+const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domainPattern}))(?:,[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domainPattern}))*$`);
+
   // start
   const [imageSrc, setImageSrc] = useState(null);
 
@@ -135,11 +139,9 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     // for(let i =0; i<selectedFile.length; i++){
     //   fd.append(`file${i+1}`, selectedFile[i]);
     // }
-    setMsg("Uploading...");
     fd.append("file", selectedFile[0]);
     try {
       uploadNotifyAttachment(fd);
-      setMsg("reponse");
     } catch (error) {
       notify(error.response.data.message, "red");
     }
@@ -152,56 +154,41 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     setSelectedFile(null);
   };
 
-  function convertInput(input) {
-    if (input.endsWith(".com,")) {
-      return input.slice(0, -1); // Remove the last character (comma)
-    }
-    return input;
-  }
   const handleChange = (e) => {
     const name = e.target.name;
     let value = e.target.value;
 
-    // if (e.key === "Backspace") {
-    //   value = convertInput(value); // Remove the comma if present
-    // } else {
-    //   value = convertInput(value);
-    //   if (value.endsWith(".com")) {
-    //     value = value.replace(/\.com$/, ".com,"); // Append comma after .com
-    //   }
-    // }
     handleValueChange(value.toLowerCase(), { name: name });
-    if(emailRegex.test(value.trim())){
-      switch (name) {
-        case "To":
-          setEmailTo(true); 
-          break;
-        case "Cc":
-          setEmailCc(true);
-          break;
-        case "Bcc":
-          setEmailBcc(true);
-          break;
-        default:
-          break;
-      }
-      console.log("valid email format",name)
-    }else{
-      switch (name) {
-        case "To":
-          setEmailTo(false); 
-          break;
-        case "Cc":
-          setEmailCc(false);
-          break;
-        case "Bcc":
-          setEmailBcc(false);
-          break;
-        default:
-          break;
-      }
-      // console.log("why invalid",value,emailRegex.test(value.trim()))
-    }
+    // if(emailRegex.test(value.trim())){
+    //   switch (name) {
+    //     case "To":
+    //       setEmailTo(true); 
+    //       break;
+    //     case "Cc":
+    //       setEmailCc(true);
+    //       break;
+    //     case "Bcc":
+    //       setEmailBcc(true);
+    //       break;
+    //     default:
+    //       break;
+    //   }
+    // }else{
+    //   switch (name) {
+    //     case "To":
+    //       setEmailTo(false); 
+    //       break;
+    //     case "Cc":
+    //       setEmailCc(false);
+    //       break;
+    //     case "Bcc":
+    //       setEmailBcc(false);
+    //       break;
+    //     default:
+    //       break;
+    //   }
+    //   // console.log("why invalid",value,emailRegex.test(value.trim()))
+    // }
 
   };
 
@@ -305,7 +292,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     }
     if (Object.keys(emailNotifyQuery).length === 0) {
       handleValueChange(platformEmail, { name: "To" });
-      handleValueChange(representativeEmail, { name: "Cc" });
+      handleValueChange(`${representativeEmail},ho.api-ecommerce@cma-cgm.com,mdr.api-ecommerce@cma-cgm.com`, { name: "Cc" });
     }
 
     if (!isSendNotifyLoading && showAlert) {
@@ -481,6 +468,9 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
           </Modal.Body>
         </Modal>
       )}
+      {handleDomainModal && (
+            <DomainModal isCloseModal={()=>setHandleDomainModal(false)}/>
+      )}
       <Modal show onHide={onClose} className="modal-lg">
         {/* <ModalHeader title="NOTIFY DRAFT" onClose={onClose} /> */}
         <div className="d-flex justify-content-between mt-2">
@@ -540,10 +530,11 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                   <CustomTextArea
                     name={"To"}
                     handleChange={handleChange}
-                    data={emailNotifyQuery?.To}
+                    data={`${emailNotifyQuery?.To}`}
                     defaultValue={platformEmail}
                     actAs={emailNotifyQuery?.To?.length>51?"textarea":"input"}
-                    validated={emailTo}
+                    // validated={Boolean(emailNotifyQuery?.To)}
+                    validated={emailRegex.test(emailNotifyQuery?.To)}
                     />
                     {/* <EmailHighlightInput
                       name={"To"}
@@ -552,6 +543,9 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                     defaultValue={platformEmail}
                     actAs={emailNotifyQuery?.To?.length>51?"textarea":"input"}
                     /> */}
+                    </Col>
+                    <Col xs={1} className="mt-2">
+                      <IconZoomInArea stroke={2} color="#04246A" cursor={"pointer"} onClick={()=>setHandleDomainModal(true)}/>
                     </Col>
                   </Row>
                   {/* <CustomTextArea name={"To"} handleChange={handleChange} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
@@ -565,10 +559,10 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                   <CustomTextArea
                     name={"Cc"}
                     handleChange={handleChange}
-                    data={emailNotifyQuery?.Cc}
+                    data={`${emailNotifyQuery?.Cc}`}
                     defaultValue={representativeEmail}
                     actAs={emailNotifyQuery?.Cc?.length>51?"textarea":"input"}
-                    validated={emailCc}
+                    validated={emailRegex.test(emailNotifyQuery?.Cc)}
                   />
                     </Col>
                   </Row>
@@ -585,13 +579,15 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                     handleChange={handleChange}
                     data={emailNotifyQuery?.Bcc}
                     actAs={emailNotifyQuery?.Bcc?.length>51?"textarea":"input"}
-                    validated={emailBcc}
+                    // validated={Boolean(emailNotifyQuery?.Bcc) || emailBcc}
+                    validated={Boolean(emailNotifyQuery?.Bcc) || emailRegex.test(emailNotifyQuery?.Bcc) || null}
 
                   />
                     </Col>
                   </Row>
                   {/* <CustomTextArea name={"BCC"} handleChange={handleChange} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
                 </Col>
+               
               </Row>
               <Row>
                 <Col xs={1}></Col>
@@ -625,7 +621,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
                     handleChange={handleChange}
                     readOnly={true}
                     actAs={"textarea"}
-                    data={`${customerName} - Enrichment Completed for ${platformName}!`}
+                    data={`${customerName} - Enrichment Completed for ${platformName} !`}
                     validated={null}
                   />
                 </Col>

@@ -154,8 +154,14 @@ const apiDashboardReducer = (state, action) =>{
       let value;
       if (action.payload[key].value) {
         value = action.payload[key]?.value;
-      } else if(action.payload[key].length > 1) {
+      } else if(action.payload[key].length > 0) {
         value = action.payload[key]?.map((id) => id.value).join(",");
+      }else{
+          const { [key]: removed, ...newFilterQuery } = state.apiDashboardFilterQuery;
+            return {
+                ...state,
+                apiDashboardFilterQuery: newFilterQuery,
+            };
       }
       return {
         ...state,
@@ -191,18 +197,31 @@ const apiDashboardReducer = (state, action) =>{
     return {
       ...state,
       apiDashboardListFilterQuery: updatedObj,
-      apiDashboardFilterQuery: updatedObj,
     };
     }
 
     if(action.type === HANDLE_LIST_FILTER_CHANGE){
-      const key = Object.keys(action.payload)
+    //   const key = Object.keys(action.payload)
+    //   // const value = action.payload[key].value
+    //   let value;
+    //   if (action.payload[key].value) {
+    //     value = action.payload[key].value;
+    //   } else {
+    //     value = action.payload[key].map((id) => id.value).join(",");
+    //   }
+    const key = Object.keys(action.payload)
       // const value = action.payload[key].value
       let value;
       if (action.payload[key].value) {
-        value = action.payload[key].value;
-      } else {
-        value = action.payload[key].map((id) => id.value).join(",");
+        value = action.payload[key]?.value;
+      } else if(action.payload[key].length > 0) {
+        value = action.payload[key]?.map((id) => id.value).join(",");
+      }else{
+          const { [key]: removed, ...newFilterQuery } = state.apiDashboardListFilterQuery;
+            return {
+                ...state,
+                apiDashboardListFilterQuery: newFilterQuery,
+            };
       }
       return {
         ...state,
@@ -210,11 +229,14 @@ const apiDashboardReducer = (state, action) =>{
           ...state.apiDashboardListFilterQuery,
           [key]:value
         },
-        apiDashboardFilterQuery: {
-            ...state.apiDashboardFilterQuery,
-            [key]:value
-        },
-    }
+      }
+    //   return {
+    //     ...state,
+    //     apiDashboardListFilterQuery:{
+    //       ...state.apiDashboardListFilterQuery,
+    //       [key]:value
+    //     },
+    // }
     } 
 
     if (action.type === DISPLAY_PRODUCTSFILTER_BEGIN){
@@ -237,13 +259,10 @@ const apiDashboardReducer = (state, action) =>{
             acc.push(group);
         }
 
-        group.options.push({ value: productId, label: name });
+        group.options.push({ value: id, label: name});
         return acc;
     }, []);
-
       
-      console.log("reducer data",data)
-      const mapData = data.map((id)=>{return {value: id.productId,label:id.name}})
         return {
           ...state,
           KPIBoxLoding: false,

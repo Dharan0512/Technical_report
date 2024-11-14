@@ -5,15 +5,14 @@ import ViewEnrichTitle from "../../components/Enrichment/ViewEnrichTitle";
 import { CustomerApCode, DataExtraction, EnrichmentInformationCard, ThirdPartyDetails } from "../../components/Enrichment/ViewEnrichmentCards";
 import ProductViewEnrichmentTables from "../../components/Enrichment/ProductViewEnrichmentTable";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
-import { IconSquareRoundedArrowLeftFilled } from "@tabler/icons-react";
 import Comments from "../../components/Enrichment/Comments";
 import OopsPage from "../../utils/OopsPage";
 
 
 const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
-  const {handleCompletedTempStatus,handleEnrichmentProductsClear,displayEnrichmentComments,handleClearAllEnrichmentRequest,displayAPDetails,setterLoader,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress,triggerPageNotFound} = useEnrichmentContext()
-  const {customerName,customerApCode} = getEnrichmentIdData
+  const {handleCompletedTempStatus,handleEnrichmentProductsClear,handleClearAllEnrichmentRequest,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress,triggerPageNotFound} = useEnrichmentContext()
+  const {customerName} = getEnrichmentIdData
   // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{
     if(isPageLoad || id){
@@ -23,13 +22,6 @@ const ViewEnrichmentPage = ({ ids }) => {
       handleClearAllEnrichmentRequest()
       handleEnrichmentProductsClear()
       window.scrollTo(0, 0);
-      /*
-        this is affecting to the customer ap code
-        */ 
-      // handleAPCodeClear()
-     // if(customerApCode && !setterLoader){
-       //   displayAPDetails(customerApCode)
-       // }
       }
   },[id,isPageLoad])
   if(triggerPageNotFound){
