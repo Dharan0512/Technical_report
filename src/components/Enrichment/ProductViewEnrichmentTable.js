@@ -23,6 +23,8 @@ import {
   IconCloudLockOpen,
   IconCloudLock,
   IconEdit,
+  IconPlayerSkipForward,
+  IconPlayerSkipForwardFilled,
 } from "@tabler/icons-react";
 import {
   IconWorldDownload,
@@ -102,6 +104,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
   const [isSelected, setIsSelected] = useState(false);
   const [selectedRow, setSelectedRow] = useState([]);
   const [isHover, hoverProps] = useHover();
+  const [isHoverSkip,hoverPropsSkip] = useHover();
   const [isModal, setIsModal] = useState(false);
   const [isEmailModal, setIsEmailModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
@@ -501,7 +504,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
             </h3>
             <div
               style={{ alignSelf: "flex-end", marginRight: "10px" }}
-              {...hoverProps}
             >
               {isEnrichmentProductsListLoading && isExtractionLoading ? (
                 <Button variant="secondary" disabled>
@@ -513,8 +515,21 @@ const ProductViewEnrichmentTable = ({ title }) => {
               ) : hasProjectFullAccess &&
                 notifiedAt === undefined &&
                 notifiedStatus === "Y" ? (
-                <Button variant="primary" onClick={() => handleNotify()}>
-                  Notify
+                // <Button variant="primary" onClick={() => handleNotify()}>
+                //   Notify 
+                //   {isHover ? (
+                //     <IconBellRingingFilled size={20} />
+                //   ) : isHovered ? (
+                //     <IconBellRingingFilled size={20} />
+                //   ) : (
+                //     <IconBellFilled size={20} />
+                //   )}
+                // </Button>
+                <Card variant="primary" className="d-flex flex-row align-items-center mb-0" >
+                  {/* <h3 className="inline-flex mb-0 pt-1">NOTIFY</h3> */}
+                  <Button variant="primary" onClick={()=>handleNotify()} className="mx-2"
+                                 {...hoverProps} 
+                    >SEND
                   {isHover ? (
                     <IconBellRingingFilled size={20} />
                   ) : isHovered ? (
@@ -522,7 +537,17 @@ const ProductViewEnrichmentTable = ({ title }) => {
                   ) : (
                     <IconBellFilled size={20} />
                   )}
-                </Button>
+                  </Button>
+                  <Button variant="danger"{...hoverPropsSkip}>SKIP
+                  {isHoverSkip ? (
+                    <IconBellRingingFilled size={20} />
+                  ) : isHoverSkip ? (
+                    <IconBellRingingFilled size={20} />
+                  ) : (
+                    <IconBellFilled size={20} />
+                  )}
+                  </Button>
+                </Card>
               ) : notifiedAt ? (
                 <Button variant="secondary" disabled>
                   Notified
