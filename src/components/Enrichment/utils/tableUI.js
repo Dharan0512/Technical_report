@@ -186,6 +186,14 @@ const handleStatus = (data) => {
         </>
       );
       break;
+    case "Active":
+      return(
+        <>
+          <span class="status status-green">
+            <small>{data}</small>
+          </span>
+        </>
+      )
     default:
       return <>{data}</>;
   }

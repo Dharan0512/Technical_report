@@ -66,6 +66,7 @@ const notify = (message, type = null) => {
 const ProductViewEnrichmentTable = ({ title }) => {
   const {
     getEnrichmentIdData,
+    getEnrichmentRequestById,
     displayEnrichmentProducts,
     displayEnrichmentProductsList,
     messageSetupAPI,
@@ -82,12 +83,14 @@ const ProductViewEnrichmentTable = ({ title }) => {
     setterPlatformLoader,
     // notification
     sendNotification,
+    skipNotifyEmail,
     getPolPodNotifyAttachment,
     handleReduceElement,
     attachmentedFileCollectionData,
     isPolPodEnable,
     isUpdateProductsGroupingLevelLoading,
     selectedRowsIndex,
+    isSkipLoading,
   } = useEnrichmentContext();
   const {
     platformEmail,
@@ -99,6 +102,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
     status,
     notifiedAt,
     notifiedStatus,
+    skipped,
   } = getEnrichmentIdData;
   const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
@@ -366,6 +370,10 @@ const ProductViewEnrichmentTable = ({ title }) => {
       }
     }
   };
+
+  const handleSkipNotify = ()=>{
+    skipNotifyEmail({mappedId: id,userId:getUserId()})
+  }
   const handleNotify = () => {
     // setTimeout(()=>{
     //   setIsHovered(true)
@@ -447,8 +455,11 @@ const ProductViewEnrichmentTable = ({ title }) => {
 
   useEffect(() => {
     if (showAlert) {
-      notify(alertMsg[0], setColor);
-        displayEnrichmentProducts(id);
+        notify(alertMsg[0], setColor);
+      if(!isSkipLoading && setColor === "green"){
+        getEnrichmentRequestById(id)
+      }
+      displayEnrichmentProducts(id);
     }
   }, [showAlert]);
 
@@ -514,7 +525,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                 </Button>
               ) : hasProjectFullAccess &&
                 notifiedAt === undefined &&
-                notifiedStatus === "Y" ? (
+                notifiedStatus === "Y" && skipped !== "Y" ? (
                 // <Button variant="primary" onClick={() => handleNotify()}>
                 //   Notify 
                 //   {isHover ? (
@@ -537,29 +548,38 @@ const ProductViewEnrichmentTable = ({ title }) => {
                   ) : (
                     <IconBellFilled size={20} />
                   )}
+                  
                   </Button>
-                  <Button variant="danger"{...hoverPropsSkip}>SKIP
-                  {isHoverSkip ? (
-                    <IconBellRingingFilled size={20} />
-                  ) : isHoverSkip ? (
-                    <IconBellRingingFilled size={20} />
-                  ) : (
-                    <IconBellFilled size={20} />
+                  <Button variant="danger"{...hoverPropsSkip} onClick={()=>handleSkipNotify()}>SKIP
+                  {isSkipLoading ? (
+                    <span className="px-1">
+                      <Spinner animation="border" size="sm" />
+                    </span>
+                      ) : isHoverSkip ? (
+                      <IconBellRingingFilled size={20} />
+                      ) : (
+                      <IconBellFilled size={20} />
                   )}
                   </Button>
                 </Card>
-              ) : notifiedAt ? (
+              ) : (notifiedAt || skipped === "Y" ) ? (
                 <Button variant="secondary" disabled>
-                  Notified
+                  {notifiedAt ? "Notified" : "Skipped"}
                   <span className="px-1">
                     <IconChecks size={20} />
                   </span>
                 </Button>
               ) : (
-                <Button variant="secondary" disabled>
-                  Notify
-                  <IconBellFilled size={20} />
-                </Button>
+                 <Card variant="primary" className="d-flex flex-row align-items-center mb-0" >
+                  {/* <h3 className="inline-flex mb-0 pt-1">NOTIFY</h3> */}
+                  <Button variant="primary" disabled onClick={()=>handleNotify()} className="mx-2"
+                    >SEND
+                    <IconBellFilled size={20} />
+                  </Button>
+                  <Button variant="danger"{...hoverPropsSkip} onClick={()=>handleSkipNotify()} disabled>SKIP
+                    <IconBellFilled size={20} />
+                  </Button>
+                </Card>
               )}
             </div>
           </div>

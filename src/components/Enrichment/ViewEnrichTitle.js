@@ -33,6 +33,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
     "ID",
     "SUBJECT",
     "EMAIL TO",
+    "EMAIL CC",
     "SENT",
     "UPDATED AT"
   ]

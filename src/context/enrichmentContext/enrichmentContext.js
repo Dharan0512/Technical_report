@@ -136,6 +136,7 @@ import {
   SEND_NOTIFICATION_ERROR,
   HANDLE_VALUE_CHANGE,
   HANDLE_VALUE_CHANGE_CLEAR,
+  HANDLE_VALUE_CHANGE_REMOVE,
   UPLOAD_ATTACHMENT_BEGIN,
   UPLOAD_ATTACHMENT_PROGRESS,
   UPLOAD_ATTACHMENT_SUCCESS,
@@ -173,6 +174,11 @@ import {
   GET_NOTIFY_DOMAIN_LIST_BEGIN,
   GET_NOTIFY_DOMAIN_LIST,
   GET_NOTIFY_DOMAIN_LIST_ERROR,
+
+  SKIP_NOTIFICATION_BEGIN,
+  SKIP_NOTIFICATION_SUCCESS,
+  SKIP_NOTIFICATION_ERROR
+
 } from "./enrichmentAction";
 
 import enrichmentReducer from "./enrichmentReducer";
@@ -188,6 +194,7 @@ import serverHost from "../globalContext/appContext";
 export const initialState = {
   // main usage for headers,filter columns, edited context reducer
   triggerPageNotFounds: false,
+  isSkipLoading: false,
   viewEnrichmentColumn: {
     id: true,
     projectLeads: true,
@@ -237,7 +244,7 @@ export const initialState = {
   isPlatformListLoading: false,
   isPlatformProductsLoading: false,
   alertMsg: [],
-  platformInformationById: [],
+  platformInformationById: [{authorizedApis:[]}],
   platformDetailsCount: null,
   isProductDetailLoading: false,
   isPlatformGroupLoading: false,
@@ -271,6 +278,7 @@ export const initialState = {
   isAttachmentProgressLoading:false,
   attachmentedFileCollectionData:[],
   emailNotifyQuery:{},
+  emailNotifyQueryOption:{To:[],Cc:[],Bcc:[]},
   isExtractionWithoutLoading: false,
   isExtractionLoading: false,
   isSendNotifyLoading:false,
@@ -298,17 +306,23 @@ const EnrichmentProvider = ({ children }) => {
     */
 
   const handleValueChange = (value,action)=>{
-    // if(action.action === "select-option"){
+    //select-option,pop-value,removed-value,clear
+    if(action.action === "select-option"){
       dispatch({
         type: HANDLE_VALUE_CHANGE,
         payload: {[action.name]: value },
       });
-    // }else if(action.action === "clear"){
-    //   dispatch({
-    //     type: HANDLE_VALUE_CHANGE_CLEAR,
-    //     payload: { [action.name]: value },
-    //   });
-    // }
+    }else if(action.action === "clear"){
+      dispatch({
+        type: HANDLE_VALUE_CHANGE_CLEAR,
+        payload: { [action.name]: action.removedValue },
+      });
+    }else if(action.action === "pop-value" || action.action === "remove-value"){
+      dispatch({
+        type: HANDLE_VALUE_CHANGE_REMOVE,
+        payload: {[action.name]: action.removedValue },
+      });
+    }
   }
 
 
@@ -817,9 +831,11 @@ const EnrichmentProvider = ({ children }) => {
           platformInformation,
         },
       });
-      dispatch({ type: GET_PLATFORM_DETAILS_USING_ID_DONE });
+      // dispatch({ type: GET_PLATFORM_DETAILS_USING_ID_DONE });
     } catch (error) {
       // console.log("error", error);
+    }finally{
+      dispatch({ type: GET_PLATFORM_DETAILS_USING_ID_DONE });
     }
   };
 
@@ -2346,6 +2362,49 @@ const sendNotifyEmailDraft = async (query)=>{
   }
 }
 
+const skipNotifyEmail = async (query)=>{
+    try {
+      dispatch({ type: SKIP_NOTIFICATION_BEGIN,payload: {...state,}});
+
+      const response = await axiosInstance.post(
+        enrichmentApi.skipNotifyEmailAPI(),query,
+      );
+      let data = response.data;
+        dispatch({
+          type: SKIP_NOTIFICATION_SUCCESS,
+          payload: {
+            ...state,
+            data,
+            data,
+          },
+        });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      console.error("report product 0:", error);
+
+      const errorMsg = error.response.data;
+
+      dispatch({
+        type: SKIP_NOTIFICATION_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+}
+
 const getNotifyDomainList = async () => {
   try {
     dispatch({ type: GET_NOTIFY_DOMAIN_LIST_BEGIN,payload: {...state,}});
@@ -2527,6 +2586,7 @@ const getNotifyDomainList = async () => {
       getPolPodNotifyAttachment,
       handleReduceElement,
       sendNotifyEmailDraft,
+      skipNotifyEmail,
       getNotifyDomainList,
       deleteEnrichmentRequest,
       handleEnrichmentFilterChange,
@@ -2603,6 +2663,7 @@ const getNotifyDomainList = async () => {
       getPolPodNotifyAttachment,
       handleReduceElement,
       sendNotifyEmailDraft,
+      skipNotifyEmail,
       getNotifyDomainList,
       deleteEnrichmentRequest,
       handleEnrichmentFilterChange,

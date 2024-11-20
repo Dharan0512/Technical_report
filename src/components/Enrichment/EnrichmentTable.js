@@ -1,15 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Button, Card, Collapse, Table } from "react-bootstrap";
+import { Button, Table } from "react-bootstrap";
 import {
   IconEye,
   IconPlaylistAdd,
 } from "@tabler/icons-react";
-import EnrichmentFilter from "./EnrichmentFilter";
-import CustomColumnModal from "./CustomColumnModal";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import NewEnrichmentForm from "./NewEnrichmentForm";
 import { usePagination } from "../../CustomHooks/usePagination";
-import ScrollBar from "react-perfect-scrollbar";
 import { Link,useLocation } from "react-router-dom";
 import { handleLeads, handleStatus } from "./utils";
 import { useAuthValidator } from "../../utils/validators";
@@ -33,7 +30,6 @@ const EnrichmentTable = () => {
 
   const { hasPermission,hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasPermission("PROJECTS_FULLACCESS");
-  const hasAnyAccess = hasAnyPermission(["PROJECTS_READ", "PROJECTS_FI;;ACCESS"]);
   const [tableData, setTableData] = useState([]);
   const [isDefaultColumn, setDefualtColumn] = useState(true);
   const [isCustomColumn, setCustomColumn] = useState(false);

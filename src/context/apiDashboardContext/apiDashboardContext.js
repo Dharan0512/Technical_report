@@ -99,6 +99,7 @@ import {
     DISPLAY_TOBESTARTETD_REQUEST_LIST_ERROR,
 
     HANDLE_CHART_CONTROL,
+    HANDLE_CHART_CONTROL_CLEAR,
 
     DISPLAY_INPROGRESS_REQUEST_LIST_BEGIN,
     DISPLAY_INPROGRESS_REQUEST_LIST_SUCCESS,
@@ -258,17 +259,25 @@ const ApiDashboardProvider = ({ children }) => {
     });
   }
 
-  const handleDashboardListQueryClear = ()=>{
-     dispatch({
-        type: HANDLE_FILTER_ALL_CLEAR
-      });
-  }
+  // const handleAPIDashboardQueryClear = ()=>{
+  //    dispatch({
+  //       type: HANDLE_FILTER_ALL_CLEAR
+  //     });
+  // }
 
   const handleChartVisible = (value)=>{
     dispatch({
       type: HANDLE_CHART_CONTROL,
       payload: { chartIsVisable: value }
     });
+  }
+
+  const handleChartVisibleClear = ()=>{
+    dispatch({
+      type: HANDLE_CHART_CONTROL_CLEAR,
+      payload: { chartIsVisable: false }
+    });
+
   }
 
   const handleApiDashboardQueryClear = ()=>{
@@ -1342,6 +1351,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
         getBackLogOnboardingByProducts,
         getBackLogEnrichmentPlatformChart,
         handleChartVisible,
+        handleChartVisibleClear,
         handleAPIDashboardListChange,
         handleDashboardListQueryFiller,
     }),[
@@ -1383,6 +1393,7 @@ const getAllNewRequestAPIList = async (query={},range)=>{
         getBackLogOnboardingByProducts,
         getBackLogEnrichmentPlatformChart,
         handleChartVisible,
+        handleChartVisibleClear,
         handleAPIDashboardListChange,
         handleDashboardListQueryFiller,
     ])

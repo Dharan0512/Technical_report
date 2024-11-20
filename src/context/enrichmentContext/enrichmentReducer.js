@@ -171,6 +171,7 @@ import {
 
   HANDLE_VALUE_CHANGE,
   HANDLE_VALUE_CHANGE_CLEAR,
+  HANDLE_VALUE_CHANGE_REMOVE,
 
   UPLOAD_ATTACHMENT_BEGIN,
   UPLOAD_ATTACHMENT_PROGRESS,
@@ -211,7 +212,11 @@ import {
 
   GET_NOTIFY_DOMAIN_LIST_BEGIN,
   GET_NOTIFY_DOMAIN_LIST,
-  GET_NOTIFY_DOMAIN_LIST_ERROR
+  GET_NOTIFY_DOMAIN_LIST_ERROR,
+
+  SKIP_NOTIFICATION_BEGIN,
+  SKIP_NOTIFICATION_SUCCESS,
+  SKIP_NOTIFICATION_ERROR
 
 } from "./enrichmentAction";
 
@@ -219,15 +224,89 @@ const enrichmentReducer = (state, action) => {
   // get all roadmaps details
 
   if(action.type === HANDLE_VALUE_CHANGE){
-    const key = Object.keys(action.payload)
-    const value = action.payload[key]
-    return{
-      ...state,
-      emailNotifyQuery:{
-        ...state.emailNotifyQuery,
-        [key]:value
-      }
+    const key = Object.keys(action.payload)[0];
+    const value = action.payload[key].value;
+    const label = action.payload[key].label;
+
+    // return{
+    //   ...state,
+    //   emailNotifyQuery:{
+    //     ...state.emailNotifyQuery,
+    //     [key]:[...(Array.isArray(state.emailNotifyQuery[key])? state.emailNotifyQuery[key]: []),value]
+    //   },
+    //   emailNotifyQueryOption:{
+    //     ...state.emailNotifyQueryOption,
+    //     [key]:[
+    //       ...(Array.isArray(state.emailNotifyQueryOption[key]) ? state.emailNotifyQueryOption[key] : []),
+    //       { label, value }
+    //     ]
+    //   }
+    // }
+        // Check if the value already exists in emailNotifyQuery
+    const existingEmails = Array.isArray(state.emailNotifyQuery[key])
+      ? state.emailNotifyQuery[key]
+      : [];
+
+    if (!existingEmails.includes(value)) {
+      return {
+        ...state,
+        // Update emailNotifyQuery with the new value if it's not a duplicate
+        emailNotifyQuery: {
+          ...state.emailNotifyQuery,
+          [key]: [...existingEmails, value]
+        },
+        // Update emailNotifyQueryOption with the new object if it's not a duplicate
+        emailNotifyQueryOption: {
+          ...state.emailNotifyQueryOption,
+          [key]: [
+            ...(Array.isArray(state.emailNotifyQueryOption[key]) ? state.emailNotifyQueryOption[key] : []),
+            { label, value }
+          ]
+        }
+      };
+    } else {
+      // If the value already exists, return the unchanged state
+      return state;
     }
+  }
+
+  if(action.type === HANDLE_VALUE_CHANGE_REMOVE){
+    const key = Object.keys(action.payload)[0];
+    const removedValue = action.payload[key];
+
+    return {
+      ...state,
+      // Remove the value from emailNotifyQuery
+      emailNotifyQuery: {
+        ...state.emailNotifyQuery,
+        [key]: Array.isArray(state.emailNotifyQuery[key])
+          ? state.emailNotifyQuery[key].filter((item) => item !== removedValue?.value)
+          : []
+      },
+      // Remove the corresponding object from emailNotifyQueryOption
+      emailNotifyQueryOption: {
+        ...state.emailNotifyQueryOption,
+        [key]: Array.isArray(state.emailNotifyQueryOption[key])
+          ? state.emailNotifyQueryOption[key].filter((item) => item !== removedValue)
+          : []
+      }
+    };
+  
+  }
+
+  if(action.type === HANDLE_VALUE_CHANGE_CLEAR){
+    const key = Object.keys(action.payload)[0];
+    const removedValue = action.payload[key];
+
+    return {
+      ...state,
+      emailNotifyQuery: {
+        ...state.emailNotifyQuery,
+        [key]:  []
+      },
+      emailNotifyQueryOption: {...state.emailNotifyQueryOption,
+        [key]: []} 
+    };
   }
 
   if(action.type === GET_NOTIFY_DOMAIN_LIST_BEGIN){
@@ -1471,6 +1550,35 @@ const enrichmentReducer = (state, action) => {
       isLoading: false,
     }
   }
+
+  if(action.type === SKIP_NOTIFICATION_BEGIN){
+    return{
+      ...state,
+      showAlert: false,
+      isSkipLoading: true,
+    }
+  }
+
+  if(action.type === SKIP_NOTIFICATION_SUCCESS){
+    return{
+      ...state,
+      showAlert: true,
+      isSkipLoading: false,
+      setColor: "green",
+      alertMsg: [action.payload.data]
+    }
+  }
+
+  if(action.type === SKIP_NOTIFICATION_ERROR){
+    return{
+      ...state,
+      showAlert: true,
+      isSkipLoading: false,
+      setColor: "red",
+      alertMsg: action.payload.errorMsg
+    }
+  }
+
   if(action.type===SEND_NOTIFICATION_BEGIN){
     return{
       ...state,

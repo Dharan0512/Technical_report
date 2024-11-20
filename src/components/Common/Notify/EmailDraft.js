@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { memo, useEffect, useState } from "react";
 import {
   Modal,
   Button,
@@ -33,6 +33,8 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import ModalHeader from "../Modal/ModalHeader";
 import { getUserId } from "../utils/localStorage";
+import MultiSelectCreatable from "../FormFields/MultiSelectCreatable";
+import { getArrayToString } from "../utils";
 // import DomainModal from "./DomainModal";
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
@@ -59,6 +61,7 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
     isNotifyModalOpen,
     handleReduceElement,
     emailNotifyQuery,
+    emailNotifyQueryOption,
     isPolPodEnable,
     sendNotifyEmailDraft,
     showAlert,
@@ -80,9 +83,9 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
   // notification
   const [sendNotificationQuery, setSendNotificationQuery] = useState({
     mappedId: id,
-    emailTo: emailNotifyQuery?.To,
-    emailCc: emailNotifyQuery?.Cc,
-    emailBcc: emailNotifyQuery?.Bcc,
+    emailTo: getArrayToString(emailNotifyQuery?.To),
+    emailCc: getArrayToString(emailNotifyQuery?.Cc),
+    emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
     subject: `${customerName} - Enrichment Completed for ${platformName}!`,
     attachments: null,
     userId: getUserId(),
@@ -100,7 +103,9 @@ const domains = [
 const domainPattern = domains.map(domain => domain).join("|");
 
 // Create the final email regex
-const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domainPattern}))(?:,[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domainPattern}))*$`);
+const emailRegex1 = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domainPattern}))(?:,[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domainPattern}))*$`);
+const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$`)
+// const emailRegex =  new RegExp(`^(?![-A-Za-z0-9])(?=[A-Za-z0-9-]{1,})(?!.*[/?><|\\[\\]\\\\]).{2,}$`)
 
   // start
   const [imageSrc, setImageSrc] = useState(null);
@@ -127,7 +132,6 @@ const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domai
 }
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files);
-    console.log("event change",event.target.files)
   };
 
   const handleAttachments = async () => {
@@ -154,42 +158,11 @@ const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domai
     setSelectedFile(null);
   };
 
-  const handleChange = (e) => {
-    const name = e.target.name;
-    let value = e.target.value;
+  const handleChange = (e,action) => {
+    const name = action.name;
+    let value = e;
 
-    handleValueChange(value.toLowerCase(), { name: name });
-    // if(emailRegex.test(value.trim())){
-    //   switch (name) {
-    //     case "To":
-    //       setEmailTo(true); 
-    //       break;
-    //     case "Cc":
-    //       setEmailCc(true);
-    //       break;
-    //     case "Bcc":
-    //       setEmailBcc(true);
-    //       break;
-    //     default:
-    //       break;
-    //   }
-    // }else{
-    //   switch (name) {
-    //     case "To":
-    //       setEmailTo(false); 
-    //       break;
-    //     case "Cc":
-    //       setEmailCc(false);
-    //       break;
-    //     case "Bcc":
-    //       setEmailBcc(false);
-    //       break;
-    //     default:
-    //       break;
-    //   }
-    //   // console.log("why invalid",value,emailRegex.test(value.trim()))
-    // }
-
+    handleValueChange(value, { ...action, name: name });
   };
 
   const handleFileExtensionIcon = (extension) => {
@@ -266,6 +239,7 @@ const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domai
       notify("A recipient address is required", "red");
       return;
     }else {
+      // console.log("sendNotificationQuery",sendNotificationQuery)
       sendNotifyEmailDraft(sendNotificationQuery);
     }
   };
@@ -285,15 +259,12 @@ const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domai
     if (emailNotifyQuery) {
       setSendNotificationQuery((prevState) => ({
         ...prevState,
-        emailTo: emailNotifyQuery?.To,
-        emailCc: emailNotifyQuery?.Cc,
-        emailBcc: emailNotifyQuery?.Bcc,
+        emailTo: getArrayToString(emailNotifyQuery?.To),
+        emailCc: getArrayToString(emailNotifyQuery?.Cc),
+        emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
       }));
     }
-    if (Object.keys(emailNotifyQuery).length === 0) {
-      handleValueChange(platformEmail, { name: "To" });
-      handleValueChange(`${representativeEmail},ho.api-ecommerce@cma-cgm.com,mdr.api-ecommerce@cma-cgm.com`, { name: "Cc" });
-    }
+
 
     if (!isSendNotifyLoading && showAlert) {
       if (setColor === "green") {
@@ -308,6 +279,21 @@ const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domai
     emailNotifyQuery,
     showAlert,
   ]);
+
+
+  useEffect(()=>{
+    if (Object.keys(emailNotifyQuery).length === 0) {
+      if(platformEmail){
+        handleValueChange({label: platformEmail, value: platformEmail},{action:"select-option",name:"To"});
+      }
+      if(representativeEmail){
+        handleValueChange({label: representativeEmail, value: representativeEmail},{action:"select-option",name:"Cc"});
+      }
+      // handleValueChange({label: `ho.api-ecommerce@cma-cgm.com`, value: `ho.api-ecommerce@cma-cgm.com` },{action:"select-option",name:"Cc"});
+      handleChange({label: `ho.api-ecommerce@cma-cgm.com`, value: `ho.api-ecommerce@cma-cgm.com` },{action:"select-option",name:"Cc"})
+    }
+  },[])
+
   return (
     <>
       {handleModal && (
@@ -527,28 +513,14 @@ const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domai
                   </div>
                     </Col>
                     <Col xs={10}>
-                  <CustomTextArea
-                    name={"To"}
-                    handleChange={handleChange}
-                    data={`${emailNotifyQuery?.To}`}
-                    defaultValue={platformEmail}
-                    actAs={emailNotifyQuery?.To?.length>51?"textarea":"input"}
-                    // validated={Boolean(emailNotifyQuery?.To)}
-                    validated={emailRegex.test(emailNotifyQuery?.To)}
-                    />
-                    {/* <EmailHighlightInput
+                    <MultiSelectCreatable 
+                      defaultValue={emailNotifyQueryOption?.To.length>0 ?emailNotifyQueryOption?.To:null}
+                      validated={emailRegex.test(getArrayToString(emailNotifyQuery?.To)) && emailNotifyQuery?.To?.length > 0}
+                      handleChange={handleChange}
                       name={"To"}
-                    handleChange={handleChange}
-                    data={emailNotifyQuery?.To}
-                    defaultValue={platformEmail}
-                    actAs={emailNotifyQuery?.To?.length>51?"textarea":"input"}
-                    /> */}
-                    </Col>
-                    {/* <Col xs={1} className="mt-2">
-                      <IconZoomInArea stroke={2} color="#04246A" cursor={"pointer"} onClick={()=>setHandleDomainModal(true)}/>
-                    </Col> */}
+                    />
+                    </Col> 
                   </Row>
-                  {/* <CustomTextArea name={"To"} handleChange={handleChange} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
                   <Row>
                   <Col xs={1}>
                   <div className="mt-2">
@@ -556,14 +528,13 @@ const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domai
                   </div>
                     </Col>
                     <Col xs={10}>
-                  <CustomTextArea
-                    name={"Cc"}
-                    handleChange={handleChange}
-                    data={`${emailNotifyQuery?.Cc}`}
-                    defaultValue={representativeEmail}
-                    actAs={emailNotifyQuery?.Cc?.length>51?"textarea":"input"}
-                    validated={emailRegex.test(emailNotifyQuery?.Cc)}
-                  />
+                    <MultiSelectCreatable 
+                      // defaultValue={emailNotifyQuery?.Cc ? {value:emailNotifyQuery?.Cc,label:emailNotifyQuery?.Cc} : null}
+                      defaultValue={emailNotifyQueryOption?.Cc.length>0 ? emailNotifyQueryOption?.Cc :null}
+                      validated={emailRegex.test(getArrayToString(emailNotifyQuery?.Cc)) && emailNotifyQuery?.Cc?.length > 0}
+                      handleChange={handleChange}
+                      name={"Cc"}
+                    />
                     </Col>
                   </Row>
                   {/* <CustomTextArea name={"CC"} handleChange={handleChange} data={["dharan@gmail.com","joy@gmail.com"]}/> */}
@@ -574,15 +545,13 @@ const emailRegex = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domai
                   </div>
                     </Col>
                     <Col xs={10}>
-                  <CustomTextArea
-                    name={"Bcc"}
-                    handleChange={handleChange}
-                    data={emailNotifyQuery?.Bcc}
-                    actAs={emailNotifyQuery?.Bcc?.length>51?"textarea":"input"}
-                    // validated={Boolean(emailNotifyQuery?.Bcc) || emailBcc}
-                    validated={Boolean(emailNotifyQuery?.Bcc) || emailRegex.test(emailNotifyQuery?.Bcc) || null}
-
-                  />
+                    <MultiSelectCreatable 
+                      // defaultValue={emailNotifyQuery?.Bcc ? {value:emailNotifyQuery?.Bcc,label:emailNotifyQuery?.Bcc} : null}
+                      defaultValue={emailNotifyQueryOption?.Bcc.length>0 ? emailNotifyQueryOption?.Bcc:null}
+                      validated={Boolean(emailNotifyQuery?.Bcc) && emailRegex.test(getArrayToString(emailNotifyQuery?.Bcc)) && emailNotifyQuery?.Bcc?.length > 0 || null}
+                      handleChange={handleChange}
+                      name={"Bcc"}
+                    />
                     </Col>
                   </Row>
                   {/* <CustomTextArea name={"BCC"} handleChange={handleChange} data={["dharan@gmail.com","joy@gmail.com"]}/> */}

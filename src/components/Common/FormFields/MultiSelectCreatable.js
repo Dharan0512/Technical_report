@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
+import { IconCircleDashedCheck, IconCircleDashedX } from '@tabler/icons-react';
+import React, { useEffect, useState } from 'react';
 import Select from 'react-select/creatable';
+import {components} from "react-select"
+import styled from 'styled-components';
 
-const MultiSelectCreatable = () => {
-  const [selectedOptions, setSelectedOptions] = useState([]);
+const MultiSelectCreatable = ({name,defaultValue,validated,readOnly=false,handleChange}) => {
+  const [selectedOptions, setSelectedOptions] = useState(defaultValue);
   
   // Predefined options
   const options = [
@@ -12,26 +15,33 @@ const MultiSelectCreatable = () => {
   ];
 
   // Handle selection change
-  const handleChange = (newSelectedOptions) => {
-    setSelectedOptions(newSelectedOptions);
+  const handleChanges = (value,action) => {
+    setSelectedOptions(value);
   };
 
   // Handle creation of new options
   const handleCreateOption = (inputValue) => {
-    const newOption = { label: inputValue, value: inputValue.toLowerCase().replace(/\s+/g, '') };
-    setSelectedOptions([...selectedOptions, newOption]);
+    // const newOption = { label: inputValue, value: inputValue.toLowerCase().replace(/\s+/g, ''), name:name };
+    const newOption = { label: inputValue, value: inputValue};
+    setSelectedOptions(prevSelectedOptions => [
+    ...(prevSelectedOptions || []), // Use empty array if selectedOptions is null
+    newOption
+  ]);
+    handleChange(newOption,{action:"select-option",name:name})
   };
+
   const handleStyles = {
      control: (base, state) => ({
       ...base,
       border: 'none', // Remove the default border
-      borderBottom: '2px solid #ccc', // Add only bottom border
+      borderBottom: '1px solid black', // Add only bottom border
+      borderRadius: '0px',
       boxShadow: 'none', // Remove the box-shadow for focus state
       '&:hover': {
-        borderBottom: '2px solid #ccc', // Keep the bottom border on hover
+        borderBottom: '1px solid black', // Keep the bottom border on hover
       },
       '&:focus': {
-        borderBottom: '2px solid #ccc', // Keep the bottom border when focused
+        borderBottom: '1px solid black', // Keep the bottom border when focused
         outline: 'none', // Remove the default outline
       },
     }),
@@ -57,19 +67,67 @@ const MultiSelectCreatable = () => {
     }),
   }
 
+  const CustomNoOptionsMessage = (props) => {
   return (
+    <components.NoOptionsMessage {...props}>
+      <span>Already exists</span>
+    </components.NoOptionsMessage>
+  );
+};
+useEffect(()=>{
+  setSelectedOptions(defaultValue)
+},[defaultValue])
+  return (
+    <>
+    <Wrapper>
     <div>
       <Select
         isMulti
         value={selectedOptions}
-        onChange={handleChange}
+        defaultValue={defaultValue}
+        name={name}
+        onChange={(value,action)=>handleChange(value,{...action,name: name})}
         onCreateOption={handleCreateOption} // Function to handle new option creation
-        options={options}
-        placeholder="Type and press Enter to create new option"
+        // defaultValue={[{value:"id",label:"id"}]}
+        placeholder=""
         styles={handleStyles}
+        components={{ DropdownIndicator: ()=> null, IndicatorSeparator: null,
+          Menu: (props)=>{return props.selectProps.inputValue ? <components.Menu {...props} />: null}, NoOptionsMessage:CustomNoOptionsMessage}}
+        isDisabled={readOnly}
+        options={[]}
       />
     </div>
+    <div className='icons'>
+      <i>
+        {validated && 
+          <IconCircleDashedCheck size={20} stroke={2} color="green"/>
+        }
+      </i>
+      <i>
+        {validated !== null && !validated  &&
+        <IconCircleDashedX size={20} stroke={2} color='red'/> 
+        }
+      </i> 
+    </div>
+    </Wrapper>
+    </>
   );
 };
+
+const Wrapper = styled.div`
+
+.icons {
+  position: absolute;
+  right: 13%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -30px;
+  transition: all .25s ease;
+}
+`;
 
 export default MultiSelectCreatable;

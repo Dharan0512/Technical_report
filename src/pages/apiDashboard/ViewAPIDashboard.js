@@ -118,7 +118,8 @@ const ViewAPIDashboard = () => {
   getBackLogByProducts,
   getBackLogOnboardingByProducts,
   getBackLogEnrichmentPlatformChart,
-  handleChartVisible
+  handleChartVisible,
+  handleChartVisibleClear
 } = useApiDashboardContext(); 
 const {teamsFilter,productsFilter,categoryFilter,segmentFilter} = useApiDashboardFilter("API");
   const newDate = new Date()
@@ -556,6 +557,8 @@ function convertArrayToObject(array) {
   }, [yearSelectOption]);
 
   useEffect(()=>{
+    handleApiDashboardQueryClear()
+    handleChartVisibleClear()
     const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
     const filteredOptions = monthFilterOptions.filter(
       (option) => parseInt(option.value) <= currentMonth
@@ -594,36 +597,37 @@ function convertArrayToObject(array) {
   },[])
 
     useEffect(()=>{
-      getAllNewRequestAPICount( params || apiDashboardFilterQuery)
+      console.log("handleAPIDashboard",apiDashboardFilterQuery,params)
+      getAllNewRequestAPICount( params )
       // getAllNewRequestList()
-      getAllCompletedCount(params || apiDashboardFilterQuery)
+      getAllCompletedCount(params )
       if(typeSelectOption){
-        getAllTATCount(params || apiDashboardFilterQuery)
+        getAllTATCount(params )
       }
-      getAllBackLogRequestCount(params || apiDashboardFilterQuery)
-      getToBeStartedCount(params || apiDashboardFilterQuery)
-      getTotalDocumentCount(params || apiDashboardFilterQuery)
-      getTotalCustomerCount(params || apiDashboardFilterQuery)
-      getTotalEnrichmentPlatformCount(params || apiDashboardFilterQuery)
-      getAllNewRequestMonthlyWiseRequestCount(params || apiDashboardFilterQuery)
-      getAllCompletedMonthlyWiseRequestCount(params || apiDashboardFilterQuery)
+      getAllBackLogRequestCount(params )
+      getToBeStartedCount(params )
+      getTotalDocumentCount(params )
+      getTotalCustomerCount(params )
+      getTotalEnrichmentPlatformCount(params )
+      getAllNewRequestMonthlyWiseRequestCount(params )
+      getAllCompletedMonthlyWiseRequestCount(params )
 
-      getInProgressCount(params || apiDashboardFilterQuery)
-      getBlockedCount(params || apiDashboardFilterQuery)
-      getCancelledCount(params || apiDashboardFilterQuery)
+      getInProgressCount(params )
+      getBlockedCount(params)
+      getCancelledCount(params)
 
         
       if(typeSelectOption?.value === "Onboarding"){
-        getBackLogByProducts(params || apiDashboardFilterQuery)
-        getBackLogOnboardingByProducts(params || apiDashboardFilterQuery)
+        getBackLogByProducts(params)
+        getBackLogOnboardingByProducts(params)
       }
 
       //enrichment
       if(typeSelectOption?.value === "Enrichment"){
-        getLoaByScopePIEChart(params || apiDashboardFilterQuery)
-        getEnrichmentByLayerPIEChart(params || apiDashboardFilterQuery)
-        getEnrichmentByTeamPIEChart(params || apiDashboardFilterQuery)
-        getBackLogEnrichmentPlatformChart(params || apiDashboardFilterQuery)
+        getLoaByScopePIEChart(params)
+        getEnrichmentByLayerPIEChart(params)
+        getEnrichmentByTeamPIEChart(params)
+        getBackLogEnrichmentPlatformChart(params)
       }
     },[])
 

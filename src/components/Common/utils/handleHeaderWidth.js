@@ -282,5 +282,19 @@ export function handleHeaderWidth(data,tableType){
                     return {"width": "7%"} 
             }
         }
+        case "Enrichment_Platform_Products":{
+            switch (data) {
+                case "NAME":
+                    return {"width": "20%"} 
+                case "AP CODE": 
+                    return {"width": "15%"} 
+                case "EMAIL":
+                    return {"width": "15%"} 
+                case "STATUS":
+                    return {"width": "10%"} 
+                case "":
+                    return {"width": "5%"} 
+            }
+        }
        }
     }

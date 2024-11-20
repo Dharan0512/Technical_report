@@ -17,7 +17,6 @@ import {
   IconAlertTriangleFilled,
   IconInfoCircleFilled,
   IconCircleCheckFilled,
-  IconClipboard,
 } from "@tabler/icons-react";
 import Select from "react-select";
 
@@ -32,6 +31,8 @@ import SkeletonLoading from "../Common/SkeletonLoading";
 import { getUserId } from "../Common/utils/localStorage";
 import { REDIRECTDOMAIN } from "../../context/globalContext/redirectContext";
 import { PartnerFormField } from "../Common/FormFields";
+import TableHead from "../Common/Tables/TableHead";
+import { handleStatus } from "./utils";
 const currentDomain = REDIRECTDOMAIN;
 const NewEnrichmentForm = ({ onClose }) => {
   const {
@@ -100,6 +101,7 @@ const NewEnrichmentForm = ({ onClose }) => {
 
   // handle radio
   const [selectedPlatform, setSelectedPlatform] = useState(null);
+  const [loadingRows, setLoadingRows] = useState({});
   const [expandedRow, setExpandedRow] = useState(null);
 
   // step 2
@@ -153,16 +155,35 @@ const NewEnrichmentForm = ({ onClose }) => {
     setValidated((prevState) => ({ ...prevState, [stateName]: value }));
   };
   const handleRowClick = (index) => {
+    // same row clicks return null, using to uncheck the view products
     setExpandedRow(expandedRow === index ? null : index);
+    console.log("handleRowClick: current Index",index,"selected index",expandedRow)
   };
 
   const handleCloseModal = () => {
     setExisitingFormModal(false);
   };
 
-  const handleViewEnrichmentPartners = (e, index) => {
-    displayPlatformDetailsById(e.target.id);
-    handleRowClick(index);
+  const handleViewEnrichmentPartners = async (e, index,id) => {
+    try {
+    // setViewPlatformProductsState(true)
+    setLoadingRows((prev) => ({ ...prev, [index]: true }));
+    await displayPlatformDetailsById(e.target.id); //wait until get  the platform information
+    // handleRowClick(index); // --> setExpandRow
+    setViewPlatformProductsState(true)
+    setExpandedRow(index)
+    // if(expandedRow === index){
+    setSelectedPlatform(id);
+    console.log("platformProductDetails",platformInformationById,id,index,selectedPlatform)
+      // setTimeout(() => {
+      //   handleObjChange("platformProductDetails", platformInformationById);
+      // }, 1000);
+      setLoadingRows((prev) => ({ ...prev, [index]: false }))
+    } catch (error) {
+      console.error("Error Fetching platform products details in new Enrichment form",error)
+      // setViewPlatformProductsState(false)
+      setLoadingRows((prev) => ({ ...prev, [index]: false }));
+    }
   };
 
   const ITEMS_PER_PAGE = 5;
@@ -299,7 +320,7 @@ const NewEnrichmentForm = ({ onClose }) => {
         setStepCount((prev) => {
           return prev + 1;
         });
-      } else if (mandatoryFieldsFilled2 && stepCount == 1) {
+      } else if (mandatoryFieldsFilled2 && stepCount == 1 && expandedRow !== null) {
         setStepCount((prev) => {
           return prev + 1;
         });
@@ -496,21 +517,21 @@ const NewEnrichmentForm = ({ onClose }) => {
           break;
           // BUG:
         case "platformProductDetails": {
-          const getProjectLead = newValue.authorizedApis.map(
+          const getProjectLead = newValue.authorizedApis?.map(
             (item) => item.projectLead
           );
-          const projectLeadValues = getProjectLead.join(",");
+          const projectLeadValues = getProjectLead?.join(",");
           updateFormData({
             platform: {
               // name: newValue.name,
               // name: platformName.label.match(/^.+?(?=\s\()/)[0],
-              name: platformName.label,
+              name: platformName?.label,
               products: authorizedApi,
               apCode: newValue.applicativePartnerCode,
               // bpCode: newValue.businessPartnerCode, 
               bpCode: platformBPCode,
               email:
-                newValue.contacts.length > 0 ? newValue.contacts[0].email : "",
+                newValue?.contacts?.length > 0 ? newValue?.contacts[0].email : "",
               clientCockpitId: newValue.id,
             },
             projectTeamDetails: {
@@ -733,6 +754,13 @@ const NewEnrichmentForm = ({ onClose }) => {
   useEffect(()=>{
     setAuthorizedApi(authorizedList)    
   },[authorizedList])
+  useEffect(() => {
+  if (platformInformationById) {
+    // Call handleObjChange when platformInformationById has the required data
+    handleObjChange("platformProductDetails", platformInformationById);
+    console.log("Updated platformProductDetails with", platformInformationById);
+  }
+}, [platformInformationById]);
   return (
     <>
       <Modal
@@ -1132,35 +1160,6 @@ const NewEnrichmentForm = ({ onClose }) => {
                   )}
                   {selectedPlatformOption?.value === "bpcode" && (
                     <Col>
-                      {/* <InputGroup className="mb-3"> */}
-                      {/* <Form.Control
-                        as={"input"}
-                        className="form-inputbox"
-                        id="bpcode"
-                        placeholder="Type or Paste here"
-                        name="platformBpcode"
-                        type="string"
-                        value={inputBPCodeValue}
-                        onChange={(e)=>handlePlatformBPInputChange(e)}
-                        ref={inputRef}
-                      /> */}
-                      {/* <div className="input-group-append">
-                        <span
-                        className="input-group-text"
-                        onClick={searchPlatformBPCode}
-                        >
-                        <IconSearch/>
-                        </span>
-                      </div>
-                      <div className="input-group-append">
-                        <span
-                        className="input-group-text"
-                        onClick={handlePaste}
-                        >
-                        <IconClipboard />
-                        </span>
-                      </div> */}
-                      {/* </InputGroup> */}
                       <Select
                         onChange={(newValue, type) =>
                           handleObjChange("platformBPCode", newValue, type)
@@ -1209,16 +1208,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                   {isExistingFormModal && noProducts === false && (
                     <div>
                       <Table className="table-vcenter mt-3">
-                        <thead>
-                          <tr>
-                            <th></th>
-                            <th>NAME</th>
-                            <th>AP Code</th>
-                            <th>Email</th>
-                            <th>Status</th>
-                            <th></th>
-                          </tr>
-                        </thead>
+                        <TableHead props={["","NAME","AP CODE","EMAIL","STATUS",""]}  tableType={"Enrichment_Platform_Products"}/>
                         <tbody>
                           {currentItems.map((platform, index) => (
                             <React.Fragment key={`platform-${index}`}>
@@ -1232,55 +1222,47 @@ const NewEnrichmentForm = ({ onClose }) => {
                                   )
                                 }
                               >
-                                <td>
+                                <td className="text-center">
                                   <input
                                     type="radio"
                                     name={platform.name}
                                     id={platform.id}
                                     value={platform.id}
-                                    checked={selectedPlatform === platform.id}
-                                    onChange={
-                                      (e) =>
-                                        handleRadioAndEnrichmentSelect(
-                                          e,
-                                          index,
-                                          platform.id
-                                        )
-                                      // setSelectedPlatform(platform.id)
-                                    }
+                                    checked={ selectedPlatform === platform.id && expandedRow === index }
+                                    disabled={loadingRows[index]}
                                   />
                                 </td>
-                                <td>{platform.name}</td>
-                                <td>
+                                <td className="text-center">{platform.name}</td>
+                                <td className="text-center">
                                   {platform.applicativePartnerCode
                                     ? platform.applicativePartnerCode
                                     : "-"}
                                 </td>
                                 {platform.contacts.length > 0 ? (
-                                  <td>
+                                  <td className="text-center">
                                     {handleCheckPlatformDetails(
                                       platform.contacts
                                     )}
                                   </td>
                                 ) : (
-                                  <td>-</td>
+                                  <td className="text-center">-</td>
                                 )}
-                                <td>{platform.status}</td>
+                                <td className="text-center">{handleStatus(platform?.status)}</td>
                                 <td>
                                   <Button
                                     id={platform.id}
                                     className="btn btn-primary btn-sm"
                                     onClick={(e) =>
-                                      handleViewEnrichmentPartners(e, index)
+                                      handleViewEnrichmentPartners(e, index, platform.id)
                                     }
                                   >
                                     View Products
                                   </Button>
                                 </td>
                               </tr>
-                              {viewPlatformProductsState &&
-                                isProductDetailLoading &&
-                                expandedRow === index && (
+                              {viewPlatformProductsState && loadingRows[index] &&
+                                isProductDetailLoading &&(
+                                // expandedRow === index && (
                                   // <div className="d-flex">
                                   <tr key={`expanded_platform-${index}`}>
                                     <td colSpan="6">
@@ -1297,7 +1279,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                                   // </div>
                                 )}
 
-                              {viewPlatformProductsState &&
+                              {viewPlatformProductsState  && !loadingRows[index] && 
                                 !isProductDetailLoading &&
                                 expandedRow === index && (
                                   <tr

@@ -587,6 +587,7 @@ function objectToQueryString(obj) {
   }, [yearSelectOption]);
   //calling the apis
   useEffect(() => {
+    handleDashboardQueryClear();
     const currentMonth = new Date().getMonth() + 1; // getMonth() is zero-indexed
     const filteredOptions = monthFilterOptions.filter(
       (option) => parseInt(option.value) <= currentMonth
@@ -607,22 +608,22 @@ function objectToQueryString(obj) {
 
   //passing param in api?
   useEffect(() => {
-    getAllBacklogCount(params || dashboardFilterQuery);
-    getAllToBeStartedCount(params || dashboardFilterQuery);
-    getAllInProgressCount(params || dashboardFilterQuery);
-    getAllCancelledCount(params || dashboardFilterQuery);
-    getAllBlockedCount(params || dashboardFilterQuery);
-    getAllNoUpdateCount(params || dashboardFilterQuery);
-    getAllNewRequestCount(params || dashboardFilterQuery);
-    getAllUpcomingDeliveriesCount(params || dashboardFilterQuery);
-    getAllDeployedCount(params || dashboardFilterQuery);
-    getBacklogMilestoneWise(params || dashboardFilterQuery);
-    getBacklogProductWiseCount(params || dashboardFilterQuery);
-    getNewProjectsMonthWise(params || dashboardFilterQuery);
-    getDeployedProjectsMonthWise(params || dashboardFilterQuery);
+    getAllBacklogCount(params);
+    getAllToBeStartedCount(params);
+    getAllInProgressCount(params);
+    getAllCancelledCount(params);
+    getAllBlockedCount(params);
+    getAllNoUpdateCount(params);
+    getAllNewRequestCount(params );
+    getAllUpcomingDeliveriesCount(params);
+    getAllDeployedCount(params);
+    getBacklogMilestoneWise(params);
+    getBacklogProductWiseCount(params);
+    getNewProjectsMonthWise(params );
+    getDeployedProjectsMonthWise(params);
     // getDeployedProjectsList(dashboardFilterQuery);
     // getUpcomingDeliveriesList(dashboardFilterQuery);
-    getAllInUATCount(params || dashboardFilterQuery);
+    getAllInUATCount(params);
     // }, [dashboardFilterQuery]);
   }, []);
 
@@ -827,7 +828,7 @@ function objectToQueryString(obj) {
                     Monthly Progression - New Requests
                   </h3>
                   <LineChart
-                    apiUrl={() => getNewProjectsMonthWise(dashboardFilterQuery)}
+                    apiUrl={() => getNewProjectsMonthWise(params)}
                     Xaxis={newProjectsChartX}
                     Yaxis={newProjectsChartY}
                     loader={newProjectsChartLoading}
@@ -908,7 +909,7 @@ function objectToQueryString(obj) {
                 </div>
                 <LineChart
                   apiUrl={() =>
-                    getDeployedProjectsMonthWise(dashboardFilterQuery)
+                    getDeployedProjectsMonthWise(params)
                   }
                   Xaxis={deployedChartX}
                   Yaxis={deployedChartY}
@@ -1222,7 +1223,7 @@ function objectToQueryString(obj) {
               </div>
 
               <ColumnChart
-                apiUrl={() => getBacklogProductWiseCount(dashboardFilterQuery)}
+                apiUrl={() => getBacklogProductWiseCount(params)}
                 Xaxis={byProductChartX}
                 Yaxis={byProductChartY}
                 fileName={`BacklogProjectsbyProducts_${getTodayDate}`}
@@ -1249,7 +1250,7 @@ function objectToQueryString(obj) {
                 </h3>
               </div>
               <ColumnChart
-                apiUrl={() => getBacklogMilestoneWise(dashboardFilterQuery)}
+                apiUrl={() => getBacklogMilestoneWise(params)}
                 Xaxis={byMilestoneChartX}
                 Yaxis={byMilestoneChartY}
                 fileName={`BacklogProjectsbyMilestones_${getTodayDate}`}

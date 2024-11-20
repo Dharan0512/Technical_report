@@ -110,6 +110,9 @@ export const enrichmentApi = {
     sendNotifyDraftAPI:()=>{
       return `/api/apienrichment/notify/send`
     },
+    skipNotifyEmailAPI: ()=>{
+      return `/api/apienrichment/notify/skip`
+    },
     getNotifyDomainListAPI:()=>{
       return `/api/apienrichment/notify/domains`
     },

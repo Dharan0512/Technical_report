@@ -290,7 +290,7 @@ return (
                         return (
                             <td key={index} className="" style={{ zIndex: 1 }}>
                                 {index === Math.floor(6 / 2) && (
-                                    <div className="loader-container" style={{marginTop:"5%"}}>
+                                    <div className="loader-container" style={{marginTop:"6%"}}>
                                       <div className="loader"></div>
                                     </div>
                                 )}
@@ -322,6 +322,9 @@ return (
                             </td>
                             <td className='text-center'>
                                 <p>{data.emailTo}</p>
+                            </td>
+                            <td className='text-center'>
+                                <p>{data.emailCc !== null ? data.emailCc : "NA"}</p>
                             </td>
                             <td className='text-center'>
                                 <p>{data.sent}</p>

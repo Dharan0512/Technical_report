@@ -116,6 +116,7 @@ import {
     DISPLAY_PRODUCTSFILTER_BEGIN,
     DISPLAY_PRODUCTS_FILTER,
     DISPLAY_PRODUCTSFILTER_ERROR,
+    HANDLE_CHART_CONTROL_CLEAR,
 } from "./apiDashboardAction.js"
 const apiDashboardReducer = (state, action) =>{
 
@@ -131,6 +132,7 @@ const apiDashboardReducer = (state, action) =>{
       return {
         ...state,
         apiDashboardFilterQuery: action.payload,
+        
       }
     }
 
@@ -138,10 +140,18 @@ const apiDashboardReducer = (state, action) =>{
       return {
         ...state,
         apiDashboardListFilterQuery: {},
+        apiDashboardFilterQuery: {},
       }
     }
 
     if(action.type === HANDLE_CHART_CONTROL){
+        return{
+            ...state,
+            chartIsVisable: action.payload.chartIsVisable
+        }
+    }
+
+    if(action.type === HANDLE_CHART_CONTROL_CLEAR){
         return{
             ...state,
             chartIsVisable: action.payload.chartIsVisable

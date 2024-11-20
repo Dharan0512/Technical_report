@@ -777,7 +777,8 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     attachmentedFileCollectionData,
     isPolPodEnable,
     isCompleted,
-    notifiedStatus
+    notifiedStatus,
+    skipNotifyEmail
   } = useEnrichmentContext();
   const {
     platformEmail,
@@ -1084,6 +1085,10 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     }
   };
 
+  const handleSkipNotify = ()=>{
+    skipNotifyEmail({ id }); 
+  }
+
   const handleNotifyClose = () => {
     setIsEmailModal(false);
     handleReduceElement("attachmentedFileCollectionData", []);
@@ -1196,7 +1201,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                 notifiedAt === undefined &&
                 notifiedStatus === "Y") || isCompleted ? (
                 <Button variant="primary" onClick={() => handleNotify()}>
-                  Notify
+                  Notify 
                   {isHover ? (
                     <IconBellRingingFilled size={20} />
                   ) : isHovered ? (
