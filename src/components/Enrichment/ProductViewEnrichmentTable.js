@@ -571,16 +571,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
               ) : hasProjectFullAccess &&
                 notifiedAt === undefined &&
                 notifiedStatus === "Y" && skipped !== "Y" ? (
-                // <Button variant="primary" onClick={() => handleNotify()}>
-                //   Notify 
-                //   {isHover ? (
-                //     <IconBellRingingFilled size={20} />
-                //   ) : isHovered ? (
-                //     <IconBellRingingFilled size={20} />
-                //   ) : (
-                //     <IconBellFilled size={20} />
-                //   )}
-                // </Button>
                 <Card variant="primary" className="d-flex flex-row align-items-center mb-0" >
                   {/* <h3 className="inline-flex mb-0 pt-1">NOTIFY</h3> */}
                   <Button variant="primary" onClick={()=>handleNotify()} className="mx-2"
@@ -615,16 +605,17 @@ const ProductViewEnrichmentTable = ({ title }) => {
                   </span>
                 </Button>
               ) : (
-                 <Card variant="primary" className="d-flex flex-row align-items-center mb-0" >
-                  {/* <h3 className="inline-flex mb-0 pt-1">NOTIFY</h3> */}
-                  <Button variant="primary" disabled onClick={()=>handleNotify()} className="mx-2"
-                    >SEND
-                    <IconBellFilled size={20} />
-                  </Button>
-                  <Button variant="danger"{...hoverPropsSkip} disabled>SKIP
-                    <IconBellFilled size={20} />
-                  </Button>
-                </Card>
+                <></>
+                //  <Card variant="primary" className="d-flex flex-row align-items-center mb-0" >
+                //   {/* <h3 className="inline-flex mb-0 pt-1">NOTIFY</h3> */}
+                //   <Button variant="primary" disabled onClick={()=>handleNotify()} className="mx-2"
+                //     >SENDs
+                //     <IconBellFilled size={20} />
+                //   </Button>
+                //   <Button variant="danger"{...hoverPropsSkip} disabled>SKIP
+                //     <IconBellFilled size={20} />
+                //   </Button>
+                // </Card>
               )}
             </div>
           </div>

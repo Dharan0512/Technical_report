@@ -166,22 +166,13 @@ const NewEnrichmentForm = ({ onClose }) => {
 
   const handleViewEnrichmentPartners = async (e, index,id) => {
     try {
-    // setViewPlatformProductsState(true)
     setLoadingRows((prev) => ({ ...prev, [index]: true }));
     await displayPlatformDetailsById(e.target.id); //wait until get  the platform information
-    // handleRowClick(index); // --> setExpandRow
     setViewPlatformProductsState(true)
     setExpandedRow(index)
-    // if(expandedRow === index){
     setSelectedPlatform(id);
-    console.log("platformProductDetails",platformInformationById,id,index,selectedPlatform)
-      // setTimeout(() => {
-      //   handleObjChange("platformProductDetails", platformInformationById);
-      // }, 1000);
       setLoadingRows((prev) => ({ ...prev, [index]: false }))
     } catch (error) {
-      console.error("Error Fetching platform products details in new Enrichment form",error)
-      // setViewPlatformProductsState(false)
       setLoadingRows((prev) => ({ ...prev, [index]: false }));
     }
   };
@@ -758,7 +749,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   if (platformInformationById) {
     // Call handleObjChange when platformInformationById has the required data
     handleObjChange("platformProductDetails", platformInformationById);
-    console.log("Updated platformProductDetails with", platformInformationById);
   }
 }, [platformInformationById]);
   return (
@@ -836,42 +826,6 @@ const NewEnrichmentForm = ({ onClose }) => {
                 <Row>
                   <Col>
                     <Form.Group>
-                      {/* <Select
-                        // onChange={(newValue, type) => handleChanges(newValue, type)}
-                        onChange={(newValue, type) =>
-                          handleObjChange("name", newValue, type)
-                        }
-                        onInputChange={(newValue, meta) =>
-                          handleApiType(newValue, meta, "Partner")
-                        }
-                        options={suggestions}
-                        value={nameLabel}
-                        placeholder={"Search.."}
-                        name="customerName"
-                        isSearchable
-                        isClearable
-                        required={true}
-                        // noOptionsMessage={()=><div>Create</div>}
-                        styles={customStyles}
-                        components={{
-                          DropdownIndicator: DropdownIndicatorCustoms,
-                        }}
-                        noOptionsMessage={(props) => {
-                          const noOptions = suggestions.length === 0;
-                          return (
-                            noOptions && (
-                              <span className="d-flex justify-content-between">
-                                <i>No options found</i>{" "}
-                                <Button variant="primary" size="sm" 
-                                href={`https://${currentDomain}/v2/partners/show/new`}
-                                target="_blank">
-                                  Create Partner 
-                                </Button>
-                              </span>
-                            )
-                          );
-                        }}
-                      /> */}
                       <PartnerFormField
                         handleObjChange={handleObjChange}
                         handleApiType={handleApiType}
@@ -1255,6 +1209,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                                     onClick={(e) =>
                                       handleViewEnrichmentPartners(e, index, platform.id)
                                     }
+                                    disabled={isProductDetailLoading}
                                   >
                                     View Products
                                   </Button>
@@ -1290,24 +1245,6 @@ const NewEnrichmentForm = ({ onClose }) => {
                                       <div className={`badges-list`}>
                                         {platformInformationById?.authorizedApis
                                           .length > 0 && authorizedApi ? (
-                                          // platformInformationById?.authorizedApis.map(
-                                          //   (platform, platformIndex) => (
-                                          //     <span
-                                          //       key={`expanded_platform-${index}_${platformIndex}`}
-                                          //       className="badge bg-blue text-blue-fg"
-                                          //     >
-                                          //       {platform.name}&nbsp;&nbsp;
-                                          //       <Button
-                                          //         variant="outline"
-                                          //         size="sm"
-                                          //         className="close-button"
-                                          //         // onClick={() => handleBadgeRemove(platformIndex)}
-                                          //           >
-                                          //         &times;
-                                          //         </Button>
-                                          //     </span>
-                                          //   )
-                                          // )
                                           authorizedApi.map(
                                             (platform,platformIndex)=>(
                                             <span className="badge bg-blue text-blue-fg" key={`expanded_platform-${index}_${platformIndex}`} id={platformIndex}>
