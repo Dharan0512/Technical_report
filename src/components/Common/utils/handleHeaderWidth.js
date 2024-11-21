@@ -108,8 +108,10 @@ export function handleHeaderWidth(data,tableType){
                     return {"width": "11%"}
                 case "UPDATED AT":
                     return {"width": "11%"}
-                case " ":
-                    return {"width": "11%"}
+                case "NOTIFIED":
+                    return {"width": "5%"}
+                case "VIEW":
+                    return {"width": "5%"}
                 default:
                     return {"width":"12%"}
         }
@@ -195,7 +197,7 @@ export function handleHeaderWidth(data,tableType){
                     return {"width": "11%"}  
                 case "UPDATED AT":
                     return {"width": "11%"}  
-                case "":
+                case "VIEW":
                     return {"width": "4%"}  
                 default:
                     break;

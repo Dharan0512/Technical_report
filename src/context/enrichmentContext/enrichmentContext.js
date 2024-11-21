@@ -244,7 +244,7 @@ export const initialState = {
   isPlatformListLoading: false,
   isPlatformProductsLoading: false,
   alertMsg: [],
-  platformInformationById: [{authorizedApis:[]}],
+  platformInformationById: [],
   platformDetailsCount: null,
   isProductDetailLoading: false,
   isPlatformGroupLoading: false,

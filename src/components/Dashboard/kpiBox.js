@@ -68,13 +68,26 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor
               <div className="d-flex justify-content-center">
                 {/* <h1 style={{ fontSize: "36px" }}>{data.currentTotal}</h1> */}
                 <h1 style={{ fontSize: "36px" }}>
-                  <NumberTransition isVisible={true}>{data?.currentTotal}</NumberTransition>
+                  {
+                   heading === "Turn Around Time" ? 
+                    data?.currentTotal > 0 ?
+                      <NumberTransition isVisible={true}>{data?.currentTotal}</NumberTransition>
+                    : "NA" 
+                    :""
+                  }
+                  {
+                    heading !== "Turn Around Time" && (
+                      <NumberTransition isVisible={true}>{data?.currentTotal}</NumberTransition>
+                    )
+                  }
                 </h1>
-                <h4 className="pt-2 mt-1">{isToolTip && `${data?.currentTotal >= 1 ? 'Day' : 'Days'}`}</h4>
+                <h4 className="pt-2 mt-1">{isToolTip && `${data?.currentTotal == 1 ? 'Day' : data?.currentTotal > 1 ? 'Days' : ""}`}</h4>
               </div>
+              {heading !== "Turn Around Time" && (
               <p style={{ fontSize: "11px" }}>
                 < span style={{ fontWeight: "bold", fontSize: minHeight? "20px":"12px"}} className={colorClass}>{signSymbol} {data.totalDifference } </span> vs. the last period
               </p>
+              )}
             </div>
           </div>
         </Card>

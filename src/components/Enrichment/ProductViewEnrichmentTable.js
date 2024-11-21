@@ -54,6 +54,9 @@ import { useAuthValidator } from "../../utils/validators";
 import { getUserId } from "../Common/utils/localStorage";
 import EmailDraft from "../Common/Notify/EmailDraft";
 import ThreeStateToggle from "./ThreeStateToggle";
+import CustomModal from "../Common/Modal/CustomModal";
+import CustomModalBody from "../Common/Modal/CustomModalBody";
+import ModalHeader from "../Common/Modal/ModalHeader";
 
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
@@ -121,6 +124,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
   const [hkPlafromGrouping,setHKPlatformGrouping] = useState(false);
   const [isPolPodLoading, setIsPolPodLoading] = useState(false);
   const [isFileDownload, setIsFileDownload] = useState(false);
+  const [skipConfirmationModal,setSkipConfirmationModal] = useState(false)
   const { id } = useParams();
   const { hasPermission, hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
@@ -372,7 +376,8 @@ const ProductViewEnrichmentTable = ({ title }) => {
   };
 
   const handleSkipNotify = ()=>{
-    skipNotifyEmail({mappedId: id,userId:getUserId()})
+    setSkipConfirmationModal(true);
+    // skipNotifyEmail({mappedId: id,userId:getUserId()})
   }
   const handleNotify = () => {
     // setTimeout(()=>{
@@ -456,8 +461,9 @@ const ProductViewEnrichmentTable = ({ title }) => {
   useEffect(() => {
     if (showAlert) {
         notify(alertMsg[0], setColor);
-      if(!isSkipLoading && setColor === "green"){
+      if(isSkipLoading && setColor === "green"){
         getEnrichmentRequestById(id)
+        setSkipConfirmationModal(false)
       }
       displayEnrichmentProducts(id);
     }
@@ -506,6 +512,45 @@ const ProductViewEnrichmentTable = ({ title }) => {
             customerBpCode: customerBpCode,
           }}
         />
+      )}
+      {skipConfirmationModal && (
+        <CustomModal show onHide={()=>setSkipConfirmationModal(false)} 
+      aria-labelledby="contained-modal-title-vcenter"
+      size="sm" 
+      centered
+      backdrop="static">
+      <ModalHeader title={"Skip Notification Confirmation"} onClose={()=>setSkipConfirmationModal(false)}/>
+      {/* <CustomModalBody>
+        <div className='d-flex justify-content-center align-items-center'>
+          <span>{"Do you want to skip this enrichment notification"}</span>
+        </div>
+          <div className='d-flex justify-content-center mt-5'>
+            <Button variant='danger' onClick={()=>skipNotifyEmail({mappedId: id, userId: getUserId()})}>
+              Confirm &nbsp;
+              {isSkipLoading && (
+                <Spinner as="span" animation="border" size="sm"/>
+              )}
+            </Button>
+          </div>
+      </CustomModalBody> */}
+  <CustomModalBody>
+  <div className='d-flex justify-content-center align-items-center'>
+    <span>{"Do you want to skip this notification?"}</span> {/* Added a question mark */}
+  </div>
+  <div className='d-flex justify-content-center mt-5'>
+    <Button 
+      variant='danger' 
+      onClick={() => skipNotifyEmail({ mappedId: id, userId: getUserId() })}
+    >
+      Confirm &nbsp;
+      {isSkipLoading && (
+        <Spinner as="span" animation="border" size="sm" />
+      )}
+    </Button>
+  </div>
+</CustomModalBody>
+
+    </CustomModal>
       )}
       <Card>
         <Card.Title>
@@ -576,7 +621,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                     >SEND
                     <IconBellFilled size={20} />
                   </Button>
-                  <Button variant="danger"{...hoverPropsSkip} onClick={()=>handleSkipNotify()} disabled>SKIP
+                  <Button variant="danger"{...hoverPropsSkip} disabled>SKIP
                     <IconBellFilled size={20} />
                   </Button>
                 </Card>

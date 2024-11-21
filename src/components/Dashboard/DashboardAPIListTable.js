@@ -8,7 +8,7 @@ import styled from "styled-components";
 import { useDashboardContext } from "../../context/dashboardContext/dashboardContext";
 import { useApiDashboardContext } from "../../context/apiDashboardContext/apiDashboardContext";
 import { handleLeads } from "../Enrichment/utils";
-import { handleCarrierIcon, handleCountryIcon, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon } from "../Enrichment/utils/tableUI";
+import { handleCarrierIcon, handleCountryIcon, handleLeadsArrayJoins, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon } from "../Enrichment/utils/tableUI";
 import { REDIRECTDOMAIN } from '../../context/globalContext/redirectContext'
 
 const currentDomain = REDIRECTDOMAIN;
@@ -220,7 +220,7 @@ const DashboardAPIListTable = ({projectListURL,tableType,headerConstant}) => {
                                   className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center"
                                   style={{ zIndex: 0 }}
                                 >
-                                  {handleLeads([item?.lead])}
+                                  {handleLeads(item?.lead.split(","))}
                                 </div>
                                 </div>
                             </td>
@@ -230,6 +230,13 @@ const DashboardAPIListTable = ({projectListURL,tableType,headerConstant}) => {
                           <td className="border-end text-center">{handleStatus(item.status)}</td>
                           <td className="border-end text-center">{item.loaDate}</td>
                           <td className="border-end text-center">{item.updatedAt}</td>
+                          <td className="text-center border-end">
+                                <span class={`status ${item.notifitedAt ? "status-green":"status-red"}`}>
+                                {
+                                  `${item.notifitedAt ? "Y":"N"}`
+                                }
+                                </span>
+                          </td>
                           <td className="text-center">
                             <Link
                               to={`https://${currentDomain}/v2/enrichment/show/${item.id}`}

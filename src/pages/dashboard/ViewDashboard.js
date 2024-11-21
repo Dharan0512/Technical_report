@@ -151,14 +151,41 @@ const ViewDashboardCopy = () => {
       scale: 2, // Set scale to adjust the resolution of the captured image
     }).then((canvas) => {
       // Convert canvas data to a Blob object with image/png format and quality 1 (100%)
-      canvas.toBlob(
-        (blob) => {
-          // Download the image using downloadjs
-          download(blob, "ediDashboard.png");
-        },
-        "image/png",
-        1
-      );
+      // canvas.toBlob(
+      //   (blob) => {
+      //     // Download the image using downloadjs
+      //     download(blob, "ediDashboard.png");
+      //   },
+      //   "image/png",
+      //   1
+      // );
+
+      //  ------------
+  const padding = 20; // Adjust this value for the desired padding
+
+  // Create a new canvas with additional space for the padding
+  const paddedCanvas = document.createElement('canvas');
+  paddedCanvas.width = canvas.width + padding * 2;
+  paddedCanvas.height = canvas.height + padding * 2;
+
+  const ctx = paddedCanvas.getContext('2d');
+
+  // Optional: Fill the background with a color (e.g., white)
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, paddedCanvas.width, paddedCanvas.height);
+
+  // Draw the original canvas content onto the padded canvas
+  ctx.drawImage(canvas, padding, padding);
+
+  // Convert the padded canvas data to a Blob object with image/png format and quality 1 (100%)
+  paddedCanvas.toBlob(
+    (blob) => {
+      // Download the image using downloadjs
+      download(blob, "ediDashboard.png");
+    },
+    "image/png",
+    1
+  );
       setPngLoader(false);
     });
   };

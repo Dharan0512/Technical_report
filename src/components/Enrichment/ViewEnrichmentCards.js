@@ -88,6 +88,7 @@ export const EnrichmentInformationCard = ({ title }) => {
   const hasProjectFullAccess = hasPermission("PROJECTS_FULLACCESS");
   const [isHover, setIsHover] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [statusText, setStatusText] = useState(["blue", "To be Started"]);
 
   const handleIsHover = () => {
     setIsHover(true);
@@ -99,25 +100,24 @@ export const EnrichmentInformationCard = ({ title }) => {
   const handleEditForm = () => {
     setShowModal(true);
   };
-  let statusText;
-  switch (status) {
-    case "In-progress":
-      statusText = ["green", status];
-      break;
-    case "Completed":
-      statusText = ["green", status];
-      break;
-    case "Cancelled":
-      statusText = ["red", status];
-      break;
-    case "To be Started":
-      statusText = ["blue", status];
-      break;
-    case "Blocked":
-      statusText = ["orange", status];
-    default:
-      break;
-  }
+  // switch (status) {
+  //   case "In-progress":
+  //     statusText = ["green", status];
+  //     break;
+  //   case "Completed":
+  //     statusText = ["green", status];
+  //     break;
+  //   case "Cancelled":
+  //     statusText = ["red", status];
+  //     break;
+  //   case "To be Started":
+  //     statusText = ["blue", status];
+  //     break;
+  //   case "Blocked":
+  //     statusText = ["orange", status];
+  //   default:
+  //     break;
+  // }
   const renderLoading = () => {
     // if (isLoading || setterLoader) {
     return (
@@ -132,7 +132,38 @@ export const EnrichmentInformationCard = ({ title }) => {
     );
   };
 
-  useEffect(() => {}, [isInProgress,status]);
+  useEffect(() => {
+  // if (isInProgress && isCompleted) {
+    // setStatusText(["green", "Completed"]);
+  // } else if (isInProgress) {
+    // setStatusText(["green", "In-progress"]);
+  // } else 
+  if (isCompleted) {
+    setStatusText(["green", "Completed"]);
+  } else {
+    switch (status) {
+      case "In-progress":
+        setStatusText(["green", status]);
+        break;
+      case "Completed":
+        setStatusText(["green", status]);
+        break;
+      case "Cancelled":
+        setStatusText(["red", status]);
+        break;
+      case "To be Started":
+        setStatusText(["blue", status]);
+        break;
+      case "Blocked":
+        setStatusText(["orange", status]);
+        break;
+      default:
+        setStatusText(["gray", "Unknown"]);
+        break;
+    }
+  }
+  console.log(isInProgress,status,isCompleted)
+  }, [isInProgress,status,isCompleted]);
   return (
     <>
       {showModal && (
@@ -171,7 +202,8 @@ export const EnrichmentInformationCard = ({ title }) => {
               <Description
                 dt={"Status"}
                 status={
-                  ((isInProgress && isCompleted) && ["green", "Completed"])|| (isInProgress && ["green", "In-progress"]) || (isCompleted && ["green", "Completed"]) || statusText
+                  // ((isInProgress && isCompleted) && ["green", "Completed"])|| (isInProgress && ["green", "In-progress"]) || (isCompleted && ["green", "Completed"]) || statusText
+                  statusText
                 }
               />
               <Description dt={"LOA Signed Date"} dd={loaSignedDate} />
@@ -1219,7 +1251,7 @@ export const ProductViewEnrichmentTable = ({ title }) => {
                 </Button>
               ) : (
                 <Button variant="secondary" disabled>
-                  Notify 
+                  Notify
                   <IconBellFilled size={20} />
                 </Button>
               )}

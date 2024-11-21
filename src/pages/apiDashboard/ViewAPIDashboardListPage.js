@@ -209,7 +209,8 @@ function getMonthStringByNumber(monthNumber) {
           "STATUS",
           "LOA DATE",
           "UPDATED AT",
-          " ",
+          "NOTIFIED",
+          "VIEW",
         ];
         getHeaderConstant = APIEnrichmentHeaderConstant;
         break; 
@@ -225,7 +226,7 @@ function getMonthStringByNumber(monthNumber) {
           "REQUESTED ON",
           "STATUS",
           "UPDATED AT",
-          ""
+          "VIEW"
       ]
         getHeaderConstant = APIOnboadringHeaderConstant;
         break; 

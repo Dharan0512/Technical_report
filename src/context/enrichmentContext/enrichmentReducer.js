@@ -1038,6 +1038,7 @@ const enrichmentReducer = (state, action) => {
       showApCodeAlert: false,
       showCommentAlert: false,
       isProductDetailLoading: false,
+      isSkipLoading: false,
       // isPlatformGroupLoading: false,
     }
   }
@@ -1563,7 +1564,7 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       showAlert: true,
-      isSkipLoading: false,
+      isSkipLoading: true,
       setColor: "green",
       alertMsg: [action.payload.data]
     }
