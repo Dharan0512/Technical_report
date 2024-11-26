@@ -379,6 +379,55 @@ function getMonthStringByNumber(monthNumber) {
       }
     }
   }
+  const handleTitleText = () => {
+    let title = ""
+    const name = location.pathname.split("/")[4];
+    switch(name){
+      case "active" : 
+        title = "Active"
+      break; 
+      case "tobeStarted" : 
+        title = "To be Started"
+      break; 
+      case "inprogress":
+        title = "In Progress"
+      break; 
+      case "blocked":
+        title = "Blocked"
+      break; 
+      case "inuat":
+        title = "In UAT"
+      break; 
+      case "cancelled":
+        title = "Cancelled"
+      break; 
+      case "noupdate":
+        title = "No Update"
+      break;
+      case "newrequest":
+        title = "New Request"
+      break;
+      case "deployedprojects":
+        title = "Deployed Projects"
+      break; 
+      case "upcomingdeliveries":
+        title = "Upcoming Deliveries"
+      break;
+      case "completed":
+        title = "Completed"
+        break;
+      case "totalcustomer":
+        title = "Total Customer"
+        break;
+      case "totalenrichment":
+        title = "Total Enrichment"
+        break;
+      default:
+        title = name;
+      break;
+    }
+    return title;
+  }
 
   useEffect(()=>{
     const filteredOptions = monthFilterOptions.filter(
@@ -419,7 +468,8 @@ function getMonthStringByNumber(monthNumber) {
   return (
     <>
       <DashboardTitle
-        title={`API Dashboard List Page`}
+        // title={`API Dashboard List Page`}
+        title={`API ${handleTitleText()} List Page`}
         pngLoader={false}
         filterOff={false}
         handleDownload={null}

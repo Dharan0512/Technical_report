@@ -1016,7 +1016,7 @@ function convertArrayToObject(array) {
             {(chartIsVisable === "1" || chartIsVisable === "2")? (
             <Link
             to={{
-              pathname: "/v2/api/dashboard/backlog/projects/show",
+              pathname: "/v2/api/dashboard/active/projects/show",
               search: `?filter=${encodeURIComponent(objectToQueryString(apiDashboardFilterQuery))}`,
             }}
             target='_top'
