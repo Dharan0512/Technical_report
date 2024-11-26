@@ -470,7 +470,8 @@ const EnrichmentTable = () => {
                 <button
                   className="pagination-button switchPage previousPage"
                   id="1"
-                  onClick={(e)=>handlePaginationClick(e)}
+                  // onClick={(e)=>handlePaginationClick(e)}
+                  onClick={handleGoToFirstPage}
                   disabled={currentPage === 1}
                   title="Go to the first page"
                 >
