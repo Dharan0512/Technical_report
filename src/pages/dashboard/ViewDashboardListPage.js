@@ -385,8 +385,8 @@ const yearFilterOptionsFunction = () => {
     let title = ""
     const name = location.pathname.split("/")[3];
     switch(name){
-      case "backlog" : 
-        title = "Backlog"
+      case "active" : 
+        title = "Active"
       break; 
       case "tobestarted" : 
         title = "To be Started"

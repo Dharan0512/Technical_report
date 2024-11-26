@@ -939,7 +939,7 @@ const App = () => {
                           </ProtectedRoute>
                         }
                       />
-                      <Route exact path={"/v2/dashboard/backlog/projects/show"} element={
+                      <Route exact path={"/v2/dashboard/active/projects/show"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewDashboardListPage dashAPIURL={(dashboardListFilterQuery,range)=>getAllBacklogList(dashboardListFilterQuery,range)}/>
                           </ProtectedRoute>

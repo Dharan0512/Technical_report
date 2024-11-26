@@ -311,7 +311,7 @@ const NewEnrichmentForm = ({ onClose }) => {
         setStepCount((prev) => {
           return prev + 1;
         });
-      } else if (mandatoryFieldsFilled2 && stepCount == 1 && expandedRow !== null) {
+      } else if (mandatoryFieldsFilled2 && stepCount == 1 && expandedRow !== null && authorizedApi?.length > 0) {
         setStepCount((prev) => {
           return prev + 1;
         });
@@ -332,7 +332,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     setInputValue(input);
     //get the additional details with get platform details list
     if (input.length >= 3) {
-      ProjectSearchFilter(inputValue, filterType);
+      ProjectSearchFilter(input, filterType);
     }
   };
 
@@ -349,8 +349,8 @@ const NewEnrichmentForm = ({ onClose }) => {
     setFilterType(type);
     setInputValue(input);
     //get the additional details with get platform details list
-    if (input.length > 10) {
-      ProjectSearchFilterBpCode(inputValue, filterType);
+    if (input.length >= 10) {
+      ProjectSearchFilterBpCode(input, filterType);
     }
   };
 
@@ -393,7 +393,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   // };
 
   const handleObjChange = (obj, newValue, type) => {
-
     const containSpecialChar = (inputValue) => {
       return /[ `!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~]/.test(inputValue);
     };

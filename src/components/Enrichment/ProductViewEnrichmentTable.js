@@ -608,8 +608,8 @@ const ProductViewEnrichmentTable = ({ title }) => {
                 <></>
                 //  <Card variant="primary" className="d-flex flex-row align-items-center mb-0" >
                 //   {/* <h3 className="inline-flex mb-0 pt-1">NOTIFY</h3> */}
-                //   <Button variant="primary" disabled onClick={()=>handleNotify()} className="mx-2"
-                //     >SENDs
+                //   <Button variant="primary" disabled className="mx-2"
+                //     >SEND
                 //     <IconBellFilled size={20} />
                 //   </Button>
                 //   <Button variant="danger"{...hoverPropsSkip} disabled>SKIP

@@ -1003,7 +1003,7 @@ function objectToQueryString(obj) {
           >
             <Link
               to={{
-                pathname: `/v2/dashboard/backlog/projects/show/`,
+                pathname: `/v2/dashboard/active/projects/show/`,
                 search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
               }}
               target="_top"
