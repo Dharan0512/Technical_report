@@ -642,6 +642,15 @@ const enrichmentReducer = (state, action) => {
     }
   }
 
+  if(action.type === GET_PLATFORM_DETAILS_USING_ID_ERROR){
+    return{
+      ...state,
+      isProductDetailLoading: false,
+      showAlert: true,
+      alertMsg: ["Please try again"],
+    }
+  }
+
   if(action.type === GET_PLATFORM_DETAILS_USING_ID_CLEAR){
     return{
       ...state,
