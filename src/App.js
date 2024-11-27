@@ -762,7 +762,7 @@ const App = () => {
                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) && (
                   <NavDropdown.Item
                     as={Link}
-                    // to="/v2/b2b-onboarding/create"
+                    // to="/v2/b2b-onboarding/show/new"
                     className={
                       location.pathname === "/v2/b2b-onboarding/show/new" ? "active" : ""
                     }

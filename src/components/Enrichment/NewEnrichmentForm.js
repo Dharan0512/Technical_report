@@ -157,7 +157,6 @@ const NewEnrichmentForm = ({ onClose }) => {
   const handleRowClick = (index) => {
     // same row clicks return null, using to uncheck the view products
     setExpandedRow(expandedRow === index ? null : index);
-    console.log("handleRowClick: current Index",index,"selected index",expandedRow)
   };
 
   const handleCloseModal = () => {
@@ -485,7 +484,6 @@ const NewEnrichmentForm = ({ onClose }) => {
             //   }
             // })
           }
-          // console.log("check platform Name",newValue,formData)
           break;
         case "platformBPCode":
           handlePlaformDetailsList(newValue);
@@ -510,13 +508,13 @@ const NewEnrichmentForm = ({ onClose }) => {
           const getProjectLead = newValue.authorizedApis?.map(
             (item) => item.projectLead
           );
+          setAuthorizedApi(authorizedList)    
           const projectLeadValues = getProjectLead?.join(",");
           updateFormData({
             platform: {
-              // name: newValue.name,
-              // name: platformName.label.match(/^.+?(?=\s\()/)[0],
               name: platformName?.label,
-              products: authorizedApi,
+              // products: authorizedApi,
+              products: authorizedApi?.length > 0 ? authorizedApi: authorizedList,
               apCode: newValue.applicativePartnerCode,
               // bpCode: newValue.businessPartnerCode, 
               bpCode: platformBPCode,
