@@ -1416,7 +1416,7 @@ function convertArrayToObject(array) {
                     style={{ position: "absolute", top: "10px", left: "20px"}}
                   />
                   <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
-                    Backlog by Products 
+                    Active by Products 
                   </h3>
                 </div>
                 <div>
@@ -1433,7 +1433,7 @@ function convertArrayToObject(array) {
                     style={{ position: "absolute", top: "10px", left: "20px"}}
                   />
                   <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
-                    Backlog Onboarding by Product Status 
+                    Active Onboarding by Product Status 
                   </h3>
                 </div>
                 <div>
@@ -1454,7 +1454,7 @@ function convertArrayToObject(array) {
                     style={{ position: "absolute", top: "10px", left: "20px"}}
                   />
                   <h3 style={{marginLeft: "20px", fontSize: "13px"}}>
-                    Backlog Enrichment - Top 7 Platforms 
+                    Active Enrichment - Top 7 Platforms 
                   </h3>
                 </div>
                 <div>

@@ -833,9 +833,14 @@ const EnrichmentProvider = ({ children }) => {
       });
       // dispatch({ type: GET_PLATFORM_DETAILS_USING_ID_DONE });
     } catch (error) {
-      dispatch({ type: GET_PLATFORM_DETAILS_USING_ID_ERROR });
+      dispatch({ 
+        type: GET_PLATFORM_DETAILS_USING_ID_ERROR,
+        payload:{
+          ...state
+        } 
+      });
       setTimeout(()=>{
-        handleShowAlert()
+        handleShowAlert() //clear all the loaders
       },1000)
       // console.log("error", error);
     }finally{

@@ -66,6 +66,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     getPlatformDetailsClear,
     newEnrichmentRequestId,
     isEnrichmentRequestLoading,
+    setColor,
   } = useEnrichmentContext();
 
   const navigate = useNavigate();
@@ -433,6 +434,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     if (newValue !== null && typeof newValue !== "undefined") {
       switch (obj) {
         case "name":
+        // case undefined:
           updateCustomerDetails({
             name: newValue.label,
             bpCode: newValue.value,
@@ -748,6 +750,11 @@ const NewEnrichmentForm = ({ onClose }) => {
     handleObjChange("platformProductDetails", platformInformationById);
   }
 }, [platformInformationById]);
+  useEffect(()=>{
+    if(setColor==="red" && showAlert){
+      errorNotify("Please try again")
+    }
+  },[showAlert])
   return (
     <>
       <Modal
@@ -1240,7 +1247,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                                   >
                                     <td colSpan="6">
                                       <div className={`badges-list`}>
-                                        {platformInformationById?.authorizedApis
+                                        {platformInformationById?.authorizedApis && platformInformationById && platformInformationById?.authorizedApis
                                           .length > 0 && authorizedApi ? (
                                           authorizedApi.map(
                                             (platform,platformIndex)=>(
