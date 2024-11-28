@@ -837,6 +837,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                         value={nameLabel} 
                         placeholder={"Search.."}
                         name={"customerName"}
+                        id={"name"}
                         isSearchable={true}
                         isClearable={true}
                         required={true}
