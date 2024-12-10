@@ -4,8 +4,11 @@ import { IconInfoCircleFilled, IconAlertOctagonFilled, IconAlertTriangleFilled, 
 import {Link,useNavigate} from "react-router-dom"
 import {toast} from 'react-toastify'
 import { useEmailValidator } from '../../utils/validators/index';
-import "../../assets/css/Home/login.css"
+// import "../../assets/css/Home/login.css"
+import "../../assets/css/Home/xMasLogin.css"
+// import 'bootstrap/dist/css/bootstrap.min.css';
 import { useLoginContext } from '../../context/loginContext/loginContext'
+import styled from 'styled-components'
 const AUTOCLOSE = 3000;
 const notifyError = (str)=>{toast.error(str,{position: "top-center",theme:"colored",autoClose: AUTOCLOSE})}
 const Login = () => {
@@ -104,6 +107,66 @@ const Login = () => {
     </div>
   )
 
+  const xMasRenderForm = (
+    <div>
+  <div className="wrappers">
+    <div className="containers main">
+      <div className="row">
+        <div className="col-md-6 side-image">
+          {/* <img src="images/white.png" alt="Side Image" /> */}
+        </div>
+        <div className="col-md-6 right">
+          <div className="input-box">
+            <header>Login</header>
+            <Form onSubmit={handleSubmit}>
+              <div className="input-field">
+                <input
+                  type="text"
+                  className="input"
+                  id="email"
+                  name="username"
+                  // placeholder="Enter email"
+                  onChange={handleChanges}
+                  value={values.username}
+                  required
+                  autoComplete="off"
+                />
+                <label htmlFor="email">Email</label>
+                {renderErrorMessage("uname")}
+                {(!isValid && !isLogedIn && isSubmitted) && (
+                  <div className="error">
+                    Invalid email format.{isLogedIn ? "true" : "false"}
+                  </div>
+                )}
+              </div>
+              <div className="input-field">
+                <input
+                  type="password"
+                  className="input"
+                  id="pass"
+                  name="password"
+                  // placeholder="Enter password"
+                  onChange={handleChanges}
+                  value={values.password}
+                  required
+                />
+                <label htmlFor="pass">Password</label>
+                {renderErrorMessage("pass")}
+              </div>
+              <div className="input-field">
+                <Button type="submit" className={!(values.username && values.password) ? "before-submit" : "submit"} variant={values.username && values.password ? 'primary': 'outline'}>
+                  <span className="px-3">Login</span>
+                  {isLoading ? <Spinner animation="border" /> : null}
+                </Button>
+              </div>
+            </Form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  )
 
   useEffect(()=>{
     if (showAlert && isLogedIn) {
@@ -128,15 +191,170 @@ const Login = () => {
     <>
     <div className="app">
       <div className="login-form">
-        <Row className='px-5 mb-3'>
+        {/* <Row className='px-5 mb-3'>
           <h3 className="title">Login to your account</h3>
-        </Row>
-        {isSubmitted && isValid && isLogedIn ?  navigate("/v2/dashboard") : renderForm}
+        </Row> */}
+        <Wrapper>
+
+        {isSubmitted && isValid && isLogedIn ?  navigate("/v2/dashboard") : xMasRenderForm}
+        </Wrapper>
       </div>
     </div>
     </>
   )
 }
+
+const Wrapper = styled.div`
+.wrappers{
+    padding: 0 20px 0 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 50px;
+}
+.main{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.row{
+  width:  900px;
+  height:550px;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0px;
+  box-shadow: 5px 5px 10px 1px rgba(0,0,0,0.2);
+}
+.text{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.text p{
+    color: #fff;
+    font-size: 20px; 
+}
+i{
+    font-weight: 400;
+    font-size: 15px;
+}
+.right{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+.input-box{
+  width: 330px;
+  box-sizing: border-box;
+}
+img{
+    width: 35px;
+    position: absolute;
+    top: 30px;
+    left: 30px;
+}
+.input-box header{
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 45px;
+}
+.input-field{
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: 0 10px 0 10px;
+}
+.input{
+    height: 45px;
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    outline: none;
+    margin-bottom: 20px;
+    color: #40414a;
+}
+.input-box .input-field label{
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    pointer-events: none;
+    transition: .5s;
+}
+.input-field input:focus ~ label
+   {
+    top: -10px;
+    font-size: 13px;
+  }
+  .input-field input:valid ~ label
+  {
+   top: -10px;
+   font-size: 13px;
+   color: #5d5076;
+ }
+ .input-field .input:focus, .input-field .input:valid{
+    border-bottom: 1px solid #743ae1;
+ }
+ .before-submit{
+    border: none;
+    outline: none;
+    height: 45px;
+    background: #ececec;
+    border-radius: 5px;
+    transition: .4s;
+ }
+ .submit{
+    border: none;
+    outline: none;
+    height: 45px;
+    // background: #ececec;
+    border-radius: 5px;
+    transition: .4s;
+ }
+
+//  .submit:hover{
+//     background: rgba(37, 95, 156, 0.937);
+//     color: #fff;
+//  }
+
+span a{
+    text-decoration: none;
+    font-weight: 700;
+    color: #000;
+    transition: .5s;
+}
+span a:hover{
+    text-decoration: underline;
+    color: #000;
+}
+
+@media only screen and (max-width: 768px){
+    .side-image{
+        border-radius: 10px 10px 0 0;
+    }
+    img{
+        width: 35px;
+        position: absolute;
+        top: 20px;
+        left: 47%;
+    }
+    .text{
+        position: absolute;
+        top: 70%;
+        text-align: center;
+    }
+    .text p, i{
+        font-size: 16px;
+    }
+    .row{
+        max-width:420px;
+        width: 100%;
+    }
+}
+`
 
 
 

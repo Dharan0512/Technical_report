@@ -13,6 +13,7 @@ import { PartnerProvider } from "./context/partnerContext/partnerContext";
 import { DashboardProvider } from "./context/dashboardContext/dashboardContext";
 import { OnBoardingProvider } from "./context/customerOnboardingContext/onBoardingContext";
 import { ApiDashboardProvider } from "./context/apiDashboardContext/apiDashboardContext";
+import Snowfall from "react-snowfall";
   const onRender = (
     id,
     phase,
@@ -26,6 +27,16 @@ import { ApiDashboardProvider } from "./context/apiDashboardContext/apiDashboard
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
+    <Snowfall
+      color="white"
+      style={{ background: '#EAEEFC',boxShadow:"0px 0px 5px rgba(255,255,255,0.8)" }}
+      // style={{ background: '#D6e9F7',boxShadow:"0px 0px 5px rgba(255,255,255,0.8)" }}
+      snowflakeCount={200} 
+      speed={[2,2,2]}
+      opacity={[1,2]}
+      >
+      </Snowfall>
+
     {/* <AppProvider> */}
       <LoginProvider>
         <DashboardProvider>
@@ -56,4 +67,4 @@ root.render(
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-// reportWebVitals();
+reportWebVitals();
