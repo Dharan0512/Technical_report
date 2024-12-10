@@ -216,8 +216,8 @@ const PartnersListTable = () => {
                   </span>
                   </td>
                   <td className="text-center border-end">
-                  <span className={`status ${item.strategicAccount === 'Y' ? 'status-green': 'status-red'}`}>
-                    {item.strategicAccount ? item.strategicAccount : "-"}  
+                  <span className={`status ${item.strategic_account === 'Y' ? 'status-green': 'status-red'}`}>
+                    {item.strategic_account ? item.strategic_account : "-"}  
                   </span>
                   </td>
                   <td className="text-center border-end">
