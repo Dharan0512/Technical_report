@@ -1,4 +1,4 @@
-import React,{useEffect, useState} from 'react'
+import React,{useEffect, useState,useRef} from 'react'
 import { Button, Form, Row, Spinner }from "react-bootstrap"
 import { IconInfoCircleFilled, IconAlertOctagonFilled, IconAlertTriangleFilled, IconCheckCircleFilled, IconXCircleFilled, IconAlertCircleFilled, IconCircleCheckFilled } from '@tabler/icons-react'
 import {Link,useNavigate} from "react-router-dom"
@@ -21,17 +21,7 @@ const Login = () => {
   const [errorMessages, setErrorMessages] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isValidSubmit, setLoading] = useState(false);
-  const [information, setInformation] = useState({
-    blue: ["blue", <IconInfoCircleFilled />, "info message", "null"],
-    red: ["red", <IconAlertOctagonFilled />, "error message", "is-invalid"],
-    yellow: [
-      "orange",
-      <IconAlertTriangleFilled />,
-      "warning message",
-      "is-warning",
-    ],
-    green: ["green", <IconCircleCheckFilled />, "valid message", "null"],
-  });
+  const idRef = useRef(null);
 
   const {loginUser, isLoading, handleChange, alertText,showAlert,isLogedIn, logoutUser, userDetails} = useLoginContext() 
   let navigate = useNavigate();
@@ -124,6 +114,7 @@ const Login = () => {
                   type="text"
                   className="input"
                   id="email"
+                  ref={idRef}
                   name="username"
                   // placeholder="Enter email"
                   onChange={handleChanges}
@@ -131,7 +122,7 @@ const Login = () => {
                   required
                   autoComplete="off"
                 />
-                <label htmlFor="email">Email</label>
+                <label htmlFor="email" className={values.username ? "open" : ""}>Email</label>
                 {renderErrorMessage("uname")}
                 {(!isValid && !isLogedIn && isSubmitted) && (
                   <div className="error">
@@ -150,7 +141,7 @@ const Login = () => {
                   value={values.password}
                   required
                 />
-                <label htmlFor="pass">Password</label>
+                <label htmlFor="pass" className={values.password ? "open" : ""}>Password</label>
                 {renderErrorMessage("pass")}
               </div>
               <div className="input-field">
@@ -185,32 +176,65 @@ const Login = () => {
       // }
   },[alertText,showAlert])
 
+    useEffect(() => {
+    // Auto-focus the ID field if data exists
+    if (values.username && idRef.current) {
+      idRef.current.focus();
+    }
+  }, [values.username]);
+
   isAuth === "Active" && navigate("/v2/dashboard")
 
   return (
     <>
+        <Wrapper>
     <div className="app">
       <div className="login-form">
         {/* <Row className='px-5 mb-3'>
           <h3 className="title">Login to your account</h3>
         </Row> */}
-        <Wrapper>
 
         {isSubmitted && isValid && isLogedIn ?  navigate("/v2/dashboard") : xMasRenderForm}
-        </Wrapper>
       </div>
     </div>
+        </Wrapper>
     </>
   )
 }
 
 const Wrapper = styled.div`
+.input-field input:focus {
+  outline: none;
+  background-color: transparent;
+  border-bottom: 1px solid #063294; /* Retain focus border */
+}
+
+.input-field input:focus ~ label {
+  color: #063294; /* Optional: Change label color */
+}
+
+.input-field input:valid {
+  border-bottom: 1px solid #063294;
+  color: #063294; /* Optional: Adjust text color */
+}
+
+.app {
+  font-family: 'Roboto',sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  /* height: 100vh; */
+  margin-top: 9vh;
+  /* margin-left: 1rem; */
+  /* background-color: #f8f9fd; */
+}
 .wrappers{
-    padding: 0 20px 0 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%; /* Ensure responsiveness */
 }
 .main{
     display: flex;
@@ -225,6 +249,7 @@ const Wrapper = styled.div`
   background: #fff;
   padding: 0px;
   box-shadow: 5px 5px 10px 1px rgba(0,0,0,0.2);
+  max-width: 100%; /* Make it responsive on smaller screens */
 }
 .text{
     position: absolute;
