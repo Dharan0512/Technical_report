@@ -187,7 +187,7 @@ const Login = () => {
 
   return (
     <>
-        <Wrapper>
+    <Wrapper>
     <div className="app">
       <div className="login-form">
         {/* <Row className='px-5 mb-3'>
@@ -197,7 +197,7 @@ const Login = () => {
         {isSubmitted && isValid && isLogedIn ?  navigate("/v2/dashboard") : xMasRenderForm}
       </div>
     </div>
-        </Wrapper>
+    </Wrapper>
     </>
   )
 }
@@ -309,8 +309,7 @@ img{
     pointer-events: none;
     transition: .5s;
 }
-.input-field input:focus ~ label
-   {
+.input-field input:focus ~ label{
     top: -10px;
     font-size: 13px;
   }
