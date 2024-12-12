@@ -1,12 +1,12 @@
 import React,{useEffect,useState} from 'react'
 import { Card,Col,Row } from 'react-bootstrap'
 import PartnerFilter from '../../components/Partners/PartnerFilter'
-import PartnerInputFilter from '../../components/Partners/PartnerInputFilter';
 import OnboardingTable from '../../components/CustomerOnboarding/OnboardingTable';
 import { useBoardingContext } from '../../context/customerOnboardingContext/onBoardingContext';
 import { compareDates, formatDate, getNextDate, getPreviousDate } from '../../utils/formatedDates';
 import DatePicker from 'react-date-picker';
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext';
+import InputTypeFilter from '../../components/Common/Filters/InputTypeFilter';
 
 const CustomerOnboarding = () => {
   const {displayAllOnboardingRequest,
@@ -25,37 +25,35 @@ const CustomerOnboarding = () => {
         onboardingFilterQuery
       } = useBoardingContext();
 
-  const {    handleDashboardQueryClear } = useDashboardContext()
+  // const {    handleDashboardQueryClear } = useDashboardContext()
 
-  const partnerFilterOptions = onboardingPartnerFilterSuggestionsList.map((id)=>{return {value:id.customerName, label:id.customerName}})
-  const partnerTypeFilterOptions = partnerTypeFilterSuggestionsList.map((id)=>{return {value:id.id,label:id.name}})
-  const countryFilterOptions = countryFilterSuggestionsList.map((id)=>{return {value:id.countryCode, label:id.countryName}});
-  const eComRoFilterOptions = eComROFilterSuggestionsList.map((id)=>{return {value:id.roCode,label:id.ro}})
-  const onboardingStatusFilterOptions = onboardingStatusFilterSuggestionsList.map((id)=>{return {value:id.id, label:id.name}})
+  const partnerFilterOptions = onboardingPartnerFilterSuggestionsList?.map((id)=>{return {value:id.partnerCode, label:id.name}})
+  const partnerTypeFilterOptions = partnerTypeFilterSuggestionsList?.map((id)=>{return {value:id.id,label:id.name}})
+  const countryFilterOptions = countryFilterSuggestionsList?.map((id)=>{return {value:id.countryCode, label:id.countryName}});
+  const eComRoFilterOptions = eComROFilterSuggestionsList?.map((id)=>{return {value:id.roCode,label:id.ro}})
+  const onboardingStatusFilterOptions = onboardingStatusFilterSuggestionsList?.map((id)=>{return {value:id.id, label:id.name}})
   
-  const partnerFilter = [];
-  const categoriesFilter = [];
-  const segmentFilter = [];
+  // const partnerFilter = [];
+  // const categoriesFilter = [];
+  // const segmentFilter = [];
   //set default options
-  const activeFilter = [
-    {value:"Y",label:"Yes"},
-    {value:"N",label:"No"},
-  ]
-  //GA
-  const GlobalScope = [
-    {value:"Y",label:"Yes"},
-    {value:"N",label:"No"},
-  ]
-  const partnerType =[
-    {value:"C",label:"Customer"},
-    {value:"P",label:"Partner"},
-  ]
+  // const activeFilter = [
+  //   {value:"Y",label:"Yes"},
+  //   {value:"N",label:"No"},
+  // ]
+  // //GA
+  // const GlobalScope = [
+  //   {value:"Y",label:"Yes"},
+  //   {value:"N",label:"No"},
+  // ]
+  // const partnerType =[
+  //   {value:"C",label:"Customer"},
+  //   {value:"P",label:"Partner"},
+  // ]
 
     // local state management
-    const [categorySelectOption,setCategorySelectOption] = useState([])
-    const [segmentSelectOption,setSegmentSelectOption] = useState([])
+
     const [uoCodeSelectOption,setuoCodeSelectOption] = useState([])
-    const [gaSelectOption,setgaSelectOption] = useState([])
     const [activeSelectOption,setActiveOption] = useState([])
     
     
@@ -70,10 +68,7 @@ const CustomerOnboarding = () => {
   const today = new Date()
   const todayDate = today.toISOString().slice(0, 10);
   const lastDayOfCurrentYear = getPreviousDate(null, "CurrentYearOfLastDay");
-  const lastDayofNextYear = getNextDate(null, "NextYearOfLastDay");
-
-  
-
+  // const lastDayofNextYear = getNextDate(null, "NextYearOfLastDay");
 
   const handleFilterChange = (value, action)=>{
     handleOnboardingQueryChange(action, value);
@@ -122,16 +117,13 @@ const CustomerOnboarding = () => {
        }
     }
   }
-  const handleInputChange = (value,action)=>{
-    if(action.action === "input-change"){
-      setuoCodeSelectOption(value)
-      if(value.length > 9){
-        // handlePartnersChange({name:"Uocode",action:"input-change"}, value)
-      }
+  const handleInputChange = (value, meta) => {
+    if (value.length > 3) {
+      getOnboardingPartnersFilterList({value})
     }
   }
 
-   const sortDateDefault = [
+  const sortDateDefault = [
     { value: getPreviousDate(6, "month"), label: "Last 6 months" },
     { value: getPreviousDate(1, "year"), label: "Last 1 year" },
     {
@@ -198,23 +190,24 @@ const CustomerOnboarding = () => {
       getCountryFilterList()
       getEcomROFilterList()
       getOnboardingStatusFilterList()
-      getOnboardingPartnersFilterList()
+      // getOnboardingPartnersFilterList()
       getOnboardingPartnersTypeFilterList()
   },[])
   useEffect(()=>{
     displayAllOnboardingRequest({userId:10001,...onboardingFilterQuery})
-    handleDashboardQueryClear();
+    // handleDashboardQueryClear();
   },[onboardingFilterQuery])
 
   return (
     <>
-    <Card className='mb-5 mt-3 px-3'>
+    <Card className='mb-5 mt-3 px-3 pt-3 pb-3'>
         <Row className="mt-1">
             <Col>
-              <PartnerFilter
+              <InputTypeFilter
                 placeholder={"PartnerName"} 
                 name={"PartnerName"}
                 filterOptions={partnerFilterOptions}
+                handleInputChange={handleInputChange} 
                 handleFilterChange={handleFilterChange}
                 selectedOption={partnerSelectOption}
                 isSearchable={true}

@@ -159,10 +159,26 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
   };
 
   const handleChange = (e,action) => {
-    const name = action.name;
+    const name = action?.name;
     let value = e;
-
-    handleValueChange(value, { ...action, name: name });
+    if(action?.action === "select-option"){
+      if(value?.length > 1){
+        value?.forEach((obj)=>{
+        handleValueChange(obj, { ...action, name: name });
+      })
+    }else{
+      // console.log("handleChange:",e,action,sendNotificationQuery);
+      const getValue = Array.isArray(e) && value.length > 0 ? value[0] : value
+      if(Array.isArray(getValue) && value.length === 0){
+        // handleValueChange(null, { ...action, name: name });
+        return;
+      }else{
+        handleValueChange(getValue, { ...action, name: name });
+      }
+    }
+    }else{
+      handleValueChange(value,{...action,name:name})
+    }
   };
 
   const handleFileExtensionIcon = (extension) => {
@@ -560,7 +576,7 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
               </Row>
               <Row>
                 <Col xs={1}></Col>
-                <Col xs={1}>
+                <Col xs={1} className="mt-4">
                   <div className="attach-icon">
                     <Button
                       variant="primary"

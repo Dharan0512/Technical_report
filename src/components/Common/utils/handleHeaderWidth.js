@@ -146,17 +146,20 @@ export function handleHeaderWidth(data,tableType){
             }
         case "COCKPIT_EQUIVALENTS":
             switch (data) {
-                    case "PARTNER CODE":
-                        return {"width": "25%"}  
-                    case "PARTNER NAME":
-                        return {"width": "25%"}  
-                    case "CATEGORY":
-                        return {"width": "15%"}  
-                    case "STATUS":
+                    case "PARTNER":
                         return {"width": "20%"}  
+                    case "AP CODE":
+                        return {"width": "20%"}  
+                    case "BP CODE":
+                        return {"width": "20%"}  
+                    case "CATEGORY":
+                        return {"width": "20%"}  
+                    case "STATUS":
+                        return {"width": "15%"}  
                     case "":
-                        return {"width": "5%"}  
+                        return {"width": "1%"}  
                     default:
+                        return {"width": "4%"}  
             }
         case "Existing Grouping":
             switch (data) {
@@ -298,5 +301,6 @@ export function handleHeaderWidth(data,tableType){
                     return {"width": "5%"} 
             }
         }
+        
        }
     }

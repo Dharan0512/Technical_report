@@ -32,6 +32,28 @@ import {
    HANDLE_FILTER_CHANGE,
    HANDLE_INPUT_CHANGE,
    HANDLE_FILTER_CHANGE_CLEAR,
+
+   GET_COCKPIT_PARTNER_LIST_BEGIN,
+   GET_COCKPIT_PARTNER_LIST_SUCCESS,
+   GET_COCKPIT_PARTNER_LIST_ERROR,
+
+   GET_ONBOARDING_PRODUCTS_BEGIN,
+   GET_ONBOARDING_PRODUCTS_SUCCESS,
+   GET_ONBOARDING_PRODUCTS_ERROR,
+
+   GET_ONBOARDING_PACKAGE_LIST_BEGIN,
+   GET_ONBOARDING_PACKAGE_LIST_SUCCESS,
+   GET_ONBOARDING_PACKAGE_LIST_ERROR,
+
+   CREATE_NEW_ONBOARDING_REQUEST_BEGIN,
+   CREATE_NEW_ONBOARDING_REQUEST_SUCCESS,
+   CREATE_NEW_ONBOARDING_REQUEST_ERROR,
+
+   ERR_NETWORK,
+   ERR_NETWORK_CLEAR,
+   ERR_NETWORK_SHOW,
+
+   HANDLE_ALERT,
 } from "./onBoardingAction"
 
 import serverHost from "../globalContext/appContext";
@@ -57,6 +79,21 @@ export const initialState = {
     // partnerTypeFilterSuggestionsList:[],
     isOnboardingFilterLoading: false,
 
+    // equivallents cockpit data
+    cockpitPartnerDetailsLoading: false,
+    cockpitPartnerDetailsPRODList:[],
+    cockpitPartnerDetailsUATList:[],
+    cockpitPartnerDetailsListCount: 0,
+
+    isOnboardingProductsListLoading: false,
+    onboardingProductsList: [],
+
+    isOnboardingProductsPackageListLoading: true,
+    onboardingPackageList: [], 
+
+    isNewOnboardingRequestLoading: false,
+    newOnboardingRequestId: null,
+
 };
 
 const axiosInstance = serverHost;
@@ -66,6 +103,13 @@ const OnBoardingContext = React.createContext();
 const OnBoardingProvider = ({ children }) => {
 
     const [state, dispatch] = useReducer(onBoardingReducer, initialState);
+
+   const handleShowAlert = () => {
+    dispatch({
+      ...state,
+      type: HANDLE_ALERT,
+    });
+  };
 
     const handleOnboardingQueryChange = (action,value)=>{
     console.log("handlePartnerChange value:",value,action)
@@ -127,7 +171,7 @@ const OnBoardingProvider = ({ children }) => {
     
 
       
-  const getOnboardingPartnersFilterList = async (query={})=>{
+  const getOnboardingPartnersFilterList = async (query={},range="0-9")=>{
         dispatch({
             type: GET_PARTNER_SUGGESTIONS_LIST_BEGIN,
             payload: { ...state },
@@ -135,10 +179,9 @@ const OnBoardingProvider = ({ children }) => {
     try {
       const response = await axiosInstance.get(
         onboardingFilterApi.getOnboardingPartnerFilterAPI(),
-        { params: query || {}, crossdomain: true}
+        { params: {WithPartnerCode:"Y",...query} || {WithPartnerCode:"Y"}, crossdomain: true,range:range}
       );
       let data = response.data;
-      console.log("context categoreis filter List", data, query);
      if(response.status){
        dispatch({
          type: GET_PARTNER_SUGGESTIONS_LIST_SUCCESS,
@@ -232,6 +275,77 @@ const OnBoardingProvider = ({ children }) => {
       
     } 
   }
+
+    const getOnboardingPackageList = async (query={})=>{
+     dispatch({
+         type: GET_ONBOARDING_PACKAGE_LIST_BEGIN,
+         payload: { ...state },
+      });
+    try {
+      const response = await axiosInstance.get(
+        onboardingApi.getOnboardingPackageListAPI(),
+        { params: query || {}, crossdomain: true}
+      );
+      let data = response.data;
+      console.log("context onboarding package List", data, query);
+     if(response.status){
+       dispatch({
+         type: GET_ONBOARDING_PACKAGE_LIST_SUCCESS,
+         payload:{
+           ...state,
+           data
+          }
+        })
+      } 
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_ONBOARDING_PACKAGE_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      
+    } 
+  }
+
+  const getOnboardingProducts = async (query={})=>{
+     dispatch({
+            type: GET_ONBOARDING_PRODUCTS_BEGIN,
+            payload: { ...state },
+            });
+
+    try {
+      const response = await axiosInstance.get(
+        onboardingApi.getOnboardingProductsAPI(),
+        { params: query || {}, crossdomain: true}
+      );
+      let data = response.data;
+      console.log("context onboarding products List", data, query);
+     if(response.status){
+       dispatch({
+         type: GET_ONBOARDING_PRODUCTS_SUCCESS,
+         payload:{
+           ...state,
+           data
+          }
+        })
+      } 
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_ONBOARDING_PRODUCTS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      
+    } 
+  }
     
   
   const getOnboardingStatusFilterList = async (query={})=>{
@@ -307,6 +421,92 @@ const OnBoardingProvider = ({ children }) => {
     } 
   }
 
+  const getPartnerDetailsFromCockpit = async (query={},range)=>{
+    console.log("getPartnerDetailsFromCockpit",query,range)
+    dispatch({
+            type: GET_COCKPIT_PARTNER_LIST_BEGIN,
+            payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        onboardingApi.getOnboardingPartnerDetailsFromCockpit(),
+        { params: query || {}, crossdomain: true, headers: {range:range}}
+      );
+      let data = response.data;
+      console.log("context categoreis filter List", data, query);
+     if(response.status){
+       dispatch({
+         type: GET_COCKPIT_PARTNER_LIST_SUCCESS,
+         payload:{
+           ...state,
+           data
+          }
+        })
+      } 
+    } catch (error) {
+      console.error("Error fetching onboarding request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_COCKPIT_PARTNER_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      
+    } 
+  }
+
+   const createNewOnboardingRequest = async (data) => {
+    try {
+      dispatch({
+        type: CREATE_NEW_ONBOARDING_REQUEST_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.post(
+        onboardingApi.createNewOnboardingAPI(),
+        data
+      );
+      const responseData = response.data;
+      //    dispatch
+      if (response.status === 201) {
+        dispatch({
+          type: CREATE_NEW_ONBOARDING_REQUEST_SUCCESS,
+          payload: {
+            ...state,
+            data: responseData,
+          },
+        });
+
+        // setTimeout(() => {
+        //   dispatch({
+        //     type: CREATE_NEW_ENRICHMENT_REQ_DONE,
+        //     payload: {
+        //       ...state,
+        //     },
+        //   });
+        //   handleShowAlert();
+        // }, 2000);
+      }
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: CREATE_NEW_ONBOARDING_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      handleShowAlert();
+    }
+    }
+  };
+
     
     const contextValue = useMemo(()=>({
         ...state,
@@ -317,6 +517,12 @@ const OnBoardingProvider = ({ children }) => {
         getOnboardingStatusFilterList,
         getOnboardingPartnersFilterList,
         getOnboardingPartnersTypeFilterList,
+
+        getPartnerDetailsFromCockpit,
+        getOnboardingProducts,
+        getOnboardingPackageList,
+        
+        createNewOnboardingRequest,
     }),[
         state,
         handleOnboardingQueryChange,
@@ -325,7 +531,13 @@ const OnBoardingProvider = ({ children }) => {
         getEcomROFilterList,
         getOnboardingStatusFilterList,
         getOnboardingPartnersFilterList,
-        getOnboardingPartnersTypeFilterList
+        getOnboardingPartnersTypeFilterList,
+
+        getPartnerDetailsFromCockpit,
+        getOnboardingProducts,
+        getOnboardingPackageList,
+
+        createNewOnboardingRequest,
     ]);
 
     

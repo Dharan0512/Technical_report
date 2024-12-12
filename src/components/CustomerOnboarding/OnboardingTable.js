@@ -113,7 +113,7 @@ const OnboardingTable = () => {
   }
 
   useEffect(()=>{
-    const newFormPath = location.pathname === "/b2b-onboarding/new-form"
+    const newFormPath = location.pathname === "/v2/b2b-onboarding/show/new"
     if(newFormPath){
       handleNewFormModel()
     }
@@ -148,10 +148,10 @@ const OnboardingTable = () => {
          {isOnboardingListLoading && (
               <tbody>
                 <tr>
-                  {onBoardingHeaderConstant.map((item, index) => {
+                  {onBoardingHeaderConstant?.map((item, index) => {
                     return (
                       <td key={index} className="pt-6" style={{ zIndex: 1 }}>
-                        {index === Math.floor(onBoardingHeaderConstant.length / 2) && (
+                        {index === Math.floor(onBoardingHeaderConstant?.length / 2) && (
                           <div>
                           <div className="loader-container">
                             <div className="loader"></div>
@@ -164,13 +164,13 @@ const OnboardingTable = () => {
                 </tr>
               </tbody>
             )}
-          {onboardingListData.length === 0 && !isOnboardingListLoading ? (
+          {onboardingListData?.length === 0 && !isOnboardingListLoading ? (
             <tbody>
                 <tr>
                   {onBoardingHeaderConstant.map((item, index) => {
                     return (
                       <td key={index} className="px-2" style={{ zIndex: 1 }}>
-                        {index === Math.floor(onBoardingHeaderConstant.length / 2) ? (
+                        {index === Math.floor(onBoardingHeaderConstant?.length / 2) ? (
                           <div>No Data Found</div>
                         ) : (
                           <div></div>
@@ -199,7 +199,8 @@ const OnboardingTable = () => {
                     <td className='text-center border-end'
                     style={{position:"relative"}}
                     >
-                        <Link to={`/onboarding/${data.id}`}>
+                        {/* <Link to={`/onboarding/${data.id}`}> */}
+                        <Link to={`/v2/b2b-onboarding/show/${data.id}`}>
                           <div className="text-align-center text-center" style={{position:"absolute",top:"12px",left:"24%"}}>
                             <IconEye className="icon-eye mx-1" style={{
                               zIndex:0,

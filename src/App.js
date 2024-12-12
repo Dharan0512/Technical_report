@@ -75,6 +75,7 @@ import { useDashboardContext } from "./context/dashboardContext/dashboardContext
 import { useApiDashboardContext } from "./context/apiDashboardContext/apiDashboardContext";
 import { REDIRECTDOMAIN } from "./context/globalContext/redirectContext";
 import ViewAPIDashboardListPage from "./pages/apiDashboard/ViewAPIDashboardListPage";
+import ViewOnboardingPage from "./pages/customerOnboarding/ViewOnboardingPage";
 const App = () => {
 
   const location = useLocation();
@@ -749,12 +750,12 @@ const App = () => {
                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) && (
                   <NavDropdown.Item
                     as={Link}
-                    // to="/v2/b2b-onboarding"
+                    to="/v2/b2b-onboarding"
                     className={
                       location.pathname === "/v2/b2b-onboarding" ? "active" : ""
                     }
                     target="_top"
-                    to={`https://${currentDomain}/b2b-onboarding`}
+                    // to={`https://${currentDomain}/b2b-onboarding`}
                   >
                     Manage Onboarding
                   </NavDropdown.Item>
@@ -762,12 +763,12 @@ const App = () => {
                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) && (
                   <NavDropdown.Item
                     as={Link}
-                    // to="/v2/b2b-onboarding/show/new"
+                    to="/v2/b2b-onboarding/show/new"
                     className={
                       location.pathname === "/v2/b2b-onboarding/show/new" ? "active" : ""
                     }
                     target="_top"
-                    to={`https://${currentDomain}/b2b-onboarding/create`}
+                    // to={`https://${currentDomain}/b2b-onboarding/create`}
                   >
                     New Onboarding
                   </NavDropdown.Item>
@@ -1077,6 +1078,24 @@ const App = () => {
                       <Route exact path={"/v2/b2b-onboarding"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <CustomerOnboarding/>
+                          </ProtectedRoute>
+                        }
+                      />
+                       <Route
+                        exact
+                        path={"/v2/b2b-onboarding/show/new"}
+                        element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <CustomerOnboarding/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        exact
+                        path={"/v2/b2b-onboarding/show/:id"}
+                        element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewOnboardingPage ids={id} />
                           </ProtectedRoute>
                         }
                       />

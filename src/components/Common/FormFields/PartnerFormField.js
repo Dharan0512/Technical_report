@@ -2,17 +2,24 @@ import React from 'react'
 import Select from 'react-select'
 import { DropdownIndicatorCustoms } from '../../../utils/reactSelectCustoms'
 import { Button } from 'react-bootstrap'
-const PartnerFormField = ({handleObjChange,handleApiType,suggestions,value,
-    placeholder,name,isSearchable,isClearable,required=false,customStyles,redirectUrl}) => {
+const PartnerFormField = ({handleObjChange,handleApiType=null,suggestions,value,defaultValue=null,
+    placeholder,name,id,isSearchable,isClearable,required=false,customStyles,redirectUrl}) => {
   return (
     <>
         <Select
-            onChange={(newValue,type)=>handleObjChange("name",newValue,type)} 
-            onInputChange={(newValue,meta)=>handleApiType(newValue,meta,"Partner")}
+            onChange={(newValue,type)=>handleObjChange(id,newValue,type)} 
+            onInputChange={(newValue,meta)=>{
+                if(handleApiType){
+                    handleApiType(newValue,meta,"Partner")
+                }
+            }
+            }
             options={suggestions}
             value={value}
+            defaultValue={defaultValue}
             placeholder={placeholder}
             name={name}
+            id={id}
             isSearchable={isSearchable}
             isClearable={isClearable}
             required={required}

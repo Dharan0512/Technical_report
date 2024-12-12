@@ -10,11 +10,11 @@ export const CustomDateInput = ({ field, formData, handleObjChange }) => {
       className="form-inputbox"
       // id={field.id}
       type="date"
-      name={field.name}
-      value={formData[field.name]}
-      defaultValue={formData[field.name] ? formData[field.name] : field.defaultValue}
-      onChange={(e) => handleObjChange(field.name, e.target.value)}
-      disabled={!field.editable}
+      name={field?.name || ""}
+      value={formData[field?.name]}
+      defaultValue={formData[field?.name] ? formData[field?.name] : field?.defaultValue}
+      onChange={(e) => handleObjChange(field?.name, e.target.value)}
+      disabled={!field?.editable}
       required
       max={getCurrentDate()}
     />

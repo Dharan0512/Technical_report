@@ -1005,6 +1005,7 @@ const NewEnrichmentForm = ({ onClose }) => {
                       className="form-inputbox"
                       id="loaSignedDate"
                       type="date"
+                      onClick={(e)=>e.target.showPicker && e.target.showPicker()}
                       name="loaSignedDate"
                       onChange={(e) => {
                         handleObjChange("loaSignedDate", e.target.value);

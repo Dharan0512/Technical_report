@@ -224,9 +224,11 @@ const enrichmentReducer = (state, action) => {
   // get all roadmaps details
 
   if(action.type === HANDLE_VALUE_CHANGE){
+    // console.log("action.payload ?",action.payload)
     const key = Object.keys(action.payload)[0];
-    const value = action.payload[key].value;
-    const label = action.payload[key].label;
+    const isValueExist = action.payload[key]?.value !== undefined
+    const value = isValueExist ? action.payload[key]?.value : null;
+    const label = action.payload[key]?.label;
 
     // return{
     //   ...state,

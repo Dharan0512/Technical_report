@@ -7,6 +7,28 @@ import styled from 'styled-components';
 const MultiSelectCreatable = ({name,defaultValue,validated,readOnly=false,handleChange}) => {
   const [selectedOptions, setSelectedOptions] = useState(defaultValue);
   
+    // const [selectedOptions, setSelectedOptions] = useState(defaultValue);
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Basic email validation regex
+
+  // Handle user input with CSV
+  const handleCSVInput = (inputValue) => {
+    const sanitizedOptions = inputValue
+    .split(",") // Split by comma
+    .map((email) => email.trim()) // Trim whitespace
+    .filter((email) => emailRegex.test(email)) // Filter invalid emails
+    .map((email) => ({ label: email, value: email })); // Convert to option format
+    
+    // Merge sanitized options with existing selected options
+    setSelectedOptions((prevSelectedOptions) => [
+      ...(prevSelectedOptions || []),
+      ...sanitizedOptions,
+    ]);
+    console.log(inputValue,"inputValue","sanitized input",sanitizedOptions,"select options",selectedOptions)
+
+    // Notify parent component of changes
+    handleChange(sanitizedOptions, { action: "select-option", name });
+  };
   // Predefined options
   const options = [
     { label: 'mdr.drb@cma-cgm.com', value: 'option1' },
@@ -87,7 +109,8 @@ useEffect(()=>{
         defaultValue={defaultValue}
         name={name}
         onChange={(value,action)=>handleChange(value,{...action,name: name})}
-        onCreateOption={handleCreateOption} // Function to handle new option creation
+        // onCreateOption={handleCreateOption} // Function to handle new option creation
+        onCreateOption={handleCSVInput} // Function to handle new option creation
         // defaultValue={[{value:"id",label:"id"}]}
         placeholder=""
         styles={handleStyles}

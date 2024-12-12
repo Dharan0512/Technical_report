@@ -1,6 +1,11 @@
 import React from "react";
 import Select from "react-select";
-import { Card, Row, Col } from "react-bootstrap";
+import { Row, Col } from "react-bootstrap";
+
+/*
+  - Used for onboarding filter in list onboarding page
+  - create partner form
+*/
 const PartnerFilter = ({
   placeholder,
   filterOptions,

@@ -2,6 +2,19 @@ export const onboardingApi = {
     getOnboardingListAPI: (urlId)=> {
         return `api/onboarding/`
     },
+    getOnboardingPartnerDetailsFromCockpit:()=>{
+        return `api/onboarding/cockpit/partnerdetails`
+    },
+    getOnboardingProductsAPI: ()=>{
+        return `api/onboarding/products`
+    },
+    getOnboardingPackageListAPI: ()=>{
+        return `api/onboarding/packageList`
+    },
+    createNewOnboardingAPI: ()=>{
+        return `api/onboarding/request`
+    }
+
 }
 
 export const onboardingFilterApi ={

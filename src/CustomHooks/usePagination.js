@@ -89,7 +89,7 @@ export const usePagination = ({ totalCount, pageSize, currentPage }) => {
     () => calculatePagesToShow(totalPages, currentPage, pagesToShow),
     [totalPages, currentPage, pagesToShow]
   );
-
+  
   return pageNumbers;
 };
 

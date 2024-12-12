@@ -30,11 +30,28 @@ import{
 
    HANDLE_FILTER_CHANGE,
    HANDLE_FILTER_CHANGE_CLEAR,
-   HANDLE_INPUT_CHANGE
+   HANDLE_INPUT_CHANGE,
+
+   GET_COCKPIT_PARTNER_LIST_BEGIN,
+   GET_COCKPIT_PARTNER_LIST_SUCCESS,
+   GET_COCKPIT_PARTNER_LIST_ERROR,
+
+   GET_ONBOARDING_PRODUCTS_BEGIN,
+   GET_ONBOARDING_PRODUCTS_SUCCESS,
+   GET_ONBOARDING_PRODUCTS_ERROR,
+
+   GET_ONBOARDING_PACKAGE_LIST_BEGIN,
+   GET_ONBOARDING_PACKAGE_LIST_SUCCESS,
+   GET_ONBOARDING_PACKAGE_LIST_ERROR,
+
+   CREATE_NEW_ONBOARDING_REQUEST_BEGIN,
+   CREATE_NEW_ONBOARDING_REQUEST_SUCCESS,
+   CREATE_NEW_ONBOARDING_REQUEST_ERROR
 } from "./onBoardingAction"
 
 const onBoardingReducer = (state, action) => {
 
+  
   if (action.type === HANDLE_FILTER_CHANGE) {
     const key = Object.keys(action.payload);
     let value;
@@ -167,6 +184,7 @@ const onBoardingReducer = (state, action) => {
         }
     }
 
+
     //onboarding countries filter
     if(action.type === GET_COUNTRY_FILTER_LIST_BEGIN){
         return{
@@ -234,6 +252,105 @@ const onBoardingReducer = (state, action) => {
             isOnboardingFilterLoading: false
         }
     }
+
+    if(action.type === GET_COCKPIT_PARTNER_LIST_BEGIN){
+        return {
+        ...state,
+        cockpitPartnerDetailsLoading: true,
+        cockpitPartnerDetailsPRODList: [],
+        cockpitPartnerDetailsUATList: [],
+        cockpitPartnerDetailsPRODListCount: 0,
+        cockpitPartnerDetailsUATListCount: 0,
+        }
+    }
+
+  if(action.type === GET_COCKPIT_PARTNER_LIST_SUCCESS){
+        return {
+        ...state,
+        cockpitPartnerDetailsLoading: false,
+        cockpitPartnerDetailsPRODList: action.payload.data.onboardingPlatformDetails[0],
+        cockpitPartnerDetailsUATList: action.payload.data.onboardingPlatformDetails[1],
+        cockpitPartnerDetailsListCount: action.payload.data.count,
+        }
+  }
+
+  if(action.type === GET_COCKPIT_PARTNER_LIST_ERROR){
+    return {
+      ...state,
+        cockpitPartnerDetailsLoading: false,
+        cockpitPartnerDetailsPRODList: [],
+        cockpitPartnerDetailsUATList: [],
+        cockpitPartnerDetailsListCount: 0,
+    }
+  }
+
+  if(action.type === GET_ONBOARDING_PRODUCTS_BEGIN){
+    return{
+        ...state,
+        isOnboardingProductsListLoading: true,
+        onboardingProductsList: [] 
+    }
+  }
+  if(action.type === GET_ONBOARDING_PRODUCTS_SUCCESS){
+    return{
+        ...state,
+        isOnboardingProductsListLoading: false,
+        onboardingProductsList: action.payload.data.products
+    }
+  }
+  if(action.type === GET_ONBOARDING_PRODUCTS_ERROR){
+    return{
+        ...state,
+        isOnboardingProductsListLoading: false,
+        onboardingProductsList: []
+    }
+  }
+
+  if(action.type === GET_ONBOARDING_PACKAGE_LIST_BEGIN){
+    return{
+        ...state,
+        isOnboardingProductsPackageListLoading: true,
+        onboardingPackageList: [] 
+    }
+  }
+  if(action.type === GET_ONBOARDING_PACKAGE_LIST_SUCCESS){
+    return{
+        ...state,
+        isOnboardingProductsPackageListLoading: false,
+        onboardingPackageList: action.payload.data
+    }
+  }
+  if(action.type === GET_ONBOARDING_PACKAGE_LIST_ERROR){
+    return{
+        ...state,
+        isOnboardingProductsPackageListLoading: false,
+        onboardingPackageList: []
+    }
+  }
+
+
+  if(action.type === CREATE_NEW_ONBOARDING_REQUEST_BEGIN){
+       return{
+            ...state,
+            isNewOnboardingRequestLoading: true,
+        }
+  }
+  if(action.type === CREATE_NEW_ONBOARDING_REQUEST_SUCCESS){
+       return{
+            ...state,
+            isNewOnboardingRequestLoading: false,
+            newOnboardingRequestId: action.payload.data.requestId
+        }
+  }
+  if(action.type === CREATE_NEW_ONBOARDING_REQUEST_ERROR){
+       return{
+            ...state,
+            isNewOnboardingRequestLoading: false,
+            newOnboardingRequestId: null,
+            showAlert: true,
+            alertMsg: action.payload.errorMsg
+        }
+  }
 }
 
 export default onBoardingReducer
