@@ -913,6 +913,56 @@ const EnrichmentProvider = ({ children }) => {
     }
   };
 
+
+  const duplicateEnrichmentRequest = async (data) => {
+    try {
+      dispatch({
+        type: CREATE_NEW_ENRICHMENT_REQ_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.post(
+        enrichmentApi.duplicateEnrichmentAPI(),
+        data
+      );
+      const responseData = response.data;
+      //    dispatch
+      if (response.status === 201) {
+        dispatch({
+          type: CREATE_NEW_ENRICHMENT_REQ,
+          payload: {
+            ...state,
+            requestId: responseData,
+          },
+        });
+
+        setTimeout(() => {
+          dispatch({
+            type: CREATE_NEW_ENRICHMENT_REQ_DONE,
+            payload: {
+              ...state,
+            },
+          });
+          handleShowAlert();
+        }, 2000);
+      }
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: CREATE_NEW_ENRICHMENT_REQ_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      handleShowAlert();
+    }
+    }
+  };
+
   const getEnrichmentRequestById = async (id) => {
     try {
       dispatch({ type: GET_ENRICHMENT_ID_DATA_BEGIN });
@@ -2601,7 +2651,8 @@ const getNotifyDomainList = async () => {
       handleEnrichmentFilterChange,
       updateEnrichmentProductsLayer,
       handleLoaderIndexAppend,
-      handleCompletedTempStatus
+      handleCompletedTempStatus,
+      duplicateEnrichmentRequest
     }),
     [
       state,
@@ -2678,7 +2729,8 @@ const getNotifyDomainList = async () => {
       handleEnrichmentFilterChange,
       updateEnrichmentProductsLayer,
       handleLoaderIndexAppend,
-      handleCompletedTempStatus
+      handleCompletedTempStatus,
+      duplicateEnrichmentRequest
     ]
   );
   return (

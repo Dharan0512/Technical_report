@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   Modal,
   Row,
@@ -34,7 +34,7 @@ import { PartnerFormField } from "../Common/FormFields";
 import TableHead from "../Common/Tables/TableHead";
 import { handleStatus } from "./utils";
 const currentDomain = REDIRECTDOMAIN;
-const NewEnrichmentForm = ({ onClose }) => {
+const NewEnrichmentForm = ({ onClose, isDuplicateForm=false }) => {
   const {
     handleColumnChange,
     viewEnrichmentColumn,
@@ -62,6 +62,7 @@ const NewEnrichmentForm = ({ onClose }) => {
     isProductDetailLoading,
     isPlatformProductsLoading,
     createNewEnrichmentRequest,
+    duplicateEnrichmentRequest,
     handleShowAlert,
     getPlatformDetailsClear,
     newEnrichmentRequestId,
@@ -70,6 +71,7 @@ const NewEnrichmentForm = ({ onClose }) => {
   } = useEnrichmentContext();
 
   const navigate = useNavigate();
+  const {id} = useParams()
   const [stepCount, setStepCount] = useState(0);
   const [isExistingFormModal, setExisitingFormModal] = useState(false);
   const [noProducts, setNoProducts] = useState(false);
@@ -308,9 +310,16 @@ const NewEnrichmentForm = ({ onClose }) => {
       const mandatoryFieldsFilled = checkMandatoryFieldsStepOne();
       const mandatoryFieldsFilled2 = checkMandatoryFieldsStepTwo();
       if (mandatoryFieldsFilled && stepCount == 0) {
-        setStepCount((prev) => {
-          return prev + 1;
-        });
+        if(isDuplicateForm){
+          const {customerDetails,representativeDetails,loaDetails,userId} = formData
+          const duplicateDetails = {requestId:Number(id),customerDetails,representativeDetails,loaDetails,userId}
+          console.log("form details",duplicateDetails);
+          await duplicateEnrichmentRequest(duplicateDetails)
+        }else{
+          setStepCount((prev) => {
+            return prev + 1;
+          });
+        }
       } else if (mandatoryFieldsFilled2 && stepCount == 1 && expandedRow !== null && authorizedApi?.length > 0) {
         setStepCount((prev) => {
           return prev + 1;
@@ -689,7 +698,9 @@ const NewEnrichmentForm = ({ onClose }) => {
     //           clientCockpitId: "",
     //         },
     //       });
-    navigate("/v2/enrichment")
+    if(!isDuplicateForm){
+      navigate("/v2/enrichment")
+    }
   }
 
   useEffect(() => {
@@ -738,7 +749,7 @@ const NewEnrichmentForm = ({ onClose }) => {
       successNotify("New Enrichment Request Created");
       onClose();
       getPlatformDetailsClear();
-      navigate(`/v2/enrichment/show/${newEnrichmentRequestId}`);
+        navigate(`/v2/enrichment/show/${newEnrichmentRequestId}`);
     }
   }, [newEnrichmentRequestId]);
   useEffect(()=>{
@@ -779,7 +790,7 @@ const NewEnrichmentForm = ({ onClose }) => {
         <div className="d-flex mt-4 justify-content-between modal-head">
           <div></div>
           <div className="justify-content-center mt-4">
-            <h2>NEW ENRICHMENT</h2>
+            <h2>{isDuplicateForm ? "DUPLICATE ENRICHMENT" : "NEW ENRICHMENT"}</h2>
           </div>
           <div className="ml-3 mt-4">
             <IconCircleXFilled
@@ -791,6 +802,8 @@ const NewEnrichmentForm = ({ onClose }) => {
         </div>
         <Modal.Body className="px-6">
           <Form>
+            {!isDuplicateForm && (
+
             <Row className="mb-5">
               <div className="steps steps-counter steps-lime">
                 <span
@@ -813,8 +826,9 @@ const NewEnrichmentForm = ({ onClose }) => {
                 </span>
               </div>
             </Row>
+            )}
             {stepCount === 0 && (
-              <div className="first-step">
+              <div className={`first-step ${isDuplicateForm && "mt-5"}`}>
                 <Row>
                   <Col>
                     <label htmlFor="customerName" className="new-form">
@@ -1588,19 +1602,6 @@ const NewEnrichmentForm = ({ onClose }) => {
                       {selectedPlatform &&
                         authorizedApi?.map(
                           (platform, platformIndex) => (
-                            // platform.name === "Routing Finder" ? (
-                            //   <span
-                            //   key={`${platformIndex}`}
-                            //   className="badge bg-blue text-blue-fg"
-                            //   >
-                            //       {platform.name}
-                            //     </span>
-                            //   ) :  platform.name === "Voyages" ?(
-
-                            //   <span key={`${platformIndex}`} className="badge bg-green text-blue-fg">
-                            //     {platform.name}
-                            //   </span>
-                            //   ):
                             <h3>
                               <span
                                 key={`${platformIndex}`}
@@ -1628,9 +1629,10 @@ const NewEnrichmentForm = ({ onClose }) => {
           </Button>
           <Button type="btn" variant="primary" onClick={() => handleEditorSubmit()}>
             <span className="px-2">
-              {stepCount >= 2 ? "Create" : "Next"}
+              {stepCount >= 2 ? "Create" : isDuplicateForm ? "Submit": "Next"}
             </span>
-            {stepCount >=2 && isEnrichmentRequestLoading ? <Spinner animation="border" size="sm"/>: null}
+            {!isDuplicateForm && stepCount >=2 && isEnrichmentRequestLoading ? <Spinner animation="border" size="sm"/>: null}
+            {isDuplicateForm && isEnrichmentRequestLoading ? <Spinner animation="border" size="sm"/>: null}
           </Button>
         </Modal.Footer>
       </Modal>

@@ -1707,6 +1707,7 @@ const enrichmentReducer = (state, action) => {
       setColor: "green",
       alertMsg: [action.payload.message],
       emailNotifyQuery:{},
+      emailNotifyQueryOption:{To:[],Cc:[],Bcc:[]},
     }
   }
   if(action.type === SEND_NOTIFY_DRAFT_ERROR){

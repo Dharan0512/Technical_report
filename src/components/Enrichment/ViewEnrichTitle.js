@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { IconDeviceImacCode, IconList} from '@tabler/icons-react';
+import { IconCopyPlus, IconDeviceImacCode, IconList} from '@tabler/icons-react';
 import { Button, Card} from 'react-bootstrap';
 import { Link} from 'react-router-dom';
 import RequestController from '../Common/RequestController';
@@ -7,14 +7,16 @@ import ReasonModal from './ReasonModal';
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 import LogsModal from '../Common/LogsModal';
 import { useAuthValidator } from '../../utils/validators';
+import NewEnrichmentForm from './NewEnrichmentForm';
 const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = false, flag, visibleOption=true,isModule=true}) => {
   const {getEnrichmentIdData,getEmailLogsEnrichmentRequest,enrichmentAuditLogList,getAuditLogsEnrichmentRequest} = useEnrichmentContext()
   const [Modal, setModal] = useState(false)
   // audit log
-  const [LogModal,setLogModal] = useState(false)
-  const [cancelModal,setCancelModal] = useState(false)
-  const [emailLogModal, setEmailLogModal] = useState(false)
-  const [deleteModal,setDeleteModal] = useState(false)
+  const [LogModal,setLogModal] = useState(false);
+  const [cancelModal,setCancelModal] = useState(false);
+  const [emailLogModal, setEmailLogModal] = useState(false);
+  const [deleteModal,setDeleteModal] = useState(false);
+  const [duplicateModal,setDuplicateModal] = useState(false);
   const {status} = getEnrichmentIdData;
   const { hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
@@ -59,6 +61,11 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
   // api call
  }
 
+ const handleDuplicateEnrichment = ()=>{
+  console.log("duplicate")
+  setDuplicateModal(!duplicateModal)
+ }
+
  useEffect(()=>{},[getEnrichmentIdData])
   return (
     <>
@@ -67,6 +74,7 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
         {emailLogModal && <LogsModal onClose={()=>setEmailLogModal(false)} title={"EMAIL LOGS"} header={emailHeadData} handleApi={getEmailLogsEnrichmentRequest} type={"email"}/>}
         {cancelModal && (<ReasonModal onClose={()=>setCancelModal(false)} reason={"Cancel"} type={"CancelRequest"}/>) }
         {deleteModal && (<ReasonModal onClose={()=>setDeleteModal(false)} reason={"Delete"} type={"deleteEnrichmentRequeset"}/>) }
+        {duplicateModal && (<NewEnrichmentForm onClose={()=>setDuplicateModal(false)} isDuplicateForm={true}/>)}
         <Card className='d-flex title-align' id='enrichmentPageTitle' style={{height: "80px"}}>
             <div className='d-flex mt-4 mx-3 justify-content-between'>
               <div className='d-flex'>
@@ -102,6 +110,12 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 }
                 </>
                 )}
+                <Button className='btn btn-block' size="xl" variant='warning' onClick={handleDuplicateEnrichment}>
+                  <IconCopyPlus size={20}/>
+                  <span className='px-1'>
+                    Duplicate Enrichment
+                  </span>
+                </Button>
                 <Link to={"/v2/enrichment"}>
                   <Button className='btn btn-block' size='xl'>
                       <IconList size={20}/>
