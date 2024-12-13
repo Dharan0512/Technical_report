@@ -982,7 +982,7 @@ const NewEnrichmentForm = ({ onClose, isDuplicateForm=false }) => {
                       isClearable
                       isSearchable={false}
                       required
-                      menuPlacement="top"
+                      menuPlacement={isDuplicateForm ? "bottom" :"top"}
                       styles={customStyles}
                       // components={{
                       //   DropdownIndicator: DropdownIndicatorCustoms,

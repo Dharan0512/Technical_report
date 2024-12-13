@@ -11,6 +11,9 @@ export const enrichmentApi = {
    createNewEnrichment: ()=>{
     return `/api/apienrichment/request`
    },
+   duplicateEnrichmentAPI:()=>{
+    return `/api/apienrichment/duplicate/request`
+   },
    getEnrichmentById: (id)=>{
     return `/api/apienrichment/requests/${id}`
    },

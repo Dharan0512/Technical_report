@@ -11,7 +11,7 @@ import OopsPage from "../../utils/OopsPage";
 
 const ViewEnrichmentPage = ({ ids }) => {
   const { id } = useParams();
-  const {handleCompletedTempStatus,handleEnrichmentProductsClear,handleClearAllEnrichmentRequest,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress,triggerPageNotFound} = useEnrichmentContext()
+  const {enrichmentFilterListOption,handleCompletedTempStatus,handleEnrichmentProductsClear,handleClearAllEnrichmentRequest,isPageLoad,getEnrichmentRequestById,getEnrichmentIdData,handleInProgress,triggerPageNotFound} = useEnrichmentContext()
   const {customerName} = getEnrichmentIdData
   // console.log("getEnrichmentIdData",getEnrichmentIdData)
   useEffect(()=>{
@@ -21,6 +21,7 @@ const ViewEnrichmentPage = ({ ids }) => {
       handleCompletedTempStatus(false)
       handleClearAllEnrichmentRequest()
       handleEnrichmentProductsClear()
+      enrichmentFilterListOption()
       window.scrollTo(0, 0);
       }
   },[id,isPageLoad])
