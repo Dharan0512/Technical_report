@@ -5,6 +5,7 @@ import Select from "react-select";
 import { Form, Col, Row, Modal, Button, Table, Spinner } from "react-bootstrap";
 import ReactPaginate from "react-paginate";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
+import { useBoardingContext } from "../../context/customerOnboardingContext/onBoardingContext";
 import { toast } from "react-toastify";
 import { DropdownIndicatorCustoms } from "../../utils/reactSelectCustoms";
 import useHandleObjChange from "../../CustomHooks/useHandleObjChange";
@@ -18,7 +19,7 @@ const notifyError = (str) => {
  toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
 };
 
-const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
+const PlatformGroupingModal = ({ itemsPerPage, onClose, ids,isOnboarding=false }) => {
   const [pageCount, setPageCount] = useState(0);
   const {
     isAddPartnerLoading,
@@ -40,6 +41,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
     partnerCodesGroupingforPlatform,
     setterPlatformLoader,
   } = useEnrichmentContext();
+  const {} = useBoardingContext(); 
   const { id,platformApCode } = getEnrichmentIdData;
   // Here we use item offsets; we could also use page offsets
   // following the API or data you're working with.
@@ -740,7 +742,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               </div>
               {existingProductListInEnrichProduct.map((id) => {
                 return (
-                  <h4 key={id}>
+                  <h4 key={id} className='d-flex align-items-center mb-2'>
                     <input
                       type="checkbox"
                       className="form-input"
@@ -750,7 +752,9 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                       defaultChecked={selectedValues.includes(id.message)}
                       onChange={handleCheckboxChange}
                     />
-                    &nbsp;{id.message}
+                      <label className='ms-2'>
+                      {id.message}
+                    </label>
                   </h4>
                 );
               })}

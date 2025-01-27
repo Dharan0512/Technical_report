@@ -755,7 +755,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               </div>
               {existingProductListInEnrichProduct.map((id) => {
                 return (
-                  <h4 key={id}>
+                  <h4 key={id} className='d-flex align-items-center mb-2'>
                     <input
                       type="checkbox"
                       className="form-input"
@@ -766,6 +766,9 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                       onChange={handleCheckboxChange}
                     />
                     &nbsp;{id.message}
+                    <label className="ms-2">
+                      {id.message}
+                    </label>
                   </h4>
                 );
               })}
