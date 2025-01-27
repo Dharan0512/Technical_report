@@ -12,11 +12,12 @@ import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.svg";
 import { getUserId } from "./utils/localStorage";
+import { useBoardingContext } from "../../context/customerOnboardingContext/onBoardingContext";
 const AUTOCLOSE = 3000;
 const notifyError = (str) => {
   toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
 };
-const EditComment = ({ onClose, comment, date, reqId }) => {
+const EditComment = ({ onClose, comment, date, reqId, isOnboardingComponent=false }) => {
   const [editorContent, setEditorContent] = useState(comment);
   const [richText, setRichText] = useState("");
   const [isAlertVisible, setIsAlertVisible] = useState(false);
@@ -24,6 +25,7 @@ const EditComment = ({ onClose, comment, date, reqId }) => {
     getCurrentDate(date)
   );
   const { editEnrichmentComments } = useEnrichmentContext();
+  const {editOnboardComments} = useBoardingContext();
   const { id } = useParams();
   // const {editRoadmapComments} = useAppContext()
   // const {editRoadmapComments,selectedDate} = useRoadmapContext()
@@ -48,6 +50,15 @@ const EditComment = ({ onClose, comment, date, reqId }) => {
       // const htmlOutput = editorContent
       const finalDate = date;
       // editRoadmapComments({id,htmlOutput,finalDate})
+      if(isOnboardingComponent){
+        editOnboardComments({
+          requestId: parseInt(id),
+          commentId: reqId,
+          comment: editorContent,
+          effectiveDate: effectiveDateValue,
+          userId: getUserId(),
+        })
+      }else{
       editEnrichmentComments({
         requestId: parseInt(id),
         commentId: reqId,
@@ -56,6 +67,7 @@ const EditComment = ({ onClose, comment, date, reqId }) => {
         // userId: 1001, //string
         userId: getUserId(),
       });
+      }
       // SuccessAlert("Message","Comments Successfully added")
       // console.log("htmloutput",quill.root.innerHTML)
       onClose();

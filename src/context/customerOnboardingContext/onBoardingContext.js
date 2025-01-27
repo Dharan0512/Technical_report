@@ -49,11 +49,88 @@ import {
    CREATE_NEW_ONBOARDING_REQUEST_SUCCESS,
    CREATE_NEW_ONBOARDING_REQUEST_ERROR,
 
+   GET_ONBOARDING_ID_DATA_BEGIN,
+   GET_ONBOARDING_ID_DATA_SUCCESS,
+   GET_ONBOARDING_ID_DATA_ERROR,
+
+   GET_APCODE_PRD_DATA_BEGIN,
+   GET_APCODE_PRD_DATA_SUCCESS,
+   GET_APCODE_PRD_DATA_ERROR,
+
+   GET_APCODE_UAT_DATA_BEGIN,
+   GET_APCODE_UAT_DATA_SUCCESS,
+   GET_APCODE_UAT_DATA_ERROR,
+
+   GET_COCKPITCLIENT_PRD_DATA_BEGIN,
+   GET_COCKPITCLIENT_PRD_DATA_SUCCESS,
+   GET_COCKPITCLIENT_PRD_DATA_ERROR,
+
+   GET_COCKPITCLIENT_UAT_DATA_BEGIN,
+   GET_COCKPITCLIENT_UAT_DATA_SUCCESS,
+   GET_COCKPITCLIENT_UAT_DATA_ERROR,
+
    ERR_NETWORK,
    ERR_NETWORK_CLEAR,
    ERR_NETWORK_SHOW,
 
-   HANDLE_ALERT,
+   CREATE_APCODE_BEGIN,
+   CREATE_APCODE_SUCCESS,
+   CREATE_APCODE_ERROR,
+
+   CREATE_EXISTING_APCODE_BEGIN,
+   CREATE_EXISTING_APCODE_SUCCESS,
+   CREATE_EXISTING_APCODE_ERROR,
+
+   CREATE_COCKPIT_CLIENT_BEGIN,
+   CREATE_COCKPIT_CLIENT_SUCCESS,
+   CREATE_COCKPIT_CLIENT_ERROR,
+
+   CREATE_EXISTING_COCKPIT_CLIENT_BEGIN,
+   CREATE_EXISTING_COCKPIT_CLIENT_SUCCESS,
+   CREATE_EXISTING_COCKPIT_CLIENT_ERROR,
+
+   GET_REQUESTED_PRODUCTS_DATA_BEGIN,
+   GET_REQUESTED_PRODUCTS_DATA_SUCCESS,
+   GET_REQUESTED_PRODUCTS_DATA_ERROR,
+
+   GET_ONBOARD_MESSAGESETUP_BEGIN,
+   GET_ONBOARD_MESSAGESETUP_SUCCESS,
+   GET_ONBOARD_MESSAGESETUP_ERROR,
+   GET_ONBOARD_MESSAGESETUP_FINAL,
+
+   CREATE_ONBOARD_PARTNER_GROUPING_BEGIN,
+   CREATE_ONBOARD_PARTNER_GROUPING_SUCCESS,
+   CREATE_ONBOARD_PARTNER_GROUPING_ERROR,
+
+   ONBOARD_PARTNER_SCOPE_BEGIN,
+   ONBOARD_PARTNER_SCOPE_SUCCESS,
+   ONBOARD_PARTNER_SCOPE_ERROR,
+
+   ADD_ONBOARDING_COMMENTS_BEGIN,
+   ADD_ONBOARDING_COMMENTS_SUCCESS,
+   ADD_ONBOARDING_COMMENTS_ERROR,
+
+   EDIT_ONBOARDING_COMMENTS_BEGIN,
+   EDIT_ONBOARDING_COMMENTS_SUCCESS,
+   EDIT_ONBOARDING_COMMENTS_ERROR,
+
+    GET_ONBOARDING_COMMENTS_BEGIN,
+    GET_ONBOARDING_COMMENTS_SUCCESS,
+    GET_ONBOARDING_COMMENTS_ERROR,
+
+    GROUPING_PRODUCTS_EXISTING_LIST_BEGIN,
+    GROUPING_PRODUCTS_EXISTING_LIST_SUCCESS,
+    GROUPING_PRODUCTS_EXISTING_LIST_ERROR,
+
+    GROUPING_MESSAGE_CODE_LIST_BEGIN,
+    GROUPING_MESSAGE_CODE_LIST_SUCCESS,
+    GROUPING_MESSAGE_CODE_LIST_ERROR,
+
+    GET_LARA_MESSAGE_BEGIN,
+    GET_LARA_MESSAGE_SUCCESS,
+    GET_LARA_MESSAGE_ERROR,
+
+    HANDLE_ALERT,
 } from "./onBoardingAction"
 
 import serverHost from "../globalContext/appContext";
@@ -63,7 +140,10 @@ import { commonfilterListApi } from "../../api/common";
 export const initialState = {
     showAlert: false,
     alertMsg: [],
+    showApCodeAlert: false,
     setColor: "",
+    isRequestedProductsLoading: false,
+    onboardingProductsList: [],
 
     onboardingFilterQuery: {},
     isOnboardingListLoading: false,
@@ -93,6 +173,36 @@ export const initialState = {
 
     isNewOnboardingRequestLoading: false,
     newOnboardingRequestId: null,
+    
+    isOnboardingDataLoading: false,
+    viewOnboardingData: [],
+
+    isCreateApCodeLoading: false,
+
+    apCodeDetailsLoading: false,
+    applicativeCodeDetailsPRD: [],
+    applicativeCodeDetailsUAT: [],
+
+    cockpitDetailsPRDLoading: false,
+    cockpitDetailsUATLoading: false,
+    cockpitClientDetailsPRD: [],
+    cockpitClientDetailsUAT: [],
+
+    loadingMessageSetupRows: {},
+
+    loadingScopeSetupRows: {},
+    isOnboardParterScopeLoading:false,
+
+    loadingGroupSetupRows:{},
+    isOnboardPartnerGrouping: false,
+
+    isProductMessageLoading: false,
+    onboardProductMessageList:[],
+
+    // comments
+    onboardCommentList:[],
+    isOnboardCommentLoading: false,
+    showOnboardCommentAlert: false,
 
 };
 
@@ -100,6 +210,16 @@ const axiosInstance = serverHost;
 
 const OnBoardingContext = React.createContext();
 
+const parseMessageSetupDate = (isoDateString) => {
+    // Extract the date part (YYYY-MM-DD) from the input
+    const datePart = isoDateString.split("T")[0];
+    
+    // Split the date into components
+    const [year, month, day] = datePart.split("-");
+    
+    // Return the formatted date as "DD MM YYYY"
+    return `${day} ${month} ${year}`;
+  }
 const OnBoardingProvider = ({ children }) => {
 
     const [state, dispatch] = useReducer(onBoardingReducer, initialState);
@@ -287,7 +407,6 @@ const OnBoardingProvider = ({ children }) => {
         { params: query || {}, crossdomain: true}
       );
       let data = response.data;
-      console.log("context onboarding package List", data, query);
      if(response.status){
        dispatch({
          type: GET_ONBOARDING_PACKAGE_LIST_SUCCESS,
@@ -507,8 +626,781 @@ const OnBoardingProvider = ({ children }) => {
     }
   };
 
-    
-    const contextValue = useMemo(()=>({
+   const getOnboardingInformationById = async (id) => {
+    try {
+      dispatch({ type: GET_ONBOARDING_ID_DATA_BEGIN });
+      const response = await axiosInstance.get(
+        onboardingApi.viewOnboardingAPI(id)
+      );
+      const data = response.data;
+      console.log("data:",data)
+      dispatch({
+        type: GET_ONBOARDING_ID_DATA_SUCCESS,
+        payload: {
+          data,
+        },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
+        dispatch({ type: GET_ONBOARDING_ID_DATA_ERROR });
+      }
+    }
+  };
+
+  const getAPCodeDetails = async (id,env)=>{
+    if(env === "PRD"){
+      try {
+        dispatch({ type: GET_APCODE_PRD_DATA_BEGIN });
+        const response = await axiosInstance.get(
+          onboardingApi.getAPCodeAPI(id,env)
+        );
+        const data = response.data;
+        console.log("data:",data)
+        dispatch({
+          type: GET_APCODE_PRD_DATA_SUCCESS,
+          payload: {
+            data,
+          },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
+        dispatch({ type: GET_APCODE_PRD_DATA_ERROR });
+      }
+    }
+  }else{
+    try {
+      dispatch({ type: GET_APCODE_UAT_DATA_BEGIN });
+      const response = await axiosInstance.get(
+        onboardingApi.getAPCodeAPI(id,env)
+      );
+      const data = response.data;
+      dispatch({
+        type: GET_APCODE_UAT_DATA_SUCCESS,
+        payload: {
+          data,
+        },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
+        dispatch({ type: GET_APCODE_UAT_DATA_ERROR });
+      }
+    }
+  }
+  }
+  const getProductsScope = async(id,env)=>{
+   if(env === "PRD"){
+      try {
+        dispatch({ type: GET_APCODE_PRD_DATA_BEGIN });
+        const response = await axiosInstance.get(
+          onboardingApi.getProductsScopeAPI(id,env)
+        );
+        const data = response.data;
+        console.log("data:",data)
+        dispatch({
+          type: GET_APCODE_PRD_DATA_SUCCESS,
+          payload: {
+            data,
+          },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
+        dispatch({ type: GET_APCODE_PRD_DATA_ERROR });
+      }
+    }
+  }else{
+    try {
+      dispatch({ type: GET_APCODE_UAT_DATA_BEGIN });
+      const response = await axiosInstance.get(
+        onboardingApi.getProductsScopeAPI(id,env)
+      );
+      const data = response.data;
+      dispatch({
+        type: GET_APCODE_UAT_DATA_SUCCESS,
+        payload: {
+          data,
+        },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
+        dispatch({ type: GET_APCODE_UAT_DATA_ERROR });
+      }
+    }
+  }
+  }
+
+  const getCockpitClientDetails = async (id,env)=>{
+    if(env === "PRD"){
+      try {
+        dispatch({ type: GET_COCKPITCLIENT_PRD_DATA_BEGIN });
+        const response = await axiosInstance.get(
+          onboardingApi.getCockpitClientAPI(id,env)
+        );
+        const data = response.data;
+        console.log("data:",data)
+        dispatch({
+          type: GET_COCKPITCLIENT_PRD_DATA_SUCCESS,
+          payload: {
+            data,
+          },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
+        const errorMsg = error.response.data
+        dispatch({ type: GET_COCKPITCLIENT_PRD_DATA_ERROR,
+          payload:{
+            ...state,
+            errorMsg
+          }});
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+      }
+    }
+  }else{
+    try {
+      dispatch({ type: GET_COCKPITCLIENT_UAT_DATA_BEGIN });
+      const response = await axiosInstance.get(
+        onboardingApi.getCockpitClientAPI(id,env)
+      );
+      const data = response.data;
+      dispatch({
+        type: GET_COCKPITCLIENT_UAT_DATA_SUCCESS,
+        payload: {
+          data,
+        },
+      });
+    } catch (error) {
+       const errorMsg = error.response.data;
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
+        dispatch({ type: GET_COCKPITCLIENT_UAT_DATA_ERROR,payload:{...state,errorMsg} });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+      }
+    }
+  }
+  }
+
+    const createNewAPCode = async (data) => {
+    try {
+      dispatch({
+        type: CREATE_APCODE_BEGIN,
+        payload: {
+          ...state,
+        },
+      });
+      const response = await axiosInstance.post(
+        onboardingApi.createNewAPCodeAPI(),
+        data
+      );
+      const successMsg = "AP code created successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: CREATE_APCODE_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          // displayEnrichmentComments(state.getEnrichmentIdData.id)
+        }, 1000);
+      }
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: CREATE_APCODE_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+    }
+  };
+
+  const createExistingAPCode = async (data) => {
+    try {
+      dispatch({
+        type: CREATE_EXISTING_APCODE_BEGIN,
+        payload: {
+          ...state,
+        },
+      });
+      const response = await axiosInstance.post(
+        onboardingApi.createAPCodeWithExistingAPI(),
+        data
+      );
+      const successMsg = "AP code created successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: CREATE_EXISTING_APCODE_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          // displayEnrichmentComments(state.getEnrichmentIdData.id)
+        }, 1000);
+      }
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: CREATE_EXISTING_APCODE_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+    }
+  };
+
+  const createNewCockpitClient = async (data) => {
+    try {
+      dispatch({
+        type: CREATE_COCKPIT_CLIENT_BEGIN,
+        payload: {
+          ...state,
+        },
+      });
+      const response = await axiosInstance.post(
+        onboardingApi.createCockpitClientAPI(),
+        data
+      );
+      const successMsg = "AP code created successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: CREATE_COCKPIT_CLIENT_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          // displayEnrichmentComments(state.getEnrichmentIdData.id)
+        }, 1000);
+      }
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: CREATE_COCKPIT_CLIENT_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+    }
+  };
+
+
+  const createExistingCockpitClient = async (data) => {
+    try {
+      dispatch({
+        type: CREATE_EXISTING_COCKPIT_CLIENT_BEGIN,
+        payload: {
+          ...state,
+        },
+      });
+      const response = await axiosInstance.post(
+        onboardingApi.createCockpitClientWithExistingAPI(),
+        data
+      );
+      const successMsg = "Cockpit client created successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: CREATE_EXISTING_COCKPIT_CLIENT_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          // displayEnrichmentComments(state.getEnrichmentIdData.id)
+        }, 1000);
+      }
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: CREATE_EXISTING_COCKPIT_CLIENT_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+    }
+  };
+
+  const getOnboardingRequestProductId = async (id,env)=>{
+      try {
+        dispatch({ type: GET_REQUESTED_PRODUCTS_DATA_BEGIN });
+        const response = await axiosInstance.get(
+          onboardingApi.getRequestedProductsIdAPI(id,env)
+        );
+        const data = response.data;
+        console.log("data:",data)
+        dispatch({
+          type: GET_REQUESTED_PRODUCTS_DATA_SUCCESS,
+          payload: {
+            data,
+          },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK_SHOW})
+      }else{
+        const errorMsg = error.response.data
+        dispatch({ type: GET_REQUESTED_PRODUCTS_DATA_ERROR,
+          payload:{
+            ...state,
+            errorMsg
+          }});
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+      }
+    }
+
+    // -----------
+  //      if(env === "PRD"){
+  //     try {
+  //       dispatch({ type: GET_COCKPITCLIENT_PRD_DATA_BEGIN });
+  //       const response = await axiosInstance.get(
+  //         onboardingApi.getCockpitClientAPI(id,env)
+  //       );
+  //       const data = response.data;
+  //       console.log("data:",data)
+  //       dispatch({
+  //         type: GET_COCKPITCLIENT_PRD_DATA_SUCCESS,
+  //         payload: {
+  //           data,
+  //         },
+  //     });
+  //   } catch (error) {
+  //     if(!error.response){
+  //       dispatch({type: ERR_NETWORK_SHOW})
+  //     }else{
+  //       const errorMsg = error.response.data
+  //       dispatch({ type: GET_COCKPITCLIENT_PRD_DATA_ERROR,
+  //         payload:{
+  //           ...state,
+  //           errorMsg
+  //         }});
+  //     setTimeout(() => {
+  //       handleShowAlert();
+  //     }, 1000);
+  //     }
+  //   }
+  // }else{
+  //   try {
+  //     dispatch({ type: GET_COCKPITCLIENT_UAT_DATA_BEGIN });
+  //     const response = await axiosInstance.get(
+  //       onboardingApi.getCockpitClientAPI(id,env)
+  //     );
+  //     const data = response.data;
+  //     dispatch({
+  //       type: GET_COCKPITCLIENT_UAT_DATA_SUCCESS,
+  //       payload: {
+  //         data,
+  //       },
+  //     });
+  //   } catch (error) {
+  //      const errorMsg = error.response.data;
+  //     if(!error.response){
+  //       dispatch({type: ERR_NETWORK_SHOW})
+  //     }else{
+  //       dispatch({ type: GET_COCKPITCLIENT_UAT_DATA_ERROR,payload:{...state,errorMsg} });
+  //     setTimeout(() => {
+  //       handleShowAlert();
+  //     }, 1000);
+  //     }
+  //   }
+  // }
+  
+  }
+
+  const handleOnboardingMessageSetup = async(body,index,env)=>{
+    console.log("req",body,index)
+    try {
+        dispatch({ type: GET_ONBOARD_MESSAGESETUP_BEGIN,payload:{messageRowId: index} });
+        const response = await axiosInstance.post(
+          onboardingApi.productsMessageSetupAPI(),body
+        );
+        const data = response.data;
+        console.log("data:",data)
+        dispatch({
+          type: GET_ONBOARD_MESSAGESETUP_SUCCESS,
+          payload: {
+            data,
+            messageRowId: index,
+            parsedDate: parseMessageSetupDate(data?.updatedAt),
+            env: env
+          }})
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }catch(error){
+      console.log('errors',error)
+      const errorMessage = error.response.data
+       if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+        dispatch({
+          type: GET_ONBOARD_MESSAGESETUP_ERROR,
+          payload: {
+            ...state,
+            errorMessage,
+            messageRowId: index
+          }})
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+        }
+    }
+    // finally{
+    //     dispatch({
+    //       type: GET_ONBOARD_MESSAGESETUP_FINAL,
+    //       payload: {
+    //         messageRowId: index
+    //       }})
+    // }
+  }
+
+  //post request 
+  const onboardingPartnerGrouping = async(body,index,env)=>{
+    try {
+        dispatch({ type: CREATE_ONBOARD_PARTNER_GROUPING_BEGIN,payload:{groupRowId: index} });
+        const response = await axiosInstance.post(
+          onboardingApi.createProductsGroupingAPI(),body
+        );
+        const data = response.data;
+        dispatch({
+          type: CREATE_ONBOARD_PARTNER_GROUPING_SUCCESS,
+          payload: {
+            data,
+            parsedDate: parseMessageSetupDate(data?.updatedAt),
+            env: env,
+            groupRowId: index,
+          }})
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }catch(error){
+      console.log('errors',error)
+      const errorMessage = error.response.data
+       if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+        dispatch({
+          type: CREATE_ONBOARD_PARTNER_GROUPING_ERROR,
+          payload: {
+            ...state,
+            errorMessage,
+            groupRowId:index
+          }})
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+        }
+    }
+    // finally{
+    //     dispatch({
+    //       type: GET_ONBOARD_MESSAGESETUP_FINAL,
+    //       payload: {
+    //         messageRowId: index
+    //       }})
+    // }
+  }
+
+  const onboardingPartnerScope = async(body,index,env)=>{
+    console.log("scope",body,index,env)
+    try {
+        dispatch({ 
+          type: ONBOARD_PARTNER_SCOPE_BEGIN,
+          payload:{scopeRowId: index} 
+        });
+        const response = await axiosInstance.post(
+          onboardingApi.productsScopeAPI(),body
+        );
+        const data = response.data;
+        console.log("data:",data)
+        dispatch({
+          type: ONBOARD_PARTNER_SCOPE_SUCCESS,
+          payload: {
+            data,
+            // parsedDate: parseMessageSetupDate(data?.updatedAt),
+            env: env,
+            scopeRowId: index
+          }})
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }catch(error){
+      console.log('errors',error)
+      const errorMessage = error.response?.data
+       if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+        dispatch({
+          type: ONBOARD_PARTNER_SCOPE_ERROR,
+          payload: {
+            ...state,
+            errorMessage,
+            scopeRowId: index
+          }})
+      setTimeout(() => {
+        handleShowAlert();
+      }, 100);
+        }
+    }
+    // finally{
+    //     dispatch({
+    //       type: GET_ONBOARD_MESSAGESETUP_FINAL,
+    //       payload: {
+    //         messageRowId: index
+    //       }})
+    // }
+  }
+
+  const addOnboardComments = async (data) => {
+    try {
+      dispatch({
+        type: ADD_ONBOARDING_COMMENTS_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.post(
+        onboardingApi.createOnboardingCommentsAPI(),
+        data
+      );
+      const responseData = response.data;
+      //    dispatch
+      if (response.status === 201 || response.status === 200) {
+        dispatch({
+          type: ADD_ONBOARDING_COMMENTS_SUCCESS,
+          payload: {
+            ...state,
+            // requestId: responseData,
+          },
+        });
+        displayOnboardComments(data?.onboardingRequestId)
+        setTimeout(() => {
+          // dispatch({
+          //   type: ADD_ENRICHMENT_COMMENTS_ERROR,
+          //   payload: {
+          //     ...state,
+          //   },
+          // });
+          handleShowAlert();
+        }, 2000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: ADD_ONBOARDING_COMMENTS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      handleShowAlert();
+    }
+  }
+  };
+
+    const displayOnboardComments = async (id) => {
+    dispatch({ type: GET_ONBOARDING_COMMENTS_BEGIN, payload: { ...state } });
+    try {
+      const commentList = await axiosInstance.get(
+        onboardingApi.getOnboardingCommentsAPI(id)
+      );
+      const comments = commentList.data;
+      dispatch({
+        type: GET_ONBOARDING_COMMENTS_SUCCESS,
+        payload: { ...state, comments },
+      });
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_ONBOARDING_COMMENTS_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  };
+
+  const editOnboardComments = async(body)=>{
+    try {
+      dispatch({
+        type: EDIT_ONBOARDING_COMMENTS_BEGIN,
+        payload: { ...state },
+      });
+      const response = await axiosInstance.patch(
+        onboardingApi?.updateOnboardingCommentsAPI(body.commentId),
+        body
+      );
+      const data = response.data;
+      const successMsg = "AP code created successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: EDIT_ONBOARDING_COMMENTS_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error;
+      dispatch({
+        type: EDIT_ONBOARDING_COMMENTS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  };
+
+
+  const getOnboardGroupingMessageCodeList = async (query, range) => {
+    dispatch({
+      type: GROUPING_MESSAGE_CODE_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        // onboardingApi.getGroupingMessageCodeList(),
+        { params: query, crossdomain: true, headers: { range: range || '0-7' } }
+      );
+      const data = response.data;
+        dispatch({
+          type: GROUPING_MESSAGE_CODE_LIST_SUCCESS,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GROUPING_MESSAGE_CODE_LIST_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+    }
+  };
+
+  // existing partner list by product size
+  const getOnboardExistingPartnersList = async(query={},range)=>{
+    console.log("query:",query)
+    dispatch({
+      type: GROUPING_PRODUCTS_EXISTING_LIST_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.get(
+        onboardingApi.getExistingGroupingPartnerCodeList(),
+        { params: query, crossdomain: true, headers: { range: range || '0-7' } }
+      );
+      const data = response.data;
+        dispatch({
+          type: GROUPING_PRODUCTS_EXISTING_LIST_SUCCESS,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GROUPING_PRODUCTS_EXISTING_LIST_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+    }
+  }
+
+
+
+
+  const contextValue = useMemo(()=>({
         ...state,
         handleOnboardingQueryChange,
         displayAllOnboardingRequest,
@@ -523,6 +1415,28 @@ const OnBoardingProvider = ({ children }) => {
         getOnboardingPackageList,
         
         createNewOnboardingRequest,
+        getOnboardingInformationById,
+        getAPCodeDetails,
+
+        createNewAPCode,
+        createExistingAPCode,
+        createNewCockpitClient,
+        createExistingCockpitClient,
+        getCockpitClientDetails,
+
+        getOnboardingRequestProductId,
+        handleOnboardingMessageSetup,
+        onboardingPartnerGrouping,
+        getOnboardGroupingMessageCodeList,
+
+        getOnboardExistingPartnersList,
+
+        onboardingPartnerScope,
+        getProductsScope,
+
+        addOnboardComments,
+        displayOnboardComments,
+        editOnboardComments
     }),[
         state,
         handleOnboardingQueryChange,
@@ -538,6 +1452,28 @@ const OnBoardingProvider = ({ children }) => {
         getOnboardingPackageList,
 
         createNewOnboardingRequest,
+        getOnboardingInformationById,
+        getAPCodeDetails,
+
+        createNewAPCode,
+        createExistingAPCode,
+        createNewCockpitClient,
+        createExistingCockpitClient,
+        getCockpitClientDetails,
+        getOnboardGroupingMessageCodeList,
+
+        getOnboardExistingPartnersList,
+
+        getOnboardingRequestProductId,
+        handleOnboardingMessageSetup,
+        onboardingPartnerGrouping,
+
+        onboardingPartnerScope,
+        getProductsScope,
+
+        addOnboardComments,
+        displayOnboardComments,
+        editOnboardComments
     ]);
 
     

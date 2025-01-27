@@ -20,12 +20,28 @@ import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useAuthValidator } from "../../utils/validators";
 import { getUserId } from "../Common/utils/localStorage";
+import { useBoardingContext } from "../../context/customerOnboardingContext/onBoardingContext";
 const AUTOCLOSE = 3000;
 const notifyError = (str)=>{toast.error(str,{theme:"colored",autoClose: AUTOCLOSE})}
 const notifySuccess= (str)=>{toast.success(str,{theme:"colored",autoClose: AUTOCLOSE})}
-const Comments = () => {
-  const {isCommentLoading,showCommentAlert,displayEnrichmentComments, enrichmentCommentList,addEnrichmentComments } =
-    useEnrichmentContext();
+const Comments = ({
+  // isCommentLoading,
+  // showCommentAlert,
+  // displayComments,
+  // commentList,
+  // addComments,
+  isOnBoardingComponent=false
+}) => {
+  const {isCommentLoading,showCommentAlert,displayComments, commentList,addComments } = useEnrichmentContext();
+
+  const {
+    isOnboardCommentLoading,
+    onboardCommentList,
+    showOnboardCommentAlert,
+
+    displayOnboardComments,
+    addOnboardComments
+  } = useBoardingContext();
   const { id } = useParams();
   const [active, setActive] = useState(false);
   const [showOffCanvas, setShowOffCanvas] = useState(false);
@@ -38,7 +54,11 @@ const Comments = () => {
   const handleButtonClick = () => {
     setShowOffCanvas(true);
     setActive(true);
-    displayEnrichmentComments(id)
+    if(isOnBoardingComponent){
+      displayOnboardComments(id)
+    }else{
+      displayComments(id)
+    }
   };
   const handleClose = () => {
     setShowOffCanvas(false);
@@ -56,8 +76,19 @@ const Comments = () => {
       }
     } else {
       // console.log("input quill",{requestId: id,comment:htmlOutput,effectiveDate:effectiveDateValue,userId:1001,commentType:"GEN"})
-      addEnrichmentComments({enrichmentStatusId:10,enrichmentRequestId: parseInt(id),comment:editorContent,effectiveDate:effectiveDateValue,userId:getUserId(),commentType:"GEN"})
-      setEditorContent("")
+      if(isOnBoardingComponent){
+        addOnboardComments({
+          onboardingStatusId: 10,
+          onboardingRequestId: parseInt(id),
+          comment: editorContent,
+          effectiveDate: effectiveDateValue,
+          userId: getUserId(), 
+          commentType: "GEN",
+        })
+      }else{
+        addComments({enrichmentStatusId:10,enrichmentRequestId: parseInt(id),comment:editorContent,effectiveDate:effectiveDateValue,userId:getUserId(),commentType:"GEN"})
+      }
+        setEditorContent("")
     }
   };
 
@@ -73,9 +104,11 @@ const Comments = () => {
 
   useEffect(() => {
     if(!isCommentLoading){
-      displayEnrichmentComments(id);
+      displayComments(id);
+    }else if(!isOnboardCommentLoading){
+      displayOnboardComments(id);
     }
-  }, [id,showCommentAlert]);
+  }, [id,showCommentAlert,showOnboardCommentAlert]);
 
   return (
     <div>
@@ -140,13 +173,39 @@ const Comments = () => {
                     style={{ width: "690px",maxHeight:window.innerHeight < 750?"455px":"653px" }}
                     
                   >
-                    {isCommentLoading && (
+                    {isCommentLoading || isOnboardCommentLoading && (
                       <div className="d-flex justify-content-center mt-5">
                         <div className="loader"></div>
                       </div>
                     )}
                     <div className="list-group list-group-flush list-group-hoverable mt-3 ">
-                      {enrichmentCommentList.map((item, index) => {
+                      {
+                        isOnBoardingComponent && 
+                        onboardCommentList?.map((item,index)=>{
+                           const updateColor =
+                          item.type === "STA"
+                            ? "red"
+                            : item.type === "GEN"
+                            ? "green"
+                            : "yellow";
+                        const updatedAvator =  item.updatedBy
+                          ? item.updatedBy
+                          : item.createdBy;
+                        return (
+                          <QuillComment
+                            id={item.id}
+                            color={updateColor}
+                            avatar={updatedAvator}
+                            name={item.createdBy}
+                            dates={item.effectivateDate}
+                            desc={item.comment}
+                            type={item.type}
+                            isOnboardingComponent={isOnBoardingComponent}
+                          />
+                        );
+                        })
+                      }
+                      {isOnBoardingComponent===false && commentList.map((item, index) => {
                         const updateColor =
                           item.type === "STA"
                             ? "red"

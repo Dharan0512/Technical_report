@@ -162,7 +162,6 @@ export const EnrichmentInformationCard = ({ title }) => {
         break;
     }
   }
-  console.log(isInProgress,status,isCompleted)
   }, [isInProgress,status,isCompleted]);
   return (
     <>
@@ -800,8 +799,6 @@ export const ProductViewEnrichmentTable = ({ title }) => {
     setCustomerLoader,
     isEnrichmentProductsListLoading,
     setterPlatformLoader,
-    blockEnrichmentProduct,
-    displayEnrichmentComments,
     // notification
     sendNotification,
     getPolPodNotifyAttachment,

@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import EditComment from '../EditComment';
 import { useAuthValidator } from '../../../utils/validators';
 import RichTextComponent from '../../../utils/RichTextComponent';
-const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
+const QuillComment = ({id,color, avatar, name, desc,type,dates,isOnboardingComponent}) => {
     const [isHover, setIsHover] = useState(false)
     const [isModal, setIsModal] = useState(false)
     // const {isLoading, editRoadmapComments} = useAppContext()
@@ -55,7 +55,7 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates}) => {
                     )
                 )
                }
-               {isModal && <EditComment onClose={handleCloseModal} comment={desc} date={dates} reqId={id}/>}
+               {isModal && <EditComment onClose={handleCloseModal} comment={desc} date={dates} reqId={id} isOnboardingComponent={isOnboardingComponent}/>}
               <span className="d-block text-muted text-truncate" key={id}>
                 <span className='d-inline'>
                   <RichTextComponent richText={desc}/>

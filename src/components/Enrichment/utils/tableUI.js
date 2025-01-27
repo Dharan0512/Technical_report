@@ -248,6 +248,10 @@ const handleReqIconStatus = ({ status }) => {
       icon = faCircleCheck;
       color = status === "Blocked" ? "rgb(214, 57, 57)" : "rgb(32, 107, 196)";
       break;
+    case "N":
+      icon = faCircleXmark;
+      color = "rgb(214, 57, 57)";
+      break;
     default:
       icon = faCircleCheck;
       color = status === "Prod Setup In Progress" ? "orange" : "green";

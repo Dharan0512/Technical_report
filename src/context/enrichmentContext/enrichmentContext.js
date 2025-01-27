@@ -264,7 +264,7 @@ export const initialState = {
   isProductCancelLoading: false,
   isEnrichmentInfoLoading: false,
   productGroupOptionList: [],
-  enrichmentCommentList: [],
+  commentList: [],
   isCommentLoading: false,
   showCommentAlert: false,
   isPolPodEnable: false,
@@ -1689,7 +1689,7 @@ const EnrichmentProvider = ({ children }) => {
   }
   };
 
-  const displayEnrichmentComments = async (id) => {
+  const displayComments = async (id) => {
     dispatch({ type: GET_ENRICHMENT_COMMENTS_BEGIN, payload: { ...state } });
     try {
       const commentList = await axiosInstance.get(
@@ -1716,7 +1716,7 @@ const EnrichmentProvider = ({ children }) => {
   }
   };
 
-  const addEnrichmentComments = async (data) => {
+  const addComments = async (data) => {
     try {
       dispatch({
         type: ADD_ENRICHMENT_COMMENTS_BEGIN,
@@ -2625,8 +2625,8 @@ const getNotifyDomainList = async () => {
       retreiveFromProductGroupOption,
       retreiveFromProductGroupList,
       // comments
-      displayEnrichmentComments,
-      addEnrichmentComments,
+      displayComments,
+      addComments,
       editEnrichmentComments,
       enrichmentExtractBpCodes,
       onHoldEnrichmentRequest,
@@ -2703,8 +2703,8 @@ const getNotifyDomainList = async () => {
       skipPartnerCodesGroupingforCustomer,
       retreiveFromProductGroupOption,
       retreiveFromProductGroupList,
-      displayEnrichmentComments,
-      addEnrichmentComments,
+      displayComments,
+      addComments,
       editEnrichmentComments,
       enrichmentExtractBpCodes,
       onHoldEnrichmentRequest,

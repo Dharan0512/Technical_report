@@ -1279,14 +1279,14 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       isCommentLoading: true,
-      enrichmentCommentList: []
+      commentList: []
     }
   }
   if(action.type ===   GET_ENRICHMENT_COMMENTS){
     return{
       ...state,
       isCommentLoading: false,
-      enrichmentCommentList: action.payload.comments.data
+      commentList: action.payload.comments.data
     }
   }
   if(action.type ===   GET_ENRICHMENT_COMMENTS_ERROR){
@@ -1301,7 +1301,7 @@ const enrichmentReducer = (state, action) => {
   if(action.type===  ADD_ENRICHMENT_COMMENTS_BEGIN){
     return{
       ...state,
-      enrichmentCommentList:[],
+      commentList:[],
       isCommentLoading: true,
     }
   }
@@ -1323,7 +1323,7 @@ const enrichmentReducer = (state, action) => {
   if(action.type === UPDATE_ENRICHMENT_COMMENTS_BEGIN){
     return{
       ...state,
-      enrichmentCommentList:[],
+      commentList:[],
       isCommentLoading: true,
     }
   }

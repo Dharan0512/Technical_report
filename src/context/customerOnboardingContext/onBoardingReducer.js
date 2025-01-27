@@ -46,7 +46,82 @@ import{
 
    CREATE_NEW_ONBOARDING_REQUEST_BEGIN,
    CREATE_NEW_ONBOARDING_REQUEST_SUCCESS,
-   CREATE_NEW_ONBOARDING_REQUEST_ERROR
+   CREATE_NEW_ONBOARDING_REQUEST_ERROR,
+
+   GET_ONBOARDING_ID_DATA_BEGIN,
+   GET_ONBOARDING_ID_DATA_SUCCESS,
+   GET_ONBOARDING_ID_DATA_ERROR,
+
+   GET_APCODE_PRD_DATA_BEGIN,
+   GET_APCODE_PRD_DATA_SUCCESS,
+   GET_APCODE_PRD_DATA_ERROR,
+
+   GET_APCODE_UAT_DATA_BEGIN,
+   GET_APCODE_UAT_DATA_SUCCESS,
+   GET_APCODE_UAT_DATA_ERROR,
+
+   CREATE_APCODE_BEGIN,
+   CREATE_APCODE_SUCCESS,
+   CREATE_APCODE_ERROR,
+
+   GET_COCKPITCLIENT_PRD_DATA_BEGIN,
+   GET_COCKPITCLIENT_PRD_DATA_SUCCESS,
+   GET_COCKPITCLIENT_PRD_DATA_ERROR,
+
+   GET_COCKPITCLIENT_UAT_DATA_BEGIN,
+   GET_COCKPITCLIENT_UAT_DATA_SUCCESS,
+   GET_COCKPITCLIENT_UAT_DATA_ERROR,
+
+   CREATE_EXISTING_APCODE_BEGIN,
+   CREATE_EXISTING_APCODE_SUCCESS,
+   CREATE_EXISTING_APCODE_ERROR,
+
+   CREATE_COCKPIT_CLIENT_BEGIN,
+   CREATE_COCKPIT_CLIENT_SUCCESS,
+   CREATE_COCKPIT_CLIENT_ERROR,
+
+   CREATE_EXISTING_COCKPIT_CLIENT_BEGIN,
+   CREATE_EXISTING_COCKPIT_CLIENT_SUCCESS,
+   CREATE_EXISTING_COCKPIT_CLIENT_ERROR,
+
+   GET_REQUESTED_PRODUCTS_DATA_BEGIN,
+   GET_REQUESTED_PRODUCTS_DATA_SUCCESS,
+   GET_REQUESTED_PRODUCTS_DATA_ERROR,
+
+   GET_ONBOARD_MESSAGESETUP_BEGIN,
+   GET_ONBOARD_MESSAGESETUP_SUCCESS,
+   GET_ONBOARD_MESSAGESETUP_ERROR,
+   GET_ONBOARD_MESSAGESETUP_FINAL,
+
+   CREATE_ONBOARD_PARTNER_GROUPING_BEGIN,
+   CREATE_ONBOARD_PARTNER_GROUPING_SUCCESS,
+   CREATE_ONBOARD_PARTNER_GROUPING_ERROR,
+
+   ONBOARD_PARTNER_SCOPE_BEGIN,
+   ONBOARD_PARTNER_SCOPE_SUCCESS,
+   ONBOARD_PARTNER_SCOPE_ERROR,
+
+  GROUPING_PRODUCTS_EXISTING_LIST_BEGIN,
+  GROUPING_PRODUCTS_EXISTING_LIST_SUCCESS,
+  GROUPING_PRODUCTS_EXISTING_LIST_ERROR,
+
+  GROUPING_MESSAGE_CODE_LIST_BEGIN,
+  GROUPING_MESSAGE_CODE_LIST_SUCCESS,
+  GROUPING_MESSAGE_CODE_LIST_ERROR,
+
+   HANDLE_ALERT,
+   GET_ONBOARDING_COMMENTS_BEGIN,
+   GET_ONBOARDING_COMMENTS_SUCCESS,
+   GET_ONBOARDING_COMMENTS_ERROR,
+
+   ADD_ONBOARDING_COMMENTS_BEGIN,
+   ADD_ONBOARDING_COMMENTS_SUCCESS,
+   ADD_ONBOARDING_COMMENTS_ERROR,
+
+   EDIT_ONBOARDING_COMMENTS_BEGIN,
+   EDIT_ONBOARDING_COMMENTS_SUCCESS,
+   EDIT_ONBOARDING_COMMENTS_ERROR
+   
 } from "./onBoardingAction"
 
 const onBoardingReducer = (state, action) => {
@@ -314,6 +389,7 @@ const onBoardingReducer = (state, action) => {
     }
   }
   if(action.type === GET_ONBOARDING_PACKAGE_LIST_SUCCESS){
+    console.log("onboardingPackageList",action.payload.data);
     return{
         ...state,
         isOnboardingProductsPackageListLoading: false,
@@ -351,6 +427,521 @@ const onBoardingReducer = (state, action) => {
             alertMsg: action.payload.errorMsg
         }
   }
+
+  if(action.type === GET_ONBOARDING_ID_DATA_BEGIN){
+    return{
+      ...state,
+      isOnboardingDataLoading: true,
+      viewOnboardingData: []
+    }
+  }
+  if(action.type === GET_ONBOARDING_ID_DATA_SUCCESS){
+    return{
+      ...state,
+      isOnboardingDataLoading: false,
+      viewOnboardingData: action.payload.data
+    }
+  }
+  if(action.type === GET_ONBOARDING_ID_DATA_ERROR){
+    return{
+      ...state,
+      isOnboardingDataLoading: false,
+      viewOnboardingData: []
+    }
+  }
+
+  if(action.type === GET_APCODE_PRD_DATA_BEGIN){
+    return{
+      ...state,
+      apCodeDetailsPRDLoading: true,
+      applicativeCodeDetailsPRD: []
+    }
+  }
+  if(action.type === GET_APCODE_PRD_DATA_SUCCESS){
+    return{
+      ...state,
+      apCodeDetailsPRDLoading: false,
+      applicativeCodeDetailsPRD: action.payload.data[0],
+    }
+  }
+  if(action.type === GET_APCODE_PRD_DATA_ERROR){
+    return{
+      ...state,
+      apCodeDetailsPRDLoading: false,
+      applicativeCodeDetailsPRD: [],
+    }
+  }
+
+  if(action.type === GET_APCODE_UAT_DATA_BEGIN){
+    return{
+      ...state,
+      apCodeDetailsUATLoading: true,
+      applicativeCodeDetailsUAT: []
+    }
+  }
+  if(action.type === GET_APCODE_UAT_DATA_SUCCESS){
+    return{
+      ...state,
+      apCodeDetailsUATLoading: false,
+      applicativeCodeDetailsUAT: action.payload.data[0],
+    }
+  }
+  if(action.type === GET_APCODE_UAT_DATA_ERROR){
+    return{
+      ...state,
+      apCodeDetailsUATLoading: false,
+      applicativeCodeDetailsUAT: [],
+    }
+  }
+
+  if(action.type === GET_COCKPITCLIENT_PRD_DATA_BEGIN){
+    return{
+      ...state,
+      cockpitDetailsPRDLoading: true,
+      cockpitClientDetailsPRD: []
+    }
+  }
+  if(action.type === GET_COCKPITCLIENT_PRD_DATA_SUCCESS){
+    return{
+      ...state,
+      cockpitDetailsPRDLoading: false,
+      cockpitClientDetailsPRD: action.payload.data[0],
+    }
+  }
+  if(action.type === GET_COCKPITCLIENT_PRD_DATA_ERROR){
+    return{
+      ...state,
+      cockpitDetailsPRDLoading: false,
+      cockpitClientDetailsPRD: [],
+      showApCodeAlert: true,
+      alertMsg: action?.payload?.errorMsg,
+      setColor: "red"
+    }
+  }
+
+
+  if(action.type === GET_COCKPITCLIENT_UAT_DATA_BEGIN){
+    return{
+      ...state,
+      cockpitDetailsUATLoading: true,
+      cockpitClientDetailsUAT: []
+    }
+  }
+  if(action.type === GET_COCKPITCLIENT_UAT_DATA_SUCCESS){
+    return{
+      ...state,
+      cockpitDetailsUATLoading: false,
+      cockpitClientDetailsUAT: action.payload.data[0],
+    }
+  }
+  if(action.type === GET_COCKPITCLIENT_UAT_DATA_ERROR){
+    return{
+      ...state,
+      cockpitDetailsUATLoading: false,
+      cockpitClientDetailsUAT: [],
+      showApCodeAlert: true,
+      alertMsg: action?.payload?.errorMsg,
+      setColor: "red"
+    }
+  }
+
+  if(action.type === CREATE_APCODE_BEGIN){
+    return {
+      ...state,
+      isCreateApCodeLoading: true,
+    }
+  }
+  if(action.type === CREATE_APCODE_SUCCESS){
+    return {
+      ...state,
+      isCreateApCodeLoading: false,
+      showApCodeAlert: true,
+      alertMsg: [action.payload.successMsg]
+    }
+  }
+  if(action.type === CREATE_APCODE_ERROR){
+    return {
+      ...state,
+      isCreateApCodeLoading: false,
+      showApCodeAlert: true,
+      alertMsg: action.payload.errorMsg,
+      setColor: "red"
+    }
+  }
+
+  if(action.type === CREATE_EXISTING_APCODE_BEGIN){
+    return {
+      ...state,
+      isExistingApCodeLoading: true,
+    }
+  }
+  if(action.type === CREATE_EXISTING_APCODE_SUCCESS){
+    return {
+      ...state,
+      isExistingApCodeLoading: false,
+      showApCodeAlert: true,
+      alertMsg: [action.payload.successMsg]
+    }
+  }
+  if(action.type === CREATE_EXISTING_APCODE_ERROR){
+    return {
+      ...state,
+      isExistingApCodeLoading: false,
+      showApCodeAlert: true,
+      alertMsg: action.payload.errorMsg,
+      setColor: "red"
+    }
+  }
+
+  if(action.type === CREATE_COCKPIT_CLIENT_BEGIN){
+    return{
+      ...state,
+      isCockpitClientLoading: true,
+    }
+  }
+
+  if(action.type === CREATE_COCKPIT_CLIENT_SUCCESS){
+    return{
+      ...state,
+      isCockpitClientLoading: false,
+      showApCodeAlert: true,
+      alertMsg: [action.payload.successMsg]
+    }
+  }
+
+  if(action.type === CREATE_COCKPIT_CLIENT_ERROR){
+    return{
+      ...state,
+      isCockpitClientLoading: false,
+      showApCodeAlert: true,
+      alertMsg: action.payload.errorMsg,
+      setColor: "red"
+    }
+  }
+
+  if(action.type === HANDLE_ALERT){
+    return{
+      ...state,
+      showAlert: false,
+      alertMsg: [],
+      setColor: "",
+      showApCodeAlert: false,
+      showOnboardCommentAlert: false,
+    }
+  }
+
+    if(action.type === CREATE_EXISTING_COCKPIT_CLIENT_BEGIN){
+    return{
+      ...state,
+      isExistingCockpitClientLoading: true,
+    }
+  }
+
+  if(action.type === CREATE_EXISTING_COCKPIT_CLIENT_SUCCESS){
+    return{
+      ...state,
+      isExistingCockpitClientLoading: false,
+      showApCodeAlert: true,
+      alertMsg: [action.payload.successMsg]
+    }
+  }
+
+  if(action.type === CREATE_EXISTING_COCKPIT_CLIENT_ERROR){
+    return{
+      ...state,
+      isExistingCockpitClientLoading: false,
+      showApCodeAlert: true,
+      alertMsg: action.payload.errorMsg,
+      setColor: "red"
+    }
+  }
+
+  if(action.type === GET_REQUESTED_PRODUCTS_DATA_BEGIN){
+    return{
+      ...state,
+      isRequestedProductsLoading: true,
+      onboardingProductsList: [],
+      loadingMessageSetupRows: [],
+      loadingScopeSetupRows:[],
+    }
+  }
+
+  if(action.type === GET_REQUESTED_PRODUCTS_DATA_SUCCESS){
+    return{
+      ...state,
+      isRequestedProductsLoading: false,
+      onboardingProductsList: action.payload.data
+    }
+  }
+
+  if(action.type === GET_REQUESTED_PRODUCTS_DATA_ERROR){
+    return{
+      ...state,
+      isRequestedProductsLoading: false,
+      onboardingProductsList: [],
+      showApCodeAlert: true,
+      alertMsg: action.payload.errorMsg,
+      setColor: "red"
+    }
+  }
+
+  if(action.type === GET_ONBOARD_MESSAGESETUP_BEGIN){
+    return{
+      ...state,
+      loadingMessageSetupRows: {
+          ...state.loadingMessageSetupRows,
+          [action.payload.messageRowId]: true, // Mark the row as loading
+      },
+    }
+  }
+  // if(action.type === GET_ONBOARD_MESSAGESETUP_SUCCESS){
+  //   console.log("action.payload",action.payload)
+  //   return{
+  //     ...state,
+  //     showApCodeAlert: true,
+  //     alertMsg: action?.payload?.data?.[0],
+  //     setColor: "green",
+  //     viewOnboardingData: {
+  //     ...state.viewOnboardingData, 
+  //       requestInformation: {
+  //         ...state.viewOnboardingData?.requestInformation, 
+  //         status: "In-progress", 
+  //       },
+  //     },
+  //     loadingMessageSetupRows: {
+  //       ...state.loadingMessageSetupRows,
+  //       [action.payload.messageRowId]: "Done", // Reset loading after finalization
+  //     },
+  //     onboardingProductsList:{
+  //       ...state.onboardingProductsList,
+
+  //     }
+  //   }
+  // }
+  if (action.type === GET_ONBOARD_MESSAGESETUP_SUCCESS) {
+
+  const { data, env, messageRowId, parsedDate } = action.payload;
+
+  return {
+    ...state,
+    showApCodeAlert: true,
+    alertMsg: action?.payload?.data?.[0],
+    setColor: "green",
+    viewOnboardingData: {
+      ...state.viewOnboardingData,
+      requestInformation: {
+        ...state.viewOnboardingData?.requestInformation,
+        status: "In-progress",
+      },
+    },
+    loadingMessageSetupRows: {
+      ...state.loadingMessageSetupRows,
+      [messageRowId]: "Done", // Reset loading after finalization
+    },
+    onboardingProductsList: state.onboardingProductsList.map((item) => {
+      if (item.id === messageRowId) {
+        // Determine keys and status based on the environment
+        const isProdEnv = env === "PRD";
+        const status = isProdEnv ? "Prod Setup In Progress" : "UAT setup in progress";
+        const keyToUpdate = isProdEnv ? "prdMessageSetupAt" : "uatMessageSetupAt";
+
+        return {
+          ...item,
+          status, // Update status
+          [keyToUpdate]: parsedDate, // Update the respective setup date
+        };
+      }
+      return item;
+    }),
+  };
+}
+
+  if(action.type === GET_ONBOARD_MESSAGESETUP_ERROR){
+    return{
+      ...state,
+      loadingMessageSetupRows: {
+        ...state.loadingMessageSetupRows,
+        [action.payload.messageRowId]: false, // Reset loading on error
+        },
+      showApCodeAlert: true,
+      alertMsg: action.payload.errorMessage[0],
+      setColor: "red"
+    }
+  }
+  // if(action.type === GET_ONBOARD_MESSAGESETUP_FINAL){
+  //   return{
+  //     ...state,
+  //     loadingMessageSetupRows: {
+  //         ...state.loadingMessageSetupRows,
+  //         [action.payload.messageRowId]: false, // Reset loading after finalization
+  //       },
+  //   }
+  // }
+   if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_BEGIN){
+    return{
+      ...state,
+      loadingGroupSetupRows:{
+        ...state.loadingGroupSetupRows,
+        [action.payload.groupRowId]: true,
+      },
+      isOnboardPartnerGrouping: true, 
+    }
+   }
+   if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_SUCCESS){
+    return{
+      ...state,
+      isOnboardPartnerGrouping: false,
+      loadingGroupSetupRows:{
+        ...state.loadingGroupSetupRows,
+        [action.payload.groupRowId]: "Done",
+      },
+    }
+   }
+   if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_ERROR){
+    return{
+      ...state,
+      isOnboardPartnerGrouping: false,
+      loadingGroupSetupRows:{
+        ...state.loadingGroupSetupRows,
+        [action.payload.groupRowId]: false,
+      },
+    }
+   }
+
+
+    if(action.type === GROUPING_PRODUCTS_EXISTING_LIST_BEGIN){
+      return{
+        ...state,
+       isProductMessageLoading: true,
+       onboardProductMessageList:[]
+      }
+    }
+    if(action.type === GROUPING_PRODUCTS_EXISTING_LIST_SUCCESS){
+      return{
+        ...state,
+       onboardProductMessageList:action.payload?.data?.data,
+       isProductMessageLoading: false,
+      }
+    }
+    if(action.type === GROUPING_PRODUCTS_EXISTING_LIST_ERROR){
+      return{
+        ...state,
+        isProductMessageLoading: false,
+        showAlert: true,
+        setColor: "red",
+        alertMsg: action.payload.errorMsg,
+      }
+    }
+
+       
+
+   if(action.type === ONBOARD_PARTNER_SCOPE_BEGIN){
+    const { data, env, scopeRowId} = action.payload;
+    console.log("scopeRow",action.payload)
+    return{
+      ...state,
+      isOnboardParterScopeLoading: true, 
+      loadingScopeSetupRows: {
+          ...state.loadingScopeSetupRows,
+          [action.payload.scopeRowId]: true, // Mark the row as loading
+      },
+    }
+   }
+   if(action.type === ONBOARD_PARTNER_SCOPE_SUCCESS){
+    const { data, env, scopeRowId} = action.payload;
+    return{
+      ...state,
+      isOnboardParterScopeLoading: false,
+      loadingScopeSetupRows: {
+      ...state.loadingScopeSetupRows,
+      [scopeRowId]: "Done", // Reset loading after finalization
+    },
+    }
+   }
+   if(action.type === ONBOARD_PARTNER_SCOPE_ERROR){
+    return{
+      ...state,
+      isOnboardParterScopeLoading: false,
+      loadingScopeSetupRows: {
+        ...state.loadingScopeSetupRows,
+        [action.payload.scopeRowId]: false, // Reset loading on error
+      },
+      showApCodeAlert: true,
+      alertMsg: action.payload.errorMessage[0],
+      setColor: "red"
+    }
+   }
+
+  //  comments
+   if(action.type === ADD_ONBOARDING_COMMENTS_BEGIN){
+    return{
+      ...state,
+      onboardCommentList:[],
+      isOnboardCommentLoading: true,
+    }
+   }
+   if(action.type === ADD_ONBOARDING_COMMENTS_SUCCESS){
+    return{
+      ...state,
+      isOnboardCommentLoading:false,
+      showOnboardCommentAlert : true,
+      showAlert: true,
+      alertMsg: ["Comment added successfully"]
+    }
+   }
+   if(action.type === ADD_ONBOARDING_COMMENTS_ERROR){
+    return{
+      ...state,
+      isOnboardCommentLoading:false 
+    }
+   }
+
+   if(action.type === GET_ONBOARDING_COMMENTS_BEGIN){
+    return{
+      ...state,
+      isOnboardCommentLoading: true,
+      onboardCommentList: [],
+    }
+   }
+   if(action.type === GET_ONBOARDING_COMMENTS_SUCCESS){
+    return{
+      ...state,
+      isOnboardCommentLoading: false,
+      onboardCommentList: action.payload.comments.data,
+    }
+   }
+   if(action.type === GET_ONBOARDING_COMMENTS_ERROR){
+    return{
+      ...state,
+      isOnboardCommentLoading: true,
+      onboardCommentList: [],
+    }
+   }
+
+   if(action.type === EDIT_ONBOARDING_COMMENTS_BEGIN){
+    return{
+      ...state,
+      isOnboardCommentLoading: true,
+      onboardCommentList: [],
+    }
+   }
+   if(action.type === EDIT_ONBOARDING_COMMENTS_SUCCESS){
+    return{
+      ...state,
+      isOnboardCommentLoading: false,
+      showOnboardCommentAlert: true,
+      showAlert: true,
+      alertMsg: ["Comment updated successfully"]
+    }
+   }
+   if(action.type === EDIT_ONBOARDING_COMMENTS_ERROR){
+    return{
+      ...state,
+      isOnboardCommentLoading: false,
+    }
+   }
+
+
 }
 
 export default onBoardingReducer

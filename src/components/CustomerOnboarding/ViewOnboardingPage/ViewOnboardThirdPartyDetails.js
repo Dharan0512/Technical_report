@@ -1,0 +1,59 @@
+import React,{useState} from 'react'
+import { useBoardingContext } from '../../../context/customerOnboardingContext/onBoardingContext';
+import { Card } from 'react-bootstrap';
+import SkeletonLoading from '../../Common/SkeletonLoading';
+import DescriptonList from '../../Common/Description/DescriptonList';
+import Description from '../../Common/Description/Description';
+
+const ViewOnboardThirdPartyDetails = ({title}) => {
+
+  const { viewOnboardingData, isOnboardingDataLoading } =
+    useBoardingContext();
+  const { partnerInformation } = viewOnboardingData;
+  const [isLoading, setIsLoading] = useState(true);
+  const renderContent = () => {
+    return (
+      <>
+        <DescriptonList>
+          <Description dt={"Partner"} dd={partnerInformation?.partner} />
+          <Description dt={"UO Code"} dd={partnerInformation?.uoCode || "-"} />
+          <Description dt={"Category"} dd={partnerInformation?.category} />
+          <Description dt={"Segment"} dd={partnerInformation?.segment} />
+          <Description dt={"Geographical Scope"} dd={partnerInformation?.geographicalScope} />
+          <Description dt={"Global Account"} dd={partnerInformation?.globalAccount} />
+        </DescriptonList>
+      </>
+    );
+  };
+
+  const renderLoading = () => {
+    // if (isLoading || setterLoader) {
+    return (
+      <SkeletonLoading
+        count={6}
+        height={16}
+        width={"80%"}
+        style={{ marginTop: "10px" }}
+        baseColor={"#f1f0f0"}
+        highlightColor={"#e1e0e0"}
+      />
+    );
+  };
+  return (
+    <>
+      <Card>
+        <Card.Title className="d-flex justify-content-start">
+          <h3 className="titles">{title}</h3>
+          {/* <div className='mx-3'>
+                <Button variant='danger' size='sm' style={{borderRadius: "3px"}}><IconSquareRoundedPlusFilled size={15}/>&nbsp;CREATE/ADD</Button>
+            </div> */}
+        </Card.Title>
+        <Card.Body>
+          {isOnboardingDataLoading ? renderLoading() : renderContent()}
+        </Card.Body>
+      </Card>
+    </>
+  );
+};
+
+export default ViewOnboardThirdPartyDetails

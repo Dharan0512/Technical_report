@@ -354,6 +354,7 @@ const NewOnboardingForm = ({ onClose }) => {
     //     errorNotify("Mandatory fields are not filled 2")
     // }
     if (stepCount === 0) {
+            // handleSubmit()
     const mandatoryFieldsFilled = checkMandatoryFieldsStepOne();
     if (mandatoryFieldsFilled) {
       setStepCount((prev) => prev + 1);
@@ -903,12 +904,403 @@ const checkMandatoryFieldStepThree = ()=>{
     }
   };
   const handleSubmit = async (event) => {
-    event.preventDefault();
+    // event.preventDefault();
     // console.log("handleSubmit",event,stepCount)
-    if(stepCount === 2){
+    if(stepCount === 2 || true){
     const mandatoryFieldsFilled3 = checkMandatoryFieldStepThree()
     if( mandatoryFieldsFilled3 ){
+    // if( true ){
+//       const data = {
+//     "userId": 1129,
+//     "contacts": [
+//         {
+//             "contactType": "Technical",
+//             "contactName": "sal",
+//             "contactEmail": "sal@gmail.com"
+//         }
+//     ],
+//     "packages": [
+//         {
+//             "id": 1,
+//             "packageName": "ESSENTIAL",
+//             "offer": "Essential Power",
+//             "offerComments": "Rate limit 500 calls per hour",
+//             "products": [
+//                 {
+//                     "id": 1,
+//                     "productName": "Value Added Services",
+//                     "apiIdVersion": "commercial.product.v2",
+//                     "apiId": "commercial.product",
+//                     "isSetupRequired": "N",
+//                     "productId": "VAS",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1004",
+//                     "version": "2",
+//                     "projectLead": "1021"
+//                 },
+//                 {
+//                     "id": 2,
+//                     "productName": "Track & Trace",
+//                     "apiIdVersion": "operation.trackandtrace.v1",
+//                     "apiId": "operation.trackandtrace",
+//                     "isSetupRequired": "Y",
+//                     "productId": "TRK",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "N",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "Y",
+//                     "projectTeam": "1004",
+//                     "version": "1",
+//                     "projectLead": "1098"
+//                 },
+//                 {
+//                     "id": 3,
+//                     "productName": "Shipment",
+//                     "apiIdVersion": "shipping.shipment.v3",
+//                     "apiId": "shipping.shipment",
+//                     "isSetupRequired": "Y",
+//                     "productId": "TRK",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "Y",
+//                     "projectTeam": "1004",
+//                     "version": "3",
+//                     "projectLead": "1021"
+//                 },
+//                 {
+//                     "id": 4,
+//                     "productName": "Lines & Services",
+//                     "apiIdVersion": "vesseloperation.proforma.v2",
+//                     "apiId": "vesseloperation.proforma",
+//                     "isSetupRequired": "N",
+//                     "productId": "SCC",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "Y",
+//                     "projectTeam": "1004",
+//                     "version": "2",
+//                     "projectLead": "1032"
+//                 },
+//                 {
+//                     "id": 5,
+//                     "productName": "Routing Finder",
+//                     "apiIdVersion": "vesseloperation.route.v2",
+//                     "apiId": "vesseloperation.route",
+//                     "isSetupRequired": "N",
+//                     "productId": "SCC",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "Y",
+//                     "projectTeam": "1004",
+//                     "version": "2",
+//                     "projectLead": "1098"
+//                 },
+//                 {
+//                     "id": 6,
+//                     "productName": "Voyages",
+//                     "apiIdVersion": "vesseloperation.voyage.v2",
+//                     "apiId": "vesseloperation.voyage",
+//                     "isSetupRequired": "N",
+//                     "productId": "SCC",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "Y",
+//                     "projectTeam": "1004",
+//                     "version": "2",
+//                     "projectLead": "1088"
+//                 },
+//                 {
+//                     "id": 7,
+//                     "productName": "BL Copy PDF",
+//                     "apiIdVersion": "shipping.shippingdocument.blcopy.v1",
+//                     "apiId": "shipping.shippingdocument.blcopy",
+//                     "isSetupRequired": "Y",
+//                     "productId": "CBL",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1005",
+//                     "version": "1",
+//                     "projectLead": "1101"
+//                 },
+//                 {
+//                     "id": 8,
+//                     "productName": "Pricing Contract",
+//                     "apiIdVersion": "pricing.commercial.quotation.v2",
+//                     "apiId": "pricing.commercial.quotation",
+//                     "isSetupRequired": "Y",
+//                     "productId": "PRQ",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "N",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1005",
+//                     "version": "2",
+//                     "projectLead": "1103"
+//                 },
+//                 {
+//                     "id": 9,
+//                     "productName": "Pricing DDSM",
+//                     "apiIdVersion": "pricing.commercial.ddsm.v1",
+//                     "apiId": "pricing.commercial.ddsm",
+//                     "isSetupRequired": "Y",
+//                     "productId": "PRQ",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1005",
+//                     "version": "1",
+//                     "projectLead": "1103"
+//                 },
+//                 {
+//                     "id": 20,
+//                     "productName": "Invoice Copy PDF",
+//                     "apiIdVersion": "shipping.invoicing.customer.v1",
+//                     "apiId": "shipping.invoicing.customer",
+//                     "isSetupRequired": "Y",
+//                     "productId": "INV",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1005",
+//                     "version": "1",
+//                     "projectLead": "1101"
+//                 },
+//                 {
+//                     "id": 22,
+//                     "productName": "RTVA-Allocation",
+//                     "apiIdVersion": "commercial.allocation.route.v2",
+//                     "apiId": "commercial.allocation.route",
+//                     "isSetupRequired": "Y",
+//                     "productId": "ALC",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "N",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1005",
+//                     "version": "2",
+//                     "projectLead": "1101"
+//                 },
+//                 {
+//                     "id": 23,
+//                     "productName": "Pricing Intermodal",
+//                     "apiIdVersion": "pricing.intermodal.v1",
+//                     "apiId": "pricing.intermodal",
+//                     "isSetupRequired": "Y",
+//                     "productId": "PIT",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "N",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1005",
+//                     "version": "1",
+//                     "projectLead": "1101"
+//                 },
+//                 {
+//                     "id": 24,
+//                     "productName": "Booking Confirmation PDF",
+//                     "apiIdVersion": "commercial.shippingdocument.v1",
+//                     "apiId": "commercial.shippingdocument",
+//                     "isSetupRequired": "Y",
+//                     "productId": "BKC",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "N",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1004",
+//                     "version": "1",
+//                     "projectLead": "1088"
+//                 },
+//                 {
+//                     "id": 25,
+//                     "productName": "Invoice Data",
+//                     "apiIdVersion": "shipping.invoicing.customer.data.v2",
+//                     "apiId": "shipping.invoicing.customer.data",
+//                     "isSetupRequired": "Y",
+//                     "productId": "IND",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "N",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1005",
+//                     "version": "2",
+//                     "projectLead": "1094"
+//                 }
+//             ]
+//         },
+//         {
+//             "id": 2,
+//             "packageName": "VISIBLITY",
+//             "offer": "Visibility Starter",
+//             "offerComments": "consumpationLimit 100",
+//             "products": [
+//                 {
+//                     "id": 10,
+//                     "productName": "Tracking Events (Transport + Equipment)",
+//                     "apiIdVersion": "event.notification.v1",
+//                     "apiId": "event.notification",
+//                     "isSetupRequired": "Y",
+//                     "productId": "TRK",
+//                     "isScopeRequired": "N",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "N",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "Y",
+//                     "projectTeam": "1004",
+//                     "version": "1",
+//                     "projectLead": "1098"
+//                 }
+//             ]
+//         },
+//         {
+//             "id": 3,
+//             "packageName": "BL SUITE",
+//             "offer": "BL Suite Starter",
+//             "offerComments": "consumpationLimit 100",
+//             "products": [
+//                 {
+//                     "id": 11,
+//                     "productName": "OBL Remote Printing",
+//                     "apiIdVersion": "shipping.shipment.obl.v1",
+//                     "apiId": "shipping.shipment.obl",
+//                     "isSetupRequired": "Y",
+//                     "productId": "OBL",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1005",
+//                     "version": "1",
+//                     "projectLead": "1101"
+//                 },
+//                 {
+//                     "id": 12,
+//                     "productName": "BL Data",
+//                     "apiIdVersion": "shipping.shipment.billoflading.v2",
+//                     "apiId": "shipping.shipment.billoflading",
+//                     "isSetupRequired": "Y",
+//                     "productId": "CBL",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1005",
+//                     "version": "2",
+//                     "projectLead": "1101"
+//                 },
+//                 {
+//                     "id": 21,
+//                     "productName": "BL Events",
+//                     "apiIdVersion": "event.notification.bl.v1",
+//                     "apiId": "event.notification.bl",
+//                     "isSetupRequired": "Y",
+//                     "productId": "CBL",
+//                     "isScopeRequired": "N",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "N",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1005",
+//                     "version": "1",
+//                     "projectLead": "1101"
+//                 }
+//             ]
+//         },
+//         {
+//             "id": 4,
+//             "packageName": "TRANSPORT EXECUTION",
+//             "offer": "Transport Execution Starter",
+//             "offerComments": "consumpationLimit 100",
+//             "products": [
+//                 {
+//                     "id": 14,
+//                     "productName": "Shipping Instruction",
+//                     "apiIdVersion": "shipping.shipment.shippinginstruction.v2",
+//                     "apiId": "shipping.shipment.shippinginstruction",
+//                     "isSetupRequired": "Y",
+//                     "productId": "SIR",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1004",
+//                     "version": "2",
+//                     "projectLead": "1088"
+//                 },
+//                 {
+//                     "id": 15,
+//                     "productName": "Booking Request",
+//                     "apiIdVersion": "shipping.bookingrequest.v1",
+//                     "apiId": "shipping.bookingrequest",
+//                     "isSetupRequired": "Y",
+//                     "productId": "BKR",
+//                     "isScopeRequired": "Y",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "Y",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "N",
+//                     "projectTeam": "1004",
+//                     "version": "1",
+//                     "projectLead": "1088"
+//                 },
+//                 {
+//                     "id": 16,
+//                     "productName": "Shipment Event",
+//                     "apiIdVersion": "event.notification.shipment.v1",
+//                     "apiId": "event.notification.shipment",
+//                     "isSetupRequired": "Y",
+//                     "productId": "TRK",
+//                     "isScopeRequired": "N",
+//                     "isProjectRequired": "Y",
+//                     "isUatRequired": "N",
+//                     "isProductActive": "N",
+//                     "allowDirectSignOff": "Y",
+//                     "projectTeam": "1004",
+//                     "version": "1",
+//                     "projectLead": "1088"
+//                 }
+//             ]
+//         }
+//     ],
+//     "partnerId": 200779,
+//     "customerName": "max",
+//     "country": "IN",
+//     "requestDate": "2025-01-11",
+//     "sourceId": "12313",
+//     "validatedDate": "2025-01-11",
+//     "ecommerceRo": "NEA",
+//     "roContact": "shg.salxu@cma-cgm.com",
+//     "customerQuota": 500
+// }
       await createNewOnboardingRequest(formData)
+      // await createNewOnboardingRequest(data)
     }else{
       errorNotify("Mandatory fields are not filled 3");
     }
@@ -2283,7 +2675,7 @@ const checkMandatoryFieldStepThree = ()=>{
               </div>
               <div className={`text-right ${stepCount > 0 ? "col" : "div"}`}>
                   <>
-                  <Button type={"button"} variant="primary" onClick={handleNext} size="lg">
+                  <Button type={"button"} variant="primary" onClick={handleNext} size="lg" disabled={isNewOnboardingRequestLoading}>
                     {stepCount < 2 ? "Next" : "Submit"}
                   {stepCount >=2 
                     && isNewOnboardingRequestLoading

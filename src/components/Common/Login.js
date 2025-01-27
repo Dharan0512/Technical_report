@@ -146,8 +146,16 @@ const Login = () => {
               </div>
               <div className="input-field">
                 <Button type="submit" className={!(values.username && values.password) ? "before-submit" : "submit"} variant={values.username && values.password ? 'primary': 'outline'}>
-                  <span className="px-3">Login</span>
-                  {isLoading ? <Spinner animation="border" /> : null}
+                  <span className="px-3">
+                  <span>Login</span>
+                  {isLoading ? 
+                  <span className="px-1">
+                  <Spinner animation="border" size="sm" className="ms-0" /> </span>
+                  : 
+                  <span className="px-1">
+                  </span>
+                  }
+                  </span>
                 </Button>
               </div>
             </Form>
