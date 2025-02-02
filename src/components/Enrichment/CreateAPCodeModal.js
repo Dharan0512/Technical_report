@@ -20,7 +20,6 @@ const successNotify = (str)=>{toast.success(str,{theme:"colored",autoClose: AUTO
 const CreateAPCodeModal = ({ onClose, data }) => {
   const [activeTab, setActiveTab] = useState("1");
   const {showAlert,showApCodeAlert,alertMsg,displayAPDetails,getEnrichmentIdData,getEnrichmentRequestById} = useEnrichmentContext()
-  const {customerApCode} = getEnrichmentIdData;
   const {id} = useParams()
   const handleTabSelect = (str)=>{
     setActiveTab(str.target.id)

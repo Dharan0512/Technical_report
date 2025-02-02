@@ -120,7 +120,20 @@ import{
 
    EDIT_ONBOARDING_COMMENTS_BEGIN,
    EDIT_ONBOARDING_COMMENTS_SUCCESS,
-   EDIT_ONBOARDING_COMMENTS_ERROR
+   EDIT_ONBOARDING_COMMENTS_ERROR,
+
+  GET_EXISTING_PARTNER_SEARCH_BEGIN,
+  GET_EXISTING_PARTNER_SEARCH_SUCCESS,
+  GET_EXISTING_PARTNER_SEARCH_ERROR,
+  GET_PRODUCT_GROUP_OPTION_SUCCESS,
+  GET_PRODUCT_GROUP_OPTION_BEGIN,
+  GET_PRODUCT_GROUP_OPTION_ERROR,
+  DELETE_EXISTING_GROUPED_PARTNERS_BEGIN,
+  DELETE_EXISTING_GROUPED_PARTNERS_SUCCESS,
+  DELETE_EXISTING_GROUPED_PARTNERS_ERROR,
+  SKIP_GROUPING_BEGIN,
+  SKIP_GROUPING_SUCCESS,
+  SKIP_GROUPING_ERROR,
    
 } from "./onBoardingAction"
 
@@ -795,6 +808,10 @@ const onBoardingReducer = (state, action) => {
         ...state.loadingGroupSetupRows,
         [action.payload.groupRowId]: "Done",
       },
+      showAlert: true,
+      alertMsg:[action.payload.successMsg],
+      setColor: "green",
+      laraPartnerData:[],
     }
    }
    if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_ERROR){
@@ -805,6 +822,9 @@ const onBoardingReducer = (state, action) => {
         ...state.loadingGroupSetupRows,
         [action.payload.groupRowId]: false,
       },
+      showAlert: true,
+      alertMsg: action.payload.errorMessage[0],
+      setColor: "red"
     }
    }
 
@@ -941,7 +961,114 @@ const onBoardingReducer = (state, action) => {
     }
    }
 
+   if(action.type === GET_EXISTING_PARTNER_SEARCH_BEGIN){
+    return{
+      ...state,
+      isAddPartnerLoading: true,
+      laraPartnerData: []
+    }
+   }
+   if(action.type === GET_EXISTING_PARTNER_SEARCH_SUCCESS){
+    return{
+      ...state,
+      isAddPartnerLoading: false,
+      laraPartnerData: action.payload?.platformFilter?.data,
+      laraPartnerIsNext: action.payload?.platformFilter?.next
+    }
+   }
+   if(action.type === GET_EXISTING_PARTNER_SEARCH_ERROR){
+    return{
+      ...state,
+      isAddPartnerLoading: false
+    }
+   }
 
+  if(action.type === GET_PRODUCT_GROUP_OPTION_BEGIN){
+    return{
+      ...state,
+      productGroupOptionList:[]
+    }
+  }
+
+  if(action.type === GET_PRODUCT_GROUP_OPTION_SUCCESS){
+    return{
+      ...state,
+      productGroupOptionList: action.payload.productGroupOption.data,
+    }
+  }
+
+  if(action.type === GET_PRODUCT_GROUP_OPTION_ERROR){
+    return{
+      ...state,
+      productGroupOptionList:[]
+
+    }
+  }
+
+  if(action.type === DELETE_EXISTING_GROUPED_PARTNERS_BEGIN){
+    return{
+      ...state,
+      isProductMessageLoading: true,
+    }
+  }
+  if(action.type === DELETE_EXISTING_GROUPED_PARTNERS_SUCCESS){
+    return{
+      ...state,
+      isProductMessageLoading: false,
+    showAlert: true,
+    isPlatformGroupLoading: false,
+    alertMsg: ["Grouped partner deleted successfully"],
+    setColor:"green"
+    }
+    }
+  if(action.type === DELETE_EXISTING_GROUPED_PARTNERS_ERROR){
+    return{
+      ...state,
+      isProductMessageLoading: false,
+    }
+  }
+
+  if(action.type === SKIP_GROUPING_BEGIN){
+    return{
+      ...state,
+      // setCustomerLoader: true,
+      isPlatformMessageLoading: true
+    }
+  }
+
+  if(action.type === SKIP_GROUPING_SUCCESS){
+    return{
+      ...state,
+      // set loader
+      // setCustomerLoader: false,
+      // isProductDetailLoading:false,
+      isPlatformMessageLoading: false,
+      showAlert: true,
+      setColor: "green",
+      alertMsg: [action.payload.successMsg],
+      // isCompleted: false,
+      viewOnboardingData:{
+        ...state.viewOnboardingData,
+        requestInformation:{
+          ...state.viewOnboardingData?.requestInformation,
+          status:'in-progress',
+          statusId: '10'
+        }
+      }
+    }
+  }
+
+  if(action.type === SKIP_GROUPING_ERROR){
+    console.log("skip action",action.payload)
+    return{
+      ...state,
+      showAlert: true,
+      setColor: "red",
+      alertMsg: action.payload.errorMsg,
+      setCustomerLoader: false,
+      isPlatformMessageLoading: false,
+    }
+  }
 }
 
 export default onBoardingReducer

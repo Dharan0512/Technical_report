@@ -40,8 +40,11 @@ const Comments = ({
     showOnboardCommentAlert,
 
     displayOnboardComments,
-    addOnboardComments
+    addOnboardComments,
+    viewOnboardingData
+
   } = useBoardingContext();
+  const {requestInformation} = viewOnboardingData;
   const { id } = useParams();
   const [active, setActive] = useState(false);
   const [showOffCanvas, setShowOffCanvas] = useState(false);
@@ -78,7 +81,7 @@ const Comments = ({
       // console.log("input quill",{requestId: id,comment:htmlOutput,effectiveDate:effectiveDateValue,userId:1001,commentType:"GEN"})
       if(isOnBoardingComponent){
         addOnboardComments({
-          onboardingStatusId: 10,
+          onboardingStatusId: requestInformation?.status.id,
           onboardingRequestId: parseInt(id),
           comment: editorContent,
           effectiveDate: effectiveDateValue,
@@ -88,7 +91,7 @@ const Comments = ({
       }else{
         addComments({enrichmentStatusId:10,enrichmentRequestId: parseInt(id),comment:editorContent,effectiveDate:effectiveDateValue,userId:getUserId(),commentType:"GEN"})
       }
-        setEditorContent("")
+      setEditorContent("");
     }
   };
 

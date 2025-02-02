@@ -789,7 +789,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids,isOnboarding=false }
                 key={1}
                 name="add-partners"
               >
-                <span className="px-2">ADD Partners</span>
+                <span className="px-2">Add Partners</span>
                 {setterPlatformLoader ? <Spinner animation="border" /> : null}
               </Button>
             </div>

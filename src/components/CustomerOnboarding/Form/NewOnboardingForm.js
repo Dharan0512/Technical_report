@@ -2284,7 +2284,7 @@ const checkMandatoryFieldStepThree = ()=>{
                                 style={{ cursor: "pointer" }}
                               >
                                 <IconSquareRoundedPlusFilled />
-                                &nbsp; Add Customers
+                                &nbsp; Add Contacts 
                               </span>
                             ) : (
                               // Remove Customer Button for Other Rows
@@ -2293,7 +2293,7 @@ const checkMandatoryFieldStepThree = ()=>{
                                 style={{ cursor: "pointer", color: "red" }}
                               >
                                 <IconSquareRoundedMinusFilled />
-                                &nbsp; Remove Customers
+                                &nbsp; Remove Contacts
                               </span>
                             )}
                           </div>

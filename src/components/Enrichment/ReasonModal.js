@@ -9,6 +9,7 @@ import Select from 'react-select';
 import { toast } from 'react-toastify';
 import { formatDate, getCurrentDate } from '../../utils/formatedDates';
 import { getUserId } from '../Common/utils/localStorage';
+import { useBoardingContext } from '../../context/customerOnboardingContext/onBoardingContext';
 // import FeaturesDate_picker from '../Common/FeaturesDate_picker';
 const AUTOCLOSE = 3000
 const notify = (str)=>{toast(str)}
@@ -16,7 +17,10 @@ const errorNotify = (str)=>{toast.error(str,{theme:"colored",autoClose: AUTOCLOS
 const successNotify = (str)=>{toast.success(str,{theme:"colored",autoClose: AUTOCLOSE})}
 
 
-const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
+const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardModule=false,
+      loaderShowAlert={},
+      loaderSetColor={}
+}) => {
   const {onHoldEnrichmentRequest,
     unblockEnrichProduct,
     unBlockEnrichmentRequest,
@@ -35,7 +39,8 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
     setColor,
     isLogLoading,
     getEnrichmentRequestById
-  } = useEnrichmentContext()
+  } = useEnrichmentContext();
+  const {deleteOnboardExistingPartnersList,isProductMessageLoading} = useBoardingContext();
    const navigate = useNavigate();
 
    const {id} = getEnrichmentIdData
@@ -84,6 +89,8 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
         return 'Cancel Reason'
       case 'deleteEnrichmentRequeset':
         return 'Delete Reason'
+      case 'deleteOnboardingRequest':
+        return 'Delete Reason'
       default:
         return `${type} Reason` 
     }
@@ -97,10 +104,23 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids}) => {
         break;
       // delete group level
       case "Delete":
+        if(isOnboardModule){
+          console.log("formData",data,formData)
+        if(formData.deleteedReason?.length > 9){
+          deleteOnboardExistingPartnersList({
+            ...data,
+            reason: formData?.deleteedReason,
+
+          })
+        }else{
+          errorNotify("Reason should be greater than 10 characters")
+        }
+        }else{
         if(formData.deleteedReason?.length > 9){
           deleteGroupLevelExistingList({...data,reason:formData.deleteedReason,apCode:ids.layer?getEnrichmentIdData.platformApCode:displayCustomerAPCodeDetails.code})
         }else{
           errorNotify("Reason should be greater than 10 characters")
+        }
         }
         break; 
       case "Cancell": //cancel enrichment request
@@ -158,12 +178,16 @@ useEffect(()=>{
     if ((!isProductDetailLoading && showAlert) || (!isLogLoading && showAlert) || (!isPlatformGroupLoading && showAlert) || (!isProductCancelLoading || showAlert)) {
       if(setColor === "green"){
         onClose();
-        
         getEnrichmentRequestById(id)
       }
     }
+    if ((!isProductMessageLoading && loaderShowAlert)) {
+      if(loaderSetColor === "green"){
+        onClose();
+      }
+    }
     
-},[isPlatformGroupLoading,isLogLoading,isProductDetailLoading,isProductCancelLoading])
+},[isPlatformGroupLoading,isLogLoading,isProductDetailLoading,isProductCancelLoading,isProductMessageLoading])
 
 useEffect(()=>{
 
@@ -267,6 +291,7 @@ useEffect(()=>{
                   {isPlatformGroupLoading && <Spinner as="span" animation="border" size="sm"/>}
                   {isDeleteEnrichmentRequestLoading && <Spinner as="span" animation="border" size="sm"/>}
                   {isProductCancelLoading && <Spinner as="span" animation="border" size="sm"/>}
+                  {isProductMessageLoading && <Spinner as="span" animation="border" size="sm"/>}
                   </span>
                   {/* { isProductDetailLoading || isLogLoading || isPlatformGroupLoading || isDeleteEnrichmentRequestLoading || isProductCancelLoading && (
                     <span className='px-2'>

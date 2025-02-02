@@ -43,10 +43,12 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     loadingScopeSetupRows,
     loadingGroupSetupRows,
     getOnboardExistingPartnersList,
+    isPlatformMessageLoading,
   } = useBoardingContext();
   const { hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
   const [existingModal,setExistingModal] = useState(false)
+  const [productId,setProductId] = useState(null);
   const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
   if (type === "red") {
@@ -101,18 +103,33 @@ const notify = (message, type = null) => {
     req={},
     isDisabled=false,
   })=>{
-    const handleUpdateOption = ()=>{
+    const handleUpdateOption = (req)=>{
       // open existing
+      setProductId(req?.productId);
+      console.log("UpdateOption",req)
+      setExistingModal(true);
+      getOnboardExistingPartnersList(
+      {
+        partnerCode: req?.partnerCode,
+        productId: req?.productId,
+        requestId: req?.requestId,
+        environment: env,
+      },range)
     }
     return(
       <>
       <IconChecks color={isDisabled ? `gray` : `green`} />
-        {type === 2 &&
-          (hasProjectFullAccess ? (
+            {/* <IconSquareRoundedPlusFilled */}
+              {/* size={20}
+              id={isDisabled ? "close-btn-none" : "close-btn"}
+              onClick={() => handleUpdateOption()}
+              style={{ color: isDisabled ? "gray" : "red" }}
+            /> */}
+          {hasProjectFullAccess ? (
             <IconSquareRoundedPlusFilled
               size={20}
               id={isDisabled ? "close-btn-none" : "close-btn"}
-              onClick={() => handleUpdateOption()}
+              onClick={() => handleUpdateOption(req)}
               style={{ color: isDisabled ? "gray" : "red" }}
             />
           ) : (
@@ -121,7 +138,7 @@ const notify = (message, type = null) => {
               id={"close-btn-none"}
               style={{ color: "gray" }}
             />
-          ))}
+          )}
       </>
     )
   }
@@ -171,11 +188,13 @@ const notify = (message, type = null) => {
     const handleOnboardingExistingModal = ()=>{
       setSelectedRow((prevSelectedRows)=> [...prevSelectedRows, index])
       setExistingModal(true)
+      setProductId(req?.productId)                       
       getOnboardExistingPartnersList(
       {
         partnerCode: req?.partnerCode,
         productId: req?.productId,
-        requestId: req?.requestId
+        requestId: req?.requestId,
+        environment: env,
       },range)
     }
     return (
@@ -186,14 +205,23 @@ const notify = (message, type = null) => {
         <OnboardExistingModal isCloseModal={()=>setExistingModal(false)} 
         req={{
           partnerCode: req?.partnerCode,
-          productId: req?.productId,
-          requestId: req?.requestId
+          productId: productId,
+          requestId: req?.requestId,
+          environment: env
         }}
         />
       </div>
       }
         {isGroupingSuccess ? (
-          handleCheckWithAdd({type:"2",req:{},isDisabled:false})
+          <>
+          {handleCheckWithAdd({type:"2",req:{
+            partnerCode: req?.partnerCode,
+            productId: req?.productId,
+            requestId: req?.requestId,
+            environment: env
+          },isDisabled:false})}
+          </>
+
         ) : loadingGroupSetupRows[index] === true ? (
           <div>
             <SetupLoader />
@@ -204,6 +232,7 @@ const notify = (message, type = null) => {
             size="xl"
             className="btn btn-block"
             key={index}
+            id={index}
             onClick={handleOnboardingExistingModal}
             disabled={isDisabled || !hasProjectFullAccess}
           >
@@ -224,7 +253,6 @@ const notify = (message, type = null) => {
   }) => {
     const handleScopeButtonClick = () => {
       onboardingPartnerScope({ req }, index,env);
-      console.log("loadingScopeSetupRows", loadingScopeSetupRows,index);
     };
     return (
       <>
@@ -252,7 +280,7 @@ const notify = (message, type = null) => {
  
 
   useEffect(() => {
-    console.log("env",applicativeCodeDetailsPRD,applicativeCodeDetailsPRD?.apCode , applicativeCodeDetailsUAT?.apCode)
+    // console.log("env",applicativeCodeDetailsPRD,applicativeCodeDetailsPRD?.apCode , applicativeCodeDetailsUAT?.apCode)
       getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
   }, [env,id]);
 
@@ -262,6 +290,17 @@ const notify = (message, type = null) => {
       // getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
     }
   },[showApCodeAlert])
+
+
+  useEffect(()=>{
+  if(!isPlatformMessageLoading && setColor === "red"){
+      notify(alertMsg[0],setColor)
+    }
+  if(!isPlatformMessageLoading && setColor==="green" ){
+      setExistingModal(false)
+      notify(alertMsg[0],setColor)
+    }
+  },[isPlatformMessageLoading])
   return (
     <>
       <Card>
@@ -274,39 +313,6 @@ const notify = (message, type = null) => {
               style={{ alignSelf: "flex-end", marginRight: "10px" }}
               //   {...hoverProps}
             >
-              {/* {isEnrichmentProductsListLoading ? (
-                <Button variant="secondary" disabled>
-                  Notify 
-                  <span className="px-2">
-                    <Spinner animation="border" size="sm" />
-                  </span>
-                </Button>
-              ) : (hasProjectFullAccess &&
-                notifiedAt === undefined &&
-                notifiedStatus === "Y") || isCompleted ? (
-                <Button variant="primary" onClick={() => handleNotify()}>
-                  Notify 
-                  {isHover ? (
-                    <IconBellRingingFilled size={20} />
-                  ) : isHovered ? (
-                    <IconBellRingingFilled size={20} />
-                  ) : (
-                    <IconBellFilled size={20} />
-                  )}
-                </Button>
-              ) : notifiedAt ? (
-                <Button variant="secondary" disabled>
-                  Notified
-                  <span className="px-1">
-                    <IconChecks size={20} />
-                  </span>
-                </Button>
-              ) : (
-                <Button variant="secondary" disabled>
-                  Notify
-                  <IconBellFilled size={20} />
-                </Button>
-              )} */}
             </div>
             <div className="d-flex flex-end">
               <div
@@ -349,7 +355,6 @@ const notify = (message, type = null) => {
                   <th>PROJECT</th>
                   {env === "PRD" && <th>OFFER</th>}
                   <th>STATUS</th>
-                  <th>ENV</th>
                   <th>MESSAGE</th>
                   <th>GROUPING</th>
                   <th>SCOPE</th>
@@ -394,22 +399,6 @@ const notify = (message, type = null) => {
                     })}
                   </tr>
                 )}
-                      {/* <tr>
-                        <td
-                          colSpan="7"
-                          style={{ position: "relative", overflow: "hidden" }}
-                        >
-                          <div
-                            style={{
-                              position: "relative",
-                              top: "50%",
-                              left: "50%",
-                            }}
-                          >
-                            <span className="loader"></span>
-                          </div>
-                        </td>
-                      </tr> */}
                     </>
                   )}
                 {onboardingProductsList?.map((id, index) => {
@@ -437,10 +426,10 @@ const notify = (message, type = null) => {
                       <td className="text-center">
                         <span>
                           <Link
-                            to={`/v2/b2b-onboarding/show/${id.requestId}`}
+                            to={`https://niya-uat.cma-cgm.com/projects/show/${id.projectId}`}
                             target="_blank"
                           >
-                            {id.requestId}
+                            {id.projectId}
                           </Link>
                         </span>
                       </td>
@@ -448,7 +437,6 @@ const notify = (message, type = null) => {
                         <td className="text-center">{id.offerName}</td>
                       )}
                       <td>{handleStatus(id.status)}</td>
-                      <td>{env}</td>
                       <td
                         className="text-center"
                         data-bs-toggle="tooltip"
@@ -457,27 +445,6 @@ const notify = (message, type = null) => {
                         id={index}
                         // title={`${id.prdMessageSetupAt || ""}`}
                       >
-                        {/* {setterLoader && index === selectedRow
-                          ? handleLoader()
-                          : id.isSetupRequired === "Y"
-                          ? id.prdMessageSetupAt === ""
-                            ? id.cancelledAt !== "" ||
-                              id.productBlocked === "Y" ||
-                              getEnrichmentIdData.status === "Cancelled"
-                              ? SetupButton({
-                                  label: "Setup",
-                                  isDisabled: true,
-                                })
-                              : SetupButton({
-                                  label: "Setup",
-                                  req: id,
-                                  index: index,
-                                  type: 1,
-                                })
-                            : id.cancelledAt !== "" || id.productBlocked === "Y"
-                            ? handleChecks({ type: 1, disabled: true })
-                            : handleChecks({ type: 1 })
-                          : SetupButton({ label: "Setup", isDisabled: true })} */}
                         <span>
                           {SetupButton({
                             label: "Setup",
@@ -492,7 +459,7 @@ const notify = (message, type = null) => {
                             isDisabled:
                               id.isSetRequired === "N" ||
                               id.status === "Cancelled" || (env=== "PRD" ?  !applicativeCodeDetailsPRD?.apCode : !applicativeCodeDetailsUAT?.apCode),
-                            isMessageSetupSuccess: loadingMessageSetupRows[index] === "Done" || id.prdMessageSetupAt ||  id.uatApiRequestedAt
+                            isMessageSetupSuccess: loadingMessageSetupRows[index] === "Done" || id.prdMessageSetupAt ||  id.uatMessageSetupAt
                           })}
                         </span>
                       </td>
@@ -505,45 +472,6 @@ const notify = (message, type = null) => {
                         id={id?.id}
                         // title={`${id.prdCustomerGroupingAt || ""}`}
                       >
-                        {/* {setCustomerLoader && index === selectedRow
-                          ? handleLoader()
-                          : id.prdMessageSetupAt !== ""
-                          ? id.prdCustomerGroupingAt === "" //not yet done
-                            ? id.cancelledAt !== "" || id.productBlocked === "Y"
-                              ? SetupButton({
-                                  label: "Group L1",
-                                  isDisabled: true,
-                                  varient: "danger",
-                                })
-                              : SetupButton({
-                                  label: "Group L1",
-                                  isDisabled: false,
-                                  varient: "danger",
-                                  index: index,
-                                  type: 2,
-                                  req: {
-                                    productId: id.productId,
-                                    partnerCode:
-                                      displayCustomerAPCodeDetails.code,
-                                    requestId: id.requestId,
-                                  },
-                                })
-                            : id.cancelledAt !== "" || id.productBlocked === "Y"
-                            ? handleChecks({ type: 2, disabled: true })
-                            : handleChecks({
-                                type: 2,
-                                req: {
-                                  productId: id.productId,
-                                  partnerCode:
-                                    displayCustomerAPCodeDetails.code,
-                                  requestId: id.requestId,
-                                },
-                              })
-                          : SetupButton({
-                              label: "Group L1",
-                              isDisabled: true,
-                              varient: "danger",
-                            })} */}
                         <span className="">
                         {
                         GroupingButton({
@@ -558,31 +486,10 @@ const notify = (message, type = null) => {
                             partnerCode: applicativeCodeDetailsPRD?.apCode
                           },
                           isDisabled: id.isSetRequired === "N" || id.status === "Blocked" || 
-                          id.status === "Cancelled" || (env=== "PRD" ?  !id.prdMessageSetupAt : !id.uatMessageSetupAt),
+                          id.status === "Cancelled" || (env === "PRD" && !id.prdMessageSetupAt) || (env==="UAT" && !id.uatMessageSetupAt),
                           isGroupingSuccess: loadingGroupSetupRows[index] === "Done" || (env==="PRD" ? id.prdPartnerGroupingAt : id.uatPartnerGroupingAt)
                         })
                         }
-                        {/* <GroupingButton
-  label="Group"
-  variant="primary"
-  index={id.id}
-  req={{
-    requestId: id.requestId,
-    productId: id.productId,
-    Environment: env,
-    UserId: userId
-  }}
-  isDisabled={
-    id.isSetRequired === "N" ||
-    id.status === "Blocked" ||
-    id.status === "Cancelled" ||
-    (env === "PRD" ? !id.prdMessageSetupAt : !id.uatMessageSetupAt)
-  }
-  isGroupingSuccess={
-    loadingGroupSetupRows[index] === "Done" ||
-    (env === "PRD" ? id.prdPartnerGroupingAt : id.uatPartnerGroupingAt)
-  }
-/> */}
                        </span>
                       </td>
                       <td
@@ -591,66 +498,6 @@ const notify = (message, type = null) => {
                         data-bs-placement="top"
                         title={`${id.prdPlatformGroupingAt || ""}`}
                       >
-                        {/* {setterPlatformLoader && index === selectedRow */}
-                        {/* ? handleLoader() */}
-                        {/* : // : id.prdMessageSetupAt !== "" */}
-                        {/* // ? id.prdPartnerGroupingAt !== "" && id.cancelledAt === "" && id.productBlocked !== "Y" */}
-                        {/* //   ? handleChecks({ type: 3 }) */}
-                        {/* //   : id.prdCustomerGroupingAt 
-                          //   ? SetupButton({
-                          //       label: "Group L2",
-                          //       isDisabled: false,
-                          //       varient: "danger",
-                          //       index: index,
-                          //       type: 3,
-                          //       req: {
-                          //         productId: id.productId,
-                          //         partnerCodes:
-                          //           displayCustomerAPCodeDetails.code,
-                          //         requestId: id.requestId,
-                          //       },
-                          //     })
-                          //   : SetupButton({
-                          //       label: "Group L2",
-                          //       isDisabled: true,
-                          //       varient: "danger",
-                          //     })
-                          // : id.prdCustomerGroupingAt === "" ? SetupButton({
-                          //     label: "Group L2",
-                          //     isDisabled: true,
-                          //     varient: "danger",
-                          //   }) : handleChecks({type:3, disabled: true})
-                          // id.prdMessageSetupAt !== "" &&
-                          //   id.prdCustomerGroupingAt !== ""
-                          // ? id.prdPartnerGroupingAt === "" //not yet done
-                          //   ? id.cancelledAt !== "" || id.productBlocked === "Y"
-                          //     ? SetupButton({
-                          //         label: "Group L2",
-                          //         isDisabled: true,
-                          //         varient: "danger",
-                          //       })
-                          //     : SetupButton({
-                          //         label: "Group L2",
-                          //         isDisabled: false,
-                          //         varient: "danger",
-                          //         index: index,
-                          //         type: 3,
-                          //         req: {
-                          //           productId: id.productId,
-                          //           partnerCodes:
-                          //             displayCustomerAPCodeDetails.code,
-                          //           requestId: id.requestId,
-                          //         },
-                          //       })
-                          //   : id.cancelledAt !== "" || id.productBlocked === "Y"
-                          //   ? handleChecks({ type: 3, disabled: true })
-                          //   : handleChecks({ type: 3 })
-                          // : SetupButton({
-                          //     label: "Group L2",
-                          //     isDisabled: true,
-                          //     varient: "danger",
-                          //   })}
-                          // */}
                         <span>
                           {ScopeButton({
                             label: "Scope",

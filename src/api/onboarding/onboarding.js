@@ -41,17 +41,26 @@ export const onboardingApi = {
     productsMessageSetupAPI: ()=>{
         return `/api/onboarding/requests/messagesetups`
     },
-    createProductsGroupingAPI: ()=>{
+    createPartnersGroupingAPI: ()=>{
         return `/api/onboarding/requests/grouping`
     },
     getExistingGroupingPartnerCodeList:()=>{
         return `/api/onboarding/existing/products`
+    },
+    deleteExistingGroupedPartnerCodeList:()=>{
+        return `/api/onboarding/existing/products`
+    },
+    skipGroupingWithExistingPartnerCode:()=>{
+        return `/api/onboarding/existing/products/skip`
     },
     productsScopeAPI: ()=>{
         return `/api/onboarding/requests/scope`
     },
     getProductsScopeAPI: ()=>{
         return `/api/onboarding/requests/scope`
+    },
+    createGroupPartnersCodeWithMessage: ()=>{
+        return `/api/onboarding/grouping/customer`
     },
     createOnboardingCommentsAPI: ()=>{
         return `/api/onboarding/comments`
@@ -61,9 +70,13 @@ export const onboardingApi = {
     },
     updateOnboardingCommentsAPI:(id)=>{
       return `/api/onboarding/comments/${id}`
+    },
+    getLaraPartnerDetailsAPI:(id)=>{
+        return `/api/onboarding/existing/search/partners`
+    },
+    optionProductGroupFilterAPI:()=>{
+        return `/api/onboarding/existing/productgroup/search`
     }
-
-
 }
 
 export const onboardingFilterApi ={

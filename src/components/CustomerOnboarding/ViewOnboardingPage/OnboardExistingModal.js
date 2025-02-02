@@ -6,16 +6,39 @@ import ReasonModal from '../../Enrichment/ReasonModal';
 import usePagination from '../../../CustomHooks/usePagination';
 import { getUserId } from '../../Common/utils/localStorage';
 import styled from 'styled-components';
+import { toast } from 'react-toastify';
 import TableHead from '../../Common/Tables/TableHead';
 import CustomModal from '../../Common/Modal/CustomModal';
 import CustomModalBody from '../../Common/Modal/CustomModalBody';
 import CustomModalTitle from '../../Common/Modal/CustomModalTitle';
 import SkeletonLoading from '../../Common/SkeletonLoading';
 import GroupingTextarea from '../../Common/TextArea/GroupingTextarea';
-import PlatformGroupingModal from '../../Enrichment/PlatformGroupingModal';
+import OnboardPartnerSearch from './OnboardPartnerSearch';
+import { useParams } from 'react-router-dom';
+
+const AUTOCLOSE = 3000;
+const notifyError = (str) => { 
+ toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
+const notifySuccess = (str) => { 
+ toast.success(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
+
 const OnboardExistingModal = ({req={},isCloseModal}) => {
-  const {isPlatformGroupLoading,isProductMessageLoading,
-    onboardProductMessageList,getOnboardExistingPartnersList} = useBoardingContext(); 
+  const {
+    isPlatformGroupLoading,
+    isProductMessageLoading,
+    onboardProductMessageList,
+    getOnboardExistingPartnersList,
+    skipOnboardingExistingPartnersList,
+    onboardingPartnerGrouping,
+    retreiveFromProductGroupOption,
+    setColor,
+    alertMsg,
+    isPlatformMessageLoading,
+    showAlert
+  } = useBoardingContext(); 
+  const {id} = useParams();
   const selectedValue = onboardProductMessageList
     .map((item) => item.message)
     .join(",");
@@ -34,6 +57,20 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
   const [deletePartner,setDeletePartner] = useState("");
   const [messageCode, setMessageCode] = useState("");
   const [searchValue,setSearchValue] = useState("");
+  const [reasonModal, setReasonModal] = useState("");
+  const [bodyData, setBodyData] = useState(false);
+
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const handleReasonClose = ()=>{
+    setReasonModal(false)
+    // refresh selected values
+    // setDeletePartner([])
+  }
+  const handlePartnerDelete = (id,selectedPartnerCode)=>{
+      setBodyData({productId: req.productId, requestId:req.requestId, userId:getUserId(), partnerCodes: selectedPartnerCode, message: id.messageSetups[0].messageCode,partnerCode:partnerCode||req.partnerCode,environment: req?.environment})
+      setReasonModal(true)
+  }
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -67,7 +104,8 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
           requestId: requestId, 
           productId: productId, 
           partnerCode: partnerCode,
-          AffiliateNameContains:searchValue.toLocaleUpperCase()
+          environment: req?.environment,
+          AffiliateNameContains:searchValue.toLocaleUpperCase(),
         },range);
     }else if((e.keyCode === 8 && searchValue.length === 1) || (e.keyCode === 8 && searchValue.length === 1) || (e.keyCode === 8 && e.ctrlKey)){
         // setRange("0-7");
@@ -76,16 +114,61 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
         requestId: req?.requestId,
         productId: req?.productId,
         partnerCode: req?.partnerCode,
+        environment: req?.environment,
         AffiliateNameContains: ""
       }, range);
     }
   }
+
+  const handleGroupBySkipPartner = (exisitingProductListMessage) => {
+    skipOnboardingExistingPartnersList({
+      requestId: req.requestId,
+      productId: req.productId,
+      partnerCode: req?.partnerCode,
+      environment: req?.environment,
+      userId: getUserId() 
+    })
+    // skipPartnerCodesGroupingforCustomer({
+    //   requestId: ids.reqId,
+    //   productId: ids.prodId,
+    //   // messages: selectedValues,
+    //   // partnerCodes: formData.textarea,
+    //   userId: getUserId(),
+    // });
+  };
+
+    const handleRemovePartners = ()=>{
+      if(deletePartner.length>11){
+        setBodyData({productId: req.productId, requestId:req.requestId, userId:getUserId(), partnerCodes: deletePartner, message: messageCode,partnerCode:req?.partnerCode || partnerCode})
+        // handleReasonOpen()
+        setReasonModal(true)
+      }
+    }
+
 
   const handleTable = (e)=>{
     if(messageProduct !== e.target.name){
       setMessageProduct(parseInt(e.target.name))
     }
   }
+
+  const handleGroupPartner = (exisitingProductListMessage) => {
+    if (selectedValues.length > 0 && formData.textarea.length > 1) {
+    onboardingPartnerGrouping({
+        requestId: req.requestId,
+        productId: req.productId,
+        messages: selectedValues,
+        partnerCodes: formData.textarea.split(',').filter(val => val.trim() !== '').join(','),
+        userId: getUserId(),
+      });
+    } else {
+      if (selectedValues.length === 0) {
+        notifyError("Please select atleast one message");
+      } else {
+        notifyError("The PartnerCodes field is required");
+      }
+    }
+  };
 
   const handleCheckbox = (e,id)=>{
     const value = e.target.name;
@@ -103,30 +186,99 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
 
   const handleOpenModal = ()=>{
     setPlatformGroupModal(true)
+    retreiveFromProductGroupOption({requestId: id,
+          environment: req?.environment,
+    })
   }
 
+  const handlePageControlClick = (e) => {
+    const switcher = e.target.className;
+    let newPage = currentPage;
+
+    if (switcher.indexOf("previousPage") > -1) {
+      newPage = currentPage - 1;
+    } else {
+      newPage = currentPage + 1;
+    }
+
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = (newPage - 1) * 8;
+      upperBound = newPage * 8 - 1;
+    }
+
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    // fetchDataFromApi({ rangeValue: rangeStr });
+    getOnboardExistingPartnersList({
+      requestId: req.requestId, productId: req.productId,
+      partnerCode: req?.partnerCode,environment:req?.environment
+      },rangeStr);
+  };
+
+  useEffect(()=>{
+    if(isPlatformGroupLoading && setColor === "green"){
+
+      getOnboardExistingPartnersList({
+        requestId: req?.requestId,
+        productId: req?.productId,
+        partnerCode: req?.partnerCode,
+        environment: req?.environment,
+        AffiliateNameContains: ""
+      },range)
+    }
+    // skip
+    if(isPlatformMessageLoading && setColor === "green"){
+      notifySuccess(alertMsg[0])
+      isCloseModal()
+    }
+  },[isPlatformGroupLoading,isPlatformMessageLoading])
+
+  
   return (
     <>
     {
     isPlatformGroupModal && 
-    <PlatformGroupingModal
+    <OnboardPartnerSearch
       itemsPerPage={7}
       onClose={()=>setPlatformGroupModal(false)}
-      ids={{}}
+      req={{...req,userId: getUserId()}}
       isOnboarding={true}
     />
     } 
+    {reasonModal && 
+    <ReasonModal
+      onClose={handleReasonClose}
+      reason='delete'
+      type={"Delete"}
+      data={{...bodyData,env:req?.environment}}
+      ids={{
+        reqId:req.requestId,
+        prodId:req.productId,
+        layer:false,
+        partnerCode:req.partnerCode,
+        environment: req.environment
+      }}
+      isOnboardModule={true}
+      loaderShowAlert={showAlert}
+      loaderSetColor={setColor}
+    />
+    }
     <CustomModal show  style={{margin:"auto 0"}} onHide={isCloseModal} centered className="modal-lg" fullscreen backdrop="static" id="enrichment-grouping-modal">
         <CustomModalTitle title={"Business Partner Grouping"} redirectFun={isCloseModal}></CustomModalTitle>
         <CustomModalBody className="customer-grouping-modal" >
           <Row>
           <Col xs={8}>
-          <div className="d-flex">
+          <div className="d-flex justify-content-between">
+            <div className='d-flex'>
             <h2>Existing Message Grouping</h2>
-              &nbsp;&nbsp;<Button onClick={handleOpenModal}>Add Partners</Button>
+              &nbsp;&nbsp;<Button onClick={handleOpenModal}>Search Partners Code</Button>
               &nbsp;&nbsp;
                   <Button 
-                // onClick={()=>handleGroupBySkipPartner()}  
+                onClick={()=>handleGroupBySkipPartner()}  
                 variant='danger'
                 //  disabled={ existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 || isProductDetailLoading}>
                 >
@@ -134,9 +286,23 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
                     Skip Partners
                   </span>
                   <span data-bs-toggle="tooltip" data-bs-placement="top" title="add existing partners for grouping" className="px-1">
+                    {isPlatformMessageLoading ? 
+                    <Spinner animation="border" size='sm'/>
+                    :
                     <IconInfoCircle size={20}/> 
+                    }
                   </span>
               </Button> 
+            </div>
+            <div className='flex-end'>
+                &nbsp;&nbsp;
+                <Button 
+                  onClick={()=>handleRemovePartners()} 
+                  variant="danger" 
+                  disabled={deletePartner.length<11}>
+                  Remove partners
+                </Button>
+            </div>
             </div>
             <div className="d-flex justify-content-between">
               <div className="mt-4 justify-content-between">
@@ -248,7 +414,7 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
                             </td>
                             <td>
                               <div key={pIndex} 
-                              // onClick={()=>handlePartnerDelete(id,id.partnerDescription.code)}
+                              onClick={()=>handlePartnerDelete(id,id.partnerDescription.code)}
                               >
                                 <IconTrash role="button" size={20} color={deletePartner.length>11 ? "grey" : "darkred"}/>
                               </div>
@@ -260,6 +426,24 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
                 }
               </tbody>
             </Table>
+            <div className="d-flex justify-content-end mt-3">
+          <div className="pagination-container">
+            <button
+              className="pagination-button switchPage previousPage"
+              onClick={handlePageControlClick}
+              disabled={currentPage === 1}
+            >
+              {"<< Prev"}
+            </button>
+            <button
+              className="pagination-button switchPage nextPage"
+              onClick={handlePageControlClick}
+              disabled={!onboardProductMessageList[messageProduct]?.nextCount}
+            >
+              {"Next >>"}
+            </button>
+          </div>
+        </div>
           </div>
             </Col>
             <Col xs={2} className="border-end" style={{marginLeft: "10px"}}></Col>
@@ -316,7 +500,7 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
                 <div>
                 <Button
                 onClick={()=>{
-                  // handleGroupPartner(onboardProductMessageList)
+                  handleGroupPartner(onboardProductMessageList)
                 }}
                 variant='primary'
                 key={1}

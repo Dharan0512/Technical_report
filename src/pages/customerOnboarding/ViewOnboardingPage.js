@@ -10,13 +10,15 @@ import ViewCustomerAPCode from '../../components/CustomerOnboarding/ViewOnboardi
 import ViewProductOnboardingTable from '../../components/CustomerOnboarding/ViewOnboardingPage/ViewProductOnboardingTable';
 import ViewOnboardThirdPartyDetails from '../../components/CustomerOnboarding/ViewOnboardingPage/ViewOnboardThirdPartyDetails';
 import { toast } from 'react-toastify';
+import TimelineProgress from '../../components/Common/TimelineProgress';
 
 const ViewOnboardingPage = ({ids}) => {
 
 
   const {id} = useParams()
-  const {getOnboardingRequestProductId,alertMsg,showAlert,setColor,getOnboardingInformationById,getAPCodeDetails} = useBoardingContext();
+  const {getOnboardingRequestProductId,alertMsg,showAlert,setColor,getOnboardingInformationById,getAPCodeDetails,viewOnboardingData} = useBoardingContext();
 
+    const {requestInformation,dates} = viewOnboardingData;
   useEffect(()=>{
     getOnboardingInformationById(id);
     getAPCodeDetails(id,"PRD")
@@ -32,11 +34,14 @@ const ViewOnboardingPage = ({ids}) => {
       {/* ViewOnboardingPage {id} */}
       <div className="col-12">
         {/* <ViewEnrichTitle title={"Onboarding Information"} id={id}/> */}
-        <ViewOnboardTitle title={"Onboarding Information"} id={id} isOnboardControl={true}/>
+        <ViewOnboardTitle title={`${requestInformation?.customerName || ""} - ${requestInformation?.country || ""}`} id={id} isOnboardControl={true}/>
       </div>
       <div className="col-12">
         <Comments isOnBoardingComponent={true}/>
       </div>
+    </div>
+    <div>
+      <TimelineProgress steps={dates}/>
     </div>
     <div>
      <div className='customer-onboarding-grid-container'>
@@ -45,7 +50,6 @@ const ViewOnboardingPage = ({ids}) => {
           {/* <EnrichmentInformationCard title={"ONBOARDING INFORMATION"}/> */}
           <ViewOnboardingInformationCard title={"ONBOARDING INFORMATION"} loaderCount={8} loaderCountHeight={20}/>
           <ViewOnboardThirdPartyDetails title={"PLATFORM DETAILS"}/>
-          <DataExtraction title={"TODO: Time Line"}/>
         </div>
         <div className="cust-onboard-grid-2" style={{display: "inline-grid"}}>
         {/* <div className="cust-onboard-grid-2"> */}
@@ -57,4 +61,4 @@ const ViewOnboardingPage = ({ids}) => {
   )
 }
 
-export default ViewOnboardingPage
+export default ViewOnboardingPage;

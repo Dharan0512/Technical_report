@@ -122,13 +122,25 @@ import {
     GROUPING_PRODUCTS_EXISTING_LIST_SUCCESS,
     GROUPING_PRODUCTS_EXISTING_LIST_ERROR,
 
+    SKIP_GROUPING_BEGIN,
+    SKIP_GROUPING_SUCCESS,
+    SKIP_GROUPING_ERROR,
+
+    DELETE_EXISTING_GROUPED_PARTNERS_BEGIN,
+    DELETE_EXISTING_GROUPED_PARTNERS_SUCCESS,
+    DELETE_EXISTING_GROUPED_PARTNERS_ERROR,
+
     GROUPING_MESSAGE_CODE_LIST_BEGIN,
     GROUPING_MESSAGE_CODE_LIST_SUCCESS,
     GROUPING_MESSAGE_CODE_LIST_ERROR,
 
-    GET_LARA_MESSAGE_BEGIN,
-    GET_LARA_MESSAGE_SUCCESS,
-    GET_LARA_MESSAGE_ERROR,
+    GET_EXISTING_PARTNER_SEARCH_BEGIN,
+    GET_EXISTING_PARTNER_SEARCH_SUCCESS,
+    GET_EXISTING_PARTNER_SEARCH_ERROR,
+
+    GET_PRODUCT_GROUP_OPTION_BEGIN,
+    GET_PRODUCT_GROUP_OPTION_SUCCESS,
+    GET_PRODUCT_GROUP_OPTION_ERROR,
 
     HANDLE_ALERT,
 } from "./onBoardingAction"
@@ -204,6 +216,12 @@ export const initialState = {
     isOnboardCommentLoading: false,
     showOnboardCommentAlert: false,
 
+    isAddPartnerLoading: false,
+    laraPartnerData:[],
+    laraPartnerIsNext:false,
+
+    productGroupOptionList:[],
+     
 };
 
 const axiosInstance = serverHost;
@@ -1116,14 +1134,16 @@ const OnBoardingProvider = ({ children }) => {
     try {
         dispatch({ type: CREATE_ONBOARD_PARTNER_GROUPING_BEGIN,payload:{groupRowId: index} });
         const response = await axiosInstance.post(
-          onboardingApi.createProductsGroupingAPI(),body
+          onboardingApi.createPartnersGroupingAPI(),body
         );
         const data = response.data;
+        const successMsg = "Grouping Completed successfully"
         dispatch({
           type: CREATE_ONBOARD_PARTNER_GROUPING_SUCCESS,
           payload: {
             data,
             parsedDate: parseMessageSetupDate(data?.updatedAt),
+            successMsg,
             env: env,
             groupRowId: index,
           }})
@@ -1363,7 +1383,6 @@ const OnBoardingProvider = ({ children }) => {
 
   // existing partner list by product size
   const getOnboardExistingPartnersList = async(query={},range)=>{
-    console.log("query:",query)
     dispatch({
       type: GROUPING_PRODUCTS_EXISTING_LIST_BEGIN,
       payload: { ...state },
@@ -1397,6 +1416,140 @@ const OnBoardingProvider = ({ children }) => {
     }
   }
 
+  const deleteOnboardExistingPartnersList = async(body)=>{
+     dispatch({
+      type: DELETE_EXISTING_GROUPED_PARTNERS_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.delete(
+        onboardingApi.deleteExistingGroupedPartnerCodeList(),
+        { params: body }
+      );
+      const data = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: DELETE_EXISTING_GROUPED_PARTNERS_SUCCESS,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+        }, 1000);
+      }
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DELETE_EXISTING_GROUPED_PARTNERS_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  }
+  const skipOnboardingExistingPartnersList = async(body)=>{
+      try {
+      dispatch({ type: SKIP_GROUPING_BEGIN, payload: { ...state } });
+      const response = await axiosInstance.post(
+        onboardingApi.skipGroupingWithExistingPartnerCode(),
+        body
+      );
+      const data = response.data;
+      const successMsg = "Grouping skipped successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: SKIP_GROUPING_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+            completed: data.status === "Completed" ? true : false,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          getOnboardingInformationById(body.requestId);
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      // const errorStatus = error.response.status;
+      dispatch({
+        type: SKIP_GROUPING_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+}
+
+  // lara partnerDetails
+const getSearchPartnerDetails = async (query,range)=>{ 
+      dispatch({ type: GET_EXISTING_PARTNER_SEARCH_BEGIN, payload: { ...state } });
+    try {
+      const filterResponse = await axiosInstance.get(
+        onboardingApi.getLaraPartnerDetailsAPI(),
+        { params: query || {}, crossdomain: true, headers: { range: range } }
+      );
+      const platformFilter = filterResponse.data;
+      dispatch({
+        type: GET_EXISTING_PARTNER_SEARCH_SUCCESS,
+        payload: { ...state, platformFilter },
+      });
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_EXISTING_PARTNER_SEARCH_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+}
+
+const retreiveFromProductGroupOption = async (query, type) => {
+    dispatch({ type: GET_PRODUCT_GROUP_OPTION_BEGIN, payload: { ...state } });
+    try {
+      const groupOption = await axiosInstance.get(
+        onboardingApi.optionProductGroupFilterAPI(),
+        { params: query }
+      );
+      const productGroupOption = groupOption.data;
+      dispatch({
+        type: GET_PRODUCT_GROUP_OPTION_SUCCESS,
+        payload: { ...state, productGroupOption },
+      });
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_PRODUCT_GROUP_OPTION_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  };
 
 
 
@@ -1430,13 +1583,17 @@ const OnBoardingProvider = ({ children }) => {
         getOnboardGroupingMessageCodeList,
 
         getOnboardExistingPartnersList,
+        deleteOnboardExistingPartnersList,
+        skipOnboardingExistingPartnersList,
 
         onboardingPartnerScope,
         getProductsScope,
 
         addOnboardComments,
         displayOnboardComments,
-        editOnboardComments
+        editOnboardComments,
+        getSearchPartnerDetails,
+        retreiveFromProductGroupOption
     }),[
         state,
         handleOnboardingQueryChange,
@@ -1463,6 +1620,8 @@ const OnBoardingProvider = ({ children }) => {
         getOnboardGroupingMessageCodeList,
 
         getOnboardExistingPartnersList,
+        deleteOnboardExistingPartnersList,
+        skipOnboardingExistingPartnersList,
 
         getOnboardingRequestProductId,
         handleOnboardingMessageSetup,
@@ -1470,6 +1629,8 @@ const OnBoardingProvider = ({ children }) => {
 
         onboardingPartnerScope,
         getProductsScope,
+        getSearchPartnerDetails,
+        retreiveFromProductGroupOption,
 
         addOnboardComments,
         displayOnboardComments,

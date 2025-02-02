@@ -95,18 +95,6 @@ const renderFormField = (field) => {
               <label htmlFor={field.id} className="new-form">
                 {field.label}
               </label>
-              {/* <Form.Control
-                as="input"
-                id={field.id}
-                name={field.name}
-                value={formData[field.name]}
-                onChange={(e) => {
-                  handleObjChange(field.name, e.target.value)
-                }}
-                placeholder={field.placeHolder}
-                disabled={!field.editable || formData[field.name]}
-                required
-              /> */}
               <Form>
                 {renderFormField(field)}
               </Form>
