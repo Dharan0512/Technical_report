@@ -19,9 +19,11 @@ const successNotify = (str)=>{toast.success(str,{theme:"colored",autoClose: AUTO
 
 const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardModule=false,
       loaderShowAlert={},
-      loaderSetColor={}
+      loaderSetColor={},
+      loader={}
 }) => {
-  const {onHoldEnrichmentRequest,
+  const {
+    onHoldEnrichmentRequest,
     unblockEnrichProduct,
     unBlockEnrichmentRequest,
     cancelEnrichmentRequest,
@@ -40,10 +42,11 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
     isLogLoading,
     getEnrichmentRequestById
   } = useEnrichmentContext();
-  const {deleteOnboardExistingPartnersList,isProductMessageLoading} = useBoardingContext();
-   const navigate = useNavigate();
+  const {getAllRequestsReasonType,loadBlockCancelOptions,deleteOnboardExistingPartnersList,isProductMessageLoading,onboardingProductBlock,onboardingProductUnBlock,onboardingProductCancel,onboardingRequestBlock,onboardingRequestUnBlock,onboardingRequestCancel,alertMsg} = useBoardingContext();
+  const navigate = useNavigate();
 
-   const {id} = getEnrichmentIdData
+  const {id} = getEnrichmentIdData;
+
   const customStyles = {
     control: (provided, state) => ({
       ...provided,
@@ -66,7 +69,10 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
   };
   const [formData, setFormData] = useState({productId:ids?.prodId.toString(),requestId:ids?.reqId.toString(),userId:getUserId()});
   const [limitReached, setLimitReached] = useState(false);
-  const [valueFrom, onChangeFrom] = useState(new Date());
+  const [valueFrom, onChangeFrom] = useState(reason==="cancell"? new Date() : new Date());
+
+  const [responsiblePartySelect,setResponsibleParty] = useState('');
+  const [showReasonField,setShowReasonField] = useState(true)
   const options = [
     { value: "C", label: "Customer" },
     { value: "E", label: "E-Commerce" },
@@ -75,9 +81,25 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
     { value: "O", label: "Others" },
     { value: "P", label: "Platform" }
   ]
-   const [suggestions, setSuggestions] = useState(options);
+  const onboardingOptions = [
+    { value: "C", label: "Customer" },
+    { value: "E", label: "E-Commerce" },
+    { value: "I", label: "IT" },
+  ]
+  const [suggestions, setSuggestions] = useState(options);
+
+function getReasonsByPartyType(selectedPartyType) {
+  console.log("loadBlock",loadBlockCancelOptions);
+    const party = loadBlockCancelOptions?.find(item => item.partyType === selectedPartyType);
+    return party ? party.reasons.map(reason=>({...reason,
+      label: reason.reason,
+      value: reason.reason
+    })) : [];
+}
+
+
+  const [selectedReasons,setSelectedReason] = useState(getReasonsByPartyType(responsiblePartySelect));
   const [charCount, setCharCount] = useState(0);
-  // const {} = data;
 
   const handleTitle = (type)=>{
     switch(type){
@@ -91,6 +113,12 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
         return 'Delete Reason'
       case 'deleteOnboardingRequest':
         return 'Delete Reason'
+      case 'Onboard Block':
+        return 'Block Reason'
+      case 'Onboard Unblock':
+        return 'Unblock Reason'
+      case 'Onboard Cancel':
+        return 'Cancel Reason'
       default:
         return `${type} Reason` 
     }
@@ -133,16 +161,57 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
         unblockEnrichProduct(formData)
         break;
       case 'Blocked':
-        onHoldEnrichmentRequest({reasonParty:formData.blockededReasonParty,reason:formData.blockededReason,updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
+        if(isOnboardModule){
+          console.log("formData",formData);
+          onboardingRequestBlock({
+            userId: formData.userId,
+            requestId: ids.reqId,
+            blockedReasonParty:formData.blockedReasonParty,
+            blockedReason: formData.BlockedReason,
+            effectiveDate: formData.effectiveDate,
+          })
+        }else{
+          onHoldEnrichmentRequest({reasonParty:formData.blockededReasonParty,reason:formData.blockededReason,updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
+        }
         break;
       case 'Resume':
-        unBlockEnrichmentRequest({updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
-        break;
+        if(isOnboardModule){
+          console.log("formData",formData);
+            onboardingRequestUnBlock({
+              updatedAt:formData.effectiveDate,
+              userId: formData.userId,
+              requestId:ids.reqId,
+              comment: formData.resumeedReason
+            })
+        }else{
+          unBlockEnrichmentRequest({updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
+        }
+          break;
       case 'CancelRequest':
-        //cancelEnrichmentRequest 
-        cancelEnrichmentRequest( {reasonParty: formData.cancelrequestedReasonParty, reason: formData.cancelrequestedReason, userId: parseInt(formData.userId), requestId: id,updatedAt:formData.effectiveDate} )
+        if(isOnboardModule){
+          onboardingRequestCancel({
+            userId: formData.userId,
+            requestId: ids.reqId,
+            CancelReasonParty:formData.canceledReasonParty,
+            cancelledReason: formData.CanceledReason,
+            effectiveDate: formData.effectiveDate,
+          })
+        }else{
+          cancelEnrichmentRequest( {reasonParty: formData.cancelrequestedReasonParty, reason: formData.cancelrequestedReason, userId: parseInt(formData.userId), requestId: id,updatedAt:formData.effectiveDate} )
+        }
+        break;
+        // products level
+      case 'Onboard Block':
+       onboardingProductBlock({...formData,environment: ids.env}) 
+        break;
+      case 'Onboard Unblock':
+       onboardingProductUnBlock({...formData,environment:ids.env}); 
+        break;
+      case 'Onboard Cancel':
+       onboardingProductCancel({...formData,environment:ids.env})
         break;
       default:
+        console.log("api",str)
         break;
     }
     // blockEnrichmentProduct()
@@ -161,10 +230,44 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
   
   const handleSelectStatus = (e,label)=>{
     if(label.action === "clear" && e === null){
-      // if()
       setFormData({...formData,[label.name]:""})
     }else{
-      setFormData({...formData,[label.name]:e.value})
+      if(label.name){
+        setFormData({...formData,[label.name]:e.value})
+      }else{
+        setFormData({...formData,[e.label]:e.value})
+      }
+    }
+  }
+
+  const handleSelectOnboardStatus = (e,label)=>{
+     if(label.action === "clear" && e === null){
+        console.log("clear",e,label)
+      if(label.name === reason.toLowerCase()+"edReasonParty"){
+        setResponsibleParty(false)
+      }
+      if(label.name === reason.toLowerCase()+"edReason"){
+        setShowReasonField(false)
+      }
+      setFormData({...formData,[label.name]:""})
+    }else{
+      console.log("e,label",e,label,selectedReasons,selectedReasons);
+      if(label.name === reason.toLowerCase()+"edReasonParty"){
+        const newReasons = getReasonsByPartyType(e.label);
+        setSelectedReason(newReasons);
+      }
+      setResponsibleParty(e.label);
+      if(e.value === "Others"){
+        setShowReasonField(true)
+      }else{
+        setShowReasonField(false)
+      }
+      if(label.name){
+        setFormData({...formData,[label.name]:e.value})
+      }else{
+        setFormData({...formData,[e.label]:e.value})
+      }
+      setSelectedReason(getReasonsByPartyType(e.label));
     }
   }
 
@@ -197,7 +300,24 @@ useEffect(()=>{
         navigate("/v2/enrichment");
       }
     }
+    setShowReasonField(false)
 },[isDeleteEnrichmentRequestLoading])
+// onboarding
+useEffect(()=>{
+  if(!loader && loaderShowAlert){
+    if(loaderSetColor === "green"){
+      onClose();
+      successNotify(alertMsg,"green")
+    }
+    if(loaderSetColor === "red"){
+      errorNotify(alertMsg,"red")
+    }
+
+  }
+  if(isOnboardModule){
+    getAllRequestsReasonType({reasontype:reason==="cancell"?"cancel":reason})
+  }
+},[loader,alertMsg])
   return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" className='modal-small'>
@@ -205,8 +325,8 @@ useEffect(()=>{
         <Modal.Title className='w-100 mt-3'>
           <div className='d-flex justify-content-between align-items-center'>
             <div style={{marginLeft:"35px"}}>
-            <h2>{handleTitle(type === "Resume" ? "Unblock" : type)}</h2>
-          </div>
+              <h2>{handleTitle(type === "Resume" ? "Unblock" : type)}</h2>
+            </div>
           </div>
         </Modal.Title>
         {/* <button type="button" className="btn-close" aria-label="Close"></button> */}
@@ -214,7 +334,107 @@ useEffect(()=>{
               <CloseBtn/>
             </span>
       {/* </Modal.Header> */}
-        <Modal.Body>
+      {isOnboardModule ? 
+      <Modal.Body>
+
+          {/* responsible party */}
+          {type !== "Delete" && type !== "Onboard Unblock" && type !== "Resume" && 
+            <div className='mt-3'>
+              <label>Responsible Party</label>
+              <span style={{color:"red"}}>&nbsp;*</span>
+              <Select
+                options={onboardingOptions}
+                onChange={(e,prev)=>handleSelectOnboardStatus(e,prev)}
+                name={`${type.toLowerCase() === "unblock" ? "unblockReasonParty" : `${reason.toLowerCase()}edReasonParty`}`}
+                styles={customStyles}
+                required
+                isSearchable
+                isClearable
+                id='reasonParty'
+              />
+            </div>
+          }
+              {/* reason party select */}
+              {responsiblePartySelect && (
+                  <div className='mt-3'>
+                    <label>Reason</label> 
+                    <span style={{color: "red"}}>&nbsp;*</span>
+                    <Select
+                      options={selectedReasons} 
+                      onChange={(e,prev)=>handleSelectOnboardStatus(e,prev)}
+                      styles={customStyles}
+                      required
+                      isClearable
+                      isSearchable={false}
+                      id='reason'
+                      name={`${reason+'edReason'}`}
+                    />
+                  </div>
+              )}
+              {/* reason field */}
+              {(showReasonField || type==="Onboard Unblock" || type === "Resume") &&
+                  (
+                  <div>
+                  <div className='mt-3'>
+                    <div className='d-flex'>
+                    <label>comment</label>
+                    <span style={{ color: "red" }}>&nbsp;*</span>
+                    </div>
+                    <textarea style={{width: "100%", height: "110px"}} className='form-control' 
+                      name={`${reason.toLowerCase() === "unblock" ? "unblockReason" : `${reason.toLowerCase()}edReason`}`}
+                      onChange={handleInputChange} disabled={false} minLength={10} maxLength={1000} id='reason'>
+                    </textarea>
+                  {!limitReached && (
+                    <div className="mt-1">
+                  <i>
+                    {`Enter the reason for ${reason === "cancell"?"cancel":reason} ${type ==="Blocked" || type ==="CancelRequest" ? 'request' : 'product'}, should contain 10 character`}
+                  </i>
+                </div>
+              )}
+            {limitReached && (
+            <div>
+                <p style={{ color: 'red'}} className="mt-1"><IconAlertOctagonFilled size={22}/>&nbsp;Character limit of {limit} reached</p>
+            </div>
+          )}
+          </div>
+                  </div>
+                  )}
+                  {/* effective date */}
+           {(type !== "Delete" || reason !== "cancell") && (
+              <div className='mt-3'>
+              <label>Effective Date</label>
+              <span style={{ color: "red" }}>&nbsp;*</span>
+              <Form.Control
+                as={"input"}
+                className='form-inputbox'
+                id='effectiveDate'
+                type='date'
+                name='effectiveDate'
+                disabled={reason==="cancell"}
+                max={getCurrentDate()}
+                onChange={(e)=>{
+                  handleFromDateInput(e)
+                }}
+                onClick={(e)=>e.target.showPicker && e.target.showPicker()}
+                value={reason==="cancell" ? new Date().toISOString().split("T")[0] : valueFrom}
+              />
+          </div>
+           )}
+           <div className='mt-5 d-flex justify-content-end'>
+              <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>
+                <span className='px-0'>
+                  {reason === "delete"?"Confirm":reason}
+                  <span className='px-1'>
+                  {loader && (
+                     <Spinner as="span" animation="border" size="sm"/>
+                     )}
+                  </span>
+                </span>
+              </Button>
+          </div>
+      </Modal.Body>
+      : 
+      <Modal.Body>
         
           {/* select status */}
           {type !== "Delete" && type !== "Unblock" && type !== "Resume" && (
@@ -284,7 +504,7 @@ useEffect(()=>{
           <div className='mt-5 d-flex justify-content-end'>
               <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>
                 <span className='px-0'>
-                  {reason === "delete"?"Confirm":reason}
+                  {reason === "delete"?"Confirm":reason==="cancell"?"cancel":reason}
                   <span className='px-1'>
                   {isLogLoading && <Spinner as="span" animation="border" size="sm"/>}
                   {isProductDetailLoading && <Spinner as="span" animation="border" size="sm"/>}
@@ -302,7 +522,8 @@ useEffect(()=>{
               </Button>
           </div>
           {/* data */} 
-        </Modal.Body>
+      </Modal.Body>
+      }
     </Modal>
     </>
   )

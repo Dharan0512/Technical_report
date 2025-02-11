@@ -1,3 +1,4 @@
+import { IconChecks } from '@tabler/icons-react';
 import React from 'react'
 import { Card } from 'react-bootstrap';
 import styled from 'styled-components';
@@ -6,16 +7,12 @@ const TimelineProgress = ({title,steps}) => {
    const tempDates = {
     requestedDate: "",
     validatedDate: "",
-    expectedStartDate: "",
-    expectedEndDate: "",
     actualStartDate: "",
     actualEndDate: "",
 }
 const dateLabels = {
     requestedDate: "Requested Date",
     validatedDate: "Validated Date",
-    expectedStartDate: "Expected Start Date",
-    expectedEndDate: "Expected End Date",
     actualStartDate: "Actual Start Date",
     actualEndDate: "Actual End Date",
 };
@@ -34,193 +31,128 @@ const formatDate = (dateString) => {
   const stepEntries = Object.entries(timelineSteps);
   
   const firstEmptyIndex = Object.values(timelineSteps).findIndex(val => !val);
+  if (!stepEntries || stepEntries.length === 0) {
+    return <div>No timeline data available</div>;
+  }
 
+  // Calculate chevron width based on number of steps
+  const chevronWidth = 250;
   return (
-    // <TimelineWrapper>
-    // <Card>
-    //     <Card.Title>{title}</Card.Title>
-    //   <Card.Body>
-    // <div className="container1">
-    //     <ul className='step-menu'>
-    //     {Object.entries(timelineSteps).map(([key,value], index,array) => (
-    //     <>
-    //       <li role='banner'  
-    //        className={
-    //         `${value ? 'current' : 'disabled'} 
-    //         ${index === firstEmptyIndex ? 'blink': ''}
-    //         ${index === array.length - 1 ? 'step-last' : ''}
-    //         `}
-    //        style={{ color: value ? "#04246A" : "grey"}}
-    //       >
-    //         <span className='d-flex step-header' style={{color: value? " #04246A" : "grey"}}>
-    //           <h4 className='step-header'>
-    //             &nbsp;&nbsp;{dateLabels[key]}
-    //           </h4>
-    //         </span>
-    //         <span className='text-black'>
-    //           {formatDate(value)} 
-    //         </span>
-    //       </li>
-    //     </>
-    //     ))}
-    //     </ul>
-    // </div>
-    //   </Card.Body>
-    // </Card>
-    // </TimelineWrapper>
      <TimelineWrapper>
       <Card>
         <Card.Title>{title}</Card.Title>
         <Card.Body>
-          <div className="container1">
-            <ul className="step-menu">
-              {stepEntries.map(([key, value], index) => {
-                const isCompleted = !!value;
-                const isFirstEmpty = index === firstEmptyIndex;
-                const isHidden = !isCompleted && !isFirstEmpty; // Hide all other empty steps
+          <div className="w-full max-w-4xl mx-auto">
+      <style>
+        {`
+          @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+          }
+          .flicker-animation {
+            animation: flicker 2s infinite ease-in-out;
+          }
+        `}
+      </style>
+      <svg 
+        className="w-full h-15" 
+        viewBox={`0 0 ${chevronWidth * stepEntries?.length + 20} 50`} 
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {Array.isArray(stepEntries) && stepEntries.map(([key, value], index) => {
+          // Safety check for key
+          if (!key) return null;
+          
+          // Calculate x offset for each chevron
+          const xOffset = index * chevronWidth;
+          
+          // Generate path coordinates
+          const pathD = `M ${xOffset},10 
+                        L ${xOffset + 230},10 
+                        L ${xOffset + 250},30 
+                        L ${xOffset + 230},50 
+                        L ${xOffset},50 
+                        L ${xOffset + 20},30 Z`;
+          
+          // Text positions
+          const labelX = xOffset + 30;
+          const dateX = xOffset + 30;
+          
+          const isLast = index === stepEntries.length - 1;
 
-                return (
-                  <li
-                    key={key}
-                    role="banner"
-                    className={`${isCompleted ? "completed" : isFirstEmpty ? "first-empty" : "hidden-step"}`}
-                  >
-                      <h3 className="d-flex mt-3 step-header">
-                        &nbsp;&nbsp;{dateLabels[key]}
-                      </h3>
-                    {/* <span className="text-black"> */}
-                      <h5 className='mt-3'>
-                        {formatDate(value)}
-                      </h5>
-                    {/* </span> */}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </Card.Body>
-      </Card>
-    </TimelineWrapper>
+return (
+  <g key={`chevron-${key}-${index}`}>
+  {isLast ? (
+    // Last chevron with flicker animation
+    <g className="flicker-animation">
+      <path d={pathD} className="chevron-last" />
+      <text x={labelX} y="34" className="chevron-text">
+        {dateLabels[key] || "Res"}
+      </text>
+      <text x={dateX} y="65" className="chevron-text">
+        {value ? formatDate(value):"\t"}
+      </text>
+    </g>
+  ) : (
+    // Regular chevron
+    <>
+      <path d={pathD} className="chevron-regular" />
+      <text x={labelX} y="25" className="chevron-label">
+        {dateLabels[key]}
+      </text>
+      <text x={dateX} y="40" className="chevron-label">
+        {value ? formatDate(value) : "\t"}
+      </text>
+        <svg x={xOffset + 195} y="18">
+          {<IconChecks color='green' size={25}/>}
+        </svg>
+    </>
+  )}
+</g>
+  );
+  })}
+  </svg>
+</div>
+  </Card.Body>
+ </Card>
+</TimelineWrapper>
   );
 }
 
 
 
 const TimelineWrapper = styled.div`
-  @keyframes blink {
+  .chevron-last {
+  fill: #F76707; /* Dark blue */
+}
+
+.chevron-regular {
+  fill: #00205B; /* Slightly darker blue */
+}
+
+.chevron-text {
+  fill: #CCCCCC; /* Light gray */
+  font-family: sans-serif;
+  font-size: 13px; /* Equivalent to Tailwind's 'text-sm' */
+}
+
+.chevron-label {
+  fill: white;
+  font-family: sans-serif;
+  font-size: 10px;
+}
+
+/* Flicker animation */
+.flicker-animation {
+  animation: flicker 1.5s infinite alternate;
+}
+
+@keyframes flicker {
   0% { opacity: 1; }
-  50% { opacity: 0.3; }
+  50% { opacity: 0.5; }
   100% { opacity: 1; }
 }
 
-.step-menu {
-  list-style-type: none;
-  width: 100%;
-  margin: 0;
-  display: flex;
-  flex-direction: row;
-  padding-left: 0;
-}
-
-.step-menu li {
-  box-sizing: border-box;
-  background: #ddd;
-  height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  flex-grow: 1;
-  padding: 15px 20px;
-  position: relative;
-  margin-left: 10px;
-  text-align: center;
-  white-space: nowrap;
-  min-width: 120px;
-}
-
-.step-menu li.completed {
-  background:#04246A;
-  color: white;
-}
-
-.step-menu li.first-empty {
-  background: rgba(255, 166, 0, 0.75); /* Highlight color */
-  color: black;
-  animation: blink 1s infinite;
-}
-.step-menu li.first-empty:after {
-    content: '';
-    position: absolute;
-    border: 25px solid transparent;
-    border-left-color: rgba(255, 165, 0, 0.75);
-    top: 0;
-    right: -50px;
-  }
-
-.step-menu li.hidden-step {
-  visibility: hidden;
-}
-.step-menu li:before {
-    content: '';
-    position: absolute;
-    border: 25px solid transparent;
-    border-left-color: #fff;
-    top: 0;
-    right: -60px;
-  }
-  .step-menu li:after {
-    content: '';
-    position: absolute;
-    border: 25px solid transparent;
-    border-left-color: #04246A;
-    top: 0;
-    right: -50px;
-  }
-  .step-menu li:first-child {
-    margin-left: 0;
-  }
-
-  .step-menu li.current {
-    background: #04246A;
-    color: white;
-  }
-
-  .step-menu li.current:after {
-    border-left-color: #04246A;
-  }
-
-  .step-menu li.complete {
-    background: #04246A;
-    color: white;
-  }
-
-   .step-menu li:nth-child(1) {
-      z-index:60;
-      margin-left: 0;
-      padding-left: 30px
-    }
-    .step-menu li:nth-child(2) {
-      z-index:50;
-    }
-    .step-menu li:nth-child(3) {
-      z-index:40;
-    }
-    .step-menu li:nth-child(4) {
-      z-index:30;
-    }
-    .step-menu li:nth-child(5) {
-      z-index:20;      
-    }
-    .step-menu li:nth-child(6) {
-      z-index:10;
-      padding-right:10px;
-    }
-
-    .step-menu li:nth-child(6):after,
-    .step-menu li:nth-child(6):before {
-      border: none
-      
-    }
 `;
 
 

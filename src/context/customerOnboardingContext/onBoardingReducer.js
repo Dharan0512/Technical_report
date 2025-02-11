@@ -134,7 +134,39 @@ import{
   SKIP_GROUPING_BEGIN,
   SKIP_GROUPING_SUCCESS,
   SKIP_GROUPING_ERROR,
+
+  GET_REQUEST_REASON_OPTIONS_BEGIN,
+  GET_REQUEST_REASON_OPTIONS_SUCCESS,
+  GET_REQUEST_REASON_OPTIONS_ERROR,
    
+
+  GET_ONBOARD_AUDIT_LOGS_BEGIN,
+  GET_ONBOARD_AUDIT_LOGS_SUCCESS,
+  GET_ONBOARD_AUDIT_LOGS_ERROR,
+
+  GET_ONBOARD_EMAIL_LOGS_BEGIN,
+  GET_ONBOARD_EMAIL_LOGS_SUCCESS,
+  GET_ONBOARD_EMAIL_LOGS_ERROR,
+
+  ONBOARD_PRODUCTS_BLOCK_BEGIN,
+  ONBOARD_PRODUCTS_BLOCK_SUCCESS,
+  ONBOARD_PRODUCTS_BLOCK_ERROR,
+
+  ONBOARD_PRODUCTS_CANCEL_BEGIN,
+  ONBOARD_PRODUCTS_CANCEL_SUCCESS,
+  ONBOARD_PRODUCTS_CANCEL_ERROR,
+  ONBOARD_PRODUCTS_UNBLOCK_BEGIN,
+  ONBOARD_PRODUCTS_UNBLOCK_SUCCESS,
+  ONBOARD_PRODUCTS_UNBLOCK_ERROR,
+
+  PRODUCTS_UAT_COMPLETE_BEGIN,
+  PRODUCTS_UAT_COMPLETE_SUCCESS,
+  PRODUCTS_UAT_COMPLETE_ERROR,
+
+  GET_ONBOARD_REPORTS_BEGIN,
+  GET_ONBOARD_REPORTS_SUCCESS,
+  GET_ONBOARD_REPORTS_ERROR
+
 } from "./onBoardingAction"
 
 const onBoardingReducer = (state, action) => {
@@ -1069,6 +1101,196 @@ const onBoardingReducer = (state, action) => {
       isPlatformMessageLoading: false,
     }
   }
+
+  if(action.type === GET_REQUEST_REASON_OPTIONS_BEGIN){
+    return{
+      ...state,
+      loadBlockCancelOptions: []
+    }
+  }
+  if(action.type === GET_REQUEST_REASON_OPTIONS_SUCCESS){
+    return{
+      ...state,
+      loadBlockCancelOptions: action.payload.optionListData
+    }
+  }
+  if(action.type === GET_REQUEST_REASON_OPTIONS_ERROR){
+    return{
+      ...state,
+      loadBlockCancelOptions: []
+    }
+  }
+
+  if(action.type === GET_ONBOARD_AUDIT_LOGS_BEGIN){
+    return{
+      ...state,
+      isLogLoading: true,
+      onboardingAuditLogsList: [],
+    }
+  }
+  if(action.type === GET_ONBOARD_AUDIT_LOGS_SUCCESS){
+    return{
+      ...state,
+      isLogLoading: false,
+      onboardingAuditLogsList: action.payload.auditData
+    }
+  }
+  if(action.type === GET_ONBOARD_AUDIT_LOGS_ERROR){
+    return{
+      ...state,
+      isLogLoading: false,
+      onboardingAuditLogsList: []
+    }
+  }
+
+
+  if(action.type === GET_ONBOARD_EMAIL_LOGS_BEGIN){
+    return{
+      ...state,
+      isLogLoading: true,
+      onboardingEmailLogsList:[]
+    }
+  }
+  if(action.type === GET_ONBOARD_EMAIL_LOGS_SUCCESS){
+    return{
+      ...state,
+      isLogLoading: false,
+      onboardingEmailLogsList:action.payload.emailData
+    }
+  }
+  if(action.type === GET_ONBOARD_EMAIL_LOGS_ERROR){
+    return{
+      ...state,
+      isLogLoading: false,
+      onboardingEmailLogsList:[]
+    }
+  }
+
+  if(action.type === ONBOARD_PRODUCTS_BLOCK_BEGIN){
+      return{
+        ...state,
+        isProductBlockLoading: true, 
+      }
+  }
+  if(action.type === ONBOARD_PRODUCTS_BLOCK_SUCCESS){
+    return{
+      ...state,
+      isProductBlockLoading: false,
+      alertMsg: action.payload.successMsg,
+      showAlert: true,
+      setColor: "green",
+    }
+  }
+  if(action.type === ONBOARD_PRODUCTS_BLOCK_ERROR){
+    return{
+      ...state,
+      isProductBlockLoading: false,
+      alertMsg: action.payload.errorMsg[0],
+      showAlert: true,
+      setColor: "red",
+    }
+  }
+
+  if(action.type === ONBOARD_PRODUCTS_UNBLOCK_BEGIN){
+      return{
+        ...state,
+        isProductBlockLoading: true, 
+      }
+  }
+  if(action.type === ONBOARD_PRODUCTS_UNBLOCK_SUCCESS){
+    return{
+      ...state,
+      isProductBlockLoading: false,
+      alertMsg: action.payload.successMsg,
+      showAlert: true,
+      setColor: "green",
+    }
+  }
+  if(action.type === ONBOARD_PRODUCTS_UNBLOCK_ERROR){
+    return{
+      ...state,
+      isProductBlockLoading: false,
+      alertMsg: action.payload.errorMsg[0],
+      showAlert: true,
+      setColor: "red",
+    }
+  }
+
+
+  if(action.type === ONBOARD_PRODUCTS_CANCEL_BEGIN){
+      return{
+        ...state,
+        isProductCancelLoading: true, 
+      }
+  }
+  if(action.type === ONBOARD_PRODUCTS_CANCEL_SUCCESS){
+    return{
+      ...state,
+      isProductCancelLoading: false,
+      alertMsg: "Onboard Product Cancelled",
+      showAlert: true,
+      setColor: "green",
+    }
+  }
+  if(action.type === ONBOARD_PRODUCTS_CANCEL_ERROR){
+    return{
+      ...state,
+      isProductCancelLoading: false,
+      alertMsg: action.payload.errorMsg[0],
+      showAlert: true,
+      setColor: "red",
+    }
+  }
+
+  if(action.type === PRODUCTS_UAT_COMPLETE_BEGIN){
+      return{
+        ...state,
+        loadingUatRows: {
+          ...state.loadingUatRows,
+          [action.payload.uatRowId]: true, // Reset loading on error
+        },
+      }
+  }
+  if(action.type === PRODUCTS_UAT_COMPLETE_SUCCESS){
+      return{
+        ...state,
+        loadingUatRows: {
+          ...state.loadingUatRows,
+          [action.payload.uatRowId]: "Done", // Reset loading on error
+        },
+      }
+  }
+  if(action.type === PRODUCTS_UAT_COMPLETE_ERROR){
+    console.log("uat load reducer",action.payload.uatRowId)
+      return{
+        ...state,
+        loadingUatRows: {
+          ...state.loadingUatRows,
+          [action.payload.uatRowId]: false, // Reset loading on error
+        },
+        showApCodeAlert: true,
+        alertMsg: action.payload.errorMessage[0],
+        setColor: "red"
+      }
+  }
+
+  if(action.type === GET_ONBOARD_REPORTS_BEGIN){
+    return{
+      ...state,
+    }
+  }
+  if(action.type === GET_ONBOARD_REPORTS_SUCCESS){
+    return{
+      ...state,
+    }
+  }
+  if(action.type === GET_ONBOARD_REPORTS_ERROR){
+    return{
+      ...state,
+    }
+  }
+
+
 }
 
 export default onBoardingReducer

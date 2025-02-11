@@ -13,7 +13,7 @@ import { PartnerProvider } from "./context/partnerContext/partnerContext";
 import { DashboardProvider } from "./context/dashboardContext/dashboardContext";
 import { OnBoardingProvider } from "./context/customerOnboardingContext/onBoardingContext";
 import { ApiDashboardProvider } from "./context/apiDashboardContext/apiDashboardContext";
-import Snowfall from "react-snowfall";
+// import Snowfall from "react-snowfall";
   const onRender = (
     id,
     phase,
@@ -27,15 +27,16 @@ import Snowfall from "react-snowfall";
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
-    <Snowfall
+    {/* <Snowfall
       color="white"
       style={{ background: '#EAEEFC',boxShadow:"0px 0px 5px rgba(255,255,255,0.8)" }}
       // style={{ background: '#D6e9F7',boxShadow:"0px 0px 5px rgba(255,255,255,0.8)" }}
+      wind={[2,3,41]}
       snowflakeCount={200} 
       speed={[2,2,2]}
       opacity={[1,2]}
       >
-      </Snowfall>
+      </Snowfall> */}
 
     {/* <AppProvider> */}
       <LoginProvider>

@@ -1,5 +1,59 @@
 export function handleHeaderWidth(data,tableType){
     switch(tableType){
+        case "ONBOARD_EXISTING_PRD" || "ONBOARD_EXISTING_UAT":
+            switch (data) {
+                case "REQ":
+                    return {"width": "6%"}
+                case "API":
+                    return {"width": "14%"}
+                case "LEAD":
+                    return {"width": "12%"}
+                case "PROJECT":
+                    return {"width": "10%"}
+                case "OFFER":
+                    return {"width": "15%"}
+                case "STATUS":
+                    return {"width": "9%"}
+                case "MESSAGE":
+                    return {"width": "9%"}
+                case "GROUPING":
+                    return {"width": "9%"}
+                case "SCOPE":
+                    return {"width": "9%"}
+                case "NOTIFY":
+                    return {"width": "9%"}
+                case " ":
+                    return {"width": "9%"}
+                default:
+                    return {"width":"9%"}
+            }
+        case "ONBOARD_EXISTING_UAT":
+            switch (data) {
+                case "REQ":
+                    return {"width": "6%"}
+                case "API":
+                    return {"width": "14%"}
+                case "LEAD":
+                    return {"width": "12%"}
+                case "PROJECT":
+                    return {"width": "10%"}
+                case "OFFER":
+                    return {"width": "15%"}
+                case "STATUS":
+                    return {"width": "13%"}
+                case "MESSAGE":
+                    return {"width": "8%"}
+                case "GROUPING":
+                    return {"width": "8%"}
+                case "SCOPE":
+                    return {"width": "8%"}
+                case "NOTIFY":
+                    return {"width": "8%"}
+                case "UAT":
+                    return {"width": "8%"}
+                default:
+                    return {"width":"8%"}
+            }
         case "ENRICHMENT":
             switch (data) {
             // enrichment 

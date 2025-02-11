@@ -5,11 +5,126 @@ import { useBoardingContext } from '../../../context/customerOnboardingContext/o
 import LogsModal from '../../Common/LogsModal'
 import { useAuthValidator } from '../../../utils/validators'
 import { IconCopyPlus, IconDeviceImacCode, IconList } from '@tabler/icons-react'
+import RequestController from '../../Common/RequestController'
+import ReasonModal from '../../Enrichment/ReasonModal'
 
 const ViewOnboardTitle = ({title,id,isOnboardControl}) => {
+  const {viewOnboardingData,getOnboardingAuditLogs,getOnboardingEmailLogs,isLogLoading,setColor,showAlert,isProductBlockLoading,isProductUnBlockLoading,isProductCancelLoading} = useBoardingContext();
+  const [emailLogModal, setEmailLogModal] = useState(false);
+  const [auditLogModal, setAuditLogModal] = useState(false);
+
+  const [blockModal, setBlockModal] = useState(false);
+  const [cancelModal, setCancelModal] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(false);
+
+  const {requestInformation} = viewOnboardingData || {};
+
+  const { hasAnyPermission } = useAuthValidator();
+  const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
+  const DeleteAccess = hasAnyPermission(["PROJECTS_MANAGER","SUPER-USER",]);
+  const auditHeadData = [
+  "EVENT ID",
+  "EVENT CATEGORY",
+  "EVENT",
+  "IP",
+  "USER",
+  "CREATED AT",
+  "DATA",
+  "",
+];
+  const emailHeadData = [
+    "ID",
+    "SUBJECT",
+    "EMAIL TO",
+    "EMAIL CC",
+    "SENT",
+    "UPDATED AT"
+  ]
+  const handleAuditLinks = ()=>{
+  setAuditLogModal(true)
+  getOnboardingAuditLogs({id},"0-7")
+}
+ const handleEmail = ()=>{
+   setEmailLogModal(true)
+   getOnboardingEmailLogs({id},"0-7")
+ }
+
+ const handleModelClose = ()=>{
+  setAuditLogModal(false)
+  setEmailLogModal(false)
+ }
+
+const handleOnHold = ()=>{
+    setBlockModal(true) 
+}
+ const handleCancel = ()=>{
+  setCancelModal(true)
+ }
+  const handleDeleteEnrichmentRequest = ()=>{
+    setDeleteModal(true)
+ }
 
   return (
     <>
+    {blockModal && (
+      <ReasonModal onClose={()=>setBlockModal(false)} 
+        reason={requestInformation?.status === "Blocked" ? "Resume":"Block"} 
+        type={requestInformation?.status === "Blocked"?"Resume":"Blocked"} 
+        isOnboardModule={true}
+        loader={isProductBlockLoading}
+        loaderSetColor={setColor}
+        loaderShowAlert={showAlert}
+        ids={{reqId:id,prodId:""}}
+      />
+    )}
+    {cancelModal && (
+      <ReasonModal 
+        onClose={()=>setCancelModal(false)} 
+        reason={"Cancel"} 
+        type={"CancelRequest"}
+        isOnboardModule={true}
+        loader={isProductCancelLoading}
+        loaderSetColor={setColor}
+        loaderShowAlert={showAlert}
+        ids={{reqId:id,prodId:""}}
+        />
+    )}
+
+    {deleteModal && (
+      <ReasonModal 
+        onClose={()=>setDeleteModal(false)} 
+        reason={"Delete"} 
+        type={"deleteEnrichmentRequeset"}
+        isOnboardModule={true}
+        loader={isProductUnBlockLoading}
+        loaderSetColor={setColor}
+        loaderShowAlert={showAlert}
+        ids={{reqId:id,prodId:""}}
+      />
+      )}
+
+    {
+      auditLogModal && (
+        <LogsModal 
+         onClose={()=>setAuditLogModal(false)} 
+         title={"AUDIT LOGS"} 
+         header={auditHeadData} 
+         handleApi={getOnboardingAuditLogs}
+         type={"audit"}
+         loading={isLogLoading}
+         isOnboardModule={true}
+        />
+        )}
+        {
+        emailLogModal && (
+        <LogsModal onClose={()=>setEmailLogModal(false)}  
+         title={"EMAIL LOGS"} header={emailHeadData}
+         handleApi={getOnboardingEmailLogs} 
+         type={"email"}
+         loading={isLogLoading}
+         isOnboardModule={true}
+        />
+        )}
       <Card className='d-flex title-align' id='enrichmentPageTitle' style={{height: "80px"}}>
             <div className='d-flex mt-4 mx-3 justify-content-between'>
               <div className='d-flex'>
@@ -22,42 +137,42 @@ const ViewOnboardTitle = ({title,id,isOnboardControl}) => {
               </div>
               {/* <div style={{marginLeft: "42%"}}> */}
               <div className='d-flex align-items-center mb-3' style={{gap:"0px 10px"}}>
-                {/* {isOnboardControl && (
+              {isOnboardControl && (
                 <>
-                {status === "Blocked"?
+                {requestInformation?.status === "Blocked"?
                 <RequestController type={"resume"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
-                : status === "Cancelled" ||  status === "Completed" ? 
+                : requestInformation?.status === "Cancelled" ||  requestInformation?.status === "Completed" ? 
                 <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={true}/>
                 : 
                 <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
                 }
-                {status === "Cancelled" ||  status === "Completed" ? 
+                {requestInformation?.status === "Cancelled" ||  requestInformation?.status === "Completed" ? 
                   <RequestController type={"cancel"} onChange={handleCancel} isDisabled={true}/>
                 :
                   <RequestController type={"cancel"} onChange={handleCancel} isDisabled={!hasProjectFullAccess}/>
                 }
-                  <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>
-                  <RequestController type={"emailLogs"} onChange={handleEmail}/>
+                  
                 {DeleteAccess &&
                 (
-                  <RequestController type={"delete"} onChange={handleDeleteEnrichmentRequest} isDisabled={status === "Cancelled" ||  status === "Completed"}/>
+                  <RequestController type={"delete"} onChange={handleDeleteEnrichmentRequest} isDisabled={requestInformation?.status === "Cancelled" ||  requestInformation?.status === "Completed"}/>
                 )
                 }
                 </>
-                )} */}
+                )} 
+                <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>
+                <RequestController type={"emailLogs"} onChange={handleEmail}/>
                 <Link to={"/v2/b2b-onboarding"}>
                   <Button className='btn btn-block' size='xl'>
                       <IconList size={20}/>
                       <span className='px-1'>
                         Manage Onboarding 
                       </span>
-                  </Button> 
+                  </Button>
                 </Link>
               </div>
             </div>
         </Card>
     </>
-    
   )
 }
 

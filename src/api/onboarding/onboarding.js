@@ -76,7 +76,44 @@ export const onboardingApi = {
     },
     optionProductGroupFilterAPI:()=>{
         return `/api/onboarding/existing/productgroup/search`
+    },
+    postProductUATAPI:()=>{
+        return `/api/onboarding/requests/product/uatComplete`
+    },
+    getRequestsReasonTypeOptionAPI:()=>{
+        return `/api/onboarding/requests/reasontype/options`
+    },
+    getOnboardingAuditLogsAPI:()=>{
+        return `/api/onboarding/requests/logs/audit`
+    },
+    getOnboardingEmailLogsAPI:()=>{
+        return `/api/onboarding/requests/logs/email`
+    },
+    onboardProductsBlock:()=>{
+        return `/api/onboarding/products/block`
+    },
+    onboardProductsUnBlock:()=>{
+        return `/api/onboarding/products/unblock`
+    },
+    onboardProductsCancel:()=>{
+        return `/api/onboarding/products/cancel`
+    },
+    onboardRequestsBlock:()=>{
+        return `/api/onboarding/requests/block`
+    },
+    onboardRequestsUnBlock:()=>{
+        return `/api/onboarding/requests/unblock`
+    },
+    onboardRequestsCancel:()=>{
+        return `/api/onboarding/requests/cancel`
+    },
+    onboardProductsUATSetup:()=>{
+        return `/api/onboarding/requests/product/uatCompleted`
+    },
+    getOnboardingReportsAPI: ()=>{
+        return `/api/onboarding/reports`
     }
+
 }
 
 export const onboardingFilterApi ={

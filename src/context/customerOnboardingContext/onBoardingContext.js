@@ -142,7 +142,39 @@ import {
     GET_PRODUCT_GROUP_OPTION_SUCCESS,
     GET_PRODUCT_GROUP_OPTION_ERROR,
 
+    GET_REQUEST_REASON_OPTIONS_BEGIN,
+    GET_REQUEST_REASON_OPTIONS_SUCCESS,
+    GET_REQUEST_REASON_OPTIONS_ERROR,
+
+    GET_ONBOARD_AUDIT_LOGS_BEGIN,
+    GET_ONBOARD_AUDIT_LOGS_SUCCESS,
+    GET_ONBOARD_AUDIT_LOGS_ERROR,
+
+    GET_ONBOARD_EMAIL_LOGS_BEGIN,
+    GET_ONBOARD_EMAIL_LOGS_SUCCESS,
+    GET_ONBOARD_EMAIL_LOGS_ERROR,
+
+    ONBOARD_PRODUCTS_BLOCK_BEGIN,
+    ONBOARD_PRODUCTS_BLOCK_SUCCESS,
+    ONBOARD_PRODUCTS_BLOCK_ERROR,
+
+    ONBOARD_PRODUCTS_CANCEL_BEGIN,
+    ONBOARD_PRODUCTS_CANCEL_SUCCESS,
+    ONBOARD_PRODUCTS_CANCEL_ERROR,
+
+    ONBOARD_PRODUCTS_UNBLOCK_BEGIN,
+    ONBOARD_PRODUCTS_UNBLOCK_SUCCESS,
+    ONBOARD_PRODUCTS_UNBLOCK_ERROR, 
+
+    PRODUCTS_UAT_COMPLETE_BEGIN,
+    PRODUCTS_UAT_COMPLETE_SUCCESS,
+    PRODUCTS_UAT_COMPLETE_ERROR,
+
     HANDLE_ALERT,
+
+    GET_ONBOARD_REPORTS_BEGIN,
+    GET_ONBOARD_REPORTS_SUCCESS,
+    GET_ONBOARD_REPORTS_ERROR
 } from "./onBoardingAction"
 
 import serverHost from "../globalContext/appContext";
@@ -211,6 +243,8 @@ export const initialState = {
     isProductMessageLoading: false,
     onboardProductMessageList:[],
 
+    loadingUatRows: {},
+
     // comments
     onboardCommentList:[],
     isOnboardCommentLoading: false,
@@ -221,6 +255,15 @@ export const initialState = {
     laraPartnerIsNext:false,
 
     productGroupOptionList:[],
+
+    loadBlockCancelOptions:[],
+    isLogLoading: false,
+    onboardingAuditLogsList: [],
+    onboardingEmailLogsList: [],
+
+    isProductBlockLoading: false,
+    isProductUnBlockLoading: false,
+    isProductCancelLoading: false,
      
 };
 
@@ -644,6 +687,47 @@ const OnBoardingProvider = ({ children }) => {
     }
   };
 
+  const onboardingProductsUATComplete = async(body,index,env)=>{
+    try {
+        dispatch({ 
+          type: PRODUCTS_UAT_COMPLETE_BEGIN,
+          payload:{uatRowId: index} 
+        });
+        const response = await axiosInstance.post(
+          onboardingApi.onboardProductsUATSetup(),body
+        );
+        const data = response.data;
+        console.log("data:",data)
+        dispatch({
+          type: PRODUCTS_UAT_COMPLETE_SUCCESS,
+          payload: {
+            data,
+            // parsedDate: parseMessageSetupDate(data?.updatedAt),
+            env: env,
+            uatRowId: index
+          }})
+      setTimeout(() => {
+        handleShowAlert();
+      }, 10);
+    }catch(error){
+      console.log('errors',error)
+      const errorMessage = error.response?.data
+       if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+        dispatch({
+          type: PRODUCTS_UAT_COMPLETE_ERROR,
+          payload: {
+            ...state,
+            errorMessage,
+            uatRowId: index
+          }})
+      setTimeout(() => {
+        handleShowAlert();
+      }, 10);
+        }
+    }
+  }
    const getOnboardingInformationById = async (id) => {
     try {
       dispatch({ type: GET_ONBOARDING_ID_DATA_BEGIN });
@@ -1427,16 +1511,26 @@ const OnBoardingProvider = ({ children }) => {
         { params: body }
       );
       const data = response.data;
+      const successMsg = "Partner Deleted Successfully"
       if (response.status === 200) {
         dispatch({
           type: DELETE_EXISTING_GROUPED_PARTNERS_SUCCESS,
           payload: {
             ...state,
             data,
+            successMsg
           },
         });
         setTimeout(() => {
           handleShowAlert();
+          getOnboardExistingPartnersList(
+            {
+              requestId: body.requestId,
+              productId: body.productId,
+              partnerCode: body.partnerCode,
+              environment:body.environment
+            }
+          )
         }, 1000);
       }
     } catch (error) {
@@ -1454,6 +1548,7 @@ const OnBoardingProvider = ({ children }) => {
     }
   }
   }
+
   const skipOnboardingExistingPartnersList = async(body)=>{
       try {
       dispatch({ type: SKIP_GROUPING_BEGIN, payload: { ...state } });
@@ -1475,6 +1570,7 @@ const OnBoardingProvider = ({ children }) => {
         setTimeout(() => {
           handleShowAlert();
           getOnboardingInformationById(body.requestId);
+          getOnboardingRequestProductId(body.requestId, body.environment);
         }, 1000);
       }
     } catch (error) {
@@ -1528,7 +1624,7 @@ const retreiveFromProductGroupOption = async (query, type) => {
     try {
       const groupOption = await axiosInstance.get(
         onboardingApi.optionProductGroupFilterAPI(),
-        { params: query }
+        { params: query, crossdomain: true, }
       );
       const productGroupOption = groupOption.data;
       dispatch({
@@ -1552,8 +1648,359 @@ const retreiveFromProductGroupOption = async (query, type) => {
   };
 
 
+const getAllRequestsReasonType = async(query)=>{
+  dispatch({type: GET_REQUEST_REASON_OPTIONS_BEGIN})
+  try {
+      const filterResponse = await axiosInstance.get(
+        onboardingApi.getRequestsReasonTypeOptionAPI(),
+        { params: query || {}, crossdomain: true }
+      );
+      const optionListData = filterResponse?.data
+    dispatch({type: GET_REQUEST_REASON_OPTIONS_SUCCESS,payload:{...state,optionListData}})
+  } catch (error) {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_REQUEST_REASON_OPTIONS_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+}
 
-  const contextValue = useMemo(()=>({
+const getOnboardingAuditLogs = async (query,range)=>{ 
+      dispatch({ type: GET_ONBOARD_AUDIT_LOGS_BEGIN, payload: { ...state } });
+    try {
+      const filterResponse = await axiosInstance.get(
+        onboardingApi.getOnboardingAuditLogsAPI(),
+        { params: query || {}, crossdomain: true, headers: { range: range } }
+      );
+      const auditData = filterResponse.data;
+      
+      dispatch({
+        type: GET_ONBOARD_AUDIT_LOGS_SUCCESS,
+        payload: { auditData },
+      });
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_ONBOARD_AUDIT_LOGS_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+}
+
+const getOnboardingEmailLogs = async (query,range)=>{ 
+      dispatch({ type: GET_ONBOARD_EMAIL_LOGS_BEGIN, payload: { ...state } });
+    try {
+      const filterResponse = await axiosInstance.get(
+        onboardingApi.getOnboardingEmailLogsAPI(),
+        { params: query || {}, crossdomain: true, headers: { range: range } }
+      );
+      const emailData = filterResponse.data;
+      dispatch({
+        type: GET_ONBOARD_EMAIL_LOGS_SUCCESS,
+        payload: { ...state, emailData},
+      });
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_ONBOARD_EMAIL_LOGS_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+}
+
+const getOnboardingReports = async(query,range)=>{
+    dispatch({ type: GET_ONBOARD_REPORTS_BEGIN, payload: { ...state } });
+    try {
+      const response = await axiosInstance.get(
+        onboardingApi.getOnboardingReportsAPI(),
+        { params: query || {}, crossdomain: true, headers:{range:range} }
+      );
+      const reportData = response.data;
+      dispatch({
+        type: GET_ONBOARD_REPORTS_SUCCESS,
+        payload: { ...state, reportData},
+      });
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_ONBOARD_REPORTS_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+}
+
+const onboardingProductBlock = async (body)=>{
+ try {
+      dispatch({ type: ONBOARD_PRODUCTS_BLOCK_BEGIN, payload: { ...state } });
+      const response = await axiosInstance.post(
+        onboardingApi.onboardProductsBlock(),
+        body
+      );
+      const data = response.data;
+      const successMsg = "PRODUCT BLOCKED SUCCESSFULLY";
+      if (response.status === 200) {
+        dispatch({
+          type: ONBOARD_PRODUCTS_BLOCK_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+            completed: data.status === "Completed" ? true : false,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          // getOnboardingInformationById(body.requestId);
+          getOnboardingRequestProductId(body.requestId, body.environment);
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      // const errorStatus = error.response.status;
+      dispatch({
+        type: ONBOARD_PRODUCTS_BLOCK_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  } 
+}
+
+const onboardingProductUnBlock = async (body)=>{
+ try {
+      dispatch({ type: ONBOARD_PRODUCTS_UNBLOCK_BEGIN, payload: { ...state } });
+      const response = await axiosInstance.post(
+        onboardingApi.onboardProductsUnBlock(),
+        body
+      );
+      const data = response.data;
+      const successMsg = "PRODUCT UNBLOCKED SUCCESSFULLY";
+      if (response.status === 200) {
+        dispatch({
+          type: ONBOARD_PRODUCTS_UNBLOCK_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+            completed: data.status === "Completed" ? true : false,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          // getOnboardingInformationById(body.requestId);
+          getOnboardingRequestProductId(body.requestId, body.environment);
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      // const errorStatus = error.response.status;
+      dispatch({
+        type: ONBOARD_PRODUCTS_UNBLOCK_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  } 
+}
+
+const onboardingProductCancel = async (body)=>{
+ try {
+      dispatch({ type: ONBOARD_PRODUCTS_CANCEL_BEGIN, payload: { ...state } });
+      const response = await axiosInstance.post(
+        onboardingApi.onboardProductsCancel(),
+        body
+      );
+      const data = response.data;
+      const successMsg = "Product Cancel Successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: ONBOARD_PRODUCTS_CANCEL_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+            completed: data.status === "Completed" ? true : false,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          getOnboardingInformationById(body.requestId);
+          getOnboardingRequestProductId(body.requestId, body.environment);
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      // const errorStatus = error.response.status;
+      dispatch({
+        type: ONBOARD_PRODUCTS_CANCEL_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  } 
+}
+
+const onboardingRequestBlock = async (body)=>{
+ try {
+      dispatch({ type: ONBOARD_PRODUCTS_BLOCK_BEGIN, payload: { ...state } });
+      const response = await axiosInstance.post(
+        onboardingApi.onboardRequestsBlock(),
+        body
+      );
+      const data = response.data;
+      const successMsg = "REQUEST BLOCKED SUCCESSFULLY";
+      if (response.status === 200) {
+        dispatch({
+          type: ONBOARD_PRODUCTS_BLOCK_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+            completed: data.status === "Completed" ? true : false,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          // getOnboardingInformationById(body.requestId);
+          getOnboardingRequestProductId(body.requestId, body.environment);
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      // const errorStatus = error.response.status;
+      dispatch({
+        type: ONBOARD_PRODUCTS_BLOCK_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  } 
+}
+
+const onboardingRequestUnBlock = async (body)=>{
+ try {
+      dispatch({ type: ONBOARD_PRODUCTS_UNBLOCK_BEGIN, payload: { ...state } });
+      const response = await axiosInstance.post(
+        onboardingApi.onboardRequestsUnBlock(),
+        body
+      );
+      const data = response.data;
+      const successMsg = "PRODUCT UNBLOCKED SUCCESSFULLY";
+      if (response.status === 200) {
+        dispatch({
+          type: ONBOARD_PRODUCTS_UNBLOCK_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+            completed: data.status === "Completed" ? true : false,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          // getOnboardingInformationById(body.requestId);
+          getOnboardingRequestProductId(body.requestId, body.environment);
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      // const errorStatus = error.response.status;
+      dispatch({
+        type: ONBOARD_PRODUCTS_UNBLOCK_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  } 
+}
+
+const onboardingRequestCancel = async (body)=>{
+ try {
+      dispatch({ type: ONBOARD_PRODUCTS_CANCEL_BEGIN, payload: { ...state } });
+      const response = await axiosInstance.post(
+        onboardingApi.onboardRequestsCancel(),
+        body
+      );
+      const data = response.data;
+      const successMsg = "Product Cancel Successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: ONBOARD_PRODUCTS_CANCEL_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+            completed: data.status === "Completed" ? true : false,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          getOnboardingInformationById(body.requestId);
+          getOnboardingRequestProductId(body.requestId, body.environment);
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      // const errorStatus = error.response.status;
+      dispatch({
+        type: ONBOARD_PRODUCTS_CANCEL_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  } 
+}
+
+const contextValue = useMemo(()=>({
         ...state,
         handleOnboardingQueryChange,
         displayAllOnboardingRequest,
@@ -1593,7 +2040,25 @@ const retreiveFromProductGroupOption = async (query, type) => {
         displayOnboardComments,
         editOnboardComments,
         getSearchPartnerDetails,
-        retreiveFromProductGroupOption
+        retreiveFromProductGroupOption,
+
+        getAllRequestsReasonType,
+
+        getOnboardingAuditLogs,
+        getOnboardingEmailLogs,
+
+        onboardingProductBlock,
+        onboardingProductUnBlock,
+        onboardingProductCancel,
+
+        onboardingRequestBlock,
+        onboardingRequestUnBlock,
+        onboardingRequestCancel,
+
+        onboardingProductsUATComplete,
+
+        getOnboardingReports,
+
     }),[
         state,
         handleOnboardingQueryChange,
@@ -1634,7 +2099,24 @@ const retreiveFromProductGroupOption = async (query, type) => {
 
         addOnboardComments,
         displayOnboardComments,
-        editOnboardComments
+        editOnboardComments,
+
+        getAllRequestsReasonType,
+
+        getOnboardingAuditLogs,
+        getOnboardingEmailLogs,
+
+        onboardingProductBlock,
+        onboardingProductUnBlock,
+        onboardingProductCancel,
+
+        onboardingRequestBlock,
+        onboardingRequestUnBlock,
+        onboardingRequestCancel,
+
+        onboardingProductsUATComplete,
+
+        getOnboardingReports,
     ]);
 
     

@@ -72,7 +72,9 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
         {Modal && (<ReasonModal onClose={()=>setModal(false)} reason={status === 'Blocked'?'Resume':'Block'} type={status === 'Blocked'?'Resume':'Blocked'}/>)}
         {LogModal && (<LogsModal onClose={()=>setLogModal(false)} title={"AUDIT LOGS"} header={headData} bodyData={enrichmentAuditLogList?.data} handleApi={getAuditLogsEnrichmentRequest} type={"audit"}/>)}
         {emailLogModal && <LogsModal onClose={()=>setEmailLogModal(false)} title={"EMAIL LOGS"} header={emailHeadData} handleApi={getEmailLogsEnrichmentRequest} type={"email"}/>}
+
         {cancelModal && (<ReasonModal onClose={()=>setCancelModal(false)} reason={"Cancel"} type={"CancelRequest"}/>) }
+
         {deleteModal && (<ReasonModal onClose={()=>setDeleteModal(false)} reason={"Delete"} type={"deleteEnrichmentRequeset"}/>) }
         {duplicateModal && (<NewEnrichmentForm onClose={()=>setDuplicateModal(false)} isDuplicateForm={true}/>)}
         <Card className='d-flex title-align' id='enrichmentPageTitle' style={{height: "80px"}}>
@@ -90,7 +92,8 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
                 {isModule && (
                 <>
                 {status === "Blocked"?
-                <RequestController type={"resume"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
+                <RequestController type={"resume"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}
+                />
                 : status === "Cancelled" ||  status === "Completed" ? 
                 <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={true}/>
                 : 

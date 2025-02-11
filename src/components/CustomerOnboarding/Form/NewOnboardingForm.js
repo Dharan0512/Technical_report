@@ -29,7 +29,7 @@ import { toast } from "react-toastify";
 import { CustomSelectButton } from "../../Common/FormFields";
 const currentDomain = REDIRECTDOMAIN;
 
-const NewOnboardingForm = ({ onClose }) => {
+const NewOnboardingForm = ({ onClose, isEditForm=false }) => {
   const navigate = useNavigate();
   const {
     cockpitPartnerDetailsLoading,
@@ -38,7 +38,6 @@ const NewOnboardingForm = ({ onClose }) => {
     getPartnerDetailsFromCockpit,
     cockpitPartnerDetailsPRODList,
     cockpitPartnerDetailsUATList,
-    cockpitPartnerDetailsListCount,
     getCountryFilterList,
     countryFilterSuggestionsList,
     getEcomROFilterList,
@@ -52,7 +51,6 @@ const NewOnboardingForm = ({ onClose }) => {
   } = useBoardingContext();
   const [stepCount, setStepCount] = useState(0);
   const [formData, setFormData] = useState({userId: getUserId() ,contacts: [], packages: [] });
-  // const [formData, setFormData] = useState({partnerId:12312,country:"IN",userId: getUserId() ,contacts: [], packages: [] });
   // check validation
   const [validated, setValidated] = useState({
   partnerId: false,
@@ -114,9 +112,6 @@ const NewOnboardingForm = ({ onClose }) => {
     { label: "Others", value: "Others" },
   ];
 
-  const onboardingProducts = onboardingPackageList?.map((id) => {
-    return {};
-  });
   const [partnerNameValue, setPartnerNameValue] = useState({});
   const [cockpitProdName, setCockpitProdName] = useState("");
   const [cockpitUatName, setCockpitUatName] = useState("");
@@ -129,28 +124,10 @@ const NewOnboardingForm = ({ onClose }) => {
   const [selectedOffer, setSelectedOffer] = useState({});
   const [selectedProducts, setSelectedProducts] = useState([]);
 
-  const handlePackageSelection = (e, products) => {
-    console.log("e", e, products);
-    handleValueChange(
-      "packageName",
-      {
-        value: products.packageName,
-        label: "packageName",
-        id: products.packageId,
-      },
-      { action: "select-option", name: "packageName" }
-    );
-  };
   const handleViewProductsClick = (index, selectAll, product) => {
     // console.log("index check", index, selectAll, product, expanded);
     if (selectAll && expanded?.[index] !== true) {
       setExpanded((prev) => ({ ...prev, [index]: true }));
-      // console.log(
-      //   `Selecting all products for package index:`,
-      //   index,
-      //   selectAll,
-      //   product
-      // );
       // make the select all de-select 
       setIsSelectAll((prev) => ({ ...prev, [index]: true }));
       const { packageId, packageName, offers, products } = product;
@@ -183,12 +160,6 @@ const NewOnboardingForm = ({ onClose }) => {
         },
         { action: "clear", name: "packageName" }
       );
-      // console.log(
-      //   `Deselecting all products for package index:`,
-      //   index,
-      //   selectAll,
-      //   product
-      // );
     }
   };
 
@@ -203,17 +174,6 @@ const NewOnboardingForm = ({ onClose }) => {
         [index]: true, // Set this index to false
       }));
       handleSelectAll(false, product);
-    }
-  };
-
-  const handleCheckboxChange = (e, item) => {
-    console.log("checkbox", e, item);
-    if (e.target.checked) {
-      setSelectedProducts((prev) => [...prev, item.id]);
-    } else {
-      setSelectedProducts((prev) =>
-        prev.filter((productId) => productId !== item.id)
-      );
     }
   };
 
@@ -336,23 +296,8 @@ const NewOnboardingForm = ({ onClose }) => {
     }
   };
   const handleNext = async(e) => {
-    // console.log("handleNext",stepCount)
-    // console.log("check 1",checkMandatoryFieldsStepOne());
-    // console.log("check 2",checkMandatoryFieldsStepTwo());
-    // console.log("check 3",checkMandatoryFieldStepThree());
       const mandatoryFieldsFilled = checkMandatoryFieldsStepOne()
       const mandatoryFieldsFilled2 = checkMandatoryFieldsStepTwo()
-    //   if(mandatoryFieldsFilled && stepCount ==0){
-    //   // if(true && stepCount === 0){
-    //     setStepCount((prev) => {return prev + 1});
-    //   }else if(mandatoryFieldsFilled2 && stepCount===1){
-    //   // }else if(true && stepCount===1){
-    //     setStepCount((prev) => {return prev + 1});
-    //   }else if(stepCount === 2){
-    //     await handleSubmit(e)
-    //   }else{
-    //     errorNotify("Mandatory fields are not filled 2")
-    // }
     if (stepCount === 0) {
             // handleSubmit()
     const mandatoryFieldsFilled = checkMandatoryFieldsStepOne();
@@ -416,13 +361,6 @@ const NewOnboardingForm = ({ onClose }) => {
     return [...contacts, ...newRows];
   };
   const ensurePackageRowExists = (contacts, id) => {
-    // if (contacts.length > index) return contacts;
-    // const newRows = Array.from({ length: index - contacts.length + 1 }, () => ({
-    //   packageName: "",
-    //   offer: "",
-    //   offerComments: "",
-    // }));
-    // return [...contacts, ...newRows];
     const index = contacts.findIndex((contact) => contact.id === id);
 
     if (index !== -1) return contacts; // Row exists, return as is
@@ -635,7 +573,7 @@ const checkMandatoryFieldStepThree = ()=>{
   return (formData?.packages.length > 0 && validatePackages())
 }
 
-  const handleValueChange = (name, newValue, type) => {
+const handleValueChange = (name, newValue, type) => {
     if (type.action === "select-option") {
       // console.log("name", name, "newValue", newValue, "type", type);
       switch (name) {
@@ -683,7 +621,6 @@ const checkMandatoryFieldStepThree = ()=>{
           setFormData({ ...formData, validatedDate: newValue.value });
           break;
         case "cockpitClientIdProd":
-          // setFormData({...formData,"cockpitClientIdProd":newValue.id})
           setFormData({
             ...formData,
             cockpitClientIdProd: newValue?.id,
@@ -696,18 +633,15 @@ const checkMandatoryFieldStepThree = ()=>{
           setCockpitProdName(newValue?.name);
           break;
         case "cockpitClientIdUat":
-          // setFormData({...formData,"cockpitClientIdUat":newValue.id})
           setFormData({
             ...formData,
             cockpitClientIdUat: newValue.id,
             applicativePartnerCodeUat: newValue.applicativePartnerCode,
           });
           setCockpitUatName(newValue?.name);
-          // console.log("formData UAT", formData);
           break;
         case "ecommerceRo":
           seteCommerceRO(newValue);
-          // setFormData({...formData,"ecommerceRo":newValue?.value})
           setFormData({
             ...formData,
             ecommerceRo: newValue?.value,
@@ -720,15 +654,6 @@ const checkMandatoryFieldStepThree = ()=>{
           break;
         case name.match(/^contactType-\d+$/)?.input:
           const contactTypeIndex = Number(name.split("-")[1]);
-          // Update the formData with the modified contactType
-          // setFormData({
-          //   ...formData,
-          //   contacts: formData.contacts.map((contact, i) =>
-          //   i === contactTypeIndex
-          //   ? { ...contact, contactType: newValue.value } // Update the specific field in the row
-          //   : contact
-          //     ),
-          //   });
           setFormData({
             ...formData,
             contacts: ensureContactRowExists(
@@ -740,20 +665,9 @@ const checkMandatoryFieldStepThree = ()=>{
                 : contact
             ),
           });
-          // console.log("handle value change", name, newValue, type,"formData value",formData);
-          // console.log("formData value", formData, "newValue", newValue.value);
           break;
         case name.match(/^contactName-\d+$/)?.input:
-          // Update contactName for the specific row
           const contactNameIndex = Number(name.split("-")[1]);
-          // setFormData({
-          //   ...formData,
-          //   contacts: formData.contacts.map((contact, i) =>
-          //     i === contactNameIndex
-          //       ? { ...contact, contactName: newValue.value } // Update the specific field in the row
-          //       : contact
-          //   ),
-          // });
           setFormData({
             ...formData,
             contacts: ensureContactRowExists(
@@ -910,7 +824,7 @@ const checkMandatoryFieldStepThree = ()=>{
     const mandatoryFieldsFilled3 = checkMandatoryFieldStepThree()
     if( mandatoryFieldsFilled3 ){
     // if( true ){
-//       const data = {
+//       const dummyData = {
 //     "userId": 1129,
 //     "contacts": [
 //         {
@@ -1866,12 +1780,6 @@ const checkMandatoryFieldStepThree = ()=>{
                       {/* <span style={{ color: "red" }}>&nbsp;*</span> */}
                     </label>
                   </Col>
-                  {/* customer quota label */}
-                  {/* <Col>
-              <label htmlFor="customerQuota" className="new-form">Customer Quota
-                  <span style={{ color: "red" }}>&nbsp;*</span>
-              </label>
-            </Col> */}
                   <Col>
                     <label htmlFor="cockpitClient" className="new-form">
                       Cockpit Client UAT
@@ -2158,56 +2066,6 @@ const checkMandatoryFieldStepThree = ()=>{
                   </Col>
                 </Row>
 
-                {/* <Row>
-            <Col>
-              <Form.Group>
-                <PartnerFormField
-                  handleObjChange={handleValueChange} 
-                  handleApiType={null}
-                  defaultValue={{value:"Technical",label:"Technical"}}
-                  name={"contactType"}
-                  id={"contactType"}
-                  suggestions={contactTypeSuggestions}
-                  isSearchable={true}
-                  isClearable={false}
-                  customStyles={customStyles}
-                  required={true}
-                />
-              </Form.Group>
-              <div className='mt-2'>
-                <span>
-                  <IconSquareRoundedPlusFilled/>
-                  &nbsp;
-                </span> 
-                Add Customers
-              </div>
-            </Col>
-            <Col>
-              <Form.Group>
-                <FormInputField
-                  name={"Customer Name"} 
-                  id={"contactName"} 
-                  value={formData?.contactName}
-                  disabled={false}
-                  required={true}
-                  handleObjChange={handleValueChange}
-                />
-              </Form.Group>
-            </Col>
-            <Col>
-              <Form.Group>
-                <FormInputField
-                  name={"Customer Email"} 
-                  id={"contactEmail"} 
-                  placeholder={null}
-                  value={formData?.contactEmail}
-                  disabled={false}
-                  required={true}
-                  handleObjChange={handleValueChange}
-                />
-              </Form.Group>
-            </Col>
-          </Row> */}
                 {rows.map((row, index) => {
                   let suggestions;
                   if (index === 0) {
@@ -2255,7 +2113,7 @@ const checkMandatoryFieldStepThree = ()=>{
                             <PartnerFormField
                               handleObjChange={handleValueChange}
                               handleApiType={null}
-                              defaultValue={row.contactType}
+                              // defaultValue={row?.contactType}
                               name={`contactType-${index}`}
                               id={`contactType-${index}`}
                               suggestions={suggestions}
@@ -2310,11 +2168,6 @@ const checkMandatoryFieldStepThree = ()=>{
                               handleObjChange={handleValueChange}
                             />
                           </Form.Group>
-                        {/* {
-                        !validated.contacts &&
-                        formData.contacts[index]?.contactName?.length < 1 &&
-                        throwRequired("Contact Type")
-                        } */}
                          {!validated.contacts &&
             (!formData.contacts[index]?.contactName ||
               formData.contacts[index]?.contactName.trim() === "") &&
@@ -2333,11 +2186,6 @@ const checkMandatoryFieldStepThree = ()=>{
                               handleObjChange={handleValueChange}
                             />
                           </Form.Group>
-                        {/* {
-                        !validated.contacts &&
-                        formData.contacts[index]?.contactEmail.length < 1 &&
-                        throwRequired("Contact Email")
-                        } */}
                          {!validated.contacts &&
             (!formData.contacts[index]?.contactEmail ||
               formData.contacts[index]?.contactEmail.trim() === "") &&
@@ -2357,10 +2205,6 @@ const checkMandatoryFieldStepThree = ()=>{
                       {!isOnboardingProductsPackageListLoading &&
                       onboardingPackageList?.length > 0 ? (
                         onboardingPackageList.map((product, index) => {
-                          //   const [selectedOffer, setSelectedOffer] = useState(
-                          //   product?.package?.offers?.[0] || {}
-                          // );
-
                           const handleOfferChange = (event, products) => {
                             const optionId = event.target.value;
                             if (optionId !== "0") {
@@ -2389,11 +2233,6 @@ const checkMandatoryFieldStepThree = ()=>{
                               setSelectedOffer(selected);
                               
                             }else{
-                              // console.log(
-                              //   "event offer change",
-                              //   event.target.value,
-                              //   selectedOffer
-                              // );
                               handleValueChange(
                                 "offer",
                                 {
@@ -2478,26 +2317,6 @@ const checkMandatoryFieldStepThree = ()=>{
                                       <span>No Offers Available</span>
                                     )}
                                   </td>
-                                  {/* <td colSpan={"6"}>
-                                    <div className="d-flex justify-content-between align-items-center">
-                                      <button
-                                        type="button"
-                                        className="btn btn-sm btn-primary"
-                                      >
-                                        Select All
-                                      </button>
-                                    </div>
-                                  </td>
-                                  <td colSpan={"6"}>
-                                    <div className="d-flex justify-content-between align-items-center">
-                                      <button
-                                        type="button"
-                                        className="btn btn-sm btn-secondary"
-                                      >
-                                        Deselect All
-                                      </button>
-                                    </div>
-                                  </td> */}
                                   <td className="d-flex justify-content-end custom-cell">
                                     {isSelectAll && expanded[index] ? (
                                       <Button
@@ -2515,9 +2334,6 @@ const checkMandatoryFieldStepThree = ()=>{
                                           isOnboardingProductsPackageListLoading
                                         }
                                       >
-                                        {/* {isSelectAll && expanded[index] === true && "Select All"} 
-                                      {!isSelectAll && expanded[index] && "Deselect All"} 
-                                      {isSelectAll && expanded === false && "Select All"} */}
                                         {
                                         isSelectAll[index] === true &&
                                           "Select All"
@@ -2589,48 +2405,6 @@ const checkMandatoryFieldStepThree = ()=>{
                                                     )} */}
                                                   </span>
                                                 </Button>
-                                                // <div
-                                                //   className="form-check "
-                                                //   key={`expanded_product-${itemIndex}`}
-                                                //   id={item.id}
-                                                //   style={{
-                                                //     marginBottom: "10px",
-                                                //   }} // Optional: Add spacing between checkboxes
-                                                // >
-                                                //   <input
-                                                //     type="checkbox"
-                                                //     className="form-check-input"
-                                                //     id={`checkbox-${item.id}`}
-                                                //     value={item.id}
-                                                //     name="productCheckbox"
-                                                //     checked={
-                                                //       selectedProducts.includes(
-                                                //         item.id
-                                                //       ) ||
-                                                //       item?.isProductActive ===
-                                                //         "Y"
-                                                //     }
-                                                //     onChange={(e) =>
-                                                //       handleCheckboxChange(
-                                                //         e,
-                                                //         item
-                                                //       )
-                                                //     }
-                                                //     disabled={
-                                                //       item?.isProductActive ===
-                                                //       "Y"
-                                                //     }
-                                                //   />
-                                                //   <label
-                                                //     className="form-check-label badge bg-green text-blue-fg"
-                                                //     htmlFor={`checkbox-${item.id}`}
-                                                //     style={{
-                                                //       marginLeft: "1px",
-                                                //     }}
-                                                //   >
-                                                //     {item.productName}
-                                                //   </label>
-                                                // </div>
                                               )
                                             )
                                           ) : (

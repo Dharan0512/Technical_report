@@ -803,7 +803,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                 key={1}
                 name="add-partners"
               >
-                <span className="px-2">ADD Partners</span>
+                <span className="px-2">Add Partners</span>
                 {isPlatformGroupLoading && <Spinner animation="border" /> }
               </Button>
               {/* <Button

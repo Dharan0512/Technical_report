@@ -7,6 +7,7 @@ import { compareDates, formatDate, getNextDate, getPreviousDate } from '../../ut
 import DatePicker from 'react-date-picker';
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext';
 import InputTypeFilter from '../../components/Common/Filters/InputTypeFilter';
+import { getUserId } from '../../components/Common/utils/localStorage';
 
 const CustomerOnboarding = () => {
   const {displayAllOnboardingRequest,
@@ -194,8 +195,7 @@ const CustomerOnboarding = () => {
       getOnboardingPartnersTypeFilterList()
   },[])
   useEffect(()=>{
-    displayAllOnboardingRequest({userId:10001,...onboardingFilterQuery})
-    // handleDashboardQueryClear();
+    displayAllOnboardingRequest({userId:getUserId(),...onboardingFilterQuery})
   },[onboardingFilterQuery])
 
   return (

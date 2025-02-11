@@ -30,7 +30,10 @@ const ViewCustomerAPCode = () => {
     cockpitClientDetailsPRD,
     cockpitDetailsUATLoading,
     cockpitClientDetailsUAT,
+    viewOnboardingData,
   } = useBoardingContext();
+
+  const {cockpitClientDetails}=viewOnboardingData;
   const renderLoading = () => {
     // if (isLoading || setterLoader) {
     return (
@@ -184,11 +187,19 @@ const ViewCustomerAPCode = () => {
     setActiveTab(targetId);
     if( activeTab !== targetId){
       if (targetId === "1") {
-      getAPCodeDetails(id, "PRD");
-      getCockpitClientDetails(id, "PRD");
+        if(!applicativeCodeDetailsPRD?.apCode){
+          getAPCodeDetails(id, "PRD");
+        }
+        if(!cockpitClientDetailsPRD?.clientDetails?.name){
+          getCockpitClientDetails(id, "PRD");
+        }
     } else if (targetId === "2") {
-      getAPCodeDetails(id, "UAT");
-      getCockpitClientDetails(id, "UAT");
+        if(!applicativeCodeDetailsUAT?.apCode){
+          getAPCodeDetails(id, "UAT");
+        }
+        if(!cockpitClientDetailsUAT?.clientDetails?.name){
+          getCockpitClientDetails(id, "UAT");
+        }
     }
     }else{
       return;
@@ -196,11 +207,14 @@ const ViewCustomerAPCode = () => {
   };
 
   useEffect(() => {
-    getAPCodeDetails(id, "PRD");
-    getCockpitClientDetails(id, "PRD");
+    if(applicativeCodeDetailsPRD?.apCode){
+      getAPCodeDetails(id, "PRD");
+    }
+    // if(!cockpitClientDetails?.prdClientId){
+      getCockpitClientDetails(id, "PRD");
+    // }
   }, []);
   
-
   return (
     <div>
       <div className="tab-container ml-2 mr-2">

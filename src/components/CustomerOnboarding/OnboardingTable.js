@@ -21,6 +21,7 @@ const OnboardingTable = () => {
     const pageSize = 25;
   const paginationRange = usePagination({ totalCount, pageSize, currentPage });
   const onBoardingHeaderConstant = [
+    "ID",
     "CRM ID",
     "PARTNER",
     "COUNTRY",
@@ -186,6 +187,7 @@ const OnboardingTable = () => {
                 return(
                 <>
                   <tr key={index}>
+                    <td className='text-center border-end'datatype='text' headers='ID'>{data.id}</td>
                     <td className='text-center border-end'datatype='text' headers='CRM ID'>{data.crmId}</td>
                     <td className='text-center border-end'>{data.partner}</td>
                     <td className='text-center border-end'>
