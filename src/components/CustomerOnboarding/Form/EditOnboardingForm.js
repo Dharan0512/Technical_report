@@ -51,6 +51,9 @@ const EditOnboardingForm = ({onClose}) => {
     isUpdateOnboardingRequestLoading,
     getOnboardingRequestProductId,
     setColor,
+
+    cockpitClientDetailsPRD,
+    cockpitClientDetailsUAT,
   } = useBoardingContext();
 const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitClientDetails} = viewOnboardingData;
   const parseContacts = (contactsString) => {
@@ -90,6 +93,8 @@ const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitC
         contacts:parseContacts(contacts), 
         packages: [],
     })
+
+
 
   const [partnerModal, setPartnerModal] = useState(false);
   const [activeTab, setActiveTab] = useState("1");
@@ -151,8 +156,8 @@ const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitC
   ];
 
   const [partnerNameValue, setPartnerNameValue] = useState({value: partnerInformation?.partner,label: partnerInformation?.partner});
-  const [cockpitProdName, setCockpitProdName] = useState("");
-  const [cockpitUatName, setCockpitUatName] = useState("");
+  const [cockpitProdName, setCockpitProdName] = useState(cockpitClientDetailsPRD?.clientDetails?.name || "");
+  const [cockpitUatName, setCockpitUatName] = useState(cockpitClientDetailsUAT?.clientDetails?.name || "");
   const [eCommerceRO, seteCommerceRO] = useState({value: ecommerceRo?.region, label: ecommerceRo?.label });
   const [countryValue, setCountryValue] = useState({value: requestInformation?.country,label: requestInformation?.country});
   const [statusValue, setStatusValue] = useState({});
@@ -247,7 +252,7 @@ const handlePackageSelection = (packageData, isSelected) => {
     });
     }
   };
-   const handleOfferSelectionOld = (pack, offer,packageProducts) => {
+const handleOfferSelectionOld = (pack, offer,packageProducts) => {
     console.log("handleOfferSelection","pkgId",pack,"offer",offer,"pkgProduct",packageProducts,formData.packages);
     if (!offer || offer.id === 0) {
       // setFormData(prev => ({
@@ -1721,7 +1726,6 @@ useEffect(() => {
 
 
 
-
 useEffect(() => {
   if (onboardingProductsList.length > 0) {
     // Step 1: Match products with their corresponding packages
@@ -2256,7 +2260,8 @@ useEffect(() => {
                         name={"cockpit pit client prod"}
                         id={"cockpitClientIdProd"}
                         placeholder={null}
-                        value={cockpitProdName}
+                        // value={cockpitProdName}
+                        value={cockpitClientDetailsPRD?.clientDetails?.name || ""}
                         disabled={true}
                         required={false}
                         handleObjChange={handleValueChange}
@@ -2270,7 +2275,8 @@ useEffect(() => {
                         name={"cockpit client uat"}
                         id={"cockpitClientIdUat"}
                         placeholder={null}
-                        value={cockpitUatName}
+                        // value={cockpitUatName}
+                        value={cockpitClientDetailsUAT?.clientDetails?.name || ""}
                         disabled={true}
                         required={false}
                         handleObjChange={handleValueChange}

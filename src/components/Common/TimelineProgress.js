@@ -80,7 +80,7 @@ return (
   <g key={`chevron-${key}-${index}`}>
   {isFirstEmpty ? (
     // Last chevron with flicker animation
-    <g className="flicker-animation">
+    <g className="flicker-animations">
       <path d={pathD} className="chevron-last" />
       <text x={labelX} y="34" className="chevron-text">
         {dateLabels[key] || "Res"}
@@ -88,9 +88,9 @@ return (
       <text x={dateX} y="65" className="chevron-text">
         {value ? formatDate(value):"\t"}
       </text>
-      <svg x={xOffset + 195} y="18">
+      {/* <svg x={xOffset + 195} y="18">
           {<IconHourglassFilled color='red' size={25} stroke={0.22}/>}
-      </svg>
+      </svg> */}
     </g>
   ) : (
     // Regular chevron
@@ -121,10 +121,15 @@ return (
 
 
 const TimelineWrapper = styled.div`
-  .chevron-last {
-  fill: #F76707; /* Dark blue */
+.chevron-last {
+  fill: grey; /* grey */
 }
 
+.chevron-last .chevron-text {
+  fill: white;
+  font-family: sans-serif;
+  font-size: 10px;
+}
 .chevron-regular {
   fill: #00205B; /* Slightly darker blue */
 }
