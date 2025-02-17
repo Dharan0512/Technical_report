@@ -93,6 +93,9 @@ const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitC
         contacts:parseContacts(contacts), 
         packages: [],
     })
+    const [tempPackage,setTempPackage] = useState([
+
+    ]);
 
 
 
@@ -164,7 +167,7 @@ const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitC
   const [categoryValue, setCategoryDropdownValue] = useState({});
   const [expanded, setExpanded] = useState(false);
   const [isSelectAll, setIsSelectAll] = useState({});
-  const [selectedOffer, setSelectedOffer] = useState({});
+
   const [selectedProducts, setSelectedProducts] = useState([]);
 
   const handleViewProductsClick = (index, selectAll, product) => {
@@ -206,6 +209,21 @@ const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitC
       );
     }
   };
+
+  const mapOfferIds = (onboardingProductsList, onboardingPackageList) => {
+  return onboardingProductsList.reduce((acc, product) => {
+    const matchedPackage = onboardingPackageList.find(pkg => pkg.packageName === product.packageName);
+    if (matchedPackage) {
+      const matchedOffer = matchedPackage.offers.find(offer => offer.offerName === product.offerName);
+      if (matchedOffer) {
+        acc[matchedPackage.packageId] = matchedOffer; // Set packageId with offer object
+      }
+    }
+    return acc;
+  }, {});
+};
+  const initialOfferState = mapOfferIds(onboardingProductsList, onboardingPackageList);
+  const [selectedOffer, setSelectedOffer] = useState(initialOfferState || {});
 
 const handlePackageSelection = (packageData, isSelected) => {
       console.log("handlePackageSelection",packageData,"checked",isSelected);
@@ -344,15 +362,7 @@ const handleOfferSelectionOld = (pack, offer,packageProducts) => {
       [pack.packageId]: true
     }));
   };
-const handleOfferSelection = (pack, offer, packageProducts) => {
-  console.log(
-    "handleOfferSelection",
-    "offer",
-    offer,
-    "pack,",
-    pack
-  );
-
+const handleOfferSelection = (pack, offer) => {
   // If no offer is selected (or deselected), remove the package from state
   if (!offer || offer.id === 0) {
     setFormData(prev => ({
@@ -382,7 +392,7 @@ const handleOfferSelection = (pack, offer, packageProducts) => {
             ...pkg,
             offer: offer.offerName,
             offerComments: offer.rateLimit || `Consumption limit ${offer.consumptionLimit}`,
-            products: []
+            // products: []
           }
         : pkg
     );
@@ -427,14 +437,14 @@ const handleOfferSelection = (pack, offer, packageProducts) => {
       (offer) => offer.offerName === selectedPackage.offerName
     );
 
-    console.log("Product:", product,"selectedPackage",selectedPackage);
-    console.log("Selected Offer:", selectedOffer);
+    console.log("Product:", product,"selectedPackage",selectedOffer);
 
     // Update state correctly, ensuring it's done inside a useEffect or event handler
     setSelectedOffer((prev) => ({
       ...prev,
-      [product.packageId]: selectedOffer ? { id: selectedOffer.id } : null,
+      [product.packageId]: selectedOffer ? { id: selectedOffer.id } : 0,
     }));
+
 
     return selectedOffer ? selectedOffer.id : 0;
   }
@@ -671,13 +681,13 @@ const handleOfferSelection = (pack, offer, packageProducts) => {
   return [...packages, newRow];
 };
 
-const addProductsToPackage = (formData, packageName, newProducts,setFormData) => {
+const addProductsToPackage = (formData, packageName, newProducts,setFormData,isAlreadyExistedPackage) => {
+  console.log("isALreadyExistedPackage",isAlreadyExistedPackage)
 
+  if(isAlreadyExistedPackage === false){
   const packageIndex = formData?.packages?.findIndex(
     (pkg) => pkg.packageName === packageName
   );
-
-
   if (packageIndex !== -1) {
     // Get the current products in the package
     const currentProducts = formData?.packages[packageIndex].products || [];
@@ -696,12 +706,14 @@ const addProductsToPackage = (formData, packageName, newProducts,setFormData) =>
       index === packageIndex
         ? {
             ...pkg,
+            id: pkg.id,
+            packageName : pkg.packageName,
             products: [...currentProducts, ...filteredNewProducts], // Add only the filtered products
           }
         : pkg
     );
 
-    // console.log("updatedPackages:", updatedPackages);
+    console.log("updatedPackages:", updatedPackages);
 
     // Set the updated formData
     setFormData({
@@ -710,6 +722,46 @@ const addProductsToPackage = (formData, packageName, newProducts,setFormData) =>
     });
   } else {
     console.warn(`Package with name "${packageName}" not found.`);
+  }
+  }else if(isAlreadyExistedPackage){
+
+  const packageFormIndex = formData?.packages?.findIndex(
+      (pkg) => pkg.packageName === packageName
+  );
+  console.log("pacakgeFormIndex",packageFormIndex);
+  if(packageFormIndex !== -1){
+     return addProductsToPackage(formData, packageName, newProducts,setFormData,false); 
+  }
+   const packageIndex = tempPackage?.findIndex(
+    (pkg) => pkg.packageName === packageName
+  );
+
+
+    if (packageIndex === -1) {
+      console.warn(`Package with name "${packageName}" not found in tempPackage.`);
+      return;
+    }
+
+ 
+
+    const selectedPackage = tempPackage[packageIndex];
+
+     const { id, packageName: name, offer, offerComments } = selectedPackage;
+
+    const newPackage = {
+      id,
+      packageName: name,
+      offer,
+      offerComments,
+      products: Array.isArray(newProducts) ? newProducts : [newProducts],
+    };
+
+    setFormData((prev) => ({
+      ...prev,
+      packages: [...(prev?.packages || []), newPackage],
+    }));
+
+  console.log("packageIndex:", packageIndex,tempPackage);
   }
 };
 
@@ -1018,7 +1070,8 @@ const handleValueChange = (name, newValue, type) => {
           // console.log("formData", formData);
           break;
         case "products":
-          addProductsToPackage(formData,newValue.package.packageName,newValue.product,setFormData)
+          console.log("products name...",newValue);
+          addProductsToPackage(formData,newValue.package.packageName,newValue.product,setFormData,newValue.isAlreadyExistedPackage)
           break;
         case "comments":
           setFormData({
@@ -1603,16 +1656,6 @@ console.log("formData",id,formData);
     setCategoryDropdownValue(e);
   };
 
-  // const addCustomerRow = () => {
-  //   setRows([
-  //     ...rows,
-  //     {
-  //       contactType: "Commerical",
-  //       contactName: "",
-  //       contactEmail: "",
-  //     },
-  //   ]);
-  // };
   const addCustomerRow = () => {
   setRows((prevRows) => {
     const newRow = {
@@ -1655,9 +1698,8 @@ console.log("formData",id,formData);
   return productList.find((item) => item.id === productId);
 };
 
-  const handleProductsClick = (e,productId,packageItem)=>{
+  const handleProductsClick = (e,productId,packageItem,isAlreadyExistedPackage)=>{
     const itemId = productId
-  // console.log("handle products productsClicks productId",productId,"pkgItem",packageItem,"selectedProducts",selectedProducts);
   //   setSelectedProducts((prev) => {
   //   if (prev.includes(itemId)) {
   //     // If already selected, remove from the selected list
@@ -1668,14 +1710,15 @@ console.log("formData",id,formData);
   //   }
   // });
   setSelectedProducts((prev) => {
-  if (prev.includes(itemId)) {
-    return prev.filter((id) => id !== itemId);
-  } else {
-    return [...prev, itemId];
-  }
-});
+    if (prev.includes(itemId)) {
+      return prev.filter((id) => id !== itemId);
+    } else {
+      return [...prev, itemId];
+    }
+    });
 
   const foundProduct = findProductById(packageItem.products,productId)
+  console.log("handle products productsClicks productId",productId,"pkgItem",packageItem,"selectedProducts",selectedProducts,"isAlready existed",isAlreadyExistedPackage);
 
   if(selectedProducts.includes(itemId)){
     handleValueChange(
@@ -1684,7 +1727,7 @@ console.log("formData",id,formData);
         value: productId,
         label: "products",
         package: packageItem,
-        product: foundProduct
+        product: foundProduct,
       },
       { action: "clear", name: "products" }
     );
@@ -1696,7 +1739,8 @@ console.log("formData",id,formData);
         value: productId,
         label: "products",
         package: packageItem,
-        product: foundProduct
+        product: foundProduct,
+        isAlreadyExistedPackage: isAlreadyExistedPackage
       },
       { action: "select-option", name: "products" }
     );
@@ -1774,15 +1818,17 @@ useEffect(() => {
     const finalPackagesArray = Object.values(groupedPackages);
 
     // Step 4: Update formData state
-    setFormData(prev => ({
-      ...prev,
-      packages: finalPackagesArray
-    }));
+    // setFormData(prev => ({
+    //   ...prev,
+    //   packages: finalPackagesArray
+    // }));
+    setTempPackage(finalPackagesArray);
 
     // Step 5: Update selectedOffer state
     const updatedSelectedOffers = {};
     updatedState.forEach(item => {
       if (item.packageId) {
+        console.log("item",item)
         updatedSelectedOffers[item.packageId] = { id: item.offerName || 0 };
         setExpanded(prev => ({
           ...prev,
@@ -1791,18 +1837,19 @@ useEffect(() => {
       }
     });
 
-    setSelectedOffer(updatedSelectedOffers);
+    console.log("selectedOffer",selectedOffer);
+    setSelectedOffer(initialOfferState || {});
   }
 }, [onboardingProductsList, onboardingPackageList]);
 
 
-useEffect(() => {
- if(onboardingProductsList.length > 0 && onboardingPackageList.length > 0){
-  onboardingPackageList.forEach((product) => {
-    getSelectedOfferId(product);
-  });
-}
-}, [onboardingProductsList]);
+// useEffect(() => {
+//  if(onboardingProductsList.length > 0 && onboardingPackageList.length > 0){
+//   onboardingPackageList.forEach((product) => {
+//     getSelectedOfferId(product);
+//   });
+// }
+// }, [onboardingProductsList]);
 
 
   return (
@@ -2651,93 +2698,28 @@ useEffect(() => {
           // Check if package products exist in onboardingProductsList
           const isSelectedProduct = (productId) => 
             onboardingProductsList.some((item) => item.productId === productId);
-          const isSelectedPackage = (packageName) =>{
-            onboardingProductsList.some((item) => item.packageName === packageName)
-          }
-           const handleOfferChange = (event, products) => {
-                 const optionId = event.target.value;
-                 if (!product || !product.offers) {
-                  console.error("Product or offers are undefined:", product);
-                  return;
-                }
-                  if (optionId !== "0") {
-                    const { packageId,packageName,offers,product } = products;
-                        const offerId = parseInt(event.target.value, 10); // Get the selected offer ID from the value
-                         const selected = offers.find( (offer) => offer.id === offerId ); // Find the selected offer
-                        //  const selected = product.offers.find((offer) => offer.id === parseInt(optionId, 10));
-                                // console.log("Selected Offer:",selectedOffer);
-                      handleValueChange(
-                           "offer",
-                              {
-                                value: selected,
-                                label: selected.rateLimit
-                                ? selected.rateLimit
-                                : `consumpationLimit ${selected?.consumptionLimit}`,
-                                id: packageId,
-                              },
-                                { action: "select-option", name: "offer" }
-                        );
-                      setSelectedOffer((prev)=>({
-                        ...prev,
-                        [packageId]: selected
-                      }));
-                      setExpanded((prev) => {
-                        return {
-                          ...prev,
-                          [packageId]: true,
-                        };
-                      })
-                              
-                  console.log("handleOffer",optionId,products)
-                    }else{
-                        handleValueChange(
-                           "offer",
-                          {
-                            value: "--select-option--",
-                            label: "",
-                            id: products.packageId,
-                          },
-                          { action: "clear", name: "offer" }
-                       );
-                      setExpanded((prev) => {
-                        return {
-                          ...prev,
-                          [products.packageId]: false,
-                        };
-                      })
-                    }
-                };
-          const getSelectedOfferIdOld = (product) => {
-              const selectedPackage = onboardingProductsList.find(
-                (item) => item.packageName === product.packageName
-              );
-              if (selectedPackage) {
-                const selectedOfferFind = product.offers.find(
-                (offer) => offer.offerName === selectedPackage.offerName
-              );
-              setSelectedOffer((prev) => ({ ...prev, [product.packageId]: true}));
-
-              console.log("selectedOffer",selectedOffer)
-              return selectedOffer ? selectedOffer.id : 0;
-            }
-            return 0;
-          };
-
-          const isAllProductsSelected = (packageId) => {
-  const packageData = onboardingPackageList.find(pkg => pkg.packageId === packageId);
-
-  if (!packageData || !packageData.products) return false;
-
-  return packageData.products.every(
-    (item) => isSelectedProduct(item.id) || item.isProductActive === "Y"
-  );
-};
+          const selectedPackage = (product) => {
+            const getUniqueProductsList = Array.from(
+            new Set(onboardingProductsList.map((item) => item.packageName))
+            );
+          return getUniqueProductsList.includes(product.packageName);
+      };
 
 
+      const isAllProductsSelected = (packageId) => {
+            const packageData = onboardingPackageList.find(pkg => pkg.packageId === packageId);
+
+          if (!packageData || !packageData.products) return false;
+
+          return packageData.products.every(
+            (item) => isSelectedProduct(item.id) || item.isProductActive === "Y"
+          );
+      };
 
           return (
             <React.Fragment key={product?.packageId || index}>
               <CustomRow>
+
                 {/* Package Row */}
                 <tr
                   className="d-flex custom-row mt-4"
@@ -2762,12 +2744,9 @@ useEffect(() => {
                         accentColor: expanded[product?.packageId] ? "#00008b" : "#00008b",
                       }}
                       value={product?.packageId}
-                      // onChange={(e) => handleViewProductsClick(product?.packageId, isSelectAll, product)}
-                      // checked={expanded[product?.packageId] || formData.packages.some((p)=>p.id === product.packageId)|| isSelectedPackage(product?.packageName)}
-                      // checked={expanded[product?.packageId] || formData.packages.some((p)=>p.id === product.packageId)}
-                      checked={formData.packages.some((p)=>p.id === product.packageId)}
+                      checked={selectedPackage(product) ? true : formData.packages.some((p)=>p.id === product.packageId)}
                       onChange={(e)=>handlePackageSelection(product,e.target.checked)}
-                      // checked={expanded[product?.packageId]}
+                      disabled={selectedPackage(product)}
                     />
                   </td>
                   {/* Package Name */}
@@ -2777,24 +2756,15 @@ useEffect(() => {
                   <td>
                     {product?.offers?.length > 0 ? (
                       <select
-                        // value={
-                        //   selectedOffer[id] === true ||  getSelectedOfferId(product)
-                        // }
-                        
-                        id={selectedOffer?.id}
-                        // onChange={(e) => handleOfferSelection(e, product)}
-                        className="form-select"
-                        // value={selectedOffer[product.packageId]?.id}
-                        // onChange={(e) => {
-                        //   const offer = product.offers.find(o => o.id === Number(e.target.value));
-                        //   handleOfferSelection(product.packageId, offer || {id:0}, product.products);
-                        // }}
-                         value={selectedOffer[product.packageId] ? selectedOffer[product.packageId].id : 0}
-  onChange={(e) => {
-    const offer = product.offers.find(o => o.id === Number(e.target.value));
-    console.log("Dropdown Changed:", e.target.value, "Found Offer:", offer);
-    handleOfferSelection(product, offer || { id: 0 }, product.products);
-  }}
+                        // id={selectedOffer?.id}
+                        className="form-select custom-select"
+                        value={selectedOffer[product.packageId] ? selectedOffer[product.packageId].id : 0}
+                        onChange={(e) => {
+                            const offer = product.offers.find(o => o.id === Number(e.target.value));
+                            console.log("Dropdown Changed:", e.target.value, "Found Offer:", offer);
+                        handleOfferSelection(product, offer || { id: 0 }, product.products);
+                        }}
+                        disabled={isOnboardingProductsPackageListLoading || !!initialOfferState[product.packageId]} 
                       >
                         <option value={0} key={0}>--select--</option>
                         {product.offers.map((offer) => (
@@ -2810,32 +2780,16 @@ useEffect(() => {
 
                   {/* Select/Deselect Button */}
                   <td className="d-flex justify-content-end custom-cell">
-                    {/* {isSelectAll && expanded[product?.packageId] ? (
-                      <Button
-                        id={`view-btn-${product?.id}`}
-                        className="btn btn-primary btn-lg"
-                        onClick={() =>
-                          handleSelectDeSelectPackage(product?.packageId, isSelectAll, product)
-                        }
-                        disabled={isSelectAll === false || isOnboardingProductsPackageListLoading}
-                      >
-                        {isSelectAll[product?.packageId] === true ? "Select All" : "Deselect All"}
-                      </Button>
-                    ) : (
-                      ""
-                    )} */}
-
-
             { expanded[product?.packageId] ? (
-    <Button
-      id={`view-btn-${product?.id}`}
-      className="btn btn-primary btn-lg"
-      onClick={() => handleSelectDeSelectPackage(product?.packageId, product)}
-      disabled={isOnboardingProductsPackageListLoading ||isAllProductsSelected(product?.packageId)}
-    >
-      {isSelectAll[product?.packageId] ? "Deselect All" : "Select All"}
-    </Button>
-  ) : null}
+              <Button
+                id={`view-btn-${product?.id}`}
+                className="btn btn-primary btn-lg"
+                onClick={() => handleSelectDeSelectPackage(product?.packageId, product)}
+                disabled={isOnboardingProductsPackageListLoading ||isAllProductsSelected(product?.packageId)}
+              >
+              {isSelectAll[product?.packageId] ? "Deselect All" : "Select All"}
+              </Button>
+              ) : null}
 
                   </td>
                 </tr>
@@ -2863,12 +2817,10 @@ useEffect(() => {
                               <Button
                                 key={item.id}
                                 size="lg"
-                                // variant={isSelectedProduct(item.id) ? "warning" : "outline"} // Highlight selected products
-                                // variant={handleVariant(Array.isArray(selectedProducts) && selectedProducts.includes(item.id),isSelectedProduct(item.id))} // Highlight selected products
                                   variant={handleVariant(
-    selectedProducts.includes(item.id),
-    isSelectedProduct(item.id)
-  )}
+                                selectedProducts.includes(item.id),
+                                isSelectedProduct(item.id)
+                                  )}
 
                                 style={{
                                   display: "flex",
@@ -2877,7 +2829,7 @@ useEffect(() => {
                                   alignItems: "center",
                                 }}
                                 type="checkbox"
-                                onClick={(e) => handleProductsClick(e, item.id, product)}
+                                onClick={(e) => handleProductsClick(e, item.id, product, selectedPackage(product))}
                                 disabled={item?.isProductActive === "Y" || isSelectedProduct(item.id)}
                                 id={item?.id}
                                 name={item?.productId}
@@ -2898,7 +2850,15 @@ useEffect(() => {
           );
         })
       ) : (
-        <p>No products available.</p>
+        isOnboardingProductsPackageListLoading? 
+        <div className='d-flex justify-content-center mt-5'>
+          <Spinner animation="border" size="sm"/>
+        </div>
+        : (
+          <div className='d-flex justify-content-center mt-5'>
+          <p>No products available.</p>
+        </div>
+        )
       )}
     </tbody>
   </Table>
@@ -2968,6 +2928,13 @@ const CustomRow = styled.div`
     accent-color: royalblue;
   }
 
+   .custom-select:disabled {
+    background-color: #e0e0e0; /* Light grey background */
+    color: #6c757d;            /* Grey text color */
+    cursor: not-allowed;       /* Disabled cursor */
+  }
 `;
+
+
 
 export default EditOnboardingForm;

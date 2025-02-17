@@ -438,7 +438,6 @@ const onBoardingReducer = (state, action) => {
     }
   }
   if(action.type === GET_ONBOARDING_PACKAGE_LIST_SUCCESS){
-    console.log("onboardingPackageList",action.payload.data);
     return{
         ...state,
         isOnboardingProductsPackageListLoading: false,
