@@ -29,6 +29,7 @@ export const formatDateForNewEnrichmentLOA = (date)=>{
   const currentDate = moment(date).format("DD-MM-YYYY")
   return currentDate.toString()
 }
+
 // is today date is later to true or false
 export const compareDates = (selectedDate,target)=>{
   const dateA = moment(selectedDate,"YYYY-MM-DD")
@@ -58,7 +59,6 @@ export const getPreviousDate = (value, type)=>{
   if(type === "CurrentYearOfLastDay"){
      date = moment().endOf('year')
   }
-
   return moment(date).format("yyyy-MM-DD")
 }
 
@@ -73,7 +73,6 @@ export const getNextDate = (value, type)=>{
   if(type === "NextYearOfLastDay"){
      date = moment().add(1,"year").endOf('year')
   }
-  
   return moment(date).format("yyyy-MM-DD")
 }
 
@@ -124,7 +123,7 @@ export const getCurrentMonth = ()=>{
 
 export const getCurrentYear = ()=>{
   const currentYear = new Date().getFullYear()
-  return currentYear
+  return currentYear;
 }
 
 export const getSelectedMonthLastDate = (year,month)=>{
@@ -133,4 +132,17 @@ export const getSelectedMonthLastDate = (year,month)=>{
   return date.getDate(); 
 }
 
+//input => "20-Jan-2020"
+//output => "2020-01-20"
+export const formatDateForInput = (dateString)=>{
+    if (!dateString) return ""; // Handle empty value
+  
+  const months = {
+    Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06",
+    Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12"
+  };
+
+  const [day, month, year] = dateString.split("-");
+  return `${year}-${months[month]}-${day.padStart(2, "0")}`; // Convert to YYYY-MM-DD
+}
 export default formatedDates

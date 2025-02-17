@@ -104,7 +104,7 @@ const NewOnboardingForm = ({ onClose, isEditForm=false }) => {
     return { value: id?.countryCode, label: id?.countryName };
   });
   const eComROOptions = eComROFilterSuggestionsList?.map((id) => {
-    return { value: id?.ro, label: id?.roCode, email: id.roApiContactEmail };
+    return { value: id?.ro, label: id?.ro, email: id.roApiContactEmail };
   });
   const contactTypeSuggestions = [
     { label: "Technical", value: "Technical" },
@@ -1213,6 +1213,7 @@ const handleValueChange = (name, newValue, type) => {
 //     "roContact": "shg.salxu@cma-cgm.com",
 //     "customerQuota": 500
 // }
+      console.log("formData",formData);
       await createNewOnboardingRequest(formData)
       // await createNewOnboardingRequest(data)
     }else{
@@ -2253,6 +2254,9 @@ const handleValueChange = (name, newValue, type) => {
                                     backgroundColor: "#C5D6FF",
                                     borderRadius: "10px",
                                     height: "65px",
+                                    border: "none",
+                                    borderBottomLeftRadius:"0",
+                                    borderBottomRightRadius:"0"
                                   }}
                                 >
                                   <td className="custom-cell">
@@ -2261,6 +2265,7 @@ const handleValueChange = (name, newValue, type) => {
                                       className="form-input custom-checkbox"
                                       name={`product-${index}`}
                                       id={product?.id}
+                                      style={{ accentColor: expanded[index] ? "#00008b" : "#007bff" }}
                                       value={product?.id}
                                       // Uncomment and implement as needed
                                       onChange={(e) =>

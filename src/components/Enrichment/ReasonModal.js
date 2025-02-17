@@ -336,7 +336,6 @@ useEffect(()=>{
       {/* </Modal.Header> */}
       {isOnboardModule ? 
       <Modal.Body>
-
           {/* responsible party */}
           {type !== "Delete" && type !== "Onboard Unblock" && type !== "Resume" && 
             <div className='mt-3'>
@@ -372,7 +371,7 @@ useEffect(()=>{
                   </div>
               )}
               {/* reason field */}
-              {(showReasonField || type==="Onboard Unblock" || type === "Resume") &&
+              {(showReasonField || type==="Onboard Unblock" || type === "Resume") || type === "Delete" &&
                   (
                   <div>
                   <div className='mt-3'>
@@ -397,11 +396,10 @@ useEffect(()=>{
             </div>
           )}
           </div>
-                  </div>
+        </div>
                   )}
-                  {/* effective date */}
-           {(type !== "Delete" || reason !== "cancell") && (
-              <div className='mt-3'>
+           {type !== "Delete" || reason !== "delete" || reason !== "cancell" && (
+            <div className='mt-3'>
               <label>Effective Date</label>
               <span style={{ color: "red" }}>&nbsp;*</span>
               <Form.Control
@@ -410,15 +408,16 @@ useEffect(()=>{
                 id='effectiveDate'
                 type='date'
                 name='effectiveDate'
-                disabled={reason==="cancell"}
+                disabled={reason==="cancell" || reason === "delete"}
                 max={getCurrentDate()}
                 onChange={(e)=>{
                   handleFromDateInput(e)
                 }}
                 onClick={(e)=>e.target.showPicker && e.target.showPicker()}
-                value={reason==="cancell" ? new Date().toISOString().split("T")[0] : valueFrom}
+                value={reason==="cancell" || reason === "delete" ? new Date().toISOString().split("T")[0] : valueFrom
+                }
               />
-          </div>
+            </div>
            )}
            <div className='mt-5 d-flex justify-content-end'>
               <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>

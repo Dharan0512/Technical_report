@@ -520,19 +520,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
       centered
       backdrop="static">
       <ModalHeader title={"Skip Notification Confirmation"} onClose={()=>setSkipConfirmationModal(false)}/>
-      {/* <CustomModalBody>
-        <div className='d-flex justify-content-center align-items-center'>
-          <span>{"Do you want to skip this enrichment notification"}</span>
-        </div>
-          <div className='d-flex justify-content-center mt-5'>
-            <Button variant='danger' onClick={()=>skipNotifyEmail({mappedId: id, userId: getUserId()})}>
-              Confirm &nbsp;
-              {isSkipLoading && (
-                <Spinner as="span" animation="border" size="sm"/>
-              )}
-            </Button>
-          </div>
-      </CustomModalBody> */}
   <CustomModalBody>
   <div className='d-flex justify-content-center align-items-center'>
     <span>{"Do you want to skip this notification?"}</span> {/* Added a question mark */}
@@ -606,16 +593,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
                 </Button>
               ) : (
                 <></>
-                //  <Card variant="primary" className="d-flex flex-row align-items-center mb-0" >
-                //   {/* <h3 className="inline-flex mb-0 pt-1">NOTIFY</h3> */}
-                //   <Button variant="primary" disabled className="mx-2"
-                //     >SEND
-                //     <IconBellFilled size={20} />
-                //   </Button>
-                //   <Button variant="danger"{...hoverPropsSkip} disabled>SKIP
-                //     <IconBellFilled size={20} />
-                //   </Button>
-                // </Card>
               )}
             </div>
           </div>
@@ -762,7 +739,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
                             : handleChecks({ type: 1 })
                           : SetupButton({ label: "Setup", isDisabled: true })
                           }
-                        {/* {renderLoaderOrSetupButton(index, selectedRow, id, getEnrichmentIdData, setterLoader)} */}
                       </td>
                       {/* customer grouping*/}
                       <td

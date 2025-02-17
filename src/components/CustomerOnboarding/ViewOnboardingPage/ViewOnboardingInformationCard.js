@@ -7,6 +7,7 @@ import Description from '../../Common/Description/Description';
 import { useAuthValidator } from '../../../utils/validators';
 import SkeletonLoading from '../../Common/SkeletonLoading';
 import { useParams } from 'react-router-dom';
+import EditOnboardingForm from '../Form/EditOnboardingForm';
 const ViewOnboardingInformationCard = ({title,loaderCount=10,loaderCountHeight=20}) => {
   const {showAlert,isOnboardingDataLoading,viewOnboardingData} = useBoardingContext();
   const {id}=useParams();
@@ -71,19 +72,19 @@ const ViewOnboardingInformationCard = ({title,loaderCount=10,loaderCountHeight=2
  
   return (
      <>
-      {/* {showModal && (
-        <EditForm
+      {showModal && (
+        <EditOnboardingForm
           onClose={() => {
             setShowModal(false);
           }}
         />
-      )} */}
+      )}
       <Card onMouseOver={handleIsHover} onMouseOut={handleIsHoverOut}>
         <Card.Title>
           <div className="d-flex justify-content-between">
             <h3 className="titles">{title}</h3>
             {isHover &&
-              (hasProjectFullAccess && requestInformation?.status !== "Completed" ? (
+              (hasProjectFullAccess && requestInformation?.status !== "Completed" || !isOnboardingDataLoading ? (
                 <IconEdit onClick={handleEditForm} className={"icon-eye"} />
               ) : (
                 <IconEdit className="icon-eye-disabled" />

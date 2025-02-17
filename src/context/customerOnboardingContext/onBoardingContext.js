@@ -174,7 +174,11 @@ import {
 
     GET_ONBOARD_REPORTS_BEGIN,
     GET_ONBOARD_REPORTS_SUCCESS,
-    GET_ONBOARD_REPORTS_ERROR
+    GET_ONBOARD_REPORTS_ERROR,
+
+    UPDATE_ONBOARDING_REQUEST_BEGIN,
+    UPDATE_ONBOARDING_REQUEST_SUCCESS,
+    UPDATE_ONBOARDING_REQUEST_ERROR,
 } from "./onBoardingAction"
 
 import serverHost from "../globalContext/appContext";
@@ -650,7 +654,6 @@ const OnBoardingProvider = ({ children }) => {
         data
       );
       const responseData = response.data;
-      //    dispatch
       if (response.status === 201) {
         dispatch({
           type: CREATE_NEW_ONBOARDING_REQUEST_SUCCESS,
@@ -660,16 +663,10 @@ const OnBoardingProvider = ({ children }) => {
           },
         });
 
-        // setTimeout(() => {
-        //   dispatch({
-        //     type: CREATE_NEW_ENRICHMENT_REQ_DONE,
-        //     payload: {
-        //       ...state,
-        //     },
-        //   });
-        //   handleShowAlert();
-        // }, 2000);
       }
+      setTimeout(() => {
+        handleShowAlert();
+      }, 100);
     } catch (error) {
       if(!error.response){
         dispatch({type: ERR_NETWORK})
@@ -686,6 +683,50 @@ const OnBoardingProvider = ({ children }) => {
     }
     }
   };
+
+  const updateNewOnboardingRequest = async(id,data)=>{
+    try {
+      dispatch({
+        type: UPDATE_ONBOARDING_REQUEST_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.patch(
+        onboardingApi.updateNewOnboardingAPI(id),
+        data
+      );
+      const responseData = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: UPDATE_ONBOARDING_REQUEST_SUCCESS,
+          payload: {
+            ...state,
+            data: responseData,
+          },
+        });
+
+      }
+      setTimeout(() => {
+        handleShowAlert();
+      }, 100);
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_ONBOARDING_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(()=>{
+        handleShowAlert();
+      },[100])
+    }
+    }
+  }
 
   const onboardingProductsUATComplete = async(body,index,env)=>{
     try {
@@ -2058,6 +2099,7 @@ const contextValue = useMemo(()=>({
         onboardingProductsUATComplete,
 
         getOnboardingReports,
+        updateNewOnboardingRequest,
 
     }),[
         state,
@@ -2117,6 +2159,7 @@ const contextValue = useMemo(()=>({
         onboardingProductsUATComplete,
 
         getOnboardingReports,
+        updateNewOnboardingRequest,
     ]);
 
     

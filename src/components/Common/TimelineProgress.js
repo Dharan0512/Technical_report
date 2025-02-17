@@ -1,4 +1,4 @@
-import { IconChecks } from '@tabler/icons-react';
+import { IconChecks, IconHourglass, IconHourglassFilled } from '@tabler/icons-react';
 import React from 'react'
 import { Card } from 'react-bootstrap';
 import styled from 'styled-components';
@@ -24,9 +24,6 @@ const formatDate = (dateString) => {
   }
   return null;
 };
-
-
-
   const timelineSteps = {...tempDates, ...steps};
   const stepEntries = Object.entries(timelineSteps);
   
@@ -40,7 +37,6 @@ const formatDate = (dateString) => {
   return (
      <TimelineWrapper>
       <Card>
-        <Card.Title>{title}</Card.Title>
         <Card.Body>
           <div className="w-full max-w-4xl mx-auto">
       <style>
@@ -55,13 +51,12 @@ const formatDate = (dateString) => {
         `}
       </style>
       <svg 
-        className="w-full h-15" 
         viewBox={`0 0 ${chevronWidth * stepEntries?.length + 20} 50`} 
         xmlns="http://www.w3.org/2000/svg"
       >
         {Array.isArray(stepEntries) && stepEntries.map(([key, value], index) => {
           // Safety check for key
-          if (!key) return null;
+          if (!key || index > firstEmptyIndex ) return null;
           
           // Calculate x offset for each chevron
           const xOffset = index * chevronWidth;
@@ -80,9 +75,10 @@ const formatDate = (dateString) => {
           
           const isLast = index === stepEntries.length - 1;
 
+          const isFirstEmpty = index === firstEmptyIndex;
 return (
   <g key={`chevron-${key}-${index}`}>
-  {isLast ? (
+  {isFirstEmpty ? (
     // Last chevron with flicker animation
     <g className="flicker-animation">
       <path d={pathD} className="chevron-last" />
@@ -92,6 +88,9 @@ return (
       <text x={dateX} y="65" className="chevron-text">
         {value ? formatDate(value):"\t"}
       </text>
+      <svg x={xOffset + 195} y="18">
+          {<IconHourglassFilled color='red' size={25} stroke={0.22}/>}
+      </svg>
     </g>
   ) : (
     // Regular chevron

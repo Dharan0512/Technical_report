@@ -165,7 +165,11 @@ import{
 
   GET_ONBOARD_REPORTS_BEGIN,
   GET_ONBOARD_REPORTS_SUCCESS,
-  GET_ONBOARD_REPORTS_ERROR
+  GET_ONBOARD_REPORTS_ERROR,
+
+  UPDATE_ONBOARDING_REQUEST_BEGIN,
+  UPDATE_ONBOARDING_REQUEST_SUCCESS,
+  UPDATE_ONBOARDING_REQUEST_ERROR,
 
 } from "./onBoardingAction"
 
@@ -174,14 +178,14 @@ const onBoardingReducer = (state, action) => {
   
   if (action.type === HANDLE_FILTER_CHANGE) {
     const key = Object.keys(action.payload);
-    let value;
+    let value = '';
+    console.log("handle filter reducer", action.payload, key, value);
     if (action.payload[key].value) {
-      value = action.payload[key].value;
+      value = action.payload[key].value || "";
     } else {
-      value = action.payload[key].map((id) => id.value).join(",");
+      value = key.length > 1 && action.payload[key]?.map((id) => id.value).join(",") || action.payload[key].label;
     }
     //   const value = action.payload[key].value
-    console.log("handle filter reducer", action.payload, key, value);
     return {
       ...state,
       onboardingFilterQuery: {
@@ -1287,6 +1291,30 @@ const onBoardingReducer = (state, action) => {
   if(action.type === GET_ONBOARD_REPORTS_ERROR){
     return{
       ...state,
+    }
+  }
+
+  if(action.type === UPDATE_ONBOARDING_REQUEST_BEGIN){
+    return{
+        ...state,
+        isUpdateOnboardingRequestLoading: true,
+      }
+    }
+  if(action.type === UPDATE_ONBOARDING_REQUEST_SUCCESS){
+    return{
+      ...state,
+      isUpdateOnboardingRequestLoading: false,
+      showAlert: true,
+      setColor: "green"
+    }
+  }
+  if(action.type === UPDATE_ONBOARDING_REQUEST_ERROR){
+    return{
+      ...state,
+      isUpdateOnboardingRequestLoading: false,
+      alertMsg: action.payload.errorMsg[0],
+      showAlert: true,
+      setColor: "red",
     }
   }
 

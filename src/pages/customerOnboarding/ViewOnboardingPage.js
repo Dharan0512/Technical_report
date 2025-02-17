@@ -7,6 +7,8 @@ import { useBoardingContext } from '../../context/customerOnboardingContext/onBo
 import ViewCustomerAPCode from '../../components/CustomerOnboarding/ViewOnboardingPage/ViewCustomerAPCode';
 import ViewOnboardThirdPartyDetails from '../../components/CustomerOnboarding/ViewOnboardingPage/ViewOnboardThirdPartyDetails';
 import TimelineProgress from '../../components/Common/TimelineProgress';
+import ViewOnboardEcommerceRO from '../../components/CustomerOnboarding/ViewOnboardingPage/ViewOnboardEcommerceRO';
+import ViewOnboardContacts from '../../components/CustomerOnboarding/ViewOnboardingPage/ViewOnboardContacts';
 
 const ViewOnboardingPage = ({ids}) => {
 
@@ -48,6 +50,8 @@ const ViewOnboardingPage = ({ids}) => {
         <div className='cust-onboard-grid-1' style={{display:"inline-grid"}}>
           <ViewOnboardingInformationCard title={"ONBOARDING INFORMATION"} loaderCount={8} loaderCountHeight={20}/>
           <ViewOnboardThirdPartyDetails title={"PLATFORM DETAILS"}/>
+          <ViewOnboardContacts title={"CONTACTS"}/>
+          <ViewOnboardEcommerceRO title={"ECOMMERCE RO"}/>
         </div>
         <div className="cust-onboard-grid-2" style={{display: "inline-grid"}}>
           <ViewCustomerAPCode />

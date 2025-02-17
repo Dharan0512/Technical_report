@@ -36,7 +36,8 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
     setColor,
     alertMsg,
     isPlatformMessageLoading,
-    showAlert
+    showAlert,
+    isOnboardPartnerGrouping
   } = useBoardingContext(); 
   const {id} = useParams();
   const selectedValue = onboardProductMessageList
@@ -160,6 +161,7 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
         messages: selectedValues,
         partnerCodes: formData.textarea.split(',').filter(val => val.trim() !== '').join(','),
         userId: getUserId(),
+        environment: req.environment,
       });
     } else {
       if (selectedValues.length === 0) {
@@ -265,6 +267,7 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
       isOnboardModule={true}
       loaderShowAlert={showAlert}
       loaderSetColor={setColor}
+      loader={isProductMessageLoading}
     />
     }
     <CustomModal show  style={{margin:"auto 0"}} onHide={isCloseModal} centered className="modal-lg" fullscreen backdrop="static" id="enrichment-grouping-modal">
@@ -277,7 +280,7 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
             <h2>Existing Message Grouping</h2>
               &nbsp;&nbsp;<Button onClick={handleOpenModal}>Search Partners Code</Button>
               &nbsp;&nbsp;
-                  <Button 
+              <Button 
                 onClick={()=>handleGroupBySkipPartner()}  
                 variant='danger'
                 //  disabled={ existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 || isProductDetailLoading}>
@@ -507,7 +510,7 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
                 name="add-partners"
                 >
                 <span className='px-2'>Add Partners</span>
-                  {isPlatformGroupLoading && <Spinner animation="border" /> }
+                  {isOnboardPartnerGrouping && <Spinner animation="border" /> }
                 </Button>
                 </div>
                 <div>

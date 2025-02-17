@@ -14,6 +14,9 @@ export const onboardingApi = {
     createNewOnboardingAPI: ()=>{
         return `api/onboarding/request`
     },
+    updateNewOnboardingAPI: (id)=>{
+        return `api/onboarding/request/${id}`
+    },
     viewOnboardingAPI: (id)=>{
         return `/api/onboarding/requests/${id}`
     },

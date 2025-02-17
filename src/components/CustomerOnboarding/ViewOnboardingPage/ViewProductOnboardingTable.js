@@ -27,6 +27,7 @@ import ExistingGroupingModal from "../../Enrichment/ExistingGroupingModal";
 import TableHead from "../../Common/Tables/TableHead";
 import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
 import ReasonModal from "../../Enrichment/ReasonModal";
+import NotifyEmailAttachment from "./NotifyEmailAttachment";
 const ViewProductOnboardingTable = ({ title, env }) => {
   const {
     isRequestedProductsLoading,
@@ -83,6 +84,8 @@ const notify = (message, type = null) => {
   const [blockModal, setBlockModal] = useState(false);
   const [unBlockModal, setUnBlockModal] = useState(false);
   const [cancelModal, setCancelModal] = useState(false);
+
+  const [productNotifyModal,setProductNotifyModal] = useState(false);
 
 
   const productsOnboardHeadPRD = [
@@ -221,7 +224,7 @@ const notify = (message, type = null) => {
         )}
       </>
     );
-  });
+  },[loadingMessageSetupRows]);
 
   const GroupingButton = (({
     label = "",
@@ -323,6 +326,34 @@ const notify = (message, type = null) => {
     );
   });
  
+  const NotifyButton = useCallback(({isNotifySuccess,loader,variant,isDisabled,label,index})=>{
+    const handleNotifyButtonClick = ()=>{
+      setProductNotifyModal(false)
+    }
+    return(
+      <>
+      {isNotifySuccess?(
+        <IconChecks/>
+      ) : loader ? (
+        <div>
+          <SetupLoader/>
+        </div>
+      ) :
+      (
+        <Button
+          variant={variant}
+          size="xl"
+          className="btn btn-block"
+          key={index}
+          onClick={handleNotifyButtonClick}
+          disabled={isDisabled || !hasProjectFullAccess}
+        >
+          {label}
+        </Button>
+      )}
+      </>
+    )
+  },[])
 
   const UATButton = useCallback(({
   label = "",
@@ -363,7 +394,6 @@ const notify = (message, type = null) => {
   useEffect(()=>{
     if(showApCodeAlert){
       notify(alertMsg, setColor);
-      // getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
     }
   },[showApCodeAlert])
 
@@ -383,6 +413,9 @@ const notify = (message, type = null) => {
     getOnboardingAuditLogs({id},"0-7")
     // getAllRequestsReasonType({reasontype:"Cancel"})
   },[])
+  useEffect(()=>{
+    getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
+  },[env])
   return (
     <>
     {blockModal && 
@@ -418,8 +451,11 @@ const notify = (message, type = null) => {
       loaderSetColor={setColor}
       loaderShowAlert={showAlert}
     />
-    
     }
+    {productNotifyModal &&
+      <NotifyEmailAttachment onClose={()=>setProductNotifyModal(false)}/>
+    }
+
       <Card>
         <Card.Title>
           <div style={{ display: "flex", justifyContent: "content-between" }}>
@@ -541,9 +577,8 @@ const notify = (message, type = null) => {
                             index: id.id,
                             isDisabled:
                               id.isSetRequired === "N" ||
-                              id.status === "Cancelled" || (env=== "PRD" ?  !applicativeCodeDetailsPRD?.apCode : !applicativeCodeDetailsUAT?.apCode),
-                            isMessageSetupSuccess: loadingMessageSetupRows[index] === "Done" || id.prdMessageSetupAt ||  id.uatMessageSetupAt
-                          })}
+                              id.status === "Cancelled" || id.status === "Blocked" || (env=== "PRD" ?  !applicativeCodeDetailsPRD?.apCode : !applicativeCodeDetailsUAT?.apCode),
+                            isMessageSetupSuccess: loadingMessageSetupRows[index] === "Done" || env==="PRD" ? id.prdMessageSetupAt : id.uatMessageSetupAt})}
                         </span>
                       </td>
                       {/* grouping button */}
@@ -601,16 +636,17 @@ const notify = (message, type = null) => {
                       </td>
                       <td>
                         <span>
-                          {SetupButton({
+                          {NotifyButton({
                             label: "Notify",
                             variant: "warning",
+                            isDisabled: (env === "PRD" ? id?.prdscopeCompletedAt : id?.uatscopeCompletedAt),
                           })}
                         </span>
                       </td>
                       {env === "UAT" && (
                         <td className="text-center">
                           {UATButton({
-                            label: "UAT",
+                            label: "Done",
                             varient: "danger",
                             req: {
                               requestId: id.requestId,

@@ -10,6 +10,7 @@ import ReasonModal from '../../Enrichment/ReasonModal'
 
 const ViewOnboardTitle = ({title,id,isOnboardControl}) => {
   const {viewOnboardingData,getOnboardingAuditLogs,getOnboardingEmailLogs,isLogLoading,setColor,showAlert,isProductBlockLoading,isProductUnBlockLoading,isProductCancelLoading} = useBoardingContext();
+
   const [emailLogModal, setEmailLogModal] = useState(false);
   const [auditLogModal, setAuditLogModal] = useState(false);
 
@@ -152,11 +153,11 @@ const handleOnHold = ()=>{
                   <RequestController type={"cancel"} onChange={handleCancel} isDisabled={!hasProjectFullAccess}/>
                 }
                   
-                {DeleteAccess &&
+                {/* {DeleteAccess &&
                 (
                   <RequestController type={"delete"} onChange={handleDeleteEnrichmentRequest} isDisabled={requestInformation?.status === "Cancelled" ||  requestInformation?.status === "Completed"}/>
                 )
-                }
+                } */}
                 </>
                 )} 
                 <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>
