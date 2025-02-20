@@ -24,6 +24,7 @@ const OnboardingTable = () => {
     "ID",
     "CRM ID",
     "PARTNER",
+    "TYPE",
     "COUNTRY",
     "ECOMMERCE RO",
     "REQUESTED ON",
@@ -145,7 +146,7 @@ const OnboardingTable = () => {
               borderSpacing: 0,
           }}
       >
-        <TableHead props={onBoardingHeaderConstant}/>
+        <TableHead props={onBoardingHeaderConstant} tableType={"ONBOARDING"}/>
          {isOnboardingListLoading && (
               <tbody>
                 <tr>
@@ -170,7 +171,7 @@ const OnboardingTable = () => {
                 <tr>
                   {onBoardingHeaderConstant.map((item, index) => {
                     return (
-                      <td key={index} className="px-2" style={{ zIndex: 1 }}>
+                      <td key={index} className="text-center" style={{ zIndex: 1 }}>
                         {index === Math.floor(onBoardingHeaderConstant?.length / 2) ? (
                           <div>No Data Found</div>
                         ) : (
@@ -190,6 +191,7 @@ const OnboardingTable = () => {
                     <td className='text-center border-end'datatype='text' headers='ID'>{data.id}</td>
                     <td className='text-center border-end'datatype='text' headers='CRM ID'>{data.crmId}</td>
                     <td className='text-center border-end'>{data.partner}</td>
+                    <td className='text-center border-end'>{data.pType}</td>
                     <td className='text-center border-end'>
                      <span className={`flag flag-ssm flag-country-${data.country.toLowerCase()} mx-1`}/>
                         {data.country}

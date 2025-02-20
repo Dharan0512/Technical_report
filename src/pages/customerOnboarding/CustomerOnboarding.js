@@ -202,6 +202,18 @@ const CustomerOnboarding = () => {
     <>
     <Card className='mb-5 mt-3 px-3 pt-3 pb-3'>
         <Row className="mt-1">
+           <Col>
+              <PartnerFilter
+                placeholder={"Team"} 
+                name={"Team"}
+                filterOptions={partnerTypeFilterOptions}
+                handleFilterChange={handleFilterChange}
+                selectedOption={partnerTypeSelectOption}
+                isDropdownIndicator={true}
+                isMulti={true}
+                isSearchable={true}
+              />
+            </Col>
             <Col>
               <InputTypeFilter
                 placeholder={"PartnerName"} 

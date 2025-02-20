@@ -97,6 +97,15 @@ const handleStatus = (data) => {
         </>
       );
       break;
+    case "Uat Setup In Progress":
+      return (
+        <>
+          <span class="status status-orange">
+            <small>{data}</small>
+          </span>
+        </>
+      );
+      break;
     case "Prod Setup In Progress":
       return (
         <>

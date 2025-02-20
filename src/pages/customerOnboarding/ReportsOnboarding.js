@@ -1,4 +1,4 @@
-import React from 'react'
+import React,{useEffect} from 'react'
 import { useBoardingContext } from '../../context/customerOnboardingContext/onBoardingContext'
 import { Card } from 'react-bootstrap'
 import OnboardingReports from '../../components/CustomerOnboarding/reports/OnboardingReports'

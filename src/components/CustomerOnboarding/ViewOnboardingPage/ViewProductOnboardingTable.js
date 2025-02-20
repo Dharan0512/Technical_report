@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Card, Button, Dropdown, Table } from "react-bootstrap";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Card, Button, Dropdown, Table, Spinner } from "react-bootstrap";
 import {
   handleLeads,
   handleReqIconStatus,
@@ -13,6 +13,7 @@ import {
   IconCloudLock,
   IconCloudLockOpen,
   IconDots,
+  IconHourglass,
   IconLoader,
   IconSquareRoundedPlusFilled,
   IconTrash,
@@ -28,6 +29,9 @@ import TableHead from "../../Common/Tables/TableHead";
 import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
 import ReasonModal from "../../Enrichment/ReasonModal";
 import NotifyEmailAttachment from "./NotifyEmailAttachment";
+import CustomModal from "../../Common/Modal/CustomModal";
+import ModalHeader from "../../Common/Modal/ModalHeader";
+import CustomModalBody from "../../Common/Modal/CustomModalBody";
 const ViewProductOnboardingTable = ({ title, env }) => {
   const {
     isRequestedProductsLoading,
@@ -58,24 +62,29 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     isProductUnBlockLoading,
     isProductCancelLoading,
 
+    getProductsScope,
+    isRefreshScopeLoading,
     onboardingProductsUATComplete,
 
+    notifySkipOnboardProducts,
+    isSkipNotifyLoading,
   } = useBoardingContext();
   const { hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
-  const [existingModal,setExistingModal] = useState(false);
-  const [productId,setProductId] = useState(null);
+  const hasTriggeredScopeRefresh = useRef(false);
+  const [existingModal, setExistingModal] = useState(false);
+  const [productId, setProductId] = useState(null);
   const [requestId, setRequestId] = useState("");
   const AUTOCLOSE = 3000;
-const notify = (message, type = null) => {
-  if (type === "red") {
-    toast.error(message, { theme: "colored", autoClose: AUTOCLOSE });
-  } else {
-    toast.success(message, { theme: "colored", autoClose: AUTOCLOSE });
-  }
-};
+  const notify = (message, type = null) => {
+    if (type === "red") {
+      toast.error(message, { theme: "colored", autoClose: AUTOCLOSE });
+    } else {
+      toast.success(message, { theme: "colored", autoClose: AUTOCLOSE });
+    }
+  };
   const { id } = useParams();
-  const {cockpitClientDetails} = viewOnboardingData;
+  const { cockpitClientDetails } = viewOnboardingData;
   const userId = getUserId();
   const [selectedRow, setSelectedRow] = useState([]);
   const [range, setRange] = useState("0-7");
@@ -85,8 +94,10 @@ const notify = (message, type = null) => {
   const [unBlockModal, setUnBlockModal] = useState(false);
   const [cancelModal, setCancelModal] = useState(false);
 
-  const [productNotifyModal,setProductNotifyModal] = useState(false);
-
+  const [productNotifyModal, setProductNotifyModal] = useState(false);
+  const [productName, setProductName] = useState("");
+  const [reqBody,setReqBody] = useState({});
+  const [rowIndex,setRowIndex] = useState("");
 
   const productsOnboardHeadPRD = [
     "REQ",
@@ -100,7 +111,7 @@ const notify = (message, type = null) => {
     "SCOPE",
     "NOTIFY",
     " ",
-  ]
+  ];
   const productsOnboardHeadUAT = [
     "REQ",
     "API",
@@ -113,9 +124,9 @@ const notify = (message, type = null) => {
     "SCOPE",
     "NOTIFY",
     "UAT",
-  ]
+  ];
 
-   const handleFeatureOption = (str, prodId, reqId) => {
+  const handleFeatureOption = (str, prodId, reqId) => {
     switch (str) {
       case "block":
         setBlockModal(true);
@@ -148,85 +159,87 @@ const notify = (message, type = null) => {
     );
   };
 
-  const handleCheckWithAdd = ({
-    type,
-    req={},
-    isDisabled=false,
-  })=>{
-    const handleUpdateOption = (req)=>{
+  const handleCheckWithAdd = ({ type, req = {}, isDisabled = false }) => {
+    const handleUpdateOption = (req) => {
       // open existing
       setProductId(req?.productId);
       setExistingModal(true);
       getOnboardExistingPartnersList(
-      {
-        partnerCode: req?.partnerCode,
-        productId: req?.productId,
-        requestId: req?.requestId,
-        environment: env,
-      },range)
-    }
-    return(
+        {
+          partnerCode: req?.partnerCode,
+          productId: req?.productId,
+          requestId: req?.requestId,
+          environment: env,
+        },
+        range
+      );
+    };
+    return (
       <>
-      <IconChecks color={isDisabled ? `gray` : `green`} />
-            {/* <IconSquareRoundedPlusFilled */}
-              {/* size={20}
+        <IconChecks color={isDisabled ? `gray` : `green`} />
+        {/* <IconSquareRoundedPlusFilled */}
+        {/* size={20}
               id={isDisabled ? "close-btn-none" : "close-btn"}
               onClick={() => handleUpdateOption()}
               style={{ color: isDisabled ? "gray" : "red" }}
             /> */}
-          {hasProjectFullAccess ? (
-            <IconSquareRoundedPlusFilled
-              size={20}
-              id={isDisabled ? "close-btn-none" : "close-btn"}
-              onClick={() => handleUpdateOption(req)}
-              style={{ color: isDisabled ? "gray" : "red" }}
-            />
-          ) : (
-            <IconSquareRoundedPlusFilled
-              size={20}
-              id={"close-btn-none"}
-              style={{ color: "gray" }}
-            />
-          )}
-      </>
-    )
-  }
-  const SetupButton = useCallback(({
-    label = "",
-    isDisabled = false,
-    variant,
-    req = {},
-    index,
-    isMessageSetupSuccess,
-  }) => {
-    const handleSetupButtonClick = () => {
-      handleOnboardingMessageSetup({ req }, index,env);
-    };
-    return (
-      <>
-        {isMessageSetupSuccess || loadingMessageSetupRows[index] === "Done" ? (
-          <IconChecks color={"green"} />
-        ) : loadingMessageSetupRows[index] === true ? (
-          <div>
-            <SetupLoader />
-          </div>
+        {hasProjectFullAccess ? (
+          <IconSquareRoundedPlusFilled
+            size={20}
+            id={isDisabled ? "close-btn-none" : "close-btn"}
+            onClick={() => handleUpdateOption(req)}
+            style={{ color: isDisabled ? "gray" : "red" }}
+          />
         ) : (
-          <Button
-            variant={variant}
-            size="xl"
-            className="btn btn-block"
-            key={index}
-            onClick={handleSetupButtonClick}
-            disabled={isDisabled || !hasProjectFullAccess}
-          >
-            {label}
-          </Button>
+          <IconSquareRoundedPlusFilled
+            size={20}
+            id={"close-btn-none"}
+            style={{ color: "gray" }}
+          />
         )}
       </>
     );
-  },[loadingMessageSetupRows]);
+  };
+  const SetupButton = useCallback(
+    ({
+      label = "",
+      isDisabled = false,
+      variant,
+      req = {},
+      index,
+      isMessageSetupSuccess,
+    }) => {
+      const handleSetupButtonClick = () => {
+        handleOnboardingMessageSetup({ req }, index, env);
+      };
+      return (
+        <>
+          {isMessageSetupSuccess ||
+          loadingMessageSetupRows[index] === "Done" ? (
+            <IconChecks color={"green"} />
+          ) : loadingMessageSetupRows[index] === true ? (
+            <div>
+              <SetupLoader />
+            </div>
+          ) : (
+            <Button
+              variant={variant}
+              size="xl"
+              className="btn btn-block"
+              key={index}
+              onClick={handleSetupButtonClick}
+              disabled={isDisabled || !hasProjectFullAccess}
+            >
+              {label}
+            </Button>
+          )}
+        </>
+      );
+    },
+    [loadingMessageSetupRows]
+  );
 
-  const GroupingButton = (({
+  const GroupingButton = ({
     label = "",
     isDisabled = false,
     variant,
@@ -234,41 +247,47 @@ const notify = (message, type = null) => {
     index,
     isGroupingSuccess,
   }) => {
-    const handleOnboardingExistingModal = ()=>{
-      setSelectedRow((prevSelectedRows)=> [...prevSelectedRows, index])
-      setExistingModal(true)
-      setProductId(req?.productId)                       
+    const handleOnboardingExistingModal = () => {
+      setSelectedRow((prevSelectedRows) => [...prevSelectedRows, index]);
+      setExistingModal(true);
+      setProductId(req?.productId);
       getOnboardExistingPartnersList(
-      {
-        partnerCode: req?.partnerCode,
-        productId: req?.productId,
-        requestId: req?.requestId,
-        environment: env,
-      },range)
-    }
+        {
+          partnerCode: req?.partnerCode,
+          productId: req?.productId,
+          requestId: req?.requestId,
+          environment: env,
+        },
+        range
+      );
+    };
     return (
       <>
-      {
-      existingModal && 
-      <div>
-        <OnboardExistingModal isCloseModal={()=>setExistingModal(false)} 
-        req={{
-          partnerCode: req?.partnerCode,
-          productId: productId,
-          requestId: req?.requestId,
-          environment: env
-        }}
-        />
-      </div>
-      }
+        {existingModal && (
+          <div>
+            <OnboardExistingModal
+              isCloseModal={() => setExistingModal(false)}
+              req={{
+                partnerCode: req?.partnerCode,
+                productId: productId,
+                requestId: req?.requestId,
+                environment: env,
+              }}
+            />
+          </div>
+        )}
         {isGroupingSuccess ? (
           <>
-          {handleCheckWithAdd({type:"2",req:{
-            partnerCode: req?.partnerCode,
-            productId: req?.productId,
-            requestId: req?.requestId,
-            environment: env
-          },isDisabled:false})}
+            {handleCheckWithAdd({
+              type: "2",
+              req: {
+                partnerCode: req?.partnerCode,
+                productId: req?.productId,
+                requestId: req?.requestId,
+                environment: env,
+              },
+              isDisabled: false,
+            })}
           </>
         ) : loadingGroupSetupRows[index] === true ? (
           <div>
@@ -288,185 +307,362 @@ const notify = (message, type = null) => {
           </Button>
         )}
       </>
-    )
-  });
-
-   const ScopeButton = useCallback(({
-    label = "",
-    isDisabled = false,
-    variant,
-    req = {},
-    index,
-    isScopeSetupSuccess,
-  }) => {
-    const handleScopeButtonClick = () => {
-      onboardingPartnerScope({ req }, index,env);
-    };
-    return (
-      <>
-        {isScopeSetupSuccess || loadingScopeSetupRows[index] === "Done" ? (
-          <IconChecks color={"green"} />
-        ) : loadingScopeSetupRows[index] === true ? (
-          <div>
-            <SetupLoader />
-          </div>
-        ) : (
-          <Button
-            variant={variant}
-            size="xl"
-            className="btn btn-block"
-            key={index}
-            onClick={handleScopeButtonClick}
-            disabled={isDisabled || !hasProjectFullAccess}
-          >
-            {label}
-          </Button>
-        )}
-      </>
     );
-  });
- 
-  const NotifyButton = useCallback(({isNotifySuccess,loader,variant,isDisabled,label,index})=>{
-    const handleNotifyButtonClick = ()=>{
-      setProductNotifyModal(false)
-    }
-    return(
-      <>
-      {isNotifySuccess?(
-        <IconChecks/>
-      ) : loader ? (
-        <div>
-          <SetupLoader/>
-        </div>
-      ) :
-      (
-        <Button
-          variant={variant}
-          size="xl"
-          className="btn btn-block"
-          key={index}
-          onClick={handleNotifyButtonClick}
-          disabled={isDisabled || !hasProjectFullAccess}
-        >
-          {label}
-        </Button>
-      )}
-      </>
-    )
-  },[])
-
-  const UATButton = useCallback(({
-  label = "",
-  isDisabled = false,
-  variant,
-  req = {},
-  index,
-  isUATSetupSuccess,
-}) => {
-  const handleUATButtonClick = () => {
-    console.log("loadingUatRows",loadingUatRows);
-    onboardingProductsUATComplete({ req }, index, env);
   };
-  return (
-    <>
-      {isUATSetupSuccess || loadingUatRows[index] === "Done" ? (
-        <IconChecks color={"green"} />
-      ) : loadingUatRows[index] === true ? (
-        <div>
-          <SetupLoader />
-        </div>
-      ) : (
-        <Button
-          variant={variant}
-          size="xl"
-          className="btn btn-block"
-          key={index}
-          onClick={handleUATButtonClick}
-          disabled={isDisabled || !hasProjectFullAccess}
-        >
-          {label}
-        </Button>
-      )}
-    </>
-  );
-},[loadingUatRows]);
 
-  useEffect(()=>{
-    if(showApCodeAlert){
+  const ScopeButton = useCallback(
+    ({
+      label = "",
+      isDisabled = false,
+      variant,
+      req = {},
+      index,
+      isScopeSetupSuccess,
+      isScopePending,
+    }) => {
+      const handleScopeButtonClick = () => {
+        onboardingPartnerScope({ req }, index, env);
+      };
+      console.log("isScopeSetupSuccess", isScopeSetupSuccess ? true : false);
+      return (
+        <>
+          {isScopePending || loadingScopeSetupRows[index] === "Done" ? (
+            <IconHourglass size={22} color="orange" />
+          ) : isScopeSetupSuccess ? (
+            <IconChecks color={"green"} />
+          ) : loadingScopeSetupRows[index] === true ? (
+            <div>
+              <SetupLoader />
+            </div>
+          ) : (
+            <Button
+              variant={variant}
+              size="xl"
+              className="btn btn-block"
+              key={index}
+              onClick={handleScopeButtonClick}
+              disabled={isDisabled || !hasProjectFullAccess}
+            >
+              {label}
+            </Button>
+          )}
+        </>
+      );
+    }
+  );
+
+  const NotifyButton = useCallback(
+    ({
+      isNotifySuccess,
+      loader,
+      variant,
+      isDisabled,
+      label,
+      index,
+      productName,
+      req,
+    }) => {
+      const handleNotifyButtonClick = () => {
+        setProductNotifyModal(true);
+        setProductName(productName);
+        setReqBody(req);
+        setRowIndex(index)
+      };
+      return (
+        <>
+          {isNotifySuccess ? (
+            <IconChecks />
+          ) : loader ? (
+            <div>
+              <SetupLoader />
+            </div>
+          ) : (
+            <Button
+              variant={variant}
+              size="xl"
+              className="btn btn-block"
+              key={index}
+              onClick={()=>handleNotifyButtonClick(req)}
+              disabled={isDisabled || !hasProjectFullAccess}
+            >
+              {label}
+            </Button>
+          )}
+        </>
+      );
+    },
+    []
+  );
+
+  const UATButton = useCallback(
+    ({
+      label = "",
+      isDisabled = false,
+      variant,
+      req = {},
+      index,
+      isUATSetupSuccess,
+    }) => {
+      const handleUATButtonClick = () => {
+        console.log("loadingUatRows", loadingUatRows);
+        onboardingProductsUATComplete({ req }, index, env);
+      };
+      return (
+        <>
+          {isUATSetupSuccess || loadingUatRows[index] === "Done" ? (
+            <IconChecks color={"green"} />
+          ) : loadingUatRows[index] === true ? (
+            <div>
+              <SetupLoader />
+            </div>
+          ) : (
+            <Button
+              variant={variant}
+              size="xl"
+              className="btn btn-block"
+              key={index}
+              onClick={handleUATButtonClick}
+              disabled={isDisabled || !hasProjectFullAccess}
+            >
+              {label}
+            </Button>
+          )}
+        </>
+      );
+    },
+    [loadingUatRows]
+  );
+
+  const handleRefreshScopeAPI1 = (env) => {
+    const filteredProducts = onboardingProductsList.filter((item) => {
+      const isPRDValid =
+        env === "PRD" &&
+        item.isScopeRequired === "Y" &&
+        !item.prdscopeCompletedAt &&
+        item.prdscopeRequestAt;
+      const isUATValid =
+        env === "UAT" &&
+        item.isScopeRequired === "Y" &&
+        !item.uatscopeCompletedAt &&
+        item.uatscopeRequestAt;
+      return isPRDValid || isUATValid;
+    });
+    console.log(
+      "onboardingProductsList",
+      env,
+      onboardingProductsList,
+      filteredProducts,
+      rowIndex
+    );
+
+    // Loop through filtered products and call getProductsScope
+    filteredProducts.forEach((id) => {
+      getProductsScope({
+        requestId: id.requestId,
+        productId: id.productId,
+        environment: env,
+        userId: getUserId(),
+      },rowIndex);
+    });
+  };
+
+  const handleRefreshScopeAPI = async (env,index) => {
+    const filteredProducts = onboardingProductsList.filter((item) => {
+      const isPRDValid =
+        env === "PRD" &&
+        item.isScopeRequired === "Y" &&
+        !item.prdscopeCompletedAt &&
+        item.prdscopeRequestAt;
+      const isUATValid =
+        env === "UAT" &&
+        item.isScopeRequired === "Y" &&
+        !item.uatscopeCompletedAt &&
+        item.uatscopeRequestAt;
+      return isPRDValid || isUATValid;
+    });
+    console.log("filteredProducts",filteredProducts);
+
+    if (filteredProducts.length === 0) {
+      console.warn("⚠️ No valid products found for scope update.");
+      return;
+    }
+
+    try {
+      const promises = filteredProducts.map((product) =>
+        getProductsScope({
+          requestId: product.requestId,
+          productId: product.productId,
+          environment: env,
+          userId: getUserId(),
+        },product?.id)
+      );
+
+      await Promise.all(promises);
+      console.log("✅ All requests completed successfully");
+    } catch (error) {
+      console.error("❌ Error during batch API calls:", error);
+    }
+  };
+
+  const handleSkipNotifyAPI = async (env) => {
+    console.log("reqBody",reqBody);
+    notifySkipOnboardProducts(reqBody);
+  };
+
+  useEffect(() => {
+    if (showApCodeAlert) {
       notify(alertMsg, setColor);
     }
-  },[showApCodeAlert])
+  }, [showApCodeAlert]);
 
-  useEffect(()=>{
-  if(!isPlatformMessageLoading && setColor === "red"){
-      notify(alertMsg[0],setColor)
+  useEffect(() => {
+    if (!isPlatformMessageLoading && setColor === "red") {
+      notify(alertMsg[0], setColor);
     }
-  if(!isPlatformMessageLoading && setColor==="green" ){
-      setExistingModal(false)
-      notify(alertMsg[0],setColor)
+    if (!isPlatformMessageLoading && setColor === "green") {
+      setExistingModal(false);
+      notify(alertMsg[0], setColor);
     }
-  },[isPlatformMessageLoading])
+  }, [isPlatformMessageLoading]);
 
-  useEffect(()=>{
-   
-    getOnboardingEmailLogs({id},"0-7")
-    getOnboardingAuditLogs({id},"0-7")
+  useEffect(() => {
+    if (!isSkipNotifyLoading && setColor === "red") {
+      notify(alertMsg[0], setColor);
+    }
+    if (!isSkipNotifyLoading && setColor === "green") {
+      setProductNotifyModal(false);
+      notify(alertMsg[0], setColor);
+    }
+  }, [isSkipNotifyLoading]);
+
+  useEffect(() => {
+    getOnboardingEmailLogs({ id }, "0-7");
+    getOnboardingAuditLogs({ id }, "0-7");
     // getAllRequestsReasonType({reasontype:"Cancel"})
-  },[])
-  useEffect(()=>{
+  }, []);
+
+  useEffect(() => {
     getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
-  },[env])
+    hasTriggeredScopeRefresh.current = false;
+  }, [env,id]);
+
+  useEffect(()=>{
+    if(onboardingProductsList?.length > 0 && !hasTriggeredScopeRefresh.current){
+      handleRefreshScopeAPI(env)
+      hasTriggeredScopeRefresh.current = true;
+    }
+  },[onboardingProductsList])
   return (
     <>
-    {blockModal && 
-    <ReasonModal 
-      type={"Onboard Block"} 
-      ids={{reqId:requestId,prodId:productId,env}} 
-      onClose={()=>{setBlockModal(false)}} 
-      reason="block" 
-      isOnboardModule={true} 
-      loader={isProductBlockLoading}
-      loaderSetColor={setColor}
-      loaderShowAlert={showAlert}
-    />}
-    {cancelModal && 
-    <ReasonModal 
-      type={"Onboard Cancel"} 
-      ids={{reqId:requestId,prodId:productId,env}} 
-      onClose={()=>{setCancelModal(false)}} 
-      reason="cancell" 
-      isOnboardModule={true}
-      loader={isProductCancelLoading}
-      loaderSetColor={setColor}
-      loaderShowAlert={showAlert}
-    />}
-    {unBlockModal && 
-    <ReasonModal 
-      type={"Onboard Unblock"} 
-      ids={{reqId:requestId,prodId:productId,env}} 
-      onClose={()=>{setUnBlockModal(false)}} 
-      reason="unblock" 
-      isOnboardModule={true}
-      loader={isProductUnBlockLoading}
-      loaderSetColor={setColor}
-      loaderShowAlert={showAlert}
-    />
-    }
-    {productNotifyModal &&
-      <NotifyEmailAttachment onClose={()=>setProductNotifyModal(false)}/>
-    }
-
+      {blockModal && (
+        <ReasonModal
+          type={"Onboard Block"}
+          ids={{ reqId: requestId, prodId: productId, env }}
+          onClose={() => {
+            setBlockModal(false);
+          }}
+          reason="block"
+          isOnboardModule={true}
+          loader={isProductBlockLoading}
+          loaderSetColor={setColor}
+          loaderShowAlert={showAlert}
+        />
+      )}
+      {cancelModal && (
+        <ReasonModal
+          type={"Onboard Cancel"}
+          ids={{ reqId: requestId, prodId: productId, env }}
+          onClose={() => {
+            setCancelModal(false);
+          }}
+          reason="cancell"
+          isOnboardModule={true}
+          loader={isProductCancelLoading}
+          loaderSetColor={setColor}
+          loaderShowAlert={showAlert}
+        />
+      )}
+      {unBlockModal && (
+        <ReasonModal
+          type={"Onboard Unblock"}
+          ids={{ reqId: requestId, prodId: productId, env }}
+          onClose={() => {
+            setUnBlockModal(false);
+          }}
+          reason="unblock"
+          isOnboardModule={true}
+          loader={isProductUnBlockLoading}
+          loaderSetColor={setColor}
+          loaderShowAlert={showAlert}
+        />
+      )}
+      {productNotifyModal && (
+        <CustomModal
+          show
+          onHide={() => setProductNotifyModal(false)}
+          aria-labelledby="contained-modal-title-vcenter"
+          size="sm"
+          centered
+          backdrop="static"
+        >
+          <ModalHeader
+            title={"Confirm Notification Skip"}
+            onClose={() => setProductNotifyModal(false)}
+          />
+          <CustomModalBody>
+            <div className="d-flex justify-content-center align-items-center mt-2">
+              <span>
+                {`Do you confirm to skip notifcation for the`}
+                <br />
+                <span
+                  style={{
+                    display: "block",
+                    textAlign: "center",
+                    fontWeight: "bold",
+                  }}
+                >
+                  {`${productName} product ?`}
+                </span>
+              </span>
+            </div>
+            <div
+              className="d-flex justify-content-center align-items-center mt-5"
+              style={{ width: "100%" }}
+            >
+              <Button
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                }}
+                variant="danger"
+                onClick={() => handleSkipNotifyAPI()}
+              >
+                Confirm
+                {isSkipNotifyLoading && (
+                  <Spinner size="sm" animation="border" />
+                )}
+              </Button>
+            </div>
+          </CustomModalBody>
+        </CustomModal>
+      )}
       <Card>
         <Card.Title>
-          <div style={{ display: "flex", justifyContent: "content-between" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "content-between",
+              alignItems: "center",
+            }}
+          >
             <h3 className="titles" style={{ alignSelf: "flex-start" }}>
               {title}
             </h3>
             <div
               style={{ alignSelf: "flex-end", marginRight: "10px" }}
               //   {...hoverProps}
-            >
-            </div>
+            ></div>
             <div className="d-flex flex-end">
               <div
                 className={`status ${
@@ -476,52 +672,108 @@ const notify = (message, type = null) => {
                 {env}
               </div>
             </div>
+            <Button
+              style={{
+                marginLeft: "auto",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+              }}
+              variant="primary"
+              onClick={() => handleRefreshScopeAPI(env)}
+            >
+              {isRefreshScopeLoading && (
+                <Spinner size="sm" animation="border" />
+              )}
+              Refresh Scope
+            </Button>
           </div>
         </Card.Title>
         <Card.Body>
           {/* <Table className="table card-table table-vcenter table-hover table-bordered" style={{display: "block",width:"100%"}} > */}
           <div
-            // className="table-container"
+          // className="table-container"
           >
             <Table
               className={`table card-table table-vcenter table-bordered `}
               style={{ overflowX: "hidden" }}
             >
-              <TableHead props={env === "PRD" ? productsOnboardHeadPRD:productsOnboardHeadUAT} tableType={env==="PRD"?"ONBOARD_EXISTING_PRD":"ONBOARD_EXISTING_UAT"}/>
+              <TableHead
+                props={
+                  env === "PRD"
+                    ? productsOnboardHeadPRD
+                    : productsOnboardHeadUAT
+                }
+                tableType={
+                  env === "PRD"
+                    ? "ONBOARD_EXISTING_PRD"
+                    : "ONBOARD_EXISTING_UAT"
+                }
+              />
               {/* <tbody style={{overflowY:"scroll",height: "500px",display:"block",width:"100%",tableLayout:"fixed"}}> */}
-              <tbody style={{ overflowX: "auto",tableLayout:"fixed"}}>
+              <tbody style={{ overflowX: "auto", tableLayout: "fixed" }}>
                 {isRequestedProductsLoading &&
                   onboardingProductsList.length === 0 && (
                     <>
-                  {isRequestedProductsLoading && env === "PRD" && (
-                  <tr>
-                     {productsOnboardHeadPRD.map((item,index)=>{
-                      return(
-                        <td key={index} colSpan="0" className="text-center">
-                            {index === Math.floor(productsOnboardHeadPRD.length/2) && <div className="loader" style={{margin:"auto"}}></div>}
-                        </td>
-                         )
-                    })}
-                  </tr>
-                )}
-                  {isRequestedProductsLoading && env === "UAT" && (
-                  <tr>
-                     {productsOnboardHeadUAT.map((item,index)=>{
-                      return(
-                        <td key={index} colSpan="0" className="text-center">
-                            {index === Math.floor(productsOnboardHeadUAT.length/2) && <div className="loader" style={{margin:"auto"}}></div>}
-                        </td>
-                         )
-                    })}
-                  </tr>
-                )}
+                      {isRequestedProductsLoading && env === "PRD" && (
+                        <tr>
+                          {productsOnboardHeadPRD.map((item, index) => {
+                            return (
+                              <td
+                                key={index}
+                                colSpan="0"
+                                className="text-center"
+                              >
+                                {index ===
+                                  Math.floor(
+                                    productsOnboardHeadPRD.length / 2
+                                  ) && (
+                                  <div
+                                    className="loader"
+                                    style={{ margin: "auto" }}
+                                  ></div>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      )}
+                      {isRequestedProductsLoading && env === "UAT" && (
+                        <tr>
+                          {productsOnboardHeadUAT.map((item, index) => {
+                            return (
+                              <td
+                                key={index}
+                                colSpan="0"
+                                className="text-center"
+                              >
+                                {index ===
+                                  Math.floor(
+                                    productsOnboardHeadUAT.length / 2
+                                  ) && (
+                                  <div
+                                    className="loader"
+                                    style={{ margin: "auto" }}
+                                  ></div>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      )}
                     </>
                   )}
                 {onboardingProductsList?.map((id, index) => {
                   return (
-                    <tr key={index} style={{zIndex:100}} id={id?.id}>
+                    <tr key={index} style={{ zIndex: 100 }} id={id?.id}>
                       <td>
-                        {handleReqIconStatus({ status: id.isSetRequired === "N" && id.isScopeRequired === "N" ? "N" :id.status })}
+                        {handleReqIconStatus({
+                          status:
+                            id.isSetRequired === "N" &&
+                            id.isScopeRequired === "N"
+                              ? "N"
+                              : id.status,
+                        })}
                       </td>
                       <td className="text-center">{id.productName}</td>
                       <td
@@ -535,34 +787,35 @@ const notify = (message, type = null) => {
                           className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center"
                           style={{
                             zIndex: 0,
-                            position: "absolute",
-                            top: "10px",
-                            margin:"5px"
+                            // position: "absolute",
+                            // top: "10px",
+                            // margin:"5px"
                           }}
-
                         >
                           {handleLeads(id.projectLeadName.split(","))}
                         </div>
                       </td>
                       <td className="text-center">
-                        <span>
+                        <b>
                           <Link
                             to={`https://${REDIRECTDOMAIN}/projects/show/${id.projectId}`}
                             target="_blank"
+                            rel="noopener noreferrer"
+                            title="open project"
+                            style={{ textDecoration: 'underline',textDecorationColor:"red",textDecorationThickness:"2px" }}
                           >
-                            {id.projectId}
+                              {id.projectId}
                           </Link>
-                        </span>
+                        </b>
                       </td>
                       <td className="text-center">{id?.offerName}</td>
-                      <td>{handleStatus(id.status)}</td>
+                      <td className="text-center">{handleStatus(id.status)}</td>
                       <td
                         className="text-center"
                         data-bs-toggle="tooltip"
                         data-bs-placement="top"
                         key={id.id}
                         id={index}
-                        // title={`${id.prdMessageSetupAt || ""}`}
                       >
                         <span>
                           {SetupButton({
@@ -577,8 +830,17 @@ const notify = (message, type = null) => {
                             index: id.id,
                             isDisabled:
                               id.isSetRequired === "N" ||
-                              id.status === "Cancelled" || id.status === "Blocked" || (env=== "PRD" ?  !applicativeCodeDetailsPRD?.apCode : !applicativeCodeDetailsUAT?.apCode),
-                            isMessageSetupSuccess: loadingMessageSetupRows[index] === "Done" || env==="PRD" ? id.prdMessageSetupAt : id.uatMessageSetupAt})}
+                              id.status === "Cancelled" ||
+                              id.status === "Blocked" ||
+                              (env === "PRD"
+                                ? !applicativeCodeDetailsPRD?.apCode
+                                : !applicativeCodeDetailsUAT?.apCode),
+                            isMessageSetupSuccess:
+                              loadingMessageSetupRows[index] === "Done" ||
+                              env === "PRD"
+                                ? id.prdMessageSetupAt
+                                : id.uatMessageSetupAt,
+                          })}
                         </span>
                       </td>
                       {/* grouping button */}
@@ -591,24 +853,33 @@ const notify = (message, type = null) => {
                         // title={`${id.prdCustomerGroupingAt || ""}`}
                       >
                         <span className="">
-                        {
-                        GroupingButton({
-                          label:"Group",
-                          variant:"primary",
-                          index:id.id,
-                          req:{
-                            requestId: id.requestId,
-                            productId: id.productId,
-                            Environment:env,
-                            UserId: userId,
-                            partnerCode: applicativeCodeDetailsPRD?.apCode
-                          },
-                          isDisabled: id.isSetRequired === "N" || id.status === "Blocked" || 
-                          id.status === "Cancelled" || (env === "PRD" && !id.prdMessageSetupAt) || (env==="UAT" && !id.uatMessageSetupAt),
-                          isGroupingSuccess: loadingGroupSetupRows[index] === "Done" || (env==="PRD" ? id.prdPartnerGroupingAt : id.uatPartnerGroupingAt)
-                        })
-                        }
-                       </span>
+                          {GroupingButton({
+                            label: "Group",
+                            variant: "primary",
+                            index: id.id,
+                            req: {
+                              requestId: id.requestId,
+                              productId: id.productId,
+                              Environment: env,
+                              UserId: userId,
+                              partnerCode:
+                                env === "PRD"
+                                  ? applicativeCodeDetailsPRD?.apCode
+                                  : applicativeCodeDetailsUAT?.apCode,
+                            },
+                            isDisabled:
+                              id.isSetRequired === "N" ||
+                              id.status === "Blocked" ||
+                              id.status === "Cancelled" ||
+                              (env === "PRD" && !id.prdMessageSetupAt) ||
+                              (env === "UAT" && !id.uatMessageSetupAt),
+                            isGroupingSuccess:
+                              loadingGroupSetupRows[index] === "Done" ||
+                              (env === "PRD"
+                                ? id.prdPartnerGroupingAt
+                                : id.uatPartnerGroupingAt),
+                          })}
+                        </span>
                       </td>
                       <td
                         className="text-center"
@@ -617,7 +888,15 @@ const notify = (message, type = null) => {
                         title={`${id.prdPlatformGroupingAt || ""}`}
                       >
                         <span>
-                          {ScopeButton({
+                          
+                          {
+                            loadingScopeSetupRows[id.id] === true ? (
+                          <div>
+                              <SetupLoader /> 
+                          </div>) : loadingScopeSetupRows[id.id] === "Done" ? (
+                            <div><IconChecks color={"green"} />
+                            </div>):
+                          ScopeButton({
                             label: "Scope",
                             varient: "danger",
                             req: {
@@ -629,17 +908,38 @@ const notify = (message, type = null) => {
                             index: id.id,
                             isDisabled:
                               id.isScopeRequired === "N" ||
-                              id.status === "Cancelled" || (env=== "PRD" ?  !cockpitClientDetails?.prdClientId : !cockpitClientDetails?.uatClientId),
-                            isScopeSetupSuccess : loadingScopeSetupRows[index] === "Done" || (env==="PRD" ? id.prdApiRequestedAt : id.uatApiRequestedAt)
-                          })}
+                              id.status === "Cancelled" ||
+                              (env === "PRD"
+                                ? !cockpitClientDetails?.prdClientId
+                                : !cockpitClientDetails?.uatClientId),
+                            isScopeSetupSuccess:
+                              env === "PRD"
+                                ? id.prdscopeCompletedAt
+                                : id.prdscopeCompletedAt,
+                            isScopePending:
+                              loadingScopeSetupRows[index] === "Done" ||
+                              (env === "PRD" && id.prdscopeCompletedAt === ""
+                                ? id.prdscopeRequestAt
+                                : env === "UAT" && id.uatscopeCompletedAt === "" ? id.uatscopeRequestAt :""),
+                          })
+                          }
+                          
                         </span>
                       </td>
                       <td>
                         <span>
                           {NotifyButton({
-                            label: "Notify",
+                            productName: id.productName,
+                            label: "SKIP",
                             variant: "warning",
-                            isDisabled: (env === "PRD" ? id?.prdscopeCompletedAt : id?.uatscopeCompletedAt),
+                            isDisabled: env === "PRD" ? !id?.prdscopeCompletedAt : !id?.uatscopeCompletedAt,
+                            req: {
+                              requestId: id.requestId,
+                              productId: id.productId,
+                              Environment: env,
+                              UserId: userId,
+                            },
+                            index:id.id
                           })}
                         </span>
                       </td>
@@ -657,16 +957,23 @@ const notify = (message, type = null) => {
                             index: id.id,
                             isDisabled:
                               id.isScopeRequired === "N" ||
-                              id.status === "Cancelled" || (env=== "PRD" ?  !cockpitClientDetails?.prdClientId : !cockpitClientDetails?.uatClientId),
-                            isUATSetupSuccess : loadingUatRows[index] === "Done" || (env==="PRD" ? id.prdApiRequestedAt : id.uatApiRequestedAt)
+                              id.status === "Cancelled" ||
+                              (env === "PRD"
+                                ? !cockpitClientDetails?.prdClientId
+                                : !cockpitClientDetails?.uatClientId),
+                            isUATSetupSuccess:
+                              loadingUatRows[index] === "Done" ||
+                              (env === "PRD"
+                                ? id.prdApiRequestedAt
+                                : id.uatApiRequestedAt),
                           })}
                         </td>
                       )}
                       {env === "PRD" && (
                         <td>
                           {
-                          // id.status !== "No setup Required" && (
-                            (id.statusId !== 75) && (
+                            // id.status !== "No setup Required" && (
+                            (id.statusId !== 75 || id.statusId !== 65) && (
                               <Dropdown>
                                 <Dropdown.Toggle
                                   variant="outline"
@@ -701,7 +1008,9 @@ const notify = (message, type = null) => {
                                       <IconCloudLock
                                         size={20}
                                         color={
-                                          hasProjectFullAccess ? "black" : "grey"
+                                          hasProjectFullAccess
+                                            ? "black"
+                                            : "grey"
                                         }
                                       />{" "}
                                       &nbsp;Block
@@ -713,17 +1022,19 @@ const notify = (message, type = null) => {
                                       className="small-width"
                                       disabled={!hasProjectFullAccess}
                                       onClick={() =>
-                                      handleFeatureOption(
-                                        "Unblock",
-                                        id.productId,
-                                        id.requestId
-                                      )
+                                        handleFeatureOption(
+                                          "Unblock",
+                                          id.productId,
+                                          id.requestId
+                                        )
                                       }
                                     >
                                       <IconCloudLockOpen
                                         size={25}
                                         color={
-                                          hasProjectFullAccess ? "black" : "grey"
+                                          hasProjectFullAccess
+                                            ? "black"
+                                            : "grey"
                                         }
                                       />{" "}
                                       &nbsp;Unblock
@@ -733,12 +1044,12 @@ const notify = (message, type = null) => {
                                     href="#"
                                     className="small-width"
                                     disabled={!hasProjectFullAccess}
-                                    onClick={()=>
-                                    handleFeatureOption(
-                                      "cancel",
-                                      id.productId,
-                                      id.requestId
-                                    )
+                                    onClick={() =>
+                                      handleFeatureOption(
+                                        "cancel",
+                                        id.productId,
+                                        id.requestId
+                                      )
                                     }
                                   >
                                     <IconTrash
@@ -751,8 +1062,8 @@ const notify = (message, type = null) => {
                                   </Dropdown.Item>
                                 </Dropdown.Menu>
                               </Dropdown>
-                            // )
-                          )
+                              // )
+                            )
                           }
                         </td>
                       )}

@@ -179,6 +179,14 @@ import {
     UPDATE_ONBOARDING_REQUEST_BEGIN,
     UPDATE_ONBOARDING_REQUEST_SUCCESS,
     UPDATE_ONBOARDING_REQUEST_ERROR,
+
+    GET_REFRESH_PRODUCTS_SCOPE_BEGIN,
+    GET_REFRESH_PRODUCTS_SCOPE_SUCCESS,
+    GET_REFRESH_PRODUCTS_SCOPE_ERROR,
+
+    SKIP_NOTIFY_ONBOARD_PRODUCTS_BEGIN,
+    SKIP_NOTIFY_ONBOARD_PRODUCTS_SUCCESS,
+    SKIP_NOTIFY_ONBOARD_PRODUCTS_ERROR,
 } from "./onBoardingAction"
 
 import serverHost from "../globalContext/appContext";
@@ -268,6 +276,9 @@ export const initialState = {
     isProductBlockLoading: false,
     isProductUnBlockLoading: false,
     isProductCancelLoading: false,
+
+    isRefreshScopeLoading: false,
+    isSkipNotifyLoading: false,
      
 };
 
@@ -299,6 +310,7 @@ const OnBoardingProvider = ({ children }) => {
     const handleOnboardingQueryChange = (action,value)=>{
     console.log("handlePartnerChange value:",value,action)
     if(action.action === "select-option"){
+      
       dispatch({
         type: HANDLE_FILTER_CHANGE,
         payload: { [action.name]: value },
@@ -836,50 +848,100 @@ const OnBoardingProvider = ({ children }) => {
     }
   }
   }
-  const getProductsScope = async(id,env)=>{
-   if(env === "PRD"){
-      try {
-        dispatch({ type: GET_APCODE_PRD_DATA_BEGIN });
-        const response = await axiosInstance.get(
-          onboardingApi.getProductsScopeAPI(id,env)
-        );
-        const data = response.data;
-        console.log("data:",data)
-        dispatch({
-          type: GET_APCODE_PRD_DATA_SUCCESS,
-          payload: {
-            data,
-          },
-      });
-    } catch (error) {
-      if(!error.response){
-        dispatch({type: ERR_NETWORK_SHOW})
-      }else{
-        dispatch({ type: GET_APCODE_PRD_DATA_ERROR });
-      }
-    }
-  }else{
+
+  const getProductsScope = async (body,index) => {
+    console.log("get productsscope context",index)
+    dispatch({ 
+      type: GET_REFRESH_PRODUCTS_SCOPE_BEGIN, 
+      payload: { ...state,scopeRowId: index }
+    });
     try {
-      dispatch({ type: GET_APCODE_UAT_DATA_BEGIN });
-      const response = await axiosInstance.get(
-        onboardingApi.getProductsScopeAPI(id,env)
-      );
-      const data = response.data;
+      const groupOption = await axiosInstance.post(
+        onboardingApi.getProductsScopeAPI(),body
+        // { params: body, crossdomain: true,headers:{'Content-Type':'application/json'}}
+      ); 
+      const productScope = groupOption.data;
+      const formattedDate = new Date().toLocaleDateString('en-GB').replaceAll('/', ' ');
+
+    const scopeCompletedAtKey = body.environment === "PRD" ? 'prdscopeCompletedAt' : 'uatscopeCompletedAt';
+
+    const updatedProductsList = state.onboardingProductsList.map((product) => {
+      if (product.productId === body.productId) {
+        return {
+          ...product,
+          [scopeCompletedAtKey]: productScope?.scopecompleted ?formattedDate: ""
+        };
+      }
+      return product;
+    });
+
       dispatch({
-        type: GET_APCODE_UAT_DATA_SUCCESS,
-        payload: {
-          data,
+        type: GET_REFRESH_PRODUCTS_SCOPE_SUCCESS,
+        payload: { 
+          ...state, 
+          // productScope,
+          // productId: body.productId,
+          scopeCompleted: productScope?.scopecompleted,
+          updatedProductsList: updatedProductsList,
+          scopeRowId: index
         },
       });
     } catch (error) {
-      if(!error.response){
-        dispatch({type: ERR_NETWORK_SHOW})
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
       }else{
-        dispatch({ type: GET_APCODE_UAT_DATA_ERROR });
-      }
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_REFRESH_PRODUCTS_SCOPE_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
     }
   }
-  }
+  };
+
+  const notifySkipOnboardProducts = async (data) => {
+    try {
+      dispatch({
+        type: SKIP_NOTIFY_ONBOARD_PRODUCTS_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.post(
+        onboardingApi.notifySkipOnboardProductsAPI(),
+        data
+      );
+      const responseData = response.data;
+        dispatch({
+          type: SKIP_NOTIFY_ONBOARD_PRODUCTS_SUCCESS,
+          payload: {
+            ...state,
+            data: responseData,
+          },
+        });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 100);
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: SKIP_NOTIFY_ONBOARD_PRODUCTS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(()=>{
+        handleShowAlert();
+      },10)
+    }
+    }
+  };
 
   const getCockpitClientDetails = async (id,env)=>{
     if(env === "PRD"){
@@ -1215,7 +1277,6 @@ const OnBoardingProvider = ({ children }) => {
           onboardingApi.productsMessageSetupAPI(),body
         );
         const data = response.data;
-        console.log("data:",data)
         dispatch({
           type: GET_ONBOARD_MESSAGESETUP_SUCCESS,
           payload: {
@@ -1314,11 +1375,13 @@ const OnBoardingProvider = ({ children }) => {
         );
         const data = response.data;
         console.log("data:",data)
+         const formattedDate = new Date(data.updatedAt).toLocaleDateString('en-GB').replaceAll('/', ' ');
         dispatch({
           type: ONBOARD_PARTNER_SCOPE_SUCCESS,
           payload: {
             data,
-            // parsedDate: parseMessageSetupDate(data?.updatedAt),
+            parsedDate: formattedDate,
+            body:body.req,
             env: env,
             scopeRowId: index
           }})
@@ -2100,6 +2163,7 @@ const contextValue = useMemo(()=>({
 
         getOnboardingReports,
         updateNewOnboardingRequest,
+        notifySkipOnboardProducts,
 
     }),[
         state,
@@ -2160,6 +2224,7 @@ const contextValue = useMemo(()=>({
 
         getOnboardingReports,
         updateNewOnboardingRequest,
+        notifySkipOnboardProducts,
     ]);
 
     

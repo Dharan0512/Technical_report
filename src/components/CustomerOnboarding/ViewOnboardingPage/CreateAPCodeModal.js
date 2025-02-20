@@ -93,7 +93,7 @@ const CreateAPCodeModal = ({onClose, env,data}) => {
 
 const CreateNew = ({env}) => {
   const { viewOnboardingData, isOnboardingDataLoading,createNewAPCode,isCreateApCodeLoading} = useBoardingContext();
-  const { partnerInformation } = viewOnboardingData;
+  const { partnerInformation, requestInformation } = viewOnboardingData;
   const getEnrichmentIdData = {}
   const isLoading= false;
   const customerName="";
@@ -102,10 +102,10 @@ const CreateNew = ({env}) => {
   
 
   const [customerValue, setCustomerValue] = useState(partnerInformation?.partner);
-  const [platformPrefix, setPlatformPrefix] = useState(
-    `${customerValue.split(' ')[0]} ${platformName.split(' ')[0]} APIAPP` 
-  );
-  const [receiverId, setReceiverId] = useState(partnerInformation?.partner.split(' ').join('')?.slice(0,10) || '');
+ const [platformPrefix, setPlatformPrefix] = useState(
+    `${requestInformation?.customerName.toLocaleUpperCase().split(' ')[0]} ${partnerInformation?.partner.split(' ')[0]} APIAPP` 
+  ); 
+  const [receiverId, setReceiverId] = useState(requestInformation?.customerName.toLocaleUpperCase().split(' ').join('')?.slice(0,10) || '');
   const [isSubmitted,setIsSubmitted] = useState(false);
   const partnerValue =
     platformPrefix.length < 29
@@ -144,8 +144,10 @@ const CreateNew = ({env}) => {
 
   useEffect(() => {
     if(isSubmitted){
-      createNewAPCode(formData)
+      console.log("formData",formData)
+      // createNewAPCode(formData)
     }
+    console.log("formData",formData,"platformPrefix",platformPrefix.length,partnerValue,viewOnboardingData)
   }, [formData]);
 
   return (
@@ -175,7 +177,7 @@ const CreateNew = ({env}) => {
             id="applicativePartnerName"
             name="applicativePartnerName"
             value={platformPrefix}
-            onChange={(e) => setPlatformPrefix(e.target.value)}
+            onChange={(e) => setPlatformPrefix(e.target.value.toLocaleUpperCase())}
           />
           <label style={{ color: 'grey' }}>
             <i>APIAPP will be appended to the customer name (max: 35 characters)</i>

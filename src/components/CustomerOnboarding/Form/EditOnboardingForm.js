@@ -50,6 +50,7 @@ const EditOnboardingForm = ({onClose}) => {
     updateNewOnboardingRequest,
     isUpdateOnboardingRequestLoading,
     getOnboardingRequestProductId,
+    getOnboardingInformationById,
     setColor,
 
     cockpitClientDetailsPRD,
@@ -149,7 +150,12 @@ const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitC
   const countryOptions = countryFilterSuggestionsList?.map((id) => {
     return { value: id?.countryCode, label: id?.countryName };
   });
-  const eComROOptions = eComROFilterSuggestionsList?.map((id) => {
+  const defaultCountry = countryOptions?.find(
+  (country) => country.value === requestInformation?.country
+);
+
+const [countryValue, setCountryValue] = useState(defaultCountry);
+const eComROOptions = eComROFilterSuggestionsList?.map((id) => {
     return { value: id?.ro, label: id?.ro, email: id.roApiContactEmail };
   });
   const contactTypeSuggestions = [
@@ -162,7 +168,7 @@ const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitC
   const [cockpitProdName, setCockpitProdName] = useState(cockpitClientDetailsPRD?.clientDetails?.name || "");
   const [cockpitUatName, setCockpitUatName] = useState(cockpitClientDetailsUAT?.clientDetails?.name || "");
   const [eCommerceRO, seteCommerceRO] = useState({value: ecommerceRo?.region, label: ecommerceRo?.label });
-  const [countryValue, setCountryValue] = useState({value: requestInformation?.country,label: requestInformation?.country});
+  // const [countryValue, setCountryValue] = useState({value: requestInformation?.country,label: requestInformation?.country});
   const [statusValue, setStatusValue] = useState({});
   const [categoryValue, setCategoryDropdownValue] = useState({});
   const [expanded, setExpanded] = useState(false);
@@ -615,12 +621,14 @@ const handleOfferSelection = (pack, offer) => {
     if (mandatoryFieldsFilled3) {
       await handleSubmit(e); // Call submit only if all fields are valid
     } else {
-      if(formData?.packages.length < 1){
+      if(false){
         errorNotify("A Package need to selected");
-      }else if(!formData?.packages[0]?.offer){
+      }else if(!formData?.packages[0]?.offer && formData.packages.length > 0){
         errorNotify("A Offer need to selected");
-      }else{
+      }else if(formData?.packages.length > 0 && formData?.packages[0]?.products.length === 0){
         errorNotify("A Product need to selected");
+      }else{
+        await handleSubmit(e);
       }
       return;
     }
@@ -895,7 +903,7 @@ const checkMandatoryFieldsStepTwo = ()=>{
 
 const checkMandatoryFieldStepThree = ()=>{
    const validatePackages = () => {
-    const isValid = formData.packages?.every(pack => 
+    const isValid = formData.packages.length === 0 ? true : formData.packages?.every(pack => 
       pack?.packageName?.trim() !== "" &&
       pack?.offer?.trim() !== "" &&
       pack?.offerComments?.trim() !== "" &&
@@ -910,7 +918,7 @@ const checkMandatoryFieldStepThree = ()=>{
       updateValidation("packages",true)
     }
   }
-  return (formData?.packages.length > 0 && validatePackages())
+  return (validatePackages())
 }
 
 const handleValueChange = (name, newValue, type) => {
@@ -1593,7 +1601,6 @@ const handleContactValueChange = (name, newValue) => {
 //     "roContact": "shg.salxu@cma-cgm.com",
 //     "customerQuota": 500
 // }
-console.log("formData",id,formData);
       await updateNewOnboardingRequest(id,formData);
     }else{
       errorNotify("Mandatory fields are not filled 3");
@@ -1610,10 +1617,8 @@ console.log("formData",id,formData);
   const customStyles = {
     control: (provided, state) => ({
       ...provided,
-      // borderRadius: "none"
       height: "20px",
       color: "#d2d2d2",
-      // backgroundColor: "red",
       borderColor: state.isFocused && "#90b5e2",
       outline: state.isFocused && "0",
       boxShadow:
@@ -1624,12 +1629,13 @@ console.log("formData",id,formData);
       ...provided,
       display: "none",
     }),
-    singleValue: (provided) => ({
+    singleValue: (provided,state) => ({
       ...provided,
       height: "20px", // Adjust the height of the selected value
-      color: "rgb(4, 36, 106)",
+      color:  state.isDisabled ? "#a8a8a8" : "rgb(4, 36, 106)"
       // color: "inherit"
     }),
+    
     menu: (provided) => ({
       ...provided,
       maxHeight: "400px", // Set max height for the dropdown
@@ -1752,6 +1758,9 @@ useEffect(() => {
     if (!isUpdateOnboardingRequestLoading && setColor === "green" ) {
       successNotify("Onboarding Request Updated");
       getOnboardingRequestProductId(id, "PRD");
+      getOnboardingInformationById(id);
+      // loading information
+      
       onClose();
       // reload products to onboard page & comments
     }

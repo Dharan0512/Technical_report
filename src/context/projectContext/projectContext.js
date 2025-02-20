@@ -30,6 +30,8 @@ export const initialState = {
     isProjectListLoading: false,
     // filter list option
     teamListOptions: [],
+    geoScopeListOptions:[],
+    segmentListOptions: [],
     projectProductsFilterList:[],
     projectStatusFilterList:[],
     projectFilterMilestone:[],
@@ -98,6 +100,8 @@ const ProjectProvider = ({children})=>{
         // createCountryListOption,
         // createCarrierListOption,
         createProjectListOption,
+        geoScopeListOption,
+        segmentListOption,
         // createProjectIntegrationTypeList,
         // projectMessageType,
         // projectWeather,
@@ -115,6 +119,8 @@ const ProjectProvider = ({children})=>{
         // axios.get(roadmapProjectListApi.optionCountryList(localhost)),
         // axios.get(roadmapProjectListApi.optionCarrierList(localhost)),
         axiosInstance.get(projectListFilterApi.optionTeamsList()),
+        axiosInstance.get(projectListFilterApi.optionGeoScopesList()),
+        axiosInstance.get(projectListFilterApi.optionSegmentList()),
         // axios.get(roadmapProjectListApi.optionIntegrationTypeList(localhost)),
         // axios.get(roadmapProjectListApi.optionProjectMessageType(localhost)),
         // axios.get(roadmapProjectListApi.optionProjectWeather(localhost))
@@ -132,6 +138,8 @@ const ProjectProvider = ({children})=>{
       // const countryList = createCountryListOption.data;
       // const carrierList = createCarrierListOption.data;
       const teamList = createProjectListOption.data;
+      const geoScopeList = geoScopeListOption.data;
+      const segmentList = segmentListOption.data;
       // const integrationType = createProjectIntegrationTypeList.data;
       // const messageType = projectMessageType.data
       // const weather = projectWeather.data
@@ -155,6 +163,8 @@ const ProjectProvider = ({children})=>{
           // countryList,
           // carrierList,
           teamList,
+          geoScopeList,
+          segmentList,
           // integrationType,
           // messageType,
           // weather

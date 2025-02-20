@@ -171,6 +171,14 @@ import{
   UPDATE_ONBOARDING_REQUEST_SUCCESS,
   UPDATE_ONBOARDING_REQUEST_ERROR,
 
+  GET_REFRESH_PRODUCTS_SCOPE_BEGIN,
+  GET_REFRESH_PRODUCTS_SCOPE_SUCCESS,
+  GET_REFRESH_PRODUCTS_SCOPE_ERROR,
+
+  SKIP_NOTIFY_ONBOARD_PRODUCTS_BEGIN,
+  SKIP_NOTIFY_ONBOARD_PRODUCTS_SUCCESS,
+  SKIP_NOTIFY_ONBOARD_PRODUCTS_ERROR,
+
 } from "./onBoardingAction"
 
 const onBoardingReducer = (state, action) => {
@@ -179,11 +187,10 @@ const onBoardingReducer = (state, action) => {
   if (action.type === HANDLE_FILTER_CHANGE) {
     const key = Object.keys(action.payload);
     let value = '';
-    console.log("handle filter reducer", action.payload, key, value);
     if (action.payload[key].value) {
       value = action.payload[key].value || "";
     } else {
-      value = key.length > 1 && action.payload[key]?.map((id) => id.value).join(",") || action.payload[key].label;
+      value = action.payload[key].length >= 1 && action.payload[key]?.map((id) => id.value).join(",") || action.payload[key].label;
     }
     //   const value = action.payload[key].value
     return {
@@ -463,7 +470,8 @@ const onBoardingReducer = (state, action) => {
        return{
             ...state,
             isNewOnboardingRequestLoading: false,
-            newOnboardingRequestId: action.payload.data.requestId
+            newOnboardingRequestId: action.payload.data.requestId,
+            setColor: "green",
         }
   }
   if(action.type === CREATE_NEW_ONBOARDING_REQUEST_ERROR){
@@ -506,6 +514,7 @@ const onBoardingReducer = (state, action) => {
     }
   }
   if(action.type === GET_APCODE_PRD_DATA_SUCCESS){
+    console.log("action.payload.data",action.payload.data)
     return{
       ...state,
       apCodeDetailsPRDLoading: false,
@@ -653,7 +662,8 @@ const onBoardingReducer = (state, action) => {
       ...state,
       isCockpitClientLoading: false,
       showApCodeAlert: true,
-      alertMsg: [action.payload.successMsg]
+      alertMsg: [action.payload.successMsg],
+      setColor: "green"
     }
   }
 
@@ -903,7 +913,8 @@ const onBoardingReducer = (state, action) => {
     }
    }
    if(action.type === ONBOARD_PARTNER_SCOPE_SUCCESS){
-    const { data, env, scopeRowId} = action.payload;
+    const { data, env, scopeRowId,body,parsedDate} = action.payload;
+    console.log("scope setup data",data,env,body);
     return{
       ...state,
       isOnboardParterScopeLoading: false,
@@ -911,6 +922,17 @@ const onBoardingReducer = (state, action) => {
       ...state.loadingScopeSetupRows,
       [scopeRowId]: "Done", // Reset loading after finalization
     },
+      onboardingProductsList: state.onboardingProductsList.map((item) => {
+      // Find matching product
+      if (item.requestId === body.requestId && item.productId === body.productId) {
+        return {
+          ...item,
+          // Update the appropriate scope request date
+          ...(env === 'PRD' ? { prdscopeRequestAt: parsedDate} : { uatscopeRequestAt: parsedDate }),
+        };
+      }
+      return item;
+    }),
     }
    }
    if(action.type === ONBOARD_PARTNER_SCOPE_ERROR){
@@ -1272,7 +1294,7 @@ const onBoardingReducer = (state, action) => {
           [action.payload.uatRowId]: false, // Reset loading on error
         },
         showApCodeAlert: true,
-        alertMsg: action.payload.errorMessage[0],
+        alertMsg: action.payload.errorMessage,
         setColor: "red"
       }
   }
@@ -1312,6 +1334,68 @@ const onBoardingReducer = (state, action) => {
       ...state,
       isUpdateOnboardingRequestLoading: false,
       alertMsg: action.payload.errorMsg[0],
+      showAlert: true,
+      setColor: "red",
+    }
+  }
+
+  if(action.type === GET_REFRESH_PRODUCTS_SCOPE_BEGIN){
+    console.log("scopeRow",action.payload.scopeRowId)
+    return{
+      ...state,
+      isRefreshScopeLoading: true,
+      loadingScopeSetupRows: {
+          ...state.loadingScopeSetupRows,
+          [action.payload.scopeRowId]: true, // Mark the row as loading
+      },
+    }
+  }
+  if(action.type === GET_REFRESH_PRODUCTS_SCOPE_SUCCESS){
+    console.log("loadingScope",action.payload.updatedProductsList)
+    return{
+      ...state,
+      isRefreshScopeLoading: false,
+      successMsg: ['Product scope updated successfully!'],
+      showAlert: true,
+      setColor: "green",
+      loadingScopeSetupRows: {
+          ...state.loadingScopeSetupRows,
+          [action.payload.scopeRowId]: action.payload.scopeCompleted? "Done":false, // Mark the row as loading
+      },
+      onboardingProductsList: action?.payload?.updatedProductsList,
+    }
+  }
+  if(action.type === GET_REFRESH_PRODUCTS_SCOPE_ERROR){
+    return{
+      ...state,
+      isRefreshScopeLoading: false,
+      loadingScopeSetupRows: {
+          ...state.loadingScopeSetupRows,
+          [action.payload.scopeRowId]: false, // Mark the row as loading
+      },
+    }
+  }
+
+  if(action.type === SKIP_NOTIFY_ONBOARD_PRODUCTS_BEGIN){
+      return{
+        ...state,
+        isSkipNotifyLoading: true,
+      }
+    }
+  if(action.type === SKIP_NOTIFY_ONBOARD_PRODUCTS_SUCCESS){
+    return{
+      ...state,
+      isSkipNotifyLoading: false,
+      alertMsg: ["Onboard Product Notification Skipped"],
+      showAlert: true,
+      setColor: "green",
+    }
+  }
+  if(action.type === SKIP_NOTIFY_ONBOARD_PRODUCTS_ERROR){
+    return{
+      ...state,
+      isSkipNotifyLoading: false,
+      alertMsg: action.payload.errorMsg,
       showAlert: true,
       setColor: "red",
     }

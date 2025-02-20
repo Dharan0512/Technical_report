@@ -47,7 +47,8 @@ const NewOnboardingForm = ({ onClose, isEditForm=false }) => {
     onboardingPackageList,
     createNewOnboardingRequest,
     isNewOnboardingRequestLoading,
-    newOnboardingRequestId
+    newOnboardingRequestId,
+    setColor
   } = useBoardingContext();
   const [stepCount, setStepCount] = useState(0);
   const [formData, setFormData] = useState({userId: getUserId() ,contacts: [], packages: [] });
@@ -1349,13 +1350,13 @@ const handleValueChange = (name, newValue, type) => {
   }
 
   useEffect(() => {
-    if (newOnboardingRequestId) {
+    if (!isNewOnboardingRequestLoading && setColor === "green") {
       successNotify("New Onboarding Request Created");
       onClose();
       // getPlatformDetailsClear();
       navigate(`/v2/b2b-onboarding/show/${newOnboardingRequestId}`);
     }
-  }, [newOnboardingRequestId]);
+  }, [newOnboardingRequestId,isNewOnboardingRequestLoading]);
 
   useEffect(() => {
     getCountryFilterList();

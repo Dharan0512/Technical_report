@@ -212,6 +212,7 @@ const ViewCustomerAPCode = () => {
     }
     // if(!cockpitClientDetails?.prdClientId){
       getCockpitClientDetails(id, "PRD");
+      getCockpitClientDetails(id, "UAT");
     // }
   }, []);
   

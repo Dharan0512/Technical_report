@@ -76,6 +76,7 @@ import { useApiDashboardContext } from "./context/apiDashboardContext/apiDashboa
 import { REDIRECTDOMAIN } from "./context/globalContext/redirectContext";
 import ViewAPIDashboardListPage from "./pages/apiDashboard/ViewAPIDashboardListPage";
 import ViewOnboardingPage from "./pages/customerOnboarding/ViewOnboardingPage";
+import ReportsOnboarding from "./pages/customerOnboarding/ReportsOnboarding";
 const App = () => {
 
   const location = useLocation();
@@ -773,6 +774,18 @@ const App = () => {
                     New Onboarding
                   </NavDropdown.Item>
                   )}
+                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) && (
+                  <NavDropdown.Item
+                    as={Link}
+                    to="/v2/b2b-onboarding/reports"
+                    className={
+                      location.pathname === "/v2/b2b-onboarding/reports" ? "active" : ""
+                    }
+                    target="_top"
+                  >
+                    Onboarding Reports
+                  </NavDropdown.Item>
+                  )}
                 </NavDropdown>
                 )}
                 {/* Customer onboarding modules end */}
@@ -1096,6 +1109,15 @@ const App = () => {
                         element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewOnboardingPage ids={id} />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        exact
+                        path={"/v2/b2b-onboarding/reports"}
+                        element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ReportsOnboarding />
                           </ProtectedRoute>
                         }
                       />

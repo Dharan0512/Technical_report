@@ -68,6 +68,12 @@ export const projectListFilterApi = {
     optionChannelType: ()=>{
         return `/api/projects/channelType`
     },
+    optionGeoScopesList: ()=>{
+        return `/api/projects/geoscopes`
+    },
+    optionSegmentList: ()=>{
+        return `/api/projects/segments`
+    },
     optionCountryList: (host)=>{
         return `${host}/api/projects/countries`
     },

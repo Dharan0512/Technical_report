@@ -16,16 +16,16 @@ const successNotify = (str)=>{toast.success(str,{theme:"colored",autoClose: AUTO
 
 const CockpitClientModal = ({onClose,env}) => {
   const [activeTab, setActiveTab] = useState("1");
-  const {getCockpitClientDetails,showApCodeAlert,alertMsg,getOnboardingInformationById,getAPCodeDetails} = useBoardingContext();
+  const {getCockpitClientDetails,showApCodeAlert,alertMsg,getOnboardingInformationById,getAPCodeDetails,setColor} = useBoardingContext();
   const {id} = useParams();
   const handleTabSelect = (str)=>{
     setActiveTab(str.target.id)
   }
   useEffect(()=>{
-    if(showApCodeAlert && alertMsg[0] !== "Cockpit client created successfully"){
+    if(showApCodeAlert && setColor === "red"){
       errorNotify(alertMsg[0])
     }
-    if(showApCodeAlert && alertMsg[0] === "Cockpit client created successfully"){
+    if(showApCodeAlert && setColor==="green" && alertMsg[0] === "Cockpit client created successfully"){
       getOnboardingInformationById(id); 
       successNotify(alertMsg[0]);
       // getAPCodeDetails(id,env==="UAT"?"UAT":"PRD");

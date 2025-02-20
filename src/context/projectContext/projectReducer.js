@@ -95,6 +95,8 @@ const projectReducer = (state, action)=>{
     //   createFormCountryListOption: action.payload.countryList,
     //   createFormCarrierListOption: action.payload.carrierList,
       teamListOptions: action.payload.teamList,
+      geoScopeListOptions: action.payload.geoScopeList,
+      segmentListOptions: action.payload.segmentList,
     //   createIntegrationTypeList: action.payload.integrationType,
       // projectFilterMessageType: action.payload.messageType,
       // projectFilterWeather: action.payload.weather 

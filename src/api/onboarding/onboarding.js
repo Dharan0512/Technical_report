@@ -60,7 +60,7 @@ export const onboardingApi = {
         return `/api/onboarding/requests/scope`
     },
     getProductsScopeAPI: ()=>{
-        return `/api/onboarding/requests/scope`
+        return `/api/onboarding/requests/products/scopes`
     },
     createGroupPartnersCodeWithMessage: ()=>{
         return `/api/onboarding/grouping/customer`
@@ -115,6 +115,9 @@ export const onboardingApi = {
     },
     getOnboardingReportsAPI: ()=>{
         return `/api/onboarding/reports`
+    },
+    notifySkipOnboardProductsAPI:()=>{
+        return `/api/onboarding/products/notify/skip`
     }
 
 }

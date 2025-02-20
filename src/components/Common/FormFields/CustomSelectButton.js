@@ -5,6 +5,7 @@ import { IconPlayerPauseFilled,IconReportAnalytics,IconX,IconChecks  } from '@ta
 
 /*
   form UI, custom select button api,
+  used in the enrichment reports page
 */ 
 export const CustomSelectButton = ({item, handleChange, name, isDeselect, isSelectAll}) => {
   const [clicked, setClicked] = useState(false);
@@ -56,12 +57,19 @@ export const CustomSelectButton = ({item, handleChange, name, isDeselect, isSele
          onClick={handleClick}
          id={item?.id}
          name={item?.productId}
-        >
+         >
           <small>
-            <span>
+          {/* 
+            <span title={item?.name}>
               {truncateText(item?.name, 15)} 
             </span>
           </small>
+            <small> */}
+          <TooltipWrapper>
+            <span>{truncateText(item?.name, 15)}</span>
+            <Tooltip>{item?.name}</Tooltip>
+          </TooltipWrapper>
+        </small>
           <span>
               {
                 !clicked ?
@@ -80,3 +88,27 @@ const Wrapper = styled.span`
     color: #667382;
   }
 `
+const TooltipWrapper = styled.span`
+  position: relative;
+  display: inline-block;
+
+  &:hover > div {
+    visibility: visible;
+    opacity: 1;
+  }
+`;
+
+const Tooltip = styled.div`
+  visibility: hidden;
+  background-color: black;
+  color: white;
+  text-align: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  position: absolute;
+  bottom: 150%;
+  left: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+`;
