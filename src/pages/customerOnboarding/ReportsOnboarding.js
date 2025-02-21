@@ -10,8 +10,8 @@ const ReportsOnboarding = () => {
     const {getOnboardingReport} = useBoardingContext();
 
     useEffect(()=>{
-      handleDashboardQueryClear()
-      getOnboardingReport({range: "0-49"})
+      // handleDashboardQueryClear()
+      // getOnboardingReport({range: "0-49"})
       window.scrollTo(0, 0);
     },[])
 
