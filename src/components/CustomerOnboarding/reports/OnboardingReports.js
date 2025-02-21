@@ -103,7 +103,7 @@ const OnboardingReports = () => {
         setIsLoading(true)
         const response = await axios.get(
           // "http://localhost:4000/api/apienrichment/reports",
-          `${process.env.REACT_APP_API_URL}api/onboarding/reports`,
+          `${process.env.REACT_APP_API_URL}/api/onboarding/reports`,
           
           {
             responseType: "blob", // Ensure response is treated as a blob
@@ -348,7 +348,6 @@ const handleProductsChange = (type, value, isDelete) => {
     <Row style={{ gap: "20px", width: "65%", marginLeft: "0", display: "flex", justifyContent: "space-between" }}>
       <Col>
         <Select
-          isDisabled={isDisabled}
           options={optionsField}
           components={{ DropdownIndicator: DropdownIndicatorCustoms }}
           placeholder="Select Customer"
@@ -366,7 +365,6 @@ const handleProductsChange = (type, value, isDelete) => {
       </Col>
       <Col>
         <Select
-          isDisabled={isDisabled}
           options={segmentOption}
           components={{ DropdownIndicator: DropdownIndicatorCustoms }}
           placeholder="Select Platform"
@@ -385,7 +383,6 @@ const handleProductsChange = (type, value, isDelete) => {
       </Col>
       <Col>
         <Select
-          isDisabled={isDisabled}
           options={geoScopeOption}
           components={{ DropdownIndicator: DropdownIndicatorCustoms }}
           placeholder="Select Geographical Scope"
