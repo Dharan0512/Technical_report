@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Row, Col, Button, Card } from "react-bootstrap";
 import CreateAPCodeModel from "./CreateAPCodeModal";
 import SkeletonLoading from "../../Common/SkeletonLoading";
@@ -10,6 +10,7 @@ import { useParams } from "react-router-dom";
 import CreateAPCodeModal from "./CreateAPCodeModal";
 import CockpitClientModal from "./CockpitClientModal";
 import ViewProductOnboardingTable from "./ViewProductOnboardingTable";
+import { getUserId } from "../../Common/utils/localStorage";
 const ViewCustomerAPCode = () => {
   const [activeTab, setActiveTab] = useState("1");
   const [showProdNiyaButton, setShowProdNiyaButton] = useState(false);
@@ -31,9 +32,13 @@ const ViewCustomerAPCode = () => {
     cockpitDetailsUATLoading,
     cockpitClientDetailsUAT,
     viewOnboardingData,
+    getProductsScope,
+    onboardingProductsList,
   } = useBoardingContext();
 
   const {cockpitClientDetails}=viewOnboardingData;
+   const hasTriggeredScopeRefreshPRD = useRef(false);
+   const hasTriggeredScopeRefreshUAT = useRef(false);
   const renderLoading = () => {
     // if (isLoading || setterLoader) {
     return (
@@ -206,6 +211,45 @@ const ViewCustomerAPCode = () => {
     }
   };
 
+    const handleRefreshScopeAPI = async (env,index) => {
+    const filteredProducts = onboardingProductsList.filter((item) => {
+      const isPRDValid =
+        env === "PRD" &&
+        item.isScopeRequired === "Y" &&
+        !item.prdscopeCompletedAt &&
+        item.prdscopeRequestAt;
+      const isUATValid =
+        env === "UAT" &&
+        item.isScopeRequired === "Y" &&
+        !item.uatscopeCompletedAt &&
+        item.uatscopeRequestAt;
+      return isPRDValid || isUATValid;
+    });
+    console.log("filteredProducts",filteredProducts);
+
+    if (filteredProducts.length === 0) {
+      // console.warn("⚠️ No valid products found for scope update.");
+
+      return;
+    }
+
+    try {
+      const promises = filteredProducts.map((product) =>
+        getProductsScope({
+          requestId: product.requestId,
+          productId: product.productId,
+          environment: env,
+          userId: getUserId(),
+        },product?.id)
+      );
+
+      await Promise.all(promises);
+      console.log("✅ All requests completed successfully");
+    } catch (error) {
+      console.error("❌ Error during batch API calls:", error);
+    }
+  };
+
   useEffect(() => {
     if(applicativeCodeDetailsPRD?.apCode){
       getAPCodeDetails(id, "PRD");
@@ -215,6 +259,17 @@ const ViewCustomerAPCode = () => {
       getCockpitClientDetails(id, "UAT");
     // }
   }, []);
+
+  useEffect(()=>{
+    if(activeTab === "1" && !hasTriggeredScopeRefreshPRD.current && onboardingProductsList?.length > 0){
+      handleRefreshScopeAPI("PRD");
+      hasTriggeredScopeRefreshPRD.current = true;
+    }
+     if(activeTab === "2" && !hasTriggeredScopeRefreshUAT.current && onboardingProductsList?.length > 0){
+      handleRefreshScopeAPI("UAT");
+      hasTriggeredScopeRefreshUAT.current = true;
+    }
+  },[onboardingProductsList])
   
   return (
     <div>

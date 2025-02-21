@@ -15,6 +15,7 @@ const ProjectGanttChartUI = () => {
   const {
     isListLoading,
   } = useProjectContext();
+
   const handleSelect = (e)=>{
     setSelectedFilter(()=>(e))
     setState(e)

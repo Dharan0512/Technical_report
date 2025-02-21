@@ -912,29 +912,49 @@ const onBoardingReducer = (state, action) => {
       },
     }
    }
-   if(action.type === ONBOARD_PARTNER_SCOPE_SUCCESS){
-    const { data, env, scopeRowId,body,parsedDate} = action.payload;
-    console.log("scope setup data",data,env,body);
-    return{
-      ...state,
-      isOnboardParterScopeLoading: false,
-      loadingScopeSetupRows: {
+  //  if(action.type === ONBOARD_PARTNER_SCOPE_SUCCESS){
+  //   const { data, env, scopeRowId,body,parsedDate,updatedProductsList} = action.payload;
+  //   console.log("scope setup data",data,env,body);
+    
+  //   return{
+  //     ...state,
+  //     isOnboardParterScopeLoading: false,
+  //     onboardingProductsList:updatedProductsList,
+  //     loadingScopeSetupRows: {
+  //     ...state.loadingScopeSetupRows,
+  //     [scopeRowId]: "Done", // Reset loading after finalization
+  //   },
+  //   //   onboardingProductsList: state.onboardingProductsList.map((item) => {
+  //   //   // Find matching product
+  //   //   if (item.requestId === body.requestId && item.productId === body.productId) {
+  //   //     return {
+  //   //       ...item,
+  //   //       // Update the appropriate scope request date
+  //   //       ...(env === 'PRD' ? { prdscopeRequestAt: parsedDate} : { uatscopeRequestAt: parsedDate }),
+  //   //     };
+  //   //   }
+  //   //   return item;
+  //   // }),
+  //   }
+  //  }
+
+   if (action.type === ONBOARD_PARTNER_SCOPE_SUCCESS) {
+  const { data, env, scopeRowId, body, parsedDate, updatedProductsList } = action.payload;
+  
+  const scopeCompletedAtKey = env === "PRD" ? 'prdscopeCompletedAt' : 'uatscopeCompletedAt';
+  const isScopeComplete = updatedProductsList.find(p => p.productId === body.productId)?.[scopeCompletedAtKey];
+  
+  return {
+    ...state,
+    isOnboardParterScopeLoading: false,
+    loadingScopeSetupRows: {
       ...state.loadingScopeSetupRows,
-      [scopeRowId]: "Done", // Reset loading after finalization
+      [scopeRowId]: isScopeComplete ? "Done" : false, // Keep hourglass if incomplete
     },
-      onboardingProductsList: state.onboardingProductsList.map((item) => {
-      // Find matching product
-      if (item.requestId === body.requestId && item.productId === body.productId) {
-        return {
-          ...item,
-          // Update the appropriate scope request date
-          ...(env === 'PRD' ? { prdscopeRequestAt: parsedDate} : { uatscopeRequestAt: parsedDate }),
-        };
-      }
-      return item;
-    }),
-    }
-   }
+    onboardingProductsList: updatedProductsList,
+  };
+}
+
    if(action.type === ONBOARD_PARTNER_SCOPE_ERROR){
     return{
       ...state,
@@ -1283,6 +1303,9 @@ const onBoardingReducer = (state, action) => {
           ...state.loadingUatRows,
           [action.payload.uatRowId]: "Done", // Reset loading on error
         },
+        showApCodeAlert: true,
+        alertMsg: ["UAT Completed Successfully"],
+        setColor: "green"
       }
   }
   if(action.type === PRODUCTS_UAT_COMPLETE_ERROR){
@@ -1326,6 +1349,7 @@ const onBoardingReducer = (state, action) => {
       ...state,
       isUpdateOnboardingRequestLoading: false,
       showAlert: true,
+      alertMsg: ["Onboarding Request Updated Successfully"],
       setColor: "green"
     }
   }
@@ -1351,7 +1375,6 @@ const onBoardingReducer = (state, action) => {
     }
   }
   if(action.type === GET_REFRESH_PRODUCTS_SCOPE_SUCCESS){
-    console.log("loadingScope",action.payload.updatedProductsList)
     return{
       ...state,
       isRefreshScopeLoading: false,
@@ -1383,12 +1406,14 @@ const onBoardingReducer = (state, action) => {
       }
     }
   if(action.type === SKIP_NOTIFY_ONBOARD_PRODUCTS_SUCCESS){
+    console.log("skip notify",action.payload.updatedProductsList)
     return{
       ...state,
       isSkipNotifyLoading: false,
       alertMsg: ["Onboard Product Notification Skipped"],
       showAlert: true,
       setColor: "green",
+      onboardingProductsList: action?.payload?.updatedProductsList
     }
   }
   if(action.type === SKIP_NOTIFY_ONBOARD_PRODUCTS_ERROR){

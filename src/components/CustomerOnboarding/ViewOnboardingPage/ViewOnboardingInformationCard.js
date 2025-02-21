@@ -113,7 +113,7 @@ const ViewOnboardingInformationCard = ({title,loaderCount=10,loaderCountHeight=2
                   handleStatus(requestInformation?.status)
                 }
               />
-              <Description dt={"Country"} dd={requestInformation?.country} />              {/* <Description dt={"LOA Creation Date"} dd={loaCreationDate} /> */}
+              <Description dt={"Country"} flag={requestInformation?.country.toLowerCase()} />              {/* <Description dt={"LOA Creation Date"} dd={loaCreationDate} /> */}
               {/* <Description dt={"Requested Date"} dd={createdAt} /> */}
               {/* <Description dt={"Enrichment Date"} dd={updatedAt} /> */}
             </DescriptonList>

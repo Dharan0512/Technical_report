@@ -98,6 +98,12 @@ const CreateNewCockpitClientCreation = ({env})=>{
     const isLoading= false;
     const {isCockpitClientLoading,createNewCockpitClient,viewOnboardingData,applicativeCodeDetailsPRD,applicativeCodeDetailsUAT} = useBoardingContext();
     const { requestInformation,partnerInformation,contacts,ecommerceRo } = viewOnboardingData;
+
+    const findIsTestNiya = ()=>{
+      const isTest = process.env.REACT_APP_API_URL === "https://niya-uat.cma-cgm.com/" || "http://localhost:4000/" ? true : false
+      return isTest ? `TEST-NIYA-${env} ` : null;
+    }
+
     const paraseContacts = (input)=>{
       const parts = input.match(/(.*) - (.*) \((.*)\)/);
       if (parts) {
@@ -111,7 +117,7 @@ const CreateNewCockpitClientCreation = ({env})=>{
     }
     const [cockpitClientDetails,setCockpitClientDetails] = useState(
       {
-        name:requestInformation?.customerName,
+        name:`${requestInformation?.customerName}`,
         businessProfile: partnerInformation?.category,
         country: requestInformation?.country,
         regionalOffice: ecommerceRo?.region,
@@ -127,7 +133,6 @@ const CreateNewCockpitClientCreation = ({env})=>{
       console.log("e",cockpitClientDetails)
       createNewCockpitClient({requestId: id,environment: env==="UAT"?"UAT":"PRD",userId:String(userId),cockpitClientDetails:cockpitClientDetails})
     }
-
     return(
         <>
         <div className='mx-5 mt-3'>
@@ -135,7 +140,7 @@ const CreateNewCockpitClientCreation = ({env})=>{
         <DescriptonList>
         <Description
           dt={"Client Name"}
-          dd={requestInformation?.customerName}
+          dd={cockpitClientDetails?.name}
         />
         <Description
           dt={"Business Profile"}

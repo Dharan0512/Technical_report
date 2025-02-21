@@ -27,7 +27,6 @@ const OnboardingReports = () => {
   // products
   const {
     teamsList,
-    teamsIdList,
     getEnrichmentTeams,
     isLoading, //teamsLoading
     getEnrichmentReportProduct,
@@ -46,6 +45,7 @@ const OnboardingReports = () => {
   const [isSelectAllTeams,setIsSelectAllTeams] = useState(false);
 
   const [isLoader, setIsLoading] = useState(false);
+    const teamsIdList = teamsList.map(item => item.id).join(","); 
 
   const [formData,setFormData] = useState({
     CustomerName: null,
@@ -205,28 +205,38 @@ const handleAllSelect = (type, value, flag) => {
       }
   };
 const handleProductsChange = (type, value, isDelete) => {
-  setFormData((prevFormData) => {
-    const newFormData = { ...prevFormData };
+  // setFormData((prevFormData) => {
+  //   const newFormData = { ...prevFormData };
 
-    // Ensure we have a string to work with
-    const currentValue = newFormData[type] || "";
+  //   // Ensure we have a string to work with
+  //   const currentValue = newFormData[type] || "";
 
+  //   if (!isDelete && !isDisabled) {
+  //     const updatedValue = currentValue
+  //       .split(",")
+  //       .filter((item) => item !== value.toString())
+  //       .join(",");
+
+  //     // Avoid unnecessary updates
+  //     if (updatedValue === currentValue) return prevFormData;
+
+  //     newFormData[type] = updatedValue;
+  //   } else {
+  //     newFormData[type] = currentValue
+  //       ? `${currentValue},${value}`
+  //       : value.toString();
+  //   }
+
+  //   return newFormData;
+  // });
+      setFormData((prevFormData) => {
+     const newFormData = { ...prevFormData };
     if (!isDelete && !isDisabled) {
-      const updatedValue = currentValue
-        .split(",")
-        .filter((item) => item !== value.toString())
-        .join(",");
-
-      // Avoid unnecessary updates
-      if (updatedValue === currentValue) return prevFormData;
-
-      newFormData[type] = updatedValue;
+      newFormData[type] = newFormData[type].split(",").filter((item) => item !== value.toString()).join(",");
     } else {
-      newFormData[type] = currentValue
-        ? `${currentValue},${value}`
-        : value.toString();
+      newFormData[type] = newFormData[type] ? `${newFormData[type]},${value}` : value;
+      // setIsDisabled(!isDisabled)
     }
-
     return newFormData;
   });
 };
@@ -267,8 +277,8 @@ const handleProductsChange = (type, value, isDelete) => {
           </Button>
             :
           <Button variant="danger" 
-          onClick={()=>handleDeSelect("Products",null,0)}
-          disabled>De-Select</Button>
+          onClick={()=>handleDeSelect("Products",false,0)}
+          >De-Select</Button>
         }
       </Col>
     </Row>
@@ -302,7 +312,7 @@ const handleProductsChange = (type, value, isDelete) => {
           <Button variant="danger" 
           onClick={()=>handleDeSelect("Team",null,2)}
           style={{height: '2rem'}}
-          disabled>De-Select</Button>
+          >De-Select</Button>
         }
       </Col>
     </Row>
@@ -323,19 +333,19 @@ const handleProductsChange = (type, value, isDelete) => {
     </Row>
       <Row>
         <TitleHeader title={"PARTNER DETAILS "} />
-         <Row style={{ gap: "20px", width: "50%", marginLeft: "10px" }}>
-        <Col>
+         <Row style={{ gap: "20px", width: "65%", marginLeft: "0", display: "flex", justifyContent: "space-between" }}>
+        <Col style={{ display: "flex", flexDirection: "column" }}>
             <label htmlFor="CustomerName">Customer</label>
         </Col>
-        <Col>
+        <Col style={{ display: "flex", flexDirection: "column" }}>
             <label htmlFor="PlatformName">Segment</label>
         </Col>
-        <Col>
+        <Col style={{ display: "flex", flexDirection: "column" }}>
             <label htmlFor="GeographicalScope">Geographical Scope</label>
         </Col>
       </Row>
     </Row>
-    <Row style={{gap:"20px",width:"50%",marginLeft:"10px"}}>
+    <Row style={{ gap: "20px", width: "65%", marginLeft: "0", display: "flex", justifyContent: "space-between" }}>
       <Col>
         <Select
           isDisabled={isDisabled}

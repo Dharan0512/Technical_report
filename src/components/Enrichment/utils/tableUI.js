@@ -106,10 +106,46 @@ const handleStatus = (data) => {
         </>
       );
       break;
+    case "Uat Setup Completed":
+      return (
+        <>
+          <span class="status status-limegreen">
+            <small>{data}</small>
+          </span>
+        </>
+      );
+      break;
+    case "UAT Setup Completed":
+      return (
+        <>
+          <span class="status status-limegreen">
+            <small>{data}</small>
+          </span>
+        </>
+      );
+      break;
+    case "Uat Completed":
+      return (
+        <>
+          <span class="status status-green">
+            <small>{data}</small>
+          </span>
+        </>
+      );
+      break;
     case "Prod Setup In Progress":
       return (
         <>
           <span class="status status-yellow">
+            <small>{data}</small>
+          </span>
+        </>
+      );
+      break;
+    case "Prod Setup Completed":
+      return (
+        <>
+          <span class="status status-green">
             <small>{data}</small>
           </span>
         </>

@@ -32,6 +32,7 @@ import NotifyEmailAttachment from "./NotifyEmailAttachment";
 import CustomModal from "../../Common/Modal/CustomModal";
 import ModalHeader from "../../Common/Modal/ModalHeader";
 import CustomModalBody from "../../Common/Modal/CustomModalBody";
+import styled from "styled-components";
 const ViewProductOnboardingTable = ({ title, env }) => {
   const {
     isRequestedProductsLoading,
@@ -216,7 +217,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
         <>
           {isMessageSetupSuccess ||
           loadingMessageSetupRows[index] === "Done" ? (
-            <IconChecks color={"green"} />
+            <IconChecks color={isDisabled ? "grey":"green"} />
           ) : loadingMessageSetupRows[index] === true ? (
             <div>
               <SetupLoader />
@@ -286,7 +287,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                 requestId: req?.requestId,
                 environment: env,
               },
-              isDisabled: false,
+              isDisabled: isDisabled,
             })}
           </>
         ) : loadingGroupSetupRows[index] === true ? (
@@ -323,14 +324,13 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       const handleScopeButtonClick = () => {
         onboardingPartnerScope({ req }, index, env);
       };
-      console.log("isScopeSetupSuccess", isScopeSetupSuccess ? true : false);
       return (
         <>
-          {isScopePending || loadingScopeSetupRows[index] === "Done" ? (
-            <IconHourglass size={22} color="orange" />
+          {loadingScopeSetupRows[index] === "Done" || isScopePending ? (
+            <IconHourglass size={22} color={isDisabled?"grey":"orange"} />
           ) : isScopeSetupSuccess ? (
-            <IconChecks color={"green"} />
-          ) : loadingScopeSetupRows[index] === true ? (
+            <IconChecks color={isDisabled?"grey":"green"} />
+          ) : (isDisabled === false && loadingScopeSetupRows[index] === true) ? (
             <div>
               <SetupLoader />
             </div>
@@ -371,9 +371,11 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       return (
         <>
           {isNotifySuccess ? (
-            <IconChecks />
+            <div className="text-center">
+              <IconChecks color="green"/>
+            </div>
           ) : loader ? (
-            <div>
+            <div className="text-center">
               <SetupLoader />
             </div>
           ) : (
@@ -390,8 +392,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           )}
         </>
       );
-    },
-    []
+    }
   );
 
   const UATButton = useCallback(
@@ -483,7 +484,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     console.log("filteredProducts",filteredProducts);
 
     if (filteredProducts.length === 0) {
-      console.warn("⚠️ No valid products found for scope update.");
+      // console.warn("⚠️ No valid products found for scope update.");
+
       return;
     }
 
@@ -544,14 +546,14 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   useEffect(() => {
     getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
     hasTriggeredScopeRefresh.current = false;
-  }, [env,id]);
+  }, [env]);
 
-  useEffect(()=>{
-    if(onboardingProductsList?.length > 0 && !hasTriggeredScopeRefresh.current){
-      handleRefreshScopeAPI(env)
-      hasTriggeredScopeRefresh.current = true;
-    }
-  },[onboardingProductsList])
+  // useEffect(()=>{
+  //   if(onboardingProductsList?.length > 0 && !hasTriggeredScopeRefresh.current){
+  //     handleRefreshScopeAPI(env)
+  //     hasTriggeredScopeRefresh.current = true;
+  //   }
+  // },[onboardingProductsList])
   return (
     <>
       {blockModal && (
@@ -797,15 +799,16 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                       </td>
                       <td className="text-center">
                         <b>
+                          <CustomLink>
                           <Link
                             to={`https://${REDIRECTDOMAIN}/projects/show/${id.projectId}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             title="open project"
-                            style={{ textDecoration: 'underline',textDecorationColor:"red",textDecorationThickness:"2px" }}
                           >
                               {id.projectId}
                           </Link>
+                          </CustomLink>
                         </b>
                       </td>
                       <td className="text-center">{id?.offerName}</td>
@@ -890,7 +893,9 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                         <span>
                           
                           {
-                            loadingScopeSetupRows[id.id] === true ? (
+                            ((id.isScopeRequired === "N" ||
+                            ![65,75].includes(id.statusId)) && 
+                            loadingScopeSetupRows[id.id] === true) ? (
                           <div>
                               <SetupLoader /> 
                           </div>) : loadingScopeSetupRows[id.id] === "Done" ? (
@@ -909,18 +914,29 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                             isDisabled:
                               id.isScopeRequired === "N" ||
                               id.status === "Cancelled" ||
+                              id.status === "Blocked" ||
                               (env === "PRD"
                                 ? !cockpitClientDetails?.prdClientId
                                 : !cockpitClientDetails?.uatClientId),
                             isScopeSetupSuccess:
                               env === "PRD"
-                                ? id.prdscopeCompletedAt
-                                : id.prdscopeCompletedAt,
+                                ? id?.prdscopeRequestAt && id?.prdscopeCompletedAt
+                                : id?.uatscopeRequestAt && id?.uatscopeCompletedAt,
                             isScopePending:
-                              loadingScopeSetupRows[index] === "Done" ||
-                              (env === "PRD" && id.prdscopeCompletedAt === ""
-                                ? id.prdscopeRequestAt
-                                : env === "UAT" && id.uatscopeCompletedAt === "" ? id.uatscopeRequestAt :""),
+                              (env === "PRD" ? !id?.prdscopeCompletedAt &&
+                                id?.prdscopeRequestAt
+                                : !id?.uatscopeCompletedAt && id?.uatscopeRequestAt) 
+                              
+// isScopeSetupSuccess:
+  // env === "PRD"
+    // ? id.prdscopeRequestAt && id.prdscopeCompletedAt
+    // : id.uatscopeRequestAt && id.uatscopeCompletedAt,
+
+// isScopePending:
+  // loadingScopeSetupRows[index] !== "Done" || // Keep hourglass while loading
+  // (env === "PRD"
+    // ? id.prdscopeRequestAt && !id.prdscopeCompletedAt
+    // : id.uatscopeRequestAt && !id.uatscopeCompletedAt),
                           })
                           }
                           
@@ -932,13 +948,20 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                             productName: id.productName,
                             label: "SKIP",
                             variant: "warning",
-                            isDisabled: env === "PRD" ? !id?.prdscopeCompletedAt : !id?.uatscopeCompletedAt,
                             req: {
                               requestId: id.requestId,
                               productId: id.productId,
                               Environment: env,
                               UserId: userId,
                             },
+                            isNotifySuccess:(env === "PRD"
+                                ? id.prdNotificationSkippedAt
+                                : id.uatNotificationSkippedAt),
+                            isDisabled:
+                            //  id.isScopeRequired === "N" ||
+                              id.status === "Cancelled" ||
+                              id.status === "Blocked" ||
+                             (env === "PRD" ? !id?.prdscopeCompletedAt : !id?.uatscopeCompletedAt),
                             index:id.id
                           })}
                         </span>
@@ -955,25 +978,32 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                               UserId: userId,
                             },
                             index: id.id,
-                            isDisabled:
+                            isDisabled: 
                               id.isScopeRequired === "N" ||
                               id.status === "Cancelled" ||
-                              (env === "PRD"
-                                ? !cockpitClientDetails?.prdClientId
-                                : !cockpitClientDetails?.uatClientId),
+                              id.status === "Blocked" || 
+                              // (env === "PRD"
+                                // ? !cockpitClientDetails?.prdClientId
+                                // : !cockpitClientDetails?.uatClientId)
+                                 (env === "PRD"
+                                ? !id.prdNotificationSkippedAt
+                                : !id.uatNotificationSkippedAt 
+                              ),
                             isUATSetupSuccess:
                               loadingUatRows[index] === "Done" ||
                               (env === "PRD"
-                                ? id.prdApiRequestedAt
-                                : id.uatApiRequestedAt),
+                                ? id.prdCompletedAt 
+                                : id.uatCompletedAt 
+                              ),
                           })}
                         </td>
                       )}
                       {env === "PRD" && (
                         <td>
                           {
-                            // id.status !== "No setup Required" && (
-                            (id.statusId !== 75 || id.statusId !== 65) && (
+                            // 65 - go live
+                            // 75 - cancelled
+                            (![65,75].includes(id.statusId)) && (
                               <Dropdown>
                                 <Dropdown.Toggle
                                   variant="outline"
@@ -1078,5 +1108,20 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     </>
   );
 };
+
+const CustomLink = styled.span`
+  text-decoration: none; /* Remove default underline */
+  position: relative; /* Enable absolute positioning for pseudo-element */
+
+  &:hover::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px; /* Adjust to move the underline lower */
+    width: 100%;
+    height: 2px; /* Thickness of the underline */
+    background-color: red; /* Underline color */
+  }
+`;
 
 export default ViewProductOnboardingTable;

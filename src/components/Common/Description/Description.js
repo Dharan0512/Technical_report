@@ -22,6 +22,7 @@ const Description = ({
   square = false,
   status,
   cIcon,
+  prefix = false,
 }) => {
   const { isPartnerLoading, carrierIcon, roadmapInformation } = useRoadmapContext();
   return (
@@ -105,18 +106,13 @@ const Description = ({
                     <span>
                     <FontAwesomeIcon icon={faGlobe} size="lg" />
                   </span>
-                    ):
+                    )
+                    :
                     <div className="d-flex flex-row">
-
-                    <span className={`flag flag-sm flag-country-${roadmapInformation.region.toLowerCase()}`}></span>
-                    {/* <span className={`flag flag-sm flag-country-br`}></span> */}
-                    <span className="mt-1">&nbsp;&nbsp;{`${flag.split(0, 2)}`}</span>
+                      <span className={`flag flag-sm flag-country-${flag.toLowerCase()}`}></span>
+                      <span className="mt-1">&nbsp;&nbsp;{`${flag.toUpperCase().split(0, 2)}`}</span>
                     </div>
                 ) : null}
-                {/* {flag !== "WWW" ?(
-                    <span className={`flag flag-sm flag-country-${roadmapInformation.region.toLowerCase()}`}/>
-                  ): null
-                } */}
                 {!success && !warning && !(dd === "GLOBAL") ? <span className="mt-1">{dd}</span> : null}
                 {status ? (
                   <span className={`status status-${status[0]}`}>

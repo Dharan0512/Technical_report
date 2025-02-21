@@ -8,6 +8,7 @@ import DatePicker from 'react-date-picker';
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext';
 import InputTypeFilter from '../../components/Common/Filters/InputTypeFilter';
 import { getUserId } from '../../components/Common/utils/localStorage';
+import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 
 const CustomerOnboarding = () => {
   const {displayAllOnboardingRequest,
@@ -23,11 +24,17 @@ const CustomerOnboarding = () => {
         countryFilterSuggestionsList,
         eComROFilterSuggestionsList,
         onboardingStatusFilterSuggestionsList,
-        onboardingFilterQuery
+        onboardingFilterQuery,
       } = useBoardingContext();
+
+  const {
+    teamsList,
+    getEnrichmentTeams,
+  } = useEnrichmentContext();
 
   // const {    handleDashboardQueryClear } = useDashboardContext()
 
+  const teamsIdFilterOptions = teamsList.map(item => {return {value: item.id,label: item.name}}); 
   const partnerFilterOptions = onboardingPartnerFilterSuggestionsList?.map((id)=>{return {value:id?.partnerCode || "", label:id.name}})
   const partnerTypeFilterOptions = partnerTypeFilterSuggestionsList?.map((id)=>{return {value:id.id,label:id.name}})
   const countryFilterOptions = countryFilterSuggestionsList?.map((id)=>{return {value:id.countryCode, label:id.countryName}});
@@ -58,6 +65,7 @@ const CustomerOnboarding = () => {
     const [activeSelectOption,setActiveOption] = useState([])
     
     
+  const [teamSelectOption,setTeamSelectOption] = useState([])
   const [partnerSelectOption,setPartnerSelectOption] = useState([])
   const [partnerTypeSelectOption,setPartnerTypeSelectOption] = useState([])
   const [countrySelectOption, setCountrySelectOption] = useState([])
@@ -72,9 +80,17 @@ const CustomerOnboarding = () => {
   // const lastDayofNextYear = getNextDate(null, "NextYearOfLastDay");
 
   const handleFilterChange = (value, action)=>{
-    handleOnboardingQueryChange(action, value);
+    console.log("value",value,action);
+    if(action.name === "PartnerName" && action.action === 'select-option' || action.action === "remove-value"){
+      handleOnboardingQueryChange(action, {label:value.label, value:value.label});
+    }else{
+      handleOnboardingQueryChange(action, value);
+    }
     if(action.action === 'select-option' || action.action === "remove-value"){
       switch(action.name){
+        case "Team":
+          setTeamSelectOption(value)
+          return;
         case "PartnerName":
           setPartnerSelectOption(value)
           return;
@@ -96,6 +112,8 @@ const CustomerOnboarding = () => {
       }
     }else if(action.action=== "clear"){
        switch(action.name){
+        case "Team":
+          setTeamSelectOption(null)
         case "PartnerName":
           setPartnerSelectOption(null)
           break;
@@ -188,6 +206,8 @@ const CustomerOnboarding = () => {
 
 
   useEffect(()=>{
+    //get team filter from enrichment
+      getEnrichmentTeams()
       getCountryFilterList()
       getEcomROFilterList()
       getOnboardingStatusFilterList()
@@ -206,9 +226,9 @@ const CustomerOnboarding = () => {
               <PartnerFilter
                 placeholder={"Team"} 
                 name={"Team"}
-                filterOptions={partnerTypeFilterOptions}
+                filterOptions={teamsIdFilterOptions}
                 handleFilterChange={handleFilterChange}
-                selectedOption={partnerTypeSelectOption}
+                selectedOption={teamSelectOption}
                 isDropdownIndicator={true}
                 isMulti={true}
                 isSearchable={true}

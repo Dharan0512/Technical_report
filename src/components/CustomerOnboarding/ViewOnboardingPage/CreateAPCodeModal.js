@@ -144,10 +144,8 @@ const CreateNew = ({env}) => {
 
   useEffect(() => {
     if(isSubmitted){
-      console.log("formData",formData)
-      // createNewAPCode(formData)
+      createNewAPCode(formData)
     }
-    console.log("formData",formData,"platformPrefix",platformPrefix.length,partnerValue,viewOnboardingData)
   }, [formData]);
 
   return (

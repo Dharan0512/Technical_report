@@ -172,7 +172,7 @@ const OnboardingTable = () => {
                   {onBoardingHeaderConstant.map((item, index) => {
                     return (
                       <td key={index} className="text-center" style={{ zIndex: 1 }}>
-                        {index === Math.floor(onBoardingHeaderConstant?.length / 2) ? (
+                        {index === Math.floor(4) ? (
                           <div>No Data Found</div>
                         ) : (
                           <div></div>
@@ -191,7 +191,7 @@ const OnboardingTable = () => {
                     <td className='text-center border-end'datatype='text' headers='ID'>{data.id}</td>
                     <td className='text-center border-end'datatype='text' headers='CRM ID'>{data.crmId}</td>
                     <td className='text-center border-end'>{data.partner}</td>
-                    <td className='text-center border-end'>{data.pType}</td>
+                    <td className='text-center border-end'>{data.partnerType}</td>
                     <td className='text-center border-end'>
                      <span className={`flag flag-ssm flag-country-${data.country.toLowerCase()} mx-1`}/>
                         {data.country}

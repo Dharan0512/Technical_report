@@ -243,6 +243,7 @@ const EnrichmentReports = () => {
       ProjectSearchFilter(value, type);
     }
   };
+  
 
   const handleGenerateReport = async ()=>{
       // setIsFileDownload(false)
@@ -501,6 +502,7 @@ const EnrichmentReports = () => {
             // defaultValue={
             //   getCurrentDate()
             // }
+            onClick={(e)=>e.target.showPicker && e.target.showPicker()}
             onChange={(e) => handleObjChange("FromDate", e.target.value)}
             required
             max={getCurrentDate()}
@@ -518,6 +520,7 @@ const EnrichmentReports = () => {
             // defaultValue={
             //   getCurrentDate()
             // }
+            onClick={(e)=>e.target.showPicker && e.target.showPicker()}
             onChange={(e) => handleObjChange("ToDate", e.target.value)}
             required
             max={getCurrentDate()}

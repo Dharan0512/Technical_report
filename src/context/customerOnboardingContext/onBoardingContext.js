@@ -902,7 +902,7 @@ const OnBoardingProvider = ({ children }) => {
   }
   };
 
-  const notifySkipOnboardProducts = async (data) => {
+  const notifySkipOnboardProducts = async (body) => {
     try {
       dispatch({
         type: SKIP_NOTIFY_ONBOARD_PRODUCTS_BEGIN,
@@ -911,14 +911,27 @@ const OnBoardingProvider = ({ children }) => {
 
       const response = await axiosInstance.post(
         onboardingApi.notifySkipOnboardProductsAPI(),
-        data
+        body
       );
+      const notifySuccedAtKey = body.environment === "PRD" ? 'prdNotificationSkippedAt' : 'uatNotificationSkippedAt';
+      const formattedDate = new Date().toLocaleDateString('en-GB').replaceAll('/', ' ');
+      const updatedProductsList = state.onboardingProductsList.map((product) => {
+      if (product.productId === body.productId) {
+        return {
+          ...product,
+          // [scopeCompletedAtKey]: productScope?.scopecompleted ?formattedDate: ""
+          [notifySuccedAtKey]: formattedDate
+        };
+      }
+      return product;
+    });
       const responseData = response.data;
         dispatch({
           type: SKIP_NOTIFY_ONBOARD_PRODUCTS_SUCCESS,
           payload: {
             ...state,
             data: responseData,
+            updatedProductsList: updatedProductsList
           },
         });
       setTimeout(() => {
@@ -1374,8 +1387,25 @@ const OnBoardingProvider = ({ children }) => {
           onboardingApi.productsScopeAPI(),body
         );
         const data = response.data;
+//         const data = {
+//     "updatedAt": "2025-02-20T11:04:18.6124486+00:00",
+//     "message": "Scope Requested successfully"
+// };
         console.log("data:",data)
          const formattedDate = new Date(data.updatedAt).toLocaleDateString('en-GB').replaceAll('/', ' ');
+
+    const scopeRequestedAtKey = env === "PRD" ? 'prdscopeRequestAt' : 'uatscopeRequestAt';
+
+    const updatedProductsList = state.onboardingProductsList.map((product) => {
+      if (product.productId === body.req.productId) {
+        return {
+          ...product,
+          [scopeRequestedAtKey]: formattedDate
+        };
+      }
+      return product;
+    });
+
         dispatch({
           type: ONBOARD_PARTNER_SCOPE_SUCCESS,
           payload: {
@@ -1383,7 +1413,8 @@ const OnBoardingProvider = ({ children }) => {
             parsedDate: formattedDate,
             body:body.req,
             env: env,
-            scopeRowId: index
+            scopeRowId: index,
+            updatedProductsList:updatedProductsList
           }})
       setTimeout(() => {
         handleShowAlert();
@@ -1414,6 +1445,81 @@ const OnBoardingProvider = ({ children }) => {
     //       }})
     // }
   }
+
+  const onboardingPartnerScope1 = async (body, index, env) => {
+    console.log("scope", body, index, env);
+    
+    try {
+        dispatch({ 
+            type: ONBOARD_PARTNER_SCOPE_BEGIN,
+            payload: { scopeRowId: index } 
+        });
+
+        // Simulating a delayed API response (1 second)
+        setTimeout(async () => {
+            const mockResponse = {
+                data: {
+                    updatedAt: new Date().toISOString(),
+                    message: "Scope Requested successfully"
+                }
+            };
+
+            console.log("mock data:", mockResponse.data);
+            const formattedDate = new Date(mockResponse.data.updatedAt)
+                .toLocaleDateString('en-GB')
+                .replaceAll('/', ' ');
+
+            const scopeRequestedAtKey = env === "PRD" ? 'prdscopeRequestAt' : 'uatscopeRequestAt';
+
+            const updatedProductsList = state.onboardingProductsList.map((product) => {
+                if (product.productId === body.req.productId) {
+                    return {
+                        ...product,
+                        [scopeRequestedAtKey]: formattedDate
+                    };
+                }
+                return product;
+            });
+
+            dispatch({
+                type: ONBOARD_PARTNER_SCOPE_SUCCESS,
+                payload: {
+                    data: mockResponse.data,
+                    parsedDate: formattedDate,
+                    body: body.req,
+                    env: env,
+                    scopeRowId: index,
+                    updatedProductsList: updatedProductsList
+                }
+            });
+
+            setTimeout(() => {
+                handleShowAlert();
+            }, 1000);
+        }, 1000);
+    } catch (error) {
+        console.log('errors', error);
+        const errorMessage = error.response?.data;
+
+        if (!error.response) {
+            dispatch({ type: ERR_NETWORK });
+        } else {
+            dispatch({
+                type: ONBOARD_PARTNER_SCOPE_ERROR,
+                payload: {
+                    ...state,
+                    errorMessage,
+                    scopeRowId: index
+                }
+            });
+
+            setTimeout(() => {
+                handleShowAlert();
+            }, 100);
+        }
+    }
+};
+
 
   const addOnboardComments = async (data) => {
     try {

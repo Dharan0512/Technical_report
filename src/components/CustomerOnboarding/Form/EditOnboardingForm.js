@@ -51,6 +51,7 @@ const EditOnboardingForm = ({onClose}) => {
     isUpdateOnboardingRequestLoading,
     getOnboardingRequestProductId,
     getOnboardingInformationById,
+    alertMsg,
     setColor,
 
     cockpitClientDetailsPRD,
@@ -1624,6 +1625,7 @@ const handleContactValueChange = (name, newValue) => {
       boxShadow:
         state.isFocused &&
         "0 0 transparent, 0 0 0 0.25rem rgba(32, 107, 196, 0.25)",
+      backgroundColor: state.isDisabled && "#f6F8FB",
     }),
     indicatorSeparator: (provided) => ({
       ...provided,
@@ -1632,7 +1634,7 @@ const handleContactValueChange = (name, newValue) => {
     singleValue: (provided,state) => ({
       ...provided,
       height: "20px", // Adjust the height of the selected value
-      color:  state.isDisabled ? "#a8a8a8" : "rgb(4, 36, 106)"
+      color:  state.isDisabled ? "#838E9B" : "rgb(4, 36, 106)"
       // color: "inherit"
     }),
     
@@ -1755,12 +1757,11 @@ const handleContactValueChange = (name, newValue) => {
   }
 
 useEffect(() => {
-    if (!isUpdateOnboardingRequestLoading && setColor === "green" ) {
-      successNotify("Onboarding Request Updated");
+    if (!isUpdateOnboardingRequestLoading && setColor === "green" && alertMsg[0]=== "Onboarding Request Updated Successfully" ) {
+      successNotify(alertMsg[0]);
       getOnboardingRequestProductId(id, "PRD");
       getOnboardingInformationById(id);
       // loading information
-      
       onClose();
       // reload products to onboard page & comments
     }
