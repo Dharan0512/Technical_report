@@ -10,9 +10,10 @@ import {
 } from "@tabler/icons-react";
 import usePagination from '../../CustomHooks/usePagination';
 import NewOnboardingForm from './Form/NewOnboardingForm';
+import { getUserId } from '../Common/utils/localStorage';
 const OnboardingTable = () => {
   const location = useLocation();
-  const {isOnboardingListLoading,onboardingListData,onboardingListDataCount,displayAllOnboardingRequest} = useBoardingContext(); 
+  const {isOnboardingListLoading,onboardingListData,onboardingListDataCount,displayAllOnboardingRequest,onboardingFilterQuery} = useBoardingContext(); 
   
   // pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -38,7 +39,7 @@ const OnboardingTable = () => {
 
   const fetchDataFromApi = async ({ rangeValue }) => {
     // Replace this with your API endpoint for fetching Gantt chart data
-    displayAllOnboardingRequest({userId:10001}, rangeValue)
+    displayAllOnboardingRequest({...onboardingFilterQuery,userId:getUserId()}, rangeValue)
   };
   // pagination control click
   const handlePageControlClick = (e) => {

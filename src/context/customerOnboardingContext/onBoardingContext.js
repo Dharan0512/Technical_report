@@ -201,7 +201,7 @@ export const initialState = {
     isRequestedProductsLoading: false,
     onboardingProductsList: [],
 
-    onboardingFilterQuery: {},
+    onboardingFilterQuery: {SortBy:'D'},
     isOnboardingListLoading: false,
     onboardingListDataCount: 0,
     onboardingListData: [],
@@ -253,6 +253,7 @@ export const initialState = {
     isOnboardPartnerGrouping: false,
 
     isProductMessageLoading: false,
+    isDeleteOnboardExistingGrouping: false,
     onboardProductMessageList:[],
 
     loadingUatRows: {},
@@ -276,6 +277,8 @@ export const initialState = {
     isProductBlockLoading: false,
     isProductUnBlockLoading: false,
     isProductCancelLoading: false,
+    isProductControlColor: "",
+    isRequestControlColor: "",
 
     isRefreshScopeLoading: false,
     isSkipNotifyLoading: false,
@@ -1986,7 +1989,7 @@ const onboardingProductBlock = async (body)=>{
           handleShowAlert();
           // getOnboardingInformationById(body.requestId);
           getOnboardingRequestProductId(body.requestId, body.environment);
-        }, 1000);
+        }, 100);
       }
     } catch (error) {
          if(!error.response){
@@ -2000,7 +2003,7 @@ const onboardingProductBlock = async (body)=>{
       });
       setTimeout(() => {
         handleShowAlert();
-      }, 1000);
+      }, 100);
     }
   } 
 }
@@ -2027,7 +2030,7 @@ const onboardingProductUnBlock = async (body)=>{
           handleShowAlert();
           // getOnboardingInformationById(body.requestId);
           getOnboardingRequestProductId(body.requestId, body.environment);
-        }, 1000);
+        }, 100);
       }
     } catch (error) {
          if(!error.response){
@@ -2041,7 +2044,7 @@ const onboardingProductUnBlock = async (body)=>{
       });
       setTimeout(() => {
         handleShowAlert();
-      }, 1000);
+      }, 100);
     }
   } 
 }
@@ -2068,7 +2071,7 @@ const onboardingProductCancel = async (body)=>{
           handleShowAlert();
           getOnboardingInformationById(body.requestId);
           getOnboardingRequestProductId(body.requestId, body.environment);
-        }, 1000);
+        }, 100);
       }
     } catch (error) {
          if(!error.response){
@@ -2082,7 +2085,7 @@ const onboardingProductCancel = async (body)=>{
       });
       setTimeout(() => {
         handleShowAlert();
-      }, 1000);
+      }, 100);
     }
   } 
 }
@@ -2148,7 +2151,7 @@ const onboardingRequestUnBlock = async (body)=>{
         });
         setTimeout(() => {
           handleShowAlert();
-          // getOnboardingInformationById(body.requestId);
+          getOnboardingInformationById(body.requestId);
           getOnboardingRequestProductId(body.requestId, body.environment);
         }, 1000);
       }

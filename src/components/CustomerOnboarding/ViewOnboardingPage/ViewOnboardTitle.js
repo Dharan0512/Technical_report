@@ -9,7 +9,7 @@ import RequestController from '../../Common/RequestController'
 import ReasonModal from '../../Enrichment/ReasonModal'
 
 const ViewOnboardTitle = ({title,id,isOnboardControl}) => {
-  const {viewOnboardingData,getOnboardingAuditLogs,getOnboardingEmailLogs,isLogLoading,setColor,showAlert,isProductBlockLoading,isProductUnBlockLoading,isProductCancelLoading} = useBoardingContext();
+  const {viewOnboardingData,getOnboardingAuditLogs,getOnboardingEmailLogs,isLogLoading,setColor,showAlert,isProductControlColor,isProductBlockLoading,isProductUnBlockLoading,isProductCancelLoading} = useBoardingContext();
 
   const [emailLogModal, setEmailLogModal] = useState(false);
   const [auditLogModal, setAuditLogModal] = useState(false);
@@ -72,8 +72,8 @@ const handleOnHold = ()=>{
         reason={requestInformation?.status === "Blocked" ? "Resume":"Block"} 
         type={requestInformation?.status === "Blocked"?"Resume":"Blocked"} 
         isOnboardModule={true}
-        loader={isProductBlockLoading}
-        loaderSetColor={setColor}
+        loader={isProductBlockLoading || isProductUnBlockLoading}
+        loaderSetColor={isProductControlColor}
         loaderShowAlert={showAlert}
         ids={{reqId:id,prodId:""}}
       />
@@ -85,7 +85,7 @@ const handleOnHold = ()=>{
         type={"CancelRequest"}
         isOnboardModule={true}
         loader={isProductCancelLoading}
-        loaderSetColor={setColor}
+        loaderSetColor={isProductControlColor}
         loaderShowAlert={showAlert}
         ids={{reqId:id,prodId:""}}
         />
@@ -98,7 +98,7 @@ const handleOnHold = ()=>{
         type={"deleteEnrichmentRequeset"}
         isOnboardModule={true}
         loader={isProductUnBlockLoading}
-        loaderSetColor={setColor}
+        loaderSetColor={isProductControlColor}
         loaderShowAlert={showAlert}
         ids={{reqId:id,prodId:""}}
       />

@@ -301,10 +301,9 @@ const onBoardingReducer = (state, action) => {
         console.log("onboarding list data:",action.payload.data.data)
         return{
            ...state,
-           isOnboardingListLoading: false,
            onboardingListData:action.payload.data.data,
-           onboardingListDataCount:action.payload.data.count
-
+           onboardingListDataCount:action.payload.data.count,
+           isOnboardingListLoading: false,
         }
     }
     if(action.type === GET_ONBOARDING_LIST_ERROR){
@@ -685,6 +684,7 @@ const onBoardingReducer = (state, action) => {
       setColor: "",
       showApCodeAlert: false,
       showOnboardCommentAlert: false,
+      isProductControlColor: ""
     }
   }
 
@@ -727,8 +727,8 @@ const onBoardingReducer = (state, action) => {
   if(action.type === GET_REQUESTED_PRODUCTS_DATA_SUCCESS){
     return{
       ...state,
+      onboardingProductsList: action.payload.data,
       isRequestedProductsLoading: false,
-      onboardingProductsList: action.payload.data
     }
   }
 
@@ -1086,12 +1086,14 @@ const onBoardingReducer = (state, action) => {
     return{
       ...state,
       isProductMessageLoading: true,
+      isDeleteOnboardExistingGrouping: true
     }
   }
   if(action.type === DELETE_EXISTING_GROUPED_PARTNERS_SUCCESS){
     return{
       ...state,
       isProductMessageLoading: false,
+      isDeleteOnboardExistingGrouping: false,
     showAlert: true,
     isPlatformGroupLoading: false,
     alertMsg: ["Grouped partner deleted successfully"],
@@ -1102,6 +1104,7 @@ const onBoardingReducer = (state, action) => {
     return{
       ...state,
       isProductMessageLoading: false,
+      isDeleteOnboardExistingGrouping: false,
     }
   }
 
@@ -1223,7 +1226,7 @@ const onBoardingReducer = (state, action) => {
       isProductBlockLoading: false,
       alertMsg: action.payload.successMsg,
       showAlert: true,
-      setColor: "green",
+      isProductControlColor: "green",
     }
   }
   if(action.type === ONBOARD_PRODUCTS_BLOCK_ERROR){
@@ -1232,32 +1235,32 @@ const onBoardingReducer = (state, action) => {
       isProductBlockLoading: false,
       alertMsg: action.payload.errorMsg[0],
       showAlert: true,
-      setColor: "red",
+      isProductControlColor: "red",
     }
   }
 
   if(action.type === ONBOARD_PRODUCTS_UNBLOCK_BEGIN){
       return{
         ...state,
-        isProductBlockLoading: true, 
+        isProductUnBlockLoading: true, 
       }
   }
   if(action.type === ONBOARD_PRODUCTS_UNBLOCK_SUCCESS){
     return{
       ...state,
-      isProductBlockLoading: false,
       alertMsg: action.payload.successMsg,
       showAlert: true,
-      setColor: "green",
+      isProductControlColor: "green",
+      isProductUnBlockLoading: false,
     }
   }
   if(action.type === ONBOARD_PRODUCTS_UNBLOCK_ERROR){
     return{
       ...state,
-      isProductBlockLoading: false,
       alertMsg: action.payload.errorMsg[0],
       showAlert: true,
-      setColor: "red",
+      isProductControlColor: "red",
+      isProductUnBlockLoading: false,
     }
   }
 
@@ -1274,7 +1277,7 @@ const onBoardingReducer = (state, action) => {
       isProductCancelLoading: false,
       alertMsg: "Onboard Product Cancelled",
       showAlert: true,
-      setColor: "green",
+      isProductControlColor: "green",
     }
   }
   if(action.type === ONBOARD_PRODUCTS_CANCEL_ERROR){
@@ -1283,7 +1286,7 @@ const onBoardingReducer = (state, action) => {
       isProductCancelLoading: false,
       alertMsg: action.payload.errorMsg[0],
       showAlert: true,
-      setColor: "red",
+      isProductControlColor: "red",
     }
   }
 

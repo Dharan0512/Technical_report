@@ -21,7 +21,7 @@ const ViewOnboardingPage = ({ids}) => {
     getOnboardingInformationById(id);
     // if(!applicativeCodeDetailsPRD?.apCode){
       getAPCodeDetails(id,"PRD");
-      // getOnboardingRequestProductId(id, "PRD");
+      getOnboardingRequestProductId(id, "PRD");
   },[])
 
   useEffect(()=>{

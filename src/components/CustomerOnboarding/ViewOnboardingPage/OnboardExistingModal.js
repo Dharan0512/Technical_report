@@ -40,9 +40,6 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
     isOnboardPartnerGrouping
   } = useBoardingContext(); 
   const {id} = useParams();
-  const selectedValue = onboardProductMessageList
-    .map((item) => item.message)
-    .join(",");
   
     // handle query
   const [productId,setProductId] = useState(req?.productId);
@@ -51,7 +48,7 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
 
   const [isPlatformGroupModal,setPlatformGroupModal] = useState(false)
 
-  const [selectedValues, setSelectedValues] = useState(selectedValue);
+  const [selectedValues, setSelectedValues] = useState([]);
   const [formData, setFormData] = useState({ textarea: "" });
   const [range,setRange] = useState("0-7");
   const [messageProduct,setMessageProduct] = useState(0);
@@ -192,6 +189,10 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
           environment: req?.environment,
     })
   }
+  const handleCloseModal = ()=>{
+
+    setPlatformGroupModal(false)
+  }
 
   const handlePageControlClick = (e) => {
     const switcher = e.target.className;
@@ -239,6 +240,13 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
     }
   },[isPlatformGroupLoading,isPlatformMessageLoading])
 
+  useEffect(() => {
+  const selectedValue = onboardProductMessageList
+    .map((item) => item.message)
+    .join(",");
+    console.log("selected Values",selectedValue)
+  setSelectedValues(selectedValue);
+}, [onboardProductMessageList])
   
   return (
     <>
@@ -246,7 +254,7 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
     isPlatformGroupModal && 
     <OnboardPartnerSearch
       itemsPerPage={7}
-      onClose={()=>setPlatformGroupModal(false)}
+      onClose={()=>handleCloseModal()}
       req={{...req,userId: getUserId()}}
       isOnboarding={true}
     />
@@ -457,28 +465,33 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
               <div>
                 <h5>Message</h5>
               </div>
-              {isProductMessageLoading ? 
-              <SkeletonLoading count={1} height={1} baseColor={'grey'}/>
-              :
+              <CheckboxWrapper>
+
+              {
+              // isProductMessageLoading ? 
+              // <SkeletonLoading count={1} height={1} baseColor={'grey'}/>
+              // :
               onboardProductMessageList?.map((id,index) => {
                 return (
-                  <h4 key={index} className='d-flex align-items-center mb-2'>
+                  <h4 key={id.message} className='d-flex align-items-center mb-2'>
                     <input
                       type="checkbox"
                       className="form-input"
                       key={id?.message}
                       value={id?.message}
-                      id={index}
+                      id={`checkbox-${index}`}
+                      // id={index}
                       size={25}
-                      defaultChecked={selectedValues.includes(id?.message)}
+                      checked={selectedValues.includes(id?.message)}
                       onChange={handleCheckboxChange}
                     />
-                    <label className='ms-2' htmlFor={index}>
+                    <label className='ms-2' htmlFor={`checkbox-${index}`}>
                       {id?.message}
                     </label>
                   </h4>
                 );
               })}
+              </CheckboxWrapper>
               <div>
                 {/* <span>Search partner code</span>
                 <span>
@@ -508,6 +521,7 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
                 variant='primary'
                 key={1}
                 name="add-partners"
+                disabled={selectedValues?.length < 1 || isOnboardPartnerGrouping}
                 >
                 <span className='px-2'>Add Partners</span>
                   {isOnboardPartnerGrouping && <Spinner animation="border" /> }
@@ -536,5 +550,36 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
     </>
   )
 }
+const CheckboxWrapper = styled.label`
+  display: flex;
+  align-items: center;
+  cursor: pointer;
 
+  input {
+    appearance: none; /* Remove default styling */
+    width: 18px;
+    height: 18px;
+    border: 2px solid #007bff; /* Blue border */
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    margin-right: 8px;
+    
+    &:checked {
+      background-color: #007bff; /* Blue background */
+      border-color: #007bff;
+    }
+
+    &:checked::after {
+      content: "✔";
+      color: white;
+      font-size: 14px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+  }
+`;
 export default OnboardExistingModal

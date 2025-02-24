@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Row, Col, Button, Card } from "react-bootstrap";
+import { Row, Col, Button, Card,Table } from "react-bootstrap";
+import TableHead from "../../Common/Tables/TableHead";
 import CreateAPCodeModel from "./CreateAPCodeModal";
 import SkeletonLoading from "../../Common/SkeletonLoading";
 import { IconSquareRoundedPlusFilled } from "@tabler/icons-react";
@@ -11,6 +12,9 @@ import CreateAPCodeModal from "./CreateAPCodeModal";
 import CockpitClientModal from "./CockpitClientModal";
 import ViewProductOnboardingTable from "./ViewProductOnboardingTable";
 import { getUserId } from "../../Common/utils/localStorage";
+import CustomModal from "../../Common/Modal/CustomModal";
+import CustomModalTitle from "../../Common/Modal/CustomModalTitle";
+import CustomModalBody from "../../Common/Modal/CustomModalBody";
 const ViewCustomerAPCode = () => {
   const [activeTab, setActiveTab] = useState("1");
   const [showProdNiyaButton, setShowProdNiyaButton] = useState(false);
@@ -36,9 +40,11 @@ const ViewCustomerAPCode = () => {
     onboardingProductsList,
   } = useBoardingContext();
 
-  const {cockpitClientDetails}=viewOnboardingData;
-   const hasTriggeredScopeRefreshPRD = useRef(false);
-   const hasTriggeredScopeRefreshUAT = useRef(false);
+  const { cockpitClientDetails, partnerInformation } = viewOnboardingData;
+  const [cockpitModalPrd, setCockpitPrdModal] = useState(false);
+  const [cockpitModalUat, setCockpitUatModal] = useState(false);
+  const hasTriggeredScopeRefreshPRD = useRef(false);
+  const hasTriggeredScopeRefreshUAT = useRef(false);
   const renderLoading = () => {
     // if (isLoading || setterLoader) {
     return (
@@ -53,6 +59,12 @@ const ViewCustomerAPCode = () => {
         />
       </div>
     );
+  };
+  const handleCockpitModalPRD = () => {
+    setCockpitPrdModal((prev) => !prev);
+  };
+  const handleCockpitModalUAT = () => {
+    setCockpitUatModal((prev) => !prev);
   };
 
   const renderButton = (setModelOpen, isCockpit = false) => {
@@ -90,7 +102,7 @@ const ViewCustomerAPCode = () => {
         />
         <Description
           dt={"AP Created/Updated Date"}
-          dd={applicativeCodeDetailsPRD?.createdAt}
+          dd={reverseDate(applicativeCodeDetailsPRD?.createdAt.split("T")[0])}
         />
       </DescriptonList>
     ) : apCodeDetailsPRDLoading ? (
@@ -98,37 +110,118 @@ const ViewCustomerAPCode = () => {
     ) : null;
   };
 
-
   const renderPRDCockpitAPCodeDescription = () => {
     // if (!isInfo) {
     //   return null;
     // }
     // console.log("render cockpit",cockpitClientDetailsPRD?.clientDetails)
-    const {clientDetails} = cockpitClientDetailsPRD;
-    const {name, status }= clientDetails ? clientDetails : {};
+    const { clientDetails } = cockpitClientDetailsPRD;
+    const { name, status } = clientDetails ? clientDetails : {};
 
     return cockpitClientDetailsPRD?.clientDetails ? (
       <DescriptonList>
-        <Description dt={"Name"} dd={name} />
+        {/* <Description dt={"Name"} dd={name} /> */}
+
+        <dt className={`col-${5}`}>{"Name"} :</dt>
+        <dd className={`col-${5}`}>
+          <a
+            href="#"
+            onClick={() => {
+              console.log("set model open true");
+              setCockpitPrdModal(true);
+            }}
+          >
+            {name}
+          </a>
+        </dd>
         {status === "Active" && (
-          <Description dt={"Status"} 
-            status={["green",status]}
-          />
+          <Description dt={"Status"} status={["green", status]} />
         )}
         {status !== "Active" && (
-        <Description dt={"Status"} 
-          status={["red",status]}
-        />
+          <Description dt={"Status"} status={["red", status]} />
         )}
-        
+
         <Description
           dt={"Created At"}
-          dd={cockpitClientDetailsPRD?.clientDetails?.createdAt}
+          dd={reverseDate(cockpitClientDetailsPRD?.clientDetails?.creationDate)}
         />
       </DescriptonList>
     ) : cockpitDetailsPRDLoading ? (
       renderLoading()
     ) : null;
+  };
+
+  const RenderPRDCockpitInfoDescription = (show, onHide) => {
+    const { clientDetails } = cockpitClientDetailsPRD;
+    const {
+      name,
+      status,
+      applicativePartnerCode,
+      businessPartnerCode,
+      contacts,
+      authorizedApis,
+    } = clientDetails ? clientDetails : {};
+    <CustomModal
+      show={show}
+      onHide={onHide}
+      style={{ margin: "auto 0" }}
+      centered
+      className="modal-lg"
+    >
+      <CustomModalTitle title="Cockpit Client Details" redirectFun={onHide} />
+      <CustomModalBody>
+        <div className="row">
+          <div className="col-md-6">
+            <table className="table table-borderless">
+              <tbody>
+                {/* <DescriptionList> */}
+                {/* <Description dt="Client Name" dd={name || "-"} /> */}
+                {/* <Description dt="Business Profile" dd={businessProfile || "-"} /> */}
+                {/* <Description dt="Country" dd={country || "-"} /> */}
+                {/* <Description dt="Status" dd={status || "-"} /> */}
+                {/* <Description dt="Quota Request" dd={quotaRequest || "-"} /> */}
+                {/* </DescriptionList> */}
+              </tbody>
+            </table>
+          </div>
+          <div className="col-md-6">
+            <table className="table table-borderless">
+              <tbody>
+                {/* <DescriptionList> */}
+                {/* <Description dt="Regional Office" dd={regionalOffice || "-"} /> */}
+                {/* <Description dt="Business Partner Code" dd={businessPartnerCode || "-"} /> */}
+                {/* <Description dt="Applicative Partner Code" dd={applicativePartnerCode || "-"} /> */}
+                {/* <Description dt="Creation Date" dd={creationDate || "-"} /> */}
+                {/* </DescriptionList> */}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-md-6">
+            <h5>Contact Details</h5>
+            <table className="table table-borderless">
+              <tbody>
+                {/* <DescriptionList> */}
+                {contacts.length > 0 ? (
+                  contacts.map((contact, index) => (
+                    <React.Fragment key={index}>
+                      {/* <Description dt="Type" dd={contact.type || "-"} /> */}
+                      {/* <Description dt="Name" dd={contact.name || "-"} /> */}
+                      {/* <Description dt="Email" dd={contact.email || "-"} /> */}
+                    </React.Fragment>
+                  ))
+                ) : (
+                  <Description dt="No Contacts Available" dd="-" />
+                )}
+                {/* </DescriptionList> */}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </CustomModalBody>
+    </CustomModal>;
   };
 
   const renderUATNiyaAPCodeDescription = () => {
@@ -148,7 +241,8 @@ const ViewCustomerAPCode = () => {
         />
         <Description
           dt={"AP CREATED/UPDATE DATE"}
-          dd={applicativeCodeDetailsUAT?.updatedAt}
+          // dd={applicativeCodeDetailsUAT?.updatedAt}
+          dd={reverseDate(applicativeCodeDetailsUAT?.createdAt.split("T")[0])}
         />
       </DescriptonList>
     ) : apCodeDetailsUATLoading ? (
@@ -159,27 +253,35 @@ const ViewCustomerAPCode = () => {
   const renderUATCockpitAPCodeDescription = () => {
     return cockpitClientDetailsUAT?.clientDetails ? (
       <DescriptonList>
-        <Description
+        {/* <Description
           dt={"Name"}
           dd={cockpitClientDetailsUAT?.clientDetails?.name}
-        />
+        /> */}
+        <dt className={`col-${5}`}>{"Name"} :</dt>
+        <dd className={`col-${5}`}>
+          <a href="#" onClick={() => setCockpitUatModal(true)}>
+            {cockpitClientDetailsUAT?.clientDetails?.name}
+          </a>
+        </dd>
         {/* <Description
           dt={"Status"}
           status={["red",cockpitClientDetailsUAT?.clientDetails?.status]}
         /> */}
         {cockpitClientDetailsUAT?.clientDetails?.status === "Active" && (
-          <Description dt={"Status"} 
-            status={["green",cockpitClientDetailsUAT?.clientDetails?.status]}
+          <Description
+            dt={"Status"}
+            status={["green", cockpitClientDetailsUAT?.clientDetails?.status]}
           />
         )}
         {cockpitClientDetailsUAT?.clientDetails?.status !== "Active" && (
-        <Description dt={"Status"} 
-          status={["red",cockpitClientDetailsUAT?.clientDetails?.status]}
-        />
+          <Description
+            dt={"Status"}
+            status={["red", cockpitClientDetailsUAT?.clientDetails?.status]}
+          />
         )}
         <Description
           dt={"Created At"}
-          dd={cockpitClientDetailsUAT?.clientDetails?.createdAt}
+          dd={reverseDate(cockpitClientDetailsUAT?.clientDetails?.creationDate)}
         />
       </DescriptonList>
     ) : cockpitDetailsUATLoading ? (
@@ -188,30 +290,30 @@ const ViewCustomerAPCode = () => {
   };
 
   const handleTabSelect = (e) => {
-    const targetId = e.target.id
+    const targetId = e.target.id;
     setActiveTab(targetId);
-    if( activeTab !== targetId){
+    if (activeTab !== targetId) {
       if (targetId === "1") {
-        if(!applicativeCodeDetailsPRD?.apCode){
+        if (!applicativeCodeDetailsPRD?.apCode) {
           getAPCodeDetails(id, "PRD");
         }
-        if(!cockpitClientDetailsPRD?.clientDetails?.name){
+        if (!cockpitClientDetailsPRD?.clientDetails?.name) {
           getCockpitClientDetails(id, "PRD");
         }
-    } else if (targetId === "2") {
-        if(!applicativeCodeDetailsUAT?.apCode){
+      } else if (targetId === "2") {
+        if (!applicativeCodeDetailsUAT?.apCode) {
           getAPCodeDetails(id, "UAT");
         }
-        if(!cockpitClientDetailsUAT?.clientDetails?.name){
+        if (!cockpitClientDetailsUAT?.clientDetails?.name) {
           getCockpitClientDetails(id, "UAT");
         }
-    }
-    }else{
+      }
+    } else {
       return;
     }
   };
 
-    const handleRefreshScopeAPI = async (env,index) => {
+  const handleRefreshScopeAPI = async (env, index) => {
     const filteredProducts = onboardingProductsList.filter((item) => {
       const isPRDValid =
         env === "PRD" &&
@@ -225,7 +327,7 @@ const ViewCustomerAPCode = () => {
         item.uatscopeRequestAt;
       return isPRDValid || isUATValid;
     });
-    console.log("filteredProducts",filteredProducts);
+    console.log("filteredProducts", filteredProducts);
 
     if (filteredProducts.length === 0) {
       // console.warn("⚠️ No valid products found for scope update.");
@@ -235,12 +337,15 @@ const ViewCustomerAPCode = () => {
 
     try {
       const promises = filteredProducts.map((product) =>
-        getProductsScope({
-          requestId: product.requestId,
-          productId: product.productId,
-          environment: env,
-          userId: getUserId(),
-        },product?.id)
+        getProductsScope(
+          {
+            requestId: product.requestId,
+            productId: product.productId,
+            environment: env,
+            userId: getUserId(),
+          },
+          product?.id
+        )
       );
 
       await Promise.all(promises);
@@ -250,193 +355,493 @@ const ViewCustomerAPCode = () => {
     }
   };
 
+  const handleStatusColor = (str) => {
+    let color = "";
+    switch (str) {
+      case "Active":
+        return (color = "green");
+      case "Deactivated":
+        return (color = "red");
+      default:
+        return (color = "grey");
+    }
+  };
+  const clientData = {
+    clientName: "A ONE FREIGHT FORWARDERS INC",
+    businessProfile: "Freight Forwarders",
+    country: "US",
+    status: "Active",
+    regionalOffice: "North America",
+    businessPartnerCode: "0007701577",
+    applicativePartnerCode: "API0000781",
+    creationDate: "2024-12-11",
+    contact: {
+      name: "Britin Bhandari",
+      email: "britin@aoneff.com",
+      role: "Technical",
+    },
+    authorizedApis: [
+      {
+        slNo: 1,
+        apiName: "COMMERCIAL.PRODUCT.V2",
+        activationDate: "2025-01-17",
+        quota: "-",
+      },
+      {
+        slNo: 2,
+        apiName: "REFERENTIAL.GOODS.CODIFICATION.V2",
+        activationDate: "2025-01-17",
+        quota: "-",
+      },
+      {
+        slNo: 3,
+        apiName: "REFERENTIAL.LOCATION.V3",
+        activationDate: "2025-01-17",
+        quota: "-",
+      },
+      {
+        slNo: 4,
+        apiName: "REFERENTIAL.PACKAGING.V2",
+        activationDate: "2025-01-17",
+        quota: "-",
+      },
+      {
+        slNo: 5,
+        apiName: "REFERENTIAL.SHIPPING.COMPANY.V1",
+        activationDate: "2025-01-17",
+        quota: "-",
+      },
+      {
+        slNo: 6,
+        apiName: "SHIPPING.BOOKING.REQUEST.V1",
+        activationDate: "2025-01-17",
+        quota: "-",
+      },
+      {
+        slNo: 7,
+        apiName: "VESSEL.OPERATION.ROUTE.V2",
+        activationDate: "2025-01-17",
+        quota: "-",
+      },
+    ],
+  };
+  function reverseDate(dateStr) {
+    return dateStr.split('-').reverse().join('-');
+}
+
   useEffect(() => {
-    if(applicativeCodeDetailsPRD?.apCode){
+    if (applicativeCodeDetailsPRD?.apCode) {
       getAPCodeDetails(id, "PRD");
     }
     // if(!cockpitClientDetails?.prdClientId){
-      getCockpitClientDetails(id, "PRD");
-      getCockpitClientDetails(id, "UAT");
+    getCockpitClientDetails(id, "PRD");
+    getCockpitClientDetails(id, "UAT");
     // }
   }, []);
 
-  useEffect(()=>{
-    if(activeTab === "1" && !hasTriggeredScopeRefreshPRD.current && onboardingProductsList?.length > 0){
+  useEffect(() => {
+    if (
+      activeTab === "1" &&
+      !hasTriggeredScopeRefreshPRD.current &&
+      onboardingProductsList?.length > 0
+    ) {
       handleRefreshScopeAPI("PRD");
       hasTriggeredScopeRefreshPRD.current = true;
     }
-     if(activeTab === "2" && !hasTriggeredScopeRefreshUAT.current && onboardingProductsList?.length > 0){
+    if (
+      activeTab === "2" &&
+      !hasTriggeredScopeRefreshUAT.current &&
+      onboardingProductsList?.length > 0
+    ) {
       handleRefreshScopeAPI("UAT");
       hasTriggeredScopeRefreshUAT.current = true;
     }
-  },[onboardingProductsList])
-  
-  return (
-    <div>
-      <div className="tab-container ml-2 mr-2">
-        <Row className=" d-flex tabs-header justify-content-center">
-          <Col
-            className="tab-item1 pr-0"
-            id="1"
-            name="1"
-            onClick={(e) => handleTabSelect(e)}
-            style={{ paddingRight: "0px" }}
-          >
-            <Button
-              variant={activeTab === "1" ? "success" : "secondary"}
-              id="1"
-              size="lg"
-              className={
-                activeTab === "1" ? "tabs-header" : "btn-block btn-lg "
-              }
-              style={{ marginLeft: "0" }}
-            >
-              PROD DETAILS
-            </Button>
-          </Col>
-          <Col
-            className="tab-item2"
-            id="2"
-            name="2"
-            onClick={(e) => handleTabSelect(e)}
-            style={{ paddingLeft: "0px" }}
-          >
-            <Button
-              variant={activeTab === "2" ? "success" : "secondary"}
-              id="2"
-              size="lg"
-              className={activeTab === "2" ? "tabs-header" : "btn-block"}
-            >
-              UAT DETAILS
-            </Button>
-          </Col>
-        </Row>
-        {/* */}
-        <div className="d-flex"></div>
-        {/*  */}
-        <div className="tab-content mt-4">
-          <div
-            className={`tab-pane ${activeTab === "1" ? "active" : ""}`}
-            key={"1"}
-          >
-            <Row>
-              <Col>
-                <Card style={{ height: "92%" }}>
-                  <CardTitle title={"APPLICATIVE PARNTER CODE"} env={"PROD"}/>
-                  <Card.Body>
-                    {showProdNiyaButton && (
-                      <CreateAPCodeModel
-                        onClose={() => setShowProdNiyaButton(false)}
-                        env={"PRD"}
-                      />
-                    )}
-                    {/*
-                  {
-                    isInfo && isLoading === false
-                      ? renderDescription()
-                      : isLoading || setterLoader
-                      ? renderLoading()
-                      : renderButton()
-                  } */}
-                 
-                    {renderPRDNiyaAPCodeDescription()
-                      ? renderPRDNiyaAPCodeDescription()
-                      : renderButton(setShowProdNiyaButton)}
-                  </Card.Body>
-                </Card>
-              </Col>
-              <Col>
-                <Card style={{ height: "92%" }}>
-                  <CardTitle title={"API COCKPIT DETAILS"} env={"PROD"}/>
-                  <Card.Body>
-                    {showProdCockpitButton && (
-                      <CockpitClientModal
-                        onClose={() => setShowProdCockpitButton(false)}
-                        env={"PRD"}
-                      />
-                    )}
-                    {/* 
-                  {
-                    isInfo && isLoading === false
-                      ? renderDescription()
-                      : isLoading || setterLoader
-                      ? renderLoading()
-                      : renderButton()
-                  } */}
-                    {renderPRDCockpitAPCodeDescription()
-                      ? renderPRDCockpitAPCodeDescription()
-                      : renderButton(setShowProdCockpitButton, true)}
-                  </Card.Body>
-                </Card>
-              </Col>
-            </Row>
-          </div>
-          {/* UAT TABLE */}
-          <div
-            className={`tab-pane ${activeTab === "2" ? "active" : ""}`}
-            key={"2"}
-          >
-            <Row>
-              <Col>
-                <Card style={{ height: "92%" }}>
-                  <CardTitle title={"APPLICATIVE PARNTER CODE"} env={"UAT"}/>
-                  <Card.Body>
-                    {showUatNiyaButton && (
-                      <CreateAPCodeModal
-                        onClose={() => setShowUatNiyaButton(false)}
-                        env={"UAT"}
-                      />
-                    )}
-                    {/*
-                  {
-                    isInfo && isLoading === false
-                      ? renderDescription()
-                      : isLoading || setterLoader
-                      ? renderLoading()
-                      : renderButton()
-                  } */}
-                    {renderUATNiyaAPCodeDescription()
-                      ? renderUATNiyaAPCodeDescription()
-                      : renderButton(setShowUatNiyaButton)}
-                  </Card.Body>
-                </Card>
-              </Col>
-              <Col>
-                <Card style={{ height: "92%" }}>
-                  <CardTitle title={"API COCKPIT DETAILS"} env={"UAT"}/>
-                  <Card.Body>
-                    {showUatCockpitButton && (
-                      <CockpitClientModal
-                        onClose={() => setShowUatCockpitButton(false)}
-                        env={"UAT"}
-                      />
-                    )}
+  }, [onboardingProductsList]);
 
-                    {renderUATCockpitAPCodeDescription()
-                      ? renderUATCockpitAPCodeDescription()
-                      : renderButton(setShowUatCockpitButton, true)}
-                  </Card.Body>
-                </Card>
-              </Col>
-            </Row>
+  return (
+    <>
+      {cockpitModalPrd && (
+        <CustomModal
+          show
+          onHide={handleCockpitModalPRD}
+          style={{ margin: "auto 0" }}
+          centered
+          className="modal-lg"
+        >
+          <CustomModalTitle
+            title={"Cockpit Client Details"}
+            redirectFun={handleCockpitModalPRD}
+            env={"PROD"}
+          />
+          <CustomModalBody>
+            <div className="row">
+              <div className="col-md-6">
+                <DescriptonList>
+                  <Description
+                    dt={"Client Name"}
+                    dd={cockpitClientDetailsPRD?.clientDetails?.name}
+                  />
+                  <Description
+                    dt={"Business Profile"}
+                    dd={partnerInformation?.category}
+                  />
+                  <Description
+                    dt={"Country"}
+                    dd={cockpitClientDetailsPRD?.clientDetails?.country || "-"}
+                  />
+                  <Description
+                    dt={"Status"}
+                    status={[
+                      handleStatusColor(
+                        cockpitClientDetailsPRD?.clientDetails?.status
+                      ),
+                      cockpitClientDetailsPRD?.clientDetails?.status || "-",
+                    ]}
+                  />
+                </DescriptonList>
+              </div>
+              <div className="col-md-6">
+                <DescriptonList>
+                  <Description
+                    dt={"Regional Office"}
+                    dd={cockpitClientDetailsUAT?.clientDetails?.regionalOffice}
+                  />
+                  <Description
+                    dt={"Business Partner Code"}
+                    dd={
+                      cockpitClientDetailsPRD?.clientDetails
+                        ?.businessPartnerCode || "-"
+                    }
+                  />
+                  <Description
+                    dt={"Applicative Partner Code"}
+                    dd={
+                      cockpitClientDetailsPRD?.clientDetails
+                        ?.applicativePartnerCode
+                    }
+                  />
+                </DescriptonList>
+              </div>
+            </div>
+            <div className="row">
+              <div className="col-md-6">
+                <h4>Contact Details</h4>
+                <DescriptonList>
+                  {cockpitClientDetailsPRD?.clientDetails?.contacts?.map((item, index) => (
+                    <div key={index}>
+                      <dd>
+                      {`${item.name} - ${item.email} - (${item.role})`}
+                      </dd>
+                    </div>
+                  ))}
+                </DescriptonList>
+              </div>
+            </div>
+            <div className="row">
+              <Table className="table-vcenter mt-3">
+                <TableHead
+                  props={["SL.NO", "API NAME", "ACTIVATION DATE"]}
+                  tableType={null}
+                />
+                <tbody>
+                  {cockpitClientDetailsPRD?.clientDetails?.authorizedApis?.map(
+                    (apiItem, index) => (
+                      <React.Fragment key={`platform-${index}`}>
+                        <tr key={`${index}`}>
+                          <td className="text-center">{index + 1}</td>
+                          <td className="text-center">{apiItem?.apiName}</td>
+                          <td className="text-center">
+                            {reverseDate(apiItem?.activationDate)}
+                          </td>
+                        </tr>
+                      </React.Fragment>
+                    )
+                  )}
+                </tbody>
+              </Table>
+            </div>
+          </CustomModalBody>
+        </CustomModal>
+      )}
+      {cockpitModalUat && (
+        <CustomModal
+          show
+          onHide={handleCockpitModalUAT}
+          style={{ margin: "auto 0" }}
+          centered
+          className="modal-lg"
+        >
+          <CustomModalTitle
+            title={"Cockpit Client Details"}
+            redirectFun={handleCockpitModalUAT}
+            env={"UAT"}
+          />
+          <CustomModalBody>
+            <div className="row">
+              <div className="col-md-6">
+                <DescriptonList>
+                  <Description
+                    dt={"Client Name"}
+                    dd={cockpitClientDetailsUAT?.clientDetails?.name}
+                  />
+                  <Description
+                    dt={"Business Profile"}
+                    dd={partnerInformation?.category}
+                  />
+                  <Description
+                    dt={"Country"}
+                    dd={cockpitClientDetailsUAT?.clientDetails?.country || "-"}
+                  />
+                  <Description
+                    dt={"Status"}
+                    status={[
+                      handleStatusColor(
+                        cockpitClientDetailsUAT?.clientDetails?.status
+                      ),
+                      cockpitClientDetailsUAT?.clientDetails?.status || "-",
+                    ]}
+                  />
+                </DescriptonList>
+              </div>
+              <div className="col-md-6">
+                <DescriptonList>
+                  <Description
+                    dt={"Regional Office"}
+                    dd={cockpitClientDetailsUAT?.clientDetails?.regionalOffice}
+                  />
+                  <Description
+                    dt={"Business Partner Code"}
+                    dd={
+                      cockpitClientDetailsUAT?.clientDetails
+                        ?.businessPartnerCode || "-"
+                    }
+                  />
+                  <Description
+                    dt={"Applicative Partner Code"}
+                    dd={
+                      cockpitClientDetailsUAT?.clientDetails
+                        ?.applicativePartnerCode
+                    }
+                  />
+                </DescriptonList>
+              </div>
+            </div>
+            <div className="row">
+              <div className="col-md-6">
+                <h4>Contact Details</h4>
+                <DescriptonList>
+                  {cockpitClientDetailsUAT?.clientDetails?.contacts?.map((item, index) => (
+                    <div key={index}>
+                      <dd>
+                      {`${item.name} - ${item.email} - (${item.role})`}
+                      </dd>
+                    </div>
+                  ))}
+                </DescriptonList>
+              </div>
+            </div>
+            <div className="row">
+              <Table className="table-vcenter mt-3">
+                <TableHead
+                  props={["SL.NO", "API NAME", "ACTIVATION DATE"]}
+                  tableType={null}
+                />
+                <tbody>
+                  {cockpitClientDetailsUAT?.clientDetails?.authorizedApis?.map(
+                    (apiItem, index) => (
+                      <React.Fragment key={`platform-${index}`}>
+                        <tr key={`${index}`}>
+                          <td className="text-center" style={{color: "#182433"}}>{index + 1}</td>
+                          <td className="text-center" style={{color: "#182433"}}>{apiItem?.apiName}</td>
+                          <td className="text-center" style={{color: "#182433"}}>
+                            {reverseDate(apiItem?.activationDate)}
+                          </td>
+                        </tr>
+                      </React.Fragment>
+                    )
+                  )}
+                </tbody>
+              </Table>
+            </div>
+          </CustomModalBody>
+        </CustomModal>
+      )}
+      <div>
+        <div className="tab-container ml-2 mr-2">
+          <Row className=" d-flex tabs-header justify-content-center">
+            <Col
+              className="tab-item1 pr-0"
+              id="1"
+              name="1"
+              onClick={(e) => handleTabSelect(e)}
+              style={{ paddingRight: "0px" }}
+            >
+              <Button
+                variant={activeTab === "1" ? "success" : "secondary"}
+                id="1"
+                size="lg"
+                className={
+                  activeTab === "1" ? "tabs-header" : "btn-block btn-lg "
+                }
+                style={{ marginLeft: "0" }}
+              >
+                PROD DETAILS
+              </Button>
+            </Col>
+            <Col
+              className="tab-item2"
+              id="2"
+              name="2"
+              onClick={(e) => handleTabSelect(e)}
+              style={{ paddingLeft: "0px" }}
+            >
+              <Button
+                variant={activeTab === "2" ? "success" : "secondary"}
+                id="2"
+                size="lg"
+                className={activeTab === "2" ? "tabs-header" : "btn-block"}
+              >
+                UAT DETAILS
+              </Button>
+            </Col>
+          </Row>
+          {/* */}
+          <div className="d-flex"></div>
+          {/*  */}
+          <div className="tab-content mt-4">
+            <div
+              className={`tab-pane ${activeTab === "1" ? "active" : ""}`}
+              key={"1"}
+            >
+              <Row>
+                <Col>
+                  <Card style={{ height: "92%" }}>
+                    <CardTitle
+                      title={"APPLICATIVE PARNTER CODE"}
+                      env={"PROD"}
+                    />
+                    <Card.Body>
+                      {showProdNiyaButton && (
+                        <CreateAPCodeModel
+                          onClose={() => setShowProdNiyaButton(false)}
+                          env={"PRD"}
+                        />
+                      )}
+                      {/*
+                  {
+                    isInfo && isLoading === false
+                      ? renderDescription()
+                      : isLoading || setterLoader
+                      ? renderLoading()
+                      : renderButton()
+                  } */}
+
+                      {renderPRDNiyaAPCodeDescription()
+                        ? renderPRDNiyaAPCodeDescription()
+                        : renderButton(setShowProdNiyaButton)}
+                    </Card.Body>
+                  </Card>
+                </Col>
+                <Col>
+                  <Card style={{ height: "92%" }}>
+                    <CardTitle title={"API COCKPIT DETAILS"} env={"PROD"} />
+                    <Card.Body>
+                      {showProdCockpitButton && (
+                        <CockpitClientModal
+                          onClose={() => setShowProdCockpitButton(false)}
+                          env={"PRD"}
+                        />
+                      )}
+                      {/* 
+                  {
+                    isInfo && isLoading === false
+                      ? renderDescription()
+                      : isLoading || setterLoader
+                      ? renderLoading()
+                      : renderButton()
+                  } */}
+                      {renderPRDCockpitAPCodeDescription()
+                        ? renderPRDCockpitAPCodeDescription()
+                        : renderButton(setShowProdCockpitButton, true)}
+                    </Card.Body>
+                  </Card>
+                </Col>
+              </Row>
+            </div>
+            {/* UAT TABLE */}
+            <div
+              className={`tab-pane ${activeTab === "2" ? "active" : ""}`}
+              key={"2"}
+            >
+              <Row>
+                <Col>
+                  <Card style={{ height: "92%" }}>
+                    <CardTitle title={"APPLICATIVE PARNTER CODE"} env={"UAT"} />
+                    <Card.Body>
+                      {showUatNiyaButton && (
+                        <CreateAPCodeModal
+                          onClose={() => setShowUatNiyaButton(false)}
+                          env={"UAT"}
+                        />
+                      )}
+                      {/*
+                  {
+                    isInfo && isLoading === false
+                      ? renderDescription()
+                      : isLoading || setterLoader
+                      ? renderLoading()
+                      : renderButton()
+                  } */}
+                      {renderUATNiyaAPCodeDescription()
+                        ? renderUATNiyaAPCodeDescription()
+                        : renderButton(setShowUatNiyaButton)}
+                    </Card.Body>
+                  </Card>
+                </Col>
+                <Col>
+                  <Card style={{ height: "92%" }}>
+                    <CardTitle title={"API COCKPIT DETAILS"} env={"UAT"} />
+                    <Card.Body>
+                      {showUatCockpitButton && (
+                        <CockpitClientModal
+                          onClose={() => setShowUatCockpitButton(false)}
+                          env={"UAT"}
+                        />
+                      )}
+
+                      {renderUATCockpitAPCodeDescription()
+                        ? renderUATCockpitAPCodeDescription()
+                        : renderButton(setShowUatCockpitButton, true)}
+                    </Card.Body>
+                  </Card>
+                </Col>
+              </Row>
+            </div>
           </div>
-        </div>
-        <div>
-          <ViewProductOnboardingTable title={"Products to onboard"} env={activeTab === "1" ? "PRD": "UAT"}/>
+          <div>
+            <ViewProductOnboardingTable
+              title={"Products to onboard"}
+              env={activeTab === "1" ? "PRD" : "UAT"}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
-const CardTitle = ({title,env})=>{
-  return(
-  <Card.Title className="d-flex justify-content-between modal-head">
-    <h3 className="titles">{title}</h3>
-    <div className="d-flex flex-end">
-    <div className={`status ${env==="UAT" ? "status-red":"status-green"}`}>{env}</div>
-    </div>
-  </Card.Title>
-   )
-}
+const CardTitle = ({ title, env }) => {
+  return (
+    <Card.Title className="d-flex justify-content-between modal-head">
+      <h3 className="titles">{title}</h3>
+      <div className="d-flex flex-end">
+        <div
+          className={`status ${env === "UAT" ? "status-red" : "status-green"}`}
+        >
+          {env}
+        </div>
+      </div>
+    </Card.Title>
+  );
+};
 export default ViewCustomerAPCode;

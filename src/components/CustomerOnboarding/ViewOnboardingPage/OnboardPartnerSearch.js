@@ -16,6 +16,7 @@ import { useBoardingContext } from "../../../context/customerOnboardingContext/o
 import { useParams } from "react-router-dom";
 import { getUserId } from "../../Common/utils/localStorage";
 import GroupingTextarea from "../../Common/TextArea/GroupingTextarea";
+import styled from "styled-components";
 // import { getUserId } from "../Common/utils/localStorage";
 
 const AUTOCLOSE = 3000;
@@ -34,6 +35,7 @@ const OnboardPartnerSearch = ({ itemsPerPage, onClose, req,isOnboarding=false })
     alertMsg,
     setColor,
     getOnboardExistingPartnersList,
+    
   } = useBoardingContext();
 
     // State management
@@ -42,6 +44,8 @@ const OnboardPartnerSearch = ({ itemsPerPage, onClose, req,isOnboarding=false })
   const [partnerData, setPartnerData] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(laraPartnerIsNext);
+
+  const [messageListSelectedValue,setSelectedValue] = useState("")
 
   const [filterType, setFilterType] = useState(null);
   const [selectAllCheckbox,setSelectAllCheckbox] = useState("")
@@ -92,18 +96,30 @@ const notifySuccess = (str) => {
   };
 
   // Handle product group search
-  const handleProductGroupSearch = async (searchTerm) => {
+  const handleProductGroupSearch = async (searchTerm,searchValue) => {
     try {
       setLoading(true);
 
       const queryParams = new URLSearchParams({
         page: currentPage,
         pageSize,
-        searchTerm
+        Message:searchTerm,
+        userId:getUserId(),
+        environment: req?.environment,
+        requestId: req?.requestId,
+        searchBy: searchValue || ""
       });
 
       // getSearchPartnerDetails({...req,searchBy:searchBy,partnerName,country,uoCode},range)
-      getSearchPartnerDetails(queryParams,range)
+        getOnboardExistingPartnersList(
+        {
+          partnerCode: req?.partnerCode,
+          productId: req?.productId,
+          requestId: req?.requestId,
+          environment: req?.environment,
+        },range
+      );
+      // getSearchPartnerDetails(queryParams,range)
       setPartnerData(laraPartnerData);
       setHasNextPage(laraPartnerIsNext);
       // handleSuccess('Product group data fetched successfully');
@@ -193,7 +209,7 @@ const notifySuccess = (str) => {
     if(showAlert && setColor === "red"){
       notifyError(alertMsg)
     }
-    if(showAlert && setColor === "green"){
+    if(isOnboardPartnerGrouping && showAlert && setColor === "green"){
       notifySuccess(alertMsg[0])
       getOnboardExistingPartnersList(
         {
@@ -206,6 +222,14 @@ const notifySuccess = (str) => {
       onClose()
     }
   },[showAlert])
+
+  useEffect(() => {
+    const string = onboardProductMessageList
+    .map((item) => item.message)
+    .join(",");
+    setSelectedValue(string)
+    // console.log("selected Values",selectedValue)
+}, [onboardProductMessageList])
   
   return (
     <Modal show onHide={onClose} fullscreen backdrop="static">
@@ -228,6 +252,7 @@ const notifySuccess = (str) => {
             isOnboardPartnerGrouping={isOnboardPartnerGrouping}
             onboardingPartnerGrouping={onboardingPartnerGrouping}
             onboardProductMessageList={onboardProductMessageList}
+            selectedValue={messageListSelectedValue}
         />
       </Modal.Body>
     </Modal>
@@ -242,7 +267,7 @@ OnboardPartnerSearch.propTypes = {
 };
 
 
-const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productGroupOptionList,api={},payload,loader={} }) => {
+const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productGroupOptionList,api={},payload,loader={},onboardProductMessageList }) => {
   const [selectedPlatformOption, setSelectedPlatformOption] = useState({ value: "PA", label: 'Partner' });
   const [customerValue, setCustomerValue] = useState('');
   const [countryValue, setCountryValue] = useState('');
@@ -250,9 +275,9 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
   const [searchValue, setSearchValue] = useState('');
   const [formData, setFormData] = useState({ textarea: "" });
   const [selectAllCheckbox, setSelectAllCheckbox] = useState(false);
-  const selectedValue = "";
+  // const selectedValue = "";
   // text area
-  const [selectedValues,setSelectedValues] = useState(selectedValue)
+  const [selectedValues,setSelectedValues] = useState([])
 
   const [currentPage, setCurrentPage] = useState(1);
   const [range,setRange] = useState("0-7");
@@ -264,11 +289,22 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
     { value: 3, label: 'Product Group' }
   ];
 
-  const retrieveProductGroupList = productGroupOptionList?.map((id,type)=>{
-    return{
-      id
+  // const retrieveProductGroupList = productGroupOptionList?.map((id,type)=>{
+  //   return{
+  //     id
+  //   }
+  // });
+   const [retrieveProductGroupList,setRetrieveProductGroupList] = useState(productGroupOptionList.map(
+    (value, index) => {
+      // values are changed
+      return {
+        idValue: [value.application, value.message],
+        label: value.name + " (" + value.message + ")",
+        value: value?.message,
+        layer: value.layer
+      };
     }
-  });
+  ))
 
   const headerConstant = ['INPUT', 'Partner Code', 'Partner Name', 'Address', 'City', 'Country'];
 
@@ -417,7 +453,9 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
 
   const handleSearchProductGroup = (e) => {
     if (e.key === 'Enter') {
-      onProductGroupSearch(searchValue);
+      onProductGroupSearch("",searchValue);
+    }else if(e.target.value > 4){
+      onProductGroupSearch("",searchValue);
     }
   };
 
@@ -491,6 +529,21 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
     setSelectAllCheckbox(false);
   };
 
+  useEffect(()=>{
+      const selectedValue = onboardProductMessageList
+    .map((item) => item.message)
+    .join(",");
+  setSelectedValues(selectedValue);
+
+  setRetrieveProductGroupList(prev => 
+  productGroupOptionList.map((value, index) => ({
+    idValue: [value.application, value.message],
+    label: `${value.name} (${value.message})`,
+    value: value?.message,
+    layer: value?.layer
+  }))
+);
+  },[onboardProductMessageList,productGroupOptionList])
   return {
     state: {
       selectedPlatformOption,
@@ -504,6 +557,7 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
       retrieveProductGroupList,
       headerConstant,
       customStyles,
+      selectedValues,
 
       currentPage,
       range
@@ -557,6 +611,7 @@ const PartnerSearch = ({
   isOnboardPartnerGrouping,
   onboardingPartnerGrouping,
   onboardProductMessageList,
+  selectedValue,
   payload,
 }) => {
   const { state, handlers } = usePartnerSearch({
@@ -569,7 +624,8 @@ const PartnerSearch = ({
       retreiveFromProductGroupOption,
       onboardingPartnerGrouping
     },
-    payload
+    payload,
+    onboardProductMessageList
   });
 
     const customStyles = {
@@ -588,6 +644,8 @@ const PartnerSearch = ({
       height: "20px", // Adjust the height of the selected value
     }),
   };
+
+
 
   return (
     <Row>
@@ -655,7 +713,7 @@ const PartnerSearch = ({
                 </label>
                 <Select
                   options={state.retrieveProductGroupList}
-                  onChange={(option) => onProductGroupSearch(option.value)}
+                  onChange={(option) => onProductGroupSearch(option.value,state.searchValue)}
                   styles={state.customStyles}
                   isSearchable={false}
                 />
@@ -795,6 +853,7 @@ const PartnerSearch = ({
                 <h5>Message</h5>
               </div>
               <div className="px-3"></div>
+              <CheckboxWrapper>
               {onboardProductMessageList?.map((id,index) => {
                 return (
                   <h4 key={index} className='d-flex align-items-center mb-2 mr-2'>
@@ -804,7 +863,7 @@ const PartnerSearch = ({
                       key={id.message}
                       value={id.message}
                       size={25}
-                      defaultChecked={state.selectedValues?.includes(id?.message)}
+                      checked={state.selectedValues?.includes(id?.message)}
                       onChange={(e)=>handlers.handleCheckboxChange(e)}
                     />
                     <label className="ms-2" htmlFor={index}>
@@ -813,6 +872,7 @@ const PartnerSearch = ({
                   </h4>
                 );
                 })}
+              </CheckboxWrapper>
             </div>
               <div></div>
               <div className="mt-3">
@@ -838,7 +898,7 @@ const PartnerSearch = ({
                 variant='primary'
                 key={1}
                 name="add-partners"
-                disabled={state.selectedValues?.length>1}
+                disabled={state.selectedValues?.length < 1 || isOnboardPartnerGrouping}
                 >
                 <span className='px-2'>Add Partners</span>
                   { isOnboardPartnerGrouping && 
@@ -866,6 +926,7 @@ const AddPartnerComponent = ({isOnboardPartnerGrouping,onboardProductMessageList
                 <h5>Message</h5>
               </div>
               <div className="px-3"></div>
+              <CheckboxWrapper>
               {onboardProductMessageList?.map((id,index) => {
                 return (
                   <h4 key={index} className='d-flex align-items-center mb-2 mr-2'>
@@ -875,7 +936,7 @@ const AddPartnerComponent = ({isOnboardPartnerGrouping,onboardProductMessageList
                       key={id.message}
                       value={id.message}
                       size={25}
-                      defaultChecked={state.selectedValues?.includes(id?.message)}
+                      checked={state.selectedValues?.includes(id?.message)}
                       onChange={(e)=>handlers.handleCheckboxChange(e)}
                     />
                     <label className="ms-2" htmlFor={index}>
@@ -884,6 +945,7 @@ const AddPartnerComponent = ({isOnboardPartnerGrouping,onboardProductMessageList
                   </h4>
                 );
                 })}
+              </CheckboxWrapper>
             </div>
               <div></div>
               <div className="mt-3">
@@ -922,5 +984,38 @@ const AddPartnerComponent = ({isOnboardPartnerGrouping,onboardProductMessageList
     </>
   )
 }
+
+const CheckboxWrapper = styled.label`
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+
+  input {
+    appearance: none; /* Remove default styling */
+    width: 18px;
+    height: 18px;
+    border: 2px solid #007bff; /* Blue border */
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    margin-right: 8px;
+    
+    &:checked {
+      background-color: #007bff; /* Blue background */
+      border-color: #007bff;
+    }
+
+    &:checked::after {
+      content: "✔";
+      color: white;
+      font-size: 14px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+  }
+`;
 
 export default OnboardPartnerSearch;

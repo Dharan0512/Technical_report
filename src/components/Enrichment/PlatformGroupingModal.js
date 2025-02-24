@@ -7,8 +7,6 @@ import ReactPaginate from "react-paginate";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import { useBoardingContext } from "../../context/customerOnboardingContext/onBoardingContext";
 import { toast } from "react-toastify";
-import { DropdownIndicatorCustoms } from "../../utils/reactSelectCustoms";
-import useHandleObjChange from "../../CustomHooks/useHandleObjChange";
 import PropTypes from "prop-types";
 import usePagination from "../../CustomHooks/usePagination";
 import { ModalClose } from "./utils/modalClose";

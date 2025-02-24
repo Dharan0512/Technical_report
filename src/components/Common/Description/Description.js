@@ -11,6 +11,7 @@ const Description = ({
   dt,
   dd,
   link,
+  url,
   icon = null,
   colsize = 5,
   desc,
@@ -120,7 +121,7 @@ const Description = ({
                   </span>
                 ) : null}
                 {link ? (
-                  <a href="https://localhost:40000/projects/partners/show/200184">
+                  <a href={url}>
                     {link}
                   </a>
                 ) : null}

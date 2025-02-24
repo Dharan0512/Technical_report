@@ -92,7 +92,10 @@ const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitC
           applicativePartnerCodeUat: "",
         customerQuota: 500, // Assuming customer quota as a numeric field
         userId: getUserId(), // Assuming userId can also be nullable
-        contacts:parseContacts(contacts), 
+        // contacts:contacts ? parseContacts(contacts) : [],
+        contacts: contacts ? parseContacts(contacts): [{contactType:"Technical",
+          contactName:"",contactEmail:""
+        }],
         packages: [],
     })
     const [tempPackage,setTempPackage] = useState([
@@ -459,7 +462,7 @@ const handleOfferSelection = (pack, offer) => {
   return 0;
 };
 
-  const handleSelectDeSelectPackage = (packageId, product) => {
+  const handleSelectDeSelectPackage = (packageId, product,isALreadyExistedPackage) => {
     // console.log("handle select deselect", index, selectAll, product);
     // if (selectAll[index]) {
       // setIsSelectAll((prev) => ({ ...prev, [index]: false }));
@@ -469,23 +472,24 @@ const handleOfferSelection = (pack, offer) => {
         ...prev,
         [packageId]: !prev[packageId], // Set this index to false
       }));
-      handleSelectAll(!isSelectAll[packageId], product);
+      handleSelectAll(!isSelectAll[packageId], product,isALreadyExistedPackage);
     // }
   };
 
 
   // Handle Select All / Deselect All
-  const handleSelectAll = (selectAll, product) => {
-    console.log("selectAll product:",product)
+  const handleSelectAllOld = (selectAll, product,isALreadyExistedPackage) => {
 
     if (selectAll) {
+      
       // Select all product IDs
       const allProductIds = product?.products.map((product) => product.id);
+ 
       setSelectedProducts((prev) => [...prev, ...allProductIds]);
       // console.log("select...",allProductIds);
 
       handleValueChange(
-      "products",
+      "allproducts",
       {
         value: "",
         label: "products",
@@ -501,6 +505,7 @@ const handleOfferSelection = (pack, offer) => {
       setSelectedProducts((prev) =>
         prev.filter((id) => !deselectedProductIds.includes(id))
       );
+      console.log("deSelectedProductIds",deselectedProductIds,product);
       handleValueChange(
         "products",
         {value:"",label:"products",package:product,product:product.products},
@@ -509,6 +514,37 @@ const handleOfferSelection = (pack, offer) => {
       // console.log("deselect...",deselectedProductIds);
     }
   };
+  const handleSelectAll = (selectAll, product, isAlreadyExistedPackage) => {
+  const allProductIds = product?.products.map((item) => item.id);
+  if (selectAll) {
+    // Add all product IDs to selected products
+    setSelectedProducts((prev) => [...new Set([...prev, ...allProductIds])]);
+    const filteredProducts = product?.products.filter(
+  (product) => !onboardingProductsList.some((onboard) => onboard.productId === product.id)
+);
+    handleValueChange(
+      "allProducts",
+      {
+        value: allProductIds, // Send all selected product IDs
+        label: "products",
+        package: product,
+        product: filteredProducts,
+        isAlreadyExistedPackage: isAlreadyExistedPackage,
+      },
+      { action: "select-option", name: "products" }
+    );
+  } else {
+    // Remove all selected products related to this package
+    setSelectedProducts((prev) => prev.filter((id) => !allProductIds.includes(id)));
+
+
+    setFormData((prevFormData) => ({
+    ...prevFormData,
+    packages: prevFormData.packages.filter(pkg => pkg.id !== product.packageId)
+}));
+  }
+};
+
 
   let totalCountPROD = cockpitPartnerDetailsPRODList?.clientDetails?.length || 1;
   let totalCountUAT = cockpitPartnerDetailsUATList?.clientDetails?.length || 1;
@@ -692,6 +728,7 @@ const handleOfferSelection = (pack, offer) => {
 
 const addProductsToPackage = (formData, packageName, newProducts,setFormData,isAlreadyExistedPackage) => {
   console.log("isALreadyExistedPackage",isAlreadyExistedPackage)
+  console.log("isALreadyExisting","packageName",packageName,"newProducts", newProducts,"setFormData",setFormData,"isAlready",isAlreadyExistedPackage)
 
   if(isAlreadyExistedPackage === false){
   const packageIndex = formData?.packages?.findIndex(
@@ -773,6 +810,65 @@ const addProductsToPackage = (formData, packageName, newProducts,setFormData,isA
   console.log("packageIndex:", packageIndex,tempPackage);
   }
 };
+
+const addAllProductsToPackage = (formData, packageName, newProducts, setFormData, isAlreadyExistedPackage) => {
+  console.log("Adding products to package:", packageName, newProducts);
+
+  if (!isAlreadyExistedPackage) {
+    const packageIndex = formData?.packages?.findIndex((pkg) => pkg.packageName === packageName);
+
+    if (packageIndex !== -1) {
+      const currentProducts = formData?.packages[packageIndex]?.products || [];
+      const newUniqueProducts = Array.isArray(newProducts)
+        ? newProducts.filter((newProduct) => !currentProducts.some((product) => product.id === newProduct.id))
+        : currentProducts.some((product) => product.id === newProducts.id)
+        ? []
+        : [newProducts];
+
+      const updatedPackages = formData?.packages?.map((pkg, index) =>
+        index === packageIndex
+          ? {
+              ...pkg,
+              products: [...currentProducts, ...newUniqueProducts],
+            }
+          : pkg
+      );
+
+      setFormData({ ...formData, packages: updatedPackages });
+    } else {
+      console.warn(`Package ${packageName} not found.`);
+    }
+  } else {
+    const packageFormIndex = formData?.packages?.findIndex((pkg) => pkg.packageName === packageName);
+    
+    if (packageFormIndex !== -1) {
+      return addProductsToPackage(formData, packageName, newProducts, setFormData, false);
+    }
+
+    const tempIndex = tempPackage?.findIndex((pkg) => pkg.packageName === packageName);
+    if (tempIndex === -1) {
+      console.warn(`Package ${packageName} not found in tempPackage.`);
+      return;
+    }
+
+    const selectedPackage = tempPackage[tempIndex];
+    const { id, packageName: name, offer, offerComments } = selectedPackage;
+
+    const newPackage = {
+      id,
+      packageName: name,
+      offer,
+      offerComments,
+      products: Array.isArray(newProducts) ? newProducts : [newProducts],
+    };
+
+    setFormData((prev) => ({
+      ...prev,
+      packages: [...(prev?.packages || []), newPackage],
+    }));
+  }
+};
+
 
 
 const removeProductsFromPackage = (formData,packageName,newProducts,setFormData)=>{
@@ -865,13 +961,14 @@ const checkMandatoryFieldsStepOne = ()=>{
   )
   
 }
-const checkMandatoryFieldsStepTwo = ()=>{
+const checkMandatoryFieldsStepTwoOld = ()=>{
+  if (stepCount !== 1) return false; // Prevent execution in Step 0
  const validateContacts = () => {
     const isValid = formData.contacts.every(contact => 
       contact.contactType.trim() !== "" &&
       contact.contactName.trim() !== "" &&
       contact.contactEmail.trim() !== ""
-    );
+    )  && formData.contacts.length === rows.length;
     // const isValid = true;
     return formData.contacts?.length > 0 ? isValid : false;
   };
@@ -886,10 +983,11 @@ const checkMandatoryFieldsStepTwo = ()=>{
   }else{
     updateValidation("ecommerceRo",false);
   }
-  if(validateContacts() && formData.contacts?.length > 0){
-    updateValidation("contacts",true);
-  }else{
+  if(validateContacts() && formData.contacts?.length > 0 &&  formData.contacts.length === rows.length){
     updateValidation("contacts",false);
+  }else{
+    console.log("contacts", validateContacts(),formData.contacts)
+    updateValidation("contacts",true);
   }
   if(!formData?.customerQuota){
     updateValidation("contacts",true);
@@ -901,6 +999,39 @@ const checkMandatoryFieldsStepTwo = ()=>{
  
   )
 }
+
+
+const checkMandatoryFieldsStepTwo = () => {
+  if (stepCount !== 1) return false; // Prevent execution in Step 0
+
+  const validateContacts = () => {
+    return formData.contacts.length > 0 &&
+      formData.contacts.every(
+        (contact) =>
+          contact.contactType.trim() !== "" &&
+          contact.contactName.trim() !== "" &&
+          contact.contactEmail.trim() !== ""
+      ) &&
+      formData.contacts.length === rows.length;
+  };
+
+  // ✅ Update validation state **only when user is already in Step 2**
+  if (stepCount === 1) {
+    setValidated((prev) => ({
+      ...prev,
+      roContact: !formData?.roContact,
+      ecommerceRo: !formData?.ecommerceRo,
+      customerQuota: !formData?.customerQuota,
+      contacts: !validateContacts(),
+    }));
+  }
+
+   console.log("check two stepCount",stepCount)
+ console.log("check two validatedContacts",validateContacts())
+ console.log("check two formData",formData)
+
+  return formData?.roContact && formData?.ecommerceRo && formData?.customerQuota && validateContacts();
+};
 
 const checkMandatoryFieldStepThree = ()=>{
    const validatePackages = () => {
@@ -1082,6 +1213,15 @@ const handleValueChange = (name, newValue, type) => {
           console.log("products name...",newValue);
           addProductsToPackage(formData,newValue.package.packageName,newValue.product,setFormData,newValue.isAlreadyExistedPackage)
           break;
+        case "allProducts":
+            addAllProductsToPackage(
+    formData,
+    newValue.package.packageName,
+    newValue.product,
+    setFormData,
+    newValue.isAlreadyExistedPackage
+  );
+          break; 
         case "comments":
           setFormData({
             ...formData,
@@ -1209,7 +1349,7 @@ const handleContactValueChange = (name, newValue) => {
   const handleSubmit = async (event) => {
     // event.preventDefault();
     // console.log("handleSubmit",event,stepCount)
-    if(stepCount === 2 || true){
+    if(stepCount === 2){
     const mandatoryFieldsFilled3 = checkMandatoryFieldStepThree()
     if( mandatoryFieldsFilled3 ){
     // if( true ){
@@ -1602,7 +1742,8 @@ const handleContactValueChange = (name, newValue) => {
 //     "roContact": "shg.salxu@cma-cgm.com",
 //     "customerQuota": 500
 // }
-      await updateNewOnboardingRequest(id,formData);
+console.log("update form",id,formData);
+      // await updateNewOnboardingRequest(id,formData);
     }else{
       errorNotify("Mandatory fields are not filled 3");
     }
@@ -1665,6 +1806,7 @@ const handleContactValueChange = (name, newValue) => {
   };
 
   const addCustomerRow = () => {
+  setValidated((prevState) => ({ ...prevState, contacts: false}));
   setRows((prevRows) => {
     const newRow = {
       contactType: "Commercial", // Fix spelling
@@ -1703,20 +1845,13 @@ const handleContactValueChange = (name, newValue) => {
   }
 
   const findProductById = (productList, productId) => {
+    console.log("productsList",productList,productId)
   return productList.find((item) => item.id === productId);
 };
 
   const handleProductsClick = (e,productId,packageItem,isAlreadyExistedPackage)=>{
+    console.log("productId",productId,packageItem,isAlreadyExistedPackage)
     const itemId = productId
-  //   setSelectedProducts((prev) => {
-  //   if (prev.includes(itemId)) {
-  //     // If already selected, remove from the selected list
-  //     return prev.filter((id) => id !== itemId);
-  //   } else {
-  //     // If not selected, add to the selected list
-  //     return [...prev, itemId];
-  //   }
-  // });
   setSelectedProducts((prev) => {
     if (prev.includes(itemId)) {
       return prev.filter((id) => id !== itemId);
@@ -1861,6 +1996,15 @@ useEffect(() => {
 // }
 // }, [onboardingProductsList]);
 
+useEffect(() => {
+  if (contacts) {
+    setFormData((prev) => ({
+      ...prev,
+      contacts: parseContacts(contacts), // ✅ Updates state only after contacts is fetched
+    }));
+  }
+  console.log("parased",formData)
+}, [contacts])
 
   return (
     <>
@@ -2619,14 +2763,17 @@ useEffect(() => {
                               name={`contactType-${index}`}
                               id={`contactType-${index}`}
                               suggestions={suggestions}
-                                value={
-                                formData.contacts[index]?.contactType
-                                  ? {
-                                  label: formData.contacts[index]?.contactType,
-                                  value: formData.contacts[index]?.contactType,
-                                }
-                                  : null // Ensure value is null if not set
-                                }
+                                // value={
+                                // formData.contacts[index]?.contactType
+                                //   ? {
+                                //   label: formData.contacts[index]?.contactType,
+                                //   value: formData.contacts[index]?.contactType,
+                                // }
+                                // }
+                                value={{
+                                label: formData.contacts[index]?.contactType,
+                                value: formData.contacts[index]?.contactType,
+                              }}
                               isSearchable={true}
                               isClearable={false}
                               customStyles={customStyles}
@@ -2634,8 +2781,8 @@ useEffect(() => {
                               placeholder={"Select"}
                             />
                           </Form.Group>
-              {!validated.contacts &&
-              (!row.contactType || typeof row.contactType !== "string" || row.contactType.trim() === "") &&
+              {validated?.contacts &&
+              (!formData?.contacts[index]?.contactType || formData?.contacts[index]?.contactType.trim() === "") &&
                         throwRequired("Contact Type")}
                           <div className="mt-2">
                             {index === 0 ? (
@@ -2673,7 +2820,13 @@ useEffect(() => {
                             />
                           </Form.Group>
                         {/* {!validated.contacts[index]?.contactName && !row.contactName?.trim() && throwRequired("Contact Name")} */}
-                        {!validated.contacts[index]?.contactName && formData?.contacts[index]?.contactName?.length < 1 && throwRequired("Contact Name")}
+                        {/* {!validated.contacts[index]?.contactName && formData?.contacts[index]?.contactName?.length < 1 && throwRequired("Contact Name")} */}
+                          {validated.contacts &&
+                            (!formData.contacts[index]?.contactName ||
+                              formData.contacts[index]?.contactName.trim() ===
+                                "") &&
+                            throwRequired("Contact Name")
+                            }
                         </Col>
                         <Col>
                           <Form.Group>
@@ -2688,7 +2841,12 @@ useEffect(() => {
                               handleObjChange={handleValueChange}
                             />
                           </Form.Group>
-                        {!validated.contacts[index]?.contactEmail && !row.contactEmail?.trim() && throwRequired("Contact Email")}
+                        {/* {!validated.contacts[index]?.contactEmail && !row.contactEmail?.trim() && throwRequired("Contact Email")} */}
+                        {validated.contacts &&
+                            (!formData.contacts[index]?.contactEmail ||
+                              formData.contacts[index]?.contactEmail.trim() ===
+                                "") &&
+                            throwRequired("Contact Email")}
                         </Col>
                       </Row>
                     </React.Fragment>
@@ -2698,7 +2856,6 @@ useEffect(() => {
             )}
             {stepCount === 2 && (
               <div className="third-step">
-               {/* TODO: */}
     <Row>
   <Table className="table-vcenter mt-3">
     <tbody>
@@ -2794,7 +2951,7 @@ useEffect(() => {
               <Button
                 id={`view-btn-${product?.id}`}
                 className="btn btn-primary btn-lg"
-                onClick={() => handleSelectDeSelectPackage(product?.packageId, product)}
+                onClick={() => handleSelectDeSelectPackage(product?.packageId, product,selectedPackage(product))}
                 disabled={isOnboardingProductsPackageListLoading ||isAllProductsSelected(product?.packageId)}
               >
               {isSelectAll[product?.packageId] ? "Deselect All" : "Select All"}
@@ -2869,7 +3026,8 @@ useEffect(() => {
           <p>No products available.</p>
         </div>
         )
-      )}
+      )
+      }
     </tbody>
   </Table>
 </Row>

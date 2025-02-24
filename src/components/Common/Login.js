@@ -167,6 +167,77 @@ const Login = () => {
 </div>
   )
 
+  const newRenderForm = (
+    <div>
+  <div className="wrappers">
+    <div className="containers main">
+      <div className="row">
+        {/* <div className="col-md-6 side-image"> */}
+          {/* <img src="images/white.png" alt="Side Image" /> */}
+        {/* </div> */}
+        <div className="col-md-12 right">
+          <div className="input-box">
+            <header>Login</header>
+            <Form onSubmit={handleSubmit}>
+              <div className="input-field">
+                <input
+                  type="text"
+                  className="input"
+                  id="email"
+                  ref={idRef}
+                  name="username"
+                  // placeholder="Enter email"
+                  onChange={handleChanges}
+                  value={values.username}
+                  required
+                  autoComplete="off"
+                />
+                <label htmlFor="email" className={values.username ? "open" : ""}>Email</label>
+                {renderErrorMessage("uname")}
+                {(!isValid && !isLogedIn && isSubmitted) && (
+                  <div className="error">
+                    Invalid email format.{isLogedIn ? "true" : "false"}
+                  </div>
+                )}
+              </div>
+              <div className="input-field">
+                <input
+                  type="password"
+                  className="input"
+                  id="pass"
+                  name="password"
+                  // placeholder="Enter password"
+                  onChange={handleChanges}
+                  value={values.password}
+                  required
+                />
+                <label htmlFor="pass" className={values.password ? "open" : ""}>Password</label>
+                {renderErrorMessage("pass")}
+              </div>
+              <div className="input-field">
+                <Button type="submit" className={!(values.username && values.password) ? "before-submit" : "submit"} variant={values.username && values.password ? 'primary': 'outline'}>
+                  <span className="px-3">
+                  <span>Login</span>
+                  {isLoading ? 
+                  <span className="px-1">
+                  <Spinner animation="border" size="sm" className="ms-0" /> </span>
+                  : 
+                  <span className="px-1">
+                  </span>
+                  }
+                  </span>
+                </Button>
+              </div>
+            </Form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  )
+
+
   useEffect(()=>{
     if (showAlert && isLogedIn) {
         setIsSubmitted(true);
@@ -202,7 +273,7 @@ const Login = () => {
           <h3 className="title">Login to your account</h3>
         </Row> */}
 
-        {isSubmitted && isValid && isLogedIn ?  navigate("/v2/dashboard") : xMasRenderForm}
+        {isSubmitted && isValid && isLogedIn ?  navigate("/v2/dashboard") : newRenderForm}
       </div>
     </div>
     </Wrapper>
@@ -211,6 +282,184 @@ const Login = () => {
 }
 
 const Wrapper = styled.div`
+.input-field input:focus {
+  outline: none;
+  background-color: transparent;
+  border-bottom: 1px solid #063294; /* Retain focus border */
+}
+
+.input-field input:focus ~ label {
+  color: #063294; /* Optional: Change label color */
+}
+
+.input-field input:valid {
+  border-bottom: 1px solid #063294;
+  color: #063294; /* Optional: Adjust text color */
+}
+
+.app {
+  font-family: 'Roboto',sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  /* height: 100vh; */
+  margin-top: 9vh;
+  /* margin-left: 1rem; */
+  /* background-color: #f8f9fd; */
+}
+.wrappers{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%; /* Ensure responsiveness */
+}
+.main{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.row{
+  width:  900px;
+  height:550px;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0px;
+  box-shadow: 5px 5px 10px 1px rgba(0,0,0,0.2);
+  max-width: 100%; /* Make it responsive on smaller screens */
+}
+.text{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.text p{
+    color: #fff;
+    font-size: 20px; 
+}
+i{
+    font-weight: 400;
+    font-size: 15px;
+}
+.right{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+.input-box{
+  width: 330px;
+  box-sizing: border-box;
+}
+img{
+    width: 35px;
+    position: absolute;
+    top: 30px;
+    left: 30px;
+}
+.input-box header{
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 45px;
+}
+.input-field{
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: 0 10px 0 10px;
+}
+.input{
+    height: 45px;
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    outline: none;
+    margin-bottom: 20px;
+    color: #40414a;
+}
+.input-box .input-field label{
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    pointer-events: none;
+    transition: .5s;
+}
+.input-field input:focus ~ label{
+    top: -10px;
+    font-size: 13px;
+  }
+  .input-field input:valid ~ label
+  {
+   top: -10px;
+   font-size: 13px;
+   color: #5d5076;
+ }
+ .input-field .input:focus, .input-field .input:valid{
+    border-bottom: 1px solid #743ae1;
+ }
+ .before-submit{
+    border: none;
+    outline: none;
+    height: 45px;
+    background: #ececec;
+    border-radius: 5px;
+    transition: .4s;
+ }
+ .submit{
+    border: none;
+    outline: none;
+    height: 45px;
+    // background: #ececec;
+    border-radius: 5px;
+    transition: .4s;
+ }
+
+//  .submit:hover{
+//     background: rgba(37, 95, 156, 0.937);
+//     color: #fff;
+//  }
+
+span a{
+    text-decoration: none;
+    font-weight: 700;
+    color: #000;
+    transition: .5s;
+}
+span a:hover{
+    text-decoration: underline;
+    color: #000;
+}
+
+@media only screen and (max-width: 768px){
+    .side-image{
+        border-radius: 10px 10px 0 0;
+    }
+    img{
+        width: 35px;
+        position: absolute;
+        top: 20px;
+        left: 47%;
+    }
+    .text{
+        position: absolute;
+        top: 70%;
+        text-align: center;
+    }
+    .text p, i{
+        font-size: 16px;
+    }
+    .row{
+        max-width:420px;
+        width: 100%;
+    }
+}
+`
+
+const WrapperNew = styled.div`
 .input-field input:focus {
   outline: none;
   background-color: transparent;

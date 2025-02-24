@@ -15,12 +15,12 @@ const ViewOnboardThirdPartyDetails = ({title}) => {
     return (
       <>
         <DescriptonList>
-          <Description dt={"Partner"} dd={partnerInformation?.partner} />
+          <Description dt={"Partner"} link={partnerInformation?.partner} url={`http://niya-uat.cma-cgm.com/projects/partners/partners/show/${partnerInformation?.partnerId}`}/>
           <Description dt={"UO Code"} dd={partnerInformation?.uoCode || "-"} />
           <Description dt={"Category"} dd={partnerInformation?.category} />
           <Description dt={"Segment"} dd={partnerInformation?.segment} />
           <Description dt={"Geographical Scope"} dd={partnerInformation?.geographicalScope} />
-          <Description dt={"Global Account"} dd={partnerInformation?.globalAccount} />
+          <Description dt={"Global Account"} status={[partnerInformation?.globalAccount === "Y"?"green":"red",partnerInformation?.globalAccount]} />
         </DescriptonList>
       </>
     );

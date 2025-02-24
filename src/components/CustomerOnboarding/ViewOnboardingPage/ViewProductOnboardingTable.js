@@ -47,6 +47,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     showApCodeAlert,
     alertMsg,
     setColor,
+    isProductControlColor,
     showAlert,
     onboardingPartnerScope,
     loadingScopeSetupRows,
@@ -85,7 +86,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     }
   };
   const { id } = useParams();
-  const { cockpitClientDetails } = viewOnboardingData;
+  const { cockpitClientDetails,requestInformation } = viewOnboardingData;
   const userId = getUserId();
   const [selectedRow, setSelectedRow] = useState([]);
   const [range, setRange] = useState("0-7");
@@ -563,10 +564,10 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           onClose={() => {
             setBlockModal(false);
           }}
-          reason="block"
+          reason="Block"
           isOnboardModule={true}
           loader={isProductBlockLoading}
-          loaderSetColor={setColor}
+          loaderSetColor={isProductControlColor}
           loaderShowAlert={showAlert}
         />
       )}
@@ -580,7 +581,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           reason="cancell"
           isOnboardModule={true}
           loader={isProductCancelLoading}
-          loaderSetColor={setColor}
+          loaderSetColor={isProductControlColor}
           loaderShowAlert={showAlert}
         />
       )}
@@ -594,7 +595,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           reason="unblock"
           isOnboardModule={true}
           loader={isProductUnBlockLoading}
-          loaderSetColor={setColor}
+          loaderSetColor={isProductControlColor}
           loaderShowAlert={showAlert}
         />
       )}
@@ -682,6 +683,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                 gap: "8px",
               }}
               variant="primary"
+              disabled={[30].includes(requestInformation?.statusId)}
               onClick={() => handleRefreshScopeAPI(env)}
             >
               {isRefreshScopeLoading && (
@@ -832,6 +834,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                             },
                             index: id.id,
                             isDisabled:
+                              [30,40,50,60,70].includes(requestInformation?.statusId)
+                              ||
                               id.isSetRequired === "N" ||
                               id.status === "Cancelled" ||
                               id.status === "Blocked" ||
@@ -871,6 +875,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                   : applicativeCodeDetailsUAT?.apCode,
                             },
                             isDisabled:
+                              [30,40,50,60,70].includes(requestInformation?.statusId) ||
                               id.isSetRequired === "N" ||
                               id.status === "Blocked" ||
                               id.status === "Cancelled" ||
@@ -894,6 +899,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                           
                           {
                             ((id.isScopeRequired === "N" ||
+                              [30,40,50,60,70].includes(requestInformation?.statusId) ||
                             ![65,75].includes(id.statusId)) && 
                             loadingScopeSetupRows[id.id] === true) ? (
                           <div>
@@ -912,6 +918,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                             },
                             index: id.id,
                             isDisabled:
+                            [30,40,50,60,70].includes(requestInformation?.statusId) ||
                               id.isScopeRequired === "N" ||
                               id.status === "Cancelled" ||
                               id.status === "Blocked" ||
@@ -958,6 +965,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                 ? id.prdNotificationSkippedAt
                                 : id.uatNotificationSkippedAt),
                             isDisabled:
+                            [30,40,50,60,70].includes(requestInformation?.statusId) ||
                             //  id.isScopeRequired === "N" ||
                               id.status === "Cancelled" ||
                               id.status === "Blocked" ||
@@ -979,6 +987,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                             },
                             index: id.id,
                             isDisabled: 
+                            [30,40,50,60,70].includes(requestInformation?.statusId) ||
                               id.isScopeRequired === "N" ||
                               id.status === "Cancelled" ||
                               id.status === "Blocked" || 
@@ -1003,7 +1012,9 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                           {
                             // 65 - go live
                             // 75 - cancelled
-                            (![65,75].includes(id.statusId)) && (
+                            ![65,75].includes(id.statusId) || 
+                            ![30,40,50,60,70].includes(requestInformation?.statusId)
+                            && (
                               <Dropdown>
                                 <Dropdown.Toggle
                                   variant="outline"
@@ -1021,6 +1032,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                     whiteSpace: "normal",
                                   }}
                                   className="small-width"
+
                                 >
                                   {id.statusId !== 45 && (
                                     <Dropdown.Item

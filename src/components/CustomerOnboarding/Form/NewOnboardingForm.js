@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import CustomModal from "../../Common/Modal/CustomModal";
 import CustomModalTitle from "../../Common/Modal/CustomModalTitle";
@@ -31,6 +31,10 @@ const currentDomain = REDIRECTDOMAIN;
 
 const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
   const navigate = useNavigate();
+
+  const stepOneRef = useRef(false);
+  const stepTwoRef = useRef(false);
+  const stepThreeRef = useRef(false);
   const {
     cockpitPartnerDetailsLoading,
     getOnboardingPartnersFilterList,
@@ -53,7 +57,9 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
   const [stepCount, setStepCount] = useState(0);
   const [formData, setFormData] = useState({
     userId: getUserId(),
-    contacts: [],
+    customerQuota: "500",
+    ecommerceRo: false,
+    contacts: [{contactType:"Technical",contactName:"",contactEmail:""}],
     packages: [],
   });
   // check validation
@@ -62,8 +68,8 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     sourceId: null,
     requestDate: null,
     validatedDate: null,
-    ecommerceRo: "",
-    roContact: "",
+    ecommerceRo: false,
+    roContact: false,
     customerName: "",
     country: false,
     comments: "",
@@ -73,15 +79,19 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     applicativePartnerCodeUat: "",
     customerQuota: false, // Assuming customer quota as a numeric field
     userId: getUserId(), // Assuming userId can also be nullable
-    contacts: [
-      {
-        contactType: "",
-        contactName: "",
-        contactEmail: "",
-      },
-    ],
+    // contacts: [
+    //   {
+    //     contactType: "",
+    //     contactName: "",
+    //     contactEmail: "",
+    //   },
+    // ],
+    contacts: false,
     packages: false,
   });
+
+  const [selectedCheckboxProd,setSelectedCheckBoxProd] = useState(null);
+  const [selectedCheckboxUat,setSelectedCheckBoxUat] = useState(null);
 
   const [partnerModal, setPartnerModal] = useState(false);
   const [activeTab, setActiveTab] = useState("1");
@@ -166,18 +176,135 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     }
   };
 
-  const handleSelectDeSelectPackage = (index, selectAll, product) => {
-    // console.log("handle select deselect", index, selectAll, product);
-    if (selectAll[index]) {
-      setIsSelectAll((prev) => ({ ...prev, [index]: false }));
-      handleSelectAll(true, product);
-    } else {
-      setIsSelectAll((prev) => ({
+
+const handlePackageSelection = (packageData, isSelected) => {
+      console.log("handlePackageSelection",packageData,"checked",isSelected);
+    if (isSelected) {
+      setFormData(prev => ({
         ...prev,
-        [index]: true, // Set this index to false
+        packages: [
+          ...prev.packages,
+          {
+            id: packageData.packageId,
+            packageName: packageData.packageName,
+            offer: '',
+            offerComments: '',
+            products: []
+          }
+        ]
       }));
-      handleSelectAll(false, product);
+      
+      setExpanded(prev => ({
+        ...prev,
+        [packageData.packageId]: true
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        packages: prev.packages.filter(pkg => pkg.id !== packageData.packageId)
+      }));
+      console.log("is product remove",formData.packages);
+      
+      setExpanded(prev => ({
+        ...prev,
+        [packageData.packageId]: false
+      }));
+      setSelectedOffer(prev => {
+        const newState = { ...prev };
+        delete newState[packageData.packageId];
+        return newState || [];
+      });
+      setSelectedProducts(prev => {
+      if (!Array.isArray(prev)) prev = []; 
+      return prev.filter(productId => 
+        !packageData.products.some(p => p.id === productId)
+      ); 
+    });
     }
+  };
+
+  const handleOfferSelection = (pack, offer) => {
+  // If no offer is selected (or deselected), remove the package from state
+  if (!offer || offer.id === 0) {
+    setFormData(prev => ({
+      ...prev,
+      packages: prev.packages.filter(pkg => pkg.id !== pack.packageId) // Remove package
+    }));
+
+    setSelectedOffer(prev => {
+      const newState = { ...prev };
+      delete newState[pack.packageId]; // Remove selected offer
+      return newState;
+    });
+
+    setExpanded(prev => ({
+      ...prev,
+      [pack.packageId]: false // Collapse package
+    }));
+
+    return;
+  }
+
+  // Ensure we keep existing packages and update only the relevant one
+  setFormData(prev => {
+    const updatedPackages = prev.packages.map(pkg =>
+      pkg.id === pack.packageId
+        ? {
+            ...pkg,
+            offer: offer.offerName,
+            offerComments: offer.rateLimit || `Consumption limit ${offer.consumptionLimit}`,
+            // products: []
+          }
+        : pkg
+    );
+
+    // If package is not present, add it
+    if (!prev.packages.some(pkg => pkg.id === pack.packageId)) {
+      updatedPackages.push({
+        id: pack.packageId,
+        packageName: pack.packageName,
+        offer: offer.offerName,
+        offerComments: offer.rateLimit || `Consumption limit ${offer.consumptionLimit}`,
+        products: []
+      });
+    }
+
+    return {
+      ...prev,
+      packages: updatedPackages
+    };
+  });
+
+  // Properly update `selectedOffer` state
+  setSelectedOffer(prev => ({
+    ...prev,
+    [pack.packageId]: { id: offer.id }
+  }));
+
+  // Expand the package section
+  setExpanded(prev => ({
+    ...prev,
+    [pack.packageId]: true
+  }));
+};
+
+  const handleSelectDeSelectPackage = (packageId, product) => {
+    // console.log("handle select deselect", index, selectAll, product);
+    // if (selectAll[index]) {
+    //   setIsSelectAll((prev) => ({ ...prev, [index]: false }));
+    //   handleSelectAll(true, product);
+    // } else {
+    //   setIsSelectAll((prev) => ({
+    //     ...prev,
+    //     [index]: true, // Set this index to false
+    //   }));
+    //   handleSelectAll(false, product);
+    // }
+    setIsSelectAll((prev) => ({
+      ...prev,
+      [packageId]: !prev[packageId], // Set this index to false
+    }));
+    handleSelectAll(!isSelectAll[packageId],product);
   };
 
   // Handle Select All / Deselect All
@@ -306,8 +433,6 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     }
   };
   const handleNext = async (e) => {
-    const mandatoryFieldsFilled = checkMandatoryFieldsStepOne();
-    const mandatoryFieldsFilled2 = checkMandatoryFieldsStepTwo();
     if (stepCount === 0) {
       // handleSubmit()
       const mandatoryFieldsFilled = checkMandatoryFieldsStepOne();
@@ -532,17 +657,17 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
       formData.sourceId
     );
   };
-  const checkMandatoryFieldsStepTwo = () => {
+  const checkMandatoryFieldsStepTwoOld = () => {
     const validateContacts = () => {
       const isValid = formData.contacts.every(
         (contact) =>
           contact.contactType.trim() !== "" &&
           contact.contactName.trim() !== "" &&
           contact.contactEmail.trim() !== ""
-      );
+      ) && formData.contacts.length === rows.length;
       return formData.contacts?.length > 0 ? isValid : false;
     };
-    // console.log("formData in mandatory step 2",formData,validateContacts(), validateContacts() && formData.roContact && formData.ecommerceRo)
+
     if (!formData?.roContact) {
       updateValidation("roContact", true);
     } else {
@@ -553,8 +678,8 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     } else {
       updateValidation("ecommerceRo", false);
     }
-    if (validateContacts() && formData.contacts?.length > 0) {
-      updateValidation("contacts", true);
+    if (validateContacts() && formData.contacts.length === rows.length) {
+      updateValidation("contacts", false);
     } else {
       updateValidation("contacts", true);
     }
@@ -563,13 +688,47 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     } else {
       updateValidation("customerQuota", false);
     }
+    console.log("validateContacts",validateContacts(),validated,!formData?.ecommerceRo?true:false);
+    console.log("eCom Ro",!formData?.ecommerceRo?true:false);
     return (
-      formData.roContact &&
-      formData.ecommerceRo &&
-      formData.customerQuota &&
-      validateContacts()
+      formData?.roContact &&
+      formData?.ecommerceRo &&
+      formData?.customerQuota &&
+      validateContacts() 
     );
   };
+
+
+const checkMandatoryFieldsStepTwo = () => {
+  if (stepCount !== 1) return false; // Prevent execution in Step 0
+
+  const validateContacts = () => {
+    return formData.contacts.length > 0 &&
+      formData.contacts.every(
+        (contact) =>
+          contact.contactType.trim() !== "" &&
+          contact.contactName.trim() !== "" &&
+          contact.contactEmail.trim() !== ""
+      ) &&
+      formData.contacts.length === rows.length;
+  };
+
+  // ✅ Update validation state **only when user is already in Step 2**
+  if (stepCount === 1) {
+    setValidated((prev) => ({
+      ...prev,
+      roContact: !formData?.roContact,
+      ecommerceRo: !formData?.ecommerceRo,
+      customerQuota: !formData?.customerQuota,
+      contacts: !validateContacts(),
+    }));
+  }
+
+
+
+  return formData?.roContact && formData?.ecommerceRo && formData?.customerQuota && validateContacts();
+};
+
 
   const checkMandatoryFieldStepThree = () => {
     const validatePackages = () => {
@@ -784,7 +943,8 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
           setPartnerNameValue(null);
           setCockpitProdName("");
           setCockpitUatName("");
-          updateValidation("partnerId", true);
+          updateValidation("partnerId", false);
+
           // setFormData({...formData,"cockpitClientIdProd":"","applicativePartnerCodeProd":""});
           // setFormData({...formData,"cockpitClientIdUat":"","applicativePartnerCodeUat":""});
           break;
@@ -863,6 +1023,11 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
 
   const handleCockpitEquivalentPartnerSelect = (e,nameValue,item) => {
     if(e.target.checked){
+      if(nameValue === "cockpitClientIdProd"){
+        setSelectedCheckBoxProd(item.id)
+      }else{
+        setSelectedCheckBoxUat(item.id)
+      }
       handleValueChange(
         nameValue,
         {
@@ -877,6 +1042,11 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
         }
       );
     }else if(!e.target.checked){
+      if(nameValue === "cockpitClientIdProd"){
+        setSelectedCheckBoxProd(null)
+      }else{
+        setSelectedCheckBoxUat(null)
+      }
       handleValueChange(
         nameValue,
         {
@@ -902,402 +1072,11 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     }
   };
   const handleSubmit = async (event) => {
-    // event.preventDefault();
     // console.log("handleSubmit",event,stepCount)
-    if (stepCount === 2 || true) {
+    if (stepCount === 2) {
       const mandatoryFieldsFilled3 = checkMandatoryFieldStepThree();
       if (mandatoryFieldsFilled3) {
-        // if( true ){
-        //       const dummyData = {
-        //     "userId": 1129,
-        //     "contacts": [
-        //         {
-        //             "contactType": "Technical",
-        //             "contactName": "sal",
-        //             "contactEmail": "sal@gmail.com"
-        //         }
-        //     ],
-        //     "packages": [
-        //         {
-        //             "id": 1,
-        //             "packageName": "ESSENTIAL",
-        //             "offer": "Essential Power",
-        //             "offerComments": "Rate limit 500 calls per hour",
-        //             "products": [
-        //                 {
-        //                     "id": 1,
-        //                     "productName": "Value Added Services",
-        //                     "apiIdVersion": "commercial.product.v2",
-        //                     "apiId": "commercial.product",
-        //                     "isSetupRequired": "N",
-        //                     "productId": "VAS",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1004",
-        //                     "version": "2",
-        //                     "projectLead": "1021"
-        //                 },
-        //                 {
-        //                     "id": 2,
-        //                     "productName": "Track & Trace",
-        //                     "apiIdVersion": "operation.trackandtrace.v1",
-        //                     "apiId": "operation.trackandtrace",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "TRK",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "N",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "Y",
-        //                     "projectTeam": "1004",
-        //                     "version": "1",
-        //                     "projectLead": "1098"
-        //                 },
-        //                 {
-        //                     "id": 3,
-        //                     "productName": "Shipment",
-        //                     "apiIdVersion": "shipping.shipment.v3",
-        //                     "apiId": "shipping.shipment",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "TRK",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "Y",
-        //                     "projectTeam": "1004",
-        //                     "version": "3",
-        //                     "projectLead": "1021"
-        //                 },
-        //                 {
-        //                     "id": 4,
-        //                     "productName": "Lines & Services",
-        //                     "apiIdVersion": "vesseloperation.proforma.v2",
-        //                     "apiId": "vesseloperation.proforma",
-        //                     "isSetupRequired": "N",
-        //                     "productId": "SCC",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "Y",
-        //                     "projectTeam": "1004",
-        //                     "version": "2",
-        //                     "projectLead": "1032"
-        //                 },
-        //                 {
-        //                     "id": 5,
-        //                     "productName": "Routing Finder",
-        //                     "apiIdVersion": "vesseloperation.route.v2",
-        //                     "apiId": "vesseloperation.route",
-        //                     "isSetupRequired": "N",
-        //                     "productId": "SCC",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "Y",
-        //                     "projectTeam": "1004",
-        //                     "version": "2",
-        //                     "projectLead": "1098"
-        //                 },
-        //                 {
-        //                     "id": 6,
-        //                     "productName": "Voyages",
-        //                     "apiIdVersion": "vesseloperation.voyage.v2",
-        //                     "apiId": "vesseloperation.voyage",
-        //                     "isSetupRequired": "N",
-        //                     "productId": "SCC",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "Y",
-        //                     "projectTeam": "1004",
-        //                     "version": "2",
-        //                     "projectLead": "1088"
-        //                 },
-        //                 {
-        //                     "id": 7,
-        //                     "productName": "BL Copy PDF",
-        //                     "apiIdVersion": "shipping.shippingdocument.blcopy.v1",
-        //                     "apiId": "shipping.shippingdocument.blcopy",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "CBL",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1005",
-        //                     "version": "1",
-        //                     "projectLead": "1101"
-        //                 },
-        //                 {
-        //                     "id": 8,
-        //                     "productName": "Pricing Contract",
-        //                     "apiIdVersion": "pricing.commercial.quotation.v2",
-        //                     "apiId": "pricing.commercial.quotation",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "PRQ",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "N",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1005",
-        //                     "version": "2",
-        //                     "projectLead": "1103"
-        //                 },
-        //                 {
-        //                     "id": 9,
-        //                     "productName": "Pricing DDSM",
-        //                     "apiIdVersion": "pricing.commercial.ddsm.v1",
-        //                     "apiId": "pricing.commercial.ddsm",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "PRQ",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1005",
-        //                     "version": "1",
-        //                     "projectLead": "1103"
-        //                 },
-        //                 {
-        //                     "id": 20,
-        //                     "productName": "Invoice Copy PDF",
-        //                     "apiIdVersion": "shipping.invoicing.customer.v1",
-        //                     "apiId": "shipping.invoicing.customer",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "INV",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1005",
-        //                     "version": "1",
-        //                     "projectLead": "1101"
-        //                 },
-        //                 {
-        //                     "id": 22,
-        //                     "productName": "RTVA-Allocation",
-        //                     "apiIdVersion": "commercial.allocation.route.v2",
-        //                     "apiId": "commercial.allocation.route",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "ALC",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "N",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1005",
-        //                     "version": "2",
-        //                     "projectLead": "1101"
-        //                 },
-        //                 {
-        //                     "id": 23,
-        //                     "productName": "Pricing Intermodal",
-        //                     "apiIdVersion": "pricing.intermodal.v1",
-        //                     "apiId": "pricing.intermodal",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "PIT",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "N",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1005",
-        //                     "version": "1",
-        //                     "projectLead": "1101"
-        //                 },
-        //                 {
-        //                     "id": 24,
-        //                     "productName": "Booking Confirmation PDF",
-        //                     "apiIdVersion": "commercial.shippingdocument.v1",
-        //                     "apiId": "commercial.shippingdocument",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "BKC",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "N",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1004",
-        //                     "version": "1",
-        //                     "projectLead": "1088"
-        //                 },
-        //                 {
-        //                     "id": 25,
-        //                     "productName": "Invoice Data",
-        //                     "apiIdVersion": "shipping.invoicing.customer.data.v2",
-        //                     "apiId": "shipping.invoicing.customer.data",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "IND",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "N",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1005",
-        //                     "version": "2",
-        //                     "projectLead": "1094"
-        //                 }
-        //             ]
-        //         },
-        //         {
-        //             "id": 2,
-        //             "packageName": "VISIBLITY",
-        //             "offer": "Visibility Starter",
-        //             "offerComments": "consumpationLimit 100",
-        //             "products": [
-        //                 {
-        //                     "id": 10,
-        //                     "productName": "Tracking Events (Transport + Equipment)",
-        //                     "apiIdVersion": "event.notification.v1",
-        //                     "apiId": "event.notification",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "TRK",
-        //                     "isScopeRequired": "N",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "N",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "Y",
-        //                     "projectTeam": "1004",
-        //                     "version": "1",
-        //                     "projectLead": "1098"
-        //                 }
-        //             ]
-        //         },
-        //         {
-        //             "id": 3,
-        //             "packageName": "BL SUITE",
-        //             "offer": "BL Suite Starter",
-        //             "offerComments": "consumpationLimit 100",
-        //             "products": [
-        //                 {
-        //                     "id": 11,
-        //                     "productName": "OBL Remote Printing",
-        //                     "apiIdVersion": "shipping.shipment.obl.v1",
-        //                     "apiId": "shipping.shipment.obl",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "OBL",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1005",
-        //                     "version": "1",
-        //                     "projectLead": "1101"
-        //                 },
-        //                 {
-        //                     "id": 12,
-        //                     "productName": "BL Data",
-        //                     "apiIdVersion": "shipping.shipment.billoflading.v2",
-        //                     "apiId": "shipping.shipment.billoflading",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "CBL",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1005",
-        //                     "version": "2",
-        //                     "projectLead": "1101"
-        //                 },
-        //                 {
-        //                     "id": 21,
-        //                     "productName": "BL Events",
-        //                     "apiIdVersion": "event.notification.bl.v1",
-        //                     "apiId": "event.notification.bl",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "CBL",
-        //                     "isScopeRequired": "N",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "N",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1005",
-        //                     "version": "1",
-        //                     "projectLead": "1101"
-        //                 }
-        //             ]
-        //         },
-        //         {
-        //             "id": 4,
-        //             "packageName": "TRANSPORT EXECUTION",
-        //             "offer": "Transport Execution Starter",
-        //             "offerComments": "consumpationLimit 100",
-        //             "products": [
-        //                 {
-        //                     "id": 14,
-        //                     "productName": "Shipping Instruction",
-        //                     "apiIdVersion": "shipping.shipment.shippinginstruction.v2",
-        //                     "apiId": "shipping.shipment.shippinginstruction",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "SIR",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1004",
-        //                     "version": "2",
-        //                     "projectLead": "1088"
-        //                 },
-        //                 {
-        //                     "id": 15,
-        //                     "productName": "Booking Request",
-        //                     "apiIdVersion": "shipping.bookingrequest.v1",
-        //                     "apiId": "shipping.bookingrequest",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "BKR",
-        //                     "isScopeRequired": "Y",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "Y",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "N",
-        //                     "projectTeam": "1004",
-        //                     "version": "1",
-        //                     "projectLead": "1088"
-        //                 },
-        //                 {
-        //                     "id": 16,
-        //                     "productName": "Shipment Event",
-        //                     "apiIdVersion": "event.notification.shipment.v1",
-        //                     "apiId": "event.notification.shipment",
-        //                     "isSetupRequired": "Y",
-        //                     "productId": "TRK",
-        //                     "isScopeRequired": "N",
-        //                     "isProjectRequired": "Y",
-        //                     "isUatRequired": "N",
-        //                     "isProductActive": "N",
-        //                     "allowDirectSignOff": "Y",
-        //                     "projectTeam": "1004",
-        //                     "version": "1",
-        //                     "projectLead": "1088"
-        //                 }
-        //             ]
-        //         }
-        //     ],
-        //     "partnerId": 200779,
-        //     "customerName": "max",
-        //     "country": "IN",
-        //     "requestDate": "2025-01-11",
-        //     "sourceId": "12313",
-        //     "validatedDate": "2025-01-11",
-        //     "ecommerceRo": "NEA",
-        //     "roContact": "shg.salxu@cma-cgm.com",
-        //     "customerQuota": 500
-        // }
-        console.log("formData", formData);
+        event.preventDefault();
         await createNewOnboardingRequest(formData);
         // await createNewOnboardingRequest(data)
       } else {
@@ -1361,6 +1140,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
   };
 
   const addCustomerRow = () => {
+    setValidated((prevState) => ({ ...prevState, contacts: false}));
     setRows([
       ...rows,
       {
@@ -1390,7 +1170,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
   };
 
   const handleProductsClick = (e, productId, packageItem) => {
-    // console.log("productsClicks",e.target)
+    console.log("productsClicks",productId,packageItem)
     const itemId = productId;
     setSelectedProducts((prev) => {
       if (prev.includes(itemId)) {
@@ -1580,6 +1360,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                                     applicativePartnerCode:
                                       item.applicativePartnerCode,
                                   }}
+                                  checked={selectedCheckboxProd === item.id}
                                   id={item.id}
                                   name="prod-input"
                                 />
@@ -1742,6 +1523,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                                       item.applicativePartnerCode,
                                   }}
                                   id={item.id}
+                                  checked={selectedCheckboxUat === item.id}
                                   name="uat-input"
                                 />
                               </td>
@@ -2110,9 +1892,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                         redirectUrl={`https://${currentDomain}/partner/create`}
                       />
                     </Form.Group>
-                    {validated.ecommerceRo &&
-                      formData.ecommerceRo?.length < 1 &&
-                      throwRequired("Ecommerce Ro")}
+                      {stepCount === 1 && validated.ecommerceRo && throwRequired("Ecommerce Ro")}
                   </Col>
                   <Col>
                     <Form.Group>
@@ -2127,7 +1907,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                       />
                     </Form.Group>
                     {validated.roContact &&
-                      formData.roContact?.length < 1 &&
+                      // formData.roContact?.length < 1 &&
                       throwRequired("roContact")}
                   </Col>
                   <Col>
@@ -2144,7 +1924,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                       />
                     </Form.Group>
                     {validated.customerQuota &&
-                      !formData.customerQuota.length > 1 &&
+                      // !formData.customerQuota.length < 1 &&
                       throwRequired("Customer Quota")}
                   </Col>
                 </Row>
@@ -2211,11 +1991,12 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                               placeholder={"Select"}
                             />
                           </Form.Group>
-                          {!validated.contacts &&
+                          {validated.contacts &&
                             (!formData.contacts[index]?.contactType ||
                               formData.contacts[index]?.contactType.trim() ===
-                                "") &&
-                            throwRequired("Contact Type")}
+                            "") &&
+                            throwRequired("Contact Type")
+                          }
                           <div className="mt-2">
                             {index === 0 ? (
                               // Add Customer Button for the First Row
@@ -2250,11 +2031,12 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                               handleObjChange={handleValueChange}
                             />
                           </Form.Group>
-                          {!validated.contacts &&
+                          {validated.contacts &&
                             (!formData.contacts[index]?.contactName ||
                               formData.contacts[index]?.contactName.trim() ===
                                 "") &&
-                            throwRequired("Contact Name")}
+                            throwRequired("Contact Name")
+                            }
                         </Col>
                         <Col>
                           <Form.Group>
@@ -2272,7 +2054,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                               handleObjChange={handleValueChange}
                             />
                           </Form.Group>
-                          {!validated.contacts &&
+                          {validated.contacts &&
                             (!formData.contacts[index]?.contactEmail ||
                               formData.contacts[index]?.contactEmail.trim() ===
                                 "") &&
@@ -2331,7 +2113,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                             }
                           };
                           return (
-                            <React.Fragment key={product?.id || index}>
+                            <React.Fragment key={product?.packageId || index}>
                               <CustomRow>
                                 <tr
                                   className="d-flex custom-row mt-4"
@@ -2348,26 +2130,29 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                                     <input
                                       type="checkbox"
                                       className="form-input custom-checkbox"
-                                      name={`product-${index}`}
-                                      id={product?.id}
+                                      name={`product-${product?.packageId}`}
+                                      id={product?.packageId}
                                       style={{
-                                        accentColor: expanded[index]
+                                        accentColor: expanded[product?.packageId]
                                           ? "#00008b"
-                                          : "#007bff",
+                                          : "#00008b"
                                       }}
-                                      value={product?.id}
+                                      value={product?.packageId}
                                       // Uncomment and implement as needed
-                                      onChange={(e) =>
-                                        // handlePackageSelection(e, product)
-                                        handleViewProductsClick(
-                                          index,
-                                          isSelectAll,
-                                          product
-                                        )
-                                      }
+                                      // onChange={(e) =>
+                                        // handlePackageSelection(product,e.target.checked)
+                                        // handleViewProductsClick(
+                                        //   index,
+                                        //   isSelectAll,
+                                        //   product
+                                        // )
+                                      // }
+                                      onChange={(e)=>handlePackageSelection(product,e.target.checked)}
                                       size={"lg"}
-                                      checked={expanded[index]}
-                                      // disabled={loadingRows[index]}
+                                      checked={expanded[product?.packageId]
+                                        || formData.packages.some(p => p.id === product?.pacakgeId)
+                                      }
+                                      // disabled={selectedPackage(product)}
                                     />
                                   </td>
                                   <td className="custom-cell">
@@ -2380,17 +2165,22 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                                         // value={selectedOffer?.id || 0}
                                         // value={formData.packages[index].offer || ""}
                                         value={
-                                          formData.packages[index]?.offer
-                                            ? product.offers.find(
-                                                (offer) =>
-                                                  offer.offerName ===
-                                                  formData.packages[index].offer
-                                              )?.id || ""
-                                            : ""
-                                        }
+                                          selectedOffer[product?.packageId] ?
+                                          selectedOffer[product?.packageId].id : 0}
+                                          // formData.packages[index]?.offer
+                                            // ? product.offers.find(
+                                                // (offer) =>
+                                                  // offer.offerName ===
+                                                  // formData.packages[index].offer
+                                              // )?.id || ""
+                                            // : ""
+                                        // }
                                         id={selectedOffer?.id}
-                                        onChange={(e) =>
-                                          handleOfferChange(e, product)
+                                        onChange={(e) =>{
+                                            const offer = product.offers.find(o => o.id === Number(e.target.value));
+                                          handleOfferSelection(product, offer || { id: 0 }, product.products);
+                                          // handleOfferChange(e, product)
+                                        }
                                         }
                                         className="form-select"
                                         defaultValue={"--select-option--"}
@@ -2412,14 +2202,15 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                                     )}
                                   </td>
                                   <td className="d-flex justify-content-end custom-cell">
-                                    {isSelectAll && expanded[index] ? (
+                                    {/* {isSelectAll && expanded[product?.packageId] ? ( */}
+                                    {expanded[product?.packageId] ? (
                                       <Button
                                         id={`view-btn-${product?.id}`}
                                         className="btn btn-primary btn-lg"
                                         onClick={() =>
                                           handleSelectDeSelectPackage(
-                                            index,
-                                            isSelectAll,
+                                            product?.packageId,
+                                            // isSelectAll,
                                             product
                                           )
                                         }
@@ -2428,10 +2219,8 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                                           isOnboardingProductsPackageListLoading
                                         }
                                       >
-                                        {isSelectAll[index] === true &&
-                                          "Select All"}
-                                        {isSelectAll[index] === false &&
-                                          "Deselect All"}
+                                        {isSelectAll[product?.packageId] === true ? 
+                                          "Deselect All": "Select All" }
                                       </Button>
                                     ) : (
                                       ""
@@ -2439,9 +2228,9 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                                   </td>
                                 </tr>
                                 {/* Expanded content row (conditionally rendered based on 'expanded' state) */}
-                                {expanded[index] === true && (
+                                {expanded[product?.packageId] === true && (
                                   <Row
-                                    id={product?.id}
+                                    id={product?.packageId}
                                     style={{
                                       backgroundColor: "#e0e0e0",
                                       borderBottomLeftRadius: "10px",
@@ -2525,7 +2314,15 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                           );
                         })
                       ) : (
-                        <p>No products available.</p>
+        isOnboardingProductsPackageListLoading? 
+        <div className='d-flex justify-content-center mt-5'>
+          <Spinner animation="border" size="sm"/>
+        </div>
+        : (
+          <div className='d-flex justify-content-center mt-5'>
+          <p>No products available.</p>
+        </div>
+        )
                       )}
                     </tbody>
                   </Table>

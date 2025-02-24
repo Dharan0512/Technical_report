@@ -42,7 +42,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
     isLogLoading,
     getEnrichmentRequestById
   } = useEnrichmentContext();
-  const {getAllRequestsReasonType,loadBlockCancelOptions,deleteOnboardExistingPartnersList,isProductMessageLoading,onboardingProductBlock,onboardingProductUnBlock,onboardingProductCancel,onboardingRequestBlock,onboardingRequestUnBlock,onboardingRequestCancel,alertMsg} = useBoardingContext();
+  const {getAllRequestsReasonType,loadBlockCancelOptions,deleteOnboardExistingPartnersList,isDeleteOnboardExistingGrouping,onboardingProductBlock,onboardingProductUnBlock,onboardingProductCancel,onboardingRequestBlock,onboardingRequestUnBlock,onboardingRequestCancel,alertMsg} = useBoardingContext();
   const navigate = useNavigate();
 
   const {id} = getEnrichmentIdData;
@@ -69,7 +69,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
   };
   const [formData, setFormData] = useState({productId:ids?.prodId.toString(),requestId:ids?.reqId.toString(),userId:getUserId()});
   const [limitReached, setLimitReached] = useState(false);
-  const [valueFrom, onChangeFrom] = useState(reason==="cancell"? new Date() : new Date());
+  const [valueFrom, onChangeFrom] = useState(new Date());
 
   const [responsiblePartySelect,setResponsibleParty] = useState('');
   const [showReasonField,setShowReasonField] = useState(true)
@@ -89,7 +89,6 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
   const [suggestions, setSuggestions] = useState(options);
 
 function getReasonsByPartyType(selectedPartyType) {
-  console.log("loadBlock",loadBlockCancelOptions);
     const party = loadBlockCancelOptions?.find(item => item.partyType === selectedPartyType);
     return party ? party.reasons.map(reason=>({...reason,
       label: reason.reason,
@@ -99,6 +98,7 @@ function getReasonsByPartyType(selectedPartyType) {
 
 
   const [selectedReasons,setSelectedReason] = useState(getReasonsByPartyType(responsiblePartySelect));
+  const [prevSelectedReasons,setPrevSelectedReason] = useState(getReasonsByPartyType(responsiblePartySelect));
   const [charCount, setCharCount] = useState(0);
 
   const handleTitle = (type)=>{
@@ -178,7 +178,7 @@ function getReasonsByPartyType(selectedPartyType) {
         if(isOnboardModule){
           console.log("formData",formData);
             onboardingRequestUnBlock({
-              updatedAt:formData.effectiveDate,
+              effectiveDate:formData.effectiveDate,
               userId: formData.userId,
               requestId:ids.reqId,
               comment: formData.resumeedReason
@@ -284,13 +284,13 @@ useEffect(()=>{
         getEnrichmentRequestById(id)
       }
     }
-    if ((!isProductMessageLoading && loaderShowAlert)) {
+    if ((!isDeleteOnboardExistingGrouping && loaderShowAlert &&  alertMsg[0] === "Grouped partner deleted successfully")) {
       if(loaderSetColor === "green"){
         onClose();
       }
     }
     
-},[isPlatformGroupLoading,isLogLoading,isProductDetailLoading,isProductCancelLoading,isProductMessageLoading])
+},[isPlatformGroupLoading,isLogLoading,isProductDetailLoading,isProductCancelLoading])
 
 useEffect(()=>{
 
@@ -317,7 +317,13 @@ useEffect(()=>{
   if(isOnboardModule){
     getAllRequestsReasonType({reasontype:reason==="cancell"?"cancel":reason})
   }
-},[loader,alertMsg])
+  console.log("type",type,"reason",reason,isOnboardModule,"Loader test",loader && loaderShowAlert,loaderSetColor)
+},[loaderSetColor])
+useEffect(()=>{
+  const reasonType = getReasonsByPartyType(responsiblePartySelect) 
+  setSelectedReason(reasonType)
+  setPrevSelectedReason(reasonType)
+},[responsiblePartySelect])
   return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" className='modal-small'>
@@ -359,7 +365,7 @@ useEffect(()=>{
                     <label>Reason</label> 
                     <span style={{color: "red"}}>&nbsp;*</span>
                     <Select
-                      options={selectedReasons} 
+                      options={selectedReasons || prevSelectedReasons} 
                       onChange={(e,prev)=>handleSelectOnboardStatus(e,prev)}
                       styles={customStyles}
                       required
@@ -371,7 +377,7 @@ useEffect(()=>{
                   </div>
               )}
               {/* reason field */}
-              {(showReasonField || type==="Onboard Unblock" || type === "Resume") || type === "Delete" &&
+              {(showReasonField || type==="Onboard Unblock" || type === "Resume" || type === "Delete") &&
                   (
                   <div>
                   <div className='mt-3'>
@@ -398,7 +404,7 @@ useEffect(()=>{
           </div>
         </div>
                   )}
-           {type !== "Delete" || reason !== "delete" || reason !== "cancell" && (
+           {/* {type !== "Delete" || reason !== "delete" || reason !== "cancell" && ( */}
             <div className='mt-3'>
               <label>Effective Date</label>
               <span style={{ color: "red" }}>&nbsp;*</span>
@@ -408,7 +414,7 @@ useEffect(()=>{
                 id='effectiveDate'
                 type='date'
                 name='effectiveDate'
-                disabled={reason==="cancell" || reason === "delete"}
+                disabled={reason==="cancell" || reason === "delete" || type === "Delete"}
                 max={getCurrentDate()}
                 onChange={(e)=>{
                   handleFromDateInput(e)
@@ -418,11 +424,12 @@ useEffect(()=>{
                 }
               />
             </div>
-           )}
+           {/* ) */}
+           {/* } */}
            <div className='mt-5 d-flex justify-content-end'>
               <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>
                 <span className='px-0'>
-                  {reason === "delete"?"Confirm":reason}
+                  {reason === "delete"?"Confirm":reason==="cancell"?"Cancel":reason}
                   <span className='px-1'>
                   {loader && (
                      <Spinner as="span" animation="border" size="sm"/>
@@ -510,7 +517,7 @@ useEffect(()=>{
                   {isPlatformGroupLoading && <Spinner as="span" animation="border" size="sm"/>}
                   {isDeleteEnrichmentRequestLoading && <Spinner as="span" animation="border" size="sm"/>}
                   {isProductCancelLoading && <Spinner as="span" animation="border" size="sm"/>}
-                  {isProductMessageLoading && <Spinner as="span" animation="border" size="sm"/>}
+                  {isDeleteOnboardExistingGrouping && <Spinner as="span" animation="border" size="sm"/>}
                   </span>
                   {/* { isProductDetailLoading || isLogLoading || isPlatformGroupLoading || isDeleteEnrichmentRequestLoading || isProductCancelLoading && (
                     <span className='px-2'>
