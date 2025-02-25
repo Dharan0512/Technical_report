@@ -666,13 +666,13 @@ const ViewProductOnboardingTable = ({ title, env }) => {
               style={{ alignSelf: "flex-end", marginRight: "10px" }}
               //   {...hoverProps}
             ></div>
-            <div className="d-flex flex-end">
+            <div className="d-flex flex-end mb-3">
               <div
                 className={`status ${
                   env === "UAT" ? "status-red" : "status-green"
                 }`}
               >
-                {env}
+                {env === "PRD" ? "PROD" : "UAT"}
               </div>
             </div>
             <Button

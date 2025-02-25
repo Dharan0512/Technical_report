@@ -32,6 +32,7 @@ const OnboardPartnerSearch = ({ itemsPerPage, onClose, req,isOnboarding=false })
     isOnboardPartnerGrouping,
     isPlatformGroupLoading, // add partners submit loading
     showAlert,
+    isOnboardPartnerGroupingsetColor,
     alertMsg,
     setColor,
     getOnboardExistingPartnersList,
@@ -206,10 +207,12 @@ const notifySuccess = (str) => {
   };
 
   useEffect(()=>{
-    if(showAlert && setColor === "red"){
+    if(showAlert && isOnboardPartnerGroupingsetColor === "red"){
       notifyError(alertMsg)
     }
-    if(isOnboardPartnerGrouping && showAlert && setColor === "green"){
+    console.log("isOnboard","load",isOnboardPartnerGrouping,"alert",showAlert,"color",isOnboardPartnerGroupingsetColor)
+
+    if(!isOnboardPartnerGrouping && showAlert && isOnboardPartnerGroupingsetColor === "green"){
       notifySuccess(alertMsg[0])
       getOnboardExistingPartnersList(
         {
@@ -645,7 +648,9 @@ const PartnerSearch = ({
     }),
   };
 
-
+    const checkAllCodesSelectedInput  = [
+  "000353554","0005524879","0007881435","0006205738","0007174552","0007807911","0007807914","0000304889"
+];
 
   return (
     <Row>
@@ -744,14 +749,19 @@ const PartnerSearch = ({
             <thead>
               <tr className="text-center">
                 {state.headerConstant.map((header, index) => (
+  
                   <th key={index}>
                     {header === 'INPUT' ? (
                       <input
                         type="checkbox"
-                        className="form-check-input"
+                        className="form-check-input mt-2"
                         onChange={(e) => handlers.handleAllCheckBox(e, partnerData)}
-                        checked={state.selectAllCheckbox && partnerData.every(partner => 
-                          state.formData.textarea.includes(partner.partnerDescription.code)
+                        checked={isLoading !== true && (state.selectAllCheckbox || partnerData.every(partner => 
+                        {
+                          console.log("state",state.selectAllCheckbox,partnerData,state.formData.textarea)
+                          return state.formData.textarea.includes(partner.partnerDescription.code)
+                          // state.formData.textarea.includes(partner);
+                        })
                         )}
                       />
                     ) : header}
@@ -867,7 +877,7 @@ const PartnerSearch = ({
                       onChange={(e)=>handlers.handleCheckboxChange(e)}
                     />
                     <label className="ms-2" htmlFor={index}>
-                      {id?.message}
+                      {id?.message} &nbsp;&nbsp;
                     </label>
                   </h4>
                 );

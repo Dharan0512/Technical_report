@@ -178,6 +178,7 @@ import{
   SKIP_NOTIFY_ONBOARD_PRODUCTS_BEGIN,
   SKIP_NOTIFY_ONBOARD_PRODUCTS_SUCCESS,
   SKIP_NOTIFY_ONBOARD_PRODUCTS_ERROR,
+  CREATE_ONBOARD_PARTNER_GROUPING_FINAL,
 
 } from "./onBoardingAction"
 
@@ -422,10 +423,11 @@ const onBoardingReducer = (state, action) => {
     }
   }
   if(action.type === GET_ONBOARDING_PRODUCTS_SUCCESS){
+    console.log("onboardingProductsList",action.payload.data?.products)
     return{
         ...state,
         isOnboardingProductsListLoading: false,
-        onboardingProductsList: action.payload.data.products
+        onboardingProductsList: action.payload.data?.products
     }
   }
   if(action.type === GET_ONBOARDING_PRODUCTS_ERROR){
@@ -463,23 +465,25 @@ const onBoardingReducer = (state, action) => {
        return{
             ...state,
             isNewOnboardingRequestLoading: true,
+
         }
   }
   if(action.type === CREATE_NEW_ONBOARDING_REQUEST_SUCCESS){
        return{
             ...state,
-            isNewOnboardingRequestLoading: false,
             newOnboardingRequestId: action.payload.data.requestId,
             setColor: "green",
+            isNewOnboardingRequestLoading: false,
         }
   }
   if(action.type === CREATE_NEW_ONBOARDING_REQUEST_ERROR){
        return{
             ...state,
             isNewOnboardingRequestLoading: false,
-            newOnboardingRequestId: null,
             showAlert: true,
-            alertMsg: action.payload.errorMsg
+            alertMsg: action.payload.errorMsg,
+            newOnboardingRequestId: null,
+
         }
   }
 
@@ -684,7 +688,11 @@ const onBoardingReducer = (state, action) => {
       setColor: "",
       showApCodeAlert: false,
       showOnboardCommentAlert: false,
-      isProductControlColor: ""
+      isProductControlColor: "",
+
+      newOnboardingRequestId: false,
+      isOnboardPartnerGroupingsetColor: "",
+      laraPartnerData: [],
     }
   }
 
@@ -700,7 +708,8 @@ const onBoardingReducer = (state, action) => {
       ...state,
       isExistingCockpitClientLoading: false,
       showApCodeAlert: true,
-      alertMsg: [action.payload.successMsg]
+      alertMsg: [action.payload.successMsg],
+      setColor: "green"
     }
   }
 
@@ -800,7 +809,7 @@ const onBoardingReducer = (state, action) => {
       if (item.id === messageRowId) {
         // Determine keys and status based on the environment
         const isProdEnv = env === "PRD";
-        const status = isProdEnv ? "Prod Setup In Progress" : "UAT setup in progress";
+        const status = isProdEnv ? "Prod Setup In Progress" : "UAT setup In progress";
         const keyToUpdate = isProdEnv ? "prdMessageSetupAt" : "uatMessageSetupAt";
 
         return {
@@ -848,15 +857,14 @@ const onBoardingReducer = (state, action) => {
    if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_SUCCESS){
     return{
       ...state,
-      isOnboardPartnerGrouping: false,
       loadingGroupSetupRows:{
         ...state.loadingGroupSetupRows,
         [action.payload.groupRowId]: "Done",
       },
       showAlert: true,
       alertMsg:[action.payload.successMsg],
-      setColor: "green",
-      laraPartnerData:[],
+      isOnboardPartnerGroupingsetColor: "green",
+      isOnboardPartnerGrouping: true,
     }
    }
    if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_ERROR){
@@ -869,7 +877,15 @@ const onBoardingReducer = (state, action) => {
       },
       showAlert: true,
       alertMsg: action.payload.errorMessage[0],
-      setColor: "red"
+      isOnboardPartnerGroupingsetColor: "red",
+    }
+   }
+   if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_FINAL){
+    return{
+      ...state,
+     isOnboardPartnerGrouping: false,
+     laraPartnerData:[],
+
     }
    }
 

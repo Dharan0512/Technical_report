@@ -38,6 +38,9 @@ const ViewCustomerAPCode = () => {
     viewOnboardingData,
     getProductsScope,
     onboardingProductsList,
+    showApCodeAlert,
+    setColor,
+    alertMsg,
   } = useBoardingContext();
 
   const { cockpitClientDetails, partnerInformation } = viewOnboardingData;
@@ -458,6 +461,13 @@ const ViewCustomerAPCode = () => {
     }
   }, [onboardingProductsList]);
 
+  useEffect(()=>{
+    if(showApCodeAlert && setColor==="green" && alertMsg[0] === "Cockpit client created successfully"){
+      setCockpitPrdModal(false)
+      setCockpitUatModal(false)
+    }
+  },[showApCodeAlert])
+
   return (
     <>
       {cockpitModalPrd && (
@@ -505,13 +515,15 @@ const ViewCustomerAPCode = () => {
                   <Description
                     dt={"Regional Office"}
                     dd={cockpitClientDetailsUAT?.clientDetails?.regionalOffice}
+                    colsize={6}
                   />
                   <Description
                     dt={"Business Partner Code"}
                     dd={
-                      cockpitClientDetailsPRD?.clientDetails
-                        ?.businessPartnerCode || "-"
+                      `${cockpitClientDetailsPRD?.clientDetails
+                        ?.businessPartnerCode || "-"}`
                     }
+                    colsize={6}
                   />
                   <Description
                     dt={"Applicative Partner Code"}
@@ -519,6 +531,7 @@ const ViewCustomerAPCode = () => {
                       cockpitClientDetailsPRD?.clientDetails
                         ?.applicativePartnerCode
                     }
+                    colsize={6}
                   />
                 </DescriptonList>
               </div>
@@ -537,8 +550,8 @@ const ViewCustomerAPCode = () => {
                 </DescriptonList>
               </div>
             </div>
-            <div className="row">
-              <Table className="table-vcenter mt-3">
+            <div className="row" style={{ maxHeight: "300px", overflowY: "auto" }}>
+              <Table className="table-vcenter">
                 <TableHead
                   props={["SL.NO", "API NAME", "ACTIVATION DATE"]}
                   tableType={null}
@@ -608,6 +621,7 @@ const ViewCustomerAPCode = () => {
                   <Description
                     dt={"Regional Office"}
                     dd={cockpitClientDetailsUAT?.clientDetails?.regionalOffice}
+                    colsize={6}
                   />
                   <Description
                     dt={"Business Partner Code"}
@@ -615,13 +629,15 @@ const ViewCustomerAPCode = () => {
                       cockpitClientDetailsUAT?.clientDetails
                         ?.businessPartnerCode || "-"
                     }
+                    colsize={6}
                   />
                   <Description
                     dt={"Applicative Partner Code"}
                     dd={
                       cockpitClientDetailsUAT?.clientDetails
-                        ?.applicativePartnerCode
+                        ?.applicativePartnerCode || "-"
                     }
+                    colsize={6}
                   />
                 </DescriptonList>
               </div>
@@ -640,8 +656,8 @@ const ViewCustomerAPCode = () => {
                 </DescriptonList>
               </div>
             </div>
-            <div className="row">
-              <Table className="table-vcenter mt-3">
+            <div className="row" style={{ maxHeight: "300px", overflowY: "auto" }}>
+              <Table className="table-vcenter">
                 <TableHead
                   props={["SL.NO", "API NAME", "ACTIVATION DATE"]}
                   tableType={null}

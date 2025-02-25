@@ -1742,8 +1742,8 @@ const handleContactValueChange = (name, newValue) => {
 //     "roContact": "shg.salxu@cma-cgm.com",
 //     "customerQuota": 500
 // }
-console.log("update form",id,formData);
-      // await updateNewOnboardingRequest(id,formData);
+// console.log("update form",id,formData);
+      await updateNewOnboardingRequest(id,formData);
     }else{
       errorNotify("Mandatory fields are not filled 3");
     }

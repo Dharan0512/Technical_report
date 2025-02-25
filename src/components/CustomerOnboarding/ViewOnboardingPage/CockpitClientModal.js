@@ -33,6 +33,7 @@ const CockpitClientModal = ({onClose,env}) => {
       onClose();
     }
   },[showApCodeAlert])
+
   return (
     <div>
         <CustomModal
@@ -121,7 +122,7 @@ const CreateNewCockpitClientCreation = ({env})=>{
         businessProfile: partnerInformation?.category,
         country: requestInformation?.country,
         regionalOffice: ecommerceRo?.region,
-        businessPartnerCode: requestInformation?.bussinessPartnerCode||"",
+        businessPartnerCode: partnerInformation?.partnerCode||"",
         applicativePartnerCode: applicativeCodeDetailsPRD?.apCode || "",
         contacts: [JSON.parse(paraseContacts(contacts))]
       });
@@ -156,7 +157,7 @@ const CreateNewCockpitClientCreation = ({env})=>{
         />
         <Description
           dt={"Business Partner Code"}
-          dd={requestInformation?.bussinessPartnerCode || "-"}
+          dd={partnerInformation.partnerCode || "-"}
         />
         <Description
           dt={"Applicative Partner Code"}

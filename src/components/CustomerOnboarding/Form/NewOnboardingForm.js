@@ -462,11 +462,15 @@ const handlePackageSelection = (packageData, isSelected) => {
       if (mandatoryFieldsFilled3) {
         await handleSubmit(e); // Call submit only if all fields are valid
       } else {
+        const allPackagesHaveOffer = formData.packages.every(
+            (pkg) => pkg.offer && pkg.offer.trim() !== ""
+        );
         if (formData.packages.length < 1) {
           errorNotify("A Package need to selected");
-        } else if (!formData.packages[0]?.offer) {
+        }else if(!allPackagesHaveOffer){
           errorNotify("A Offer need to selected");
-        } else {
+        }
+        else {
           errorNotify("A Product need to selected");
         }
         return;
@@ -617,12 +621,13 @@ const handlePackageSelection = (packageData, isSelected) => {
     } else {
       updateValidation("partnerId", false);
     }
-    if (!formData.requestDate) {
+    if (!formData.requestDate || new Date(formData?.requestDate) > new Date(formData?.validatedDate)) {
       updateValidation("requestDate", true);
     } else {
       updateValidation("requestDate", false);
     }
-    if (!formData.validatedDate) {
+    if (!formData.validatedDate || new Date(formData?.validatedDate) < new Date(formData?.requestDate)
+    ) {
       updateValidation("validatedDate", true);
     } else {
       updateValidation("validatedDate", false);
@@ -702,13 +707,15 @@ const handlePackageSelection = (packageData, isSelected) => {
 const checkMandatoryFieldsStepTwo = () => {
   if (stepCount !== 1) return false; // Prevent execution in Step 0
 
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   const validateContacts = () => {
     return formData.contacts.length > 0 &&
       formData.contacts.every(
         (contact) =>
           contact.contactType.trim() !== "" &&
           contact.contactName.trim() !== "" &&
-          contact.contactEmail.trim() !== ""
+          contact.contactEmail.trim() !== "" &&
+          emailRegex.test(contact.contactEmail)
       ) &&
       formData.contacts.length === rows.length;
   };
@@ -793,9 +800,17 @@ const checkMandatoryFieldsStepTwo = () => {
           setFormData({ ...formData, customerQuota: newValue.value });
           break;
         case "requestDate":
+           if (new Date(newValue.value) > new Date(formData?.validatedDate)) {
+              errorNotify("Request Date should not be later than the Validated Date.");
+            return; // Prevent state update
+           }
           setFormData({ ...formData, requestDate: newValue.value });
           break;
         case "validatedDate":
+           if (new Date(newValue.value) < new Date(formData?.requestDate)) {
+              errorNotify("Validated Date should not be earlier than the Request Date.");
+            return; // Prevent state update
+           }
           setFormData({ ...formData, validatedDate: newValue.value });
           break;
         case "cockpitClientIdProd":
@@ -863,6 +878,7 @@ const checkMandatoryFieldsStepTwo = () => {
         case name.match(/^contactEmail-\d+$/)?.input:
           // Update contactEmail for the specific row
           const contactEmailIndex = Number(name.split("-")[1]);
+         
           setFormData({
             ...formData,
             contacts: ensureContactRowExists(
@@ -1209,13 +1225,13 @@ const checkMandatoryFieldsStepTwo = () => {
   };
 
   useEffect(() => {
-    if (!isNewOnboardingRequestLoading && setColor === "green") {
+    if (newOnboardingRequestId) {
       successNotify("New Onboarding Request Created");
       onClose();
       // getPlatformDetailsClear();
       navigate(`/v2/b2b-onboarding/show/${newOnboardingRequestId}`);
     }
-  }, [newOnboardingRequestId, isNewOnboardingRequestLoading]);
+  }, [newOnboardingRequestId]);
 
   useEffect(() => {
     getCountryFilterList();
@@ -2059,6 +2075,10 @@ const checkMandatoryFieldsStepTwo = () => {
                               formData.contacts[index]?.contactEmail.trim() ===
                                 "") &&
                             throwRequired("Contact Email")}
+                            {(!validated.contacts && formData.contacts[index]?.contactEmail &&
+  !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(formData.contacts[index].contactEmail)) &&
+  throwRequired("Enter valid email address")}
+
                         </Col>
                       </Row>
                     </>

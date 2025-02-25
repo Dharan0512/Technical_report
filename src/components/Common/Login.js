@@ -168,14 +168,14 @@ const Login = () => {
   )
 
   const newRenderForm = (
-    <div>
+   <div>
   <div className="wrappers">
     <div className="containers main">
       <div className="row">
-        {/* <div className="col-md-6 side-image"> */}
+        <div className="col-md-6 side-image">
           {/* <img src="images/white.png" alt="Side Image" /> */}
-        {/* </div> */}
-        <div className="col-md-12 right">
+        </div>
+        <div className="col-md-6 right">
           <div className="input-box">
             <header>Login</header>
             <Form onSubmit={handleSubmit}>
@@ -323,8 +323,9 @@ const Wrapper = styled.div`
 
 .row{
   width:  900px;
-  height:550px;
+  height: 480px;
   border-radius: 10px;
+  margin-top: 25px;
   background: #fff;
   padding: 0px;
   box-shadow: 5px 5px 10px 1px rgba(0,0,0,0.2);

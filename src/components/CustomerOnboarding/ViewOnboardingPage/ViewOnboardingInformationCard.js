@@ -38,7 +38,7 @@ const ViewOnboardingInformationCard = ({title,loaderCount=10,loaderCountHeight=2
         statusWithColor=["red","Cancelled"] 
         break;
       default:
-        statusWithColor=["orange","In progress"] 
+        statusWithColor=["-","N"] 
         break;
     }
     return statusWithColor;

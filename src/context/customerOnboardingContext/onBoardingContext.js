@@ -101,6 +101,8 @@ import {
    CREATE_ONBOARD_PARTNER_GROUPING_BEGIN,
    CREATE_ONBOARD_PARTNER_GROUPING_SUCCESS,
    CREATE_ONBOARD_PARTNER_GROUPING_ERROR,
+   CREATE_ONBOARD_PARTNER_GROUPING_FINAL,
+
 
    ONBOARD_PARTNER_SCOPE_BEGIN,
    ONBOARD_PARTNER_SCOPE_SUCCESS,
@@ -251,6 +253,7 @@ export const initialState = {
 
     loadingGroupSetupRows:{},
     isOnboardPartnerGrouping: false,
+    isOnboardPartnerGroupingsetColor: "",
 
     isProductMessageLoading: false,
     isDeleteOnboardExistingGrouping: false,
@@ -669,6 +672,7 @@ const OnBoardingProvider = ({ children }) => {
         data
       );
       const responseData = response.data;
+      console.log("new onboard responseData",responseData)
       if (response.status === 201) {
         dispatch({
           type: CREATE_NEW_ONBOARDING_REQUEST_SUCCESS,
@@ -681,7 +685,7 @@ const OnBoardingProvider = ({ children }) => {
       }
       setTimeout(() => {
         handleShowAlert();
-      }, 100);
+      }, 1000);
     } catch (error) {
       if(!error.response){
         dispatch({type: ERR_NETWORK})
@@ -694,7 +698,9 @@ const OnBoardingProvider = ({ children }) => {
           errorMsg,
         },
       });
-      handleShowAlert();
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
     }
     }
   };
@@ -1118,8 +1124,7 @@ const OnBoardingProvider = ({ children }) => {
         onboardingApi.createCockpitClientAPI(),
         data
       );
-      const successMsg = "AP code created successfully";
-      if (response.status === 200) {
+      const successMsg = "Cockpit client created successfully";
         dispatch({
           type: CREATE_COCKPIT_CLIENT_SUCCESS,
           payload: {
@@ -1131,7 +1136,6 @@ const OnBoardingProvider = ({ children }) => {
           handleShowAlert();
           // displayEnrichmentComments(state.getEnrichmentIdData.id)
         }, 1000);
-      }
     } catch (error) {
     if(!error.response){
         dispatch({type: ERR_NETWORK})
@@ -1165,7 +1169,6 @@ const OnBoardingProvider = ({ children }) => {
         data
       );
       const successMsg = "Cockpit client created successfully";
-      if (response.status === 200) {
         dispatch({
           type: CREATE_EXISTING_COCKPIT_CLIENT_SUCCESS,
           payload: {
@@ -1177,7 +1180,6 @@ const OnBoardingProvider = ({ children }) => {
           handleShowAlert();
           // displayEnrichmentComments(state.getEnrichmentIdData.id)
         }, 1000);
-      }
     } catch (error) {
     if(!error.response){
         dispatch({type: ERR_NETWORK})
@@ -1369,14 +1371,13 @@ const OnBoardingProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
         }
+  }finally{
+        dispatch({
+          type: CREATE_ONBOARD_PARTNER_GROUPING_FINAL,
+          payload: {
+            loader: false
+          }})
     }
-    // finally{
-    //     dispatch({
-    //       type: GET_ONBOARD_MESSAGESETUP_FINAL,
-    //       payload: {
-    //         messageRowId: index
-    //       }})
-    // }
   }
 
   const onboardingPartnerScope = async(body,index,env)=>{

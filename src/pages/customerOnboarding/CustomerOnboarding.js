@@ -462,6 +462,7 @@ const CustomerOnboarding = () => {
                 selectedOption={onboardStatusFilterOptions}
                 isDropdownIndicator={true}
                 isMulti={true}
+                isSearchable={true}
               />
             </Col>
             <Col>

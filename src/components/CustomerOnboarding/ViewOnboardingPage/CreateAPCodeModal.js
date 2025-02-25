@@ -103,7 +103,8 @@ const CreateNew = ({env}) => {
 
   const [customerValue, setCustomerValue] = useState(partnerInformation?.partner);
  const [platformPrefix, setPlatformPrefix] = useState(
-    `${requestInformation?.customerName.toLocaleUpperCase().split(' ')[0]} ${partnerInformation?.partner.split(' ')[0]} APIAPP` 
+    `${requestInformation?.customerName.toLocaleUpperCase()} APIAPP` 
+    // `${requestInformation?.customerName.toLocaleUpperCase()}` 
   ); 
   const [receiverId, setReceiverId] = useState(requestInformation?.customerName.toLocaleUpperCase().split(' ').join('')?.slice(0,10) || '');
   const [isSubmitted,setIsSubmitted] = useState(false);
