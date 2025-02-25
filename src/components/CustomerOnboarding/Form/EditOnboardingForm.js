@@ -925,12 +925,12 @@ const checkMandatoryFieldsStepOne = ()=>{
   // }else{
     updateValidation("partnerId",true);
   // } 
-  if (!formData.requestDate) {
+  if (!formData.requestDate || new Date(formData?.requestDate) > new Date(formData?.validatedDate)) {
       updateValidation("requestDate", true);
   } else {
       updateValidation("requestDate", false);
   }
-  if(!formData.validatedDate) {
+  if(!formData.validatedDate || new Date(formData?.validatedDate) < new Date(formData?.requestDate)) {
       updateValidation("validatedDate", true);
   } else {
       updateValidation("validatedDate", false);
@@ -1095,9 +1095,17 @@ const handleValueChange = (name, newValue, type) => {
           setFormData({ ...formData, customerQuota: newValue.value });
           break;
         case "requestDate":
+            if (new Date(newValue.value) > new Date(formData?.validatedDate)) {
+              errorNotify("Request Date should not be later than the Validated Date.");
+            return; // Prevent state update
+           }
           setFormData({ ...formData, requestDate: newValue.value });
           break;
         case "validatedDate":
+          if (new Date(newValue.value) < new Date(formData?.requestDate)) {
+              errorNotify("Validated Date should not be earlier than the Request Date.");
+            return; // Prevent state update
+           }
           setFormData({ ...formData, validatedDate: newValue.value });
           break;
         case "cockpitClientIdProd":

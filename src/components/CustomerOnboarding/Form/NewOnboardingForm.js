@@ -178,7 +178,6 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
 
 
 const handlePackageSelection = (packageData, isSelected) => {
-      console.log("handlePackageSelection",packageData,"checked",isSelected);
     if (isSelected) {
       setFormData(prev => ({
         ...prev,
@@ -203,7 +202,6 @@ const handlePackageSelection = (packageData, isSelected) => {
         ...prev,
         packages: prev.packages.filter(pkg => pkg.id !== packageData.packageId)
       }));
-      console.log("is product remove",formData.packages);
       
       setExpanded(prev => ({
         ...prev,
@@ -435,13 +433,24 @@ const handlePackageSelection = (packageData, isSelected) => {
   const handleNext = async (e) => {
     if (stepCount === 0) {
       // handleSubmit()
+      const checkRequetedDate = (new Date(formData?.requestDate) < new Date(formData?.validatedDate))
+      const checkValidatedDate = (new Date(formData?.validatedDate) > new Date(formData?.requestDate))
       const mandatoryFieldsFilled = checkMandatoryFieldsStepOne();
-      if (mandatoryFieldsFilled) {
+      console.log("man",mandatoryFieldsFilled,checkRequetedDate,checkValidatedDate);
+      if (mandatoryFieldsFilled && checkRequetedDate && checkValidatedDate ) {
         setStepCount((prev) => prev + 1);
         return;
       } else {
-        errorNotify("Mandatory fields are not filled in for Step 1");
-        return;
+        if(!checkRequetedDate){
+          errorNotify("Requested Date should not be later than the Validated Date.");
+          return
+        }else if(!checkValidatedDate){
+          errorNotify("Validated Date should not be earlier than the Requested Date.");
+          return
+        }else{
+          errorNotify("Mandatory fields are not filled in for Step 1");
+          return;
+        }
       }
     }
 
@@ -621,17 +630,42 @@ const handlePackageSelection = (packageData, isSelected) => {
     } else {
       updateValidation("partnerId", false);
     }
-    if (!formData.requestDate || new Date(formData?.requestDate) > new Date(formData?.validatedDate)) {
-      updateValidation("requestDate", true);
-    } else {
-      updateValidation("requestDate", false);
-    }
-    if (!formData.validatedDate || new Date(formData?.validatedDate) < new Date(formData?.requestDate)
-    ) {
-      updateValidation("validatedDate", true);
-    } else {
-      updateValidation("validatedDate", false);
-    }
+    // if (formData.requestDate){
+    //   if((new Date(formData?.requestDate) > new Date(formData?.validatedDate))) {
+    //     updateValidation("requestDate", false);
+    //   }else{
+    //     updateValidation("requestDate", true);
+    //   }
+    // }else {
+    //   updateValidation("requestDate", true);
+    // }
+    // if (formData.validatedDate){
+    //     if((new Date(formData?.validatedDate) < new Date(formData?.requestDate))){
+    //       console.log("validated done",new Date(formData?.validatedDate) < new Date(formData?.requestDate))
+    //       updateValidation("validatedDate", false)
+    //     }
+    //     else{
+    //       console.log("validated fail",new Date(formData?.validatedDate) < new Date(formData?.requestDate))
+    //       updateValidation("validatedDate", true);
+    //     }
+    // } else {
+    //   updateValidation("validatedDate", true);
+    // }
+
+    if (!formData.requestDate || (formData.validatedDate && new Date(formData.requestDate) > new Date(formData.validatedDate))) {
+    updateValidation("requestDate", true);
+  } else {
+    updateValidation("requestDate", false);
+  }
+
+  if (!formData.validatedDate || (formData.requestDate && new Date(formData.validatedDate) < new Date(formData.requestDate))) {
+    updateValidation("validatedDate", true);
+  } else {
+    updateValidation("validatedDate", false);
+  }
+
+
+
     if (!formData.customerName) {
       updateValidation("customerName", true);
     } else {
@@ -656,7 +690,7 @@ const handlePackageSelection = (packageData, isSelected) => {
     return (
       formData.userId &&
       formData.partnerId &&
-      formData.requestDate &&
+      formData.requestDate && 
       formData.validatedDate &&
       formData.customerName &&
       formData.sourceId
@@ -693,8 +727,6 @@ const handlePackageSelection = (packageData, isSelected) => {
     } else {
       updateValidation("customerQuota", false);
     }
-    console.log("validateContacts",validateContacts(),validated,!formData?.ecommerceRo?true:false);
-    console.log("eCom Ro",!formData?.ecommerceRo?true:false);
     return (
       formData?.roContact &&
       formData?.ecommerceRo &&
@@ -799,20 +831,40 @@ const checkMandatoryFieldsStepTwo = () => {
         case "customerQuota":
           setFormData({ ...formData, customerQuota: newValue.value });
           break;
+        // case "requestDate":
+        //    if (formData?.validatedDate && new Date(newValue.value) > new Date(formData?.validatedDate)) {
+        //       errorNotify("Request Date should not be later than the Validated Date.");
+        //     // return; // Prevent state update
+        //    }
+        //   setFormData({ ...formData, requestDate: newValue.value });
+        //   break;
+        // case "validatedDate":
+        //    if (formData?.validatedDate && new Date(newValue.value) < new Date(formData?.requestDate)) {
+        //       errorNotify("Validated Date should not be earlier than the Request Date.");
+        //     // return; // Prevent state update
+        //    }
+        //   setFormData({ ...formData, validatedDate: newValue.value });
+        //   break;
+
         case "requestDate":
-           if (new Date(newValue.value) > new Date(formData?.validatedDate)) {
-              errorNotify("Request Date should not be later than the Validated Date.");
-            return; // Prevent state update
-           }
-          setFormData({ ...formData, requestDate: newValue.value });
-          break;
-        case "validatedDate":
-           if (new Date(newValue.value) < new Date(formData?.requestDate)) {
-              errorNotify("Validated Date should not be earlier than the Request Date.");
-            return; // Prevent state update
-           }
-          setFormData({ ...formData, validatedDate: newValue.value });
-          break;
+  if (formData?.validatedDate && new Date(newValue.value) > new Date(formData?.validatedDate)) {
+    updateValidation("requestDate", true); // Mark as invalid
+    errorNotify("Requested Date should not be later than the Validated Date.");
+  } else {
+    updateValidation("requestDate", false); // Mark as valid
+  }
+  setFormData({ ...formData, requestDate: newValue.value });
+  break;
+
+case "validatedDate":
+  if (formData?.requestDate && new Date(newValue.value) < new Date(formData?.requestDate)) {
+    updateValidation("validatedDate", true); // Mark as invalid
+    errorNotify("Validated Date should not be earlier than the Requested Date.");
+  } else {
+    updateValidation("validatedDate", false); // Mark as valid
+  }
+  setFormData({ ...formData, validatedDate: newValue.value });
+  break;
         case "cockpitClientIdProd":
           setFormData({
             ...formData,
@@ -1186,7 +1238,6 @@ const checkMandatoryFieldsStepTwo = () => {
   };
 
   const handleProductsClick = (e, productId, packageItem) => {
-    console.log("productsClicks",productId,packageItem)
     const itemId = productId;
     setSelectedProducts((prev) => {
       if (prev.includes(itemId)) {
@@ -1846,8 +1897,8 @@ const checkMandatoryFieldsStepTwo = () => {
                       />
                     </Form.Group>
                     {validated.validatedDate &&
-                      !formData.validatedDate &&
-                      throwRequired("Validated Date")}
+                      !formData.validatedDate
+                      && throwRequired("Validated Date")}
                   </Col>
                   <Col>
                     <Form.Group>

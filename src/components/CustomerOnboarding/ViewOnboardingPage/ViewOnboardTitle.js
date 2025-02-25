@@ -7,6 +7,7 @@ import { useAuthValidator } from '../../../utils/validators'
 import { IconCopyPlus, IconDeviceImacCode, IconList } from '@tabler/icons-react'
 import RequestController from '../../Common/RequestController'
 import ReasonModal from '../../Enrichment/ReasonModal'
+import { handleCountryIcon } from '../../Enrichment/utils/tableUI'
 
 const ViewOnboardTitle = ({title,id,isOnboardControl}) => {
   const {viewOnboardingData,getOnboardingAuditLogs,getOnboardingEmailLogs,isLogLoading,setColor,showAlert,isProductControlColor,isProductBlockLoading,isProductUnBlockLoading,isProductCancelLoading} = useBoardingContext();
@@ -133,7 +134,14 @@ const handleOnHold = ()=>{
                   <IconDeviceImacCode color='#BD0000' size={40}/>
                 </span>
                 <div className='mt-1' style={{ marginLeft: "10px" }}>
-                  <h1>ND-{id} / {title}</h1>
+                  <h1>ND-{id} / {title[0]}&nbsp;-&nbsp;
+                     <span>
+                      <small className="text-info">
+                        <span className={`flag flag-sm flag-country-${title[1]?.toLowerCase()}`}></span> &nbsp;
+                      </small>
+                      </span>
+                      {title[2]}
+                  </h1>
                 </div>
               </div>
               {/* <div style={{marginLeft: "42%"}}> */}

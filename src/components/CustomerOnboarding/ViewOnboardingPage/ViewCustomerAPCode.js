@@ -89,14 +89,10 @@ const ViewCustomerAPCode = () => {
   };
 
   const renderPRDNiyaAPCodeDescription = () => {
-    // if (!isInfo) {
-    //   return null;
-    // }
-
     return applicativeCodeDetailsPRD?.apCode ? (
       <DescriptonList>
         <Description
-          dt={"Applicative Partner Code"}
+          dt={"Customer AP Code"}
           dd={applicativeCodeDetailsPRD?.apCode}
         />
         <Description
@@ -239,11 +235,11 @@ const ViewCustomerAPCode = () => {
           dd={applicativeCodeDetailsUAT?.apCode}
         />
         <Description
-          dt={"APPLICATIVE PARTNER NAME"}
+          dt={"Applicatvie Partner Name"}
           dd={applicativeCodeDetailsUAT?.name}
         />
         <Description
-          dt={"AP CREATED/UPDATE DATE"}
+          dt={"AP Created/Update Date"}
           // dd={applicativeCodeDetailsUAT?.updatedAt}
           dd={reverseDate(applicativeCodeDetailsUAT?.createdAt.split("T")[0])}
         />

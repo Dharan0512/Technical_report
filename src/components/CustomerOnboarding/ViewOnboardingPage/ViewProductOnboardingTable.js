@@ -393,7 +393,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           )}
         </>
       );
-    }
+    },[isRefreshScopeLoading]
   );
 
   const UATButton = useCallback(
@@ -1012,7 +1012,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                           {
                             // 65 - go live
                             // 75 - cancelled
-                            ![65,75].includes(id.statusId) || 
+                            [65,75].includes(id.statusId) || 
                             ![30,40,50,60,70].includes(requestInformation?.statusId)
                             && (
                               <Dropdown>

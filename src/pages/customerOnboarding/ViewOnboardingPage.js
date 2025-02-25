@@ -36,7 +36,8 @@ const ViewOnboardingPage = ({ids}) => {
     <>
     <div className='d-flex'>
       <div className="col-12">
-        <ViewOnboardTitle title={`${requestInformation?.customerName || ""} - ${requestInformation?.country || ""}`} id={id} isOnboardControl={true}/>
+        <ViewOnboardTitle 
+        title={[`${requestInformation?.customerName || ""}`, `${requestInformation?.country || ""}`,requestInformation?.country || ""]} id={id} isOnboardControl={true}/>
       </div>
       <div className="col-12">
         <Comments isOnBoardingComponent={true}/>

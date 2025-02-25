@@ -678,6 +678,7 @@ const OnBoardingProvider = ({ children }) => {
           type: CREATE_NEW_ONBOARDING_REQUEST_SUCCESS,
           payload: {
             ...state,
+            setColor: "green",
             data: responseData,
           },
         });

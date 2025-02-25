@@ -692,7 +692,7 @@ const onBoardingReducer = (state, action) => {
 
       newOnboardingRequestId: false,
       isOnboardPartnerGroupingsetColor: "",
-      laraPartnerData: [],
+      // laraPartnerData: [],
     }
   }
 
@@ -861,10 +861,11 @@ const onBoardingReducer = (state, action) => {
         ...state.loadingGroupSetupRows,
         [action.payload.groupRowId]: "Done",
       },
+      isOnboardPartnerGroupingsetColor: action.payload.setColor,
       showAlert: true,
       alertMsg:[action.payload.successMsg],
-      isOnboardPartnerGroupingsetColor: "green",
       isOnboardPartnerGrouping: true,
+      laraPartnerData: [],
     }
    }
    if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_ERROR){
