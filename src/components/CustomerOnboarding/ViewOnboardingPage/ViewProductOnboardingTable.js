@@ -214,6 +214,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       const handleSetupButtonClick = () => {
         handleOnboardingMessageSetup({ req }, index, env);
       };
+      console.log("disabled",isDisabled)
       return (
         <>
           {isMessageSetupSuccess ||
@@ -508,7 +509,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   };
 
   const handleSkipNotifyAPI = async (env) => {
-    console.log("reqBody",reqBody);
     notifySkipOnboardProducts(reqBody);
   };
 
@@ -836,7 +836,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                             },
                             index: id.id,
                             isDisabled:
-                              [30,40,50,60,70].includes(requestInformation?.statusId)
+                              [30,40,60,70].includes(requestInformation?.statusId)
                               ||
                               id.isSetRequired === "N" ||
                               id.status === "Cancelled" ||
@@ -877,7 +877,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                   : applicativeCodeDetailsUAT?.apCode,
                             },
                             isDisabled:
-                              [30,40,50,60,70].includes(requestInformation?.statusId) ||
+                              [30,40,60,70].includes(requestInformation?.statusId) ||
                               id.isSetRequired === "N" ||
                               id.status === "Blocked" ||
                               id.status === "Cancelled" ||
@@ -901,7 +901,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                           
                           {
                             ((id.isScopeRequired === "N" ||
-                              [30,40,50,60,70].includes(requestInformation?.statusId) ||
+                              [30,40,60,70].includes(requestInformation?.statusId) ||
                             ![65,75].includes(id.statusId)) && 
                             loadingScopeSetupRows[id.id] === true) ? (
                           <div>
@@ -920,7 +920,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                             },
                             index: id.id,
                             isDisabled:
-                            [30,40,50,60,70].includes(requestInformation?.statusId) ||
+                            [30,40,60,70].includes(requestInformation?.statusId) ||
                               id.isScopeRequired === "N" ||
                               id.status === "Cancelled" ||
                               id.status === "Blocked" ||
@@ -967,7 +967,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                 ? id.prdNotificationSkippedAt
                                 : id.uatNotificationSkippedAt),
                             isDisabled:
-                            [30,40,50,60,70].includes(requestInformation?.statusId) ||
+                            [30,40,60,70].includes(requestInformation?.statusId) ||
                             //  id.isScopeRequired === "N" ||
                               id.status === "Cancelled" ||
                               id.status === "Blocked" ||

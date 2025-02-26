@@ -36,6 +36,7 @@ const OnboardPartnerSearch = ({ itemsPerPage, onClose, req,isOnboarding=false })
     alertMsg,
     setColor,
     getOnboardExistingPartnersList,
+    getOnboardingRequestProductId,
     
   } = useBoardingContext();
 
@@ -210,7 +211,7 @@ const notifySuccess = (str) => {
     if(showAlert && isOnboardPartnerGroupingsetColor === "red"){
       notifyError(alertMsg)
     }
-    console.log("isOnboard","load",isOnboardPartnerGrouping,"alert",showAlert,"color",isOnboardPartnerGroupingsetColor)
+
 
     if(!isOnboardPartnerGrouping && showAlert && isOnboardPartnerGroupingsetColor === "green"){
       notifySuccess(alertMsg[0])

@@ -31,6 +31,7 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
     isProductMessageLoading,
     onboardProductMessageList,
     getOnboardExistingPartnersList,
+    getOnboardingRequestProductId,
     skipOnboardingExistingPartnersList,
     onboardingPartnerGrouping,
     retreiveFromProductGroupOption,
@@ -224,9 +225,7 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
   };
 
   useEffect(()=>{
-    console.log("0000353554 isOnboardPartnerGroupingsetColor",isOnboardPartnerGroupingsetColor,isOnboardPartnerGrouping)
     if(!isOnboardPartnerGrouping && isOnboardPartnerGroupingsetColor === "green"){
-
       getOnboardExistingPartnersList({
         requestId: req?.requestId,
         productId: req?.productId,

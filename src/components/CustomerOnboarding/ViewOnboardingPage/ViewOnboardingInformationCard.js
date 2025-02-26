@@ -68,8 +68,6 @@ const ViewOnboardingInformationCard = ({title,loaderCount=10,loaderCountHeight=2
     );
   };
 
-
- 
   return (
      <>
       {showModal && (
@@ -84,7 +82,8 @@ const ViewOnboardingInformationCard = ({title,loaderCount=10,loaderCountHeight=2
           <div className="d-flex justify-content-between">
             <h3 className="titles">{title}</h3>
             {isHover &&
-              (hasProjectFullAccess && requestInformation?.status !== "Completed" || !isOnboardingDataLoading ? (
+              // (hasProjectFullAccess && requestInformation?.status !== "Completed" || !isOnboardingDataLoading ? (
+              (hasProjectFullAccess && requestInformation?.status !== "Completed" ? (
                 <IconEdit onClick={handleEditForm} className={"icon-eye"} />
               ) : (
                 <IconEdit className="icon-eye-disabled" />
@@ -97,7 +96,7 @@ const ViewOnboardingInformationCard = ({title,loaderCount=10,loaderCountHeight=2
             renderLoading()
           ) : (
             <DescriptonList>
-              <Description dt={"Request ID"} dd={`ND-${id}`} />
+              <Description dt={"Request ID"} dd={`ND-${requestInformation?.id}`} />
               <Description dt={"Source ID"} dd={requestInformation?.sourceId} />
               <Description dt={"Request Type"} dd={requestInformation?.requestType} />
               <Description dt={"Customer Name"} dd={requestInformation?.customerName} />

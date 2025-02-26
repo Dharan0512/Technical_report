@@ -28,7 +28,10 @@ const formatDate = (dateString) => {
   const stepEntries = Object.entries(timelineSteps);
   
   const firstEmptyIndex = Object.values(timelineSteps).findIndex(val => !val);
+  const hasEmptyValues = Object.values(timelineSteps).some(val => !val);
+  const safeFirstEmptyIndex = hasEmptyValues ? firstEmptyIndex : stepEntries.length;
   if (!stepEntries || stepEntries.length === 0) {
+
     return <div>No timeline data available</div>;
   }
 
@@ -56,7 +59,7 @@ const formatDate = (dateString) => {
       >
         {Array.isArray(stepEntries) && stepEntries.map(([key, value], index) => {
           // Safety check for key
-          if (!key || index > firstEmptyIndex ) return null;
+          if (!key || index > safeFirstEmptyIndex ) return null;
           
           // Calculate x offset for each chevron
           const xOffset = index * chevronWidth;
@@ -75,7 +78,9 @@ const formatDate = (dateString) => {
           
           const isLast = index === stepEntries.length - 1;
 
-          const isFirstEmpty = index === firstEmptyIndex;
+          // const isFirstEmpty = index === firstEmptyIndex;
+          const isFirstEmpty = index === safeFirstEmptyIndex;
+          const isCompleted = Boolean(value);
 return (
   <g key={`chevron-${key}-${index}`}>
   {isFirstEmpty ? (
@@ -103,7 +108,7 @@ return (
         {value ? formatDate(value) : "\t"}
       </text>
         <svg x={xOffset + 195} y="18">
-          {<IconChecks color='green' size={25}/>}
+          {isCompleted && <IconChecks color='green' size={25}/>}
         </svg>
     </>
   )}

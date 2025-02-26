@@ -856,6 +856,20 @@ const onBoardingReducer = (state, action) => {
     }
    }
    if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_SUCCESS){
+    const {updatedAt,status,message} = action.payload.data;
+    const {successMsg,parsedDate,productId,env} = action.payload;
+
+    const groupRequestedAtKey = env === "PRD" ? 'prdPartnerGroupingAt' : 'uatPartnerGroupingAt';
+
+    const updatedProductsList = state.onboardingProductsList.map((product) => {
+      if (product.productId === productId) {
+        return {
+          ...product,
+          [groupRequestedAtKey]: parsedDate
+        };
+      }
+      return product;
+    });
     return{
       ...state,
       loadingGroupSetupRows:{
@@ -864,9 +878,12 @@ const onBoardingReducer = (state, action) => {
       },
       isOnboardPartnerGroupingsetColor: action.payload.setColor,
       showAlert: true,
-      alertMsg:[action.payload.successMsg],
+      alertMsg:[successMsg],
       isOnboardPartnerGrouping: true,
       laraPartnerData: [],
+      onboardingProductsList: updatedProductsList?.map(product => 
+        product.productId === productId ? {...product,status} : product
+      )
     }
    }
    if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_ERROR){
@@ -928,6 +945,7 @@ const onBoardingReducer = (state, action) => {
           ...state.loadingScopeSetupRows,
           [action.payload.scopeRowId]: true, // Mark the row as loading
       },
+    
     }
    }
   //  if(action.type === ONBOARD_PARTNER_SCOPE_SUCCESS){
@@ -960,6 +978,7 @@ const onBoardingReducer = (state, action) => {
   const { data, env, scopeRowId, body, parsedDate, updatedProductsList } = action.payload;
   
   const scopeCompletedAtKey = env === "PRD" ? 'prdscopeCompletedAt' : 'uatscopeCompletedAt';
+  const status = env === "PRD"? "Prod Setup Completed":"UAT Setup Completed"
   const isScopeComplete = updatedProductsList.find(p => p.productId === body.productId)?.[scopeCompletedAtKey];
   
   return {
@@ -969,7 +988,9 @@ const onBoardingReducer = (state, action) => {
       ...state.loadingScopeSetupRows,
       [scopeRowId]: isScopeComplete ? "Done" : false, // Keep hourglass if incomplete
     },
-    onboardingProductsList: updatedProductsList,
+    onboardingProductsList: updatedProductsList.map(product =>
+      product.productId === body.productId ? { ...product, status } : product
+    ),
   };
 }
 

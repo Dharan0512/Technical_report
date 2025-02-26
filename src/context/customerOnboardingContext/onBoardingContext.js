@@ -945,6 +945,7 @@ const OnBoardingProvider = ({ children }) => {
           },
         });
       setTimeout(() => {
+        getOnboardingInformationById(body?.requestId) 
         handleShowAlert();
       }, 100);
     } catch (error) {
@@ -1350,9 +1351,10 @@ const OnBoardingProvider = ({ children }) => {
             data,
             parsedDate: parseMessageSetupDate(data?.updatedAt),
             successMsg,
-            env: env,
+            env: body?.environment,
             groupRowId: index,
-            setColor: "green"
+            setColor: "green",
+            productId:body?.productId
           }})
       setTimeout(() => {
         handleShowAlert();

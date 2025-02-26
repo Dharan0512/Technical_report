@@ -140,6 +140,83 @@ const OnboardingReports = () => {
           notify("Please select one Products","red")
         }
   }
+  const handleGenerateReportOld = async () => {
+    if (formData.Products !== null) {
+        try {
+            console.log("Generating report with formData:", formData);
+
+            setIsLoading(true);
+
+            const response = await axios.get(
+                `${process.env.REACT_APP_API_URL}/api/onboarding/reports`,
+                {
+                    responseType: "blob", // Ensure response is treated as a blob
+                    params: formData,
+                    crossdomain: true,
+                }
+            );
+
+            console.log("Response received:", response);
+            console.log("Response Headers:", response.headers);
+
+            if (response.status !== 200) {
+                console.warn("Unexpected response status:", response.status);
+                notify("Failed to generate report. Please try again.", "red");
+                setIsLoading(false);
+                return;
+            }
+
+            const blob = new Blob([response.data], {
+                type: response.headers["content-type"] || "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            });
+
+            console.log("Blob created:", blob);
+
+            if (blob.size === 0) {
+                console.error("Blob size is 0. The file might be empty.");
+                notify("Downloaded file is empty. Please check your report filters.", "red");
+                setIsLoading(false);
+                return;
+            }
+
+            saveAs(blob, `onboarding_reports.xlsx`);
+            console.log("File download initiated.");
+
+            setIsLoading(false);
+        } catch (error) {
+            console.error("Error downloading Excel file:", error);
+
+            if (error.response) {
+                console.log("Error Response Status:", error.response.status);
+                console.log("Error Response Headers:", error.response.headers);
+            }
+
+            notify("Failed to download report. Please try again.", "red");
+
+            if (error.response && error.response.data) {
+                const reader = new FileReader();
+                reader.onload = function () {
+                    try {
+                        const text = reader.result; // This will be the blob data as a string
+                        console.log("Error Response Text:", text);
+                        const jsonError = JSON.parse(text);
+                        notify(jsonError.errors[0] || "Unknown error", "red");
+                    } catch (parseError) {
+                        console.error("Error parsing JSON:", parseError);
+                        notify("Failed to parse error response", "red");
+                    }
+                };
+                reader.readAsText(error.response.data);
+            }
+
+            setIsLoading(false);
+        }
+    } else {
+        notify("Please select one Product", "red");
+        console.warn("No product selected.");
+    }
+};
+
 
   const handleDeSelect = (type, value, flag) => {
   if (flag === 0) {
