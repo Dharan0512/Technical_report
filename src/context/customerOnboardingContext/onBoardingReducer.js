@@ -727,13 +727,14 @@ const onBoardingReducer = (state, action) => {
     return{
       ...state,
       isRequestedProductsLoading: true,
-      onboardingProductsList: [],
       loadingMessageSetupRows: [],
       loadingScopeSetupRows:[],
+      onboardingProductsList: [],
     }
   }
 
   if(action.type === GET_REQUESTED_PRODUCTS_DATA_SUCCESS){
+    console.log("products list",action.payload.data)
     return{
       ...state,
       onboardingProductsList: action.payload.data,

@@ -458,7 +458,7 @@ const ViewCustomerAPCode = () => {
   }, [onboardingProductsList]);
 
   useEffect(()=>{
-    if(showApCodeAlert && setColor==="green" && alertMsg[0] === "Cockpit client created successfully"){
+    if(showApCodeAlert && setColor==="green" && alertMsg && alertMsg[0] === "Cockpit client created successfully"){
       setCockpitPrdModal(false)
       setCockpitUatModal(false)
     }

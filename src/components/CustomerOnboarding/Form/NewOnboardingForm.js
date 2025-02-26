@@ -433,8 +433,8 @@ const handlePackageSelection = (packageData, isSelected) => {
   const handleNext = async (e) => {
     if (stepCount === 0) {
       // handleSubmit()
-      const checkRequetedDate = (new Date(formData?.requestDate) < new Date(formData?.validatedDate))
-      const checkValidatedDate = (new Date(formData?.validatedDate) > new Date(formData?.requestDate))
+      const checkRequetedDate = (new Date(formData?.requestDate) <= new Date(formData?.validatedDate))
+      const checkValidatedDate = (new Date(formData?.validatedDate) >= new Date(formData?.requestDate))
       const mandatoryFieldsFilled = checkMandatoryFieldsStepOne();
       console.log("man",mandatoryFieldsFilled,checkRequetedDate,checkValidatedDate);
       if (mandatoryFieldsFilled && checkRequetedDate && checkValidatedDate ) {
@@ -630,27 +630,8 @@ const handlePackageSelection = (packageData, isSelected) => {
     } else {
       updateValidation("partnerId", false);
     }
-    // if (formData.requestDate){
-    //   if((new Date(formData?.requestDate) > new Date(formData?.validatedDate))) {
-    //     updateValidation("requestDate", false);
-    //   }else{
-    //     updateValidation("requestDate", true);
-    //   }
-    // }else {
-    //   updateValidation("requestDate", true);
-    // }
-    // if (formData.validatedDate){
-    //     if((new Date(formData?.validatedDate) < new Date(formData?.requestDate))){
-    //       console.log("validated done",new Date(formData?.validatedDate) < new Date(formData?.requestDate))
-    //       updateValidation("validatedDate", false)
-    //     }
-    //     else{
-    //       console.log("validated fail",new Date(formData?.validatedDate) < new Date(formData?.requestDate))
-    //       updateValidation("validatedDate", true);
-    //     }
-    // } else {
-    //   updateValidation("validatedDate", true);
-    // }
+    console.log("formData validate date",formData.validatedDate,new Date(formData.requestDate) > new Date(formData.validatedDate));
+    console.log("formData request date",formData.requestDate,new Date(formData.validatedDate) > new Date(formData.requestDate));
 
     if (!formData.requestDate || (formData.validatedDate && new Date(formData.requestDate) > new Date(formData.validatedDate))) {
     updateValidation("requestDate", true);

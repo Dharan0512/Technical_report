@@ -547,6 +547,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   useEffect(() => {
     getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
     hasTriggeredScopeRefresh.current = false;
+    console.log("list id",id,onboardingProductsList?.filter((item)=>item?.requestId === id))
   }, [env]);
 
   // useEffect(()=>{
@@ -767,7 +768,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                       )}
                     </>
                   )}
-                {onboardingProductsList?.map((id, index) => {
+                {onboardingProductsList?.filter((item)=>item?.requestId === Number(id))?.map((id, index) => {
+                // {onboardingProductsList?.map((id, index) => {
                   return (
                     <tr key={index} style={{ zIndex: 100 }} id={id?.id}>
                       <td>
