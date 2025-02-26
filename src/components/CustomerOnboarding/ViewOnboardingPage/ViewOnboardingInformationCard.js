@@ -96,7 +96,7 @@ const ViewOnboardingInformationCard = ({title,loaderCount=10,loaderCountHeight=2
             renderLoading()
           ) : (
             <DescriptonList>
-              <Description dt={"Request ID"} dd={`ND-${requestInformation?.id}`} />
+              <Description dt={"Request ID"} dd={`ND-${requestInformation?.id || "-"}`} />
               <Description dt={"Source ID"} dd={requestInformation?.sourceId} />
               <Description dt={"Request Type"} dd={requestInformation?.requestType} />
               <Description dt={"Customer Name"} dd={requestInformation?.customerName} />

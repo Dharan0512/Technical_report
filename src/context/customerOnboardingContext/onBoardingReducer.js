@@ -978,7 +978,7 @@ const onBoardingReducer = (state, action) => {
   const { data, env, scopeRowId, body, parsedDate, updatedProductsList } = action.payload;
   
   const scopeCompletedAtKey = env === "PRD" ? 'prdscopeCompletedAt' : 'uatscopeCompletedAt';
-  const status = env === "PRD"? "Prod Setup Completed":"UAT Setup Completed"
+  const status = env === "PRD"? "Prod Setup In Progress":"Uat Setup In Progress"
   const isScopeComplete = updatedProductsList.find(p => p.productId === body.productId)?.[scopeCompletedAtKey];
   
   return {
@@ -1448,7 +1448,6 @@ const onBoardingReducer = (state, action) => {
       }
     }
   if(action.type === SKIP_NOTIFY_ONBOARD_PRODUCTS_SUCCESS){
-    console.log("skip notify",action.payload.updatedProductsList)
     return{
       ...state,
       isSkipNotifyLoading: false,

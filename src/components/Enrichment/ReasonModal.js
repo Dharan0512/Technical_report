@@ -240,7 +240,7 @@ function getReasonsByPartyType(selectedPartyType) {
     }
   }
 
-  const handleSelectOnboardStatus = (e,label)=>{
+  const handleSelectOnboardStatusOld = (e,label)=>{
      if(label.action === "clear" && e === null){
         console.log("clear",e,label)
       if(label.name === reason.toLowerCase()+"edReasonParty"){
@@ -270,6 +270,57 @@ function getReasonsByPartyType(selectedPartyType) {
       setSelectedReason(getReasonsByPartyType(e.label));
     }
   }
+
+  const handleSelectOnboardStatus = (e, label) => {
+  if (label.action === "clear" && e === null) {
+    console.log("clear", e, label);
+
+    if (label.name === reason.toLowerCase() + "edReasonParty") {
+      setResponsibleParty(false);
+      setSelectedReason([]); // Clear options
+      handleSelectOnboardStatus(null,{action:"clear",removedValues:[],name:reason.toLocaleLowerCase()+"edReason"})  
+    }
+
+    if (label.name === reason.toLowerCase() + "edReason") {
+      setShowReasonField(false);
+    }
+
+    setFormData({ ...formData, [label.name]: "" });
+  } else {
+    console.log("e, label", e, label, selectedReasons);
+
+    if (label.name === reason.toLowerCase() + "edReasonParty") {
+      const newReasons = getReasonsByPartyType(e.label);
+      setSelectedReason(newReasons); // Store full list of reasons
+    }
+
+    setResponsibleParty(e.label);
+
+    if (e.value === "Others") {
+      setShowReasonField(true);
+    } else {
+      setShowReasonField(false);
+    }
+
+    // Keep all available options in selectedReasons
+    if (label.name === reason.toLowerCase() + "edReason") {
+      setSelectedReason(prev => {
+        return prev.map(item => ({
+          ...item,
+          isSelected: item.value === e.value // Mark only the selected one
+        }));
+      });
+    }
+
+    if (label.name) {
+      setFormData({ ...formData, [label.name]: e.value });
+    } else {
+      setFormData({ ...formData, [e.label]: e.value });
+    }
+  }
+};
+
+
 
   const handleFromDateInput = (e)=>{
     const date = formatDate(e.target.value)
@@ -321,7 +372,7 @@ useEffect(()=>{
 },[loaderSetColor])
 useEffect(()=>{
   const reasonType = getReasonsByPartyType(responsiblePartySelect) 
-  setSelectedReason(reasonType)
+  setSelectedReason(selectedReasons)
   setPrevSelectedReason(reasonType)
 },[responsiblePartySelect])
   return (
@@ -365,7 +416,7 @@ useEffect(()=>{
                     <label>Reason</label> 
                     <span style={{color: "red"}}>&nbsp;*</span>
                     <Select
-                      options={selectedReasons || prevSelectedReasons} 
+                      options={selectedReasons} 
                       onChange={(e,prev)=>handleSelectOnboardStatus(e,prev)}
                       styles={customStyles}
                       required

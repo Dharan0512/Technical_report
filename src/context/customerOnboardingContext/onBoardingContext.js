@@ -941,7 +941,9 @@ const OnBoardingProvider = ({ children }) => {
           payload: {
             ...state,
             data: responseData,
-            updatedProductsList: updatedProductsList
+            updatedProductsList: updatedProductsList?.map(product =>
+              product.productId === body?.productId ? {...product,status:"Go Live",statusId:65}: product
+            )
           },
         });
       setTimeout(() => {
