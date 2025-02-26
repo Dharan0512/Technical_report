@@ -25,7 +25,7 @@ const CockpitClientModal = ({onClose,env}) => {
     if(showApCodeAlert && setColor === "red"){
       errorNotify(alertMsg[0])
     }
-    if(showApCodeAlert && setColor==="green" && alertMsg[0] === "Cockpit client created successfully"){
+    if(showApCodeAlert && setColor==="green" && alertMsg && alertMsg[0] === "Cockpit client created successfully"){
       getOnboardingInformationById(id); 
       successNotify(alertMsg[0]);
       // getAPCodeDetails(id,env==="UAT"?"UAT":"PRD");
@@ -161,7 +161,7 @@ const CreateNewCockpitClientCreation = ({env})=>{
         />
         <Description
           dt={"Applicative Partner Code"}
-          dd={env === "PROD" ? applicativeCodeDetailsPRD?.apCode : applicativeCodeDetailsUAT?.apCode || "-"}
+          dd={env === "PRD" ? applicativeCodeDetailsPRD?.apCode : applicativeCodeDetailsUAT?.apCode || "-"}
         />
         <Description
           dt={"Contact Details"}

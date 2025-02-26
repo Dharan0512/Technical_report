@@ -106,6 +106,14 @@ const handleStatus = (data) => {
         </>
       );
       break;
+    case "UAT setup In progress":
+      return(
+        <>
+          <span class="status status-orange">
+            <small>{data}</small>
+          </span>
+        </>
+      )
     case "Uat Setup Completed":
       return (
         <>

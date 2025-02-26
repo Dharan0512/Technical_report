@@ -535,47 +535,47 @@ const onBoardingReducer = (state, action) => {
   if(action.type === GET_APCODE_UAT_DATA_BEGIN){
     return{
       ...state,
+      applicativeCodeDetailsUAT: [],
       apCodeDetailsUATLoading: true,
-      applicativeCodeDetailsUAT: []
     }
   }
   if(action.type === GET_APCODE_UAT_DATA_SUCCESS){
     return{
       ...state,
-      apCodeDetailsUATLoading: false,
       applicativeCodeDetailsUAT: action.payload.data[0],
+      apCodeDetailsUATLoading: false,
     }
   }
   if(action.type === GET_APCODE_UAT_DATA_ERROR){
     return{
       ...state,
-      apCodeDetailsUATLoading: false,
       applicativeCodeDetailsUAT: [],
+      apCodeDetailsUATLoading: false,
     }
   }
 
   if(action.type === GET_COCKPITCLIENT_PRD_DATA_BEGIN){
     return{
       ...state,
+      cockpitClientDetailsPRD: [],
       cockpitDetailsPRDLoading: true,
-      cockpitClientDetailsPRD: []
     }
   }
   if(action.type === GET_COCKPITCLIENT_PRD_DATA_SUCCESS){
     return{
       ...state,
-      cockpitDetailsPRDLoading: false,
       cockpitClientDetailsPRD: action.payload.data[0],
+      cockpitDetailsPRDLoading: false,
     }
   }
   if(action.type === GET_COCKPITCLIENT_PRD_DATA_ERROR){
     return{
       ...state,
-      cockpitDetailsPRDLoading: false,
       cockpitClientDetailsPRD: [],
       showApCodeAlert: true,
       alertMsg: action?.payload?.errorMsg,
-      setColor: "red"
+      setColor: "red",
+      cockpitDetailsPRDLoading: false,
     }
   }
 
@@ -872,14 +872,14 @@ const onBoardingReducer = (state, action) => {
    if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_ERROR){
     return{
       ...state,
-      isOnboardPartnerGrouping: false,
+      isOnboardPartnerGrouping: true,
       loadingGroupSetupRows:{
         ...state.loadingGroupSetupRows,
         [action.payload.groupRowId]: false,
       },
+      isOnboardPartnerGroupingsetColor: "red",
       showAlert: true,
       alertMsg: action.payload.errorMessage[0],
-      isOnboardPartnerGroupingsetColor: "red",
     }
    }
    if(action.type === CREATE_ONBOARD_PARTNER_GROUPING_FINAL){

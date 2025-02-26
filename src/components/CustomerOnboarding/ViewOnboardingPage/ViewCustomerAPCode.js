@@ -44,6 +44,8 @@ const ViewCustomerAPCode = () => {
   } = useBoardingContext();
 
   const { cockpitClientDetails, partnerInformation } = viewOnboardingData;
+  const cockpitPrdClientId = cockpitClientDetails?.prdClientId;
+  const cockpitUatClientId = cockpitClientDetails?.uatClientId;
   const [cockpitModalPrd, setCockpitPrdModal] = useState(false);
   const [cockpitModalUat, setCockpitUatModal] = useState(false);
   const hasTriggeredScopeRefreshPRD = useRef(false);
@@ -235,11 +237,11 @@ const ViewCustomerAPCode = () => {
           dd={applicativeCodeDetailsUAT?.apCode}
         />
         <Description
-          dt={"Applicatvie Partner Name"}
+          dt={"Applicative Partner Name"}
           dd={applicativeCodeDetailsUAT?.name}
         />
         <Description
-          dt={"AP Created/Update Date"}
+          dt={"AP Created/Updated Date"}
           // dd={applicativeCodeDetailsUAT?.updatedAt}
           dd={reverseDate(applicativeCodeDetailsUAT?.createdAt.split("T")[0])}
         />
@@ -290,20 +292,28 @@ const ViewCustomerAPCode = () => {
 
   const handleTabSelect = (e) => {
     const targetId = e.target.id;
+    console.log("cockpit",cockpitClientDetailsUAT,"prd",cockpitClientDetailsPRD);
+    console.log("api",applicativeCodeDetailsUAT?.requestId, id,"prd",applicativeCodeDetailsPRD?.requestId, id);
+    console.log("cockpit prd id",cockpitClientDetailsPRD?.clientDetails?.id , cockpitPrdClientId,"uat id",cockpitClientDetailsUAT?.clientDetails?.id, cockpitUatClientId);
+    console.log((cockpitClientDetailsPRD?.clientDetails?.id === undefined || cockpitPrdClientId === undefined))
     setActiveTab(targetId);
     if (activeTab !== targetId) {
       if (targetId === "1") {
-        if (!applicativeCodeDetailsPRD?.apCode) {
+        // if (!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== id) {
+        if (applicativeCodeDetailsPRD?.requestId !== Number(id)) {
           getAPCodeDetails(id, "PRD");
         }
-        if (!cockpitClientDetailsPRD?.clientDetails?.name) {
+        // if (!cockpitClientDetailsPRD?.clientDetails?.name) {
+        if((cockpitClientDetailsPRD?.clientDetails?.id === undefined || cockpitPrdClientId === undefined) ||cockpitClientDetailsPRD?.clientDetails?.id !== cockpitPrdClientId){
           getCockpitClientDetails(id, "PRD");
         }
       } else if (targetId === "2") {
-        if (!applicativeCodeDetailsUAT?.apCode) {
+        // if (!applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== id) {
+        if (applicativeCodeDetailsUAT?.requestId !== Number(id)) {
           getAPCodeDetails(id, "UAT");
         }
-        if (!cockpitClientDetailsUAT?.clientDetails?.name) {
+        // if (!cockpitClientDetailsUAT?.clientDetails?.name) {
+        if((cockpitClientDetailsUAT?.clientDetails?.id === undefined || cockpitUatClientId === undefined) || cockpitClientDetailsUAT?.clientDetails?.id !== cockpitUatClientId){
           getCockpitClientDetails(id, "UAT");
         }
       }
@@ -429,7 +439,8 @@ const ViewCustomerAPCode = () => {
 }
 
   useEffect(() => {
-    if (applicativeCodeDetailsPRD?.apCode) {
+    if (applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== id) {
+      console.log("applicatvieCodeDetails",applicativeCodeDetailsPRD);
       getAPCodeDetails(id, "PRD");
     }
     // if(!cockpitClientDetails?.prdClientId){

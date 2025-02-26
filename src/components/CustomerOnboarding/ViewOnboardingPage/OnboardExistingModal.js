@@ -27,6 +27,7 @@ const notifySuccess = (str) => {
 const OnboardExistingModal = ({req={},isCloseModal}) => {
   const {
     isPlatformGroupLoading,
+    isOnboardPartnerGroupingsetColor,
     isProductMessageLoading,
     onboardProductMessageList,
     getOnboardExistingPartnersList,
@@ -223,7 +224,8 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
   };
 
   useEffect(()=>{
-    if(isPlatformGroupLoading && setColor === "green"){
+    console.log("0000353554 isOnboardPartnerGroupingsetColor",isOnboardPartnerGroupingsetColor,isOnboardPartnerGrouping)
+    if(!isOnboardPartnerGrouping && isOnboardPartnerGroupingsetColor === "green"){
 
       getOnboardExistingPartnersList({
         requestId: req?.requestId,
@@ -233,12 +235,13 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
         AffiliateNameContains: ""
       },range)
     }
+
     // skip
     if(isPlatformMessageLoading && setColor === "green"){
       notifySuccess(alertMsg[0])
       isCloseModal()
     }
-  },[isPlatformGroupLoading,isPlatformMessageLoading])
+  },[isPlatformMessageLoading,isOnboardPartnerGroupingsetColor])
 
   useEffect(() => {
   const selectedValue = onboardProductMessageList
@@ -248,6 +251,11 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
   setSelectedValues(selectedValue);
 }, [onboardProductMessageList])
   
+useEffect(()=>{
+    if(!isOnboardPartnerGrouping && isOnboardPartnerGroupingsetColor === "red"){
+      notifyError(alertMsg)  
+    }
+},[isOnboardPartnerGroupingsetColor])
   return (
     <>
     {
@@ -485,8 +493,8 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
                       checked={selectedValues.includes(id?.message)}
                       onChange={handleCheckboxChange}
                     />
-                    <label className='ms-2' htmlFor={`checkbox-${index}`}>
-                      {id?.message}
+                    <label className='ms-0' htmlFor={`checkbox-${index}`}>
+                      {id?.message}&nbsp;&nbsp;
                     </label>
                   </h4>
                 );

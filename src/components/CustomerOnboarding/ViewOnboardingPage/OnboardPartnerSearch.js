@@ -224,7 +224,7 @@ const notifySuccess = (str) => {
       );
       onClose()
     }
-  },[showAlert])
+  },[isOnboardPartnerGroupingsetColor])
 
   useEffect(() => {
     const string = onboardProductMessageList

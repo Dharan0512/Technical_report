@@ -1346,11 +1346,13 @@ const OnBoardingProvider = ({ children }) => {
         dispatch({
           type: CREATE_ONBOARD_PARTNER_GROUPING_SUCCESS,
           payload: {
+            ...state,
             data,
             parsedDate: parseMessageSetupDate(data?.updatedAt),
             successMsg,
             env: env,
             groupRowId: index,
+            setColor: "green"
           }})
       setTimeout(() => {
         handleShowAlert();
