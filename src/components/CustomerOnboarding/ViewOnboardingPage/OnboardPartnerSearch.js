@@ -757,11 +757,9 @@ const PartnerSearch = ({
                         type="checkbox"
                         className="form-check-input mt-2"
                         onChange={(e) => handlers.handleAllCheckBox(e, partnerData)}
-                        checked={isLoading !== true && (state.selectAllCheckbox || partnerData.every(partner => 
+                        checked={partnerData?.length > 0 && isLoading !== true && (state.selectAllCheckbox || partnerData.every(partner => 
                         {
-                          console.log("state",state.selectAllCheckbox,partnerData,state.formData.textarea)
                           return state.formData.textarea.includes(partner.partnerDescription.code)
-                          // state.formData.textarea.includes(partner);
                         })
                         )}
                       />

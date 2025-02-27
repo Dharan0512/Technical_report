@@ -39,7 +39,8 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
     alertMsg,
     isPlatformMessageLoading,
     showAlert,
-    isOnboardPartnerGrouping
+    isOnboardPartnerGrouping,
+    isDeleteOnboardExistingGrouping
   } = useBoardingContext(); 
   const {id} = useParams();
   
@@ -282,7 +283,7 @@ useEffect(()=>{
       isOnboardModule={true}
       loaderShowAlert={showAlert}
       loaderSetColor={setColor}
-      loader={isProductMessageLoading}
+      loader={isDeleteOnboardExistingGrouping}
     />
     }
     <CustomModal show  style={{margin:"auto 0"}} onHide={isCloseModal} centered className="modal-lg" fullscreen backdrop="static" id="enrichment-grouping-modal">

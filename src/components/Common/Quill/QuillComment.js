@@ -5,6 +5,7 @@ import RichTextComponent from '../../../utils/RichTextComponent';
 const QuillComment = ({id,color, avatar, name, desc,type,dates,isOnboardingComponent}) => {
     const [isHover, setIsHover] = useState(false)
     const [isModal, setIsModal] = useState(false)
+    const [isExpanded, setIsExpanded] = useState(false);
     // const {isLoading, editRoadmapComments} = useAppContext()
     // const {isLoading, editRoadmapComments,isCommentLoading} = useRoadmapContext()
     const { hasPermission,hasAnyPermission } = useAuthValidator();
@@ -39,7 +40,11 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates,isOnboardingCompo
                   {`${avatar[0]}`} 
               </span>
             </div>
-            <div className="col text-truncate" key={id}>
+            <div key={id}
+             className={`col ${isExpanded ? "text-wrap" : "text-truncate"}`} 
+      onClick={() => setIsExpanded(!isExpanded)} // Toggle expand on click
+      style={{ cursor: "pointer" }} // Indicate it's clickable
+            >
               <span>
                <a className='text-reset'>{<b>{name}</b>}</a>&nbsp;
               </span>
@@ -56,7 +61,7 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates,isOnboardingCompo
                 )
                }
                {isModal && <EditComment onClose={handleCloseModal} comment={desc} date={dates} reqId={id} isOnboardingComponent={isOnboardingComponent}/>}
-              <span className="d-block text-muted text-truncate" key={id}>
+              <span className={`d-block text-muted ${isExpanded ? "" : "text-truncate"}`} key={id}>
                 <span className='d-inline'>
                   <RichTextComponent richText={desc}/>
                 </span>

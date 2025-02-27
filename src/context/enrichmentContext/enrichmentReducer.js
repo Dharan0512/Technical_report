@@ -1552,9 +1552,9 @@ const enrichmentReducer = (state, action) => {
      const ids = action.payload.data.map(item => item.id).join(", ");
     return{
       ...state,
-      isLoading: false,
       teamsList: action.payload.data,
-      teamsIdList: ids
+      teamsIdList: ids,
+      isLoading: false,
     }
   }
   if(action.type ===   GET_ENRICHMENT_TEAMS_ERROR){

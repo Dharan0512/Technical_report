@@ -15,7 +15,8 @@ const PartnerFilter = ({
   isMulti=false,
   isSearchable=false,  
   isDropdownIndicator = true,
-  isDisabled = false
+  isDisabled = false,
+  isLoading=false,
 }) => {
 
   const customStyles = {
@@ -60,6 +61,7 @@ const PartnerFilter = ({
             // components={{ DropdownIndicator: () => null, IndicatorSeparator: null }}
             components={isDropdownIndicator ? {} :{ DropdownIndicator: () => null, IndicatorSeparator: null }}
             isDisabled={isDisabled}
+            isLoading={isLoading}
           />
         </Col>
       </Row>

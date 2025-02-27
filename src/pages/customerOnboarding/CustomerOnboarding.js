@@ -21,6 +21,7 @@ const CustomerOnboarding = () => {
         getOnboardingPartnersTypeFilterList,
 
         onboardingPartnerFilterSuggestionsList,
+        isOnboardingFilterLoading,
         partnerTypeFilterSuggestionsList,
         countryFilterSuggestionsList,
         eComROFilterSuggestionsList,
@@ -31,6 +32,7 @@ const CustomerOnboarding = () => {
   const {
     teamsList,
     getEnrichmentTeams,
+    isLoading,
   } = useEnrichmentContext();
 
   // const {    handleDashboardQueryClear } = useDashboardContext()
@@ -404,6 +406,7 @@ const CustomerOnboarding = () => {
                 isDropdownIndicator={true}
                 isMulti={true}
                 isSearchable={true}
+                isLoading={isLoading}
               />
             </Col>
             <Col>
@@ -415,7 +418,8 @@ const CustomerOnboarding = () => {
                 handleFilterChange={handleFilterChange}
                 selectedOption={partnerSelectOption}
                 isSearchable={true}
-                isDropdownIndicator = {true}
+                isDropdownIndicator={true}
+                isLoading={isOnboardingFilterLoading}
               />
             </Col>
             <Col>
@@ -428,6 +432,7 @@ const CustomerOnboarding = () => {
                 isDropdownIndicator={true}
                 // isMulti={true}
                 isSearchable={true}
+                isLoading={isOnboardingFilterLoading}
               />
             </Col>
             <Col>
@@ -439,6 +444,7 @@ const CustomerOnboarding = () => {
                 selectedOption={countrySelectOption}
                 isSearchable={true}
                 isDropdownIndicator={true}
+                isLoading={isOnboardingFilterLoading}
               />
             </Col>
             <Col>
@@ -451,6 +457,7 @@ const CustomerOnboarding = () => {
                 // isMulti={true}
                 isSearchable={true}
                 isDropdownIndicator={true}
+                isLoading={isOnboardingFilterLoading}
               />
             </Col>
             <Col>
@@ -463,6 +470,7 @@ const CustomerOnboarding = () => {
                 isDropdownIndicator={true}
                 isMulti={true}
                 isSearchable={true}
+                isLoading={isOnboardingFilterLoading}
               />
             </Col>
             <Col>

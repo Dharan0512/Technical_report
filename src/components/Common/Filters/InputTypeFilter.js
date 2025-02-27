@@ -15,7 +15,8 @@ const InputTypeFilter = ({
   isMulti=false,
   isSearchable=false,  
   isDropdownIndicator = true,
-  isDisabled = false
+  isDisabled = false,
+  isLoading=false,
 }) => {
 
   const customStyles = {
@@ -61,6 +62,7 @@ const InputTypeFilter = ({
             // components={{ DropdownIndicator: () => null, IndicatorSeparator: null }}
             components={isDropdownIndicator ? {} :{ DropdownIndicator: () => null, IndicatorSeparator: null }}
             isDisabled={isDisabled}
+            isLoading={isLoading}
           />
         </Col>
       </Row>

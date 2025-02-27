@@ -1124,19 +1124,17 @@ const onBoardingReducer = (state, action) => {
   if(action.type === DELETE_EXISTING_GROUPED_PARTNERS_BEGIN){
     return{
       ...state,
-      isProductMessageLoading: true,
       isDeleteOnboardExistingGrouping: true
     }
   }
   if(action.type === DELETE_EXISTING_GROUPED_PARTNERS_SUCCESS){
     return{
       ...state,
-      isProductMessageLoading: false,
       isDeleteOnboardExistingGrouping: false,
-    showAlert: true,
-    isPlatformGroupLoading: false,
-    alertMsg: ["Grouped partner deleted successfully"],
-    setColor:"green"
+      showAlert: true,
+      isPlatformGroupLoading: false,
+      alertMsg: "Grouped partner deleted successfully",
+      setColor:"green"
     }
     }
   if(action.type === DELETE_EXISTING_GROUPED_PARTNERS_ERROR){
@@ -1144,13 +1142,14 @@ const onBoardingReducer = (state, action) => {
       ...state,
       isProductMessageLoading: false,
       isDeleteOnboardExistingGrouping: false,
+      setColor:"red",
+      alertMsg:action.payload.errorMsg
     }
   }
 
   if(action.type === SKIP_GROUPING_BEGIN){
     return{
       ...state,
-      // setCustomerLoader: true,
       isPlatformMessageLoading: true
     }
   }
@@ -1158,9 +1157,6 @@ const onBoardingReducer = (state, action) => {
   if(action.type === SKIP_GROUPING_SUCCESS){
     return{
       ...state,
-      // set loader
-      // setCustomerLoader: false,
-      // isProductDetailLoading:false,
       isPlatformMessageLoading: false,
       showAlert: true,
       setColor: "green",
@@ -1178,7 +1174,6 @@ const onBoardingReducer = (state, action) => {
   }
 
   if(action.type === SKIP_GROUPING_ERROR){
-    console.log("skip action",action.payload)
     return{
       ...state,
       showAlert: true,
@@ -1192,19 +1187,23 @@ const onBoardingReducer = (state, action) => {
   if(action.type === GET_REQUEST_REASON_OPTIONS_BEGIN){
     return{
       ...state,
+      loadBlockCancelLoading: true,
       loadBlockCancelOptions: []
     }
   }
   if(action.type === GET_REQUEST_REASON_OPTIONS_SUCCESS){
     return{
       ...state,
-      loadBlockCancelOptions: action.payload.optionListData
+      loadBlockCancelOptions: action.payload.optionListData,
+      loadBlockCancelLoading: false,
     }
   }
   if(action.type === GET_REQUEST_REASON_OPTIONS_ERROR){
     return{
       ...state,
-      loadBlockCancelOptions: []
+      loadBlockCancelOptions: [],
+      loadBlockCancelLoading: false,
+      alertMsg: ["unable to fetch options"]
     }
   }
 

@@ -1,4 +1,4 @@
-import React,{useEffect, useState} from 'react'
+import React,{useCallback, useEffect, useState} from 'react'
 import { useNavigate } from 'react-router-dom';
 import { Button, Dropdown, Form, Modal, Row, Spinner } from 'react-bootstrap'
 import TextArea from "../Common/TextArea";
@@ -42,7 +42,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
     isLogLoading,
     getEnrichmentRequestById
   } = useEnrichmentContext();
-  const {getAllRequestsReasonType,loadBlockCancelOptions,deleteOnboardExistingPartnersList,isDeleteOnboardExistingGrouping,onboardingProductBlock,onboardingProductUnBlock,onboardingProductCancel,onboardingRequestBlock,onboardingRequestUnBlock,onboardingRequestCancel,alertMsg} = useBoardingContext();
+  const {getAllRequestsReasonType,loadBlockCancelOptions,deleteOnboardExistingPartnersList,isDeleteOnboardExistingGrouping,onboardingProductBlock,onboardingProductUnBlock,onboardingProductCancel,onboardingRequestBlock,onboardingRequestUnBlock,onboardingRequestCancel,alertMsg,loadBlockCancelLoading} = useBoardingContext();
   const navigate = useNavigate();
 
   const {id} = getEnrichmentIdData;
@@ -88,18 +88,33 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
   ]
   const [suggestions, setSuggestions] = useState(options);
 
-function getReasonsByPartyType(selectedPartyType) {
+
+ const getPartyFunction = ()=>{
+    getResponsiblePartyOption()
+ } 
+
+const getReasonsByPartyType = useCallback((selectedPartyType)=>{
+  {
     const party = loadBlockCancelOptions?.find(item => item.partyType === selectedPartyType);
     return party ? party.reasons.map(reason=>({...reason,
       label: reason.reason,
       value: reason.reason
-    })) : [];
-}
+    })) : []
+  }
+  },[loadBlockCancelOptions])
 
+  const getResponsiblePartyOption = useCallback(()=>{
+  {
+    const reason = loadBlockCancelOptions?.map((item) => ({ value: item?.partyTypeId || item?.partyType[0], label: item?.partyType }));
+    return reason;
+  }
+  },[loadBlockCancelOptions])
 
+  const [selectReasponsibleParty,setSelectResponsibleParty] = useState(getResponsiblePartyOption());
   const [selectedReasons,setSelectedReason] = useState(getReasonsByPartyType(responsiblePartySelect));
-  const [prevSelectedReasons,setPrevSelectedReason] = useState(getReasonsByPartyType(responsiblePartySelect));
+  // const [selectedReasons,setSelectedReason] = useState([]);
   const [charCount, setCharCount] = useState(0);
+  
 
   const handleTitle = (type)=>{
     switch(type){
@@ -138,7 +153,7 @@ function getReasonsByPartyType(selectedPartyType) {
           deleteOnboardExistingPartnersList({
             ...data,
             reason: formData?.deleteedReason,
-
+            environment: data?.env
           })
         }else{
           errorNotify("Reason should be greater than 10 characters")
@@ -208,7 +223,7 @@ function getReasonsByPartyType(selectedPartyType) {
        onboardingProductUnBlock({...formData,environment:ids.env}); 
         break;
       case 'Onboard Cancel':
-       onboardingProductCancel({...formData,environment:ids.env})
+       onboardingProductCancel({...formData,environment:ids.env,effectiveDate: new Date().toISOString().split("T")[0]})
         break;
       default:
         console.log("api",str)
@@ -371,10 +386,10 @@ useEffect(()=>{
   console.log("type",type,"reason",reason,isOnboardModule,"Loader test",loader && loaderShowAlert,loaderSetColor)
 },[loaderSetColor])
 useEffect(()=>{
-  const reasonType = getReasonsByPartyType(responsiblePartySelect) 
+  // const reasonType = getReasonsByPartyType(responsiblePartySelect) 
   setSelectedReason(selectedReasons)
-  setPrevSelectedReason(reasonType)
-},[responsiblePartySelect])
+  setSelectResponsibleParty(getResponsiblePartyOption())
+},[responsiblePartySelect,loadBlockCancelOptions])
   return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" className='modal-small'>
@@ -399,7 +414,7 @@ useEffect(()=>{
               <label>Responsible Party</label>
               <span style={{color:"red"}}>&nbsp;*</span>
               <Select
-                options={onboardingOptions}
+                options={selectReasponsibleParty}
                 onChange={(e,prev)=>handleSelectOnboardStatus(e,prev)}
                 name={`${type.toLowerCase() === "unblock" ? "unblockReasonParty" : `${reason.toLowerCase()}edReasonParty`}`}
                 styles={customStyles}
@@ -407,11 +422,12 @@ useEffect(()=>{
                 isSearchable
                 isClearable
                 id='reasonParty'
+                isLoading={loadBlockCancelLoading}
               />
             </div>
           }
               {/* reason party select */}
-              {responsiblePartySelect && (
+              {(responsiblePartySelect && selectedReasons?.length >= 1) && (
                   <div className='mt-3'>
                     <label>Reason</label> 
                     <span style={{color: "red"}}>&nbsp;*</span>
@@ -424,6 +440,7 @@ useEffect(()=>{
                       isSearchable={false}
                       id='reason'
                       name={`${reason+'edReason'}`}
+                      isLoading={loadBlockCancelLoading}
                     />
                   </div>
               )}
