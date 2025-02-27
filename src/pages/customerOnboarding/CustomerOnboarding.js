@@ -39,7 +39,7 @@ const CustomerOnboarding = () => {
   const partnerFilterOptions = onboardingPartnerFilterSuggestionsList?.map((id)=>{return {value:id?.partnerCode || "", label:id.name}})
   const partnerTypeFilterOptions = partnerTypeFilterSuggestionsList?.map((id)=>{return {value:id.id,label:id.name}})
   const countryFilterOptions = countryFilterSuggestionsList?.map((id)=>{return {value:id.countryCode, label:id.countryName}});
-  const eComRoFilterOptions = eComROFilterSuggestionsList?.map((id)=>{return {value:id.roCode,label:id.ro}})
+  const eComRoFilterOptions = eComROFilterSuggestionsList?.map((id)=>{return {value:id.ro,label:id.ro}})
   const onboardingStatusFilterOptions = onboardingStatusFilterSuggestionsList?.map((id)=>{return {value:id.id, label:id.name}})
   
   // const partnerFilter = [];
