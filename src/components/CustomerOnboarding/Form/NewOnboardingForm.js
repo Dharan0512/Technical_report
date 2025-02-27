@@ -995,8 +995,8 @@ case "validatedDate":
           // setFormData({...formData,"cockpitClientIdProd":"","applicativePartnerCodeProd":""});
           // setFormData({...formData,"cockpitClientIdUat":"","applicativePartnerCodeUat":""});
           break;
-         case "cockpitClientIdPrd":
-          setCockpitProdName(null);
+         case "cockpitClientIdProd":
+          setCockpitProdName("");
           setFormData({
             ...formData,
             name: "",
