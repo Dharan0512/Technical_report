@@ -39,6 +39,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     cockpitPartnerDetailsLoading,
     getOnboardingPartnersFilterList,
     onboardingPartnerFilterSuggestionsList,
+    isOnboardingPartnerLoading,
     getPartnerDetailsFromCockpit,
     cockpitPartnerDetailsPRODList,
     cockpitPartnerDetailsUATList,
@@ -436,7 +437,6 @@ const handlePackageSelection = (packageData, isSelected) => {
       const checkRequetedDate = (new Date(formData?.requestDate) <= new Date(formData?.validatedDate))
       const checkValidatedDate = (new Date(formData?.validatedDate) >= new Date(formData?.requestDate))
       const mandatoryFieldsFilled = checkMandatoryFieldsStepOne();
-      console.log("man",mandatoryFieldsFilled,checkRequetedDate,checkValidatedDate);
       if (mandatoryFieldsFilled && checkRequetedDate && checkValidatedDate ) {
         setStepCount((prev) => prev + 1);
         return;
@@ -630,8 +630,6 @@ const handlePackageSelection = (packageData, isSelected) => {
     } else {
       updateValidation("partnerId", false);
     }
-    console.log("formData validate date",formData.validatedDate,new Date(formData.requestDate) > new Date(formData.validatedDate));
-    console.log("formData request date",formData.requestDate,new Date(formData.validatedDate) > new Date(formData.requestDate));
 
     if (!formData.requestDate || (formData.validatedDate && new Date(formData.requestDate) > new Date(formData.validatedDate))) {
     updateValidation("requestDate", true);
@@ -1093,8 +1091,10 @@ case "validatedDate":
     }else if(!e.target.checked){
       if(nameValue === "cockpitClientIdProd"){
         setSelectedCheckBoxProd(null)
+        setCockpitProdName("")
       }else{
         setSelectedCheckBoxUat(null)
+        setCockpitUatName("")
       }
       handleValueChange(
         nameValue,
@@ -1722,6 +1722,7 @@ case "validatedDate":
                         customStyles={customStyles}
                         required={true}
                         redirectUrl={`https://${currentDomain}/partner/create`}
+                        isLoading={isOnboardingPartnerLoading}
                       />
                     </Form.Group>
                     {validated.partnerId &&

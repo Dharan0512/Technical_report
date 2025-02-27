@@ -60,6 +60,7 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
     singleValue: (provided) => ({
       ...provided,
       height: "20px", // Adjust the height of the selected value
+      color: "rgb(4,36,106)"
     }),
     //  clearIndicator: (provided) => ({
     //   ...provided,
@@ -148,7 +149,6 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
       // delete group level
       case "Delete":
         if(isOnboardModule){
-          console.log("formData",data,formData)
         if(formData.deleteedReason?.length > 9){
           deleteOnboardExistingPartnersList({
             ...data,
@@ -177,7 +177,6 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
         break;
       case 'Blocked':
         if(isOnboardModule){
-          console.log("formData",formData);
           onboardingRequestBlock({
             userId: formData.userId,
             requestId: ids.reqId,
@@ -191,7 +190,6 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
         break;
       case 'Resume':
         if(isOnboardModule){
-          console.log("formData",formData);
             onboardingRequestUnBlock({
               effectiveDate:formData.effectiveDate,
               userId: formData.userId,
@@ -257,7 +255,6 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
 
   const handleSelectOnboardStatusOld = (e,label)=>{
      if(label.action === "clear" && e === null){
-        console.log("clear",e,label)
       if(label.name === reason.toLowerCase()+"edReasonParty"){
         setResponsibleParty(false)
       }
@@ -266,7 +263,6 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
       }
       setFormData({...formData,[label.name]:""})
     }else{
-      console.log("e,label",e,label,selectedReasons,selectedReasons);
       if(label.name === reason.toLowerCase()+"edReasonParty"){
         const newReasons = getReasonsByPartyType(e.label);
         setSelectedReason(newReasons);
@@ -288,7 +284,6 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
 
   const handleSelectOnboardStatus = (e, label) => {
   if (label.action === "clear" && e === null) {
-    console.log("clear", e, label);
 
     if (label.name === reason.toLowerCase() + "edReasonParty") {
       setResponsibleParty(false);
@@ -302,7 +297,6 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
 
     setFormData({ ...formData, [label.name]: "" });
   } else {
-    console.log("e, label", e, label, selectedReasons);
 
     if (label.name === reason.toLowerCase() + "edReasonParty") {
       const newReasons = getReasonsByPartyType(e.label);
@@ -383,7 +377,6 @@ useEffect(()=>{
   if(isOnboardModule){
     getAllRequestsReasonType({reasontype:reason==="cancell"?"cancel":reason})
   }
-  console.log("type",type,"reason",reason,isOnboardModule,"Loader test",loader && loaderShowAlert,loaderSetColor)
 },[loaderSetColor])
 useEffect(()=>{
   // const reasonType = getReasonsByPartyType(responsiblePartySelect) 

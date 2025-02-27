@@ -21,6 +21,7 @@ const CustomerOnboarding = () => {
         getOnboardingPartnersTypeFilterList,
 
         onboardingPartnerFilterSuggestionsList,
+        isOnboardingPartnerLoading,
         isOnboardingFilterLoading,
         partnerTypeFilterSuggestionsList,
         countryFilterSuggestionsList,
@@ -419,7 +420,7 @@ const CustomerOnboarding = () => {
                 selectedOption={partnerSelectOption}
                 isSearchable={true}
                 isDropdownIndicator={true}
-                isLoading={isOnboardingFilterLoading}
+                isLoading={isOnboardingPartnerLoading}
               />
             </Col>
             <Col>

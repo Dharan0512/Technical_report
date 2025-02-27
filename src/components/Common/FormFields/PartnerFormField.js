@@ -3,7 +3,7 @@ import Select from 'react-select'
 import { DropdownIndicatorCustoms } from '../../../utils/reactSelectCustoms'
 import { Button } from 'react-bootstrap'
 const PartnerFormField = ({handleObjChange,handleApiType=null,suggestions,value,defaultValue=null,
-    placeholder,name,id,isSearchable,isClearable,required=false,customStyles,redirectUrl,isDisabled=false}) => {
+    placeholder,name,id,isSearchable,isClearable,required=false,customStyles,redirectUrl,isDisabled=false,isLoading=false}) => {
   return (
     <>
         <Select
@@ -26,6 +26,7 @@ const PartnerFormField = ({handleObjChange,handleApiType=null,suggestions,value,
             styles={customStyles}
             isDisabled={isDisabled}
             components={{DropdownIndicator: DropdownIndicatorCustoms}}
+            isLoading={isLoading}
             // noOptionsMessage={(props) => {
             //     const noOptions = suggestions.length === 0;
             //     return (

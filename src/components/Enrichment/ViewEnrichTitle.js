@@ -62,7 +62,6 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
  }
 
  const handleDuplicateEnrichment = ()=>{
-  console.log("duplicate")
   setDuplicateModal(!duplicateModal)
  }
 

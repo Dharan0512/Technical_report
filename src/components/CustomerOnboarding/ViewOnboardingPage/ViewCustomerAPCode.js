@@ -128,7 +128,6 @@ const ViewCustomerAPCode = () => {
           <a
             href="#"
             onClick={() => {
-              console.log("set model open true");
               setCockpitPrdModal(true);
             }}
           >
@@ -292,10 +291,6 @@ const ViewCustomerAPCode = () => {
 
   const handleTabSelect = (e) => {
     const targetId = e.target.id;
-    console.log("cockpit",cockpitClientDetailsUAT,"prd",cockpitClientDetailsPRD);
-    console.log("api",applicativeCodeDetailsUAT?.requestId, id,"prd",applicativeCodeDetailsPRD?.requestId, id);
-    console.log("cockpit prd id",cockpitClientDetailsPRD?.clientDetails?.id , cockpitPrdClientId,"uat id",cockpitClientDetailsUAT?.clientDetails?.id, cockpitUatClientId);
-    console.log((cockpitClientDetailsPRD?.clientDetails?.id === undefined || cockpitPrdClientId === undefined))
     setActiveTab(targetId);
     if (activeTab !== targetId) {
       if (targetId === "1") {
@@ -336,7 +331,6 @@ const ViewCustomerAPCode = () => {
         item.uatscopeRequestAt;
       return isPRDValid || isUATValid;
     });
-    console.log("filteredProducts", filteredProducts);
 
     if (filteredProducts.length === 0) {
       // console.warn("⚠️ No valid products found for scope update.");
@@ -358,7 +352,6 @@ const ViewCustomerAPCode = () => {
       );
 
       await Promise.all(promises);
-      console.log("✅ All requests completed successfully");
     } catch (error) {
       console.error("❌ Error during batch API calls:", error);
     }
@@ -440,7 +433,6 @@ const ViewCustomerAPCode = () => {
 
   useEffect(() => {
     if (applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== id) {
-      console.log("applicatvieCodeDetails",applicativeCodeDetailsPRD);
       getAPCodeDetails(id, "PRD");
     }
     // if(!cockpitClientDetails?.prdClientId){

@@ -24,7 +24,6 @@ const MultiSelectCreatable = ({name,defaultValue,validated,readOnly=false,handle
       ...(prevSelectedOptions || []),
       ...sanitizedOptions,
     ]);
-    console.log(inputValue,"inputValue","sanitized input",sanitizedOptions,"select options",selectedOptions)
 
     // Notify parent component of changes
     handleChange(sanitizedOptions, { action: "select-option", name });

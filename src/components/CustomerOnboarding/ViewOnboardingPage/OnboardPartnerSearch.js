@@ -136,7 +136,6 @@ const notifySuccess = (str) => {
   };
 
   const handleApiType = (input, meta, type, range = "0-7") => {
-    console.log("type",type)
     setFilterType(type);
     //  setInputValue(input);
     //  if (input.length >= 3) {
@@ -320,7 +319,6 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
   };
 
   const handleCheckbox = (e, id) => {
-    console.log("e",id,formData)
     const { checked } = e.target;
     if(checked){
       const splitValue = formData?.textarea.split(",");
@@ -369,10 +367,8 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
         if (existingValue) {
           updatedValue = `${existingValue},${updatedValue}`;
         }
-        console.log("ids",formData,uniqueArray)
           return { ...prevValues, textarea: uniqueArray.join().trim()};
         });
-      console.log("partnerData",formData)
     } else {
       const allIds = partnerData?.map(partner=>partner.partnerDescription.code);
       const textAreaArray = formData.textarea.split(",");
@@ -385,7 +381,6 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
 
    const handleCheckboxChange = (e) => {
     const value = e.target.value;
-    console.log("value",value)
     if (e.target.checked) {
       // setSelectedValues(value);
       setSelectedValues(
@@ -434,7 +429,6 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
       notifyError('Enter 10 characters for UO Code');
       return;
     }
-    console.log("customerValue",customerValue,selectedPlatformOption.value,uoCodeValue)
 
     if(selectedPlatformOption?.value === "PA"){
       onSearch({
@@ -528,7 +522,6 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
     setRange(rangeStr);
 
     setCurrentPage(newPage);
-    console.log("customerValue: req",customerValue,selectedPlatformOption?.value,rangeStr,payload);
     handleApiType(customerValue, payload, selectedPlatformOption?.value, rangeStr);
     setSelectAllCheckbox(false);
   };

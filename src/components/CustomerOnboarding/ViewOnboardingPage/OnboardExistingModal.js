@@ -247,7 +247,6 @@ const OnboardExistingModal = ({req={},isCloseModal}) => {
   const selectedValue = onboardProductMessageList
     .map((item) => item.message)
     .join(",");
-    console.log("selected Values",selectedValue)
   setSelectedValues(selectedValue);
 }, [onboardProductMessageList])
   

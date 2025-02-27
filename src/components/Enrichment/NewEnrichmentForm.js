@@ -313,7 +313,6 @@ const NewEnrichmentForm = ({ onClose, isDuplicateForm=false }) => {
         if(isDuplicateForm){
           const {customerDetails,representativeDetails,loaDetails,userId} = formData
           const duplicateDetails = {requestId:Number(id),customerDetails,representativeDetails,loaDetails,userId}
-          console.log("form details",duplicateDetails);
           await duplicateEnrichmentRequest(duplicateDetails)
         }else{
           setStepCount((prev) => {

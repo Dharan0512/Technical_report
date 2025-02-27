@@ -131,7 +131,6 @@ const CreateNewCockpitClientCreation = ({env})=>{
 
     const handleSubmit = (e)=>{
       e.preventDefault();
-      console.log("e",cockpitClientDetails)
       createNewCockpitClient({requestId: id,environment: env==="UAT"?"UAT":"PRD",userId:String(userId),cockpitClientDetails:cockpitClientDetails})
     }
     return(

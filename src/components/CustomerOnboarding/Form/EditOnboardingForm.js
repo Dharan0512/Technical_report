@@ -236,7 +236,6 @@ const eComROOptions = eComROFilterSuggestionsList?.map((id) => {
   const [selectedOffer, setSelectedOffer] = useState(initialOfferState || {});
 
 const handlePackageSelection = (packageData, isSelected) => {
-      console.log("handlePackageSelection",packageData,"checked",isSelected);
     if (isSelected) {
       setFormData(prev => ({
         ...prev,
@@ -261,7 +260,6 @@ const handlePackageSelection = (packageData, isSelected) => {
         ...prev,
         packages: prev.packages.filter(pkg => pkg.id !== packageData.packageId)
       }));
-      console.log("is product remove",formData.packages);
       
       setExpanded(prev => ({
         ...prev,
@@ -281,7 +279,6 @@ const handlePackageSelection = (packageData, isSelected) => {
     }
   };
 const handleOfferSelectionOld = (pack, offer,packageProducts) => {
-    console.log("handleOfferSelection","pkgId",pack,"offer",offer,"pkgProduct",packageProducts,formData.packages);
     if (!offer || offer.id === 0) {
       // setFormData(prev => ({
       //   ...prev,
@@ -447,7 +444,6 @@ const handleOfferSelection = (pack, offer) => {
       (offer) => offer.offerName === selectedPackage.offerName
     );
 
-    console.log("Product:", product,"selectedPackage",selectedOffer);
 
     // Update state correctly, ensuring it's done inside a useEffect or event handler
     setSelectedOffer((prev) => ({
@@ -505,7 +501,6 @@ const handleOfferSelection = (pack, offer) => {
       setSelectedProducts((prev) =>
         prev.filter((id) => !deselectedProductIds.includes(id))
       );
-      console.log("deSelectedProductIds",deselectedProductIds,product);
       handleValueChange(
         "products",
         {value:"",label:"products",package:product,product:product.products},
@@ -727,8 +722,6 @@ const handleOfferSelection = (pack, offer) => {
 };
 
 const addProductsToPackage = (formData, packageName, newProducts,setFormData,isAlreadyExistedPackage) => {
-  console.log("isALreadyExistedPackage",isAlreadyExistedPackage)
-  console.log("isALreadyExisting","packageName",packageName,"newProducts", newProducts,"setFormData",setFormData,"isAlready",isAlreadyExistedPackage)
 
   if(isAlreadyExistedPackage === false){
   const packageIndex = formData?.packages?.findIndex(
@@ -759,7 +752,6 @@ const addProductsToPackage = (formData, packageName, newProducts,setFormData,isA
         : pkg
     );
 
-    console.log("updatedPackages:", updatedPackages);
 
     // Set the updated formData
     setFormData({
@@ -774,7 +766,6 @@ const addProductsToPackage = (formData, packageName, newProducts,setFormData,isA
   const packageFormIndex = formData?.packages?.findIndex(
       (pkg) => pkg.packageName === packageName
   );
-  console.log("pacakgeFormIndex",packageFormIndex);
   if(packageFormIndex !== -1){
      return addProductsToPackage(formData, packageName, newProducts,setFormData,false); 
   }
@@ -807,12 +798,10 @@ const addProductsToPackage = (formData, packageName, newProducts,setFormData,isA
       packages: [...(prev?.packages || []), newPackage],
     }));
 
-  console.log("packageIndex:", packageIndex,tempPackage);
   }
 };
 
 const addAllProductsToPackage = (formData, packageName, newProducts, setFormData, isAlreadyExistedPackage) => {
-  console.log("Adding products to package:", packageName, newProducts);
 
   if (!isAlreadyExistedPackage) {
     const packageIndex = formData?.packages?.findIndex((pkg) => pkg.packageName === packageName);
@@ -986,7 +975,6 @@ const checkMandatoryFieldsStepTwoOld = ()=>{
   if(validateContacts() && formData.contacts?.length > 0 &&  formData.contacts.length === rows.length){
     updateValidation("contacts",false);
   }else{
-    console.log("contacts", validateContacts(),formData.contacts)
     updateValidation("contacts",true);
   }
   if(!formData?.customerQuota){
@@ -1026,9 +1014,6 @@ const checkMandatoryFieldsStepTwo = () => {
     }));
   }
 
-   console.log("check two stepCount",stepCount)
- console.log("check two validatedContacts",validateContacts())
- console.log("check two formData",formData)
 
   return formData?.roContact && formData?.ecommerceRo && formData?.customerQuota && validateContacts();
 };
@@ -1218,7 +1203,6 @@ const handleValueChange = (name, newValue, type) => {
           // console.log("formData", formData);
           break;
         case "products":
-          console.log("products name...",newValue);
           addProductsToPackage(formData,newValue.package.packageName,newValue.product,setFormData,newValue.isAlreadyExistedPackage)
           break;
         case "allProducts":
@@ -1853,12 +1837,10 @@ const handleContactValueChange = (name, newValue) => {
   }
 
   const findProductById = (productList, productId) => {
-    console.log("productsList",productList,productId)
   return productList.find((item) => item.id === productId);
 };
 
   const handleProductsClick = (e,productId,packageItem,isAlreadyExistedPackage)=>{
-    console.log("productId",productId,packageItem,isAlreadyExistedPackage)
     const itemId = productId
   setSelectedProducts((prev) => {
     if (prev.includes(itemId)) {
@@ -1869,7 +1851,6 @@ const handleContactValueChange = (name, newValue) => {
     });
 
   const foundProduct = findProductById(packageItem.products,productId)
-  console.log("handle products productsClicks productId",productId,"pkgItem",packageItem,"selectedProducts",selectedProducts,"isAlready existed",isAlreadyExistedPackage);
 
   if(selectedProducts.includes(itemId)){
     handleValueChange(
@@ -1918,7 +1899,6 @@ useEffect(() => {
 
 useEffect(() => {
   setRows(formData.contacts);
-    console.log("formData packages",formData.packages, "already existed productsList:onboardingProductsList",onboardingProductsList,"all packageList product:onboardingPackageList:",onboardingPackageList,"selected Products",selectedProducts,"offer",selectedOffer);
 }, [formData?.contacts,formData?.packages]);
 
 
@@ -1981,7 +1961,6 @@ useEffect(() => {
     const updatedSelectedOffers = {};
     updatedState.forEach(item => {
       if (item.packageId) {
-        console.log("item",item)
         updatedSelectedOffers[item.packageId] = { id: item.offerName || 0 };
         setExpanded(prev => ({
           ...prev,
@@ -1990,7 +1969,6 @@ useEffect(() => {
       }
     });
 
-    console.log("selectedOffer",selectedOffer);
     setSelectedOffer(initialOfferState || {});
   }
 }, [onboardingProductsList, onboardingPackageList]);
@@ -2011,7 +1989,6 @@ useEffect(() => {
       contacts: parseContacts(contacts), // ✅ Updates state only after contacts is fetched
     }));
   }
-  console.log("parased",formData)
 }, [contacts])
 
   return (
@@ -2936,7 +2913,6 @@ useEffect(() => {
                         value={selectedOffer[product.packageId] ? selectedOffer[product.packageId].id : 0}
                         onChange={(e) => {
                             const offer = product.offers.find(o => o.id === Number(e.target.value));
-                            console.log("Dropdown Changed:", e.target.value, "Found Offer:", offer);
                         handleOfferSelection(product, offer || { id: 0 }, product.products);
                         }}
                         disabled={isOnboardingProductsPackageListLoading || !!initialOfferState[product.packageId]} 

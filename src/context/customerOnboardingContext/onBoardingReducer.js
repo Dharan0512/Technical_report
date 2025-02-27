@@ -207,7 +207,6 @@ const onBoardingReducer = (state, action) => {
       const key = Object.keys(action.payload)[0];
       let queryList = { ...state.onboardingFilterQuery };
       const { [key]: removedKey, ...updatedObj } = queryList;
-      console.log("handle filter reducer clear", action.payload, key,updatedObj);
 
     return {
       ...state,
@@ -216,7 +215,6 @@ const onBoardingReducer = (state, action) => {
   }
 
   if(action.type === HANDLE_INPUT_CHANGE){
-    console.log("handle input change reducer:",action.payload)
     const key=Object.keys(action.payload)  
     return{
       ...state,
@@ -231,21 +229,21 @@ const onBoardingReducer = (state, action) => {
        return{
             ...state,
             onboardingPartnerFilterSuggestionsList:[],
-            isOnboardingFilterLoading: true
+            isOnboardingPartnerLoading: true
         }
   }
   if(action.type === GET_PARTNER_SUGGESTIONS_LIST_SUCCESS){
        return{
             ...state,
             onboardingPartnerFilterSuggestionsList:action.payload.data,
-            isOnboardingFilterLoading: false 
+            isOnboardingPartnerLoading: false 
         }
   }
   if(action.type === GET_PARTNER_SUGGESTIONS_LIST_ERROR){
        return{
             ...state,
             onboardingPartnerFilterSuggestionsList:[],
-            isOnboardingFilterLoading:false 
+            isOnboardingPartnerLoading:false 
         }
   }
 
@@ -299,7 +297,6 @@ const onBoardingReducer = (state, action) => {
         }
     }
     if(action.type === GET_ONBOARDING_LIST_SUCCESS){
-        console.log("onboarding list data:",action.payload.data.data)
         return{
            ...state,
            onboardingListData:action.payload.data.data,
@@ -423,7 +420,6 @@ const onBoardingReducer = (state, action) => {
     }
   }
   if(action.type === GET_ONBOARDING_PRODUCTS_SUCCESS){
-    console.log("onboardingProductsList",action.payload.data?.products)
     return{
         ...state,
         isOnboardingProductsListLoading: false,
@@ -517,7 +513,6 @@ const onBoardingReducer = (state, action) => {
     }
   }
   if(action.type === GET_APCODE_PRD_DATA_SUCCESS){
-    console.log("action.payload.data",action.payload.data)
     return{
       ...state,
       apCodeDetailsPRDLoading: false,
@@ -734,7 +729,6 @@ const onBoardingReducer = (state, action) => {
   }
 
   if(action.type === GET_REQUESTED_PRODUCTS_DATA_SUCCESS){
-    console.log("products list",action.payload.data)
     return{
       ...state,
       onboardingProductsList: action.payload.data,
@@ -937,7 +931,6 @@ const onBoardingReducer = (state, action) => {
 
    if(action.type === ONBOARD_PARTNER_SCOPE_BEGIN){
     const { data, env, scopeRowId} = action.payload;
-    console.log("scopeRow",action.payload)
     return{
       ...state,
       isOnboardParterScopeLoading: true, 
@@ -1350,7 +1343,6 @@ const onBoardingReducer = (state, action) => {
       }
   }
   if(action.type === PRODUCTS_UAT_COMPLETE_ERROR){
-    console.log("uat load reducer",action.payload.uatRowId)
       return{
         ...state,
         loadingUatRows: {
@@ -1405,7 +1397,6 @@ const onBoardingReducer = (state, action) => {
   }
 
   if(action.type === GET_REFRESH_PRODUCTS_SCOPE_BEGIN){
-    console.log("scopeRow",action.payload.scopeRowId)
     return{
       ...state,
       isRefreshScopeLoading: true,

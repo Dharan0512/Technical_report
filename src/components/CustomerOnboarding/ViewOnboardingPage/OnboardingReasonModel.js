@@ -96,7 +96,6 @@ const handleTitle = (type)=>{
       // delete group level
       case "Delete":
         if(isOnboardModule){
-          console.log("formData",data,formData)
         if(formData.deleteedReason?.length > 9){
           deleteOnboardExistingPartnersList({
             ...data,
@@ -125,7 +124,6 @@ const handleTitle = (type)=>{
         break;
       case 'Blocked':
         if(isOnboardModule){
-          console.log("formData",formData);
           onboardingRequestBlock({
             userId: formData.userId,
             requestId: ids.reqId,
@@ -139,7 +137,6 @@ const handleTitle = (type)=>{
         break;
       case 'Resume':
         if(isOnboardModule){
-          console.log("formData",formData);
             onboardingRequestUnBlock({
               updatedAt:formData.effectiveDate,
               userId: formData.userId,

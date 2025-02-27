@@ -216,6 +216,7 @@ export const initialState = {
     partnerFilterSuggestionsList: [],
     // partnerTypeFilterSuggestionsList:[],
     isOnboardingFilterLoading: false,
+    isOnboardingPartnerLoading: false,
 
     // equivallents cockpit data
     cockpitPartnerDetailsLoading: false,
@@ -314,7 +315,6 @@ const OnBoardingProvider = ({ children }) => {
   };
 
     const handleOnboardingQueryChange = (action,value)=>{
-    console.log("handlePartnerChange value:",value,action)
     if(action.action === "select-option"){
       
       dispatch({
@@ -340,7 +340,6 @@ const OnBoardingProvider = ({ children }) => {
   }
 
     const displayAllOnboardingRequest = async (query = {}, range = "0-19") => {
-        console.log("onboarding viewer", query, range);
         dispatch({
             type: GET_ONBOARDING_LIST_BEGIN,
             payload: { ...state },
@@ -351,7 +350,6 @@ const OnBoardingProvider = ({ children }) => {
             { params: query || {}, crossdomain: true, headers: { range: range } }
             );
             let data = response.data;
-            console.log("response enrichment", data.data, query, range);
             dispatch({
                 type: GET_ONBOARDING_LIST_SUCCESS,
                 payload: {
@@ -419,7 +417,6 @@ const OnBoardingProvider = ({ children }) => {
         { params: query || {}, crossdomain: true}
       );
       let data = response.data;
-      console.log("context categoreis filter List", data, query);
      if(response.status){
        dispatch({
          type: GET_PARTNERTYPE_SUGGESTIONS_LIST_SUCCESS,
@@ -455,7 +452,6 @@ const OnBoardingProvider = ({ children }) => {
         { params: query || {}, crossdomain: true}
       );
       let data = response.data;
-      console.log("context categoreis filter List", data, query);
      if(response.status){
        dispatch({
          type: GET_COUNTRY_FILTER_LIST_SUCCESS,
@@ -525,7 +521,6 @@ const OnBoardingProvider = ({ children }) => {
         { params: query || {}, crossdomain: true}
       );
       let data = response.data;
-      console.log("context onboarding products List", data, query);
      if(response.status){
        dispatch({
          type: GET_ONBOARDING_PRODUCTS_SUCCESS,
@@ -562,7 +557,6 @@ const OnBoardingProvider = ({ children }) => {
         { params: query || {}, crossdomain: true}
       );
       let data = response.data;
-      console.log("context categoreis filter List", data, query);
      if(response.status){
        dispatch({
          type: GET_ONBOARDING_STATUS_FILTER_LIST_SUCCESS,
@@ -599,7 +593,6 @@ const OnBoardingProvider = ({ children }) => {
         { params: query || {}, crossdomain: true}
       );
       let data = response.data;
-      console.log("context categoreis filter List", data, query);
      if(response.status){
        dispatch({
          type: GET_ECOMRO_FILTER_LIST_SUCCESS,
@@ -624,7 +617,6 @@ const OnBoardingProvider = ({ children }) => {
   }
 
   const getPartnerDetailsFromCockpit = async (query={},range)=>{
-    console.log("getPartnerDetailsFromCockpit",query,range)
     dispatch({
             type: GET_COCKPIT_PARTNER_LIST_BEGIN,
             payload: { ...state },
@@ -636,7 +628,6 @@ const OnBoardingProvider = ({ children }) => {
         { params: query || {}, crossdomain: true, headers: {range:range}}
       );
       let data = response.data;
-      console.log("context categoreis filter List", data, query);
      if(response.status){
        dispatch({
          type: GET_COCKPIT_PARTNER_LIST_SUCCESS,
@@ -672,7 +663,6 @@ const OnBoardingProvider = ({ children }) => {
         data
       );
       const responseData = response.data;
-      console.log("new onboard responseData",responseData)
       if (response.status === 201) {
         dispatch({
           type: CREATE_NEW_ONBOARDING_REQUEST_SUCCESS,
@@ -760,7 +750,6 @@ const OnBoardingProvider = ({ children }) => {
           onboardingApi.onboardProductsUATSetup(),body
         );
         const data = response.data;
-        console.log("data:",data)
         dispatch({
           type: PRODUCTS_UAT_COMPLETE_SUCCESS,
           payload: {
@@ -773,7 +762,6 @@ const OnBoardingProvider = ({ children }) => {
         handleShowAlert();
       }, 10);
     }catch(error){
-      console.log('errors',error)
       const errorMessage = error.response?.data
        if(!error.response){
         dispatch({type: ERR_NETWORK})
@@ -798,7 +786,6 @@ const OnBoardingProvider = ({ children }) => {
         onboardingApi.viewOnboardingAPI(id)
       );
       const data = response.data;
-      console.log("data:",data)
       dispatch({
         type: GET_ONBOARDING_ID_DATA_SUCCESS,
         payload: {
@@ -822,7 +809,6 @@ const OnBoardingProvider = ({ children }) => {
           onboardingApi.getAPCodeAPI(id,env)
         );
         const data = response.data;
-        console.log("data:",data)
         dispatch({
           type: GET_APCODE_PRD_DATA_SUCCESS,
           payload: {
@@ -860,7 +846,6 @@ const OnBoardingProvider = ({ children }) => {
   }
 
   const getProductsScope = async (body,index) => {
-    console.log("get productsscope context",index)
     dispatch({ 
       type: GET_REFRESH_PRODUCTS_SCOPE_BEGIN, 
       payload: { ...state,scopeRowId: index }
@@ -977,7 +962,6 @@ const OnBoardingProvider = ({ children }) => {
           onboardingApi.getCockpitClientAPI(id,env)
         );
         const data = response.data;
-        console.log("data:",data)
         dispatch({
           type: GET_COCKPITCLIENT_PRD_DATA_SUCCESS,
           payload: {
@@ -1210,7 +1194,6 @@ const OnBoardingProvider = ({ children }) => {
           onboardingApi.getRequestedProductsIdAPI(id,env)
         );
         const data = response.data;
-        console.log("data:",data)
         dispatch({
           type: GET_REQUESTED_PRODUCTS_DATA_SUCCESS,
           payload: {
@@ -1292,7 +1275,6 @@ const OnBoardingProvider = ({ children }) => {
   }
 
   const handleOnboardingMessageSetup = async(body,index,env)=>{
-    console.log("req",body,index)
     try {
         dispatch({ type: GET_ONBOARD_MESSAGESETUP_BEGIN,payload:{messageRowId: index} });
         const response = await axiosInstance.post(
@@ -1311,7 +1293,6 @@ const OnBoardingProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }catch(error){
-      console.log('errors',error)
       const errorMessage = error.response.data
        if(!error.response){
         dispatch({type: ERR_NETWORK})
@@ -1362,7 +1343,6 @@ const OnBoardingProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }catch(error){
-      console.log('errors',error)
       const errorMessage = error.response.data
        if(!error.response){
         dispatch({type: ERR_NETWORK})
@@ -1388,7 +1368,6 @@ const OnBoardingProvider = ({ children }) => {
   }
 
   const onboardingPartnerScope = async(body,index,env)=>{
-    console.log("scope",body,index,env)
     try {
         dispatch({ 
           type: ONBOARD_PARTNER_SCOPE_BEGIN,
@@ -1402,7 +1381,6 @@ const OnBoardingProvider = ({ children }) => {
 //     "updatedAt": "2025-02-20T11:04:18.6124486+00:00",
 //     "message": "Scope Requested successfully"
 // };
-        console.log("data:",data)
          const formattedDate = new Date(data.updatedAt).toLocaleDateString('en-GB').replaceAll('/', ' ');
 
     const scopeRequestedAtKey = env === "PRD" ? 'prdscopeRequestAt' : 'uatscopeRequestAt';
@@ -1431,7 +1409,6 @@ const OnBoardingProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
     }catch(error){
-      console.log('errors',error)
       const errorMessage = error.response?.data
        if(!error.response){
         dispatch({type: ERR_NETWORK})
@@ -1475,7 +1452,6 @@ const OnBoardingProvider = ({ children }) => {
                 }
             };
 
-            console.log("mock data:", mockResponse.data);
             const formattedDate = new Date(mockResponse.data.updatedAt)
                 .toLocaleDateString('en-GB')
                 .replaceAll('/', ' ');
@@ -1509,7 +1485,6 @@ const OnBoardingProvider = ({ children }) => {
             }, 1000);
         }, 1000);
     } catch (error) {
-        console.log('errors', error);
         const errorMessage = error.response?.data;
 
         if (!error.response) {

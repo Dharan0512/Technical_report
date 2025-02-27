@@ -214,7 +214,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       const handleSetupButtonClick = () => {
         handleOnboardingMessageSetup({ req }, index, env);
       };
-      console.log("disabled",isDisabled)
       return (
         <>
           {isMessageSetupSuccess ||
@@ -407,7 +406,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       isUATSetupSuccess,
     }) => {
       const handleUATButtonClick = () => {
-        console.log("loadingUatRows", loadingUatRows);
         onboardingProductsUATComplete({ req }, index, env);
       };
       return (
@@ -450,14 +448,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
         item.uatscopeRequestAt;
       return isPRDValid || isUATValid;
     });
-    console.log(
-      "onboardingProductsList",
-      env,
-      onboardingProductsList,
-      filteredProducts,
-      rowIndex
-    );
-
     // Loop through filtered products and call getProductsScope
     filteredProducts.forEach((id) => {
       getProductsScope({
@@ -483,7 +473,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
         item.uatscopeRequestAt;
       return isPRDValid || isUATValid;
     });
-    console.log("filteredProducts",filteredProducts);
 
     if (filteredProducts.length === 0) {
       // console.warn("⚠️ No valid products found for scope update.");
@@ -502,7 +491,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       );
 
       await Promise.all(promises);
-      console.log("✅ All requests completed successfully");
     } catch (error) {
       console.error("❌ Error during batch API calls:", error);
     }
@@ -547,7 +535,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   useEffect(() => {
     getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
     hasTriggeredScopeRefresh.current = false;
-    console.log("list id",id,onboardingProductsList?.filter((item)=>item?.requestId === id))
   }, [env]);
 
   // useEffect(()=>{
