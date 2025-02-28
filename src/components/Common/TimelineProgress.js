@@ -41,13 +41,13 @@ const formatDate = (dateString) => {
   return (
      <TimelineWrapper>
       <Card>
-        <Card.Body>
-          {loader ? 
-          <div className='mt-1'>
-            <SkeletonLoading count={1} height={80} baseColor={"#f0f0f0"} highlightColor={"#e0e0e0"}/>
-          </div>
+        {loader ? 
+          <span className='mx-3 mt-4'>
+            <SkeletonLoading count={1} height={"71px"} baseColor={"#f0f0f0"} highlightColor={"#e0e0e0"}/>
+          </span>
            : (
-
+        <Card.Body>
+          
           <div className="w-full max-w-4xl mx-auto">
       <style>
         {`
@@ -124,8 +124,8 @@ return (
   })}
   </svg>
 </div>
-          )}
       </Card.Body>
+          )}
  </Card>
 </TimelineWrapper>
   );
