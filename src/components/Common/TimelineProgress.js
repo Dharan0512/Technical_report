@@ -2,8 +2,9 @@ import { IconChecks, IconHourglass, IconHourglassFilled } from '@tabler/icons-re
 import React from 'react'
 import { Card } from 'react-bootstrap';
 import styled from 'styled-components';
+import SkeletonLoading from './SkeletonLoading';
 
-const TimelineProgress = ({title,steps}) => {
+const TimelineProgress = ({loader,steps}) => {
    const tempDates = {
     requestedDate: "",
     validatedDate: "",
@@ -41,6 +42,12 @@ const formatDate = (dateString) => {
      <TimelineWrapper>
       <Card>
         <Card.Body>
+          {loader ? 
+          <div className='mt-1'>
+            <SkeletonLoading count={1} height={80} baseColor={"#f0f0f0"} highlightColor={"#e0e0e0"}/>
+          </div>
+           : (
+
           <div className="w-full max-w-4xl mx-auto">
       <style>
         {`
@@ -117,7 +124,8 @@ return (
   })}
   </svg>
 </div>
-  </Card.Body>
+          )}
+      </Card.Body>
  </Card>
 </TimelineWrapper>
   );

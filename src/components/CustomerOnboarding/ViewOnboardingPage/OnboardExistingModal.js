@@ -467,7 +467,7 @@ useEffect(()=>{
             <Col xs={2} className="border-end" style={{marginLeft: "10px"}}></Col>
             <Col xs={3} style={{marginLeft:"15px",flex:"1 0 auto"}}>
               <h2>Add New Partners</h2>
-              <i>Partner codes will be added to above choosed messages</i>
+              <i>Partner codes will be added to below choosed messages</i>
               <div className="d-flex justify-content-between mt-6">
               <div>
                 <h5>Message</h5>

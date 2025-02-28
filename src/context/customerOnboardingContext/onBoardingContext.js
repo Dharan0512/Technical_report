@@ -406,6 +406,41 @@ const OnBoardingProvider = ({ children }) => {
     } 
   }
 
+   const getOnboardingPartnersFormFilterList = async (query={},range="0-9")=>{
+        dispatch({
+            type: GET_PARTNER_SUGGESTIONS_LIST_BEGIN,
+            payload: { ...state },
+            });
+    try {
+      const response = await axiosInstance.get(
+        commonfilterListApi.optionSearchFilter(query?.input,"Partner"),
+        { params:{WithPartnerCode:"Y"}, crossdomain: true,range:range}
+      );
+      let data = response.data;
+     if(response.status){
+       dispatch({
+         type: GET_PARTNER_SUGGESTIONS_LIST_SUCCESS,
+         payload:{
+           ...state,
+           data
+          }
+        })
+      } 
+    } catch (error) {
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_PARTNER_SUGGESTIONS_LIST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      
+    } 
+  }
+
+
    const getOnboardingPartnersTypeFilterList = async (query={})=>{
         dispatch({
             type: GET_PARTNERTYPE_SUGGESTIONS_LIST_BEGIN,
@@ -2256,6 +2291,7 @@ const contextValue = useMemo(()=>({
         getOnboardingReports,
         updateNewOnboardingRequest,
         notifySkipOnboardProducts,
+        getOnboardingPartnersFormFilterList,
 
     }),[
         state,
@@ -2317,6 +2353,7 @@ const contextValue = useMemo(()=>({
         getOnboardingReports,
         updateNewOnboardingRequest,
         notifySkipOnboardProducts,
+        getOnboardingPartnersFormFilterList,
     ]);
 
     

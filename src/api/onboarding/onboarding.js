@@ -134,5 +134,9 @@ export const onboardingFilterApi ={
     },
     getOnboardingPartnerFilterAPI: ()=>{
         return `api/onboarding/filter/partners`
+        // return `api/projects/partners`
+    },
+    getOnboardingCreateFormPartnerFilterAPI: ()=>{
+        return `api/projects/partners`
     }
 }

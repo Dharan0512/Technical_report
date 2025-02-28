@@ -14,7 +14,7 @@ const ViewOnboardingPage = ({ids}) => {
 
 
   const {id} = useParams()
-  const {alertMsg,getOnboardingInformationById,viewOnboardingData,getAPCodeDetails,getOnboardingRequestProductId,isProductBlockLoading} = useBoardingContext();
+  const {alertMsg,getOnboardingInformationById,viewOnboardingData,getAPCodeDetails,getOnboardingRequestProductId,isProductBlockLoading,isOnboardingDataLoading} = useBoardingContext();
 
   const {requestInformation,dates} = viewOnboardingData || {};
   useEffect(()=>{
@@ -44,7 +44,7 @@ const ViewOnboardingPage = ({ids}) => {
       </div>
     </div>
     <div>
-      <TimelineProgress steps={dates}/>
+      <TimelineProgress steps={dates} loader={isOnboardingDataLoading}/>
     </div>
     <div>
      <div className='customer-onboarding-grid-container'>

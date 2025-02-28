@@ -54,13 +54,14 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     isNewOnboardingRequestLoading,
     newOnboardingRequestId,
     setColor,
+    getOnboardingPartnersFormFilterList,
   } = useBoardingContext();
   const [stepCount, setStepCount] = useState(0);
   const [formData, setFormData] = useState({
     userId: getUserId(),
     customerQuota: "500",
     ecommerceRo: false,
-    contacts: [{contactType:"Technical",contactName:"",contactEmail:""}],
+    contacts: [{ contactType: "Technical", contactName: "", contactEmail: "" }],
     packages: [],
   });
   // check validation
@@ -91,8 +92,8 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     packages: false,
   });
 
-  const [selectedCheckboxProd,setSelectedCheckBoxProd] = useState(null);
-  const [selectedCheckboxUat,setSelectedCheckBoxUat] = useState(null);
+  const [selectedCheckboxProd, setSelectedCheckBoxProd] = useState(null);
+  const [selectedCheckboxUat, setSelectedCheckBoxUat] = useState(null);
 
   const [partnerModal, setPartnerModal] = useState(false);
   const [activeTab, setActiveTab] = useState("1");
@@ -104,12 +105,12 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
       contactEmail: "",
     },
   ]);
-  const partnerFilterOptions = onboardingPartnerFilterSuggestionsList.map(
+  let partnerFilterOptions = onboardingPartnerFilterSuggestionsList.map(
     (id) => {
       return {
         value: id.name,
         label: id.name,
-        partnerCode: id.partnerCode,
+        partnerCode: id?.partner?.code,
         partnerId: id.id,
       };
     }
@@ -177,115 +178,119 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     }
   };
 
-
-const handlePackageSelection = (packageData, isSelected) => {
+  const handlePackageSelection = (packageData, isSelected) => {
     if (isSelected) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         packages: [
           ...prev.packages,
           {
             id: packageData.packageId,
             packageName: packageData.packageName,
-            offer: '',
-            offerComments: '',
-            products: []
-          }
-        ]
+            offer: "",
+            offerComments: "",
+            products: [],
+          },
+        ],
       }));
-      
-      setExpanded(prev => ({
+
+      setExpanded((prev) => ({
         ...prev,
-        [packageData.packageId]: true
+        [packageData.packageId]: true,
       }));
     } else {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        packages: prev.packages.filter(pkg => pkg.id !== packageData.packageId)
+        packages: prev.packages.filter(
+          (pkg) => pkg.id !== packageData.packageId
+        ),
       }));
-      
-      setExpanded(prev => ({
+
+      setExpanded((prev) => ({
         ...prev,
-        [packageData.packageId]: false
+        [packageData.packageId]: false,
       }));
-      setSelectedOffer(prev => {
+      setSelectedOffer((prev) => {
         const newState = { ...prev };
         delete newState[packageData.packageId];
         return newState || [];
       });
-      setSelectedProducts(prev => {
-      if (!Array.isArray(prev)) prev = []; 
-      return prev.filter(productId => 
-        !packageData.products.some(p => p.id === productId)
-      ); 
-    });
+      setSelectedProducts((prev) => {
+        if (!Array.isArray(prev)) prev = [];
+        return prev.filter(
+          (productId) => !packageData.products.some((p) => p.id === productId)
+        );
+      });
     }
   };
 
   const handleOfferSelection = (pack, offer) => {
-  // If no offer is selected (or deselected), remove the package from state
-  if (!offer || offer.id === 0) {
-    setFormData(prev => ({
-      ...prev,
-      packages: prev.packages.filter(pkg => pkg.id !== pack.packageId) // Remove package
-    }));
+    // If no offer is selected (or deselected), remove the package from state
+    if (!offer || offer.id === 0) {
+      setFormData((prev) => ({
+        ...prev,
+        packages: prev.packages.filter((pkg) => pkg.id !== pack.packageId), // Remove package
+      }));
 
-    setSelectedOffer(prev => {
-      const newState = { ...prev };
-      delete newState[pack.packageId]; // Remove selected offer
-      return newState;
-    });
-
-    setExpanded(prev => ({
-      ...prev,
-      [pack.packageId]: false // Collapse package
-    }));
-
-    return;
-  }
-
-  // Ensure we keep existing packages and update only the relevant one
-  setFormData(prev => {
-    const updatedPackages = prev.packages.map(pkg =>
-      pkg.id === pack.packageId
-        ? {
-            ...pkg,
-            offer: offer.offerName,
-            offerComments: offer.rateLimit || `Consumption limit ${offer.consumptionLimit}`,
-            // products: []
-          }
-        : pkg
-    );
-
-    // If package is not present, add it
-    if (!prev.packages.some(pkg => pkg.id === pack.packageId)) {
-      updatedPackages.push({
-        id: pack.packageId,
-        packageName: pack.packageName,
-        offer: offer.offerName,
-        offerComments: offer.rateLimit || `Consumption limit ${offer.consumptionLimit}`,
-        products: []
+      setSelectedOffer((prev) => {
+        const newState = { ...prev };
+        delete newState[pack.packageId]; // Remove selected offer
+        return newState;
       });
+
+      setExpanded((prev) => ({
+        ...prev,
+        [pack.packageId]: false, // Collapse package
+      }));
+
+      return;
     }
 
-    return {
+    // Ensure we keep existing packages and update only the relevant one
+    setFormData((prev) => {
+      const updatedPackages = prev.packages.map((pkg) =>
+        pkg.id === pack.packageId
+          ? {
+              ...pkg,
+              offer: offer.offerName,
+              offerComments:
+                offer.rateLimit ||
+                `Consumption limit ${offer.consumptionLimit}`,
+              // products: []
+            }
+          : pkg
+      );
+
+      // If package is not present, add it
+      if (!prev.packages.some((pkg) => pkg.id === pack.packageId)) {
+        updatedPackages.push({
+          id: pack.packageId,
+          packageName: pack.packageName,
+          offer: offer.offerName,
+          offerComments:
+            offer.rateLimit || `Consumption limit ${offer.consumptionLimit}`,
+          products: [],
+        });
+      }
+
+      return {
+        ...prev,
+        packages: updatedPackages,
+      };
+    });
+
+    // Properly update `selectedOffer` state
+    setSelectedOffer((prev) => ({
       ...prev,
-      packages: updatedPackages
-    };
-  });
+      [pack.packageId]: { id: offer.id },
+    }));
 
-  // Properly update `selectedOffer` state
-  setSelectedOffer(prev => ({
-    ...prev,
-    [pack.packageId]: { id: offer.id }
-  }));
-
-  // Expand the package section
-  setExpanded(prev => ({
-    ...prev,
-    [pack.packageId]: true
-  }));
-};
+    // Expand the package section
+    setExpanded((prev) => ({
+      ...prev,
+      [pack.packageId]: true,
+    }));
+  };
 
   const handleSelectDeSelectPackage = (packageId, product) => {
     // console.log("handle select deselect", index, selectAll, product);
@@ -303,7 +308,7 @@ const handlePackageSelection = (packageData, isSelected) => {
       ...prev,
       [packageId]: !prev[packageId], // Set this index to false
     }));
-    handleSelectAll(!isSelectAll[packageId],product);
+    handleSelectAll(!isSelectAll[packageId], product);
   };
 
   // Handle Select All / Deselect All
@@ -434,20 +439,26 @@ const handlePackageSelection = (packageData, isSelected) => {
   const handleNext = async (e) => {
     if (stepCount === 0) {
       // handleSubmit()
-      const checkRequetedDate = (new Date(formData?.requestDate) <= new Date(formData?.validatedDate))
-      const checkValidatedDate = (new Date(formData?.validatedDate) >= new Date(formData?.requestDate))
+      const checkRequetedDate =
+        new Date(formData?.requestDate) <= new Date(formData?.validatedDate);
+      const checkValidatedDate =
+        new Date(formData?.validatedDate) >= new Date(formData?.requestDate);
       const mandatoryFieldsFilled = checkMandatoryFieldsStepOne();
-      if (mandatoryFieldsFilled && checkRequetedDate && checkValidatedDate ) {
+      if (mandatoryFieldsFilled && checkRequetedDate && checkValidatedDate) {
         setStepCount((prev) => prev + 1);
         return;
       } else {
-        if(!checkRequetedDate){
-          errorNotify("Requested Date should not be later than the Validated Date.");
-          return
-        }else if(!checkValidatedDate){
-          errorNotify("Validated Date should not be earlier than the Requested Date.");
-          return
-        }else{
+        if (!checkRequetedDate) {
+          errorNotify(
+            "Requested Date should not be later than the Validated Date."
+          );
+          return;
+        } else if (!checkValidatedDate) {
+          errorNotify(
+            "Validated Date should not be earlier than the Requested Date."
+          );
+          return;
+        } else {
           errorNotify("Mandatory fields are not filled in for Step 1");
           return;
         }
@@ -472,14 +483,13 @@ const handlePackageSelection = (packageData, isSelected) => {
         await handleSubmit(e); // Call submit only if all fields are valid
       } else {
         const allPackagesHaveOffer = formData.packages.every(
-            (pkg) => pkg.offer && pkg.offer.trim() !== ""
+          (pkg) => pkg.offer && pkg.offer.trim() !== ""
         );
         if (formData.packages.length < 1) {
           errorNotify("A Package need to selected");
-        }else if(!allPackagesHaveOffer){
+        } else if (!allPackagesHaveOffer) {
           errorNotify("A Offer need to selected");
-        }
-        else {
+        } else {
           errorNotify("A Product need to selected");
         }
         return;
@@ -631,19 +641,25 @@ const handlePackageSelection = (packageData, isSelected) => {
       updateValidation("partnerId", false);
     }
 
-    if (!formData.requestDate || (formData.validatedDate && new Date(formData.requestDate) > new Date(formData.validatedDate))) {
-    updateValidation("requestDate", true);
-  } else {
-    updateValidation("requestDate", false);
-  }
+    if (
+      !formData.requestDate ||
+      (formData.validatedDate &&
+        new Date(formData.requestDate) > new Date(formData.validatedDate))
+    ) {
+      updateValidation("requestDate", true);
+    } else {
+      updateValidation("requestDate", false);
+    }
 
-  if (!formData.validatedDate || (formData.requestDate && new Date(formData.validatedDate) < new Date(formData.requestDate))) {
-    updateValidation("validatedDate", true);
-  } else {
-    updateValidation("validatedDate", false);
-  }
-
-
+    if (
+      !formData.validatedDate ||
+      (formData.requestDate &&
+        new Date(formData.validatedDate) < new Date(formData.requestDate))
+    ) {
+      updateValidation("validatedDate", true);
+    } else {
+      updateValidation("validatedDate", false);
+    }
 
     if (!formData.customerName) {
       updateValidation("customerName", true);
@@ -669,7 +685,7 @@ const handlePackageSelection = (packageData, isSelected) => {
     return (
       formData.userId &&
       formData.partnerId &&
-      formData.requestDate && 
+      formData.requestDate &&
       formData.validatedDate &&
       formData.customerName &&
       formData.sourceId
@@ -677,12 +693,13 @@ const handlePackageSelection = (packageData, isSelected) => {
   };
   const checkMandatoryFieldsStepTwoOld = () => {
     const validateContacts = () => {
-      const isValid = formData.contacts.every(
-        (contact) =>
-          contact.contactType.trim() !== "" &&
-          contact.contactName.trim() !== "" &&
-          contact.contactEmail.trim() !== ""
-      ) && formData.contacts.length === rows.length;
+      const isValid =
+        formData.contacts.every(
+          (contact) =>
+            contact.contactType.trim() !== "" &&
+            contact.contactName.trim() !== "" &&
+            contact.contactEmail.trim() !== ""
+        ) && formData.contacts.length === rows.length;
       return formData.contacts?.length > 0 ? isValid : false;
     };
 
@@ -710,43 +727,46 @@ const handlePackageSelection = (packageData, isSelected) => {
       formData?.roContact &&
       formData?.ecommerceRo &&
       formData?.customerQuota &&
-      validateContacts() 
+      validateContacts()
     );
   };
 
+  const checkMandatoryFieldsStepTwo = () => {
+    if (stepCount !== 1) return false; // Prevent execution in Step 0
 
-const checkMandatoryFieldsStepTwo = () => {
-  if (stepCount !== 1) return false; // Prevent execution in Step 0
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const validateContacts = () => {
+      return (
+        formData.contacts.length > 0 &&
+        formData.contacts.every(
+          (contact) =>
+            contact.contactType.trim() !== "" &&
+            contact.contactName.trim() !== "" &&
+            contact.contactEmail.trim() !== "" &&
+            emailRegex.test(contact.contactEmail)
+        ) &&
+        formData.contacts.length === rows.length
+      );
+    };
 
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-  const validateContacts = () => {
-    return formData.contacts.length > 0 &&
-      formData.contacts.every(
-        (contact) =>
-          contact.contactType.trim() !== "" &&
-          contact.contactName.trim() !== "" &&
-          contact.contactEmail.trim() !== "" &&
-          emailRegex.test(contact.contactEmail)
-      ) &&
-      formData.contacts.length === rows.length;
+    // ✅ Update validation state **only when user is already in Step 2**
+    if (stepCount === 1) {
+      setValidated((prev) => ({
+        ...prev,
+        roContact: !formData?.roContact,
+        ecommerceRo: !formData?.ecommerceRo,
+        customerQuota: !formData?.customerQuota,
+        contacts: !validateContacts(),
+      }));
+    }
+
+    return (
+      formData?.roContact &&
+      formData?.ecommerceRo &&
+      formData?.customerQuota &&
+      validateContacts()
+    );
   };
-
-  // ✅ Update validation state **only when user is already in Step 2**
-  if (stepCount === 1) {
-    setValidated((prev) => ({
-      ...prev,
-      roContact: !formData?.roContact,
-      ecommerceRo: !formData?.ecommerceRo,
-      customerQuota: !formData?.customerQuota,
-      contacts: !validateContacts(),
-    }));
-  }
-
-
-
-  return formData?.roContact && formData?.ecommerceRo && formData?.customerQuota && validateContacts();
-};
-
 
   const checkMandatoryFieldStepThree = () => {
     const validatePackages = () => {
@@ -796,6 +816,7 @@ const checkMandatoryFieldsStepTwo = () => {
             ProdClientId: "",
             UserId: getUserId(),
           });
+          partnerFilterOptions=[]
           break;
         case "sourceId":
           setFormData({ ...formData, sourceId: newValue.value });
@@ -810,40 +831,35 @@ const checkMandatoryFieldsStepTwo = () => {
         case "customerQuota":
           setFormData({ ...formData, customerQuota: newValue.value });
           break;
-        // case "requestDate":
-        //    if (formData?.validatedDate && new Date(newValue.value) > new Date(formData?.validatedDate)) {
-        //       errorNotify("Request Date should not be later than the Validated Date.");
-        //     // return; // Prevent state update
-        //    }
-        //   setFormData({ ...formData, requestDate: newValue.value });
-        //   break;
-        // case "validatedDate":
-        //    if (formData?.validatedDate && new Date(newValue.value) < new Date(formData?.requestDate)) {
-        //       errorNotify("Validated Date should not be earlier than the Request Date.");
-        //     // return; // Prevent state update
-        //    }
-        //   setFormData({ ...formData, validatedDate: newValue.value });
-        //   break;
-
         case "requestDate":
-  if (formData?.validatedDate && new Date(newValue.value) > new Date(formData?.validatedDate)) {
-    updateValidation("requestDate", true); // Mark as invalid
-    errorNotify("Requested Date should not be later than the Validated Date.");
-  } else {
-    updateValidation("requestDate", false); // Mark as valid
-  }
-  setFormData({ ...formData, requestDate: newValue.value });
-  break;
+          if (
+            formData?.validatedDate &&
+            new Date(newValue.value) > new Date(formData?.validatedDate)
+          ) {
+            updateValidation("requestDate", true); // Mark as invalid
+            errorNotify(
+              "Requested Date should not be later than the Validated Date."
+            );
+          } else {
+            updateValidation("requestDate", false); // Mark as valid
+          }
+          setFormData({ ...formData, requestDate: newValue.value });
+          break;
 
-case "validatedDate":
-  if (formData?.requestDate && new Date(newValue.value) < new Date(formData?.requestDate)) {
-    updateValidation("validatedDate", true); // Mark as invalid
-    errorNotify("Validated Date should not be earlier than the Requested Date.");
-  } else {
-    updateValidation("validatedDate", false); // Mark as valid
-  }
-  setFormData({ ...formData, validatedDate: newValue.value });
-  break;
+        case "validatedDate":
+          if (
+            formData?.requestDate &&
+            new Date(newValue.value) < new Date(formData?.requestDate)
+          ) {
+            updateValidation("validatedDate", true); // Mark as invalid
+            errorNotify(
+              "Validated Date should not be earlier than the Requested Date."
+            );
+          } else {
+            updateValidation("validatedDate", false); // Mark as valid
+          }
+          setFormData({ ...formData, validatedDate: newValue.value });
+          break;
         case "cockpitClientIdProd":
           setFormData({
             ...formData,
@@ -909,7 +925,7 @@ case "validatedDate":
         case name.match(/^contactEmail-\d+$/)?.input:
           // Update contactEmail for the specific row
           const contactEmailIndex = Number(name.split("-")[1]);
-         
+
           setFormData({
             ...formData,
             contacts: ensureContactRowExists(
@@ -991,31 +1007,69 @@ case "validatedDate":
           setCockpitProdName("");
           setCockpitUatName("");
           updateValidation("partnerId", false);
-
-          // setFormData({...formData,"cockpitClientIdProd":"","applicativePartnerCodeProd":""});
-          // setFormData({...formData,"cockpitClientIdUat":"","applicativePartnerCodeUat":""});
+          setFormData((prevFormData) => {
+            const updatedFormData = Object.fromEntries(
+              Object.entries(prevFormData).filter(
+                ([key]) =>
+                  ![
+                    "name",
+                    "cockpitClientIdProd",
+                    "applicativePartnerCodeProd",
+                    "cockpitClientIdUat",
+                    "applicativePartnerCodeUat",
+                  ].includes(key)
+              )
+            );
+            return updatedFormData;
+          });
+          setSelectedCheckBoxProd(null);
+          setSelectedCheckBoxUat(null);
           break;
-         case "cockpitClientIdProd":
+        case "cockpitClientIdProd":
           setCockpitProdName("");
           setFormData({
             ...formData,
             name: "",
-            // cockpitClientIdProd: "",
-            // applicativePartnerCodeProd: "",
             cockpitClientIdProd: "",
             applicativePartnerCodeProd: "",
           });
+          setFormData((prevFormData) => {
+            const updatedFormData = Object.fromEntries(
+              Object.entries(prevFormData).filter(
+                ([key]) =>
+                  ![
+                    "name",
+                    "cockpitClientIdProd",
+                    "applicativePartnerCodeProd",
+                  ].includes(key)
+              )
+            );
+            return updatedFormData;
+          });
+          setSelectedCheckBoxProd(null);
           break;
-         case "cockpitClientIdUat":
+        case "cockpitClientIdUat":
           setCockpitUatName("");
           setFormData({
             ...formData,
             name: "",
-            // cockpitClientIdProd: "",
-            // applicativePartnerCodeProd: "",
             cockpitClientIdUat: "",
             applicativePartnerCodeUat: "",
           });
+          setFormData((prevFormData) => {
+            const updatedFormData = Object.fromEntries(
+              Object.entries(prevFormData).filter(
+                ([key]) =>
+                  ![
+                    "name",
+                    "cockpitClientIdUat",
+                    "applicativePartnerCodeUat",
+                  ].includes(key)
+              )
+            );
+            return updatedFormData;
+          });
+          setSelectedCheckBoxUat(null);
           break;
         case "country":
           setCountryValue("");
@@ -1068,12 +1122,12 @@ case "validatedDate":
     }
   };
 
-  const handleCockpitEquivalentPartnerSelect = (e,nameValue,item) => {
-    if(e.target.checked){
-      if(nameValue === "cockpitClientIdProd"){
-        setSelectedCheckBoxProd(item.id)
-      }else{
-        setSelectedCheckBoxUat(item.id)
+  const handleCockpitEquivalentPartnerSelect = (e, nameValue, item) => {
+    if (e.target.checked) {
+      if (nameValue === "cockpitClientIdProd") {
+        setSelectedCheckBoxProd(item.id);
+      } else {
+        setSelectedCheckBoxUat(item.id);
       }
       handleValueChange(
         nameValue,
@@ -1088,13 +1142,13 @@ case "validatedDate":
           name: nameValue,
         }
       );
-    }else if(!e.target.checked){
-      if(nameValue === "cockpitClientIdProd"){
-        setSelectedCheckBoxProd(null)
-        setCockpitProdName("")
-      }else{
-        setSelectedCheckBoxUat(null)
-        setCockpitUatName("")
+    } else if (!e.target.checked) {
+      if (nameValue === "cockpitClientIdProd") {
+        setSelectedCheckBoxProd(null);
+        setCockpitProdName("");
+      } else {
+        setSelectedCheckBoxUat(null);
+        setCockpitUatName("");
       }
       handleValueChange(
         nameValue,
@@ -1109,15 +1163,13 @@ case "validatedDate":
           name: nameValue,
         }
       );
-
     }
-      
   };
 
   const handleApiType = (input, meta, type) => {
     // console.log("handleAPI Type", input, meta, type);
     if (input.length > 2) {
-      getOnboardingPartnersFilterList({ input });
+      getOnboardingPartnersFormFilterList({ input });
     }
   };
   const handleSubmit = async (event) => {
@@ -1189,7 +1241,7 @@ case "validatedDate":
   };
 
   const addCustomerRow = () => {
-    setValidated((prevState) => ({ ...prevState, contacts: false}));
+    setValidated((prevState) => ({ ...prevState, contacts: false }));
     setRows([
       ...rows,
       {
@@ -1335,18 +1387,32 @@ case "validatedDate":
                   <label className="m-0 new-form d-flex align-item-center">
                     <IconInfoCircle className="mx-1" />
                     <span className="mt-1">
-                      Please choose existing partner for new onboarding
+                      Please choose cockpit client for new onboarding
                     </span>
                   </label>
                   {/* PROD Table */}
                   <div style={{ overflow: "hidden" }}>
-                    <Table className="mt-1 table-vhover table-center w-100 table-responsive">
+                    <Table
+                      className={`mt-1 table-vhover card-table table-center table-responsive  ${
+                        cockpitPartnerDetailsLoading ? "" : "table-bordered table-hover"
+                      }`}
+                      role="grid"
+                      aria-describedby="ProjectsTable_info"
+                      cellPadding={0}
+                      cellSpacing={0}
+                      border={0}
+                      style={{
+                        position: "relative",
+                        borderCollapse: "collapse",
+                        borderSpacing: 0,
+                      }}
+                    >
                       <TableHead
                         props={headerConstant}
                         tableType={"COCKPIT_EQUIVALENTS"}
                       />
                       <tbody>
-                        {cockpitPartnerDetailsLoading ? (
+                        {cockpitPartnerDetailsLoading? (
                           <tr>
                             {headerConstant.map((item, index) => {
                               return (
@@ -1379,10 +1445,15 @@ case "validatedDate":
                           //  cockpitPartnerDetailsPRODList.clientDetails?.map((item,index)=>(
                           currentDataPROD?.map((item, index) => (
                             <tr key={index} id={item.id}>
-                              <td className="border-end">
+                              <td>
                                 <input
                                   type="checkbox"
-                                  onChange={(e)=>handleCockpitEquivalentPartnerSelect(e,"cockpitClientIdProd",item)
+                                  onChange={(e) =>
+                                    handleCockpitEquivalentPartnerSelect(
+                                      e,
+                                      "cockpitClientIdProd",
+                                      item
+                                    )
                                   }
                                   // onChange={(e) =>
                                   //   handleValueChange(
@@ -1413,14 +1484,10 @@ case "validatedDate":
                                   name="prod-input"
                                 />
                               </td>
-                              <td className="border-end">{item.name}</td>
-                              <td className="border-end">
-                                {item?.applicativePartnerCode || ""}
-                              </td>
-                              <td className="border-end">
-                                {item?.businessPartnerCode || ""}
-                              </td>
-                              <td className="border-end" name="Category">
+                              <td>{item.name}</td>
+                              <td>{item?.applicativePartnerCode || ""}</td>
+                              <td>{item?.businessPartnerCode || ""}</td>
+                              <td name="Category">
                                 <div className="d-flex justify-content-center">
                                   {item?.typologies?.map((typoItem, index) => (
                                     <span className="mx-1" key={index}>
@@ -1450,7 +1517,7 @@ case "validatedDate":
                                   ))}
                                 </div>
                               </td>
-                              <td className="border-end" name="Option">
+                              <td name="Option">
                                 <CustomDropdown
                                   data={item.status}
                                   defaultValue={item.status}
@@ -1466,7 +1533,7 @@ case "validatedDate":
                         )}
                       </tbody>
                     </Table>
-                    <div className="mt-2">
+                    <div className="mt-1">
                       <Pagination
                         currentPage={currentPage}
                         totalCount={totalCountPROD}
@@ -1478,9 +1545,6 @@ case "validatedDate":
                       />
                     </div>
                     <div className="d-flex justify-content-end mt-3">
-                      {/* <Button disabled className='mx-1'>NO MATCH FOUND</Button> */}
-                      {/* <Button disabled className='mx-1'>SKIP SELECTION</Button> */}
-                      {/* <Button disabled className='mx-1'>UAT CLIENTS</Button> */}
                       <Button
                         className="mx-1"
                         onClick={handleClosePartnerModal}
@@ -1498,11 +1562,25 @@ case "validatedDate":
                   <label className="m-0 new-form d-flex align-item-center">
                     <IconInfoCircle className="mx-1" />
                     <span className="mt-1">
-                      Please choose existing partner for new onboarding
+                      Please choose cockpit client for new onboarding
                     </span>
                   </label>
                   <div style={{ overflow: "hidden" }}>
-                    <Table className="mt-1 table-vhover table-center w-100 table-responsive">
+                    <Table
+                      className={`mt-1 table-vhover card-table table-center table-responsive  ${
+                        cockpitPartnerDetailsLoading ? "" : "table-bordered table-hover"
+                      }`}
+                      role="grid"
+                      aria-describedby="ProjectsTable_info"
+                      cellPadding={0}
+                      cellSpacing={0}
+                      border={0}
+                      style={{
+                        position: "relative",
+                        borderCollapse: "collapse",
+                        borderSpacing: 0,
+                      }}
+                    >
                       <TableHead
                         props={headerConstant}
                         tableType={"COCKPIT_EQUIVALENTS"}
@@ -1541,7 +1619,7 @@ case "validatedDate":
                           // cockpitPartnerDetailsUATList.clientDetails?.map((item,index)=>(
                           currentDataUAT?.map((item, index) => (
                             <tr key={index} id={item.id}>
-                              <td className="border-end">
+                              <td>
                                 <input
                                   type="checkbox"
                                   // onChange={(e) =>
@@ -1561,7 +1639,12 @@ case "validatedDate":
                                   //     }
                                   //   )
                                   // }
-                                  onChange={(e)=>handleCockpitEquivalentPartnerSelect(e,"cockpitClientIdUat",item)
+                                  onChange={(e) =>
+                                    handleCockpitEquivalentPartnerSelect(
+                                      e,
+                                      "cockpitClientIdUat",
+                                      item
+                                    )
                                   }
                                   className="form-check-input"
                                   value={{
@@ -1575,14 +1658,10 @@ case "validatedDate":
                                   name="uat-input"
                                 />
                               </td>
-                              <td className="border-end">{item.name}</td>
-                              <td className="border-end">
-                                {item?.applicativePartnerCode || ""}
-                              </td>
-                              <td className="border-end">
-                                {item?.businessPartnerCode || ""}
-                              </td>
-                              <td className="border-end" name="Category">
+                              <td>{item.name}</td>
+                              <td>{item?.applicativePartnerCode || ""}</td>
+                              <td>{item?.businessPartnerCode || ""}</td>
+                              <td name="Category">
                                 <div className="d-flex justify-content-center">
                                   {item?.typologies?.map((item, index) => (
                                     <span className="mx-1" key={index}>
@@ -1600,7 +1679,7 @@ case "validatedDate":
                                   ))}
                                 </div>
                               </td>
-                              <td className="border-end" name="Option">
+                              <td name="Option">
                                 <CustomDropdown
                                   data={item.status}
                                   defaultValue={item.status}
@@ -1879,8 +1958,8 @@ case "validatedDate":
                       />
                     </Form.Group>
                     {validated.validatedDate &&
-                      !formData.validatedDate
-                      && throwRequired("Validated Date")}
+                      !formData.validatedDate &&
+                      throwRequired("Validated Date")}
                   </Col>
                   <Col>
                     <Form.Group>
@@ -1941,7 +2020,9 @@ case "validatedDate":
                         redirectUrl={`https://${currentDomain}/partner/create`}
                       />
                     </Form.Group>
-                      {stepCount === 1 && validated.ecommerceRo && throwRequired("Ecommerce Ro")}
+                    {stepCount === 1 &&
+                      validated.ecommerceRo &&
+                      throwRequired("Ecommerce Ro")}
                   </Col>
                   <Col>
                     <Form.Group>
@@ -2043,9 +2124,8 @@ case "validatedDate":
                           {validated.contacts &&
                             (!formData.contacts[index]?.contactType ||
                               formData.contacts[index]?.contactType.trim() ===
-                            "") &&
-                            throwRequired("Contact Type")
-                          }
+                                "") &&
+                            throwRequired("Contact Type")}
                           <div className="mt-2">
                             {index === 0 ? (
                               // Add Customer Button for the First Row
@@ -2084,8 +2164,7 @@ case "validatedDate":
                             (!formData.contacts[index]?.contactName ||
                               formData.contacts[index]?.contactName.trim() ===
                                 "") &&
-                            throwRequired("Contact Name")
-                            }
+                            throwRequired("Contact Name")}
                         </Col>
                         <Col>
                           <Form.Group>
@@ -2108,10 +2187,12 @@ case "validatedDate":
                               formData.contacts[index]?.contactEmail.trim() ===
                                 "") &&
                             throwRequired("Contact Email")}
-                            {(!validated.contacts && formData.contacts[index]?.contactEmail &&
-  !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(formData.contacts[index].contactEmail)) &&
-  throwRequired("Enter valid email address")}
-
+                          {!validated.contacts &&
+                            formData.contacts[index]?.contactEmail &&
+                            !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(
+                              formData.contacts[index].contactEmail
+                            ) &&
+                            throwRequired("Enter valid email address")}
                         </Col>
                       </Row>
                     </>
@@ -2186,24 +2267,34 @@ case "validatedDate":
                                       name={`product-${product?.packageId}`}
                                       id={product?.packageId}
                                       style={{
-                                        accentColor: expanded[product?.packageId]
+                                        accentColor: expanded[
+                                          product?.packageId
+                                        ]
                                           ? "#00008b"
-                                          : "#00008b"
+                                          : "#00008b",
                                       }}
                                       value={product?.packageId}
                                       // Uncomment and implement as needed
                                       // onChange={(e) =>
-                                        // handlePackageSelection(product,e.target.checked)
-                                        // handleViewProductsClick(
-                                        //   index,
-                                        //   isSelectAll,
-                                        //   product
-                                        // )
+                                      // handlePackageSelection(product,e.target.checked)
+                                      // handleViewProductsClick(
+                                      //   index,
+                                      //   isSelectAll,
+                                      //   product
+                                      // )
                                       // }
-                                      onChange={(e)=>handlePackageSelection(product,e.target.checked)}
+                                      onChange={(e) =>
+                                        handlePackageSelection(
+                                          product,
+                                          e.target.checked
+                                        )
+                                      }
                                       size={"lg"}
-                                      checked={expanded[product?.packageId]
-                                        || formData.packages.some(p => p.id === product?.pacakgeId)
+                                      checked={
+                                        expanded[product?.packageId] ||
+                                        formData.packages.some(
+                                          (p) => p.id === product?.pacakgeId
+                                        )
                                       }
                                       // disabled={selectedPackage(product)}
                                     />
@@ -2218,23 +2309,32 @@ case "validatedDate":
                                         // value={selectedOffer?.id || 0}
                                         // value={formData.packages[index].offer || ""}
                                         value={
-                                          selectedOffer[product?.packageId] ?
-                                          selectedOffer[product?.packageId].id : 0}
-                                          // formData.packages[index]?.offer
-                                            // ? product.offers.find(
-                                                // (offer) =>
-                                                  // offer.offerName ===
-                                                  // formData.packages[index].offer
-                                              // )?.id || ""
-                                            // : ""
+                                          selectedOffer[product?.packageId]
+                                            ? selectedOffer[product?.packageId]
+                                                .id
+                                            : 0
+                                        }
+                                        // formData.packages[index]?.offer
+                                        // ? product.offers.find(
+                                        // (offer) =>
+                                        // offer.offerName ===
+                                        // formData.packages[index].offer
+                                        // )?.id || ""
+                                        // : ""
                                         // }
                                         id={selectedOffer?.id}
-                                        onChange={(e) =>{
-                                            const offer = product.offers.find(o => o.id === Number(e.target.value));
-                                          handleOfferSelection(product, offer || { id: 0 }, product.products);
+                                        onChange={(e) => {
+                                          const offer = product.offers.find(
+                                            (o) =>
+                                              o.id === Number(e.target.value)
+                                          );
+                                          handleOfferSelection(
+                                            product,
+                                            offer || { id: 0 },
+                                            product.products
+                                          );
                                           // handleOfferChange(e, product)
-                                        }
-                                        }
+                                        }}
                                         className="form-select"
                                         defaultValue={"--select-option--"}
                                       >
@@ -2272,8 +2372,10 @@ case "validatedDate":
                                           isOnboardingProductsPackageListLoading
                                         }
                                       >
-                                        {isSelectAll[product?.packageId] === true ? 
-                                          "Deselect All": "Select All" }
+                                        {isSelectAll[product?.packageId] ===
+                                        true
+                                          ? "Deselect All"
+                                          : "Select All"}
                                       </Button>
                                     ) : (
                                       ""
@@ -2366,16 +2468,14 @@ case "validatedDate":
                             </React.Fragment>
                           );
                         })
+                      ) : isOnboardingProductsPackageListLoading ? (
+                        <div className="d-flex justify-content-center mt-5">
+                          <Spinner animation="border" size="sm" />
+                        </div>
                       ) : (
-        isOnboardingProductsPackageListLoading? 
-        <div className='d-flex justify-content-center mt-5'>
-          <Spinner animation="border" size="sm"/>
-        </div>
-        : (
-          <div className='d-flex justify-content-center mt-5'>
-          <p>No products available.</p>
-        </div>
-        )
+                        <div className="d-flex justify-content-center mt-5">
+                          <p>No products available.</p>
+                        </div>
                       )}
                     </tbody>
                   </Table>
