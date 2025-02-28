@@ -16,11 +16,12 @@ const ViewOnboardContacts = ({title}) => {
        <>
         {getPrasedContacts.length > 0 ? (
             getPrasedContacts.map((contact, index) => (
+            <span className={`${index==0 ? "mt-0":"mt-1"}`}>
           <DescriptonList key={index}>
-            <Description dt={"Type"} dd={contact?.contactType?.value} />
-            <Description prefix={true} dt={"Name"} dd={contact?.contactName} />
-            <Description dt={"Email"} dd={contact?.contactEmail} />
+            <dt>{`${contact?.contactType?.value}`}</dt>
+            <h4>{contact?.contactName}&nbsp;-&nbsp;{`${contact?.contactEmail}`}</h4>
           </DescriptonList>
+            </span>
             ))
         ) : (
             <p>No contacts available</p>
