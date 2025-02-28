@@ -384,13 +384,13 @@ img{
 }
 .input-box .input-field label{
     position: absolute;
-    top: 10px;
+    top: 0px;
     left: 10px;
     pointer-events: none;
     transition: .5s;
 }
 .input-field input:focus ~ label{
-    top: -10px;
+    top: 0px;
     font-size: 13px;
   }
   .input-field input:valid ~ label
