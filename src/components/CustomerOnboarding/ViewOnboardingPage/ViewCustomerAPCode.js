@@ -295,21 +295,23 @@ const ViewCustomerAPCode = () => {
     if (activeTab !== targetId) {
       if (targetId === "1") {
         // if (!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== id) {
-        if (applicativeCodeDetailsPRD?.requestId !== Number(id)) {
+        if (!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== Number(id)) {
           getAPCodeDetails(id, "PRD");
         }
-        // if (!cockpitClientDetailsPRD?.clientDetails?.name) {
-        if((cockpitClientDetailsPRD?.clientDetails?.id === undefined || cockpitPrdClientId === undefined) ||cockpitClientDetailsPRD?.clientDetails?.id !== cockpitPrdClientId){
-          getCockpitClientDetails(id, "PRD");
+        if (cockpitPrdClientId) {
+          if((cockpitClientDetailsPRD?.clientDetails?.id === undefined) ||cockpitClientDetailsPRD?.clientDetails?.id !== cockpitPrdClientId){
+            getCockpitClientDetails(id, "PRD");
+          }
         }
       } else if (targetId === "2") {
         // if (!applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== id) {
-        if (applicativeCodeDetailsUAT?.requestId !== Number(id)) {
+        if (!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsUAT?.requestId !== Number(id)) {
           getAPCodeDetails(id, "UAT");
         }
-        // if (!cockpitClientDetailsUAT?.clientDetails?.name) {
-        if((cockpitClientDetailsUAT?.clientDetails?.id === undefined || cockpitUatClientId === undefined) || cockpitClientDetailsUAT?.clientDetails?.id !== cockpitUatClientId){
-          getCockpitClientDetails(id, "UAT");
+        if (cockpitUatClientId) {
+          if((cockpitClientDetailsUAT?.clientDetails?.id === undefined) || cockpitClientDetailsUAT?.clientDetails?.id !== cockpitUatClientId){
+            getCockpitClientDetails(id, "UAT");
+          }
         }
       }
     } else {
