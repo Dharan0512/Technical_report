@@ -41,6 +41,7 @@ const ViewCustomerAPCode = () => {
     showApCodeAlert,
     setColor,
     alertMsg,
+    getOnboardingRequestProductId,
   } = useBoardingContext();
 
   const { cockpitClientDetails, partnerInformation } = viewOnboardingData;
@@ -295,24 +296,28 @@ const ViewCustomerAPCode = () => {
     if (activeTab !== targetId) {
       if (targetId === "1") {
         // if (!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== id) {
-        if (!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== Number(id)) {
-          getAPCodeDetails(id, "PRD");
-        }
+        // console.log("API PROD",!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== Number(id));
+        // if (!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== Number(id)) {
+        //   getAPCodeDetails(id, "PRD");
+        // }
         if (cockpitPrdClientId) {
           if((cockpitClientDetailsPRD?.clientDetails?.id === undefined) ||cockpitClientDetailsPRD?.clientDetails?.id !== cockpitPrdClientId){
             getCockpitClientDetails(id, "PRD");
           }
         }
+         getOnboardingRequestProductId(id, "PRD");
       } else if (targetId === "2") {
         // if (!applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== id) {
-        if (!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsUAT?.requestId !== Number(id)) {
-          getAPCodeDetails(id, "UAT");
-        }
+        // console.log("API UAT",!applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== Number(id));
+        // if (!applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== Number(id)) {
+        //   getAPCodeDetails(id, "UAT");
+        // }
         if (cockpitUatClientId) {
           if((cockpitClientDetailsUAT?.clientDetails?.id === undefined) || cockpitClientDetailsUAT?.clientDetails?.id !== cockpitUatClientId){
             getCockpitClientDetails(id, "UAT");
           }
         }
+         getOnboardingRequestProductId(id, "UAT");
       }
     } else {
       return;
@@ -433,11 +438,17 @@ const ViewCustomerAPCode = () => {
     return dateStr.split('-').reverse().join('-');
 }
 
+// inital api page load 
   useEffect(() => {
-    if (applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== id) {
-      getAPCodeDetails(id, "PRD");
-    }
+    // console.log("AP Code",applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== id);
+    // console.log("UAT AP Code",applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== id);
+    // if (applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== id) {
+    // }
+    // if (applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== id) {
+    // }
     // if(!cockpitClientDetails?.prdClientId){
+    // getAPCodeDetails(id, "PRD");
+    // getAPCodeDetails(id, "UAT");
     getCockpitClientDetails(id, "PRD");
     getCockpitClientDetails(id, "UAT");
     // }
@@ -644,13 +655,13 @@ const ViewCustomerAPCode = () => {
               </div>
             </div>
             <div className="row">
-              <div className="col-md-6">
+              <div className="col-md-10">
                 <h4>Contact Details</h4>
                 <DescriptonList>
                   {cockpitClientDetailsUAT?.clientDetails?.contacts?.map((item, index) => (
-                    <div key={index}>
+                    <div key={item?.role}>
                       <dd>
-                      {`${item.name} - ${item.email} - (${item.role})`}
+                      {`${item?.name} - ${item?.email} - (${item?.role})`}
                       </dd>
                     </div>
                   ))}
@@ -837,7 +848,8 @@ const ViewCustomerAPCode = () => {
           </div>
           <div>
             <ViewProductOnboardingTable
-              title={"Products to onboard"}
+              // title={"Products to onboard"}
+              title={"PRODUCTS TO ONBOARD"}
               env={activeTab === "1" ? "PRD" : "UAT"}
             />
           </div>

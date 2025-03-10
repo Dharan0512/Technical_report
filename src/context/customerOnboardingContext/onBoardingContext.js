@@ -1232,6 +1232,7 @@ const OnBoardingProvider = ({ children }) => {
         dispatch({
           type: GET_REQUESTED_PRODUCTS_DATA_SUCCESS,
           payload: {
+            ...state,
             data,
           },
       });

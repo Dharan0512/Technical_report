@@ -538,11 +538,11 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   }, [env]);
 
   // useEffect(()=>{
-  //   if(onboardingProductsList?.length > 0 && !hasTriggeredScopeRefresh.current){
-  //     handleRefreshScopeAPI(env)
-  //     hasTriggeredScopeRefresh.current = true;
+  //   console.log("onboardingProductsList",onboardingProductsList[0]?.requestId);
+  //   if(onboardingProductsList[0]?.requestId !== Number(id)){
+  //       getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
   //   }
-  // },[onboardingProductsList])
+  // },[onboardingProductsList[0]?.requestId])
   return (
     <>
       {blockModal && (

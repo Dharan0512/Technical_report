@@ -390,7 +390,7 @@ useEffect(()=>{
         <Modal.Title className='w-100 mt-3'>
           <div className='d-flex justify-content-between align-items-center'>
             <div style={{marginLeft:"35px"}}>
-              <h2>{handleTitle(type === "Resume" ? "Unblock" : type)}</h2>
+              <h2>{handleTitle(type === "Resume" ? "Unblock" : type).toLocaleUpperCase()}</h2>
             </div>
           </div>
         </Modal.Title>
