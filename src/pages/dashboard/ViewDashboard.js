@@ -200,6 +200,38 @@ const ViewDashboardCopy = () => {
       true
     )}`
   );
+  
+const getPeriodText = (filterString) => {
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  const currentMonth = today.getMonth() + 1; // JS months are 0-based
+
+  let year = currentYear;
+  let month = currentMonth; // Default to current month if filter is missing
+
+  if (filterString) {
+    const filters = new URLSearchParams(filterString);
+    year = filters.get("Year") || currentYear;
+    month = filters.get("Month") || null; // Null means full year range
+  }
+
+  if (month) {
+    // If Month exists, return specific month range
+    const date = new Date(year, month - 1);
+    const monthName = date.toLocaleString("en-US", { month: "long" });
+    return `Period from 01 ${monthName} ${year} until 10 ${monthName} ${year}`;
+  } else {
+    // If only Year exists, return full year range
+    return `Period from 01 January ${year} until 31 December ${year}`;
+  }
+};
+
+  const searchParams = new URLSearchParams(location.search);
+
+  const filterString = searchParams.get("filter");
+  const periodTexts = getPeriodText(filterString);
+
+  // const [periodText,setPeriodText] = useState("")
   const [teamSelectOption, setTeamSelectOption] = useState(null);
   const [typeSelectOption, setTypeSelectOption] = useState(null);
   const [productSelectOption, setProductSelectOption] = useState(null);
@@ -653,6 +685,8 @@ function objectToQueryString(obj) {
       name: "Month",
     });
     handleURLSearchParams()
+
+    setPeriodText(periodTexts)
 
     window.scrollTo(0, 0);
   }, []);
