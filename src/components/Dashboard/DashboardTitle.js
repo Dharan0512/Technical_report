@@ -1,10 +1,21 @@
-import React, { memo } from 'react';
-import { Row, Col, Button, Card } from 'react-bootstrap';
+import React, { memo, useState } from 'react';
+import { Row, Col, Button, Card,Spinner } from 'react-bootstrap';
 import {IconArrowLeft, IconInfoCircleFilled, IconSquareArrowLeftFilled} from '@tabler/icons-react'; // Replace with the correct import path
 import FilterButton from './filterButton';
 import DownloadDashboardPNG from './downloadDashboardPNG';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { saveAs } from 'file-saver';
+import { toast } from 'react-toastify';
 
+const AUTOCLOSE = 3000;
+const notify = (message, type = null) => {
+  if (type === "red") {
+    toast.error(message, { theme: "colored", autoClose: AUTOCLOSE });
+  } else {
+    toast.success(message, { theme: "colored", autoClose: AUTOCLOSE });
+  }
+};
 const DashboardTitle = memo(({
   title,
   setFilterTriggerOnce,
@@ -22,17 +33,80 @@ const DashboardTitle = memo(({
   deployedProjectsLoader,
   pngLoader,
   filterOff=true,
+  exportOn=false,
   type,
+  dashboardListFilterQuery
 }) => {
  const location = useLocation();
  const navigate = useNavigate();
+ const [isLoader,setIsLoader] = useState(false);
 
  const handleBack = () => {
    navigate(-1);
  }
+
+
+ const handleTitleForAPI = (str) => {
+  const mapping = {
+    "EDI Active List Page": "active",
+    "EDI New Request List Page": "newrequest",
+    "EDI Deployed Projects List Page": "deployed",
+    "EDI Upcoming Deliveries List Page": "upcoming",
+    "EDI To be Started List Page": "tobeStarted",
+    "EDI In Progress List Page": "inprogress",
+    "EDI Blocked List Page": "blocked",
+    "EDI In UAT List Page": "inprogressUAT",
+    "EDI Cancelled List Page": "cancelled",
+    "EDI No Update List Page": "noupdate"
+  };
+
+  return mapping[str] || "default"; // Ensure a valid API call
+};
+
+
+ const handleGenerateExport = async ()=>{
+       try {
+        // setValidated(false)
+        setIsLoader(true)
+        const response = await axios.get(
+          // "http://localhost:4000/api/apienrichment/reports",
+          `${process.env.REACT_APP_API_URL}api/dashboard/edi/${handleTitleForAPI(title)}/lists/exports`,
+          {
+            responseType: "blob", // Ensure response is treated as a blob
+            params: dashboardListFilterQuery,
+            crossdomain: true,
+          }
+        );
+        const blob = new Blob([response.data], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        saveAs(
+          blob,
+          `${title} Reports.xlsx`
+        );
+        // setIsLoading(false)
+        setIsLoader(false)
+
+        
+        // setIsFileDownload(false)
+      } catch (error) {
+        notify(error.response.data,"red")
+        console.error("Error downloading Excel file:", error);
+        // Assuming error.response.data is a blob
+        const reader = new FileReader();
+        reader.onload = function () {
+          const text = reader.result; // This will be the blob data as a string
+
+          const jsonError = JSON.parse(text);
+          notify(jsonError.errors[0], "red");
+        };
+        reader.readAsText(error.response.data);
+        setIsLoader(false)
+      }
+
+ }
   const isEdiDashboardActive = location.pathname === '/v2/dashboard';
   const isApiDashboardActive = location.pathname === '/v2/api/dashboard';
-
 
   return (
     <div>
@@ -145,7 +219,7 @@ const DashboardTitle = memo(({
         </Col>
       <Col>
        {filterOff &&
-              <>
+        <>
         <Col>
           <div
             style={{
@@ -188,6 +262,20 @@ const DashboardTitle = memo(({
           </div>
         </Col>
                 </>
+      }
+      {exportOn &&
+      <>
+      <Col>
+        <div className="d-flex mt-4 justify-content-end">
+            <Button type='btn' size='xl' variant="danger" onClick={handleGenerateExport}>
+            <span className="px-2">
+              Generate Report 
+            </span>
+            {isLoader ? <Spinner animation="border" /> : null}
+              </Button>
+        </div>
+      </Col>
+      </>
       }
       </Col>
       </Row>

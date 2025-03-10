@@ -472,6 +472,8 @@ const yearFilterOptionsFunction = () => {
       pngLoader={pngLoader}
       filterOff={false}
       type={"EDI"}
+      exportOn={true}
+      dashboardListFilterQuery={dashboardListFilterQuery}
     />
     <DashboardFilters
         yearFilterOptions={yearFilterOptions}

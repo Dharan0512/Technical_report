@@ -588,13 +588,37 @@ function convertArrayToObject(array) {
 
   //dashbaord list page
 
-function objectToQueryString(obj) {
+function objectToQueryStringOld(obj) {
+  // console.log("Obj to string",obj,periodText);
     // Create an array to hold key-value pairs
     const queryString = Object.keys(obj)
         .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(obj[key])}`)
         .join('&');
     
     return queryString;
+}
+
+function objectToQueryString(obj) {
+    const currentDate = new Date();
+    const currentYear = currentDate.getFullYear();
+    const currentMonth = String(currentDate.getMonth() + 1).padStart(2, '0'); // Ensure 2-digit month format
+
+    // Ensure obj is initialized
+    if (!obj || typeof obj !== 'object') {
+        obj = {};
+    }
+
+    // Set default values if Year or Month are missing
+    if (!obj.Year) {
+        obj.Year = currentYear;
+    }
+    if (!obj.Month) {
+        obj.Month = currentMonth;
+    }
+
+    return Object.keys(obj)
+        .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(obj[key])}`)
+        .join('&');
 }
 
 
