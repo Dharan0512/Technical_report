@@ -795,8 +795,8 @@ const enrichmentReducer = (state, action) => {
   if(action.type === DISPLAY_AP_CODE){
     return{
       ...state,
+      displayCustomerAPCodeDetails: action.payload.data,
       setterLoader: false,
-      displayCustomerAPCodeDetails: action.payload.data
     }
   }
 
@@ -862,7 +862,11 @@ const enrichmentReducer = (state, action) => {
     ...state,
     setterLoader: true,
     isUpdateProductsGroupingLevelLoading: true,
-    selectedRowsIndex: [...state.selectedRowsIndex,action.payload.index]
+    selectedRowsIndex: [...state.selectedRowsIndex,action.payload.index],
+    loadingMessageSetupRows:{
+      ...state.loadingMessageSetupRows,
+      [action.payload.index] : true,
+    }
   }
  }
  if(action.type === ACTIVATE_MESSAGE_SETUP){
@@ -872,14 +876,22 @@ const enrichmentReducer = (state, action) => {
     setterLoader: true,
     isUpdateProductsGroupingLevelLoading: true,
     alertMsg: ["Enrichment Message Setup Completed"],
-    getEnrichmentIdData:{status:"In-progress",...state.getEnrichmentIdData} 
+    getEnrichmentIdData:{status:"In-progress",...state.getEnrichmentIdData},
     // selectedRowsIndex: state.selectedRowsIndex.filter(item=>item!==action.payload.index)
+    loadingMessageSetupRows:{
+      ...state.loadingMessageSetupRows,
+      [action.payload.index] : "Done",
+    }
   }
  }
  if(action.type === ACTIVATE_MESSAGE_SETUP_SUCCESS){
   return{
     ...state,
-    selectedRowsIndex: state.selectedRowsIndex.filter(item=>item!==action.payload.index)
+    selectedRowsIndex: state.selectedRowsIndex.filter(item=>item!==action.payload.index),
+    loadingMessageSetupRows:{
+      ...state.loadingMessageSetupRows,
+      [action.payload.index] : "Done",
+    }
   }
  }
 
@@ -890,7 +902,11 @@ const enrichmentReducer = (state, action) => {
     setterLoader: true,
     isUpdateProductsGroupingLevelLoading: false,
     setColor: "red",
-    alertMsg: [action.payload.errorMsg]
+    alertMsg: [action.payload.errorMsg],
+    loadingMessageSetupRows:{
+      ...state.loadingMessageSetupRows,
+      [action.payload.index] : false,
+    }
   }
  }
 
@@ -1162,6 +1178,10 @@ const enrichmentReducer = (state, action) => {
       setterPlatformLoader: true,
       isPlatformGroupLoading: true,
       showAlert: false,
+      loadingPlatformGroupingRows:{
+        ...state.loadingPlatformGroupingRows,
+        [action.payload.index]:true,
+      }
     }
   }
 
@@ -1179,7 +1199,11 @@ const enrichmentReducer = (state, action) => {
       // isCompleted: action.payload?.completed,
       isCompleted: false,
       getEnrichmentIdData:{status:action.payload.data?.status === "In-Progress"? "In-progress":action.payload?.data?.status,...state.getEnrichmentIdData},
-      isInProgress: true
+      isInProgress: true,
+      loadingPlatformGroupingRows:{
+        ...state.loadingPlatformGroupingRows,
+        [action.payload.index]:"Done",
+      }
     }
   }
 
@@ -1196,7 +1220,11 @@ const enrichmentReducer = (state, action) => {
       setterPlatformLoader: false,
       showAlert: true,
       setColor: "red",
-      alertMsg: action.payload.errorMsg
+      alertMsg: action.payload.errorMsg,
+      loadingPlatformGroupingRows:{
+        ...state.loadingPlatformGroupingRows,
+        [action.payload.index]:false,
+      }
     }
   }
 

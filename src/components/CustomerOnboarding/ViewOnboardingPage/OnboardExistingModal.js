@@ -298,6 +298,7 @@ useEffect(()=>{
               <Button 
                 onClick={()=>handleGroupBySkipPartner()}  
                 variant='danger'
+                disabled={selectedValues?.length < 1}
                 //  disabled={ existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 || isProductDetailLoading}>
                 >
                   <span>

@@ -293,17 +293,6 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
   };
 
   const handleSelectDeSelectPackage = (packageId, product) => {
-    // console.log("handle select deselect", index, selectAll, product);
-    // if (selectAll[index]) {
-    //   setIsSelectAll((prev) => ({ ...prev, [index]: false }));
-    //   handleSelectAll(true, product);
-    // } else {
-    //   setIsSelectAll((prev) => ({
-    //     ...prev,
-    //     [index]: true, // Set this index to false
-    //   }));
-    //   handleSelectAll(false, product);
-    // }
     setIsSelectAll((prev) => ({
       ...prev,
       [packageId]: !prev[packageId], // Set this index to false
@@ -316,7 +305,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     // console.log("selectAll",product,selectAll)
     if (selectAll) {
       // Select all product IDs
-      const allProductIds = product?.products.map((product) => product.id);
+      const allProductIds = product?.products.filter((product)=> product.isProductActive === "N").map((product) => product.id);
       setSelectedProducts((prev) => [...prev, ...allProductIds]);
       // console.log("select...",allProductIds);
 
@@ -867,7 +856,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
             applicativePartnerCodeProd: newValue.applicativePartnerCode,
           });
           getOnboardingPackageList({
-            ProdClientId: formData?.cockpitClientIdProd,
+            ProdClientId: newValue?.id,
             UserId: getUserId(),
           });
           setCockpitProdName(newValue?.name);
@@ -1766,7 +1755,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                 <Row>
                   <Col>
                     <label htmlFor="customerName" className="new-form">
-                      Partner Name/Partner Code
+                      Partner Name
                       <span style={{ color: "red" }}>&nbsp;*</span>
                     </label>
                   </Col>

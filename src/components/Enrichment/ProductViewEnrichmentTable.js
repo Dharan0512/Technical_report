@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
 import {
   Button,
@@ -9,6 +9,7 @@ import {
   Spinner,
   Table,
 } from "react-bootstrap";
+import { debounce } from "lodash";
 import DescriptonList from "../Common/Description/DescriptonList";
 import Description from "../Common/Description/Description";
 import notifyBell from "../../assets/audio/notify-bell.mp3";
@@ -94,6 +95,9 @@ const ProductViewEnrichmentTable = ({ title }) => {
     isUpdateProductsGroupingLevelLoading,
     selectedRowsIndex,
     isSkipLoading,
+    loadingMessageSetupRows,
+    loadingPlatformGroupingRows,
+    
   } = useEnrichmentContext();
   const {
     platformEmail,
@@ -124,13 +128,14 @@ const ProductViewEnrichmentTable = ({ title }) => {
   const [hkPlafromGrouping,setHKPlatformGrouping] = useState(false);
   const [isPolPodLoading, setIsPolPodLoading] = useState(false);
   const [isFileDownload, setIsFileDownload] = useState(false);
-  const [skipConfirmationModal,setSkipConfirmationModal] = useState(false)
+  const [skipConfirmationModal,setSkipConfirmationModal] = useState(false);
+  const [tempAPCodeDetails,setTempApCodeDetails] = useState({})
   const { id } = useParams();
   const { hasPermission, hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
   const defaultPaginationRange = "0-7";
   const handleMessageSetupAPI = (req,index) => {
-    if (displayCustomerAPCodeDetails.code) {
+    if (true || displayCustomerAPCodeDetails.codes) {
       messageSetupAPI({
         requestId: req.requestId,
         productId: req.productId,
@@ -161,12 +166,13 @@ const ProductViewEnrichmentTable = ({ title }) => {
     }
   };
 
-  const handleGroupLevel2 = (req,index) => {
-    if (displayCustomerAPCodeDetails.code) {
+  const handleGroupLevel2 = (req,index,apCode) => {
+    console.log("displayCustomerAPCodeDetails",displayCustomerAPCodeDetails,tempAPCodeDetails);
+    if (displayCustomerAPCodeDetails?.code || tempAPCodeDetails?.code) {
       partnerCodesGroupingforPlatform({
         requestId: req.requestId.toString(),
         productId: req.productId.toString(),
-        partnerCodes: displayCustomerAPCodeDetails.code,
+        partnerCodes: apCode,
         userId: getUserId(),
         index: index
       });
@@ -238,6 +244,94 @@ const ProductViewEnrichmentTable = ({ title }) => {
     );
   };
 
+  const SetupButtonNewVersion = useCallback(({
+    label = "",
+    isDisabled = false,
+    variant = "primary",
+    req = {},
+    index,
+    isMessageSetupSuccess,
+  }) => {
+    const handleSetupButtonClick = () => {
+      handleMessageSetupAPI(req, index);
+    };
+
+    return (
+      <>
+        {isMessageSetupSuccess || loadingMessageSetupRows[index] === "Done" ? (
+          <IconChecks color={isDisabled ? "grey" : "green"} />
+        ) : loadingMessageSetupRows[index] === true ? (
+          <div>
+            <SetupLoader />
+          </div>
+        ) : (
+          <Button
+            variant={variant}
+            size="xl"
+            className="btn btn-block"
+            key={index}
+            onClick={handleSetupButtonClick}
+            disabled={isDisabled || !hasProjectFullAccess}
+          >
+            {label}
+          </Button>
+        )}
+      </>
+    );
+  },
+  [loadingMessageSetupRows])
+
+
+
+
+ const PlatformGroupingButtonLayer2 = useCallback(
+  ({
+    label = "",
+    isDisabled = false,
+    variant = "danger",
+    req = {},
+    index,
+    apCode,
+    isGroupingSuccess,
+  }) => {
+    const handleGroupingButtonClick = (apCode) => {
+      handleGroupLevel2(
+        {
+          productId: req?.productId,
+          partnerCodes: displayCustomerAPCodeDetails.code,
+          requestId: req?.requestId,
+        },
+        index,
+        apCode?.code
+      );
+    };
+
+    return (
+      <>
+      {isGroupingSuccess || loadingPlatformGroupingRows[index] === "Done" ? (
+        <IconChecks color={isDisabled ? "grey" : "green"} />
+      ):loadingPlatformGroupingRows[index] === true ? (
+        <div>
+          <SetupLoader/>
+        </div>
+      ):(
+        <Button
+           variant={variant}
+            size="xl"
+            className="btn btn-block"
+            key={index}
+            onClick={()=>handleGroupingButtonClick(apCode)}
+            disabled={isDisabled || !hasProjectFullAccess}
+        >
+          {label}
+        </Button>
+      )
+    }
+      </>
+    )
+  },
+  [loadingPlatformGroupingRows]
+);
   const handleLoader = (index) => {
     return <SetupLoader />;
   };
@@ -468,6 +562,11 @@ const ProductViewEnrichmentTable = ({ title }) => {
       displayEnrichmentProducts(id);
     }
   }, [showAlert]);
+
+  useEffect(()=>{
+    console.log("display useeffect apcode",displayCustomerAPCodeDetails);
+    setTempApCodeDetails(displayCustomerAPCodeDetails)
+  },[displayCustomerAPCodeDetails])
 
   return (
     <>
@@ -705,14 +804,12 @@ const ProductViewEnrichmentTable = ({ title }) => {
                         />
                       </td>
                       {/* message setup */}
-                      <td
+                      {/* <td
                         className="text-center"
                         data-bs-toggle="tooltip"
                         data-bs-placement="top"
                         title={`${id.prdMessageSetupAt || ""}`}
                       >
-                        {/* {renderContent(id,index)} */}
-                        {/* {setterLoader && isUpdateProductsGroupingLevelLoading && selectedRowsIndex.includes(index) && handleLoader()} */}
                         {
                         setterLoader &&
                         isUpdateProductsGroupingLevelLoading &&
@@ -739,7 +836,31 @@ const ProductViewEnrichmentTable = ({ title }) => {
                             : handleChecks({ type: 1 })
                           : SetupButton({ label: "Setup", isDisabled: true })
                           }
-                      </td>
+
+                      </td> */}
+                      <td
+  className="text-center"
+  data-bs-toggle="tooltip"
+  data-bs-placement="top"
+  title={`${id.prdMessageSetupAt || ""}`}
+>
+  <span>
+    {SetupButtonNewVersion({
+      label: "Setup",
+      variant: "primary",
+      req: { ...id, layer: "2" },
+      index: id?.id,
+      isDisabled:
+        id.layer === "" || id.layer === "1" || id.isSetupRequired === "N" || 
+        // !id.prdMessageSetupAt ||
+        id.cancelledAt !== "" ||
+        id.productBlocked === "Y" ||
+        getEnrichmentIdData.status === "Cancelled" ||
+        getEnrichmentIdData.status === "Blocked" || !displayCustomerAPCodeDetails?.code,
+      isMessageSetupSuccess: loadingMessageSetupRows[id?.id] === "Done" || id.prdMessageSetupAt,
+    })}
+  </span>
+</td>
                       {/* customer grouping*/}
                       <td
                         className="text-center"
@@ -826,41 +947,61 @@ const ProductViewEnrichmentTable = ({ title }) => {
                               : handleChecks({ type: 2,req: {productId: id.productId,partnerCode: platformApCode,requestId: id.requestId}, })) 
                                 //layer === 2 part
                               :
-                              
-                              id.layer === "2" ? (
-                                        id.prdMessageSetupAt !== "" &&
-                                              id.prdCustomerGroupingAt !== ""
-                                              ? id.prdPartnerGroupingAt === "" //not yet done
-                                                ? id.cancelledAt !== "" ||
-                                                id.productBlocked === "Y" ||  getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"
-                                            ? SetupButton({
-                                    label: "Group L2",
-                                    isDisabled: true,
-                                    varient: "danger",
-                                  })
-                                : SetupButton({
-                                    label: "Group L2",
-                                    isDisabled: false,
-                                    varient: "danger",
-                                    index: index,
-                                    type: 3,
-                                    req: {
-                                      productId: id.productId,
+                             id.layer === "2" && (
+                              PlatformGroupingButtonLayer2({
+                                label:"Group L2",
+                                req:{
+                                   productId: id.productId,
                                       partnerCodes:
                                         displayCustomerAPCodeDetails.code,
                                       requestId: id.requestId,
-                                    },
-                                  })
-                              : id.cancelledAt !== "" ||
-                                id.productBlocked === "Y" ||  getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"
-                              ? handleChecks({ type: 3, disabled: true })
-                              : handleChecks({ type: 3 })
-                            : id.layer === "2" &&
-                              SetupButton({
-                                label: "Group L2",
-                                isDisabled: true,
-                                varient: "danger",
-                              })): "")
+                                },
+                                isDisabled: !id?.prdMessageSetupAt || !id.prdCustomerGroupingAt || id.cancelledAt !== "" || id.productBlocked === "Y" ||
+                                getEnrichmentIdData?.status === "Cancelled" ||
+                                getEnrichmentIdData.status === "Blocked" ,
+                                variant:"danger",
+                                index:id?.id,
+                                isGroupingSuccess: loadingPlatformGroupingRows[index]==="done" || id?.prdPartnerGroupingAt,
+                                apCode:tempAPCodeDetails || displayCustomerAPCodeDetails
+                              })
+                             ) 
+                              
+                            //   id.layer === "2" ? (
+                            //             id.prdMessageSetupAt !== "" &&
+                            //                   id.prdCustomerGroupingAt !== ""
+                            //                   ? id.prdPartnerGroupingAt === "" //not yet done
+                            //                     ? id.cancelledAt !== "" ||
+                            //                     id.productBlocked === "Y" ||  getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"
+                            //                 ? SetupButton({
+                            //         label: "Group L2",
+                            //         isDisabled: true,
+                            //         varient: "danger",
+                            //       })
+                            //     : SetupButton({
+                            //         label: "Group L2",
+                            //         isDisabled: false,
+                            //         varient: "danger",
+                            //         index: index,
+                            //         type: 3,
+                            //         req: {
+                            //           productId: id.productId,
+                            //           partnerCodes:
+                            //             displayCustomerAPCodeDetails.code,
+                            //           requestId: id.requestId,
+                            //         },
+                            //       })
+                            //   : id.cancelledAt !== "" ||
+                            //     id.productBlocked === "Y" ||  getEnrichmentIdData.status === "Cancelled" || getEnrichmentIdData.status === "Blocked"
+                            //   ? handleChecks({ type: 3, disabled: true })
+                            //   : handleChecks({ type: 3 })
+                            // : id.layer === "2" &&
+                            //   SetupButton({
+                            //     label: "Group L2",
+                            //     isDisabled: true,
+                            //     varient: "danger",
+                            //   })): "")
+
+
                           //   ) (id.layer === "2" &&
                           // (id.prdMessageSetupAt !== "" &&
                           // id.prdCustomerGroupingAt !== ""
@@ -895,7 +1036,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                           //       isDisabled: true,
                           //       varient: "danger",
                           //     }))
-                          //   )
+                            )
                             }
                         
 

@@ -285,6 +285,8 @@ export const initialState = {
   notifyEmailDomainsList:[],
   //used for message loader secquence
   selectedRowsIndex: [],
+  loadingMessageSetupRows: {},
+  loadingPlatformGroupingRows:{},
 };
 
 const localhostEnv = process.env.REACT_APP_API_URL;
@@ -1092,7 +1094,6 @@ const EnrichmentProvider = ({ children }) => {
         enrichmentApi.getAPCodeAPI(apcode)
       );
       const data = response.data;
-      if (response.status === 200) {
         dispatch({
           type: DISPLAY_AP_CODE,
           payload: {
@@ -1100,7 +1101,6 @@ const EnrichmentProvider = ({ children }) => {
             data,
           },
         });
-      }
     } catch (error) {
          if(!error.response){
         dispatch({type: ERR_NETWORK_SHOW})
@@ -1203,6 +1203,7 @@ const EnrichmentProvider = ({ children }) => {
             payload: {
               ...state,
               data,
+              index:body.index
             },
           });
         setTimeout(() => {
@@ -1227,7 +1228,10 @@ const EnrichmentProvider = ({ children }) => {
       const errorMsg = error.response.data;
       dispatch({
         type: ACTIVATE_MESSAGE_SETUP_ERROR,
-        payload: { ...state, errorMsg },
+        payload: { ...state, 
+          errorMsg,
+          index:body.index
+         },
       });
        handleLoaderIndexRemove("selectedRowsIndex",body.index)
       setTimeout(() => {
@@ -1555,9 +1559,9 @@ const EnrichmentProvider = ({ children }) => {
   };
 
   const partnerCodesGroupingforPlatform = async (body) => {
-    handleLoaderIndexAppend("selectedRowsIndex",body.index)
+    handleLoaderIndexAppend("selectedRowsIndex",body)
     try {
-      dispatch({ type: PLATFORM_GROUPING_BEGIN, payload: { ...state } });
+      dispatch({ type: PLATFORM_GROUPING_BEGIN, payload: { ...state,index:body.index } });
       const response = await axiosInstance.post(
         enrichmentApi.platformGroupingCode(),
         body
@@ -1572,7 +1576,8 @@ const EnrichmentProvider = ({ children }) => {
             successMsg: data.message,
             data: data,
             //used for completing status
-            completed: data.status === "Completed"? true: false
+            completed: data.status === "Completed"? true: false,
+            index:body.index
           },
         });
         setTimeout(() => {handleLoaderIndexRemove("selectedRowsIndex",body.index)}, 1000);
@@ -1592,7 +1597,7 @@ const EnrichmentProvider = ({ children }) => {
       const errorMsg = error.response.data;
       dispatch({
         type: PLATFORM_GROUPING_ERROR,
-        payload: { ...state, errorMsg },
+        payload: { ...state, errorMsg,index:body.index },
       });
       setTimeout(() => {
         handleShowAlert();
