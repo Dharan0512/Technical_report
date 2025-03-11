@@ -167,12 +167,12 @@ const ProductViewEnrichmentTable = ({ title }) => {
   };
 
   const handleGroupLevel2 = (req,index,apCode) => {
-    console.log("displayCustomerAPCodeDetails",displayCustomerAPCodeDetails,tempAPCodeDetails);
-    if (displayCustomerAPCodeDetails?.code || tempAPCodeDetails?.code) {
+    console.log("displayCustomerAPCodeDetails",apCode,req.partnerCodes);
+    if (apCode) {
       partnerCodesGroupingforPlatform({
         requestId: req.requestId.toString(),
         productId: req.productId.toString(),
-        partnerCodes: apCode,
+        partnerCodes: req.partnerCodes || apCode,
         userId: getUserId(),
         index: index
       });
@@ -298,11 +298,11 @@ const ProductViewEnrichmentTable = ({ title }) => {
       handleGroupLevel2(
         {
           productId: req?.productId,
-          partnerCodes: displayCustomerAPCodeDetails.code,
+          partnerCodes: apCode,
           requestId: req?.requestId,
         },
         index,
-        apCode?.code
+        apCode
       );
     };
 
@@ -962,7 +962,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                                 variant:"danger",
                                 index:id?.id,
                                 isGroupingSuccess: loadingPlatformGroupingRows[index]==="done" || id?.prdPartnerGroupingAt,
-                                apCode:tempAPCodeDetails || displayCustomerAPCodeDetails
+                                apCode:customerApCode || displayCustomerAPCodeDetails?.code
                               })
                              ) 
                               
