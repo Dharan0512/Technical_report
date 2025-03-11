@@ -70,7 +70,7 @@ const DashboardTitle = memo(({
         setIsLoader(true)
         const response = await axios.get(
           // "http://localhost:4000/api/apienrichment/reports",
-          `${process.env.REACT_APP_API_URL}api/dashboard/edi/${handleTitleForAPI(title)}/lists/exports`,
+          `${process.env.REACT_APP_API_URL}/api/dashboard/edi/${handleTitleForAPI(title)}/lists/exports`,
           {
             responseType: "blob", // Ensure response is treated as a blob
             params: dashboardListFilterQuery,
