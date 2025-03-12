@@ -72,6 +72,9 @@ const useApiDashboardFilter = (type) => {
       if(!localStorageSegmentFilter){
         await getSegmentFilter();
       }
+      if(!localStorageCategoryFilter){
+        await getCategoryFilter();
+      }
       }
 
     

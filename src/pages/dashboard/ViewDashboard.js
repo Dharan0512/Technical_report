@@ -137,6 +137,7 @@ const ViewDashboardCopy = () => {
   const {teamsFilter, productsFilterEDI, typeFilter, channelFilter, segmentFilter, categoryFilter} = useApiDashboardFilter("EDI");
 
   const captureRef = useRef(null);
+  const isMonthRef = useRef(null);
   const [pngLoader, setPngLoader] = useState(false);
 
   const handleDownload = () => {
@@ -211,7 +212,7 @@ const getPeriodText = (filterString) => {
 
   if (filterString) {
     const filters = new URLSearchParams(filterString);
-    year = filters.get("Year") || currentYear;
+    year = filters.get("Year") || null;
     month = filters.get("Month") || null; // Null means full year range
   }
 
@@ -230,6 +231,11 @@ const getPeriodText = (filterString) => {
 
   const filterString = searchParams.get("filter");
   const periodTexts = getPeriodText(filterString);
+
+  function getQueryValue(queryString,key){
+    const params = new URLSearchParams(queryString);
+    return params.get(key)
+  }
 
   // const [periodText,setPeriodText] = useState("")
   const [teamSelectOption, setTeamSelectOption] = useState(null);
@@ -444,11 +450,12 @@ function convertArrayToObject(array) {
         case "Year":
           setYearSelectOption(value);
           if(monthSelectOption){
+            const intLabel = yearSelectOption?.label || yearSelectOption[0]?.label;
             setPeriodText(
               `Period from 01 ${monthSelectOption?.label} ${
                 value.label
               } until ${getSelectedMonthLastDate(
-                parseInt(yearSelectOption.label),
+                parseInt(intLabel),
                 parseInt(value.value)
               )} ${monthSelectOption?.label || getCurrentMonth()} ${
                 value.value
@@ -523,7 +530,7 @@ function convertArrayToObject(array) {
           break;
         case "Month":
           setMonthSelectOption(null);
-          if (parseInt(yearSelectOption.label) === getCurrentYear()) {
+          if (parseInt(yearSelectOption?.label) === getCurrentYear() || parseInt(yearSelectOption[0]?.label) === getCurrentYear()) {
             setPeriodText(
               `Period from 01 January ${getCurrentYear()} until ${formatDateString(
                 new Date(),
@@ -532,7 +539,7 @@ function convertArrayToObject(array) {
             );
           } else {
             setPeriodText(
-              `Period from 01 January ${yearSelectOption.label} until 31 December ${yearSelectOption.label}`
+              `Period from 01 January ${yearSelectOption?.label || yearSelectOption[0].label} until 31 December ${yearSelectOption.label || yearSelectOption[0].label}`
             );
           }
           break;
@@ -620,15 +627,15 @@ function convertArrayToObject(array) {
 
   //dashbaord list page
 
-function objectToQueryStringOld(obj) {
-  // console.log("Obj to string",obj,periodText);
-    // Create an array to hold key-value pairs
-    const queryString = Object.keys(obj)
-        .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(obj[key])}`)
-        .join('&');
+// function objectToQueryString(obj) {
+//   // console.log("Obj to string",obj,periodText);
+//     // Create an array to hold key-value pairs
+//     const queryString = Object.keys(obj)
+//         .map(key => `${encodeURIComponent(key)}=${encodeURIComponent(obj[key])}`)
+//         .join('&');
     
-    return queryString;
-}
+//     return queryString;
+// }
 
 function objectToQueryString(obj) {
     const currentDate = new Date();
@@ -638,14 +645,6 @@ function objectToQueryString(obj) {
     // Ensure obj is initialized
     if (!obj || typeof obj !== 'object') {
         obj = {};
-    }
-
-    // Set default values if Year or Month are missing
-    if (!obj.Year) {
-        obj.Year = currentYear;
-    }
-    if (!obj.Month) {
-        obj.Month = currentMonth;
     }
 
     return Object.keys(obj)
@@ -675,19 +674,18 @@ function objectToQueryString(obj) {
     const filteredOptions = monthFilterOptions.filter(
       (option) => parseInt(option.value) <= currentMonth
     );
-    setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
-    handleFilterChange(
-      { value: getCurrentYear(), label: getCurrentYear() },
-      { action: "select-option", name: "Year" }
-    );
-    handleFilterChange(filteredOptions[filteredOptions.length - 1], {
-      action: "select-option",
-      name: "Month",
-    });
+    if(!filterString){
+      handleFilterChange(
+        { value: getCurrentYear(), label: getCurrentYear() },
+        { action: "select-option", name: "Year" }
+      );
+      handleFilterChange(filteredOptions[filteredOptions.length - 1], {
+          action: "select-option",
+          name: "Month",
+        });
+      setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
+    }
     handleURLSearchParams()
-
-    setPeriodText(periodTexts)
-
     window.scrollTo(0, 0);
   }, []);
 
@@ -711,6 +709,31 @@ function objectToQueryString(obj) {
     getAllInUATCount(params);
     // }, [dashboardFilterQuery]);
   }, []);
+
+  useEffect(()=>{
+     
+    if(filterString){
+      const getMonthString = getQueryValue(filterString,"Month")
+      const getYearString = getQueryValue(filterString,"Year")
+        const filteredOptions = monthFilterOptions.filter(
+      (option) => parseInt(option.value) === Number(getMonthString)
+    );
+
+    const yearFilteredOptions = yearFilterOptions.filter((option)=>
+      option.value === getYearString
+    )
+      
+      handleFilterChange(yearFilteredOptions[0],
+      { action: "select-option", name: "Year" }
+    );
+      handleFilterChange(filteredOptions[filteredOptions.length - 1], {
+          action: "select-option",
+          name: "Month",
+        });
+      setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
+    }
+    setPeriodText(periodTexts)
+  },[])
 
   if(triggerPageNotFound){
     return <OopsPage/>
