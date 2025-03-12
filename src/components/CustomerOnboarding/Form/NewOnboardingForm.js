@@ -1789,7 +1789,8 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                         isClearable={true}
                         customStyles={customStyles}
                         required={true}
-                        redirectUrl={`https://${currentDomain}/partner/create`}
+                        // redirectUrl={`https://${currentDomain}/partner/create`}
+                        redirectUrl={`https://${currentDomain}/v2/partners/show/new`}
                         isLoading={isOnboardingPartnerLoading}
                       />
                     </Form.Group>
