@@ -167,7 +167,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
   };
 
   const handleGroupLevel2 = (req,index,apCode) => {
-    console.log("displayCustomerAPCodeDetails",apCode,req.partnerCodes);
     if (apCode) {
       partnerCodesGroupingforPlatform({
         requestId: req.requestId.toString(),
@@ -564,7 +563,6 @@ const ProductViewEnrichmentTable = ({ title }) => {
   }, [showAlert]);
 
   useEffect(()=>{
-    console.log("display useeffect apcode",displayCustomerAPCodeDetails);
     setTempApCodeDetails(displayCustomerAPCodeDetails)
   },[displayCustomerAPCodeDetails])
 
