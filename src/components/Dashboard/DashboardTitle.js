@@ -45,6 +45,9 @@ const DashboardTitle = memo(({
    navigate(-1);
  }
 
+   const date = new Date();
+  const formattedDate = `${date.getDate()}_${date.getMonth() + 1}_${date.getFullYear()}`;
+
 
  const handleTitleForAPI = (str) => {
   const mapping = {
@@ -82,7 +85,7 @@ const DashboardTitle = memo(({
         });
         saveAs(
           blob,
-          `${title} Reports.xlsx`
+          `${title}_Reports_${formattedDate}.xlsx`
         );
         // setIsLoading(false)
         setIsLoader(false)

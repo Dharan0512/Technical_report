@@ -45,7 +45,9 @@ const OnboardingReports = () => {
   const [isSelectAllTeams,setIsSelectAllTeams] = useState(false);
 
   const [isLoader, setIsLoading] = useState(false);
-    const teamsIdList = teamsList.map(item => item.id).join(","); 
+  const date = new Date();
+  const formattedDate = `${date.getDate()}_${date.getMonth() + 1}_${date.getFullYear()}`;
+  const teamsIdList = teamsList.map(item => item.id).join(","); 
 
   const [formData,setFormData] = useState({
     CustomerName: null,
@@ -102,7 +104,7 @@ const OnboardingReports = () => {
         // setValidated(false)
         setIsLoading(true)
         const response = await axios.get(
-          // "http://localhost:4000/api/apienrichment/reports",
+          // "http://localhost:4000/api/onboarding/reports",
           `${process.env.REACT_APP_API_URL}/api/onboarding/reports`,
           
           {
@@ -116,7 +118,7 @@ const OnboardingReports = () => {
         });
         saveAs(
           blob,
-          `onboarding_reports.xlsx`
+          `onboarding_reports_${formattedDate}.xlsx`
         );
         // setIsLoading(false)
         setIsLoading(false)
