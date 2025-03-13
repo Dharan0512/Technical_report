@@ -350,7 +350,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
         </>
       );
     }
-  );
+  ,[loadingScopeSetupRows]);
 
   const NotifyButton = useCallback(
     ({
