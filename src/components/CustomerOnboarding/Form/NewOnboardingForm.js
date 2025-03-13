@@ -306,6 +306,9 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     if (selectAll) {
       // Select all product IDs
       const allProductIds = product?.products.filter((product)=> product.isProductActive === "N").map((product) => product.id);
+      const filteredProducts = product?.products.filter(product => 
+        allProductIds.includes(product.id)
+      );
       setSelectedProducts((prev) => [...prev, ...allProductIds]);
       // console.log("select...",allProductIds);
 
@@ -315,7 +318,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
           value: "",
           label: "products",
           package: product,
-          product: product?.products,
+          product: filteredProducts,
         },
         { action: "select-option", name: "products" }
       );
