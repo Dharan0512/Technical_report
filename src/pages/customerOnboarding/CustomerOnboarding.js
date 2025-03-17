@@ -136,6 +136,7 @@ const CustomerOnboarding = () => {
        switch(action.name){
         case "Team":
           setTeamSelectOption(null)
+          break;
         case "PartnerName":
           setPartnerSelectOption(null)
           break;
