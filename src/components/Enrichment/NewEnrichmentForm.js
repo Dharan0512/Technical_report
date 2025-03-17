@@ -33,6 +33,7 @@ import { REDIRECTDOMAIN } from "../../context/globalContext/redirectContext";
 import { PartnerFormField } from "../Common/FormFields";
 import TableHead from "../Common/Tables/TableHead";
 import { handleStatus } from "./utils";
+import _ from "lodash";
 const currentDomain = REDIRECTDOMAIN;
 const NewEnrichmentForm = ({ onClose, isDuplicateForm=false }) => {
   const {
@@ -94,7 +95,10 @@ const NewEnrichmentForm = ({ onClose, isDuplicateForm=false }) => {
     useState(false);
   const [closePlatformProducts, setClosePlatformProducts] = useState(false)
   // authorized api list
-  const authorizedList = platformInformationById?.authorizedApis
+  const authorizedList = platformInformationById?.authorizedApis;
+
+const deboucedProjectSearchFilter = _.debounce(ProjectSearchFilter,500)
+const deboucedProjectSearchFilterBpCode = _.debounce(ProjectSearchFilterBpCode,500)
   
   const [authorizedApi,setAuthorizedApi] = useState(platformInformationById?.authorizedApis);
   const [throwAlert, setThrowAlert] = useState(false);
@@ -340,7 +344,8 @@ const NewEnrichmentForm = ({ onClose, isDuplicateForm=false }) => {
     setInputValue(input);
     //get the additional details with get platform details list
     if (input.length >= 3) {
-      ProjectSearchFilter(input, filterType);
+      // ProjectSearchFilter(input, filterType);
+      deboucedProjectSearchFilter(input, filterType);
     }
   };
 
@@ -349,7 +354,9 @@ const NewEnrichmentForm = ({ onClose, isDuplicateForm=false }) => {
     setInputBpValue(input);
     //get the additional details with get platform details list
     if (input.length > 2) {
-      ProjectSearchFilter(input, filterType);
+      // ProjectSearchFilter(input, filterType);
+      
+      deboucedProjectSearchFilter(input, filterType);
     }
   };
 
@@ -358,7 +365,9 @@ const NewEnrichmentForm = ({ onClose, isDuplicateForm=false }) => {
     setInputValue(input);
     //get the additional details with get platform details list
     if (input.length >= 10) {
-      ProjectSearchFilterBpCode(input, filterType);
+      // ProjectSearchFilterBpCode(input, filterType);
+      
+      deboucedProjectSearchFilterBpCode(input, filterType);
     }
   };
 
@@ -856,6 +865,7 @@ const NewEnrichmentForm = ({ onClose, isDuplicateForm=false }) => {
                         required={true}
                         customStyles={customStyles}
                         redirectUrl={`https://${currentDomain}/v2/partners/show/new`}
+                        isLoading={isProjectFilterLoading}
                       />
                       {/* <AsyncSelect
                         onChange={(newValue, type) =>

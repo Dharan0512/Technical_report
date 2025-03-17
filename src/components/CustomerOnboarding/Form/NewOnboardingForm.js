@@ -27,6 +27,7 @@ import { getUserId } from "../../Common/utils/localStorage";
 import styled from "styled-components";
 import { toast } from "react-toastify";
 import { CustomSelectButton } from "../../Common/FormFields";
+import _ from "lodash";
 const currentDomain = REDIRECTDOMAIN;
 
 const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
@@ -105,6 +106,9 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
       contactEmail: "",
     },
   ]);
+
+  // debouce api list:
+  const debouncedGetOnboardingPartnersFilterList = _.debounce(getOnboardingPartnersFormFilterList, 400);
   let partnerFilterOptions = onboardingPartnerFilterSuggestionsList.map(
     (id) => {
       return {
@@ -305,10 +309,13 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     // console.log("selectAll",product,selectAll)
     if (selectAll) {
       // Select all product IDs
+      // get all the isProductAcitve Ids
       const allProductIds = product?.products.filter((product)=> product.isProductActive === "N").map((product) => product.id);
+      // filter from the product list
       const filteredProducts = product?.products.filter(product => 
         allProductIds.includes(product.id)
       );
+      // used to highlight the selected products
       setSelectedProducts((prev) => [...prev, ...allProductIds]);
       // console.log("select...",allProductIds);
 
@@ -318,7 +325,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
           value: "",
           label: "products",
           package: product,
-          product: filteredProducts,
+          product: filteredProducts, //filtered products
         },
         { action: "select-option", name: "products" }
       );
@@ -1159,9 +1166,9 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
   };
 
   const handleApiType = (input, meta, type) => {
-    // console.log("handleAPI Type", input, meta, type);
-    if (input.length > 2) {
-      getOnboardingPartnersFormFilterList({ input });
+    if (input.length >= 3) {
+      // getOnboardingPartnersFormFilterList({ input });
+      debouncedGetOnboardingPartnersFilterList({input});
     }
   };
   const handleSubmit = async (event) => {
@@ -1314,6 +1321,12 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     getEcomROFilterList();
     getOnboardingPackageList({ UserId: getUserId() });
   }, []);
+
+  useEffect(()=>{
+    return()=>{
+      debouncedGetOnboardingPartnersFilterList.cancel();
+    }
+  },[])
   return (
     <>
       {partnerModal && (

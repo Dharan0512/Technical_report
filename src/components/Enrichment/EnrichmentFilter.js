@@ -11,6 +11,7 @@ import {
   getPreviousDate,
 } from "../../utils/formatedDates";
 import { InfoAlert } from "../Common/Alert";
+import _ from "lodash";
 
 const EnrichmentFilter = () => {
     const {
@@ -24,6 +25,8 @@ const EnrichmentFilter = () => {
     teamFilterOption,
   } = useEnrichmentContext();
   const today = new Date();
+  // debouce api
+  const debouceProjectSearchFilter = _.debounce((params,type)=>ProjectSearchFilter(params,type), 200);
   const [valueFrom, onChangeFrom] = useState(new Date());
   const [valueTo, onChangeTo] = useState(new Date());
   const [showToDate, setShowToDate] = useState(true);
@@ -314,7 +317,8 @@ const EnrichmentFilter = () => {
     setInputValue(input);
     if (input.length >= 3) {
       // ProjectSearchFilter(inputValue, filterType);
-      ProjectSearchFilter(input, type);
+      // ProjectSearchFilter(input, type);
+      debouceProjectSearchFilter(input,type);
     }
   };
 
@@ -502,6 +506,12 @@ useEffect(() => {
     }
 }, [inputValue, isProjectFilterLoading]);
 
+
+useEffect(()=>{
+    return()=>{
+      debouceProjectSearchFilter.cancel();
+    }
+},[])
 const clearLocalStorage = () =>{
     localStorage.removeItem('selectedStatus');
     localStorage.removeItem('selectedTeam');

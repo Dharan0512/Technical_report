@@ -349,8 +349,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           )}
         </>
       );
-    }
-  ,[loadingScopeSetupRows]);
+    });
 
   const NotifyButton = useCallback(
     ({
@@ -918,21 +917,10 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                               env === "PRD"
                                 ? id?.prdscopeRequestAt && id?.prdscopeCompletedAt
                                 : id?.uatscopeRequestAt && id?.uatscopeCompletedAt,
-                            isScopePending:
+                            isScopePending:  
                               (env === "PRD" ? !id?.prdscopeCompletedAt &&
                                 id?.prdscopeRequestAt
                                 : !id?.uatscopeCompletedAt && id?.uatscopeRequestAt) 
-                              
-// isScopeSetupSuccess:
-  // env === "PRD"
-    // ? id.prdscopeRequestAt && id.prdscopeCompletedAt
-    // : id.uatscopeRequestAt && id.uatscopeCompletedAt,
-
-// isScopePending:
-  // loadingScopeSetupRows[index] !== "Done" || // Keep hourglass while loading
-  // (env === "PRD"
-    // ? id.prdscopeRequestAt && !id.prdscopeCompletedAt
-    // : id.uatscopeRequestAt && !id.uatscopeCompletedAt),
                           })
                           }
                           

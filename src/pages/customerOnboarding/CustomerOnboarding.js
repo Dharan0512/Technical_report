@@ -11,6 +11,7 @@ import InputTypeFilter from '../../components/Common/Filters/InputTypeFilter';
 import { getUserId } from '../../components/Common/utils/localStorage';
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 import { IconSortAscending, IconSortDescending } from '@tabler/icons-react';
+import _ from 'lodash';
 const CustomerOnboarding = () => {
   const {displayAllOnboardingRequest,
         handleOnboardingQueryChange,
@@ -37,7 +38,7 @@ const CustomerOnboarding = () => {
   } = useEnrichmentContext();
 
   // const {    handleDashboardQueryClear } = useDashboardContext()
-
+  const debouceGetOnboardingPartnersFilterList = _.debounce(getOnboardingPartnersFilterList, 500);
   const teamsIdFilterOptions = teamsList.map(item => {return {value: item.id,label: item.name}}); 
   const partnerFilterOptions = onboardingPartnerFilterSuggestionsList?.map((id)=>{return {value:id?.partnerCode || "", label:id.name}})
   const partnerTypeFilterOptions = partnerTypeFilterSuggestionsList?.map((id)=>{return {value:id.id,label:id.name}})
@@ -96,8 +97,7 @@ const CustomerOnboarding = () => {
   // const lastDayofNextYear = getNextDate(null, "NextYearOfLastDay");
 
   const handleFilterChange = (value, action)=>{
-    console.log("value",value,action);
-    if(action.name === "PartnerName" && action.action === 'select-option' || action.action === "remove-value"){
+    if(action.name === "PartnerName" && action.action === 'select-option'){
       handleOnboardingQueryChange(action, {label:value.label, value:value.label});
     }else{
       handleOnboardingQueryChange(action, value);
@@ -163,8 +163,9 @@ const CustomerOnboarding = () => {
     }
   }
   const handleInputChange = (value, meta) => {
-    if (value.length > 3) {
-      getOnboardingPartnersFilterList({value})
+    if (value.length >= 3) {
+      // getOnboardingPartnersFilterList({value})
+      debouceGetOnboardingPartnersFilterList({value})
     }
   }
 
@@ -361,6 +362,12 @@ const CustomerOnboarding = () => {
   useEffect(()=>{
     displayAllOnboardingRequest({userId:getUserId(),...onboardingFilterQuery});
   },[onboardingFilterQuery])
+
+  useEffect(()=>{
+    return()=>{
+      debouceGetOnboardingPartnersFilterList.cancel()
+    }
+  },[])
 
   const clearLocalStorage = () =>{
   localStorage.removeItem('onboard-StatusId')
