@@ -10,10 +10,8 @@ const DateRangeMenu = ({props,style,fromDateValue,toDateValue}) => {
   const handleDateChange = (type, value) => {
     if (type === "fromDate") {
       setFromDate(value);
-      console.log("fromDate",value)
     } else {
       setToDate(value);
-      console.log("toDate",value)
     }
 
     // Keep the dropdown open after selection
