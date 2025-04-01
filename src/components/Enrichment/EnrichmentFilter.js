@@ -26,7 +26,7 @@ const EnrichmentFilter = () => {
   } = useEnrichmentContext();
   const today = new Date();
   // debouce api
-  const debouceProjectSearchFilter = _.debounce((params,type)=>ProjectSearchFilter(params,type), 200);
+  const debouceProjectSearchFilter = _.debounce((params,type)=>ProjectSearchFilter(params,type), 500);
   const [valueFrom, onChangeFrom] = useState(new Date());
   const [valueTo, onChangeTo] = useState(new Date());
   const [showToDate, setShowToDate] = useState(true);

@@ -11,6 +11,7 @@ import {
 import usePagination from '../../CustomHooks/usePagination';
 import NewOnboardingForm from './Form/NewOnboardingForm';
 import { getUserId } from '../Common/utils/localStorage';
+import CustomTable from '../Common/Tables/CustomTable';
 const OnboardingTable = () => {
   const location = useLocation();
   const {isOnboardingListLoading,onboardingListData,onboardingListDataCount,displayAllOnboardingRequest,onboardingFilterQuery} = useBoardingContext(); 
@@ -133,8 +134,8 @@ const OnboardingTable = () => {
           </div>
         </div>
       </div>
-      <Table
-          // id="enrichTable"
+      {/* <Table
+          id="enrichTable"
           className={`table card-table table-vcenter ${isOnboardingListLoading ? "": "table-hover"} table-responsive`}
           role="grid"
           aria-describedby="ProjectsTable_info"
@@ -146,7 +147,9 @@ const OnboardingTable = () => {
               borderCollapse: "collapse",
               borderSpacing: 0,
           }}
-      >
+      > */}
+        <CustomTable isLoading={isOnboardingListLoading}>
+
         <TableHead props={onBoardingHeaderConstant} tableType={"ONBOARDING"}/>
          {isOnboardingListLoading && (
               <tbody>
@@ -224,7 +227,7 @@ const OnboardingTable = () => {
                })}
               </tbody>
           )}
-      </Table>
+        </CustomTable>
        <div className="d-flex  justify-content-between pagination-ui">
             {/* pagination */}
             <div className="mb-3" style={{ alignSelf: "flex-end" }}>{`Showing ${

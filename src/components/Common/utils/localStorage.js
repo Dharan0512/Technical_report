@@ -10,3 +10,39 @@ export const getUserId = ()=>{
     return JSON.parse(user)?.id
 }
 
+export const getTeamId = ()=>{
+    const user = getLocalStorageItems("userDetails")
+    return JSON.parse(user)?.team
+}
+
+export const findListPageRole = ()=>{
+    const userRoles = getLocalStorageItems("userDetails");
+    const hasProjectManagementRole = JSON.parse(userRoles)?.roles.includes("PROJECT_MANAGEMENT");
+    return hasProjectManagementRole ? getTeamId() : getUserId()
+}
+
+export const getTeamListFromLocalStorage = ()=>{
+    const teamList = getLocalStorageItems("dashboardTeamFilter");
+    // console.log("teamList",teamList);
+
+    // const teamListOptions = teamListArray.map((item)=>item.name);
+
+    return JSON.parse(teamList);
+}
+
+export const getTeamLabelFromLocalStorage = ()=>{
+    const teamListArray = JSON.parse(getLocalStorageItems("dashboardTeamFilter"));
+    // const teamListOptions = teamListArray.map((item)=>item.label);
+    const getRoles = findListPageRole()
+    const getTeamId = teamListArray.find((item)=>item?.value === getRoles);
+    if(getRoles === getTeamId?.value){
+        return "My Team"
+    }
+    return "My Projects";
+}
+
+export const getProjectListRole = ()=>{
+    const userRoles = getLocalStorageItems("userDetails");
+    const hasProjectManagementRole = JSON.parse(userRoles)?.roles.includes("PROJECT_MANAGEMENT");
+    return hasProjectManagementRole ? {team:getTeamId()} : {lead:getUserId()}
+}

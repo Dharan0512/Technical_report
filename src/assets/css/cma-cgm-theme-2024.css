@@ -561,12 +561,20 @@ th{ position: sticky;}
 }
 
 */
+
+#enrichTable {
+  width: 100%; /* Ensure table width is defined */
+  table-layout: fixed; /* Helps maintain column widths */
+}
 #enrichTable th{
   position: sticky;
-  top: 55px ; 
+  /* top: 55px; */
   width: 33.1719px;
   font-size: 13px;
   line-height: 27px;
+  backface-visibility: hidden;
+  /* margin: 0; */
+  /* padding: 0; */
 }
 
 #renderTables{

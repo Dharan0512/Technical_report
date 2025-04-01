@@ -10,14 +10,55 @@ import{
     GET_PROJECTLIST_OPTION,
     GET_PROJECTLIST_OPTION_ERROR,
 
+    GET_PROJECT_STATUS_DETAILS_BEGIN,
+    GET_PROJECT_STATUS_DETAILS_SUCCESS,
+    GET_PROJECT_STATUS_DETAILS_ERROR,
+
+    DISPLAY_ALL_PROJECT_LIST_DETAILS_SUCCESS,
+    DISPLAY_ALL_PROJECT_LIST_DETAILS_BEGIN,
+    DISPLAY_ALL_PROJECT_LIST_DETAILS_ERROR,
+
+    DISPLAY_CUSTOM_COLUMNS_LIST_BEGIN,
+    DISPLAY_CUSTOM_COLUMNS_LIST_SUCCESS,
+    DISPLAY_CUSTOM_COLUMNS_LIST_ERROR,
+
+    UPDATE_CUSTOM_COLUMNS_LIST_BEGIN,
+    UPDATE_CUSTOM_COLUMNS_LIST_SUCCESS,
+    UPDATE_CUSTOM_COLUMNS_LIST_ERROR,
+
     ERR_NETWORK,
     ERR_NETWORK_CLEAR,
     ERR_NETWORK_SHOW,
+    HANDLE_ALERT,
+    HANDLE_FILTER_CHANGE,
+    HANDLE_FILTER_CHANGE_CLEAR,
+    HANDLE_INPUT_CHANGE,
+
+    DISPLAY_PROJECT_LIST_DETAILS_BEGIN,
+    DISPLAY_PROJECT_LIST_DETAILS_SUCCESS,
+    DISPLAY_PROJECT_LIST_DETAILS_ERROR,
+
+    GET_PROJECTLIST_SEARCH_OPTION_BEGIN,
+    GET_PROJECTLIST_SEARCH_OPTION_SUCCESS,
+    GET_PROJECTLIST_SEARCH_OPTION_ERROR,
 
 } from "./projectAction"
 
 
 const projectReducer = (state, action)=>{
+
+    if(action.type === HANDLE_ALERT){
+    return{
+      ...state,
+      showAlert: false,
+      alertMsg: [],
+      setColor: "",
+
+      newOnboardingRequestId: false,
+    }
+  }
+
+
     if(action.type === DISPLAY_ALL_PROJECT_DETAILS_BEGIN){
         return {
             ...state,
@@ -38,6 +79,39 @@ const projectReducer = (state, action)=>{
         return {
             ...state,
             isProjectListLoading:false 
+        }
+    }
+
+    if(action.type === DISPLAY_PROJECT_LIST_DETAILS_BEGIN){
+        return {
+            ...state,
+            isProjectTableListLoading: true,
+            // projectsViewSelection: "",
+            // projectsColumnList: [],
+            projectsTableDataList: [],
+            // projectsCount: 0,
+        }
+    }
+
+    if(action.type === DISPLAY_PROJECT_LIST_DETAILS_SUCCESS){
+      const {view,columns,data,count} = action.payload.data;
+
+      return{
+        ...state,
+        // projectsViewSelection: view,
+        // projectsColumnList: updatedColumns, 
+        projectsTableDataList: data,
+        // projectsCount: count,
+        isProjectTableListLoading: false 
+      }
+    }
+
+    if(action.type === DISPLAY_PROJECT_LIST_DETAILS_ERROR){
+        return {
+            ...state,
+            isProjectTableListLoading:false,
+            projectsTableDataList: [],
+            // projectsCount: 0,
         }
     }
 
@@ -75,60 +149,249 @@ const projectReducer = (state, action)=>{
   if(action.type === GET_PROJECTLIST_OPTION_BEGIN){
     return{
       ...state,
-      isProjectListLoading: true
+      isProjectFilterLoading: true
     }
   }
 
   if(action.type === GET_PROJECTLIST_OPTION){
     return{
       ...state,
-    //   isProjectListLoading: false,
-    //   projectFilterType: action.payload.type,
-    //   projectFilterPriorites: action.payload.priorities,
+      projectFilterTypeList: action.payload.type,
+      projectFilterPrioritesList: action.payload.priorities,
       projectProductsFilterList: action.payload.products,
-    //   projectFilterChannel: action.payload.channel,
-    //   projectFilterStatus: action.payload.status,
-      projectStatusFilterList: action.payload.roadmapStatuses,
+
+      projectStatusFilterList: action.payload.projectStatuses,
       projectFilterMilestone: action.payload.projectMilestones,
       projectFilterTags: action.payload.projectTags,
       channelTypeOptionList: action.payload.channelType,
-    //   createFormCountryListOption: action.payload.countryList,
-    //   createFormCarrierListOption: action.payload.carrierList,
+      projectRegionFilterList: action.payload.projectRegionList,
+      projectChannelFilterList: action.payload.projectChannelList,
+
       teamListOptions: action.payload.teamList,
       geoScopeListOptions: action.payload.geoScopeList,
+      cateogryListOptions: action.payload.categoryList,
+      messageListOptions: action.payload.messageTypeList,
       segmentListOptions: action.payload.segmentList,
-    //   createIntegrationTypeList: action.payload.integrationType,
-      // projectFilterMessageType: action.payload.messageType,
-      // projectFilterWeather: action.payload.weather 
+      carrierListOptions: action.payload.carrierList,
+      isProjectFilterLoading: false,
+      isProjectListLoading: false,
     }
   }
 
   if(action.type === GET_PROJECTLIST_OPTION_ERROR){
     return{
       ...state,
-      isProjectListLoading: false 
+      isProjectFilterLoading: false 
     }
   }
 
+  if(action.type === GET_PROJECT_STATUS_DETAILS_BEGIN){
+        return{
+          ...state,
+          isProjectStatusLoading: true,
+          productStatusDetails: [], 
+        }
+      }
+  if(action.type === GET_PROJECT_STATUS_DETAILS_SUCCESS){
+      return{
+        ...state,
+        productStatusDetails: action.payload.data,
+        projectsCount: action.payload.count,
+        isProjectStatusLoading: false,
+      }
+    }
+  if(action.type === GET_PROJECT_STATUS_DETAILS_ERROR){
+      return{
+        ...state,
+        productStatusDetails: [], 
+        isProjectStatusLoading: false,
+      }
+    }
+
     
-  if(ERR_NETWORK){
+  if(action.type === ERR_NETWORK){
       return{
         ...state,
         triggerPageNotFound: true 
      }
     }
-  if(ERR_NETWORK_SHOW){
+  if(action.type === ERR_NETWORK_SHOW){
       return{
         ...state,
         triggerPageNotFound: true 
       }
  }
-  if(ERR_NETWORK_CLEAR){
+  if( action.type === ERR_NETWORK_CLEAR){
       return{
         ...state,
         triggerPageNotFound: false 
       }
  }
+  if(action.type === DISPLAY_ALL_PROJECT_LIST_DETAILS_BEGIN){
+    return{
+      ...state,
+        isProjectListLoading: true,
+        projectsViewSelection: "",
+        projectsColumnList: [],
+        projectsTableDataList: [],
+    }
+  }
+  if(action.type === DISPLAY_ALL_PROJECT_LIST_DETAILS_SUCCESS){
+    const {view,columns,data,count} = action.payload.data;
+    const [firstCol, ...restColumns] = columns;
+        let updatedColumns = [];
+
+    // if (firstCol === "ID") {
+    //     updatedColumns = [...restColumns, "VIEW"];
+    // } else if (firstCol === "LEAD") {
+    //     updatedColumns = [firstCol, ...restColumns, "VIEW"];
+    // } else {
+        updatedColumns = [...columns, "VIEW"];
+    // } 
+      return{
+        ...state,
+        projectsViewSelection: view,
+        // projectsColumnList: [...restColumns,"VIEW"],
+        projectsColumnList: updatedColumns, 
+        projectsCount: count,
+        projectsTableDataList: data,
+        isProjectListLoading: false 
+      }
+    }
+
+  if(action.type === DISPLAY_ALL_PROJECT_LIST_DETAILS_ERROR){
+    return{
+      ...state,
+      projectsViewSelection: "",
+      projectsColumnList: [],
+      projectsTableDataList: [],
+      projectsCount: 0,
+      alertMsg: [action.payload.errorMsg],
+      setColor: "red",
+      showAlert:true,
+      isProjectListLoading: false,
+
+    }
+  }
+
+  if(action.type === DISPLAY_CUSTOM_COLUMNS_LIST_BEGIN){
+    return{
+      ...state,
+      isCustomColumnLoading: true
+
+    }
+}
+
+if(action.type === DISPLAY_CUSTOM_COLUMNS_LIST_SUCCESS){
+    return{
+      ...state,
+      customColumnListDetails: action.payload.data,
+      isCustomColumnLoading: false, 
+
+    }
+}
+
+if(action.type === DISPLAY_CUSTOM_COLUMNS_LIST_ERROR){
+    return{
+      ...state,
+      isCustomColumnLoading: false, 
+
+    }
+}
+
+if(action.type === UPDATE_CUSTOM_COLUMNS_LIST_BEGIN){
+    return{
+      ...state,
+      isUpdateCustomColumnLoading: true,
+
+    }
+}
+
+if(action.type === UPDATE_CUSTOM_COLUMNS_LIST_SUCCESS){
+    return{
+      ...state,
+      showAlert:true,
+      alertMsg: [action.payload.successMsg],
+      setColor: "green",
+      isUpdateCustomColumnLoading: false,
+    }
+}
+
+if(action.type === UPDATE_CUSTOM_COLUMNS_LIST_ERROR){
+    return{
+      ...state,
+       alertMsg: [action.payload.errorMsg],
+      setColor: "red",
+      showAlert:true,
+      isUpdateCustomColumnLoading: false,
+
+
+    }
+}
+
+  
+  if (action.type === HANDLE_FILTER_CHANGE) {
+    const key = Object.keys(action.payload);
+    let value = '';
+    if (action.payload[key].value) {
+      value = action.payload[key].value || "";
+    } else {
+      value = action.payload[key].length >= 1 && action.payload[key]?.map((id) => id.value).join(",") || action.payload[key].label;
+    }
+    //   const value = action.payload[key].value
+    return {
+      ...state,
+      projectListColumnQuery: {
+        ...state.projectListColumnQuery,
+        [key]: value,
+      },
+    };
+  }
+
+  if (action.type === HANDLE_FILTER_CHANGE_CLEAR) {
+      const key = Object.keys(action.payload)[0];
+      let queryList = { ...state.projectListColumnQuery };
+      const { [key]: removedKey, ...updatedObj } = queryList;
+
+    return {
+      ...state,
+      projectListColumnQuery: updatedObj,
+    };
+  }
+
+  if(action.type === HANDLE_INPUT_CHANGE){
+    const key=Object.keys(action.payload)  
+    return{
+      ...state,
+      projectListColumnQuery: {
+        ...state.projectListColumnQuery,
+        [key]: action.payload[key]
+      }
+    }
+  }
+
+  if(action.type === GET_PROJECTLIST_SEARCH_OPTION_BEGIN){
+      return{
+        ...state,
+      [`${action.payload.filterKey}Loading`]:true,
+      }
+  }
+
+  if(action.type === GET_PROJECTLIST_SEARCH_OPTION_SUCCESS){
+    return{
+      ...state,
+      [`${action.payload.filterKey}ListOption`]: action.payload.data?.map((e)=>({value:e.value,label:e.id})),
+      [`${action.payload.filterKey}Loading`]:false,
+    }
+  }
+
+  if(action.type === GET_PROJECTLIST_SEARCH_OPTION_ERROR){
+    return{
+      ...state,
+      [`${action.payload.filterKey}Loading`]:false,
+    }
+  }
+
 }
 
 

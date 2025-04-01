@@ -219,8 +219,9 @@ const getPeriodText = (filterString) => {
   if (month) {
     // If Month exists, return specific month range
     const date = new Date(year, month - 1);
+    const newDate = new Date()
     const monthName = date.toLocaleString("en-US", { month: "long" });
-    return `Period from 01 ${monthName} ${year} until 10 ${monthName} ${year}`;
+    return `Period from 01 ${monthName} ${year} until ${newDate.getDate()} ${monthName} ${year}`;
   } else {
     // If only Year exists, return full year range
     return `Period from 01 January ${year} until 31 December ${year}`;
@@ -732,7 +733,7 @@ function objectToQueryString(obj) {
         });
       setMonthSelectOption(filteredOptions[filteredOptions.length - 1]);
     }
-    setPeriodText(periodTexts)
+    setPeriodText(periodTexts);
   },[])
 
   if(triggerPageNotFound){

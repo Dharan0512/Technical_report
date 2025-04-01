@@ -1,6 +1,7 @@
 import React from "react";
 import Select from "react-select";
 import { Row, Col } from "react-bootstrap";
+import makeAnimated from "react-select/animated";
 
 /*
   - Used for onboarding filter in list onboarding page
@@ -17,8 +18,19 @@ const PartnerFilter = ({
   isDropdownIndicator = true,
   isDisabled = false,
   isLoading=false,
+  components,
 }) => {
+  const animatedComponents = makeAnimated();
 
+    const customComponentsOld = isDropdownIndicator
+    ? animatedComponents
+    : {
+        ...animatedComponents,
+        DropdownIndicator: () => null,
+        IndicatorSeparator: null,
+      };
+    const customComponents =
+    animatedComponents;
   const customStyles = {
     valueContainer: (provided) => ({
       ...provided,
@@ -58,8 +70,9 @@ const PartnerFilter = ({
             isMulti={isMulti}
             name={name}
             styles={customStyles}
-            // components={{ DropdownIndicator: () => null, IndicatorSeparator: null }}
-            components={isDropdownIndicator ? {} :{ DropdownIndicator: () => null, IndicatorSeparator: null }}
+            // // components={{ DropdownIndicator: () => null, IndicatorSeparator: null }}
+            // components={isDropdownIndicator ? {} :{ DropdownIndicator: () => null, IndicatorSeparator: null }, components}
+            components={customComponents}
             isDisabled={isDisabled}
             isLoading={isLoading}
           />

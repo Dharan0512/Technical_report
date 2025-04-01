@@ -1,0 +1,1253 @@
+import { IconDownload, IconEye, IconPlaylistAdd, IconSettings } from '@tabler/icons-react';
+import React,{useEffect, useRef, useState} from 'react'
+import { Button, OverlayTrigger, Spinner, Table, Tooltip } from 'react-bootstrap';
+import Select,{components} from 'react-select'
+import TableHeadSort from '../../Common/Tables/TableHeadSort';
+import { useProjectContext } from '../../../context/projectContext/projectContext';
+import { REDIRECTDOMAIN } from '../../../context/globalContext/redirectContext';
+import ShipLoader from '../../../assets/css/Loader/ShipLoader';
+import styled from 'styled-components';
+import CustomTabs from '../../Common/CustomTabs/CustomTabs';
+import { motion } from 'framer-motion';
+import CustomColumnModal from '../../Common/CustomDataTable/CustomColumnModal';
+import { toast } from 'react-toastify';
+import BrokenShipLoader from '../../../assets/css/Loader/BrokenShipLoader';
+import { handleLeads } from '../../Enrichment/utils';
+import { handleCarrierIcon, handleChannelIcon, handleCountryIcon, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon } from '../../Enrichment/utils/tableUI';
+import usePagination from "../../../CustomHooks/usePagination"
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCross, faSquare } from '@fortawesome/free-solid-svg-icons';
+import _ from 'lodash';
+import { useEnrichmentContext } from '../../../context/enrichmentContext/enrichmentContext';
+import axios from 'axios';
+import { saveAs } from 'file-saver';
+import { findListPageRole, getUserId } from '../../Common/utils/localStorage';
+import DateRangeMenu from '../../Common/Tables/DateRangeMenu';
+
+const AUTOCLOSE = 3000;
+const notifyError = (str) => { 
+ toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
+const notifySuccess = (str) => { 
+ toast.success(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
+
+
+const ProjectsListTable = () => {
+ const {projectsViewSelection,projectsColumnList,projectsTableDataList,
+        isProjectListLoading,
+        isProjectTableListLoading, //render -> filter search
+        isProjectFilterLoading,
+        projectListFilterOption,
+        projectFilterTypeList,
+      projectFilterPrioritesList,
+      projectProductsFilterList,
+
+      projectStatusFilterList,
+      projectFilterMilestone,
+      projectFilterTags,
+      channelTypeOptionList,
+      projectRegionFilterList,
+      cateogryListOptions,
+      messageListOptions,
+      projectChannelFilterList,
+      teamListOptions,
+      carrierListOptions,
+      geoScopeListOptions,
+      segmentListOptions,
+      getCustomColumnListDetails,
+      isUpdateCustomColumnLoading,
+      isCustomColumnLoading,
+      customColumnListDetails,
+
+      displayAllProjectListDetails,
+      updateCustomColumn,
+      showAlert,
+      setColor,
+      alertMsg,
+
+      projectListColumnQuery,
+
+      handleProjectListQueryChange,
+      getProjectListDetailsWithQuery,
+      projectsCount,
+      projectListSearchFilterOption,
+
+      idListOption,
+      idLoading,
+      titleLoading,
+      titleListOption,
+
+      leadListOption,
+      crmIdListOption,
+      crmIdLoading,
+
+      itRequestReferenceListOption,
+      itRequestReferenceLoading,
+      } = useProjectContext();
+      const {projectFilterPartner} = useEnrichmentContext();
+const [columnFilters, setColumnFilters] = useState([]);
+const [isCustomColumnModalOpen,setIsCustomColumnModal] = useState(false);
+const [activeTab, setActiveTab] = useState(null);
+const [currentSortColumn, setCurrentSortColumn] = useState(null);
+const [currentSortDirection, setCurrentSortDirection] = useState(null);
+const [isLoader, setIsLoading] = useState(false);
+const selectRef = useRef(null);
+const {ProjectSearchFilter} = useEnrichmentContext();
+const date = new Date();
+const formattedDate = `${date.getDate()}_${date.getMonth() + 1}_${date.getFullYear()}`;
+
+// pagination
+const [currentPage, setCurrentPage] = useState(1);
+const [range, setRange] = useState("0-24");
+const totalCount = projectsCount;
+const pageSize = 25;
+
+const paginationRange = usePagination({totalCount, pageSize, currentPage});
+
+// 18 filter options
+// 3 -> input field: lead,platform,partner,EDI/API Track
+// total 21 field
+// inputSearch api using debouceMethod
+const debouceProjectListSearchFilterOption = _.debounce(projectListSearchFilterOption,500);
+
+const debouceProjectSearchFilter = _.debounce((params,type)=>ProjectSearchFilter(params,type), 500);
+
+
+const typeFilterOptions = projectFilterTypeList?.map((type)=>{return{label:type.name,value:type.id}});
+const leadFilterOptions = leadListOption?.map((type)=>({label:type.value,value:type.label}));
+
+const priorityOptions = projectFilterPrioritesList?.map(p => ({
+  label: p.name,
+  value: p.id
+}));
+const productOptions = projectProductsFilterList?.map(p => ({
+  label: p.name,
+  value: p.id
+}));
+const channelOptions = projectChannelFilterList?.map(p => ({
+  label: p.name,
+  value: p.id
+}));
+
+const channelTypeOptions = channelTypeOptionList?.map(p=>({
+  value: p.id,
+  label: p.name
+}))
+
+const messageTypeOptions = messageListOptions?.map(e =>({
+  value: e.id,
+  label: e.name
+}))
+const regionOptions = projectRegionFilterList?.map(r => ({
+  label: r.name,
+  value: r.id
+}));
+
+const cateogryOptions = cateogryListOptions?.map(r => ({
+  label: r.name,
+  value: r.id
+}))
+const statusOptions = projectStatusFilterList?.map(s => ({
+  label: s.name,
+  value: s.id
+}));
+
+const milestoneOptions = projectFilterMilestone?.map(m => ({
+  label: m.name,
+  value: m.id
+}));
+
+const ProjectPartnerSuggestions = projectFilterPartner?.map((id) => {
+  return { value: id.name, label: id.name };
+});
+
+const projectTeamOptions = teamListOptions?.map(t => ({label: t.name,value:t.id}))
+
+const projectTagsOptions = projectFilterTags?.map(t => ({label: t.name, value: t.id}))
+
+const carriersOptions = carrierListOptions?.map(c => ({label: c.name,value:c.id}))
+
+const strategicOptions = [{label: "Y",value:"Y"},{label:"N",value:"N"}]
+
+
+
+const [openMenus, setOpenMenus] = useState({});
+
+const toggleMenu = (key, isOpen) => {
+  setOpenMenus((prev) => ({ ...prev, [key]: isOpen }));
+};
+
+
+  const [dropdownOpen,setDropdownOpen] = useState(false);
+  const inputRef = useRef(null);
+   const handleClickOutside = (e) => {
+    if (inputRef.current && !inputRef.current.contains(e.target)) {
+      setDropdownOpen(false); // Close dropdown if clicked outside
+    }
+  };
+const customInputField = (filter,handleOnChange) => {
+  const handleDateChange = (e) => {
+    setDropdownOpen(true);
+  }
+  return (
+    <>
+    <div style={{ position: 'relative', display: 'inline-block' }}>
+
+      {/* Input Field for the Custom Input */}
+      <input
+        type="input"
+        ref={inputRef}
+        value={`${projectListColumnQuery.fromDate ? projectListColumnQuery.fromDate : ""} ${projectListColumnQuery.toDate ? projectListColumnQuery.toDate : ""}`}
+        className="form-control-sm form-control form-inputbox"
+        onChange={handleDateChange} // Trigger handleDateChange when the value changes
+        placeholder="select range"
+        onFocus={() => setDropdownOpen(true)} // Open dropdown on focus
+        style={{ width: '120px' }} // Set width as needed
+      />
+    </div>
+
+{dropdownOpen && (
+      <DateRangeMenu
+       style={{
+            position: 'absolute',
+            top: '100%', // Position it below the input field
+            left: '0',
+            zIndex: 10, // Ensure it stays on top
+        backgroundColor: "#fff",
+        width: "180px",
+        padding: "12px",
+        borderRadius: "8px",
+        boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.1)",
+        border: "1px solid #ddd",
+          }}
+          props={handleOnChange}
+          fromDateValue={projectListColumnQuery.fromDate}
+          toDateValue={projectListColumnQuery.toDate}
+      />
+    )}
+    </>
+  )
+}
+  useEffect(() => {
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const HandleViewIcon = ()=>{
+      <>
+      <FontAwesomeIcon icon={faCross} color={"red"}/>
+      </>
+  }
+
+const columnFiltersConfig = [
+  { key: "id",filterKey:"projectId", label: "Id", options: idListOption, isSearchable: true, isMulti: false, inputSearch: true, handleUI: (e)=>e,isLoading:idLoading },
+  { key: "projectLead",filterKey:"lead", label: "Lead", options: leadFilterOptions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>handleLeads([e]),isLoading: false },
+  { key: "crmId",filterKey:"crmId", label: "CRM Id", options: crmIdListOption, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>e,isLoading: crmIdLoading },
+  { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>e, isLoading: titleLoading },
+  { key: "projectTypeId",filterKey:"type", label: "Type", options: typeFilterOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>handleTypeIcon(e) },
+  { key: "priorityId",filterKey:"priority", label: "Priority", options: priorityOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>handlePriorityIcon(e)},
+  { key: "productId",filterKey:"product", label: "Product", options: productOptions, isSearchable: true, isMulti: true, inputSearch: false, 
+    handleUI: (e,color) => (
+    <span>
+      <FontAwesomeIcon icon={faSquare} color={color}
+      style={{
+        width: "10px",
+        height: "10px",
+        marginRight: "5px",
+        verticalAlign: "middle",
+        display: "inline-block",
+      }}
+       />
+      &nbsp;{e}
+    </span>
+  )
+   },
+  { key: "channelId",filterKey:"channel", label: "Channel", options: channelOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>handleChannelIcon(e)},
+  { key: "channelTypeId",filterKey:"channelType", label: "Channel Type", options: channelTypeOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e },
+  { key: "messageTypeId",filterKey:"messageType", label: "Format", options: messageTypeOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e },
+  { key: "platformId",filterKey:"platform", label: "Platform", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>e },
+  { key: "partnerId",filterKey:"partner", label: "Partner", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>e},
+  { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e},
+  {key: "segmentId",filterKey:"Segment",label:"Segment",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  (e)=>e},
+  { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e})},
+
+  { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e) },
+  { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e },
+
+  {key: "itRequestReference",filterKey:"Track",label:"EDI/API Track",options:itRequestReferenceListOption,isSearchable:true,isMulti:false,inputSearch:true, handleUI:  (e)=> e, isLoading: itRequestReferenceLoading },
+
+  { key: "statusId",filterKey:"status", label: "Status", options: statusOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleStatus(e) },
+  { key: "milestoneId",filterKey:"milestoneIds", label: "Milestone", options: milestoneOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e },
+  {key: "strategicAccount",filterKey:"StrategicAccount",label:"STRATEGIC ACCOUNT",options:strategicOptions,isSearchable:true,isMulti:false,inputSearch:false, handleUI:  (e)=>e},
+  {key: "teamId",filterKey:"team",label:"Team",options:projectTeamOptions,isSearchable:true,isMulti:false,inputSearch:false, handleUI:  (e)=>e,defaultValue:()=>{
+    const getValueLabelById = (id) => {
+      const result = teamListOptions.find(item => item.id === id);
+      return result ? { value: result.id, label: result.name } : null;
+    };
+    return getValueLabelById(projectListColumnQuery?.team || findListPageRole())
+  }},
+
+
+  // {key: "weather",filterKey:"weather",label:"Weather",options:projectTeamOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e},
+  { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, handleUI: "", inputSearch: false, type: "date",handleUI:  (e)=>e },
+  {key: "view",filterKey:"view",label:"",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  ()=>  <HandleViewIcon/>},
+];
+
+const customStylesOld = {
+    container: (provided) => ({
+    ...provided,
+     minHeight: '30px',
+    height: '30px',
+    fontSize: '12px',
+    minWidth: '100px',
+    maxWidth: '100%', // Ensure it doesn't exceed column width
+    width: '100%', // Constrain to fit column
+  }),
+   valueContainer: (provided) => ({
+    ...provided,
+    height: '30px',
+    padding: '0 6px',
+    overflow: 'hidden', // Prevent text overflow
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap'
+  }),
+  control: (provided, state) => ({
+    ...provided,
+    minHeight: "30px", // Optional: adjust height
+    borderColor: state.isFocused ? "#90b5e2" : provided.borderColor,
+    outline: state.isFocused ? "0" : provided.outline,
+    boxShadow: state.isFocused
+      ? "0 0 transparent, 0 0 0 0.25rem rgba(32, 107, 196, 0.25)"
+      : provided.boxShadow,
+  }),
+  multiValue: (provided) => ({
+    ...provided,
+    backgroundColor: "#e6f0fa",  // Light background for selected items
+    maxWidth: "100px",           // Limit width of each selected item
+    padding: "2px 4px",
+  }),
+  multiValueLabel: (provided) => ({
+    ...provided,
+    fontSize: "10px",            // Smaller text
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",    // Truncate text
+    maxWidth: "70px",            // Limit visible text
+    color: "#04246a",            // Custom color if needed
+  }),
+  multiValueRemove: (provided) => ({
+    ...provided,
+    fontSize: "10px",
+    padding: "0 4px",
+  }),
+  menu: (provided) => ({
+    ...provided,
+    maxHeight: "300px",
+    overflowY: "auto",
+    width: "auto",
+    minWidth: "100%",
+    scrollbarWidth: "none",
+    msOverflowStyle: "none",
+  }),
+  menuList: (provided) => ({
+    ...provided,
+    '::-webkit-scrollbar': {
+      display: 'none',
+    },
+  }),
+  dropdownIndicator: () => ({
+    display: "none",
+  }),
+  indicatorSeparator: () => ({
+    display: "none",
+  }),
+};
+
+
+const customStyles = {
+  container: (provided) => ({
+    ...provided,
+    minHeight: '30px',
+    height: '30px',
+    fontSize: '12px',
+    maxWidth: '100%',
+    width: '100%',
+  }),
+  valueContainer: (provided, state) => ({
+    ...provided,
+    height: '30px',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    display: 'flex',
+    alignItems: 'center',
+  }),
+  placeholder: (provided, state) => ({
+    ...provided,
+    color: '#6c757d',
+    fontSize: '12px',
+    margin: '0',
+    padding: '0',
+    display: state.isFocused ? 'none' : 'block',
+  }),
+  input: (provided) => ({
+    ...provided,
+    margin: '0',
+    padding: '0',
+    color: '#04246a',
+    fontSize: '12px',
+    position: 'relative',
+    left: '0',
+    top: '0',
+    transform: 'none',
+    display: 'flex',
+  }),
+  control: (provided, state) => ({
+    ...provided,
+    minHeight: "30px",
+    borderColor: state.isFocused ? "#90b5e2" : provided.borderColor,
+    outline: state.isFocused ? "0" : provided.outline,
+    boxShadow: state.isFocused
+      ? "0 0 transparent, 0 0 0 0.25rem rgba(32, 107, 196, 0.25)"
+      : provided.boxShadow,
+  }),
+  option: (provided, state) => ({
+    ...provided,
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    backgroundColor: state.isSelected ? "#e6f0fa" : provided.backgroundColor,
+    color: state.isSelected ? "#04246a" : provided.color,
+    fontWeight: state.isSelected ? "600" : "normal",
+    padding: "8px 12px",
+    cursor: "pointer",
+    '&:hover': {
+      backgroundColor: '#f0f8ff',
+    }
+  }),
+  multiValue: () => ({
+    display: 'none',
+  }),
+  multiValueLabel: () => ({
+    display: 'none',
+  }),
+  multiValueRemove: () => ({
+    display: 'none',
+  }),
+  singleValue: (provided, state) => {
+    const { isMulti, getValue } = state.selectProps;
+    if (isMulti) {
+      const selectedCount = getValue().length;
+      return {
+        ...provided,
+        color: '#04246a',
+        fontSize: '12px',
+        margin: '0',
+        padding: '0',
+        position: 'relative',
+        transform: 'none',
+        display: selectedCount > 0 ? 'block' : 'none',
+      };
+    }
+    return {
+      ...provided,
+      color: '#04246a',
+      fontSize: '12px',
+      margin: '0',
+      padding: '0',
+      position: 'relative',
+      transform: 'none',
+    };
+  },
+  menu: (provided) => ({
+    ...provided,
+    maxHeight: "300px",
+    overflowY: "auto",
+    width: "auto",
+    minWidth: "140px",
+    maxWidth: "400px",
+    zIndex: 10,
+    whiteSpace: 'nowrap'
+  }),
+  menuList: (provided) => ({
+    ...provided,
+    '::-webkit-scrollbar': {
+      width: '4px',
+    },
+    '::-webkit-scrollbar-track': {
+      background: '#f1f1f1',
+    },
+    '::-webkit-scrollbar-thumb': {
+      background: '#888',
+    },
+  }),
+  dropdownIndicator: () => ({
+    display: "none",
+  }),
+  indicatorSeparator: () => ({
+    display: "none",
+  }),
+};
+
+const CustomMultiValueDisplay = (props) => {
+  const { getValue, selectProps } = props;
+  const selectedValues = getValue();
+  const count = selectedValues.length;
+
+  return selectProps.isMulti && count > 0 ? (
+    <div style={{ fontSize: '12px', color: '#04246a', padding: '0 50px' }}>
+      {count} {count === 1 ? 'item' : 'items'} selected
+    </div>
+  ) : (
+    <components.SingleValue {...props} />
+  );
+};
+
+const CustomValueContainer = (props) => {
+  const { children, getValue, selectProps } = props;
+  const selectedValues = getValue();
+  const count = selectedValues.length;
+
+  return (
+    <components.ValueContainer {...props}>
+      {/* Always include children to preserve the search input */}
+      {/* {children} */}
+
+      {/* Show count only if multi-select and has selected values */}
+      {selectProps.isMulti && count > 0 ? (
+        <div
+          style={{
+            fontSize: "12px",
+            color: "#04246a",
+            padding: "0 8px",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            width: "100%",
+          }}
+        >
+          {count === 1 ? selectedValues[0]?.label : count + " options"} selected
+        </div>
+      ):(
+        <components.ValueContainer {...props}>
+          {children}
+        </components.ValueContainer>
+      )}
+    </components.ValueContainer>
+  );
+};
+
+
+const CustomValueContainers = (props) => {
+  const { children, getValue, selectProps } = props;
+  const selectedValues = getValue();
+  const count = selectedValues.length;
+
+  if (!selectProps.isMulti) {
+    // Ensure single select still displays the input field properly
+    return (
+      <components.ValueContainer {...props}>
+        {children}
+      </components.ValueContainer>
+    );
+  }
+
+  return (
+    <components.ValueContainer {...props}>
+      {/* Ensure that search input is not blocked */}
+      {selectProps.isSearchable && children[0]}
+
+      {count > 0 ? (
+        <div
+          style={{
+            fontSize: "12px",
+            color: "#04246a",
+            padding: "0 8px",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            width: "100%",
+          }}
+        >
+          {count === 1 ? selectedValues[0]?.label : count + " options"} selected
+        </div>
+      ) : (
+        children
+      )}
+    </components.ValueContainer>
+  );
+};
+
+
+// Custom option component to show selected items in the dropdown
+const CustomOption = ({ children, isSelected, ...props }) => {
+  return (
+     <components.Option {...props}>
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between',
+        alignItems: 'center'
+      }}>
+        <span >
+        {children}
+        </span>
+        {isSelected && <span>✓</span>}
+      </div>
+    </components.Option>
+  );
+};
+
+const Menu = props => {
+  return (
+    <components.Menu {...props}>
+      {props.children}
+    </components.Menu>
+  );
+};
+
+  const handleSearchableInput = (inputValue, filterKey) => {
+    if(inputValue?.length === 1 && filterKey === "projectLead"){
+       debouceProjectListSearchFilterOption({
+          inputValue,
+          filterKey:"lead"
+        })
+        return;
+    }
+    if(inputValue?.length >= 3){
+      if(filterKey === "platformId" || filterKey === "partnerId"){
+        // debouceProjectSearchFilter({inputValue,filterKey})
+        const modifiedKey = filterKey.replace(/Id$/, ""); 
+        const finalKey = modifiedKey.charAt(0).toUpperCase() + modifiedKey.slice(1);
+        // debouceProjectSearchFilter(inputValue,finalKey)
+        debouceProjectSearchFilter(inputValue,"PartnerWithOutCode")
+      }else{
+        debouceProjectListSearchFilterOption({
+          inputValue,
+          filterKey: filterKey==="itRequestReference"?"Track":filterKey
+        })
+      }
+    }
+};
+
+const handleOnChange = (value, action, filterKey) => {
+  handleProjectListQueryChange(action, value);
+  
+  // Close the menu after selection
+  if (filterKey !== "updatedAt") {
+    toggleMenu(filterKey, false);
+  }
+};
+
+
+const handleColumnSort = (column,direction) => {
+  if(column === "VIEW"){
+    setCurrentSortColumn(null)
+    setCurrentSortDirection(null)
+    getProjectListDetailsWithQuery({sort:null, sortBy:null,...projectListColumnQuery});
+    return;
+  }
+    if (currentSortColumn === column) {
+      // Toggle direction
+      setCurrentSortDirection((prevDirection) =>
+        prevDirection === "asc" ? "desc" : "asc",
+      );
+    } else {
+      // New column, default to ascending
+      setCurrentSortColumn(column);
+      setCurrentSortDirection("asc");
+    }
+    getProjectListDetailsWithQuery({sort:column, sortBy:currentSortDirection === "asc"?"desc":"asc",...projectListColumnQuery});
+  };
+
+
+const handleCustomColumn = (e)=>{
+    setIsCustomColumnModal(true);
+}
+
+const ShipLoaderComponent = ()=>{
+  return(
+    <>
+    <tbody>
+    <tr>
+      <td colSpan={projectsColumnList?.length} className="p-0">
+        <div className="d-flex justify-content-center align-items-center w-100"  style={{
+            height: "80vh",           // Adjust height as needed
+            backgroundColor: "#f8f9fa", // Light gray background (Bootstrap's bg-light)
+            pointerEvents: "none",     // Disable hover interactions
+          }}>
+          <ShipLoader />
+        </div>
+      </td>
+    </tr>
+  </tbody>
+    </>
+  )
+}
+const BrokenShipLoaderComponent = ()=>{
+  return(
+    <>
+    <tr>
+      <td colSpan={projectsColumnList?.length} className="p-0">
+        <div className="d-flex justify-content-center align-items-center w-100"  style={{
+            height: "80vh",           // Adjust height as needed
+            backgroundColor: "#f8f9fa", // Light gray background (Bootstrap's bg-light)
+            pointerEvents: "none",     // Disable hover interactions
+          }}>
+          <BrokenShipLoader />
+        </div>
+      </td>
+    </tr>
+    </>
+  )
+}
+
+
+
+  const fetchDataFromApi = async ({ rangeValue }) => {
+    // Replace this with your API endpoint for fetching Gantt chart data
+    getProjectListDetailsWithQuery({...projectListColumnQuery}, rangeValue)
+  };
+
+  const handleTabSelect = (e)=>{
+  const id = e.target.id 
+  if(id === "1" && activeTab !== "1"){
+    // call as customView: default
+    setCurrentSortColumn(null)
+    setCurrentSortDirection(null)
+    setActiveTab("1")
+    displayAllProjectListDetails({currentView:"Default",lead:projectListColumnQuery?.lead,team:projectListColumnQuery?.team})
+  }else if(id === "2" && activeTab !== "2"){
+    // call as customView: custom 
+    setActiveTab("2")
+
+    displayAllProjectListDetails({currentView: "Custom",lead:projectListColumnQuery?.lead,team:projectListColumnQuery?.team})
+  }
+  }
+
+  const handlePageControlClick = (e) => {
+    const switcher = e.target.className;
+    let newPage = currentPage;
+
+    if (switcher.indexOf("previousPage") > -1) {
+      newPage = currentPage - 1;
+    } else {
+      newPage = currentPage + 1;
+    }
+
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = (newPage - 1) * 25;
+      upperBound = newPage * 25 - 1;
+    }
+
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    fetchDataFromApi({ rangeValue: rangeStr });
+  };
+  const handlePageClick = (e) => {
+    const pageValue = parseInt(e.target.value);
+    if (!isNaN(pageValue)) {
+      let lowerBound;
+      let upperBound;
+      if (pageValue) {
+        lowerBound = (pageValue - 1) * 25;
+        upperBound = pageValue * 25 - 1;
+      }
+
+      let rangeStr = `${lowerBound}-${upperBound}`;
+      setRange(rangeStr);
+
+      setCurrentPage(pageValue);
+      fetchDataFromApi({ rangeValue: rangeStr });
+    }
+  };
+  const handleGoToFirstPage = ()=>{
+    setCurrentPage(1)
+    setRange("0-24")
+    fetchDataFromApi({ rangeValue: "0-24" });
+  }
+
+  const handleGoToLastPage = ()=>{
+    let newPage = Math.ceil(totalCount/pageSize); 
+    let lastCountValue = ((newPage * 25) - 1) >= totalCount? totalCount :  ((newPage * 25) - 1);
+
+    let lowerBound;
+    let upperBound;
+    if (newPage) {
+      lowerBound = (newPage - 1) * 25 ;
+      upperBound = lastCountValue;
+    }
+
+    let rangeStr = `${lowerBound}-${upperBound}`;
+    setRange(rangeStr);
+
+    setCurrentPage(newPage);
+    fetchDataFromApi({ rangeValue: rangeStr });
+  }
+
+  const handleGenerateExcell = async ()=>{
+    if(!isLoader){
+      try {
+        // setValidated(false)
+        setIsLoading(true)
+        const response = await axios.get(
+          `${process.env.REACT_APP_API_URL}api/projects/list/export`,
+          {
+            responseType: "blob", // Ensure response is treated as a blob
+            params: {userId:getUserId(),...projectListColumnQuery},
+            crossdomain: true,
+          }
+        );
+        const blob = new Blob([response.data], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        saveAs(
+          blob,
+          `projects_list_${formattedDate}.xlsx`
+        );
+        // setIsLoading(false)
+        setIsLoading(false)
+        
+        // setIsFileDownload(false)
+      } catch (error) {
+        notifyError(error.response.data,"red")
+        console.error("Error downloading Excel file:", error);
+        // Assuming error.response.data is a blob
+        const reader = new FileReader();
+        reader.onload = function () {
+          const text = reader.result; // This will be the blob data as a string
+
+          const jsonError = JSON.parse(text);
+          notifySuccess(jsonError.errors[0], "red");
+        };
+        reader.readAsText(error.response.data);
+        setIsLoading(false)
+      }
+    }else{
+      notifyError("Please wait for the previous request to complete","red")
+    }
+  }
+
+  const renderTooltip = (props) => (
+  <Tooltip id="button-tooltip" {...props}>
+    Download first 1000 records from the table
+  </Tooltip>
+);
+
+
+  useEffect(() => {
+  // After Promise.all, you already have the filter lists
+  const normalizedApiColumns = projectsColumnList.map(col => col.toUpperCase());
+
+// Filter config that matches API columns
+  const filteredColumnFiltersConfig = columnFiltersConfig.filter(filter => 
+    normalizedApiColumns.includes(filter.label.toUpperCase()),
+  );
+
+  setColumnFilters(filteredColumnFiltersConfig);
+  setActiveTab(projectsViewSelection === "Custom"?"2":"1")
+}, [
+  projectsColumnList,
+]);
+
+
+// useEffect(() => {
+//   const handleClickOutside = (event) => {
+//     //  if (selectRef.current && !selectRef.current.contains(event.target)) {
+//     //     selectRef.current.onClose(); // Close menu when clicking outside
+//     //   }
+//   };
+//   document.addEventListener("mousedown", handleClickOutside);
+//   return () => document.removeEventListener("mousedown", handleClickOutside);
+// }, []);
+
+// close customModal if succeed
+useEffect(()=>{
+  if(setColor==="green"){
+    notifySuccess(alertMsg[0])
+    // api call
+    displayAllProjectListDetails({currentView: "Custom"})
+    setIsCustomColumnModal(false)
+  }
+  if(setColor === "red"){
+    notifyError(alertMsg[0])
+  }
+},[showAlert])
+
+ useEffect(()=>{
+    getProjectListDetailsWithQuery(projectListColumnQuery);
+    if(projectListColumnQuery?.team){
+      const teamFilter = columnFilters.find(filter => filter.key === "teamId");
+      if(teamFilter){
+        teamFilter.defaultValue = teamFilter.options.find(option => option.value === projectListColumnQuery?.team);
+      }
+    } 
+    // displayAllProjectListDetails(projectListColumnQuery);
+  },[projectListColumnQuery])
+
+  useEffect(()=>{
+    setColumnFilters(prevConfig => prevConfig.map(filter =>{
+       if (filter.key === "id") {
+        return { ...filter, options: idListOption,isLoading: idLoading }; // Update 'id' options
+      }
+      if(filter.key === "projectLead"){
+        return { ...filter, options: leadFilterOptions,isLoading: false }; // Update 'id' options
+      }
+       if (filter.key === "crmid") {
+        return { ...filter, options: crmIdListOption }; // Update 'crmid' options
+      }
+      if (filter.key === "title") {
+        return { ...filter, options: titleListOption }; // Update 'title' options
+      }
+      if(filter.key === 'itRequestReferenceListOption'){ // update EDI/API Track
+        return {...filter, options: itRequestReferenceListOption}
+      }
+      if(filter.key === "partnerId" || filter.key === "platformId")
+      
+        return {...filter, options: ProjectPartnerSuggestions}
+      return filter;
+    }))
+  },[idListOption,titleListOption,crmIdListOption,projectFilterPartner,isProjectFilterLoading,leadListOption])
+
+useEffect(()=>{
+    return()=>{
+      debouceProjectSearchFilter.cancel();
+    }
+},[])
+useEffect(()=>{
+    return()=>{
+      debouceProjectListSearchFilterOption.cancel();
+    }
+},[])
+
+  return (
+    <>
+    {isCustomColumnModalOpen && 
+    <CustomColumnModal 
+      onClose={()=>setIsCustomColumnModal(false)} 
+      isLoading={isCustomColumnLoading}
+      customColumnData={customColumnListDetails}
+      defaultCustomColumnData={[]}
+      customColumnAPI={getCustomColumnListDetails}
+      isUpdateConfirmLoading={isUpdateCustomColumnLoading}
+      updateCustomColumnAPI={updateCustomColumn}
+      />
+    }
+      <div className="d-flex filtertable justify-content-between align-items-center mt-2 flex-wrap">
+  {/* Left - New Project Request */}
+  <div className="filter-btn mt-1">
+    <Button variant="danger">
+      <IconPlaylistAdd size={22} /> &nbsp; New Project Request
+    </Button>
+  </div>
+
+  {/* Right - Tabs + Columns + Export */}
+  <div className="d-flex align-items-center gap-5 mt-1 flex-wrap">
+    <div>
+      <CustomTabs tab1="DEFAULT" tab2="CUSTOM" activeTab={activeTab} handleTabSelect={handleTabSelect}
+      isDisabled={isProjectListLoading}
+      />
+    </div>
+    <div>
+      <Button variant="outline"
+      onClick={handleCustomColumn}
+      >
+        <IconSettings size={22} /> &nbsp; COLUMNS
+      </Button>
+    </div>
+    <div>
+    <Button variant="outline" className="rounded-circle px-2 d-flex align-items-center justify-content-center" onClick={handleGenerateExcell}
+    style={{ width: "40px", height: "40px" }}
+    // disabled={isLoader}
+    >
+      <OverlayTrigger placement="top" overlay={renderTooltip}>
+         <span style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+
+        {isLoader?(
+          <Spinner animation="border" variant="outline" size="sm"/>
+        ):(
+          <IconDownload size={22} />
+        )}
+         </span>
+      </OverlayTrigger>
+      </Button>
+    </div>
+  </div>
+</div>
+
+    <div className=''>
+      <TableContainer>
+      <ResponsiveTable
+       id="enrichTable"
+        role="grid"
+        aria-describedby="ProjectsTable_info"
+        cellPadding={0}
+        cellSpacing={0}
+        className="table card-table table-vcenter table-hover table-responsive"
+        border={0}
+    >
+        {isProjectListLoading || isProjectFilterLoading ? (
+            <ShipLoaderComponent/>
+        ):(
+            <>
+    <TableHeadSort props={projectsColumnList} tableType="Projects List Page" sortColumn={currentSortColumn} sortDirection={currentSortDirection} handleSortClick={handleColumnSort}>
+      {(!isProjectListLoading && !isProjectFilterLoading) && (
+    <motion.tr
+      initial={{ opacity: 0, y: -10}}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+    >
+    {columnFilters.map((filter, idx) => (
+      <th key={idx}
+      >
+        {/* <Select
+          ref={selectRef}
+          options={filter.options}
+          onChange={(value,action)=>handleOnChange(value,action,filter?.key)}
+          onInputChange={
+            filter.inputSearch
+              ? (inputValue) => handleSearchableInput(inputValue, filter.key)
+              : undefined
+          }
+          placeholder={`${filter.inputSearch ? "Search " : "Select"}`}
+          styles={customStyles}
+          components={{ 
+            DropdownIndicator: () => null, 
+            IndicatorSeparator: () => null,
+            // SingleValue: CustomMultiValueDisplay,
+            ...(filter.key === "updatedAt" ? { Menu: (props) => <DateRangeMenu {...props} selectProps={{ ...props.selectProps, toggleMenu: setIsMenuOpen }} />} : {}),
+
+            // ValueContainer: CustomValueContainer,
+            // Option: CustomOption,
+          }}
+          isClearable
+          isMulti={filter.isMulti}
+          isSearchable={filter.isSearchable}
+          // isDisabled={filter?.inputSearch ? "" : filter.options}
+          // isDisabled={filter?.inputSearch === false ||  filter.options}
+          // menuIsOpen={filter.key === "updatedAt" ? true : undefined}
+          hideSelectedOptions={false}
+          closeMenuOnSelect={false}
+          blurInputOnSelect={false}
+          menuPortalTarget={document.body}
+          name={filter?.filterKey}
+          isLoading={filter?.isLoading}
+          loadingMessage={()=>{
+            return <div className="d-flex justify-content-center align-items-center">Loading...</div>
+          }}
+          defaultValue={filter?.defaultValue}
+      menuIsOpen={menuIsOpen}
+      onMenuOpen={() => setIsMenuOpen(true)}
+      onMenuClose={() => setIsMenuOpen(false)}
+        /> */}
+        {filter.key === "updatedAt" ? (
+          customInputField(filter,handleOnChange)
+        ) : filter.key === "view" ? (
+          <>
+          {filter.handleUI()}
+          </>
+        ): filter.key === "teamId" ? (
+          <Select
+          options={filter.options || []}
+          onChange={(value, action) => handleOnChange(value, action, filter?.key)}
+          placeholder={`${filter.inputSearch ? "Search " : "Select"}`}
+          styles={customStyles}
+          components={{
+            DropdownIndicator: () => null,
+            IndicatorSeparator: () => null,
+          }}
+          isClearable
+          isMulti={filter.isMulti}
+          isSearchable={true||filter.isSearchable}
+          hideSelectedOptions={false}
+          closeMenuOnSelect={true}
+          // blurInputOnSelect={true}
+          menuPortalTarget={document.body}
+          name={filter?.filterKey}
+          isLoading={filter?.isLoading || false}
+          value={projectTeamOptions.find(option => option.value === projectListColumnQuery?.team)}
+          menuIsOpen={openMenus[filter.key] || false}
+          onMenuOpen={() => toggleMenu(filter.key, true)}
+          onMenuClose={() => toggleMenu(filter.key, false)}
+          menuShouldBlockScroll={true}
+          menuPosition="fixed"
+          isDisabled={!projectListColumnQuery.view && (projectListColumnQuery?.team)}
+          />
+        ) :(
+      <Select
+      ref={selectRef}
+      options={filter.options || []}
+      onChange={(value, action) => handleOnChange(value, action, filter?.key)}
+      onInputChange={
+        filter.inputSearch
+          ? (inputValue) => handleSearchableInput(inputValue, filter.key)
+          : undefined
+      }
+      placeholder={`${filter.inputSearch ? "Search " : "Select"}`}
+      styles={customStyles}
+      components={{
+        DropdownIndicator: () => null,
+        IndicatorSeparator: () => null,
+        ...(filter.isMulti ? {ValueContainer: CustomValueContainer}:{}),
+        LoadingMessage: () => (
+      <div className="d-flex justify-content-center align-items-center">
+        Loading...
+      </div>
+    ),
+      }}
+      isClearable
+      isMulti={filter.isMulti}
+      isSearchable={true||filter.isSearchable}
+      hideSelectedOptions={false}
+      closeMenuOnSelect={true}
+      // blurInputOnSelect={true}
+      menuPortalTarget={document.body}
+      name={filter?.filterKey === "updatedAt" ? "fromDate" : filter?.filterKey}
+      isLoading={filter?.isLoading || false}
+      defaultValue={filter?.defaultValue}
+      menuIsOpen={openMenus[filter.key] || false}
+      onMenuOpen={() => toggleMenu(filter.key, true)}
+      onMenuClose={() => toggleMenu(filter.key, false)}
+      menuShouldBlockScroll={true}
+      menuPosition="fixed"
+      menuPlacement="auto"
+      isDisabled={filter?.key === "teamId" && projectListColumnQuery?.team}
+    />
+      )}
+      </th>
+    ))}
+    <th/> {/* View icon column */}
+        </motion.tr>
+      )}
+        </TableHeadSort>
+        {isProjectTableListLoading ? (
+            <ShipLoaderComponent/>
+        ):(
+      <tbody>
+        {!isProjectListLoading && projectsTableDataList?.length < 1 ? 
+        (
+          <BrokenShipLoaderComponent/>
+        )
+        :projectsTableDataList.map((item, idx) => (
+          <tr key={idx}>
+            {columnFilters?.map((column,colIdx)=>(
+              <td key={colIdx} className='text-center border-end'>
+                {column.handleUI(item[column.key],item?.productColor) || "-"}
+              </td>
+            ))}
+             <td
+                className="text-center border-end"
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                title="view page"
+                style={{ position:'relative' }}
+            >
+                <div className="d-inline-start">
+                <a href={`http://${REDIRECTDOMAIN}/projects/show/${item.id}`} rel="noopener noreferrer" >
+                <IconEye className="icon-eye mx-1" style={{zIndex:0,
+                position:"sticky",
+                top:"13px",
+                 }} />
+                </a>
+                </div>
+             </td> 
+          </tr>
+        ))}
+      </tbody>
+        )}
+    </>
+        )}
+      </ResponsiveTable>
+      </TableContainer>
+                  {/* pagination */}
+       <div className="d-flex  justify-content-between pagination-ui">
+            <div className="mt-3" style={{ alignSelf: "flex-end" }}>{`Showing ${
+              currentPage === 1
+                ? projectsTableDataList.length === 0
+                  ? 0
+                  : currentPage
+                : (currentPage - 1) * 25 + 1
+            } to ${
+              currentPage * 25 - 1 >= totalCount ? totalCount : currentPage * 25
+            } of ${totalCount} Entries`}</div>
+
+            <div className="pagination-container">
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage previousPage"
+                  onClick={handleGoToFirstPage}
+                  disabled={currentPage === 1}
+                  title="Go to the first page"
+                >
+                  {"|<<"}
+                </button>
+              </div>
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage previousPage"
+                  onClick={handlePageControlClick}
+                  disabled={currentPage === 1}
+                >
+                  {"<<"}
+                </button>
+              </div>
+              <div className="pagination-pages">
+                {paginationRange.map((page, index) => (
+                  <input
+                    key={index}
+                    type="button"
+                    value={page}
+                    className={`pagination-button pageNumber ${
+                      page === currentPage ? "active" : ""
+                    }`}
+                    onClick={(e) => handlePageClick(e)}
+                  />
+                ))}
+              </div>
+              <div>
+
+              <button
+                className="pagination-button switchPage nextPage"
+                onClick={handlePageControlClick}
+                // disabled={paginationRange.lastIndexOf(currentPage) === 4}
+                disabled={paginationRange[paginationRange.length - 1] === currentPage}
+              >
+                {">>"}
+              </button>
+            </div>
+              <div className="pagination-controls">
+                <button
+                  className="pagination-button switchPage nextPage"
+                  onClick={handleGoToLastPage}
+                  disabled={paginationRange[paginationRange.length - 1] === currentPage}
+                  title="Go to the last page"
+                >
+                  {">>|"}
+                </button>
+              </div>
+              </div>
+       </div>
+   </div>
+    </>
+  )
+}
+
+// Create a styled container to constrain the table
+const TableContainer = styled.div`
+  width: 100%;
+  // overflow-x: auto;
+  position: relative;
+`;
+
+const ResponsiveTable = styled(Table)`
+  width: 100%;
+  min-width: 800px; // Set a minimum width for the table
+  table-layout: fixed; // This helps with consistent column widths
+`;
+export default ProjectsListTable

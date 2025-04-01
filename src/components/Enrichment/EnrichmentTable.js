@@ -11,6 +11,7 @@ import { Link,useLocation } from "react-router-dom";
 import { handleLeads, handleStatus } from "./utils";
 import { useAuthValidator } from "../../utils/validators";
 import TableHead from "../Common/Tables/TableHead";
+import CustomTable from "../Common/Tables/CustomTable";
 
 const EnrichmentTable = () => {
   const location = useLocation();
@@ -266,8 +267,8 @@ const EnrichmentTable = () => {
         </div>
       </div>
       <div className="row">
-        <div className="col-sm-12" style={{overflow:"hidden"}}>
-          <Table
+        <div className="col-sm-12">
+          {/* <Table
             // id="enrichTable"
             className="table card-table table-vcenter table-hover "
             role="grid"
@@ -280,7 +281,9 @@ const EnrichmentTable = () => {
               borderCollapse: "collapse",
               borderSpacing: 0,
             }}
-          >
+          > */}
+            <CustomTable id="enrichTable" isLoading={isEnrichmentTableLoading}>
+
             {/* <thead
               style={{
                 position: "sticky",
@@ -450,7 +453,8 @@ const EnrichmentTable = () => {
               </tbody>
               // {/* </div> */}
             )}
-          </Table>
+          {/* </Table> */}
+            </CustomTable>
 
           <div className="d-flex  justify-content-between pagination-ui">
             {/* pagination */}

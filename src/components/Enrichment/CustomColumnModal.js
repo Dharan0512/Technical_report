@@ -23,7 +23,6 @@ const CustomColumnModal = ({ onClose }) => {
 
 const handleChange = (e) => {
     const name = e.target.name;
-    const id = e.target.id
     const value = e.target.checked;
     dupEnrichmentColumn[name] = value;
 

@@ -380,5 +380,54 @@ export function handleHeaderWidth(data, tableType) {
           return { width: "5%" };
       }
     }
+    case "Projects List Page": {
+      switch (data) {
+        case "ID":
+          return { minWidth: "50px", maxWidth: "80px" };
+        case "LEAD":
+          return { minWidth: "50px", maxWidth: "80px" };
+        case "CRM ID":
+          return { minWidth: "50px", maxWidth: "80px" };
+        case "TITLE":
+          return { minWidth: "150px", maxWidth: "300px" };
+        case "TYPE":
+          return { minWidth: "80px", maxWidth: "120px" };
+        case "PRIORITY":
+          return { minWidth: "80px", maxWidth: "120px" };
+        case "PRODUCT":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "CHANNEL":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "CHANNEL TYPE":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "FORMAT":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "PLATFORM":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "PARTNER":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "CATEGORY":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "CARRIER":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "REGION":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "TAGS":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "STATUS":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "MILESTONE":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "TEAM":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "WEATHER":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "UPDATED AT":
+          return { minWidth: "100px", maxWidth: "200px" };
+        case "VIEW":
+          return { minWidth: "40px", maxWidth: "60px",width:"4%" };
+        default:
+      }
+    }
   }
 }

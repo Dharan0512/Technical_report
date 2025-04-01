@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react'
 import { Card,Col,Row } from 'react-bootstrap'
 import PartnerFilter from '../../components/Partners/PartnerFilter';
 import Select from "react-select";
+import makeAnimated from "react-select/animated"
 import OnboardingTable from '../../components/CustomerOnboarding/OnboardingTable';
 import { useBoardingContext } from '../../context/customerOnboardingContext/onBoardingContext';
 import { compareDates, formatDate, getNextDate, getPreviousDate } from '../../utils/formatedDates';
@@ -37,6 +38,7 @@ const CustomerOnboarding = () => {
     isLoading,
   } = useEnrichmentContext();
 
+  const animatedComponents = makeAnimated();
   // const {    handleDashboardQueryClear } = useDashboardContext()
   const debouceGetOnboardingPartnersFilterList = _.debounce(getOnboardingPartnersFilterList, 500);
   const teamsIdFilterOptions = teamsList.map(item => {return {value: item.id,label: item.name}}); 
@@ -539,6 +541,7 @@ const CustomerOnboarding = () => {
               isSearchable={false}
               styles={customStyles}
               value={selectedSortBy}
+              components={animatedComponents}
             />
             </Col>
           

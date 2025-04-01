@@ -235,7 +235,7 @@ const handleProductsChange = (type, value, isDelete) => {
       setFormData((prevFormData) => {
      const newFormData = { ...prevFormData };
     if (!isDelete && !isDisabled) {
-      newFormData[type] = newFormData[type].split(",").filter((item) => item !== value.toString()).join(",");
+      newFormData[type] = newFormData[type]?.split(",").filter((item) => item !== value.toString()).join(",");
     } else {
       newFormData[type] = newFormData[type] ? `${newFormData[type]},${value}` : value;
       // setIsDisabled(!isDisabled)

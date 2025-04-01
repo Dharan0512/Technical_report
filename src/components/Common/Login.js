@@ -170,7 +170,7 @@ const Login = () => {
   const newRenderForm = (
    <div>
   <div className="wrappers">
-    <div className="containers main">
+    <div className="container main">
       <div className="row">
         <div className="col-md-6 side-image">
           {/* <img src="images/white.png" alt="Side Image" /> */}

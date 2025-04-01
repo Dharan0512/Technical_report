@@ -76,6 +76,7 @@ import { useApiDashboardContext } from "./context/apiDashboardContext/apiDashboa
 import { REDIRECTDOMAIN } from "./context/globalContext/redirectContext";
 import ViewAPIDashboardListPage from "./pages/apiDashboard/ViewAPIDashboardListPage";
 import ViewOnboardingPage from "./pages/customerOnboarding/ViewOnboardingPage";
+import ViewProjectsListPage from "./pages/projects/ViewProjectsListPage";
 import ReportsOnboarding from "./pages/customerOnboarding/ReportsOnboarding";
 const App = () => {
 
@@ -552,7 +553,8 @@ const App = () => {
                  (
                 <NavDropdown.Item
                     as={Link}
-                    to={`https://${currentDomain}/projects`}
+                    // to={`https://${currentDomain}/projects`}
+                    to={"/v2/projects"}
                     target="_top"
                     >
                     Manage Projects 
@@ -1076,6 +1078,16 @@ const App = () => {
                         }
                       />
                       {/* API dashboard end */}
+                      {/* Projects Moduel Start */}
+                       <Route
+                        exact
+                        path={"/v2/projects"}
+                        element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewProjectsListPage/>
+                          </ProtectedRoute>
+                        }
+                      />
                       <Route exact path={"/v2/partners"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <Partners/>

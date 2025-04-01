@@ -31,21 +31,27 @@ export const commonfilterListApi = {
 
 export const projectListFilterApi = {
     optionProjectType: ()=>{
-        return `/projects/types`
+        return `/api/projects/types`
     },
     optionProjectPriorities: ()=>{
-        return `/projects/priorities`
+        return `/api/projects/priorities`
     },
     optionProjectProducts: ()=>{
         return `/api/projects/products`
     },
     optionProjectChannel: ()=>{
-        return `/projects/channels`
+        return `/api/projects/channel`
+    },
+    optionProjectRegion: ()=>{
+        return `/api/projects/region`
+    },
+    optionProjectTags: ()=>{
+        return `/api/projects/tags`
     },
     optionProjectStatus: ()=>{
         return `/api/projects/status`
     },
-    optionProjectMilestones: (host)=>{
+    optionProjectMilestones: ()=>{
         return `/api/projects/milestones`
     },
     optionProjectTags: (host)=>{
@@ -71,20 +77,38 @@ export const projectListFilterApi = {
     optionGeoScopesList: ()=>{
         return `/api/projects/geoscopes`
     },
+    optionCategoryList: ()=>{
+        return `/api/projects/category`
+    },
+    optionMessageTypeList:()=>{
+        return `/api/projects/messageType`
+    },
     optionSegmentList: ()=>{
         return `/api/projects/segments`
     },
     optionCountryList: (host)=>{
         return `${host}/api/projects/countries`
     },
-    optionCarrierList: (host)=>{
-        return `${host}/api/projects/carriers`
-    },
+    // optionCarrierList: (host)=>{
+    //     return `${host}/api/projects/carriers`
+    // },
     optionIntegrationTypeList: (host)=>{
         return `${host}/api/projects/integrations/types`
     },
     optionTeamsList: ()=>{
         return `/api/projects/teams`
     },
+    optionCarrierList: ()=>{
+        return `/api/projects/carriers`
+    },
+    optionSearchFilterList: ()=>{
+        return `/api/projects/filtercolumn/dropdowns`
+    }
    
+}
+
+export const projectListApi = {
+    getProjectStatusDetailsAPI: ()=>{
+        return `/api/projects/status/details`
+    }
 }

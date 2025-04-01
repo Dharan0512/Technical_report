@@ -1,0 +1,154 @@
+.funnel {
+  position: absolute;
+  bottom: 40px;
+  right: 20px;
+  width: 10px;
+  height: 15px;
+  background: #c33;
+  border-radius: 2px 2px 0 0;
+}
+
+/* Ship waves */
+.bow-wave {
+  position: absolute;
+  bottom: 10px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  background: white;
+  opacity: 0.5;
+  border-radius: 50%;
+}
+
+.stern-wake {
+  position: absolute;
+  bottom: 10px;
+  right: -20px;
+  width: 20px;
+  height: 10px;
+}
+
+.wake-line {
+  position: absolute;
+  height: 2px;
+  background: white;
+  opacity: 0.4;
+  border-radius: 50%;
+}
+
+.wake-line:nth-child(1) {
+  bottom: 1px;
+  width: 20px;
+}
+
+.wake-line:nth-child(2) {
+  bottom: 4px;
+  width: 15px;
+  right: 0;
+}
+
+.wake-line:nth-child(3) {
+  bottom: 7px;
+  width: 10px;
+  right: 0;
+}
+
+/* BROKEN SHIP / NO DATA STYLES */
+.no-data-scene {
+  animation: stormyScene 4s ease-in-out infinite;
+}
+
+@keyframes stormyScene {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+.ocean.stormy {
+  background: linear-gradient(to bottom, #004c99, #00305e);
+  height: 50px;
+}
+
+.wave-container.rough {
+  height: 30px;
+}
+
+.rough-wave {
+  animation: roughWave 2s linear infinite;
+}
+
+@keyframes roughWave {
+  0% { transform: translateX(0) scale(1.1); }
+  100% { transform: translateX(-100px) scale(1.1); }
+}
+
+/* Broken ship styles */
+.broken-ship {
+  animation: sinkingShip 4s ease-in-out infinite;
+  transform: rotate(-15deg);
+}
+
+@keyframes sinkingShip {
+  0%, 100% { transform: rotate(-15deg) translateY(0); }
+  50% { transform: rotate(-30deg) translateY(5px); }
+}
+
+.ship-hull.broken {
+  background: #a22;
+  transform: skewX(-10deg);
+}
+
+.ship-logo.faded {
+  opacity: 0.6;
+}
+
+.ship-deck.broken {
+  transform: skewX(-5deg);
+  background: #222;
+}
+
+.crack {
+  position: absolute;
+  top: 0;
+  left: 40%;
+  width: 3px;
+  height: 100%;
+  background: #000;
+  transform: rotate(15deg);
+}
+
+.ship-containers.scattered {
+  transform: rotate(10deg);
+}
+
+.containers.fallen {
+  background: #388E3C;
+  opacity: 0.8;
+}
+
+.ship-bridge.damaged {
+  background: #444;
+  transform: skewX(-10deg);
+}
+
+.window.broken-window {
+  background: #555;
+  clip-path: polygon(0 0, 100% 0, 80% 100%, 20% 100%);
+}
+
+.funnel.tilted {
+  transform: rotate(-30deg);
+  transform-origin: bottom center;
+}
+
+.no-data-message {
+  position: absolute;
+  bottom: -25px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: white;
+  font-size: 14px;
+  font-family: 'antonio';
+  font-weight: bold;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
