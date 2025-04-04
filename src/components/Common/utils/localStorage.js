@@ -17,7 +17,7 @@ export const getTeamId = ()=>{
 
 export const findListPageRole = ()=>{
     const userRoles = getLocalStorageItems("userDetails");
-    const hasProjectManagementRole = JSON.parse(userRoles)?.roles.includes("PROJECT_MANAGEMENT");
+    const hasProjectManagementRole = JSON.parse(userRoles)?.roles.includes("PROJECT_MANAGER");
     return hasProjectManagementRole ? getTeamId() : getUserId()
 }
 
@@ -43,6 +43,6 @@ export const getTeamLabelFromLocalStorage = ()=>{
 
 export const getProjectListRole = ()=>{
     const userRoles = getLocalStorageItems("userDetails");
-    const hasProjectManagementRole = JSON.parse(userRoles)?.roles.includes("PROJECT_MANAGEMENT");
+    const hasProjectManagementRole = JSON.parse(userRoles)?.roles.includes("PROJECT_MANAGER");
     return hasProjectManagementRole ? {team:getTeamId()} : {lead:getUserId()}
 }

@@ -116,7 +116,7 @@ const CustomColumnModal = ({
           {isLoading ? (
             <SkeletonLoading
               count={1}
-              height={50}
+              height={273}
               style={{ marginTop: "0.6rem", marginLeft: "14px" }}
               baseColor={"#f0f0f0"}
               highlightColor={"#e0e0e0"}
