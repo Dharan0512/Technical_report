@@ -101,6 +101,11 @@ export const initialState = {
     isCustomColumnLoading: false,
     customColumnListDetails: [],
     projectsCount: 0,
+    isCustomColumnOpen: false,
+    totalProjectsCount: 0,
+
+    TrackListOption:[],
+    TrackLoading:false,
 }
 
 // const localhost = "http://localhost:4000";
@@ -206,7 +211,7 @@ const ProjectProvider = ({children})=>{
         segmentListOption,
         // createProjectIntegrationTypeList,
         // projectMessageType,
-        // projectWeather,
+        projectWeather,
       ] = await Promise.all([
         axiosInstance.get(projectListFilterApi.optionProjectType()),
         axiosInstance.get(projectListFilterApi.optionProjectPriorities()),
@@ -230,7 +235,7 @@ const ProjectProvider = ({children})=>{
         axiosInstance.get(projectListFilterApi.optionSegmentList()),
         // axios.get(roadmapProjectListApi.optionIntegrationTypeList(localhost)),
         // axios.get(roadmapProjectListApi.optionProjectMessageType(localhost)),
-        // axios.get(roadmapProjectListApi.optionProjectWeather(localhost))
+        axiosInstance.get(projectListFilterApi.optionProjectWeather())
       ]);
 
       const type = projectType.data || [];
@@ -253,7 +258,7 @@ const ProjectProvider = ({children})=>{
       const segmentList = segmentListOption.data || [];
       // const integrationType = createProjectIntegrationTypeList.data;
       // const messageType = projectMessageType.data
-      // const weather = projectWeather.data
+      const weather = projectWeather.data
       
       //  const parentIdProducts = products.filter(obj => obj.hasOwnProperty('parentId')) 
       
@@ -281,7 +286,7 @@ const ProjectProvider = ({children})=>{
           segmentList,
           // integrationType,
           // messageType,
-          // weather
+          weather
         },
       });
       
@@ -396,14 +401,19 @@ const ProjectProvider = ({children})=>{
         dispatch({type: ERR_NETWORK})
       }else{
       // console.error("Error fetching enrichment request:", error);
-      const errorMsg = error.response.data;
+      const isCustomColumnErrorStatus = error.response.status === 400;
+      const errorMsg = error.response.data || "The Users doesn't have custom column";
       dispatch({
         type: DISPLAY_ALL_PROJECT_LIST_DETAILS_ERROR,
         payload: {
           ...state,
           errorMsg,
+          isCustomColumnErrorStatus: isCustomColumnErrorStatus,
         },
       });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 5000);
     }
   }
   }

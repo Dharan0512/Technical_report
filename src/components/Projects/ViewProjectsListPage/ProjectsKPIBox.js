@@ -9,7 +9,7 @@ import StatusCard from "../../Common/CardComponent/StatusCard";
 import { findListPageRole, getTeamLabelFromLocalStorage, getTeamListFromLocalStorage } from "../../Common/utils/localStorage";
 
 const ProjectsKPIBox = React.memo(() => {
-  const { isProjectStatusLoading, getProjectListStatus, productStatusDetails,getProjectListDetailsWithQuery,projectsCount,teamListOptions } = useProjectContext();
+  const { isProjectStatusLoading, getProjectListStatus, productStatusDetails,getProjectListDetailsWithQuery,projectsCount,totalProjectsCount,teamListOptions } = useProjectContext();
 
   const projectLoaderData = [0,0,0,0,0];
   const [teamOptions,setTeamOptions] = useState([])
@@ -95,7 +95,7 @@ const ProjectsKPIBox = React.memo(() => {
       <CustomRow className="g-3 mt-1" style={{ alignItem: "baseline" }}>
         {/* Total Projects Card */}
         <CustomCol className={"mb-4"}>
-          <TotalKpiBox apiURL={getProjectListDetailsWithQuery} statusBoxAPIURL={getProjectListStatus} totalCount={projectsCount}
+          <TotalKpiBox apiURL={getProjectListDetailsWithQuery} statusBoxAPIURL={getProjectListStatus} totalCount={totalProjectsCount}
           dropDownListOptions={teamOptions}
           initialTitle={getTeamLabelFromLocalStorage()}
           />

@@ -45,9 +45,11 @@ const TotalKpiBox = ({ initialTitle = "ALL PROJECTS", apiURL,statusBoxAPIURL,tot
   const getQueryFromOption = (option) => {
     switch (option) {
       case "My Projects":
-        return { lead:getUserId() };
+        return { lead:getUserId(),team:getTeamId() };
       case "My Team":
         return {team: getTeamId() };
+      case "ECOM_HO":
+        return {team: 1001 };
       case "ECOM_HO_B2B":
         return { team: 1002 };
       case "ECOM_HO_WEB":

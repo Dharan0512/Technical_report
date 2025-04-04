@@ -89,7 +89,8 @@ const projectReducer = (state, action)=>{
             // projectsViewSelection: "",
             // projectsColumnList: [],
             projectsTableDataList: [],
-            // projectsCount: 0,
+            // totalProjectsCount: 0,
+            projectsCount: 0,
         }
     }
 
@@ -101,7 +102,8 @@ const projectReducer = (state, action)=>{
         // projectsViewSelection: view,
         // projectsColumnList: updatedColumns, 
         projectsTableDataList: data,
-        // projectsCount: count,
+        // totalProjectsCount: count,
+        projectsCount: count,
         isProjectTableListLoading: false 
       }
     }
@@ -111,7 +113,8 @@ const projectReducer = (state, action)=>{
             ...state,
             isProjectTableListLoading:false,
             projectsTableDataList: [],
-            // projectsCount: 0,
+            projectsCount: 0,
+            // totalProjectsCount: 0,
         }
     }
 
@@ -166,6 +169,7 @@ const projectReducer = (state, action)=>{
       channelTypeOptionList: action.payload.channelType,
       projectRegionFilterList: action.payload.projectRegionList,
       projectChannelFilterList: action.payload.projectChannelList,
+      projectWeatherFilterList: action.payload.weather,
 
       teamListOptions: action.payload.teamList,
       geoScopeListOptions: action.payload.geoScopeList,
@@ -234,6 +238,7 @@ const projectReducer = (state, action)=>{
         projectsViewSelection: "",
         projectsColumnList: [],
         projectsTableDataList: [],
+        totalProjectsCount: 0,
     }
   }
   if(action.type === DISPLAY_ALL_PROJECT_LIST_DETAILS_SUCCESS){
@@ -253,7 +258,7 @@ const projectReducer = (state, action)=>{
         projectsViewSelection: view,
         // projectsColumnList: [...restColumns,"VIEW"],
         projectsColumnList: updatedColumns, 
-        projectsCount: count,
+        totalProjectsCount: count,
         projectsTableDataList: data,
         isProjectListLoading: false 
       }
@@ -270,6 +275,8 @@ const projectReducer = (state, action)=>{
       setColor: "red",
       showAlert:true,
       isProjectListLoading: false,
+      isCustomColumnOpen: true,
+      totalProjectsCount: 0,
 
     }
   }

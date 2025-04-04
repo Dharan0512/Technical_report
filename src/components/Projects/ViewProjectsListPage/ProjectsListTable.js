@@ -1,5 +1,5 @@
 import { IconDownload, IconEye, IconPlaylistAdd, IconSettings } from '@tabler/icons-react';
-import React,{useEffect, useRef, useState} from 'react'
+import React,{useEffect, useMemo, useRef, useState} from 'react'
 import { Button, OverlayTrigger, Spinner, Table, Tooltip } from 'react-bootstrap';
 import Select,{components} from 'react-select'
 import TableHeadSort from '../../Common/Tables/TableHeadSort';
@@ -82,8 +82,8 @@ const ProjectsListTable = () => {
       crmIdListOption,
       crmIdLoading,
 
-      itRequestReferenceListOption,
-      itRequestReferenceLoading,
+      TrackListOption,
+      TrackLoading
       } = useProjectContext();
       const {projectFilterPartner} = useEnrichmentContext();
 const [columnFilters, setColumnFilters] = useState([]);
@@ -277,7 +277,7 @@ const columnFiltersConfig = [
   { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e) },
   { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e },
 
-  {key: "itRequestReference",filterKey:"Track",label:"EDI/API Track",options:itRequestReferenceListOption,isSearchable:true,isMulti:false,inputSearch:true, handleUI:  (e)=> e, isLoading: itRequestReferenceLoading },
+  {key: "itRequestReference",filterKey:"Track",label:"EDI/API Track",options:TrackListOption,isSearchable:true,isMulti:false,inputSearch:true, handleUI:  (e)=> e, isLoading: TrackLoading},
 
   { key: "statusId",filterKey:"status", label: "Status", options: statusOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleStatus(e) },
   { key: "milestoneId",filterKey:"milestoneIds", label: "Milestone", options: milestoneOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e },
@@ -291,7 +291,7 @@ const columnFiltersConfig = [
   }},
 
 
-  // {key: "weather",filterKey:"weather",label:"Weather",options:projectTeamOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e},
+  {key: "weather",filterKey:"weather",label:"Weather",options:[],isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e},
   { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, handleUI: "", inputSearch: false, type: "date",handleUI:  (e)=>e },
   {key: "view",filterKey:"view",label:"",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  ()=>  <HandleViewIcon/>},
 ];
@@ -617,7 +617,7 @@ const Menu = props => {
         return;
     }
     if(inputValue?.length >= 3){
-      if(filterKey === "platformId" || filterKey === "partnerId"){
+      if(filterKey === "platform" || filterKey === "partner"){
         // debouceProjectSearchFilter({inputValue,filterKey})
         const modifiedKey = filterKey.replace(/Id$/, ""); 
         const finalKey = modifiedKey.charAt(0).toUpperCase() + modifiedKey.slice(1);
@@ -840,8 +840,12 @@ const BrokenShipLoaderComponent = ()=>{
   </Tooltip>
 );
 
+const selectedTeamOption = useMemo(() => {
+  return projectTeamOptions?.find(option => option.value === projectListColumnQuery?.team);
+}, [projectTeamOptions, projectListColumnQuery?.team]);
 
-  useEffect(() => {
+
+useEffect(() => {
   // After Promise.all, you already have the filter lists
   const normalizedApiColumns = projectsColumnList.map(col => col.toUpperCase());
 
@@ -905,15 +909,16 @@ useEffect(()=>{
       if (filter.key === "title") {
         return { ...filter, options: titleListOption }; // Update 'title' options
       }
-      if(filter.key === 'itRequestReferenceListOption'){ // update EDI/API Track
-        return {...filter, options: itRequestReferenceListOption}
+      if(filter.key === 'itRequestReference'){ // update EDI/API Track
+        return {...filter, options: TrackListOption,isLoading: TrackLoading}
       }
       if(filter.key === "partnerId" || filter.key === "platformId")
       
         return {...filter, options: ProjectPartnerSuggestions}
       return filter;
     }))
-  },[idListOption,titleListOption,crmIdListOption,projectFilterPartner,isProjectFilterLoading,leadListOption])
+  },[idListOption,titleListOption,crmIdListOption,projectFilterPartner,isProjectFilterLoading,leadListOption,TrackListOption])
+
 
 useEffect(()=>{
     return()=>{
@@ -925,6 +930,13 @@ useEffect(()=>{
       debouceProjectListSearchFilterOption.cancel();
     }
 },[])
+
+
+useEffect(()=>{
+  if(isCustomColumnModalOpen && alertMsg[0] === "The Users doesn't have custom column"){
+    setIsCustomColumnModal(true)
+  }
+},[isCustomColumnModalOpen,alertMsg])
 
   return (
     <>
@@ -1062,8 +1074,8 @@ useEffect(()=>{
             DropdownIndicator: () => null,
             IndicatorSeparator: () => null,
           }}
-          isClearable
-          isMulti={filter.isMulti}
+          isClearable={filter.key === "teamId" ? false : true}
+          isMulti={false}
           isSearchable={true||filter.isSearchable}
           hideSelectedOptions={false}
           closeMenuOnSelect={true}
@@ -1071,10 +1083,11 @@ useEffect(()=>{
           menuPortalTarget={document.body}
           name={filter?.filterKey}
           isLoading={filter?.isLoading || false}
-          value={projectTeamOptions.find(option => option.value === projectListColumnQuery?.team)}
-          menuIsOpen={openMenus[filter.key] || false}
+          value={selectedTeamOption || null}
+          menuIsOpen={openMenus[filter.key] || ""}
           onMenuOpen={() => toggleMenu(filter.key, true)}
           onMenuClose={() => toggleMenu(filter.key, false)}
+          required
           menuShouldBlockScroll={true}
           menuPosition="fixed"
           isDisabled={!projectListColumnQuery.view && (projectListColumnQuery?.team)}
@@ -1086,7 +1099,7 @@ useEffect(()=>{
       onChange={(value, action) => handleOnChange(value, action, filter?.key)}
       onInputChange={
         filter.inputSearch
-          ? (inputValue) => handleSearchableInput(inputValue, filter.key)
+          ? (inputValue) => handleSearchableInput(inputValue, filter.filterKey)
           : undefined
       }
       placeholder={`${filter.inputSearch ? "Search " : "Select"}`}
