@@ -6,6 +6,13 @@ import CustomModalTitle from "../Modal/CustomModalTitle";
 import CustomModalBody from "../Modal/CustomModalBody";
 import SkeletonLoading from "../SkeletonLoading";
 import { CustomColumnSelectButton } from "./CustomColumnSelectButton";
+import { toast } from "react-toastify";
+import styled from "styled-components";
+
+const AUTOCLOSE = 3000;
+const notifyError = (str) => {
+  toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
 
 const CustomColumnModal = ({
   onClose,
@@ -63,28 +70,31 @@ const CustomColumnModal = ({
   const handleEditorSubmit = (e) => {
     e.preventDefault();
     // updateCustomColumnAPI({data:Array.from(selectedColumns)})
-       updateCustomColumnAPI(Array.from(selectedColumns));
+    if (Array.from(selectedColumns).length > 15) {
+      notifyError("A maximum of fifteen columns can be viewed at a time.");
+      return;
+    } else {
+      updateCustomColumnAPI(Array.from(selectedColumns));
+    }
     // onClose();
   };
 
   useEffect(() => {
     customColumnAPI();
- 
   }, []);
 
   useEffect(() => {
     const initialSelected = new Set();
     customColumnData.forEach((item) => {
-      if (item.active === "Y") {
+      if (item.active === "Y" || item.required === "Y") {
         initialSelected.add(item.id);
       }
     });
     setSelectedColumns(initialSelected);
   }, [customColumnData]);
 
- 
   const handleProductsChange = (item, isSelected) => {
-  if (item.required === "Y") return;
+    if (item.required === "Y") return;
     setSelectedColumns((prev) => {
       const updated = new Set(prev);
       if (isSelected) {
@@ -108,16 +118,40 @@ const CustomColumnModal = ({
       >
         <CustomModalTitle title={"CUSTOM VIEW"} redirectFun={onClose} />
         <CustomModalBody>
-          <p className="instruction-text mb-3">
-            Please choose the columns to be displayed. A maximum of eight
-            columns can be viewed at a time.
-          </p>
-
+          <div className="d-flex justify-content-between">
+            <p className="instruction-text mb-3">
+              Please choose the columns to be displayed. A maximum of fifteen
+              columns can be viewed at a time.
+            </p>
+            <p className="instruction-text mb-3">
+              {Array.from(selectedColumns).length} / 15
+            </p>
+          </div>
+          <div
+            className="d-flex justify-content-between"
+            style={{ display: "inline-flex" }}
+          >
+            <DotWrapper>
+              <span className="status status-lime">
+                <span className="status-dot status-dot-animated"></span>
+                Required
+              </span>
+            </DotWrapper>
+            <span className="status status-green">
+              <span className="status-dot"></span>
+              Selected
+            </span>
+            <span className="status status-blue">
+              <span className="status-dot status-dot-animated"></span>
+              Unselected
+            </span>
+          </div>
+          <div className="mt-3">
           {isLoading ? (
             <SkeletonLoading
               count={1}
-              height={273}
-              style={{ marginTop: "0.6rem", marginLeft: "14px" }}
+              height={335}
+              style={{ marginTop: "0.6rem", marginLeft: "0px" }}
               baseColor={"#f0f0f0"}
               highlightColor={"#e0e0e0"}
             />
@@ -145,6 +179,8 @@ const CustomColumnModal = ({
               </Row>
             ))
           )}
+          </div>
+
           {/* ---- */}
 
           {/* <Row>
@@ -280,11 +316,11 @@ const CustomColumnModal = ({
             Cancel
           </Button>
           <Button variant="primary" onClick={handleEditorSubmit}>
-            Customize 
+            Customize
             {isUpdateConfirmLoading && (
-            <div className="px-2">
-              <Spinner animation="border" size="sm" />
-            </div>
+              <div className="px-2">
+                <Spinner animation="border" size="sm" />
+              </div>
             )}
           </Button>
         </Modal.Footer>
@@ -293,4 +329,15 @@ const CustomColumnModal = ({
   );
 };
 
+const DotWrapper = styled.div`
+  --tblr-status-color: #b0d9b1; /* soft green */
+  --tblr-status-color-rgb: 176, 217, 177;
+  color: #6b8e6e; /* muted green for text */
+  background: rgba(
+    var(--tblr-status-color-rgb),
+    0.2
+  ); /* subtle green background */
+  pointer-events: none; /* disables interaction */
+  opacity: 0.6; /* gives a disabled feel */
+`;
 export default CustomColumnModal;

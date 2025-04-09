@@ -2,6 +2,7 @@ import { IconDownload, IconEye, IconPlaylistAdd, IconSettings } from '@tabler/ic
 import React,{useEffect, useMemo, useRef, useState} from 'react'
 import { Button, OverlayTrigger, Spinner, Table, Tooltip } from 'react-bootstrap';
 import Select,{components} from 'react-select'
+import AsyncSelect from 'react-select/async';
 import TableHeadSort from '../../Common/Tables/TableHeadSort';
 import { useProjectContext } from '../../../context/projectContext/projectContext';
 import { REDIRECTDOMAIN } from '../../../context/globalContext/redirectContext';
@@ -13,7 +14,7 @@ import CustomColumnModal from '../../Common/CustomDataTable/CustomColumnModal';
 import { toast } from 'react-toastify';
 import BrokenShipLoader from '../../../assets/css/Loader/BrokenShipLoader';
 import { handleLeads } from '../../Enrichment/utils';
-import { handleCarrierIcon, handleChannelIcon, handleCountryIcon, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon } from '../../Enrichment/utils/tableUI';
+import { handleCarrierIcon, handleChannelIcon, handleCountryIcon,handleTagsIcon, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon, handleActiveNotActive } from '../../Enrichment/utils/tableUI';
 import usePagination from "../../../CustomHooks/usePagination"
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCross, faSquare } from '@fortawesome/free-solid-svg-icons';
@@ -21,8 +22,13 @@ import _ from 'lodash';
 import { useEnrichmentContext } from '../../../context/enrichmentContext/enrichmentContext';
 import axios from 'axios';
 import { saveAs } from 'file-saver';
-import { findListPageRole, getUserId } from '../../Common/utils/localStorage';
+import { findListPageRole, getLeadName, getTeamId, getUserId } from '../../Common/utils/localStorage';
 import DateRangeMenu from '../../Common/Tables/DateRangeMenu';
+import CustomAsyncSelect from '../../Common/Filters/CustomAsyncSelect';
+import CustomSelect from '../../Common/Filters/CustomSelect';
+import CustomInputAsyncSelect from '../../Common/Filters/CustomInputAsyncSelect';
+import NewProjectsForm from '../Form/NewProjectsForm';
+import CustomNestedAsyncSelect from '../../Common/Filters/CustomNestedAsyncSelect';
 
 const AUTOCLOSE = 3000;
 const notifyError = (str) => { 
@@ -42,7 +48,7 @@ const ProjectsListTable = () => {
         projectFilterTypeList,
       projectFilterPrioritesList,
       projectProductsFilterList,
-
+      projectProductsNestedFilterList,
       projectStatusFilterList,
       projectFilterMilestone,
       projectFilterTags,
@@ -83,17 +89,27 @@ const ProjectsListTable = () => {
       crmIdLoading,
 
       TrackListOption,
-      TrackLoading
+      TrackLoading,
+      projectIdListOption,
+      PROJECTIDListOption,
+      PROJECTIDLoading,
+      projectIdLoading,
+      isCustomColumnOpen,
+      weatherListOptions,
+      platformListOption,
+      partnerListOption,
       } = useProjectContext();
-      const {projectFilterPartner} = useEnrichmentContext();
+      const {projectFilterPartner,ProjectSearchFilter} = useEnrichmentContext();
 const [columnFilters, setColumnFilters] = useState([]);
 const [isCustomColumnModalOpen,setIsCustomColumnModal] = useState(false);
 const [activeTab, setActiveTab] = useState(null);
 const [currentSortColumn, setCurrentSortColumn] = useState(null);
 const [currentSortDirection, setCurrentSortDirection] = useState(null);
 const [isLoader, setIsLoading] = useState(false);
+const [leadFilterLabel,setLeadFilterLabel] = useState(null);
+const [isNewProjectModalOpen,setIsNewProjectModal] = useState(false);
 const selectRef = useRef(null);
-const {ProjectSearchFilter} = useEnrichmentContext();
+
 const date = new Date();
 const formattedDate = `${date.getDate()}_${date.getMonth() + 1}_${date.getFullYear()}`;
 
@@ -113,7 +129,26 @@ const debouceProjectListSearchFilterOption = _.debounce(projectListSearchFilterO
 
 const debouceProjectSearchFilter = _.debounce((params,type)=>ProjectSearchFilter(params,type), 500);
 
+const loadOptions = (inputValue, callback,filterList) => {
+  let filtered;
 
+  if (!inputValue) {
+    // Initial load – first 100 values
+    filtered = filterList.slice(0, 100);
+  } else {
+    // Search through all values (except first 100 to avoid duplication)
+    filtered = filterList
+      .slice(100)
+      .filter((option) =>
+        option.label.toLowerCase().includes(inputValue.toLowerCase())
+      )
+      .slice(0, 100); // limit to 100 matches
+  }
+
+  callback(filtered);
+};
+
+const projectIdList = PROJECTIDListOption || [];
 const typeFilterOptions = projectFilterTypeList?.map((type)=>{return{label:type.name,value:type.id}});
 const leadFilterOptions = leadListOption?.map((type)=>({label:type.value,value:type.label}));
 
@@ -158,9 +193,9 @@ const milestoneOptions = projectFilterMilestone?.map(m => ({
   value: m.id
 }));
 
-const ProjectPartnerSuggestions = projectFilterPartner?.map((id) => {
-  return { value: id.name, label: id.name };
-});
+const ProjectPlatformSuggestions = platformListOption;
+
+const ProjectPartnerSuggestions = partnerListOption;
 
 const projectTeamOptions = teamListOptions?.map(t => ({label: t.name,value:t.id}))
 
@@ -169,6 +204,8 @@ const projectTagsOptions = projectFilterTags?.map(t => ({label: t.name, value: t
 const carriersOptions = carrierListOptions?.map(c => ({label: c.name,value:c.id}))
 
 const strategicOptions = [{label: "Y",value:"Y"},{label:"N",value:"N"}]
+
+const weatherOptions = weatherListOptions?.map(w => ({label: w.name,value:w.id}))
 
 
 
@@ -180,10 +217,17 @@ const toggleMenu = (key, isOpen) => {
 
 
   const [dropdownOpen,setDropdownOpen] = useState(false);
+  const [milestoneDropdownOpen,setMilestoneDropdownOpen] = useState(false);
   const inputRef = useRef(null);
+  const milestoneInputRef = useRef(null);
    const handleClickOutside = (e) => {
     if (inputRef.current && !inputRef.current.contains(e.target)) {
       setDropdownOpen(false); // Close dropdown if clicked outside
+    }
+  };
+  const handleMilestoneClickOutside = (e) => {
+    if (milestoneInputRef.current && !milestoneInputRef.current.contains(e.target)) {
+      setMilestoneDropdownOpen(false); // Close dropdown if clicked outside
     }
   };
 const customInputField = (filter,handleOnChange) => {
@@ -201,7 +245,7 @@ const customInputField = (filter,handleOnChange) => {
         value={`${projectListColumnQuery.fromDate ? projectListColumnQuery.fromDate : ""} ${projectListColumnQuery.toDate ? projectListColumnQuery.toDate : ""}`}
         className="form-control-sm form-control form-inputbox"
         onChange={handleDateChange} // Trigger handleDateChange when the value changes
-        placeholder="select range"
+        placeholder=""
         onFocus={() => setDropdownOpen(true)} // Open dropdown on focus
         style={{ width: '120px' }} // Set width as needed
       />
@@ -224,6 +268,54 @@ const customInputField = (filter,handleOnChange) => {
           props={handleOnChange}
           fromDateValue={projectListColumnQuery.fromDate}
           toDateValue={projectListColumnQuery.toDate}
+          fromDateName="fromDate"
+          toDateName="toDate"
+      />
+    )}
+    </>
+  )
+}
+const customMilestoneField = (filter,handleOnChange) => {
+  const handleDateChange = (e) => {
+    setMilestoneDropdownOpen(true);
+  }
+  return (
+    <>
+    <div style={{ position: 'relative', display: 'inline-block' }}>
+
+      {/* Input Field for the Custom Input */}
+      <input
+        type="input"
+        ref={milestoneInputRef}
+        value={`${projectListColumnQuery.milestoneFromDate ? projectListColumnQuery.milestoneFromDate : ""} ${projectListColumnQuery.milestoneToDate ? projectListColumnQuery.milestoneToDate : ""}`}
+        // value={filter?.id === "updatedAt" ? `${projectListColumnQuery.fromDate} - ${projectListColumnQuery.toDate}`: filter?.id === "milestoneUpdatedAt" ? projectListColumnQuery.milestoneFromDate + " - " + projectListColumnQuery.milestoneToDate : ""}
+        className="form-control-sm form-control form-inputbox"
+        onChange={handleDateChange} // Trigger handleDateChange when the value changes
+        placeholder=""
+        onFocus={() => setMilestoneDropdownOpen(true)} // Open dropdown on focus
+        style={{ width: '120px' }} // Set width as needed
+      />
+    </div>
+
+{milestoneDropdownOpen && (
+      <DateRangeMenu
+       style={{
+            position: 'absolute',
+            top: '100%', // Position it below the input field
+            left: '0',
+            zIndex: 10, // Ensure it stays on top
+        backgroundColor: "#fff",
+        width: "180px",
+        padding: "12px",
+        borderRadius: "8px",
+        boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.1)",
+        border: "1px solid #ddd",
+          }}
+          props={handleOnChange}
+          fromDateValue={projectListColumnQuery?.milestoneFromDate}
+          toDateValue={projectListColumnQuery?.milestoneToDate}
+          fromDateName="milestoneFromDate"
+          toDateName="milestoneToDate"
       />
     )}
     </>
@@ -235,6 +327,12 @@ const customInputField = (filter,handleOnChange) => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+  useEffect(() => {
+    document.addEventListener('mousedown', handleMilestoneClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleMilestoneClickOutside);
+    };
+  }, []);
 
   const HandleViewIcon = ()=>{
       <>
@@ -243,13 +341,13 @@ const customInputField = (filter,handleOnChange) => {
   }
 
 const columnFiltersConfig = [
-  { key: "id",filterKey:"projectId", label: "Id", options: idListOption, isSearchable: true, isMulti: false, inputSearch: true, handleUI: (e)=>e,isLoading:idLoading },
+  { key: "id",filterKey:"projectId", label: "Id", options: PROJECTIDListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI: (e)=>e,isLoading:PROJECTIDLoading },
   { key: "projectLead",filterKey:"lead", label: "Lead", options: leadFilterOptions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>handleLeads([e]),isLoading: false },
-  { key: "crmId",filterKey:"crmId", label: "CRM Id", options: crmIdListOption, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>e,isLoading: crmIdLoading },
-  { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>e, isLoading: titleLoading },
-  { key: "projectTypeId",filterKey:"type", label: "Type", options: typeFilterOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>handleTypeIcon(e) },
-  { key: "priorityId",filterKey:"priority", label: "Priority", options: priorityOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>handlePriorityIcon(e)},
-  { key: "productId",filterKey:"product", label: "Product", options: productOptions, isSearchable: true, isMulti: true, inputSearch: false, 
+  { key: "crmId",filterKey:"crmId", label: "CRM Id", options: crmIdListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e,isLoading: crmIdLoading },
+  { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e, isLoading: titleLoading },
+  { key: "projectTypeId",filterKey:"type", label: "Type", options: typeFilterOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTypeIcon(e) },
+  { key: "priorityId",filterKey:"priority", label: "Priority", options: priorityOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handlePriorityIcon(e)},
+  { key: "productId",filterKey:"product", label: "Product", options: projectProductsNestedFilterList, isSearchable: true, isMulti: true, inputSearch: false, 
     handleUI: (e,color) => (
     <span>
       <FontAwesomeIcon icon={faSquare} color={color}
@@ -265,24 +363,36 @@ const columnFiltersConfig = [
     </span>
   )
    },
-  { key: "channelId",filterKey:"channel", label: "Channel", options: channelOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>handleChannelIcon(e)},
-  { key: "channelTypeId",filterKey:"channelType", label: "Channel Type", options: channelTypeOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e },
-  { key: "messageTypeId",filterKey:"messageType", label: "Format", options: messageTypeOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e },
-  { key: "platformId",filterKey:"platform", label: "Platform", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>e },
-  { key: "partnerId",filterKey:"partner", label: "Partner", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>e},
-  { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e},
-  {key: "segmentId",filterKey:"Segment",label:"Segment",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  (e)=>e},
-  { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e})},
+  { key: "channelId",filterKey:"channel", label: "Channel", options: channelOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleChannelIcon(e)},
+  { key: "channelTypeId",filterKey:"channelType", label: "Channel Type", options: channelTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e },
+  { key: "messageTypeId",filterKey:"messageType", label: "Format", options: messageTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e },
+  { key: "platformId",filterKey:"platform", label: "Platform", options: ProjectPlatformSuggestions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>e },
 
-  { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e) },
-  { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e },
+  { key: "partnerId",filterKey:"partner", label: "Partner", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e},
+
+  {key: "partnerTypeId",filterKey:"partner Type",label:"Partner Type",options:[],isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e},
+  {key:"partnerCode",filterKey:"partner Code",label:"Partner Code",options:[],isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e},
+  {key: "uoCode",filterKey:"uoCode",label:"UO Code",options:[],isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e},
+
+
+  { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e},
+  {key: "segmentId",filterKey:"Segment",label:"Segment",options:[],isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e},
+  { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e})},
+
+  { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e) },
+  { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e)},
 
   {key: "itRequestReference",filterKey:"Track",label:"EDI/API Track",options:TrackListOption,isSearchable:true,isMulti:false,inputSearch:true, handleUI:  (e)=> e, isLoading: TrackLoading},
 
   { key: "statusId",filterKey:"status", label: "Status", options: statusOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleStatus(e) },
-  { key: "milestoneId",filterKey:"milestoneIds", label: "Milestone", options: milestoneOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e },
-  {key: "strategicAccount",filterKey:"StrategicAccount",label:"STRATEGIC ACCOUNT",options:strategicOptions,isSearchable:true,isMulti:false,inputSearch:false, handleUI:  (e)=>e},
-  {key: "teamId",filterKey:"team",label:"Team",options:projectTeamOptions,isSearchable:true,isMulti:false,inputSearch:false, handleUI:  (e)=>e,defaultValue:()=>{
+  { key: "milestoneId",filterKey:"milestoneIds", label: "Milestone", options: milestoneOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e },
+
+  {key: "strategicAccount",filterKey:"StrategicAccount",label:"SA",options:strategicOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleActiveNotActive(e)},
+
+
+    {key: "milestoneUpdatedAt",filterKey:"milestoneUpdatedAt",label:"Milestone At",options:[],isSearchable:false,isMulti:false,inputSearch:false,type:"date", handleUI:  (e)=>e},
+
+  {key: "teamId",filterKey:"team",label:"Team",options:projectTeamOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,defaultValue:()=>{
     const getValueLabelById = (id) => {
       const result = teamListOptions.find(item => item.id === id);
       return result ? { value: result.id, label: result.name } : null;
@@ -291,7 +401,8 @@ const columnFiltersConfig = [
   }},
 
 
-  {key: "weather",filterKey:"weather",label:"Weather",options:[],isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e},
+  {key: "weather",filterKey:"weather",label:"Weather",options:weatherOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e},
+
   { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, handleUI: "", inputSearch: false, type: "date",handleUI:  (e)=>e },
   {key: "view",filterKey:"view",label:"",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  ()=>  <HandleViewIcon/>},
 ];
@@ -389,21 +500,25 @@ const customStyles = {
     ...provided,
     color: '#6c757d',
     fontSize: '12px',
-    margin: '0',
-    padding: '0',
-    display: state.isFocused ? 'none' : 'block',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: "100%",
+    // margin: '0',
+    // padding: '0',
+    // display: state.isFocused ? 'none' : 'block',
   }),
   input: (provided) => ({
     ...provided,
-    margin: '0',
-    padding: '0',
-    color: '#04246a',
-    fontSize: '12px',
-    position: 'relative',
-    left: '0',
-    top: '0',
-    transform: 'none',
-    display: 'flex',
+    // margin: '0',
+    // padding: '0',
+    // color: '#04246a',
+    // fontSize: '12px',
+    // position: 'relative',
+    // left: '0',
+    // top: '0',
+    // transform: 'none',
+    // display: 'flex',
   }),
   control: (provided, state) => ({
     ...provided,
@@ -428,15 +543,15 @@ const customStyles = {
       backgroundColor: '#f0f8ff',
     }
   }),
-  multiValue: () => ({
-    display: 'none',
-  }),
-  multiValueLabel: () => ({
-    display: 'none',
-  }),
-  multiValueRemove: () => ({
-    display: 'none',
-  }),
+  // multiValue: () => ({
+  //   display: 'none',
+  // }),
+  // multiValueLabel: () => ({
+  //   display: 'none',
+  // }),
+  // multiValueRemove: () => ({
+  //   display: 'none',
+  // }),
   singleValue: (provided, state) => {
     const { isMulti, getValue } = state.selectProps;
     if (isMulti) {
@@ -510,14 +625,42 @@ const CustomValueContainer = (props) => {
   const { children, getValue, selectProps } = props;
   const selectedValues = getValue();
   const count = selectedValues.length;
+   const selectedCount = getValue().length;
+    const hasValue = selectedValues.length > 0;
+     const inputChild = React.Children.toArray(children).find(
+    child => React.isValidElement(child) && child.type?.name === 'Input'
+  );
+
+  const valueChildren = React.Children.toArray(children).filter(
+    child => React.isValidElement(child) && child.type?.name !== 'Input'
+  );
+
 
   return (
+    // <components.ValueContainer {...props}>
+    //   {selectProps.isMulti && count > 0 ? (
+    //     <div
+    //       style={{
+    //         fontSize: "12px",
+    //         color: "#04246a",
+    //         padding: "0 8px",
+    //         whiteSpace: "nowrap",
+    //         overflow: "hidden",
+    //         textOverflow: "ellipsis",
+    //         width: "100%",
+    //       }}
+    //     >
+    //       {count === 1 ? selectedValues[0]?.label : count + " options selected"} 
+    //     </div>
+    //   ):(
+    //     <components.ValueContainer {...props}>
+    //       {children}
+    //     </components.ValueContainer>
+    //   )}
+    // </components.ValueContainer>
     <components.ValueContainer {...props}>
-      {/* Always include children to preserve the search input */}
-      {/* {children} */}
-
-      {/* Show count only if multi-select and has selected values */}
-      {selectProps.isMulti && count > 0 ? (
+      {/* Show count/summary only if it's multi and has values */}
+      {selectProps.isMulti && hasValue ? (
         <div
           style={{
             fontSize: "12px",
@@ -526,19 +669,45 @@ const CustomValueContainer = (props) => {
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
-            width: "100%",
+            display: "flex",
+            alignItems: "center"
           }}
         >
-          {count === 1 ? selectedValues[0]?.label : count + " options"} selected
+          {selectedValues.length === 1
+            ? selectedValues[0]?.label
+            : `${selectedValues.length} options selected`}
         </div>
-      ):(
-        <components.ValueContainer {...props}>
-          {children}
-        </components.ValueContainer>
+      ) : (
+        valueChildren
       )}
+
+      {/* Always render input so searchable works */}
+      {inputChild}
+    </components.ValueContainer>
+
+  );
+};
+const ValueContainer = ({ children, ...props }) => {
+  const { getValue, hasValue } = props;
+  const nbValues = getValue().length;
+  if (!hasValue) {
+    return (
+      <components.ValueContainer ref={props.innerRef} {...props}>
+        {children}
+      </components.ValueContainer>
+    );
+  }
+  return (
+    <components.ValueContainer {...props}>
+      {`${nbValues} items selected`}
     </components.ValueContainer>
   );
 };
+
+const MultiValue = props => {
+  return "3 Selected";
+};
+const components = { ValueContainer, MultiValue };
 
 
 const CustomValueContainers = (props) => {
@@ -622,11 +791,12 @@ const Menu = props => {
         const modifiedKey = filterKey.replace(/Id$/, ""); 
         const finalKey = modifiedKey.charAt(0).toUpperCase() + modifiedKey.slice(1);
         // debouceProjectSearchFilter(inputValue,finalKey)
-        debouceProjectSearchFilter(inputValue,"PartnerWithOutCode")
+        // debouceProjectSearchFilter(inputValue,"PartnerWithOutCode")
+        debouceProjectListSearchFilterOption({inputValue,filterKey})
       }else{
         debouceProjectListSearchFilterOption({
           inputValue,
-          filterKey: filterKey==="itRequestReference"?"Track":filterKey
+          filterKey: filterKey==="itRequestReference"?"Track":filterKey.toUpperCase()
         })
       }
     }
@@ -817,7 +987,6 @@ const BrokenShipLoaderComponent = ()=>{
         // setIsFileDownload(false)
       } catch (error) {
         notifyError(error.response.data,"red")
-        console.error("Error downloading Excel file:", error);
         // Assuming error.response.data is a blob
         const reader = new FileReader();
         reader.onload = function () {
@@ -841,6 +1010,11 @@ const BrokenShipLoaderComponent = ()=>{
 );
 
 const selectedTeamOption = useMemo(() => {
+  //  const getValueLabelById = (id) => {
+  //     const result = teamListOptions.find(item => item.id === id);
+  //     return result ? { value: result.id, label: result.name } : null;
+  //   };
+  //   return findListPageRole() !== "1001" && getValueLabelById(projectListColumnQuery?.team || getTeamId())
   return projectTeamOptions?.find(option => option.value === projectListColumnQuery?.team);
 }, [projectTeamOptions, projectListColumnQuery?.team]);
 
@@ -853,6 +1027,7 @@ useEffect(() => {
   const filteredColumnFiltersConfig = columnFiltersConfig.filter(filter => 
     normalizedApiColumns.includes(filter.label.toUpperCase()),
   );
+
 
   setColumnFilters(filteredColumnFiltersConfig);
   setActiveTab(projectsViewSelection === "Custom"?"2":"1")
@@ -885,40 +1060,66 @@ useEffect(()=>{
 },[showAlert])
 
  useEffect(()=>{
-    getProjectListDetailsWithQuery(projectListColumnQuery);
     if(projectListColumnQuery?.team){
       const teamFilter = columnFilters.find(filter => filter.key === "teamId");
       if(teamFilter){
         teamFilter.defaultValue = teamFilter.options.find(option => option.value === projectListColumnQuery?.team);
       }
-    } 
+    }
+    if(projectListColumnQuery?.status){
+      const statusFilter = columnFilters.find(filter => filter.key === "statusId");
+      if(statusFilter){
+        statusFilter.defaultValue = statusFilter.options.find(option => option.value === projectListColumnQuery?.status);
+      }
+    }
+
+    if(projectListColumnQuery?.lead){
+      const getLeadFilterLabel =  getLeadName()
+      const getLeadId = getUserId()
+      setLeadFilterLabel({value:getLeadId,label:getLeadFilterLabel})
+    }else{
+      setLeadFilterLabel(null)
+    }
+    getProjectListDetailsWithQuery(projectListColumnQuery);
     // displayAllProjectListDetails(projectListColumnQuery);
   },[projectListColumnQuery])
 
   useEffect(()=>{
     setColumnFilters(prevConfig => prevConfig.map(filter =>{
        if (filter.key === "id") {
-        return { ...filter, options: idListOption,isLoading: idLoading }; // Update 'id' options
+        return { ...filter, options: PROJECTIDListOption,isLoading: PROJECTIDLoading }; // Update 'id' options
       }
-      if(filter.key === "projectLead"){
-        return { ...filter, options: leadFilterOptions,isLoading: false }; // Update 'id' options
+      if(filter.key === "productId"){
+        return { ...filter, options: projectProductsNestedFilterList,isLoading: false }; // Update 'id' options
       }
-       if (filter.key === "crmid") {
-        return { ...filter, options: crmIdListOption }; // Update 'crmid' options
-      }
-      if (filter.key === "title") {
-        return { ...filter, options: titleListOption }; // Update 'title' options
-      }
-      if(filter.key === 'itRequestReference'){ // update EDI/API Track
-        return {...filter, options: TrackListOption,isLoading: TrackLoading}
-      }
-      if(filter.key === "partnerId" || filter.key === "platformId")
+      //  if (filter.key === "crmId") {
+      //   return { ...filter, options: crmIdListOption }; // Update 'crmid' options
+      // }
+      // if (filter.key === "title") {
+      //   return { ...filter, options: titleListOption }; // Update 'title' options
+      // }
+      // if(filter.key === 'itRequestReference'){ // update EDI/API Track
+      //   return {...filter, options: TrackListOption,isLoading: TrackLoading}
+      // }
+      // if(filter.key === "partnerId" || filter.key === "platformId")
       
-        return {...filter, options: ProjectPartnerSuggestions}
+      //   return {...filter, options: ProjectPartnerSuggestions}
       return filter;
     }))
-  },[idListOption,titleListOption,crmIdListOption,projectFilterPartner,isProjectFilterLoading,leadListOption,TrackListOption])
+  },[PROJECTIDListOption,projectProductsNestedFilterList])
 
+useEffect(()=>{
+  projectListSearchFilterOption({inputValue:"",filterKey:"lead"})
+  projectListSearchFilterOption({inputValue:"",filterKey:"title"})
+  projectListSearchFilterOption({inputValue:"",filterKey:"track"})
+  projectListSearchFilterOption({inputValue:"",filterKey:"uoCode"})
+  projectListSearchFilterOption({inputValue:"",filterKey:"partner"})
+  projectListSearchFilterOption({inputValue:"",filterKey:"crmId"})
+  projectListSearchFilterOption({inputValue:"",filterKey:"platform"})
+
+  projectListSearchFilterOption({inputValue:"",filterKey:"partnerCode"})
+  projectListSearchFilterOption({inputValue:"",filterKey:"partnerType"})
+},[])
 
 useEffect(()=>{
     return()=>{
@@ -932,14 +1133,23 @@ useEffect(()=>{
 },[])
 
 
+
 useEffect(()=>{
-  if(isCustomColumnModalOpen && alertMsg[0] === "The Users doesn't have custom column"){
+  if(isCustomColumnOpen && alertMsg[0] === "The Users doesn't have custom column"){
     setIsCustomColumnModal(true)
   }
-},[isCustomColumnModalOpen,alertMsg])
+  
+},[isCustomColumnOpen,alertMsg])
 
   return (
     <>
+    {isNewProjectModalOpen && 
+    <NewProjectsForm
+      showModal={isNewProjectModalOpen}
+      setShowModal={setIsNewProjectModal} 
+      onSubmit={()=>{}}
+      />
+    }
     {isCustomColumnModalOpen && 
     <CustomColumnModal 
       onClose={()=>setIsCustomColumnModal(false)} 
@@ -954,7 +1164,7 @@ useEffect(()=>{
       <div className="d-flex filtertable justify-content-between align-items-center mt-2 flex-wrap">
   {/* Left - New Project Request */}
   <div className="filter-btn mt-1">
-    <Button variant="danger">
+    <Button variant="danger" onClick={()=>setIsNewProjectModal(true)}>
       <IconPlaylistAdd size={22} /> &nbsp; New Project Request
     </Button>
   </div>
@@ -1059,7 +1269,15 @@ useEffect(()=>{
       onMenuClose={() => setIsMenuOpen(false)}
         /> */}
         {filter.key === "updatedAt" ? (
-          customInputField(filter,handleOnChange)
+          customInputField(filter,handleOnChange,"updatedAt")
+        ):filter.key === "productId" ? (
+          <CustomNestedAsyncSelect 
+            initialData={filter.options}
+            meta={filter}
+            handleOnChange={handleOnChange}
+            />
+        ) : filter.key === "milestoneUpdatedAt" ? (
+          customMilestoneField(filter,handleOnChange,"milestoneUpdatedAt")
         ) : filter.key === "view" ? (
           <>
           {filter.handleUI()}
@@ -1068,7 +1286,7 @@ useEffect(()=>{
           <Select
           options={filter.options || []}
           onChange={(value, action) => handleOnChange(value, action, filter?.key)}
-          placeholder={`${filter.inputSearch ? "Search " : "Select"}`}
+          placeholder={`${filter.inputSearch ? " " : "--"}`}
           styles={customStyles}
           components={{
             DropdownIndicator: () => null,
@@ -1092,46 +1310,55 @@ useEffect(()=>{
           menuPosition="fixed"
           isDisabled={!projectListColumnQuery.view && (projectListColumnQuery?.team)}
           />
-        ) :(
-      <Select
-      ref={selectRef}
-      options={filter.options || []}
-      onChange={(value, action) => handleOnChange(value, action, filter?.key)}
-      onInputChange={
-        filter.inputSearch
-          ? (inputValue) => handleSearchableInput(inputValue, filter.filterKey)
-          : undefined
-      }
-      placeholder={`${filter.inputSearch ? "Search " : "Select"}`}
-      styles={customStyles}
-      components={{
-        DropdownIndicator: () => null,
-        IndicatorSeparator: () => null,
-        ...(filter.isMulti ? {ValueContainer: CustomValueContainer}:{}),
-        LoadingMessage: () => (
-      <div className="d-flex justify-content-center align-items-center">
-        Loading...
-      </div>
-    ),
-      }}
-      isClearable
-      isMulti={filter.isMulti}
-      isSearchable={true||filter.isSearchable}
-      hideSelectedOptions={false}
-      closeMenuOnSelect={true}
-      // blurInputOnSelect={true}
-      menuPortalTarget={document.body}
-      name={filter?.filterKey === "updatedAt" ? "fromDate" : filter?.filterKey}
-      isLoading={filter?.isLoading || false}
-      defaultValue={filter?.defaultValue}
-      menuIsOpen={openMenus[filter.key] || false}
-      onMenuOpen={() => toggleMenu(filter.key, true)}
-      onMenuClose={() => toggleMenu(filter.key, false)}
-      menuShouldBlockScroll={true}
-      menuPosition="fixed"
-      menuPlacement="auto"
-      isDisabled={filter?.key === "teamId" && projectListColumnQuery?.team}
-    />
+        )
+        :
+        filter.inputSearch ? (
+          <CustomInputAsyncSelect filterList={filter.options || []} handleSearchInput={handleSearchableInput} meta={filter}
+          handleOnChange={handleOnChange}
+          />
+        ):(
+    //   <Select
+    //   ref={selectRef}
+    //   options={filter.options || []}
+    //   onChange={(value, action) => handleOnChange(value, action, filter?.key)}
+    //   onInputChange={
+    //     filter.inputSearch
+    //       ? (inputValue) => handleSearchableInput(inputValue, filter.filterKey)
+    //       : undefined
+    //   }
+    //   placeholder={`${filter.inputSearch ? "" : "--"}`}
+    //   styles={customStyles}
+    // //   components={{
+    // //     // DropdownIndicator: () => null,
+    // //     // IndicatorSeparator: () => null,
+    // //     // ...(filter.isMulti ? {ValueContainer: CustomValueContainer}:{}),
+    // //     LoadingMessage: () => (
+    // //   <div className="d-flex justify-content-center align-items-center">
+    // //     Loading...
+    // //   </div>
+    // // ),
+    // //   }}
+    //   components={components}
+    //   isClearable
+    //   isMulti={filter.isMulti}
+    //   isSearchable={true||filter.isSearchable}
+    //   hideSelectedOptions={false}
+    //   closeMenuOnSelect={true}
+    //   // blurInputOnSelect={true}
+    //   menuPortalTarget={document.body}
+    //   name={filter?.filterKey === "updatedAt" ? "fromDate" : filter?.filterKey}
+    //   isLoading={filter?.isLoading}
+    //   defaultValue={filter?.defaultValue}
+    //   menuIsOpen={openMenus[filter.key] || false}
+    //   onMenuOpen={() => toggleMenu(filter.key, true)}
+    //   onMenuClose={() => toggleMenu(filter.key, false)}
+    //   menuShouldBlockScroll={true}
+    //   menuPosition="fixed"
+    //   menuPlacement="auto"
+    //   isDisabled={filter?.key === "teamId" && projectListColumnQuery?.team}
+    // />
+    <CustomAsyncSelect filterList={filter.options} handleOnChange={handleOnChange} meta={filter} />
+    // <CustomSelect filterOptions={filter.options}/>
       )}
       </th>
     ))}
@@ -1148,7 +1375,13 @@ useEffect(()=>{
           <BrokenShipLoaderComponent/>
         )
         :projectsTableDataList.map((item, idx) => (
-          <tr key={idx}>
+          <motion.tr
+          key={idx}
+          initial={{ opacity: 0, y: -10}}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+          >
+          {/* <tr key={idx}> */}
             {columnFilters?.map((column,colIdx)=>(
               <td key={colIdx} className='text-center border-end'>
                 {column.handleUI(item[column.key],item?.productColor) || "-"}
@@ -1170,7 +1403,8 @@ useEffect(()=>{
                 </a>
                 </div>
              </td> 
-          </tr>
+          {/* </tr> */}
+          </motion.tr>
         ))}
       </tbody>
         )}

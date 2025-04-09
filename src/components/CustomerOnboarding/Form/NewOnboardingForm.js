@@ -4,14 +4,12 @@ import CustomModal from "../../Common/Modal/CustomModal";
 import CustomModalTitle from "../../Common/Modal/CustomModalTitle";
 import CustomModalBody from "../../Common/Modal/CustomModalBody";
 import { Form, Row, Col, Button, Table, Spinner } from "react-bootstrap";
-import Select from "react-select";
 import PartnerFormField from "../../Common/FormFields/PartnerFormField";
 import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
 import FormInputField from "../../Common/FormFields/FormInputField";
 import { useBoardingContext } from "../../../context/customerOnboardingContext/onBoardingContext";
 import TableHead from "../../Common/Tables/TableHead";
 import {
-  IconPlus,
   IconSquareRoundedPlusFilled,
   IconInfoCircle,
   IconSquareRoundedMinusFilled,

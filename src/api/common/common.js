@@ -39,6 +39,9 @@ export const projectListFilterApi = {
     optionProjectProducts: ()=>{
         return `/api/projects/products`
     },
+    optionProjectProductsNested: ()=>{
+        return `/api/projects/nestedproducts`
+    },
     optionProjectChannel: ()=>{
         return `/api/projects/channel`
     },

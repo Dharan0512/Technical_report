@@ -162,7 +162,7 @@ const projectReducer = (state, action)=>{
       projectFilterTypeList: action.payload.type,
       projectFilterPrioritesList: action.payload.priorities,
       projectProductsFilterList: action.payload.products,
-
+      projectProductsNestedFilterList: action.payload.nestedProducts,
       projectStatusFilterList: action.payload.projectStatuses,
       projectFilterMilestone: action.payload.projectMilestones,
       projectFilterTags: action.payload.projectTags,
@@ -177,6 +177,7 @@ const projectReducer = (state, action)=>{
       messageListOptions: action.payload.messageTypeList,
       segmentListOptions: action.payload.segmentList,
       carrierListOptions: action.payload.carrierList,
+      weatherListOptions: action.payload.weatherList,
       isProjectFilterLoading: false,
       isProjectListLoading: false,
     }
@@ -200,7 +201,7 @@ const projectReducer = (state, action)=>{
       return{
         ...state,
         productStatusDetails: action.payload.data,
-        projectsCount: action.payload.count,
+        totalProjectsCount: action.payload.count,
         isProjectStatusLoading: false,
       }
     }
@@ -208,6 +209,7 @@ const projectReducer = (state, action)=>{
       return{
         ...state,
         productStatusDetails: [], 
+        totalProjectsCount: 0,
         isProjectStatusLoading: false,
       }
     }
@@ -265,6 +267,7 @@ const projectReducer = (state, action)=>{
     }
 
   if(action.type === DISPLAY_ALL_PROJECT_LIST_DETAILS_ERROR){
+    console.log("reducer error",action.payload.isCustomColumnErrorStatus);
     return{
       ...state,
       projectsViewSelection: "",
@@ -275,7 +278,7 @@ const projectReducer = (state, action)=>{
       setColor: "red",
       showAlert:true,
       isProjectListLoading: false,
-      isCustomColumnOpen: true,
+      isCustomColumnOpen: action.payload.isCustomColumnErrorStatus,
       totalProjectsCount: 0,
 
     }

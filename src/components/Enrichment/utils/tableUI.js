@@ -11,6 +11,7 @@ import {
   faBug,
   faCodeBranch,
   faSquare,
+  faTag,
 } from "@fortawesome/free-solid-svg-icons";
 import styled from "styled-components";
 import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
@@ -18,7 +19,7 @@ import cma from "../../../assets/images/carrierIcons/0001.png";
 import anl from "../../../assets/images/carrierIcons/0002.png";
 import cma3 from "../../../assets/images/carrierIcons/0011.png";
 import cma4 from "../../../assets/images/carrierIcons/0015.png";
-import { Image, Tooltip } from "react-bootstrap";
+import { Image, OverlayTrigger, Tooltip } from "react-bootstrap";
 
 const currentDomain = REDIRECTDOMAIN;
 
@@ -48,35 +49,86 @@ const STATUS_CONFIG = {
   "Active": { className: "status-green" },
 };
 
+// const handleLeads = (data, zindex = 0, showEllipsis = true) => {
+//   const renderTooltip = (char) => {
+//     return (
+//       <Tooltip id={`tooltip-${char}`} placement="top" overlay={char}>
+//         {char}
+//       </Tooltip>
+//     );
+//   };
+//   return data.map((char, index) => {
+//     if (data.length >= 2) {
+//       if (index <= 1) {
+//         return (
+//           <OverlayTrigger placement="top" overlay={renderTooltip}>
+//           <span
+//             key={index}
+//             className="avatar avatar-sm round icon-eye"
+//             style={{ zIndex: zindex }}
+//           >
+//             {`${char[0][0]}${showEllipsis && data.length > 2 ? "..." : ""}`}
+//           </span>
+//           </OverlayTrigger>
+//         );
+//       }
+//     } else {
+//       const charSplit = char.split(" ");
+//       return (
+//           <OverlayTrigger placement="top" overlay={renderTooltip}>
+
+//         <span
+//           key={index}
+//           className="avatar avatar-sm round icon-eye"
+//           style={{ zIndex: zindex }}
+//         >
+//           {`${charSplit[0][0]}${charSplit[1] ? charSplit[1][0] : ""}`}
+//         </span>
+//           </OverlayTrigger>
+//       );
+//     }
+//     return null; // Handle case when index > 1
+//   });
+// };
 const handleLeads = (data, zindex = 0, showEllipsis = true) => {
+  const renderTooltip = (char) => (
+    <Tooltip id={`tooltip-${char}`} placement="bottom" overlay={char}>
+      {char}
+    </Tooltip>
+  );
+
   return data.map((char, index) => {
     if (data.length >= 2) {
       if (index <= 1) {
         return (
-          <span
-            key={index}
-            className="avatar avatar-sm round icon-eye"
-            style={{ zIndex: zindex }}
-          >
-            {`${char[0][0]}${showEllipsis && data.length > 2 ? "..." : ""}`}
-          </span>
+          <OverlayTrigger key={index} placement="top" overlay={renderTooltip(char)}>
+            <span
+              className="avatar avatar-sm round icon-eye"
+              style={{ zIndex: zindex }}
+            >
+              {`${char[0][0]}${showEllipsis && data.length > 2 ? "..." : ""}`}
+            </span>
+          </OverlayTrigger>
         );
       }
     } else {
-      const charSplit = char.split(" ");
+      const charSplit = char?.split(" ");
       return (
-        <span
-          key={index}
-          className="avatar avatar-sm round icon-eye"
-          style={{ zIndex: zindex }}
-        >
-          {`${charSplit[0][0]}${charSplit[1] ? charSplit[1][0] : ""}`}
-        </span>
+        <OverlayTrigger key={index} placement="top" overlay={renderTooltip(char)}>
+          <span
+            className="avatar avatar-sm round icon-eye"
+            style={{ zIndex: zindex }}
+          >
+            {`${charSplit[0][0]}${charSplit[1] ? charSplit[1][0] : ""}`}
+          </span>
+        </OverlayTrigger>
       );
     }
-    return null; // Handle case when index > 1
+
+    return null;
   });
 };
+
 
 const handleStatus = (data) => {
   const statusConfig = STATUS_CONFIG[data];
@@ -141,6 +193,38 @@ const handleCarrierIcon = (item) => {
   );
 };
 
+const handleTagsIcon = (tags) => {
+  if (!tags) return null;
+
+  if (typeof tags === "string") {
+    // Single tag as string
+    return (
+      <span>
+        <FontAwesomeIcon icon={faTag} color="#436DCE" size="lg"/> {tags}
+      </span>
+    );
+  }
+
+  if (Array.isArray(tags) && tags.length < 2) {
+    return (
+      <span>
+        <FontAwesomeIcon icon={faTag} color="#436DCE" size="lg"/> {tags[0]}
+      </span>
+    );
+  }
+
+  return (
+    <>
+      {tags.map((tag, index) => (
+        <span key={index} style={{ marginRight: "0.5rem" }}>
+          <FontAwesomeIcon icon={faTag} /> {tag}
+        </span>
+      ))}
+    </>
+  );
+};
+
+
 const handleReqIconStatus = ({ status }) => {
   const iconConfig = {
     "No setup Required": { icon: faCircleXmark, color: "red" },
@@ -201,6 +285,47 @@ const handleChannelIcon = (channel)=>{
     </span>
 }
 
+const handleTeamCountryIcon = (team)=>{
+  const teamConfig = {
+    "ECOM_HO": {flag: "FR"},
+    "ECOM_HO_B2B": {flag: "FR"},
+    "ECOM_HO_WEB": {flag: "FR"},
+    "ECOM_HKG_B2B": {flag: "HK"},
+    "ECOM_MDR_B2B": {flag: "IN"},
+    "ECOM_US_B2B": {flag: "US"},
+  }
+  const config = teamConfig[team]
+  return (
+    <>
+    {config && (
+      <span className={`flag flag-xs flag-country-${config.flag?.toLowerCase()}`}></span>
+    )}
+    </>
+  )
+}
+
+const handleActiveNotActive = (status)=>{
+  console.log("status",status)
+  const statusConfig = {
+    "Y": {color: "green"},
+    "N": {color: "red"},
+  }
+  const config = statusConfig[status] || {color: false}
+  return (
+    <>
+    {config?.color ? (
+      <span className={`status status-${config?.color}`}>
+        {status}
+      </span>
+    ) : (
+      <span>
+        {"-"}
+      </span>
+    )}
+    </>
+  )
+}
+
 export {
   handleProductSquare,
   handleTypeIcon,
@@ -211,4 +336,7 @@ export {
   handleCountryIcon,
   handleCarrierIcon,
   handleChannelIcon,
+  handleTagsIcon,
+  handleTeamCountryIcon,
+  handleActiveNotActive,
 };

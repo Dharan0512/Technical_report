@@ -78,6 +78,7 @@ import ViewAPIDashboardListPage from "./pages/apiDashboard/ViewAPIDashboardListP
 import ViewOnboardingPage from "./pages/customerOnboarding/ViewOnboardingPage";
 import ViewProjectsListPage from "./pages/projects/ViewProjectsListPage";
 import ReportsOnboarding from "./pages/customerOnboarding/ReportsOnboarding";
+import NewProjectsForm from "./components/Projects/Form/NewProjectsForm";
 const App = () => {
 
   const location = useLocation();
@@ -563,7 +564,8 @@ const App = () => {
                   {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to={`https://${currentDomain}/projects/create`}
+                    // to={`https://${currentDomain}/projects/create`}
+                    to={`/v2/projects/show/new`}
                     target="_top"
                   >
                     New Projects 
@@ -1083,6 +1085,12 @@ const App = () => {
                         exact
                         path={"/v2/projects"}
                         element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewProjectsListPage/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route exact path={"/v2/projects/show/new"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewProjectsListPage/>
                           </ProtectedRoute>

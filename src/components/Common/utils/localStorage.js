@@ -15,10 +15,20 @@ export const getTeamId = ()=>{
     return JSON.parse(user)?.team
 }
 
+export const getLeadName = ()=>{
+    const user = getLocalStorageItems("userDetails")
+    return JSON.parse(user)?.userName
+}
+export const isSuperManager = ()=>{
+    const user = getLocalStorageItems("userDetails")
+    console.log("user isSuperManager",JSON.parse(user)?.roles.includes("SUPER_MANAGER"))
+    return JSON.parse(user)?.roles.includes("SUPER_MANAGER")
+}
 export const findListPageRole = ()=>{
     const userRoles = getLocalStorageItems("userDetails");
     const hasProjectManagementRole = JSON.parse(userRoles)?.roles.includes("PROJECT_MANAGER");
-    return hasProjectManagementRole ? getTeamId() : getUserId()
+    console.log("findListPageRole ?",isSuperManager() ? {"View All": "View All"} : hasProjectManagementRole ? getTeamId() : getUserId())
+    return isSuperManager() ? {view: "View All"} : hasProjectManagementRole ? getTeamId() : getUserId()
 }
 
 export const getTeamListFromLocalStorage = ()=>{
@@ -38,11 +48,11 @@ export const getTeamLabelFromLocalStorage = ()=>{
     if(getRoles === getTeamId?.value){
         return "My Team"
     }
-    return "My Projects";
+    return getRoles?.view === "View All" ? "All Projects" : "My Projects";
 }
 
 export const getProjectListRole = ()=>{
     const userRoles = getLocalStorageItems("userDetails");
     const hasProjectManagementRole = JSON.parse(userRoles)?.roles.includes("PROJECT_MANAGER");
-    return hasProjectManagementRole ? {team:getTeamId()} : {lead:getUserId()}
+    return isSuperManager() ? {view: "All Projects"} : hasProjectManagementRole ? {team:getTeamId()} : {lead:getUserId()}
 }

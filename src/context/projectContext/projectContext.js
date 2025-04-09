@@ -177,7 +177,7 @@ const ProjectProvider = ({children})=>{
     
   */
  
-  const projectListFilterOption = async () => {
+  const projectListFilterOption = async (query={}) => {
     dispatch({ type: GET_PROJECTLIST_OPTION_BEGIN });
 
     try {
@@ -194,6 +194,7 @@ const ProjectProvider = ({children})=>{
         projectPriorities,
 
         projectProducts,
+        nestedproductsData,
         // projectChannel,
         // projectStatus,
         projectStatus,
@@ -216,6 +217,7 @@ const ProjectProvider = ({children})=>{
         axiosInstance.get(projectListFilterApi.optionProjectType()),
         axiosInstance.get(projectListFilterApi.optionProjectPriorities()),
         axiosInstance.get(projectListFilterApi.optionProjectProducts(),{params:{IsEDI:"Y"}}),
+        axiosInstance.get(projectListFilterApi.optionProjectProducts(),{params:query}),
         // axios.get(roadmapProjectListApi.optionProjectChannel(localhost)),
         // axios.get(roadmapProjectListApi.optionProjectStatus(localhost)),
         axiosInstance.get(projectListFilterApi.optionProjectStatus()),
@@ -241,6 +243,7 @@ const ProjectProvider = ({children})=>{
       const type = projectType.data || [];
       const priorities = projectPriorities.data || [];
       const products = projectProducts.data || [];
+      const nestedProducts = nestedproductsData.data || [];
       // const channel = projectChannel.data;
       // const status = projectStatus.data;
       const projectStatuses = projectStatus.data || [];
@@ -258,7 +261,7 @@ const ProjectProvider = ({children})=>{
       const segmentList = segmentListOption.data || [];
       // const integrationType = createProjectIntegrationTypeList.data;
       // const messageType = projectMessageType.data
-      const weather = projectWeather.data
+      const weatherList = projectWeather.data
       
       //  const parentIdProducts = products.filter(obj => obj.hasOwnProperty('parentId')) 
       
@@ -269,6 +272,7 @@ const ProjectProvider = ({children})=>{
           type,
           priorities,
           products,
+          nestedProducts,
           // channel,
           // status,
           projectStatuses,
@@ -286,7 +290,7 @@ const ProjectProvider = ({children})=>{
           segmentList,
           // integrationType,
           // messageType,
-          weather
+          weatherList
         },
       });
       
@@ -302,7 +306,7 @@ const ProjectProvider = ({children})=>{
     }
   };
 
-  const projectListSearchFilterOption = async(query,range="0-49")=>{
+const projectListSearchFilterOption = async(query,range="0-49")=>{
     dispatch({ type: GET_PROJECTLIST_SEARCH_OPTION_BEGIN,payload:{
       ...state,
       filterKey: query?.filterKey,
@@ -336,10 +340,10 @@ const ProjectProvider = ({children})=>{
       });
     }
   }
-  }
+}
 
   // get all gant chart list details
-    const displayAllProjectDetails = async (query = {}, range = "0-49") => {
+const displayAllProjectDetails = async (query = {}, range = "0-49") => {
     dispatch({
       type: DISPLAY_ALL_PROJECT_DETAILS_BEGIN,
       payload: { ...state },

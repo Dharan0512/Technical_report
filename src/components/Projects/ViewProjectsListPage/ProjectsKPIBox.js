@@ -85,10 +85,9 @@ const ProjectsKPIBox = React.memo(() => {
 
   useEffect(()=>{
     const teamListOptionsList = getTeamListFromLocalStorage();
-    const teamLabelList = getTeamLabelFromLocalStorage();
     const teamNameList = teamListOptionsList?.map((e)=> e.label);
     setTeamOptions(teamNameList)
-    setLabel(getNameById(findListPageRole()))
+    // setLabel(getNameById(findListPageRole()))
   },[])
   return (
     <>

@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useRef } from "react";
 
 
-const DateRangeMenu = ({props,style,fromDateValue,toDateValue}) => {
+const DateRangeMenu = ({props,style,fromDateValue,toDateValue,fromDateName="fromDate",toDateName="toDate"}) => {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const fromDateRef = useRef(null);
   const toDateRef = useRef(null);
 
   const handleDateChange = (type, value) => {
-    if (type === "fromDate") {
+    if (type === "fromDate" || type === "milestoneFromDate") {
       setFromDate(value);
-    } else {
+    } else if (type === "toDate" || type === "milestoneToDate") {
       setToDate(value);
     }
 
@@ -53,8 +53,9 @@ const DateRangeMenu = ({props,style,fromDateValue,toDateValue}) => {
           ref={fromDateRef}
           type="date"
           value={fromDate || fromDateValue}
-          onChange={(e) => handleDateChange("fromDate", e.target.value)}
+          onChange={(e) => handleDateChange(fromDateName, e.target.value)}
           onMouseDown={(e) => e.preventDefault()} // Prevents closing on click
+          placeholder=""
           style={{
             width: "100%",
             padding: "6px 10px",
@@ -75,7 +76,7 @@ const DateRangeMenu = ({props,style,fromDateValue,toDateValue}) => {
           ref={toDateRef}
           type="date"
           value={toDate || toDateValue}
-          onChange={(e) => handleDateChange("toDate", e.target.value)}
+          onChange={(e) => handleDateChange(toDateName, e.target.value)}
           onMouseDown={(e) => e.preventDefault()} // Prevents closing on click
         //   disabled={!fromDate} // Disable if From Date is not selected
           style={{

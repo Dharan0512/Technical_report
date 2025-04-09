@@ -4,6 +4,7 @@ import axios from "axios"; // Assuming axios is used for API calls
 import NumberTransition from "../Animations/NumberTransition";
 import { getTeamId, getUserId } from "../utils/localStorage";
 import { useProjectContext } from "../../../context/projectContext/projectContext";
+import { handleTeamCountryIcon } from "../../Enrichment/utils/tableUI";
 
 const TotalKpiBox = ({ initialTitle = "ALL PROJECTS", apiURL,statusBoxAPIURL,totalCount,dropDownListOptions,isLoading}) => {
   const {handleProjectListQueryChange,projectListColumnQuery} = useProjectContext();
@@ -18,6 +19,7 @@ const TotalKpiBox = ({ initialTitle = "ALL PROJECTS", apiURL,statusBoxAPIURL,tot
     // "B2B_HKG",
     // "B2B_US"
     "ALL Projects",
+    "All Active",
     "My Projects",
     "My Team",
     ...dropDownListOptions,
@@ -44,10 +46,16 @@ const TotalKpiBox = ({ initialTitle = "ALL PROJECTS", apiURL,statusBoxAPIURL,tot
 
   const getQueryFromOption = (option) => {
     switch (option) {
+      case "All Active":
+        return { status: "20,30,40" };
       case "My Projects":
-        return { lead:getUserId(),team:getTeamId() };
+        return { lead:getUserId() };
       case "My Team":
         return {team: getTeamId() };
+      case "My Active":
+        return {lead:getUserId(), status: "20,30,40" };
+      case "My Team Active":
+        return {team: getTeamId(), status: "20,30,40" };
       case "ECOM_HO":
         return {team: 1001 };
       case "ECOM_HO_B2B":
@@ -67,7 +75,7 @@ const TotalKpiBox = ({ initialTitle = "ALL PROJECTS", apiURL,statusBoxAPIURL,tot
 
   useEffect(()=>{
     setAllOptions(()=>{
-      return ["ALL Projects","My Projects","My Team",...dropDownListOptions] 
+      return ["ALL Projects","All Active","My Projects","My Team","My Active","My Team Active",...dropDownListOptions] 
     })
   },[dropDownListOptions])
 
@@ -102,27 +110,75 @@ const animatedCount = useMemo(() => {
   useEffect(() => {
     if(selectedOption){
       const query = getQueryFromOption(selectedOption);
-      if(query?.team){
+      // if(query?.team && query?.lead){
+      //   handleProjectListQueryChange({action:'clear',option:undefined,name:'view'},{label:'',value:''})
+      //   // handleProjectListQueryChange({action:'clear',option:undefined,name:'lead'},{label:'',value:''})
+      //   handleProjectListQueryChange({action:'select-option',option:undefined,name:'team'},{label:query?.team,value:query?.team})
+      //   handleProjectListQueryChange({action:'select-option',option:undefined,name:'lead'},{label:query?.lead,value:query?.lead})
+      // }
+      if(selectedOption === "All Projects"){
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'view'},{label:'',value:''})
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'team'},{label:'',value:''})
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'lead'},{label:'',value:''})
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'status'},{label:'',value:''})
+        handleProjectListQueryChange({action:'select-option',option:undefined,name:'view'},{label:'All Projects',value:'All Projects'})
+      }else if(selectedOption === "All Active"){
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'view'},{label:'',value:''})
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'team'},{label:'',value:''})
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'lead'},{label:'',value:''})
+        handleProjectListQueryChange({action:'select-option',option:undefined,name:'status'},{label:query.status,value:query.status})
+      }else if(selectedOption === "My Projects"){
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'view'},{label:'',value:''})
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'team'},{label:'',value:''})
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'status'},{label:'',value:''})
+        handleProjectListQueryChange({action:'select-option',option:undefined,name:'lead'},{label:query?.lead,value:query?.lead})
+      }else if(selectedOption === "My Team"){
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'view'},{label:'',value:''})
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'lead'},{label:'',value:''})
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'status'},{label:'',value:''})
+        handleProjectListQueryChange({action:'select-option',option:undefined,name:'team'},{label:query?.team,value:query?.team})
+      }else if(selectedOption === "My Active"){
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'view'},{label:'',value:''})
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'team'},{label:'',value:''})
+        handleProjectListQueryChange({action:'select-option',option:undefined,name:'status'},{label:query?.status,value:query?.status})
+        handleProjectListQueryChange({action:'select-option',option:undefined,name:'lead'},{label:query?.lead,value:query?.lead})
+      }else if(selectedOption === "My Team Active"){
         handleProjectListQueryChange({action:'clear',option:undefined,name:'view'},{label:'',value:''})
         handleProjectListQueryChange({action:'clear',option:undefined,name:'lead'},{label:'',value:''})
         handleProjectListQueryChange({action:'select-option',option:undefined,name:'team'},{label:query?.team,value:query?.team})
-      }else if(query?.lead){
+        handleProjectListQueryChange({action:'select-option',option:undefined,name:'status'},{label:query?.status,value:query?.status})
+      }else if(selectedOption === "ECOM_HO" || selectedOption === "ECOM_HO_B2B" || selectedOption === "ECOM_HO_WEB" || selectedOption === "ECOM_HKG_B2B" || selectedOption === "ECOM_MDR_B2B" || selectedOption === "ECOM_US_B2B"){
         handleProjectListQueryChange({action:'clear',option:undefined,name:'view'},{label:'',value:''})
         handleProjectListQueryChange({action:'clear',option:undefined,name:'team'},{label:'',value:''})
-        handleProjectListQueryChange({action:'select-option',option:undefined,name:'lead'},{label:query?.lead,value:query?.lead})
-      }else if(query?.view){
-        handleProjectListQueryChange({action:'clear',option:undefined,name:'team'},{label:'',value:''})
         handleProjectListQueryChange({action:'clear',option:undefined,name:'lead'},{label:'',value:''})
-        handleProjectListQueryChange({action:'select-option',option:undefined,name:'view'},{label:'All Projects',value:'All Projects'})
+        handleProjectListQueryChange({action:'clear',option:undefined,name:'status'},{label:'',value:''})
+        handleProjectListQueryChange({action:'select-option',option:undefined,name:'team'},{label:query?.team,value:query?.team})
       }
-      apiURL(query);
+      
+      
+      
+      
+      // else if(query?.team){
+      //   handleProjectListQueryChange({action:'clear',option:undefined,name:'view'},{label:'',value:''})
+      //   handleProjectListQueryChange({action:'clear',option:undefined,name:'lead'},{label:'',value:''})
+      //   handleProjectListQueryChange({action:'select-option',option:undefined,name:'team'},{label:query?.team,value:query?.team})
+      // }else if(query?.lead){
+      //   handleProjectListQueryChange({action:'clear',option:undefined,name:'view'},{label:'',value:''})
+      //   handleProjectListQueryChange({action:'clear',option:undefined,name:'team'},{label:'',value:''})
+      //   handleProjectListQueryChange({action:'select-option',option:undefined,name:'lead'},{label:query?.lead,value:query?.lead})
+      // }else if(query?.view){
+      //   handleProjectListQueryChange({action:'clear',option:undefined,name:'team'},{label:'',value:''})
+      //   handleProjectListQueryChange({action:'clear',option:undefined,name:'lead'},{label:'',value:''})
+      //   handleProjectListQueryChange({action:'select-option',option:undefined,name:'view'},{label:'All Projects',value:'All Projects'})
+      // }else if(query?.status){
+      //   handleProjectListQueryChange({action:'select-option',option:undefined,name:'status'},{label:query?.status,value:query?.status})
+      // }
+      // apiURL(query);
       statusBoxAPIURL(query);
     }
        
   }, [selectedOption]);
 
-  useEffect(()=>{
-  },[projectListColumnQuery])
 
   return (
     <WrapperText ref={dropdownRef}>
@@ -134,20 +190,27 @@ const animatedCount = useMemo(() => {
               onClick={() => setIsOpen(!isOpen)}
               isOpen={isOpen}
             >
-              {selectedOption?.toUpperCase()}
+              <span style={{fontSize:selectedOption.length>13?'1.5rem':'1.7rem'}}>
+                {selectedOption?.toUpperCase()}
+              </span>
               <DropdownArrow isOpen={isOpen}>▼</DropdownArrow>
             </StyledDropdownTitle>
             
             {isOpen && (
               <DropdownList>
                 {teamOptions.map((option, index) => (
+                  <React.Fragment key={index}>
+
                   <DropdownItem 
                     key={index} 
                     onClick={() => handleOptionClick(option)}
                     isSelected={option === selectedOption}
                   >
-                    {option}
+                    {option} &nbsp;
+                    {handleTeamCountryIcon(option)}
                   </DropdownItem>
+                  {[1,5].includes(index) && <DropdownDivider />}
+                  </React.Fragment>
                 ))}
               </DropdownList>
             )}
@@ -158,6 +221,12 @@ const animatedCount = useMemo(() => {
   );
 };
 
+const DropdownDivider = styled.div`
+  height: 1px;
+  background-color: #ccc;
+  margin: 0.5rem 0;
+  opacity: 0.5;
+`;
 const FlexRow = styled.div`
   display: flex;
   flex-direction: row;

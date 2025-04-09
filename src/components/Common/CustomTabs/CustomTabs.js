@@ -28,7 +28,14 @@ const CustomTabs = ({ tab1,tab2,activeTab, handleTabSelect,isDisabled }) => {
   }}
           disabled={isDisabled}
         >
-          {tab1}
+          {activeTab === "1" ? (
+  <span className="d-flex align-items-center gap-1">
+    <span className="status-dot status-green status-dot-animated"></span>
+    {tab1}
+  </span>
+) : (
+  tab1  
+)}
         </Button>
       </Col>
 
@@ -54,7 +61,15 @@ const CustomTabs = ({ tab1,tab2,activeTab, handleTabSelect,isDisabled }) => {
             color: activeTab === "2" ? '#fff' : '#000', // Text color
          }}
         >
-          {tab2}
+          {activeTab === "2" ? (
+  <span className="d-flex align-items-center gap-1">
+    <span className="status-dot status-green status-dot-animated"></span>
+    {tab2}
+  </span>
+) : (
+  tab2  
+)}
+
         </Button>
       </Col>
     </Row>
