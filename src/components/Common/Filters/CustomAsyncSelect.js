@@ -176,7 +176,7 @@ import Select, { components } from "react-select";
 import { useProjectContext } from "../../../context/projectContext/projectContext";
 
 // Improved Custom ValueContainer to show count of selected items
-const ValueContainer = ({ children, ...props }) => {
+const ValueContainers = ({ children, ...props }) => {
   const { getValue, hasValue, selectProps } = props;
   const selected = getValue();
   const count = selected.length;
@@ -209,6 +209,83 @@ const ValueContainer = ({ children, ...props }) => {
   );
 };
 
+const ValueContainerss = ({ children, ...props }) => {
+  const { getValue, hasValue } = props;
+  const selectedValues = getValue();
+  const count = selectedValues.length;
+  
+  // Separate the input element from other children
+  const inputChild = React.Children.toArray(children).find(
+    child => React.isValidElement(child) && child.type.name === 'Input'
+  );
+
+  return (
+    <components.ValueContainer {...props}>
+      {hasValue && count > 0 && (
+        <span style={{ 
+          marginRight: 6, 
+          fontSize: 12, 
+          color: "#04246a",
+          display: "flex", 
+          alignItems: "center",
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis"
+        }}>
+          {count === 1 
+            ? selectedValues[0].label 
+            : `${count} items`}
+        </span>
+      )}
+      {inputChild}
+    </components.ValueContainer>
+  );
+};
+
+const ValueContainer = ({ children, ...props }) => {
+  const { getValue, hasValue } = props;
+  const selectedValues = getValue();
+  const count = selectedValues.length;
+
+  const inputChild = React.Children.toArray(children).find(
+    (child) =>
+      React.isValidElement(child) && child.type?.name === "Input"
+  );
+
+  return (
+    <components.ValueContainer {...props}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          flex: 1,
+          minWidth: 0, // 🔑 enables ellipsis
+        }}
+      >
+        {hasValue && count > 0 && (
+          <span
+            style={{
+              marginRight: 6,
+              fontSize: 12,
+              color: "#04246a",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              display: "block",
+              minWidth: 0,
+              flex: 9,
+            }}
+            title={count === 1 ? selectedValues[0].label : `${count} items`}
+          >
+            {count === 1 ? selectedValues[0].label : `${count} items`}
+          </span>
+        )}
+        {inputChild}
+      </div>
+    </components.ValueContainer>
+  );
+};
+
 
 // Updated styling with fixed issues
 const customStyles = {
@@ -219,40 +296,40 @@ const customStyles = {
     height: "32px",
     maxHeight: "32px",
   }),
-  valueContainer: (provided) => ({
-    ...provided,
-    // minHeight: "32px",
-    // // padding: "0 4px",
-    // display: "flex",
-    // alignItems: "center",
-    // overflow: "visible", // Changed from hidden to visible
-    // flexWrap: "nowrap",
-    // minHeight: "32px",
-    // height: "32px",
-    // maxHeight: "auto",
+  // valueContainer: (provided) => ({
+  //   ...provided,
+  //   // minHeight: "32px",
+  //   // // padding: "0 4px",
+  //   // display: "flex",
+  //   // alignItems: "center",
+  //   // overflow: "visible", // Changed from hidden to visible
+  //   // flexWrap: "nowrap",
+  //   // minHeight: "32px",
+  //   // height: "32px",
+  //   // maxHeight: "auto",
 
-      minHeight: "32px",
-  maxHeight: "32px",
-  height: "32px",
-  padding: "0px",
-  paddingLeft: "3px",
-  paddingRight: "3px", // important: don't crowd the clear button
-  display: "flex",
-  alignItems: "center",
-  overflow: "hidden",
-  flex: 1, // helps value container take remaining space
-  }),
-  control: (provided, state) => ({
-    ...provided,
-    minHeight: "30px",
-    borderColor: state.isFocused ? "#90b5e2" : provided.borderColor,
-    boxShadow: state.isFocused
-      ? "0 0 0 0.25rem rgba(32, 107, 196, 0.25)"
-      : provided.boxShadow,
-    minHeight: "32px",
-    height: "32px",
-    maxHeight: "32px",
-  }),
+  //     minHeight: "32px",
+  // maxHeight: "32px",
+  // height: "32px",
+  // padding: "0px",
+  // paddingLeft: "3px",
+  // paddingRight: "3px", // important: don't crowd the clear button
+  // display: "flex",
+  // alignItems: "center",
+  // overflow: "hidden",
+  // flex: 1, // helps value container take remaining space
+  // }),
+  // control: (provided, state) => ({
+  //   ...provided,
+  //   minHeight: "30px",
+  //   borderColor: state.isFocused ? "#90b5e2" : provided.borderColor,
+  //   boxShadow: state.isFocused
+  //     ? "0 0 0 0.25rem rgba(32, 107, 196, 0.25)"
+  //     : provided.boxShadow,
+  //   minHeight: "32px",
+  //   height: "32px",
+  //   maxHeight: "32px",
+  // }),
   input: (provided) => ({
     ...provided,
     margin: 0,
@@ -325,6 +402,44 @@ const customStyles = {
   indicatorSeparator: () => ({
     display: "none",
   }),
+    clearIndicator: (provided) => ({
+  ...provided,
+  padding: 0,
+  marginLeft: 'auto',
+  marginRight: '4px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: '#999',
+  cursor: 'pointer',
+  ':hover': {
+    color: '#000',
+  },
+}),
+control: (provided, state) => ({
+  ...provided,
+  minHeight: "30px",
+  height: "32px",
+  maxHeight: "32px",
+  borderColor: state.isFocused ? "#90b5e2" : provided.borderColor,
+  boxShadow: state.isFocused
+    ? "0 0 0 0.25rem rgba(32, 107, 196, 0.25)"
+    : provided.boxShadow,
+  display: "flex", // Make sure layout is flex
+  alignItems: "center",
+  paddingRight: "4px", // Space for X button
+}),
+valueContainer: (provided) => ({
+  ...provided,
+  padding: "0 6px",
+  minHeight: "32px",
+  maxHeight: "32px",
+  display: "flex",
+  alignItems: "center",
+  flex: 1,
+  overflow: "hidden",
+  flexWrap: "nowrap",
+}),
 //   clearIndicator: (provided) => ({
 //   ...provided,
 //       position: "absolute",

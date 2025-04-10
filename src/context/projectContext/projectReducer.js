@@ -388,7 +388,6 @@ if(action.type === UPDATE_CUSTOM_COLUMNS_LIST_ERROR){
   }
 
   if(action.type === GET_PROJECTLIST_SEARCH_OPTION_SUCCESS){
-    console.log("reducer",action.payload.filterKey,);
     return{
       ...state,
       [`${action.payload.filterKey}ListOption`]: action.payload.data?.map((e)=>({value:e.id,label:e.value})) || [],

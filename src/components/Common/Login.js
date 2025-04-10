@@ -125,7 +125,7 @@ const Login = () => {
                 <label htmlFor="email" className={values.username ? "open" : ""}>Email</label>
                 {renderErrorMessage("uname")}
                 {(!isValid && !isLogedIn && isSubmitted) && (
-                  <div className="error">
+                  <div className="error mt-1">
                     Invalid email format.{isLogedIn ? "true" : "false"}
                   </div>
                 )}
@@ -196,7 +196,7 @@ const Login = () => {
                 {renderErrorMessage("uname")}
                 {(!isValid && !isLogedIn && isSubmitted) && (
                   <div className="error">
-                    Invalid email format.{isLogedIn ? "true" : "false"}
+                    Invalid email format.
                   </div>
                 )}
               </div>
@@ -268,11 +268,7 @@ const Login = () => {
     <>
     <Wrapper>
     <div className="app">
-      <div className="login-form">
-        {/* <Row className='px-5 mb-3'>
-          <h3 className="title">Login to your account</h3>
-        </Row> */}
-
+      <div className="login-form" style={{marginTop:"8vh"}}>
         {isSubmitted && isValid && isLogedIn ?  navigate("/v2/dashboard") : newRenderForm}
       </div>
     </div>

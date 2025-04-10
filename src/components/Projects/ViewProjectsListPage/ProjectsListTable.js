@@ -18,7 +18,7 @@ import { handleCarrierIcon, handleChannelIcon, handleCountryIcon,handleTagsIcon,
 import usePagination from "../../../CustomHooks/usePagination"
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCross, faSquare } from '@fortawesome/free-solid-svg-icons';
-import _ from 'lodash';
+import _, { filter } from 'lodash';
 import { useEnrichmentContext } from '../../../context/enrichmentContext/enrichmentContext';
 import axios from 'axios';
 import { saveAs } from 'file-saver';
@@ -38,6 +38,218 @@ const notifySuccess = (str) => {
  toast.success(str, { theme: "colored", autoClose: AUTOCLOSE });
 };
 
+
+const ValueContainer = ({ children, ...props }) => {
+  const { getValue, hasValue } = props;
+  const selectedValues = getValue();
+  const count = selectedValues.length;
+
+  const inputChild = React.Children.toArray(children).find(
+    (child) =>
+      React.isValidElement(child) && child.type?.name === "Input"
+  );
+
+  return (
+    <components.ValueContainer {...props}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          flex: 1,
+          minWidth: 0, // 🔑 enables ellipsis
+        }}
+      >
+        {hasValue && count > 0 && (
+          <span
+            style={{
+              marginRight: 6,
+              fontSize: 12,
+              color: "#04246a",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              display: "block",
+              minWidth: 0,
+              flex: 9,
+            }}
+            title={count === 1 ? selectedValues[0].label : `${count} items`}
+          >
+            {count === 1 ? selectedValues[0].label : `${count} items`}
+          </span>
+        )}
+        {inputChild}
+      </div>
+    </components.ValueContainer>
+  );
+};
+const customStyles = {
+  container: (provided) => ({
+    ...provided,
+    fontSize: "11px",
+    minHeight: "32px",
+    height: "32px",
+    maxHeight: "32px",
+  }),
+  // valueContainer: (provided) => ({
+  //   ...provided,
+  //   // minHeight: "32px",
+  //   // // padding: "0 4px",
+  //   // display: "flex",
+  //   // alignItems: "center",
+  //   // overflow: "visible", // Changed from hidden to visible
+  //   // flexWrap: "nowrap",
+  //   // minHeight: "32px",
+  //   // height: "32px",
+  //   // maxHeight: "auto",
+
+  //     minHeight: "32px",
+  // maxHeight: "32px",
+  // height: "32px",
+  // padding: "0px",
+  // paddingLeft: "3px",
+  // paddingRight: "3px", // important: don't crowd the clear button
+  // display: "flex",
+  // alignItems: "center",
+  // overflow: "hidden",
+  // flex: 1, // helps value container take remaining space
+  // }),
+  // control: (provided, state) => ({
+  //   ...provided,
+  //   minHeight: "30px",
+  //   borderColor: state.isFocused ? "#90b5e2" : provided.borderColor,
+  //   boxShadow: state.isFocused
+  //     ? "0 0 0 0.25rem rgba(32, 107, 196, 0.25)"
+  //     : provided.boxShadow,
+  //   minHeight: "32px",
+  //   height: "32px",
+  //   maxHeight: "32px",
+  // }),
+  input: (provided) => ({
+    ...provided,
+    margin: 0,
+    padding: 0,
+    fontSize: '11px',
+    // Important: ensures input is always visible
+    position: "relative",
+    opacity: 1,
+    zIndex: 1,
+    height: "100%",
+  }),
+  menu: (provided) => ({
+    ...provided,
+    maxHeight: "300px",
+    overflowY: "auto",
+    width: "auto",
+    minWidth: "180px",
+    maxWidth: "400px",
+    zIndex: 10,
+    whiteSpace: 'nowrap',
+    textAlign: "left",
+  }),
+  menuList: (provided) => ({
+    ...provided,
+    '::-webkit-scrollbar': {
+      width: '4px',
+    },
+    '::-webkit-scrollbar-track': {
+      background: '#f1f1f1',
+    },
+    '::-webkit-scrollbar-thumb': {
+      background: '#888',
+    },
+  }),
+  placeholder: (provided) => ({
+    ...provided,
+    fontSize: "12px",
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    // color: '#6c757d',
+  }),
+  option: (provided, state) => ({
+    ...provided,
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    backgroundColor: state.isSelected ? "#e6f0fa" : provided.backgroundColor,
+    color: state.isSelected ? "#04246a" : provided.color,
+    fontWeight: state.isSelected ? "600" : "normal",
+    padding: "8px 12px",
+    cursor: "pointer",
+    '&:hover': {
+      backgroundColor: '#f0f8ff',
+    }
+  }),
+  // Still hiding the multi-value elements since we're showing our own counter
+  multiValue: () => ({
+    display: 'none',
+  }),
+  multiValueLabel: () => ({
+    display: 'none',
+  }),
+  multiValueRemove: () => ({
+    display: 'none',
+  }),
+  dropdownIndicator: () => ({
+    display: "none",
+  }),
+  indicatorSeparator: () => ({
+    display: "none",
+  }),
+    clearIndicator: (provided) => ({
+  ...provided,
+  padding: 0,
+  marginLeft: 'auto',
+  marginRight: '4px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: '#999',
+  cursor: 'pointer',
+  ':hover': {
+    color: '#000',
+  },
+}),
+control: (provided, state) => ({
+  ...provided,
+  minHeight: "30px",
+  height: "32px",
+  maxHeight: "32px",
+  borderColor: state.isFocused ? "#90b5e2" : provided.borderColor,
+  boxShadow: state.isFocused
+    ? "0 0 0 0.25rem rgba(32, 107, 196, 0.25)"
+    : provided.boxShadow,
+  display: "flex", // Make sure layout is flex
+  alignItems: "center",
+  paddingRight: "4px", // Space for X button
+}),
+valueContainer: (provided) => ({
+  ...provided,
+  padding: "0 6px",
+  minHeight: "32px",
+  maxHeight: "32px",
+  display: "flex",
+  alignItems: "center",
+  flex: 1,
+  overflow: "hidden",
+  flexWrap: "nowrap",
+}),
+//   clearIndicator: (provided) => ({
+//   ...provided,
+//       position: "absolute",
+//   right: "6px", // slight space from right edge
+//   top: "50%",
+//   transform: "translateY(-50%)",
+//   cursor: "pointer",
+//   zIndex: 2,
+//   backgroundColor: "white", // optional: to prevent overlap issues
+//   padding: "2px",
+//   display: "flex",
+//   alignItems: "center",
+//   justifyContent: "center",
+// }),
+
+};
 
 const ProjectsListTable = () => {
  const {projectsViewSelection,projectsColumnList,projectsTableDataList,
@@ -125,6 +337,9 @@ const [currentSortColumn, setCurrentSortColumn] = useState(null);
 const [currentSortDirection, setCurrentSortDirection] = useState(null);
 const [isLoader, setIsLoading] = useState(false);
 const [leadFilterLabel,setLeadFilterLabel] = useState(null);
+
+const [teamFilterLabelTemp, setTeamFilterLabelTemp]= useState(null)
+
 const [isNewProjectModalOpen,setIsNewProjectModal] = useState(false);
 const selectRef = useRef(null);
 
@@ -166,9 +381,9 @@ const loadOptions = (inputValue, callback,filterList) => {
   callback(filtered);
 };
 
-const projectIdList = PROJECTIDListOption || [];
+const projectIdList = projectIdListOption || [];
 const typeFilterOptions = projectFilterTypeList?.map((type)=>{return{label:type.name,value:type.id}});
-const leadFilterOptions = leadListOption?.map((type)=>({label:type.value,value:type.label}));
+const leadFilterOptions = leadListOption?.map((type)=>({label:type.label,value:type.value}));
 
 const priorityOptions = projectFilterPrioritesList?.map(p => ({
   label: p.name,
@@ -186,6 +401,11 @@ const channelOptions = projectChannelFilterList?.map(p => ({
 const channelTypeOptions = channelTypeOptionList?.map(p=>({
   value: p.id,
   label: p.name
+}))
+
+const segmentOptions = segmentListOptions?.map(s => ({
+  value: s.id,
+  label: s.name
 }))
 
 const messageTypeOptions = messageListOptions?.map(e =>({
@@ -359,8 +579,17 @@ const customMilestoneField = (filter,handleOnChange) => {
   }
 
 const columnFiltersConfig = [
-  { key: "id",filterKey:"projectId", label: "Id", options: PROJECTIDListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI: (e)=>e,isLoading:PROJECTIDLoading },
-  { key: "projectLead",filterKey:"lead", label: "Lead", options: leadFilterOptions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>handleLeads([e]),isLoading: false },
+  { key: "id",filterKey:"projectId", label: "Id", options: PROJECTIDListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI: (e)=>e,isLoading:projectIdLoading},
+  { key: "projectLead",filterKey:"lead", label: "Lead", options: leadFilterOptions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>handleLeads([e]),isLoading: false,
+    defaultValue:()=>{
+    const getValueLabelById = (id)=>{
+      const result = leadFilterOptions.find(item => Number(item.value) === id);
+      return result ? { value: result.id, label: result.name } : null;
+    }
+    console.log("getValueLabelById",getValueLabelById(projectListColumnQuery?.lead));
+    return getValueLabelById(projectListColumnQuery?.lead) || null;
+  }
+  },
   { key: "crmId",filterKey:"crmId", label: "CRM Id", options: crmIdListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e,isLoading: crmIdLoading },
   { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e, isLoading: titleLoading },
   { key: "projectTypeId",filterKey:"type", label: "Type", options: typeFilterOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTypeIcon(e) },
@@ -394,7 +623,7 @@ const columnFiltersConfig = [
 
 
   { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e},
-  {key: "segmentId",filterKey:"Segment",label:"Segment",options:[],isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e},
+  {key: "segmentId",filterKey:"Segment",label:"Segment",options:segmentOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e},
   { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e})},
 
   { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e) },
@@ -416,7 +645,8 @@ const columnFiltersConfig = [
       return result ? { value: result.id, label: result.name } : null;
     };
     return getValueLabelById(projectListColumnQuery?.team || findListPageRole())
-  }},
+  },},
+
 
 
   {key: "weather",filterKey:"weather",label:"Weather",options:weatherOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e},
@@ -496,134 +726,9 @@ const customStylesOld = {
 };
 
 
-const customStyles = {
-  container: (provided) => ({
-    ...provided,
-    minHeight: '30px',
-    height: '30px',
-    fontSize: '12px',
-    maxWidth: '100%',
-    width: '100%',
-  }),
-  valueContainer: (provided, state) => ({
-    ...provided,
-    height: '30px',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    display: 'flex',
-    alignItems: 'center',
-  }),
-  placeholder: (provided, state) => ({
-    ...provided,
-    color: '#6c757d',
-    fontSize: '12px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: "100%",
-    // margin: '0',
-    // padding: '0',
-    // display: state.isFocused ? 'none' : 'block',
-  }),
-  input: (provided) => ({
-    ...provided,
-    // margin: '0',
-    // padding: '0',
-    // color: '#04246a',
-    // fontSize: '12px',
-    // position: 'relative',
-    // left: '0',
-    // top: '0',
-    // transform: 'none',
-    // display: 'flex',
-  }),
-  control: (provided, state) => ({
-    ...provided,
-    minHeight: "30px",
-    borderColor: state.isFocused ? "#90b5e2" : provided.borderColor,
-    outline: state.isFocused ? "0" : provided.outline,
-    boxShadow: state.isFocused
-      ? "0 0 transparent, 0 0 0 0.25rem rgba(32, 107, 196, 0.25)"
-      : provided.boxShadow,
-  }),
-  option: (provided, state) => ({
-    ...provided,
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    backgroundColor: state.isSelected ? "#e6f0fa" : provided.backgroundColor,
-    color: state.isSelected ? "#04246a" : provided.color,
-    fontWeight: state.isSelected ? "600" : "normal",
-    padding: "8px 12px",
-    cursor: "pointer",
-    '&:hover': {
-      backgroundColor: '#f0f8ff',
-    }
-  }),
-  // multiValue: () => ({
-  //   display: 'none',
-  // }),
-  // multiValueLabel: () => ({
-  //   display: 'none',
-  // }),
-  // multiValueRemove: () => ({
-  //   display: 'none',
-  // }),
-  singleValue: (provided, state) => {
-    const { isMulti, getValue } = state.selectProps;
-    if (isMulti) {
-      const selectedCount = getValue().length;
-      return {
-        ...provided,
-        color: '#04246a',
-        fontSize: '12px',
-        margin: '0',
-        padding: '0',
-        position: 'relative',
-        transform: 'none',
-        display: selectedCount > 0 ? 'block' : 'none',
-      };
-    }
-    return {
-      ...provided,
-      color: '#04246a',
-      fontSize: '12px',
-      margin: '0',
-      padding: '0',
-      position: 'relative',
-      transform: 'none',
-    };
-  },
-  menu: (provided) => ({
-    ...provided,
-    maxHeight: "300px",
-    overflowY: "auto",
-    width: "auto",
-    minWidth: "140px",
-    maxWidth: "400px",
-    zIndex: 10,
-    whiteSpace: 'nowrap'
-  }),
-  menuList: (provided) => ({
-    ...provided,
-    '::-webkit-scrollbar': {
-      width: '4px',
-    },
-    '::-webkit-scrollbar-track': {
-      background: '#f1f1f1',
-    },
-    '::-webkit-scrollbar-thumb': {
-      background: '#888',
-    },
-  }),
-  dropdownIndicator: () => ({
-    display: "none",
-  }),
-  indicatorSeparator: () => ({
-    display: "none",
-  }),
-};
+
+
+
 
 const CustomMultiValueDisplay = (props) => {
   const { getValue, selectProps } = props;
@@ -705,7 +810,7 @@ const CustomValueContainer = (props) => {
 
   );
 };
-const ValueContainer = ({ children, ...props }) => {
+const ValueContainers = ({ children, ...props }) => {
   const { getValue, hasValue } = props;
   const nbValues = getValue().length;
   if (!hasValue) {
@@ -722,10 +827,11 @@ const ValueContainer = ({ children, ...props }) => {
   );
 };
 
+
 const MultiValue = props => {
   return "3 Selected";
 };
-const components = { ValueContainer, MultiValue };
+const components = { ValueContainer };
 
 
 const CustomValueContainers = (props) => {
@@ -821,7 +927,20 @@ const Menu = props => {
 };
 
 const handleOnChange = (value, action, filterKey) => {
+  console.log("action",action,filterKey);
+  console.log("value",value,selectedLeadOption);
+  if(filterKey === "teamId" && action.action === "clear"){
+    setTeamFilterLabelTemp(null)
+  }else if(filterKey === "teamId"){
+    setTeamFilterLabelTemp(value)
+  }
+  if(filterKey === "projectLead" && action.action === "clear"){
+    setLeadFilterLabel(null)
+  }else if(filterKey === "projectLead" ){
+    setLeadFilterLabel(value)
+  }
   handleProjectListQueryChange(action, value);
+
   
   // Close the menu after selection
   if (filterKey !== "updatedAt") {
@@ -1028,13 +1147,13 @@ const BrokenShipLoaderComponent = ()=>{
 );
 
 const selectedTeamOption = useMemo(() => {
-  //  const getValueLabelById = (id) => {
-  //     const result = teamListOptions.find(item => item.id === id);
-  //     return result ? { value: result.id, label: result.name } : null;
-  //   };
-  //   return findListPageRole() !== "1001" && getValueLabelById(projectListColumnQuery?.team || getTeamId())
+  
   return projectTeamOptions?.find(option => option.value === projectListColumnQuery?.team);
 }, [projectTeamOptions, projectListColumnQuery?.team]);
+
+const selectedLeadOption = useMemo(() => {
+  return leadFilterOptions?.find(option => option.value === projectListColumnQuery?.lead);
+},[leadFilterOptions, projectListColumnQuery?.lead])
 
 
 useEffect(() => {
@@ -1054,15 +1173,6 @@ useEffect(() => {
 ]);
 
 
-// useEffect(() => {
-//   const handleClickOutside = (event) => {
-//     //  if (selectRef.current && !selectRef.current.contains(event.target)) {
-//     //     selectRef.current.onClose(); // Close menu when clicking outside
-//     //   }
-//   };
-//   document.addEventListener("mousedown", handleClickOutside);
-//   return () => document.removeEventListener("mousedown", handleClickOutside);
-// }, []);
 
 // close customModal if succeed
 useEffect(()=>{
@@ -1078,6 +1188,10 @@ useEffect(()=>{
 },[showAlert])
 
  useEffect(()=>{
+  if(projectListColumnQuery?.view){
+    // setLeadFilterLabel(null);
+    // setTeamFilterLabelTemp(null);
+  }
     if(projectListColumnQuery?.team){
       const teamFilter = columnFilters.find(filter => filter.key === "teamId");
       if(teamFilter){
@@ -1091,13 +1205,13 @@ useEffect(()=>{
       }
     }
 
-    if(projectListColumnQuery?.lead){
-      const getLeadFilterLabel =  getLeadName()
-      const getLeadId = getUserId()
-      setLeadFilterLabel({value:getLeadId,label:getLeadFilterLabel})
-    }else{
-      setLeadFilterLabel(null)
-    }
+    // if(projectListColumnQuery?.lead){
+    //   const getLeadFilterLabel =  getLeadName()
+    //   const getLeadId = getUserId()
+    //   setLeadFilterLabel({value:getLeadId,label:getLeadFilterLabel})
+    // }else{
+    //   setLeadFilterLabel(null)
+    // }
     getProjectListDetailsWithQuery(projectListColumnQuery);
     // displayAllProjectListDetails(projectListColumnQuery);
   },[projectListColumnQuery])
@@ -1110,6 +1224,10 @@ useEffect(()=>{
       if(filter.key === "productId"){
         return { ...filter, options: projectProductsNestedFilterList,isLoading: false }; // Update 'id' options
       }
+      // if(filter.key === "projectLead") {
+      //   return { ...filter, defaultValue: leadFilterLabel,isLoading: false }
+      // }
+       // Update 'lead' options
       //  if (filter.key === "crmId") {
       //   return { ...filter, options: crmIdListOption }; // Update 'crmid' options
       // }
@@ -1135,7 +1253,7 @@ useEffect(()=>{
       //   return {...filter, options: ProjectPartnerSuggestions}
       return filter;
     }))
-  },[trackListOption,uoCodeListOption])
+  },[trackListOption,uoCodeListOption,PROJECTIDListOption])
 
 useEffect(()=>{
   projectListSearchFilterOption({inputValue:"",filterKey:"lead"})
@@ -1257,46 +1375,6 @@ useEffect(()=>{
     {columnFilters.map((filter, idx) => (
       <th key={idx}
       >
-        {/* <Select
-          ref={selectRef}
-          options={filter.options}
-          onChange={(value,action)=>handleOnChange(value,action,filter?.key)}
-          onInputChange={
-            filter.inputSearch
-              ? (inputValue) => handleSearchableInput(inputValue, filter.key)
-              : undefined
-          }
-          placeholder={`${filter.inputSearch ? "Search " : "Select"}`}
-          styles={customStyles}
-          components={{ 
-            DropdownIndicator: () => null, 
-            IndicatorSeparator: () => null,
-            // SingleValue: CustomMultiValueDisplay,
-            ...(filter.key === "updatedAt" ? { Menu: (props) => <DateRangeMenu {...props} selectProps={{ ...props.selectProps, toggleMenu: setIsMenuOpen }} />} : {}),
-
-            // ValueContainer: CustomValueContainer,
-            // Option: CustomOption,
-          }}
-          isClearable
-          isMulti={filter.isMulti}
-          isSearchable={filter.isSearchable}
-          // isDisabled={filter?.inputSearch ? "" : filter.options}
-          // isDisabled={filter?.inputSearch === false ||  filter.options}
-          // menuIsOpen={filter.key === "updatedAt" ? true : undefined}
-          hideSelectedOptions={false}
-          closeMenuOnSelect={false}
-          blurInputOnSelect={false}
-          menuPortalTarget={document.body}
-          name={filter?.filterKey}
-          isLoading={filter?.isLoading}
-          loadingMessage={()=>{
-            return <div className="d-flex justify-content-center align-items-center">Loading...</div>
-          }}
-          defaultValue={filter?.defaultValue}
-      menuIsOpen={menuIsOpen}
-      onMenuOpen={() => setIsMenuOpen(true)}
-      onMenuClose={() => setIsMenuOpen(false)}
-        /> */}
         {filter.key === "updatedAt" ? (
           customInputField(filter,handleOnChange,"updatedAt")
         ):filter.key === "productId" ? (
@@ -1311,18 +1389,23 @@ useEffect(()=>{
           <>
           {filter.handleUI()}
           </>
-        ): filter.key === "teamId" ? (
+        ): filter.key === "projectLead"?(
           <Select
           options={filter.options || []}
           onChange={(value, action) => handleOnChange(value, action, filter?.key)}
-          placeholder={`${filter.inputSearch ? " " : "--"}`}
+          onInputChange={(inputValue) => {
+            handleSearchableInput(inputValue,filter.filterKey);
+          }}
+          // value={filter.defaultValue}
+          placeholder={null}
           styles={customStyles}
           components={{
-            DropdownIndicator: () => null,
-            IndicatorSeparator: () => null,
+            // DropdownIndicator: () => null,
+            // IndicatorSeparator: () => null,
+            ValueContainer
           }}
-          isClearable={filter.key === "teamId" ? false : true}
-          isMulti={false}
+          isClearable={true}
+          isMulti={true}
           isSearchable={true||filter.isSearchable}
           hideSelectedOptions={false}
           closeMenuOnSelect={true}
@@ -1330,7 +1413,39 @@ useEffect(()=>{
           menuPortalTarget={document.body}
           name={filter?.filterKey}
           isLoading={filter?.isLoading || false}
-          value={selectedTeamOption || null}
+          value = {selectedLeadOption || leadFilterLabel}
+          // defaultValue={selectedLeadOption || null}
+          defaultValue={filter?.defaultValue()}
+          menuIsOpen={openMenus[filter.key] || ""}
+          onMenuOpen={() => toggleMenu(filter.key, true)}
+          onMenuClose={() => toggleMenu(filter.key, false)}
+          required
+          menuShouldBlockScroll={true}
+          menuPosition="fixed"
+          // isDisabled={!projectListColumnQuery.view && (projectListColumnQuery?.lead)}
+          />
+        ): filter.key === "teamId" ? (
+          <Select
+          options={filter.options || []}
+          onChange={(value, action) => handleOnChange(value, action, filter?.key)}
+          placeholder={null}
+          styles={customStyles}
+          components={{
+            // DropdownIndicator: () => null,
+            // IndicatorSeparator: () => null,
+            ValueContainer
+          }}
+          isClearable={true}
+          isMulti={true}
+          isSearchable={true||filter.isSearchable}
+          hideSelectedOptions={false}
+          closeMenuOnSelect={true}
+          // blurInputOnSelect={true}
+          menuPortalTarget={document.body}
+          name={filter?.filterKey}
+          isLoading={filter?.isLoading || false}
+          value={selectedTeamOption || teamFilterLabelTemp}
+          defaultValue={selectedTeamOption}
           menuIsOpen={openMenus[filter.key] || ""}
           onMenuOpen={() => toggleMenu(filter.key, true)}
           onMenuClose={() => toggleMenu(filter.key, false)}
@@ -1344,6 +1459,7 @@ useEffect(()=>{
         filter.inputSearch ? (
           <CustomInputAsyncSelect filterList={filter.options || []} handleSearchInput={handleSearchableInput} meta={filter}
           handleOnChange={handleOnChange}
+          defaultValue={filter?.defaultValue}
           />
         ):(
     //   <Select
