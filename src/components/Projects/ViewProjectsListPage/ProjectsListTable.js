@@ -83,6 +83,7 @@ const ProjectsListTable = () => {
       idLoading,
       titleLoading,
       titleListOption,
+      TITLEListOption,
 
       leadListOption,
       crmIdListOption,
@@ -98,6 +99,23 @@ const ProjectsListTable = () => {
       weatherListOptions,
       platformListOption,
       partnerListOption,
+
+      UOCODEListOption,
+      uoCodeListOption,
+      uoCodeLoading,
+      UOCODELoading,
+
+      PARTNERTYPEListOption,
+      PARTNERTYPELoading,
+      partnerTypeListOption,
+      partnerTypeLoading,
+
+      partnerCodeListOption,
+      partnerCodeLoading,
+
+      // PARTNERCODEListOption,
+      // PARTNERCODELoading,
+      trackListOption
       } = useProjectContext();
       const {projectFilterPartner,ProjectSearchFilter} = useEnrichmentContext();
 const [columnFilters, setColumnFilters] = useState([]);
@@ -370,9 +388,9 @@ const columnFiltersConfig = [
 
   { key: "partnerId",filterKey:"partner", label: "Partner", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e},
 
-  {key: "partnerTypeId",filterKey:"partner Type",label:"Partner Type",options:[],isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e},
-  {key:"partnerCode",filterKey:"partner Code",label:"Partner Code",options:[],isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e},
-  {key: "uoCode",filterKey:"uoCode",label:"UO Code",options:[],isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e},
+  {key: "partnerTypeId",filterKey:"partnerType",label:"Partner Type",options:partnerTypeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerTypeLoading},
+  {key:"partnerCode",filterKey:"partnerCode",label:"Partner Code",options:partnerCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerCodeLoading},
+  {key: "uoCode",filterKey:"uoCode",label:"UO Code",options:UOCODEListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:uoCodeLoading},
 
 
   { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e},
@@ -1098,15 +1116,26 @@ useEffect(()=>{
       // if (filter.key === "title") {
       //   return { ...filter, options: titleListOption }; // Update 'title' options
       // }
-      // if(filter.key === 'itRequestReference'){ // update EDI/API Track
-      //   return {...filter, options: TrackListOption,isLoading: TrackLoading}
+      if(filter.key === 'itRequestReference'){ // update EDI/API Track
+        
+        return {...filter, options: trackListOption,isLoading: TrackLoading}
+      }
+      if(filter.key === 'uoCode'){ // update Uocode
+        return {...filter, options: uoCodeListOption,isLoading: uoCodeLoading}
+      } 
+      // if(filter.key === 'partnerTypeId'){ // update PartnerType
+      //   return {...filter, options: partnerTypeListOption,isLoading: partnerTypeLoading}
       // }
+      // if(filter.key === 'partnerCode'){ // update PartnerType
+      //   return {...filter, options: partnerCodeListOption,isLoading: partnerCodeLoading}
+      // }
+      
       // if(filter.key === "partnerId" || filter.key === "platformId")
       
       //   return {...filter, options: ProjectPartnerSuggestions}
       return filter;
     }))
-  },[PROJECTIDListOption,projectProductsNestedFilterList])
+  },[trackListOption,uoCodeListOption])
 
 useEffect(()=>{
   projectListSearchFilterOption({inputValue:"",filterKey:"lead"})

@@ -305,7 +305,6 @@ const handleTeamCountryIcon = (team)=>{
 }
 
 const handleActiveNotActive = (status)=>{
-  console.log("status",status)
   const statusConfig = {
     "Y": {color: "green"},
     "N": {color: "red"},

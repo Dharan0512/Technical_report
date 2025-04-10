@@ -21,13 +21,11 @@ export const getLeadName = ()=>{
 }
 export const isSuperManager = ()=>{
     const user = getLocalStorageItems("userDetails")
-    console.log("user isSuperManager",JSON.parse(user)?.roles.includes("SUPER_MANAGER"))
     return JSON.parse(user)?.roles.includes("SUPER_MANAGER")
 }
 export const findListPageRole = ()=>{
     const userRoles = getLocalStorageItems("userDetails");
     const hasProjectManagementRole = JSON.parse(userRoles)?.roles.includes("PROJECT_MANAGER");
-    console.log("findListPageRole ?",isSuperManager() ? {"View All": "View All"} : hasProjectManagementRole ? getTeamId() : getUserId())
     return isSuperManager() ? {view: "View All"} : hasProjectManagementRole ? getTeamId() : getUserId()
 }
 
