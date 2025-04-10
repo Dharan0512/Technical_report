@@ -40,13 +40,14 @@ const notifySuccess = (str) => {
 
 
 const ValueContainer = ({ children, ...props }) => {
-  const { getValue, hasValue } = props;
+  const { getValue, hasValue, selectProps } = props;
   const selectedValues = getValue();
   const count = selectedValues.length;
+  const menuIsOpen = selectProps.menuIsOpen;
 
+  // Find input node to render
   const inputChild = React.Children.toArray(children).find(
-    (child) =>
-      React.isValidElement(child) && child.type?.name === "Input"
+    (child) => React.isValidElement(child) && child.type?.name === "Input"
   );
 
   return (
@@ -56,10 +57,11 @@ const ValueContainer = ({ children, ...props }) => {
           display: "flex",
           alignItems: "center",
           flex: 1,
-          minWidth: 0, // 🔑 enables ellipsis
+          minWidth: 0, // enables ellipsis
         }}
       >
-        {hasValue && count > 0 && (
+        {/* Show count only when menu is closed */}
+        {!menuIsOpen && hasValue && count > 0 && (
           <span
             style={{
               marginRight: 6,
@@ -77,6 +79,7 @@ const ValueContainer = ({ children, ...props }) => {
             {count === 1 ? selectedValues[0].label : `${count} items`}
           </span>
         )}
+        {/* Always show input */}
         {inputChild}
       </div>
     </components.ValueContainer>
@@ -619,7 +622,7 @@ const columnFiltersConfig = [
 
   {key: "partnerTypeId",filterKey:"partnerType",label:"Partner Type",options:partnerTypeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerTypeLoading},
   {key:"partnerCode",filterKey:"partnerCode",label:"Partner Code",options:partnerCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerCodeLoading},
-  {key: "uoCode",filterKey:"uoCode",label:"UO Code",options:UOCODEListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:uoCodeLoading},
+  {key: "uoCode",filterKey:"uoCode",label:"UO Code",options:UOCODEListOption || uoCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:uoCodeLoading},
 
 
   { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: false, inputSearch: false, handleUI:  (e)=>e},
@@ -1189,8 +1192,8 @@ useEffect(()=>{
 
  useEffect(()=>{
   if(projectListColumnQuery?.view){
-    // setLeadFilterLabel(null);
-    // setTeamFilterLabelTemp(null);
+    setLeadFilterLabel(null);
+    setTeamFilterLabelTemp(null);
   }
     if(projectListColumnQuery?.team){
       const teamFilter = columnFilters.find(filter => filter.key === "teamId");
@@ -1239,7 +1242,7 @@ useEffect(()=>{
         return {...filter, options: trackListOption,isLoading: TrackLoading}
       }
       if(filter.key === 'uoCode'){ // update Uocode
-        return {...filter, options: uoCodeListOption,isLoading: uoCodeLoading}
+        return {...filter, options: UOCODEListOption || uoCodeListOption,isLoading: uoCodeLoading}
       } 
       // if(filter.key === 'partnerTypeId'){ // update PartnerType
       //   return {...filter, options: partnerTypeListOption,isLoading: partnerTypeLoading}

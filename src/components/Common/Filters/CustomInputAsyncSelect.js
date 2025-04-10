@@ -68,7 +68,7 @@ const ValueContainerss = ({ children, ...props }) => {
     </components.ValueContainer>
   );
 };
-const ValueContainer = ({ children, ...props }) => {
+const ValueContainersss = ({ children, ...props }) => {
   const { getValue, hasValue } = props;
   const selectedValues = getValue();
   const count = selectedValues.length;
@@ -112,7 +112,52 @@ const ValueContainer = ({ children, ...props }) => {
   );
 };
 
+const ValueContainer = ({ children, ...props }) => {
+  const { getValue, hasValue, selectProps } = props;
+  const selectedValues = getValue();
+  const count = selectedValues.length;
+  const menuIsOpen = selectProps.menuIsOpen;
 
+  // Find input node to render
+  const inputChild = React.Children.toArray(children).find(
+    (child) => React.isValidElement(child) && child.type?.name === "Input"
+  );
+
+  return (
+    <components.ValueContainer {...props}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          flex: 1,
+          minWidth: 0, // enables ellipsis
+        }}
+      >
+        {/* Show count only when menu is closed */}
+        {!menuIsOpen && hasValue && count > 0 && (
+          <span
+            style={{
+              marginRight: 6,
+              fontSize: 12,
+              color: "#04246a",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              display: "block",
+              minWidth: 0,
+              flex: 9,
+            }}
+            title={count === 1 ? selectedValues[0].label : `${count} items`}
+          >
+            {count === 1 ? selectedValues[0].label : `${count} items`}
+          </span>
+        )}
+        {/* Always show input */}
+        {inputChild}
+      </div>
+    </components.ValueContainer>
+  );
+};
 // Updated styling with fixed issues
 const customStyles = {
   container: (provided) => ({
@@ -264,12 +309,6 @@ const CustomInputAsyncSelect = ({ filterList, handleSearchInput, handleOnChange,
   const selectRef = useRef(null);
   const {projectListColumnQuery} = useProjectContext();
   // Filter matching options
-//   const filterOptions = (inputValue) => {
-//     console.log("inputValue",inputValue,filterList);
-//     return filterList.filter((opt) =>
-//       opt.label.toLowerCase().includes(inputValue.toLowerCase())
-//     );
-//   };
 
   const filterOptions = (inputValue) => {
   const lower = inputValue.toLowerCase();
