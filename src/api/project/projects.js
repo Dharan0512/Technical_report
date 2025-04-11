@@ -10,5 +10,8 @@ export const projectApi = {
     },
     updateCustomColumnListAPI: ()=>{
         return `/api/projects/list/details/customviews`;
-    }
+    },
+    createNewProjectsAPI: ()=>{
+        return `api/projects/request`
+    },
 }

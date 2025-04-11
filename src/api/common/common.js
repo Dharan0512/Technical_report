@@ -66,6 +66,12 @@ export const projectListFilterApi = {
     optionProjectWeather: (host)=>{
         return `/api/projects/weathers`
     },
+    optionProjectIntegrationType: ()=>{
+        return `/api/projects/integrationType`
+    },
+    optionProjectWorkLoads: ()=>{
+        return `/api/projects/workloads`
+    },
     optionProjectData: (host, roadmapId)=>{
         return `${host}/api/projects/${roadmapId}`
     },

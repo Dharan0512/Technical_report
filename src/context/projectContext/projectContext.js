@@ -46,7 +46,9 @@ import {
     GET_PROJECTLIST_SEARCH_OPTION_SUCCESS,
     GET_PROJECTLIST_SEARCH_OPTION_BEGIN,
 
-    
+    CREATE_NEW_PROJECTS_REQUEST_BEGIN,
+CREATE_NEW_PROJECTS_REQUEST_ERROR,
+CREATE_NEW_PROJECTS_REQUEST_SUCCESS,
 
 } from "./projectAction";
 import projectReducer from "./projectReducer";
@@ -83,6 +85,8 @@ export const initialState = {
     projectRegionFilterList: [],
     projectChannelFilterList: [],
     cateogryListOptions:[],
+    weatherListOptions:[],
+    integrationTypeListOptions:[],
     //platform //partner
     // filter gant query
     projectListQuery: {},
@@ -106,6 +110,8 @@ export const initialState = {
 
     TrackListOption:[],
     TrackLoading:false,
+
+
 
     // PROJECTIDListOption:[],projectProductsNestedFilterList:[],TrackListOption:[],UOCODEListOption:[],PARTNERCODEListOption:[],PARTNERTYPEListOption:[],
 }
@@ -215,11 +221,13 @@ const ProjectProvider = ({children})=>{
         // createProjectIntegrationTypeList,
         // projectMessageType,
         projectWeather,
+        projectintegrationTypeListOption,
+        projectWorkLoadsTypeListOption,
       ] = await Promise.all([
         axiosInstance.get(projectListFilterApi.optionProjectType()),
         axiosInstance.get(projectListFilterApi.optionProjectPriorities()),
         axiosInstance.get(projectListFilterApi.optionProjectProducts(),{params:{IsEDI:"Y"}}),
-        axiosInstance.get(projectListFilterApi.optionProjectProducts(),{params:query}),
+        axiosInstance.get(projectListFilterApi.optionProjectProductsNested(),{params:query}),
         // axios.get(roadmapProjectListApi.optionProjectChannel(localhost)),
         // axios.get(roadmapProjectListApi.optionProjectStatus(localhost)),
         axiosInstance.get(projectListFilterApi.optionProjectStatus()),
@@ -239,7 +247,9 @@ const ProjectProvider = ({children})=>{
         axiosInstance.get(projectListFilterApi.optionSegmentList()),
         // axios.get(roadmapProjectListApi.optionIntegrationTypeList(localhost)),
         // axios.get(roadmapProjectListApi.optionProjectMessageType(localhost)),
-        axiosInstance.get(projectListFilterApi.optionProjectWeather())
+        axiosInstance.get(projectListFilterApi.optionProjectWeather()),
+        axiosInstance.get(projectListFilterApi.optionProjectIntegrationType()),
+        axiosInstance.get(projectListFilterApi.optionProjectWorkLoads())
       ]);
 
       const type = projectType.data || [];
@@ -263,8 +273,9 @@ const ProjectProvider = ({children})=>{
       const segmentList = segmentListOption.data || [];
       // const integrationType = createProjectIntegrationTypeList.data;
       // const messageType = projectMessageType.data
-      const weatherList = projectWeather.data
-      
+      const weatherList = projectWeather.data || [];
+      const integrationType = projectintegrationTypeListOption.data || [];
+      const workloadsList = projectWorkLoadsTypeListOption.data || []; 
       //  const parentIdProducts = products.filter(obj => obj.hasOwnProperty('parentId')) 
       
       dispatch({
@@ -292,7 +303,9 @@ const ProjectProvider = ({children})=>{
           segmentList,
           // integrationType,
           // messageType,
-          weatherList
+          weatherList,
+          integrationType,
+          workloadsList
         },
       });
       
@@ -581,6 +594,51 @@ const updateCustomColumn = async (columns) => {
   }
 };
 
+const createNewOnboardingRequest = async (data) => {
+    try {
+      dispatch({
+        type: CREATE_NEW_PROJECTS_REQUEST_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.post(
+        projectApi.createNewProjectsAPI(),
+        {...data,userId: getUserId()}
+      );
+      const responseData = response.data;
+      if (response.status === 201) {
+        dispatch({
+          type: CREATE_NEW_PROJECTS_REQUEST_SUCCESS,
+          payload: {
+            ...state,
+            setColor: "green",
+            data: responseData,
+          },
+        });
+
+      }
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: CREATE_NEW_PROJECTS_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+    }
+  };
+
 
 
   const contextValue = useMemo(()=>({
@@ -595,6 +653,7 @@ const updateCustomColumn = async (columns) => {
       getProjectListDetailsWithQuery,
       getCustomColumnListDetails,
       updateCustomColumn,
+      createNewOnboardingRequest,
 
       handleProjectListQueryChange,
   }),[
@@ -609,6 +668,7 @@ const updateCustomColumn = async (columns) => {
     getProjectListDetailsWithQuery,
     getCustomColumnListDetails,
     updateCustomColumn,
+    createNewOnboardingRequest,
 
     handleProjectListQueryChange,
 ])

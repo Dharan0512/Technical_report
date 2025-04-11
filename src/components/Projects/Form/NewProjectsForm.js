@@ -1,131 +1,198 @@
-import React, { useState, useEffect } from 'react';
-import Select from 'react-select';
-import { Modal, Button, Form, Row, Col, Spinner } from 'react-bootstrap';
-import CustomModal from '../../Common/Modal/CustomModal';
-import CustomModalTitle from '../../Common/Modal/CustomModalTitle';
-import CustomModalBody from '../../Common/Modal/CustomModalBody';
-import CustomInputAsyncSelect from '../../Common/Filters/CustomInputAsyncSelect';
-import CustomAsyncSelect from '../../Common/Filters/CustomAsyncSelect';
-import { REDIRECTDOMAIN } from '../../../context/globalContext/redirectContext';
-import FormInputField from '../../Common/FormFields/FormInputField';
-import {usePartnerContext} from '../../../context/partnerContext/partnerContext';
-import { PartnerFormField } from '../../Common/FormFields';
-import CustomDropdown from '../../Common/Dropdown/CustomDropdown';
-import CustomDateInputCustOnboard from '../../Common/FormFields/CustomDateInputCustOnboard';
-import CustomCountrySelect from '../../Common/FormFields/CustomCountrySelect';
-import { toast } from 'react-toastify';
-import _ from 'lodash';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import Select from "react-select";
+import { Modal, Button, Form, Row, Col, Spinner } from "react-bootstrap";
+import CustomModal from "../../Common/Modal/CustomModal";
+import CustomModalTitle from "../../Common/Modal/CustomModalTitle";
+import CustomModalBody from "../../Common/Modal/CustomModalBody";
+import CustomInputAsyncSelect from "../../Common/Filters/CustomInputAsyncSelect";
+import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
+import { toast } from "react-toastify";
+import _, { filter } from "lodash";
+import { useNavigate } from "react-router-dom";
+import { useProjectContext } from "../../../context/projectContext/projectContext";
+import useProjectFilter from "../../../CustomHooks/FilterHooks/useProjectFilter";
+import CustomAsyncFormInputSelect from "../../Common/FormFields/CustomAsyncFormInputSelect";
+import { getCurrentDate } from "../../../utils/formatedDates";
+import { getLeadName, getUserId } from "../../Common/utils/localStorage";
 
 
-const currentDomain = REDIRECTDOMAIN;
+
 // Sample data for select options
-const partnerOptions = [
-  { value: 'partner1', label: 'Partner 1' },
-  { value: 'partner2', label: 'Partner 2' },
-  { value: 'partner3', label: 'Partner 3' },
-];
-
-const platformOptions = [
-  { value: 'platform1', label: 'Platform 1' },
-  { value: 'platform2', label: 'Platform 2' },
-  { value: 'platform3', label: 'Platform 3' },
-];
-
-const channelOptions = [
-  { value: 'platform', label: 'PLATFORM' },
-  { value: 'direct', label: 'DIRECT' },
-  { value: 'edi', label: 'EDI' },
-];
-
-const typeOptions = [
-  { value: 'new_deployment', label: 'NEW DEPLOYMENT' },
-  { value: 'upgrade', label: 'UPGRADE' },
-  { value: 'migration', label: 'MIGRATION' },
-];
-
-const channelTypeOptions = [
-  { value: 'type1', label: 'Type 1' },
-  { value: 'type2', label: 'Type 2' },
-  { value: 'type3', label: 'Type 3' },
-];
-
-const integrationTypeOptions = [
-  { value: 'api', label: 'API' },
-  { value: 'file', label: 'File' },
-  { value: 'direct', label: 'Direct' },
-];
-
-const regionOptions = [
-  { value: 'na', label: 'North America' },
-  { value: 'emea', label: 'EMEA' },
-  { value: 'apac', label: 'APAC' },
-];
-
-const priorityOptions = [
-  { value: 'high', label: 'High' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'low', label: 'Low' },
-];
+const AUTOCLOSE = 3000;
+const notifySuccess = (str) => { 
+ toast.success(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
+const notifyError = (str) => {
+  toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
 
 // Custom form field component with validation
-const FormField = ({ 
-  label, 
-  type, 
-  placeholder, 
-  value, 
-  onChange, 
-  options, 
-  as, 
-  isReactSelect, 
+const FormField = ({
+  label,
+  type,
+  placeholder,
+  value,
+  onChange,
+  options,
+  as,
+  isReactSelect,
   error,
   required = false,
   disabled = false,
-  name
+  name,
+  isMulti,
+  isMenuPlacement = "bottom",
 }) => {
   const handleChange = (e) => {
-    const val = e.target?.value !== undefined ? e.target.value : e;
-    onChange(name, val);
+    // const val = e.target?.value !== undefined ? e.target.value : e;
+    // onChange(name, val);
+    if (e && e.target !== undefined) {
+      onChange(name, e.target.value);
+    } else {
+      onChange(name, e); // direct value (e.g., from react-select or manual call)
+    }
   };
+
+  const getCustomStyles = (className) => ({
+    container: (provided) => ({
+      ...provided,
+      fontSize: "11px",
+      minHeight: "32px",
+      height: "32px",
+      maxHeight: "32px",
+    }),
+    singleValue: (provided) => ({
+      ...provided,
+      color: "#04246a", // Match the Type field color
+      fontWeight: "500",
+      fontSize: "14px",
+    }),
+    menuList: (provided) => ({
+      ...provided,
+      maxHeight: "130px",
+      overflowY: "auto",
+    }),
+    option: (provided, state) => ({
+      ...provided,
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      backgroundColor: state.isSelected ? "#e6f0fa" : provided.backgroundColor,
+      color: state.isSelected ? "#04246a" : provided.color,
+      fontWeight: state.isSelected ? "600" : "normal",
+      padding: "8px 12px",
+      cursor: "pointer",
+      "&:hover": {
+        backgroundColor: "#f0f8ff",
+      },
+    }),
+    dropdownIndicator: () => ({
+      display: "none",
+    }),
+    indicatorSeparator: () => ({
+      display: "none",
+    }),
+    control: (provided, state) => ({
+      ...provided,
+      minHeight: "44px",
+      height: "44px",
+      maxHeight: "44px",
+      borderColor: className?.includes("is-invalid")
+        ? "#d63939"
+        : state.isFocused
+        ? "#90b5e2"
+        : provided.borderColor,
+      borderWeight: "1px",
+      borderStyle: className?.includes("is-invalid") ? "none" : "solid",
+      boxShadow: className?.includes("is-invalid")
+        ? "0 0 0 1px #d63939"
+        : state.isFocused
+        ? "0 0 0 0.25rem rgba(32, 107, 196, 0.25)"
+        : provided.boxShadow,
+      display: "flex",
+      alignItems: "center",
+      paddingRight: "4px",
+    }),
+    valueContainer: (provided) => ({
+      ...provided,
+      minHeight: "44px", // Match control height
+      maxHeight: "44px",
+      padding: "0 10px",
+      display: "flex",
+      alignItems: "center",
+    }),
+    menu: (provided) => ({
+      ...provided,
+      marginTop: "20px",
+      overflowY: "auto",
+      // width: "auto",
+      zIndex: 10,
+      whiteSpace: "nowrap",
+      textAlign: "left",
+    }),
+  });
 
   const renderError = () => {
     if (!error) return null;
-    return <Form.Control.Feedback type="invalid" className="d-block">{error}</Form.Control.Feedback>;
+    return (
+      <Form.Control.Feedback type="invalid" className="d-block pt-2">
+        {error}
+      </Form.Control.Feedback>
+    );
   };
 
   if (isReactSelect) {
     return (
       <Form.Group className="mb-3">
-        <Form.Label>{label}{required && <span className="text-danger">*</span>}</Form.Label>
-        <Select
-          options={options}
-          value={value}
-          onChange={(option) => onChange(name, option)}
-          className={`basic-single ${error ? 'is-invalid' : ''}`}
-          classNamePrefix="select"
-          placeholder={`Select ${label}`}
-          isDisabled={disabled}
-          isClearable
-        />
+        <Form.Label>
+          {label}
+          {required && <span className="text-danger">*</span>}
+        </Form.Label>
+        <span className={`basic-single ${error ? "is-invalid" : ""}`}>
+          <CustomAsyncFormInputSelect
+            filterList={options}
+            handleOnChange={handleChange}
+            handleSearchInput={handleChange}
+            meta={{
+              key: name,
+              filterKey: name,
+              required: required,
+              isMulti: isMulti,
+              isMenuPlacement: isMenuPlacement,
+              disabled: disabled,
+              value: value,
+            }}
+            className={`basic-single ${error ? "is-invalid" : ""}`}
+            customStyles={getCustomStyles(
+              `basic-single ${error ? "is-invalid" : ""}`
+            )}
+            required={required}
+          />
+        </span>
         {renderError()}
       </Form.Group>
     );
   }
 
-  if (type === 'select') {
+  if (type === "select") {
     return (
       <Form.Group className="mb-3">
-        <Form.Label>{label}{required && <span className="text-danger">*</span>}</Form.Label>
-        <Form.Select 
-          value={value || ''}
+        <Form.Label>
+          {label}
+          {required && <span className="text-danger">*</span>}
+        </Form.Label>
+        <Form.Select
+          value={value || ""}
           onChange={handleChange}
           isInvalid={!!error}
           disabled={disabled}
-          className='form-inputbox'
+          className="form-inputbox form-control"
         >
           <option value="">{`Select ${label}`}</option>
-          {options?.map(option => (
-            <option key={option.value} value={option.value}>{option.label}</option>
+          {options?.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
           ))}
         </Form.Select>
         {renderError()}
@@ -133,184 +200,402 @@ const FormField = ({
     );
   }
 
+  if (type === "date") {
+    return (
+      <Form.Group className="mb-3">
+        <Form.Label>
+          {label}
+          {required && <span className="text-danger">*</span>}
+        </Form.Label>
+        <Form.Control
+          className="form-inputbox"
+          type="date"
+          as={"input"}
+          name={name}
+          isInvalid={!!error}
+          value={value || ""}
+          defaultValue={value || ""}
+          onChange={handleChange}
+          onClick={(e) => e.target.showPicker && e.target.showPicker()}
+          disabled={disabled}
+          required={required}
+          max={getCurrentDate()}
+          style={{ height: "49px" }}
+        />
+        {renderError()}
+      </Form.Group>
+    );
+  }
+
   return (
     <Form.Group className="mb-3">
-      <Form.Label>{label}{required && <span className="text-danger">*</span>}</Form.Label>
+      <Form.Label>
+        {label}
+        {required && <span className="text-danger">*</span>}
+      </Form.Label>
       <Form.Control
-        className='form-inputbox'
+        className="form-inputbox"
         type={type}
         as={as}
-        placeholder={placeholder}
-        value={value || ''}
+        placeholder={null}
+        value={value || ""}
         onChange={handleChange}
         isInvalid={!!error}
         disabled={disabled}
-        rows={as === 'textarea' ? 3 : undefined}
+        rows={as === "textarea" ? 3 : undefined}
+        style={{ height: "44px" }}
       />
       {renderError()}
     </Form.Group>
   );
 };
 
+// const getOptionFromValue = (options = [], selectedValue) => {
+//   return options.find((option) => option.value === selectedValue) || null;
+// };
+const getOptionFromValue = (options = [], selectedValue) => {
+  if (!selectedValue) return [];
+
+  // If it's a string of comma-separated values
+  if (typeof selectedValue === "string" && selectedValue.includes(",")) {
+    const valuesArray = selectedValue.split(",").map((v) => v.trim());
+    return valuesArray
+      .map((val) => options.find((option) => option.value === val))
+      .filter(Boolean); // Remove nulls if any value doesn't match
+  }
+
+  // If it's a single value string
+  const singleMatch = options.find((option) => option.value === selectedValue);
+  return singleMatch ? [singleMatch] : [];
+};
+
 const StepOne = ({ formData, handleInputChange, errors }) => {
+  const {
+    projectChannelFilterOption,
+    projectTypeFilterOption,
+    channelTypeOptions,
+    partnerListOption,
+    platformListOption,
+    projectProductsFilterList,
+    partnerTypeListOption,
+    integrationTypeOptions,
+    projectsMessageTypeOptions,
+    carrierTypeOptions,
+    projectsRegionOptions,
+
+    projectFilterPrioritesList,
+    leadFilterOptions,
+    workloadsListOptions,
+  } = useProjectFilter();
+  const [projectsProductsFilterList, setProjectsProductsFilterList] = useState(
+    []
+  );
+  const [projectTypeFilterList, setProjectTypeFilterList] = useState([]);
+
+  const projectProductsFilterByAPIFlag = projectProductsFilterList?.filter(
+    (product) => product?.isApi === "Y"
+  );
+
+  const projectProductsFilterByEDIFlag = projectProductsFilterList?.filter(
+    (product) => product?.isEdi === "Y"
+  );
+
+  useEffect(() => {
+    if (formData?.channelId === "API") {
+      setProjectsProductsFilterList(projectProductsFilterByAPIFlag);
+    } else if (formData?.channelId === "EDI") {
+      setProjectsProductsFilterList(projectProductsFilterByEDIFlag);
+    } else {
+      setProjectsProductsFilterList(projectProductsFilterList);
+    }
+    if (formData?.channelId === "API") {
+      const [neglectNewDeployment, ...rest] = projectTypeFilterOption;
+      setProjectTypeFilterList(rest);
+      if (formData?.projectTypeId === "ND") {
+        handleInputChange("projectTypeId", rest[0]?.value);
+      }
+    } else {
+      setProjectTypeFilterList(projectTypeFilterOption);
+    }
+  }, [formData?.channelId]);
+
+  useEffect(()=>{
+    if(formData?.projectId === null || formData?.projectId === ""){
+      handleInputChange("projectLead", {
+      label: getLeadName(),
+      value: getUserId(),
+    });
+    }
+  },[])
   return (
     <div>
       <Row>
         <Col md={4}>
-          <FormField 
-            label="Channel" 
-            type="select" 
-            options={channelOptions}
-            value={formData.channel}
+          <FormField
+            label="Channel"
+            isReactSelect={true}
+            options={projectChannelFilterOption}
+            // value={{label:formData?.channelId,value:formData?.channelId}}
+            value={getOptionFromValue(
+              projectChannelFilterOption,
+              formData?.channelId
+            )}
             onChange={handleInputChange}
-            error={errors.channel}
+            error={errors.channelId}
             required
-            name="channel"
+            name="channelId"
+            disabled={formData?.product}
           />
         </Col>
         <Col md={4}>
-          <FormField 
-            label="Type" 
-            type="select" 
-            options={typeOptions}
-            value={formData.type}
+          <FormField
+            label="Type"
+            isReactSelect={true}
+            options={projectTypeFilterList}
+            // value={formData.projectTypeId}
+            value={getOptionFromValue(
+              projectTypeFilterList,
+              formData?.projectTypeId
+            )}
             onChange={handleInputChange}
-            error={errors.type}
+            error={errors.projectTypeId}
             required
-            name="type"
+            name="projectTypeId"
           />
         </Col>
-      <Col md={4}>
-       <FormField 
-        label="Title" 
-        type="text" 
-        placeholder="Enter project title"
-        value={formData.title}
-        onChange={handleInputChange}
-        error={errors.title}
-        required
-        name="title"
-      /> 
+        <Col md={4}>
+          {(formData.projectTypeId === "EN" ||
+            formData.projectTypeId === "BG") && (
+            <FormField
+              label="Title"
+              type="textarea"
+              placeholder="Enter project title"
+              value={formData.title}
+              onChange={handleInputChange}
+              error={errors.title}
+              required={
+                formData?.projectTypeId === "EN" ||
+                formData?.projectTypeId === "BG"
+              }
+              name="title"
+            />
+          )}
         </Col>
       </Row>
-      
-      
-      
+
       <Row>
         <Col md={4}>
-          <FormField 
-            label="Channel Type" 
-            type="select" 
+          <FormField
+            label="Channel Type"
+            type="select"
             options={channelTypeOptions}
-            value={formData.channelType}
+            value={getOptionFromValue(
+              channelTypeOptions,
+              formData?.channelTypeId
+            )}
             onChange={handleInputChange}
-            error={errors.channelType}
-            name="channelType"
+            error={errors.channelTypeId}
+            name="channelTypeId"
+            isReactSelect={true}
+            required
           />
         </Col>
         <Col md={4}>
-          <FormField 
-            label="Partner" 
+          <FormField
+            label="Partner"
             isReactSelect
-            options={partnerOptions}
-            value={formData.partner}
+            options={partnerListOption}
+            // value={formData.partnerId}
+            value={getOptionFromValue(partnerListOption, formData?.partnerId)}
             onChange={handleInputChange}
-            error={errors.partner}
+            error={errors.partnerId}
             required
-            name="partner"
+            name="partnerId"
+            isMulti={false}
           />
         </Col>
-    <Col md={4}>
-    <FormField 
-        label="Platform" 
-        isReactSelect
-        options={platformOptions}
-        value={formData.platform}
-        onChange={handleInputChange}
-        error={errors.platform}
-        required
-        name="platform"
-      />
+        <Col md={4}>
+          {formData.channelTypeId && (
+            <FormField
+              label={
+                formData.channelTypeId === "D" ? "Third Party" : "Platform"
+              }
+              isReactSelect
+              options={platformListOption}
+              // value={formData.platformId}
+              value={getOptionFromValue(
+                platformListOption,
+                formData?.platformId
+              )}
+              onChange={handleInputChange}
+              required={formData?.channelTypeId === "P"}
+              error={formData?.channelTypeId === "P" && errors.platformId}
+              isMulti={false}
+              name="platformId"
+            />
+          )}
         </Col>
       </Row>
-      
-  
-      
+
       <Row>
         <Col md={4}>
-          <FormField 
-            label="Product" 
-            type="text" 
+          <FormField
+            label="Product"
+            isReactSelect={true}
+            isMulti={false}
+            options={projectsProductsFilterList || projectProductsFilterList}
             placeholder="Enter product"
-            value={formData.product}
+            // value={formData.product}
+            value={getOptionFromValue(
+              projectProductsFilterList,
+              formData?.product
+            )}
             onChange={handleInputChange}
             error={errors.product}
             name="product"
+            required
           />
         </Col>
         <Col md={4}>
-          <FormField 
-            label="Integration Type" 
-            type="select" 
+          <FormField
+            label="Integration Type"
+            isReactSelect={true}
+            isMulti={false}
             options={integrationTypeOptions}
-            value={formData.integrationType}
+            // value={formData.integrationTypeId}
+            value={getOptionFromValue(
+              integrationTypeOptions,
+              formData?.integrationTypeId
+            )}
             onChange={handleInputChange}
-            error={errors.integrationType}
-            name="integrationType"
+            error={errors.integrationTypeId}
+            name="integrationTypeId"
+            required
           />
         </Col>
         <Col md={4}>
-     <FormField 
-        label="Message" 
-        type="text" 
-        placeholder="Enter message"
-        value={formData.message}
-        onChange={handleInputChange}
-        error={errors.message}
-        name="message"
-      />
+          <FormField
+            label="Message"
+            isReactSelect={true}
+            isMulti={false}
+            options={projectsMessageTypeOptions}
+            // value={formData.messageTypeId}
+            value={getOptionFromValue(
+              projectsMessageTypeOptions,
+              formData?.messageTypeId
+            )}
+            onChange={handleInputChange}
+            error={errors.messageTypeId}
+            name="messageTypeId"
+            required
+          />
         </Col>
       </Row>
-      
- 
-      
+
       <Row>
         <Col md={4}>
-          <FormField 
-            label="Carrier" 
-            type="text" 
+          <FormField
+            label="Carrier"
+            type="select"
+            options={carrierTypeOptions}
+            isMulti={true}
             placeholder="Enter carrier"
-            value={formData.carrier}
+            // value={formData.shipcompCode}
+            value={getOptionFromValue(
+              carrierTypeOptions,
+              formData?.shipcompCode
+            )}
             onChange={handleInputChange}
-            error={errors.carrier}
-            name="carrier"
+            error={errors.shipcompCode}
+            name="shipcompCode"
+            required
+            isReactSelect={true}
+            isMenuPlacement="top"
           />
         </Col>
         <Col md={4}>
-          <FormField 
-            label="Region" 
-            type="select" 
-            options={regionOptions}
-            value={formData.region}
+          <FormField
+            label="Region"
+            options={projectsRegionOptions}
+            isMulti={true}
+            placeholder=""
+            // value={formData.region}
+            value={getOptionFromValue(projectsRegionOptions, formData?.region)}
             onChange={handleInputChange}
             error={errors.region}
-            required
             name="region"
+            required
+            isReactSelect={true}
+            isMenuPlacement="top"
           />
         </Col>
         <Col md={4}>
-        <FormField 
-        label="Source ID" 
-        type="text" 
-        placeholder="Enter source ID"
-        value={formData.sourceId}
-        onChange={handleInputChange}
-        error={errors.sourceId}
-        name="sourceId"
-        />
+          <FormField
+            label="Source ID"
+            type="textarea"
+            placeholder="Enter source ID"
+            value={formData.sourceId}
+            onChange={handleInputChange}
+            error={errors.sourceId}
+            required={formData?.projectTypeId === "ND"}
+            name="sourceId"
+          />
         </Col>
       </Row>
-      
+      <Row>
+        <Col md={4}>
+          <FormField
+            label="Priority"
+            isReactSelect={true}
+            isMulti={false}
+            options={projectFilterPrioritesList}
+            // value={formData.priorityId}
+            value={getOptionFromValue(
+              projectFilterPrioritesList,
+              formData?.priorityId
+            )}
+            onChange={handleInputChange}
+            error={errors.priorityId}
+            required
+            name="priorityId"
+            isMenuPlacement="top"
+          />
+        </Col>
+        <Col md={4}>
+          {/* Workload */}
+          <FormField
+            label="Workload"
+            isReactSelect={true}
+            options={workloadsListOptions}
+            value={getOptionFromValue(
+              workloadsListOptions,
+              formData?.workloadId
+            )}
+            onChange={handleInputChange}
+            error={errors.workloadId}
+            required
+            name="workloadId"
+            isMenuPlacement="top"
+          />
+        </Col>
+        <Col md={4}>
+          {/* Lead */}
+          <FormField
+            label="Project Lead"
+            isReactSelect={true}
+            options={leadFilterOptions}
+            // value={formData.projectTypeId}
+            value={getOptionFromValue(leadFilterOptions, String(formData?.projectLead))}
+            onChange={handleInputChange}
+            error={errors.projectLead}
+            required={true}
+            name="projectLead"
+            isMenuPlacement="top"
+          />
+        </Col>
+      </Row>
+      {/* TODO: add a WorkLoad, Lead, Priority in first page  */}
+      {/* TODO: add a EDITrack ID in second page  */}
     </div>
   );
 };
@@ -320,111 +605,109 @@ const StepTwo = ({ formData, handleInputChange, errors }) => {
     <div>
       <Row>
         <Col md={6}>
-          <FormField 
-            label="Requested On" 
-            type="date" 
-            value={formData.requestedOn}
+          <FormField
+            label="Requested On"
+            type="date"
+            value={formData.requestedDate}
             onChange={handleInputChange}
-            error={errors.requestedOn}
+            error={errors.requestedDate}
             required
-            name="requestedOn"
+            name="requestedDate"
           />
         </Col>
         <Col md={6}>
-          <FormField 
-            label="Validated On" 
-            type="date" 
-            value={formData.validatedOn}
+          <FormField
+            label="Validated Date"
+            type="date"
+            value={formData.validatedDate}
             onChange={handleInputChange}
-            error={errors.validatedOn}
-            name="validatedOn"
+            error={errors.validatedDate}
+            name="validatedDate"
+            required
           />
         </Col>
       </Row>
-      
-      <FormField 
-        label="Priority" 
-        type="select" 
-        options={priorityOptions}
-        value={formData.priority}
-        onChange={handleInputChange}
-        error={errors.priority}
-        required
-        name="priority"
-      />
-      
+
       <Row>
         <Col md={6}>
-          <FormField 
-            label="Start Date" 
-            type="date" 
-            value={formData.startDate}
+          <FormField
+            label="Estimate Start Date"
+            type="date"
+            value={formData.estimatedStartDate}
             onChange={handleInputChange}
-            error={errors.startDate}
+            error={errors.estimatedStartDate}
             required
-            name="startDate"
+            name="estimatedStartDate"
           />
         </Col>
         <Col md={6}>
-          <FormField 
-            label="End Date" 
-            type="date" 
-            value={formData.endDate}
+          <FormField
+            label="Estimate End Date"
+            type="date"
+            value={formData.estimatedEndDate}
             onChange={handleInputChange}
-            error={errors.endDate}
+            error={errors.estimatedEndDate}
             required
-            name="endDate"
+            name="estimatedEndDate"
           />
         </Col>
       </Row>
-      
-      <FormField 
-        label="Project Lead" 
-        type="text" 
-        placeholder="Enter project lead"
-        value={formData.projectLead}
+
+      {/* <FormField
+        label="Project Lead"
+        isReactSelect={true}
+        options={leadFilterOptions}
+        // value={formData.projectTypeId}
+        value={getOptionFromValue(leadFilterOptions, formData?.projectLead)}
         onChange={handleInputChange}
         error={errors.projectLead}
         required
         name="projectLead"
-      />
-      
+      /> */}
       <Row>
         <Col md={6}>
-          <FormField 
-            label="Workload" 
-            type="text" 
-            placeholder="Enter workload (hours)"
-            value={formData.workload}
+          <FormField
+            label="EDI/API Track ID"
+            placeholder="Enter Track ID"
+            type={"textarea"}
+            // value={formData.priorityId}
+            value={formData?.itRequestReference}
             onChange={handleInputChange}
-            error={errors.workload}
-            name="workload"
+            error={errors.itRequestReference}
+            required={false}
+            name="itRequestReference"
+          />
+        </Col>
+      </Row>
+
+      <Row>
+        <Col md={6}>
+          <FormField
+            label="Description"
+            as="textarea"
+            placeholder="Enter project description"
+            value={formData.description}
+            onChange={handleInputChange}
+            // error={errors.description}
+            name="description"
           />
         </Col>
         <Col md={6}>
-          <FormField 
-            label="Customer Contact" 
-            type="text" 
+          <FormField
+            label="Customer Contact"
+            type="textarea"
             placeholder="Enter customer contact"
             value={formData.customerContact}
             onChange={handleInputChange}
-            error={errors.customerContact}
-            required
+            // error={errors.customerContact}
             name="customerContact"
           />
         </Col>
       </Row>
-      
-      <FormField 
-        label="Description" 
-        as="textarea" 
-        placeholder="Enter project description"
-        value={formData.description}
-        onChange={handleInputChange}
-        error={errors.description}
-        required
-        name="description"
-      />
+
+      {/* TODO: Need to add tags, EDI/TRACK ID
+       * length to the description field & contact field
+       */}
     </div>
   );
 };
@@ -435,28 +718,29 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     // Step One
-    channel: '',
-    type: '',
-    title: '',
-    channelType: '',
-    partner: null,
-    platform: null,
-    product: '',
-    message: '',
-    integrationType: '',
-    carrier: '',
-    region: '',
-    sourceId: '',
+    channelId: null,
+    projectTypeId: null,
+    title: null,
+    channelTypeId: null,
+    partnerId: null,
+    platformId: null,
+    product: null,
+    messageTypeId: null,
+    integrationTypeId: null,
+    shipcompCode: null,
+    region: null,
+    sourceId: "",
+    workloadId: null,
+    priorityId: null,
+    projectLead: null,
     // Step Two
-    requestedOn: '',
-    validatedOn: '',
-    priority: '',
-    startDate: '',
-    endDate: '',
-    projectLead: '',
-    workload: '',
-    customerContact: '',
-    description: ''
+    requestedDate: null,
+    validatedDate: null,
+    estimatedStartDate: null,
+    estimatedEndDate: null,
+    customerContact: "",
+    description: "",
+    itRequestReference: "",
   });
 
   const [errors, setErrors] = useState({});
@@ -467,27 +751,29 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
       setTimeout(() => {
         setCurrentStep(1);
         setFormData({
-          channel: '',
-          type: '',
-          title: '',
-          channelType: '',
-          partner: null,
-          platform: null,
-          product: '',
-          message: '',
-          integrationType: '',
-          carrier: '',
-          region: '',
-          sourceId: '',
-          requestedOn: '',
-          validatedOn: '',
-          priority: '',
-          startDate: '',
-          endDate: '',
-          projectLead: '',
-          workload: '',
-          customerContact: '',
-          description: ''
+          channelId: "",
+          projectTypeId: "",
+          title: null,
+          channelTypeId: "",
+          partnerId: null,
+          platformId: null,
+          product: "",
+          messageTypeId: "",
+          integrationTypeId: "",
+          shipcompCode: "",
+          region: "",
+          sourceId: null,
+          workloadId: "",
+          priorityId: "",
+          projectLead: "",
+          // Step Two
+          requestedDate: "",
+          validatedDate: "",
+          estimatedStartDate: "",
+          estimatedEndDate: "",
+          customerContact: "",
+          description: "",
+          itRequestReference: "",
         });
         setErrors({});
       }, 300);
@@ -495,10 +781,20 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
   }, [show]);
 
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    let formattedValue;
+
+    if (Array.isArray(value)) {
+      // Convert array of {label, value} objects to comma-separated string
+      formattedValue = value.map((item) => item.value).join(",");
+    } else {
+      formattedValue = value?.value || value?.trim();
+    }
+
+    setFormData((prev) => ({ ...prev, [field]: formattedValue }));
+
     // Clear error for this field when it changes
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+      setErrors((prev) => ({ ...prev, [field]: "" }));
     }
   };
 
@@ -508,79 +804,134 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
 
     if (step === 1) {
       // Required fields for step 1
-      if (!formData.channel) {
-        newErrors.channel = 'Channel is required';
+      if (!formData.channelId) {
+        newErrors.channelId = "Channel is required";
         isValid = false;
       }
-      
-      if (!formData.type) {
-        newErrors.type = 'Type is required';
+
+      if (!formData.projectTypeId) {
+        newErrors.projectTypeId = "Type is required";
         isValid = false;
       }
-      
-      if (!formData.title?.trim()) {
-        newErrors.title = 'Title is required';
+
+      if (
+        !formData.title?.trim() &&
+        (formData.projectTypeId === "EN" || formData.projectTypeId === "BG")
+      ) {
+        newErrors.title = "Title is required";
         isValid = false;
       }
-      
-      if (!formData.partner) {
-        newErrors.partner = 'Partner is required';
+
+      if (!formData.partnerId) {
+        newErrors.partnerId = "Partner is required";
         isValid = false;
       }
-      
-      if (!formData.platform) {
-        newErrors.platform = 'Platform is required';
+
+      if (!formData.platformId && formData.channelTypeId === "P") {
+        newErrors.platformId = "Platform is required";
         isValid = false;
       }
-      
+
+      if (!formData.channelTypeId) {
+        newErrors.channelTypeId = "channel Type is required";
+        isValid = false;
+      }
+
       if (!formData.region) {
-        newErrors.region = 'Region is required';
+        newErrors.region = "Region is required";
+        isValid = false;
+      }
+
+      if (!formData.product) {
+        newErrors.product = "Product Type is required";
+        isValid = false;
+      }
+
+      if (!formData.integrationTypeId) {
+        newErrors.integrationTypeId = "Integration Type is required";
+        isValid = false;
+      }
+
+      if (!formData.messageTypeId) {
+        newErrors.messageTypeId = "Message Type is required";
+        isValid = false;
+      }
+
+      if (!formData.shipcompCode) {
+        newErrors.shipcompCode = "Carrier is required";
+        isValid = false;
+      }
+
+      if (!formData.sourceId?.trim() && formData?.projectTypeId === "ND") {
+        newErrors.sourceId = "Source id is required";
+        isValid = false;
+      }
+
+      if (!formData.priorityId) {
+        newErrors.priorityId = "Priority is required";
+        isValid = false;
+      }
+      if (!formData.projectLead) {
+        newErrors.projectLead = "Project Lead is required";
+        isValid = false;
+      }
+      if (!formData.workloadId) {
+        newErrors.workloadId = "Work Load is required";
         isValid = false;
       }
     }
-    
+
     if (step === 2) {
       // Required fields for step 2
-      if (!formData.requestedOn) {
-        newErrors.requestedOn = 'Requested On date is required';
+      if (!formData.requestedDate) {
+        newErrors.requestedDate = "Requested On date is required";
         isValid = false;
       }
-      
-      if (!formData.priority) {
-        newErrors.priority = 'Priority is required';
+      if (!formData.validatedDate) {
+        newErrors.validatedDate = "Validated On date is required";
         isValid = false;
       }
-      
-      if (!formData.startDate) {
-        newErrors.startDate = 'Start Date is required';
+      if (!formData.estimatedStartDate) {
+        newErrors.estimatedStartDate = "Estimated Start date is required";
         isValid = false;
       }
-      
-      if (!formData.endDate) {
-        newErrors.endDate = 'End Date is required';
+
+      if (!formData.estimatedEndDate) {
+        newErrors.estimatedEndDate = "Estimated End date is required";
         isValid = false;
       }
-      
+
       // Compare start and end dates
-      if (formData.startDate && formData.endDate && new Date(formData.startDate) > new Date(formData.endDate)) {
-        newErrors.endDate = 'End Date must be after Start Date';
+      if (
+        formData.requestedDate &&
+        formData.validatedDate &&
+        new Date(formData.requestedDate) > new Date(formData.validatedDate)
+      ) {
+        newErrors.validatedDate = "Validated Date must be after Requested Date";
         isValid = false;
       }
-      
-      if (!formData.projectLead?.trim()) {
-        newErrors.projectLead = 'Project Lead is required';
+
+      if (
+        formData.estimatedStartDate &&
+        formData.estimatedEndDate &&
+        new Date(formData.estimatedStartDate) >
+          new Date(formData.estimatedEndDate)
+      ) {
+        newErrors.estimatedEndDate =
+          "Estimated End Date must be after Estimated Start Date";
         isValid = false;
       }
-      
-      if (!formData.customerContact?.trim()) {
-        newErrors.customerContact = 'Customer Contact is required';
-        isValid = false;
-      }
-      
-      if (!formData.description?.trim()) {
-        newErrors.description = 'Description is required';
-        isValid = false;
-      }
+
+
+      // if (!formData.customerContact?.trim()) {
+      //   newErrors.customerContact = "Customer Contact is required";
+      //   isValid = false;
+      // }
+
+      // if (!formData.description?.trim()) {
+      //   newErrors.description = "Description is required";
+      //   isValid = false;
+      // }
     }
 
     setErrors(newErrors);
@@ -599,38 +950,37 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validateStep(currentStep)) {
       return;
     }
-    
+
     setSubmitting(true);
-    
+
     try {
       // Prepare data for submission
       const formattedData = {
         ...formData,
-        partner: formData.partner?.value,
-        platform: formData.platform?.value
+        partner: formData.partnerId,
+        platform: formData.platformId,
       };
-      
       // Call API function if provided, or use fake delay
-      if (typeof onSubmit === 'function') {
+      if (typeof onSubmit === "function") {
         await onSubmit(formattedData);
       } else {
         // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        console.log('Form submitted successfully:', formattedData);
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        console.log("Form submitted successfully:", formattedData);
       }
-      
+
       // Close modal after successful submission
-      handleClose();
+      // handleClose();
     } catch (error) {
-      console.error('Error submitting form:', error);
+      console.error("Error submitting form:", error);
       // Show generic error or handle specific API errors
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        _form: 'Failed to create project. Please try again.'
+        _form: "Failed to create project. Please try again.",
       }));
     } finally {
       setSubmitting(false);
@@ -638,96 +988,96 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
   };
 
   return (
-    <CustomModal 
-       show={show}
-        onHide={handleClose}
-        style={{
-          height: "100%",
-          width: "94vw",
-          marginTop: "2% auto",
-        }}
-        centered
-        fullscreen
-        className="modal-fullscreen new-form"
-        backdrop="static"
+    <CustomModal
+      show={show}
+      onHide={handleClose}
+      style={{
+        height: "100%",
+        width: "94vw",
+        marginTop: "2% auto",
+      }}
+      centered
+      fullscreen
+      className="modal-fullscreen new-form"
+      backdrop="static"
     >
       <CustomModalTitle title={"New Project"} redirectFun={handleClose} />
-      
+
       <CustomModalBody>
-         <Row className="mb-5">
-              <div className="steps steps-counter steps-lime steps-animated">
-                <span
-                  href="#"
-                  className={`step-item ${currentStep === 1 ? "active" : ""}`}
-                >
-                  <label className="new-form">Project Details</label>
-                </span>
-                <span
-                  href="#"
-                  className={`step-item ${currentStep === 2 ? "active" : ""}`}
-                >
-                  <label className="new-form">Dates & Description</label>
-                </span>
-              </div>
+        <Row className="mb-5">
+          <div className="steps steps-counter steps-lime steps-animated">
+            <span
+              href="#"
+              className={`step-item ${currentStep === 1 ? "active" : ""}`}
+            >
+              <label className="new-form">Project Details</label>
+            </span>
+            <span
+              href="#"
+              className={`step-item ${currentStep === 2 ? "active" : ""}`}
+            >
+              <label className="new-form">Dates & Description</label>
+            </span>
+          </div>
         </Row>
-        
-        
+
         {/* Form global error */}
         {errors._form && (
           <div className="alert alert-danger" role="alert">
             {errors._form}
           </div>
         )}
-        
+
         <Form noValidate onSubmit={handleSubmit}>
           {currentStep === 1 && (
-            <StepOne 
-              formData={formData} 
-              handleInputChange={handleInputChange} 
+            <StepOne
+              formData={formData}
+              handleInputChange={handleInputChange}
               errors={errors}
             />
           )}
-          
+
           {currentStep === 2 && (
-            <StepTwo 
-              formData={formData} 
-              handleInputChange={handleInputChange} 
+            <StepTwo
+              formData={formData}
+              handleInputChange={handleInputChange}
               errors={errors}
             />
           )}
         </Form>
       </CustomModalBody>
-      
+
       <Modal.Footer>
         {currentStep > 1 && (
-          <Button 
-            variant="outline-secondary" 
+          <Button
+            variant="outline-secondary"
             onClick={prevStep}
             disabled={submitting}
           >
             Back
           </Button>
         )}
-        
+
         {currentStep < 2 ? (
-          <Button 
-            variant="danger" 
-            onClick={nextStep}
-          >
+          <Button variant="danger" onClick={nextStep}>
             Next
           </Button>
         ) : (
-          <Button 
-            variant="danger" 
-            onClick={handleSubmit}
-            disabled={submitting}
-          >
+          <Button variant="danger" onClick={handleSubmit} disabled={submitting}>
             {submitting ? (
               <>
-                <Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" />
+                <Spinner
+                  as="span"
+                  animation="border"
+                  size="sm"
+                  role="status"
+                  aria-hidden="true"
+                />
                 <span className="ms-2">Submitting...</span>
               </>
-            ) : 'Submit'}
+            ) : (
+              "Submit"
+            )}
           </Button>
         )}
       </Modal.Footer>
@@ -735,26 +1085,40 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
   );
 };
 
-const NewProjectsForm = ({showModal,setShowModal,onSubmit}) => {
-// Example Usage Component
-//   const [showModal, setShowModal] = useState(false);
+const NewProjectsForm = ({ showModal, setShowModal, onSubmit }) => {
+  // Example Usage Component
+  const navigate = useNavigate();
+  const { createNewOnboardingRequest,setColor } = useProjectContext();
+  //   const [showModal, setShowModal] = useState(false);
   const handleSubmit = async (data) => {
     // Example API call
     // await api.projects.create(data);
-    console.log('Project created successfully:', data);
-    alert('Project created successfully!');
+    createNewOnboardingRequest(data);
+
   };
-  
+
+  const handleClose = () => {
+    setShowModal(false);
+    navigate("/v2/projects");
+  };
+
+  useEffect(()=>{
+    if(setColor === "green"){
+      handleClose();
+      notifySuccess("Project created successfully!");
+    }else if(setColor === "red"){
+      notifyError("Project creation failed!");
+    }
+  },[setColor])
   return (
     <div className="container mt-5">
-      <ProjectModal 
-        show={showModal} 
-        handleClose={() => setShowModal(false)} 
+      <ProjectModal
+        show={showModal}
+        handleClose={handleClose}
         onSubmit={handleSubmit}
       />
     </div>
   );
+};
 
-}
-
-export default NewProjectsForm
+export default NewProjectsForm;

@@ -84,29 +84,33 @@ const ValueContainer = ({ children, ...props }) => {
 
 const CustomNestedAsyncSelect = ({ initialData = [],meta,handleOnChange }) => {
   const [dropdownOptions, setDropdownOptions] = useState([]);
-  const [activeCategoriesOptions, setActiveCategoriesOptions] = useState([]);
+  const [activeProductOptions, setActiveProductOptions] = useState([]);
   const [selectedValues, setSelectedValues] = useState([]);
 
-  // Process data into parent-child structure when initialData changes
+  // Process products into parent-child structure
   useEffect(() => {
     if (!initialData || initialData.length === 0) return;
 
-    // Step 1: Separate parents and children
-    const parents = initialData.filter((item) => !item.parentId);
-    const children = initialData.filter((item) => item.parentId);
-
-    // Step 2: Group children under their parent
-    const structured = parents.map((parent) => {
-      const sub_categories = children.filter(
-        (child) => child.parentId === parent.id
-      );
-
+    const structured = initialData.map((mainProduct) => {
+      // If no subProducts, create a simple option without children
+      if (!mainProduct.subProducts || mainProduct.subProducts.length === 0) {
+        return {
+          value: mainProduct.mainProductId,
+          label: mainProduct.mainProductName,
+          isParent: true,
+          hasNoChildren: true
+        };
+      }
+      
+      // Otherwise create parent with children options
       return {
-        label: parent.name,
-        value: parent.id,
-        options: sub_categories.map((child) => ({
-          value: child.id,
-          label: child.name,
+        label: mainProduct.mainProductName,
+        value: mainProduct.mainProductId,
+        isParent: true,
+        options: mainProduct.subProducts.map((subProduct) => ({
+          value: subProduct.id,
+          label: subProduct.name,
+          isParent: false
         })),
       };
     });
@@ -116,35 +120,70 @@ const CustomNestedAsyncSelect = ({ initialData = [],meta,handleOnChange }) => {
 
   // Set active options whenever dropdownOptions change
   useEffect(() => {
-    const options = dropdownOptions.map((parent) => ({
-      label: parent.label,
-      options: parent.options,
-    }));
-
-    setActiveCategoriesOptions(options);
+    // Split into options with children and standalone options
+    const optionsWithChildren = dropdownOptions
+      .filter(item => !item.hasNoChildren)
+      .map((parent) => ({
+        label: parent.label,
+        value: parent.value,
+        isParent: true,
+        options: parent.options || [],
+      }));
+    
+    const standaloneOptions = dropdownOptions
+      .filter(item => item.hasNoChildren)
+      .map(item => ({
+        label: item.label,
+        value: item.value,
+        isParent: true,
+        hasNoChildren: true
+      }));
+    
+    // Combine both types of options
+    setActiveProductOptions([...optionsWithChildren, ...standaloneOptions]);
   }, [dropdownOptions]);
 
-  const handleChange = (selectedOptions,action,filterKey) => {
-    console.log("selectedOptions",selectedOptions,action,filterKey)
+  const handleChange = (selectedOptions, action, filterKey) => {
+    console.log("selectedOptions", selectedOptions, action, filterKey);
     setSelectedValues(selectedOptions || []);
-    handleOnChange(selectedOptions,action,filterKey)
+    handleOnChange(selectedOptions, action, filterKey);
   };
 
   const handleParentCheckboxChange = (parentOption, checked) => {
-    let updatedSelectedValues = selectedValues.filter(
-      (item) =>
-        !parentOption.options.some((option) => option.value === item.value)
-    );
+    let updatedSelectedValues = [...selectedValues];
 
-    if (checked) {
-      updatedSelectedValues = [
-        ...updatedSelectedValues,
-        ...parentOption.options,
-      ];
+    // Handle standalone options (no children)
+    if (parentOption.hasNoChildren) {
+      if (checked) {
+        // Add if not already selected
+        if (!updatedSelectedValues.some(item => item.value === parentOption.value)) {
+          updatedSelectedValues = [...updatedSelectedValues, parentOption];
+        }
+      } else {
+        // Remove if selected
+        updatedSelectedValues = updatedSelectedValues.filter(
+          item => item.value !== parentOption.value
+        );
+      }
+    } 
+    // Handle parent with children
+    else if (parentOption.options) {
+      // First remove any existing child options of this parent
+      updatedSelectedValues = updatedSelectedValues.filter(
+        (item) =>
+          !parentOption.options.some((option) => option.value === item.value)
+      );
+
+      // If checked, add all child options
+      if (checked) {
+        updatedSelectedValues = [
+          ...updatedSelectedValues,
+          ...parentOption.options,
+        ];
+      }
     }
-    handleChange(updatedSelectedValues,{action:"select-option",name:meta?.filterKey})
 
-    setSelectedValues(updatedSelectedValues);
+    handleChange(updatedSelectedValues, { action: "select-option", name: meta?.filterKey }, meta?.filterKey);
   };
 
   const handleChildCheckboxChange = (childOption, checked) => {
@@ -156,8 +195,7 @@ const CustomNestedAsyncSelect = ({ initialData = [],meta,handleOnChange }) => {
         (item) => item.value !== childOption.value
       );
     }
-    handleChange(updatedSelectedValues,{action:"select-option",name:meta?.filterKey})
-    setSelectedValues(updatedSelectedValues);
+    handleChange(updatedSelectedValues, { action: "select-option", name: meta?.filterKey }, meta?.filterKey);
   };
 
   const isChildSelected = (childOption) => {
@@ -165,6 +203,14 @@ const CustomNestedAsyncSelect = ({ initialData = [],meta,handleOnChange }) => {
   };
 
   const isParentSelected = (parentOption) => {
+    // For standalone options
+    if (parentOption.hasNoChildren) {
+      return selectedValues.some(item => item.value === parentOption.value);
+    }
+    
+    // For parent with children, check if all children are selected
+    if (!parentOption.options || parentOption.options.length === 0) return false;
+    
     return parentOption.options.every((childOption) =>
       selectedValues.some((item) => item.value === childOption.value)
     );
@@ -212,6 +258,31 @@ const CustomNestedAsyncSelect = ({ initialData = [],meta,handleOnChange }) => {
         value={data.value}
         checked={isParentSelected(data)}
         onChange={(e) => e.stopPropagation()} // Prevent double triggering when clicking checkbox directly
+        style={{ 
+          marginRight: "8px",
+          width: "16px",
+          height: "16px",
+          cursor: "pointer"
+        }}
+      />
+      <strong>{data.label}</strong>
+    </div>
+  );
+    // Custom standalone option component
+  const customStandaloneOption = ({ data }) => (
+    <div 
+      style={{ 
+        paddingTop: "5px", 
+        paddingBottom: "5px",
+        cursor: "pointer"
+      }}
+      onClick={() => handleParentCheckboxChange(data, !isParentSelected(data))}
+    >
+      <input
+        type="checkbox"
+        value={data.value}
+        checked={isParentSelected(data)}
+        onChange={(e) => e.stopPropagation()}
         style={{ 
           marginRight: "8px",
           width: "16px",
@@ -334,32 +405,52 @@ const CustomNestedAsyncSelect = ({ initialData = [],meta,handleOnChange }) => {
   // Load options function for AsyncSelect
   const loadOptions = (inputValue) => {
     return Promise.resolve(
-      activeCategoriesOptions.filter(group => 
-        group.label.toLowerCase().includes(inputValue.toLowerCase()) ||
-        group.options.some(option => 
-          option.label.toLowerCase().includes(inputValue.toLowerCase())
-        )
-      )
+      activeProductOptions.filter(item => {
+        // For items with options (parent with children)
+        if (item.options) {
+          return item.label.toLowerCase().includes(inputValue.toLowerCase()) ||
+            item.options.some(option => 
+              option.label.toLowerCase().includes(inputValue.toLowerCase())
+            );
+        }
+        // For standalone items
+        return item.label.toLowerCase().includes(inputValue.toLowerCase());
+      })
     );
   };
 
+  // Custom component renderer based on option type
+  const formatOptionLabel = (option, { context }) => {
+    if (context === 'menu') {
+      if (option.hasNoChildren) {
+        return customStandaloneOption({ data: option });
+      } else if (!option.options && !option.isParent) {
+        return customOption({ data: option });
+      } else if (option.isParent) {
+        return customParentOption({ data: option });
+      }
+    }
+    return option.label;
+  };
+
+
   return (
     <div>
-      <AsyncSelect
+        <AsyncSelect
         cacheOptions={true}
-        defaultOptions={activeCategoriesOptions}
+        defaultOptions={activeProductOptions}
         loadOptions={loadOptions}
         value={selectedValues}
-        onChange={(value,action)=>handleChange(value,action,meta?.filterKey)}
+        onChange={(value, action) => handleChange(value, action, meta?.filterKey)}
         isMulti
         styles={customStyles}
-        placeholder={`--`}
+        placeholder="--Select Products--"
         closeMenuOnSelect={false}
         components={{
-          Option: customOption,
           GroupHeading: customParentOption,
           ValueContainer: ValueContainer
         }}
+        formatOptionLabel={formatOptionLabel}
         hideSelectedOptions={false}
         menuShouldBlockScroll={true}
         name={meta?.filterKey}

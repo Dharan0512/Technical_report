@@ -29,6 +29,7 @@ import CustomSelect from '../../Common/Filters/CustomSelect';
 import CustomInputAsyncSelect from '../../Common/Filters/CustomInputAsyncSelect';
 import NewProjectsForm from '../Form/NewProjectsForm';
 import CustomNestedAsyncSelect from '../../Common/Filters/CustomNestedAsyncSelect';
+import { useLocation } from 'react-router-dom';
 
 const AUTOCLOSE = 3000;
 const notifyError = (str) => { 
@@ -255,6 +256,7 @@ valueContainer: (provided) => ({
 };
 
 const ProjectsListTable = () => {
+   const location = useLocation();
  const {projectsViewSelection,projectsColumnList,projectsTableDataList,
         isProjectListLoading,
         isProjectTableListLoading, //render -> filter search
@@ -586,10 +588,9 @@ const columnFiltersConfig = [
   { key: "projectLead",filterKey:"lead", label: "Lead", options: leadFilterOptions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>handleLeads([e]),isLoading: false,
     defaultValue:()=>{
     const getValueLabelById = (id)=>{
-      const result = leadFilterOptions.find(item => Number(item.value) === id);
+      const result = leadFilterOptions?.find(item => Number(item.value) === id);
       return result ? { value: result.id, label: result.name } : null;
     }
-    console.log("getValueLabelById",getValueLabelById(projectListColumnQuery?.lead));
     return getValueLabelById(projectListColumnQuery?.lead) || null;
   }
   },
@@ -1291,6 +1292,13 @@ useEffect(()=>{
   
 },[isCustomColumnOpen,alertMsg])
 
+  useEffect(()=>{
+    const newFormPath = location.pathname === "/v2/projects/show/new"
+    if(newFormPath){
+      setIsNewProjectModal(true)
+    }
+  },[location])
+
   return (
     <>
     {isNewProjectModalOpen && 
@@ -1465,46 +1473,6 @@ useEffect(()=>{
           defaultValue={filter?.defaultValue}
           />
         ):(
-    //   <Select
-    //   ref={selectRef}
-    //   options={filter.options || []}
-    //   onChange={(value, action) => handleOnChange(value, action, filter?.key)}
-    //   onInputChange={
-    //     filter.inputSearch
-    //       ? (inputValue) => handleSearchableInput(inputValue, filter.filterKey)
-    //       : undefined
-    //   }
-    //   placeholder={`${filter.inputSearch ? "" : "--"}`}
-    //   styles={customStyles}
-    // //   components={{
-    // //     // DropdownIndicator: () => null,
-    // //     // IndicatorSeparator: () => null,
-    // //     // ...(filter.isMulti ? {ValueContainer: CustomValueContainer}:{}),
-    // //     LoadingMessage: () => (
-    // //   <div className="d-flex justify-content-center align-items-center">
-    // //     Loading...
-    // //   </div>
-    // // ),
-    // //   }}
-    //   components={components}
-    //   isClearable
-    //   isMulti={filter.isMulti}
-    //   isSearchable={true||filter.isSearchable}
-    //   hideSelectedOptions={false}
-    //   closeMenuOnSelect={true}
-    //   // blurInputOnSelect={true}
-    //   menuPortalTarget={document.body}
-    //   name={filter?.filterKey === "updatedAt" ? "fromDate" : filter?.filterKey}
-    //   isLoading={filter?.isLoading}
-    //   defaultValue={filter?.defaultValue}
-    //   menuIsOpen={openMenus[filter.key] || false}
-    //   onMenuOpen={() => toggleMenu(filter.key, true)}
-    //   onMenuClose={() => toggleMenu(filter.key, false)}
-    //   menuShouldBlockScroll={true}
-    //   menuPosition="fixed"
-    //   menuPlacement="auto"
-    //   isDisabled={filter?.key === "teamId" && projectListColumnQuery?.team}
-    // />
     <CustomAsyncSelect filterList={filter.options} handleOnChange={handleOnChange} meta={filter} />
     // <CustomSelect filterOptions={filter.options}/>
       )}
