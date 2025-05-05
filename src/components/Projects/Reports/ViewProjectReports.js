@@ -1354,7 +1354,7 @@ const ViewProjectReports = () => {
                     (fieldName) => (
                       <Col key={fieldName}>
                         <Select
-                          options={partnerListOptions}
+                          options={fieldName === "Segment" ? segmentOption : fieldName === "GeoScope"?geoScopeOption:partnerListOptions}
                           components={{
                             DropdownIndicator: DropdownIndicatorCustoms,
                           }}
@@ -1367,7 +1367,7 @@ const ViewProjectReports = () => {
                             handleObjChange(fieldName, newValue, action)
                           }
                           onInputChange={(newValue, meta) =>
-                            handleInputChange(newValue, meta, fieldName)
+                            handleInputChange(newValue, meta, fieldName==="CustomerName"?"Partner":"Platform")
                           }
                         />
                       </Col>
