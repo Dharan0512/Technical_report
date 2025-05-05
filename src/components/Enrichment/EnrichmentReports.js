@@ -331,7 +331,9 @@ const EnrichmentReports = () => {
 
   const groupedFields = [];
   let group = [];
-  const rowFieldCounts = [7, 7, 7];
+  const fieldRow = fieldss?.length / 7
+  const rowFieldCounts = new Array(Math.ceil(fieldss?.length / 7)).fill(7);
+
 
   fieldss.forEach((field, index) => {
     group.push(field);
@@ -347,11 +349,7 @@ const EnrichmentReports = () => {
   useEffect(()=>{
     setFormData((prevFormData) => ({ ...prevFormData,Products:reportProductListId,Teams:teamsIdList,LoaScope: scopeList})); 
   },[reportProductListId,teamsIdList,scopeList])
-  // useEffect(()=>{
-  //   if(isSelectAll){
-  //     setFormData((prevFormData) => ({ ...prevFormData,Products:reportProductListId,Teams:teamsIdList,LoaScope: scopeList}));
-  //   }
-  // },[isDisabled,isSelectAll])
+
   return (
     <div>
       <Row className="justify-content-end">
@@ -366,18 +364,55 @@ const EnrichmentReports = () => {
         </Col>
       </Row>
       {/* <Form> */}
-      {isLoading ?  <SkeletonLoading count={1} height={50} style={{marginTop: '0.6rem',marginLeft: '14px'}} baseColor={"#f0f0f0"} highlightColor={"#e0e0e0"}/>
+      {/* {isLoading ?  <SkeletonLoading count={1} height={50} style={{marginTop: '0.6rem',marginLeft: '14px'}} baseColor={"#f0f0f0"} highlightColor={"#e0e0e0"}/>
       :
       (groupedFields.map((group, groupIndex) => (
         <Row key={groupIndex} className="mt-3" style={{ marginLeft: "10px"}}>
         {group.map((field, fieldIndex) => (
+        console.log("group",fieldIndex,groupedFields),
           <Col key={fieldIndex}>
               <CustomSelectButton item={field} isDeselect={isDisabled} isSelectAll={isSelectAll} handleChange={handleProductsChange} name="Products"/>
             </Col>
           ))}
         </Row>
           )))
-        }
+        } */}
+        {isLoading ? (
+  <SkeletonLoading
+    count={1}
+    height={50}
+    style={{ marginTop: '0.6rem', marginLeft: '14px' }}
+    baseColor={"#f0f0f0"}
+    highlightColor={"#e0e0e0"}
+  />
+) : (
+  groupedFields.map((group, groupIndex) => {
+    const paddedGroup = [...group];
+    while (paddedGroup.length < 7) {
+      paddedGroup.push(null); // Add empty cells
+    }
+
+    return (
+      <Row key={groupIndex} className="mt-3" style={{ marginLeft: "10px" }}>
+        {paddedGroup.map((field, fieldIndex) => (
+          <Col key={fieldIndex}>
+            {field ? (
+              <CustomSelectButton
+                item={field}
+                isDeselect={isDisabled}
+                isSelectAll={isSelectAll}
+                handleChange={handleProductsChange}
+                name="Products"
+              />
+            ) : (
+              <div style={{ height: "38px" }} /> // Empty placeholder for alignment
+            )}
+          </Col>
+        ))}
+      </Row>
+    );
+  })
+)}
       <Row className="mt-2">
         <Col>
           <TitleHeader title={"LOA SCOPE"} />

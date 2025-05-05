@@ -568,7 +568,7 @@ useEffect(()=>{
           </div>
            )}
            {/* set loader for Confirm */}
-          <div className='mt-5 d-flex justify-content-end'>
+          <div className='mt-5 d-flex justify-content-center'>
               <Button variant='danger' key={1} name='add-partners' onClick={()=>api(type)}>
                 <span className='px-0'>
                   {reason === "delete"?"Confirm":reason==="cancell"?"cancel":reason}

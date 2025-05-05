@@ -33,6 +33,7 @@ const FormField = ({
   placeholder,
   value,
   onChange,
+  onInputChange,
   options,
   as,
   isReactSelect,
@@ -42,6 +43,7 @@ const FormField = ({
   name,
   isMulti,
   isMenuPlacement = "bottom",
+  todayMaxDate = false,
 }) => {
   const handleChange = (e) => {
     // const val = e.target?.value !== undefined ? e.target.value : e;
@@ -52,6 +54,14 @@ const FormField = ({
       onChange(name, e); // direct value (e.g., from react-select or manual call)
     }
   };
+
+  const handleInputChange = (e)=>{
+    if (e && e.target !== undefined) {
+      onInputChange(name, e.target.value);
+    } else {
+      onInputChange(name, e); // direct value (e.g., from react-select or manual call)
+    }
+  }
 
   const getCustomStyles = (className) => ({
     container: (provided) => ({
@@ -152,7 +162,6 @@ const FormField = ({
           <CustomAsyncFormInputSelect
             filterList={options}
             handleOnChange={handleChange}
-            handleSearchInput={handleChange}
             meta={{
               key: name,
               filterKey: name,
@@ -172,7 +181,7 @@ const FormField = ({
         {renderError()}
       </Form.Group>
     );
-  }
+    }
 
   if (type === "select") {
     return (
@@ -219,7 +228,7 @@ const FormField = ({
           onClick={(e) => e.target.showPicker && e.target.showPicker()}
           disabled={disabled}
           required={required}
-          max={getCurrentDate()}
+          max={todayMaxDate && getCurrentDate()}
           style={{ height: "49px" }}
         />
         {renderError()}
@@ -228,7 +237,7 @@ const FormField = ({
   }
 
   return (
-    <Form.Group className="mb-3">
+    <Form.Group className="">
       <Form.Label>
         {label}
         {required && <span className="text-danger">*</span>}
@@ -243,7 +252,7 @@ const FormField = ({
         isInvalid={!!error}
         disabled={disabled}
         rows={as === "textarea" ? 3 : undefined}
-        style={{ height: "44px" }}
+        style={{ height: "43px" }}
       />
       {renderError()}
     </Form.Group>
@@ -269,7 +278,7 @@ const getOptionFromValue = (options = [], selectedValue) => {
   return singleMatch ? [singleMatch] : [];
 };
 
-const StepOne = ({ formData, handleInputChange, errors }) => {
+const StepOne = ({ formData, handleInputChange,handleSearchInputChange, errors }) => {
   const {
     projectChannelFilterOption,
     projectTypeFilterOption,
@@ -327,12 +336,14 @@ const StepOne = ({ formData, handleInputChange, errors }) => {
     });
     }
   },[])
+
+
   return (
     <div>
-      <Row>
+      <Row className="mt-2">
         <Col md={4}>
           <FormField
-            label="Channel"
+            label="Channel "
             isReactSelect={true}
             options={projectChannelFilterOption}
             // value={{label:formData?.channelId,value:formData?.channelId}}
@@ -383,7 +394,7 @@ const StepOne = ({ formData, handleInputChange, errors }) => {
         </Col>
       </Row>
 
-      <Row>
+      <Row className="mt-2">
         <Col md={4}>
           <FormField
             label="Channel Type"
@@ -408,10 +419,12 @@ const StepOne = ({ formData, handleInputChange, errors }) => {
             // value={formData.partnerId}
             value={getOptionFromValue(partnerListOption, formData?.partnerId)}
             onChange={handleInputChange}
+            onInputChange={handleSearchInputChange}
             error={errors.partnerId}
             required
             name="partnerId"
             isMulti={false}
+            searchInput={true}
           />
         </Col>
         <Col md={4}>
@@ -428,16 +441,18 @@ const StepOne = ({ formData, handleInputChange, errors }) => {
                 formData?.platformId
               )}
               onChange={handleInputChange}
+              onInputChange={handleSearchInputChange}
               required={formData?.channelTypeId === "P"}
               error={formData?.channelTypeId === "P" && errors.platformId}
               isMulti={false}
               name="platformId"
+              searchInput={true}
             />
           )}
         </Col>
       </Row>
 
-      <Row>
+      <Row className="mt-2">
         <Col md={4}>
           <FormField
             label="Product"
@@ -492,7 +507,7 @@ const StepOne = ({ formData, handleInputChange, errors }) => {
         </Col>
       </Row>
 
-      <Row>
+      <Row className="mt-2">
         <Col md={4}>
           <FormField
             label="Carrier"
@@ -542,7 +557,7 @@ const StepOne = ({ formData, handleInputChange, errors }) => {
           />
         </Col>
       </Row>
-      <Row>
+      <Row className="mt-2">
         <Col md={4}>
           <FormField
             label="Priority"
@@ -603,7 +618,7 @@ const StepOne = ({ formData, handleInputChange, errors }) => {
 const StepTwo = ({ formData, handleInputChange, errors }) => {
   return (
     <div>
-      <Row>
+      <Row className="mt-2">
         <Col md={6}>
           <FormField
             label="Requested On"
@@ -613,6 +628,7 @@ const StepTwo = ({ formData, handleInputChange, errors }) => {
             error={errors.requestedDate}
             required
             name="requestedDate"
+            todayMaxDate={true}
           />
         </Col>
         <Col md={6}>
@@ -623,12 +639,13 @@ const StepTwo = ({ formData, handleInputChange, errors }) => {
             onChange={handleInputChange}
             error={errors.validatedDate}
             name="validatedDate"
+            todayMaxDate={true}
             required
           />
         </Col>
       </Row>
 
-      <Row>
+      <Row className="mt-2">
         <Col md={6}>
           <FormField
             label="Estimate Start Date"
@@ -664,7 +681,7 @@ const StepTwo = ({ formData, handleInputChange, errors }) => {
         required
         name="projectLead"
       /> */}
-      <Row>
+      <Row className="mt-2">
         <Col md={6}>
           <FormField
             label="EDI/API Track ID"
@@ -680,7 +697,7 @@ const StepTwo = ({ formData, handleInputChange, errors }) => {
         </Col>
       </Row>
 
-      <Row>
+      <Row className="mt-2">
         <Col md={6}>
           <FormField
             label="Description"
@@ -696,10 +713,10 @@ const StepTwo = ({ formData, handleInputChange, errors }) => {
           <FormField
             label="Customer Contact"
             type="textarea"
+            as={"textarea"}
             placeholder="Enter customer contact"
             value={formData.customerContact}
             onChange={handleInputChange}
-            // error={errors.customerContact}
             name="customerContact"
           />
         </Col>
@@ -712,8 +729,9 @@ const StepTwo = ({ formData, handleInputChange, errors }) => {
   );
 };
 
-const ProjectModal = ({ show, handleClose, onSubmit }) => {
+const ProjectModal = ({ show, handleClose, onSubmit,loader }) => {
   const [currentStep, setCurrentStep] = useState(1);
+  const {handlers} = useProjectFilter();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
@@ -781,6 +799,7 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
   }, [show]);
 
   const handleInputChange = (field, value) => {
+    console.log("field",field,value);
     let formattedValue;
 
     if (Array.isArray(value)) {
@@ -797,6 +816,10 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
       setErrors((prev) => ({ ...prev, [field]: "" }));
     }
   };
+
+  const handleSearchInputChange = (field, value) => {
+    handlers.debouceProjectListSearchFilterOption(value,field)
+  }
 
   const validateStep = (step) => {
     const newErrors = {};
@@ -961,8 +984,6 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
       // Prepare data for submission
       const formattedData = {
         ...formData,
-        partner: formData.partnerId,
-        platform: formData.platformId,
       };
       // Call API function if provided, or use fake delay
       if (typeof onSubmit === "function") {
@@ -1033,6 +1054,7 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
             <StepOne
               formData={formData}
               handleInputChange={handleInputChange}
+              handleSearchInputChange={handleSearchInputChange}
               errors={errors}
             />
           )}
@@ -1052,7 +1074,7 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
           <Button
             variant="outline-secondary"
             onClick={prevStep}
-            disabled={submitting}
+            disabled={loader}
           >
             Back
           </Button>
@@ -1063,8 +1085,8 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
             Next
           </Button>
         ) : (
-          <Button variant="danger" onClick={handleSubmit} disabled={submitting}>
-            {submitting ? (
+          <Button variant="danger" onClick={handleSubmit} disabled={loader}>
+            {loader ? (
               <>
                 <Spinner
                   as="span"
@@ -1088,7 +1110,7 @@ const ProjectModal = ({ show, handleClose, onSubmit }) => {
 const NewProjectsForm = ({ showModal, setShowModal, onSubmit }) => {
   // Example Usage Component
   const navigate = useNavigate();
-  const { createNewOnboardingRequest,setColor } = useProjectContext();
+  const { createNewOnboardingRequest,setColor,isNewProjectsRequestLoading,newProjectRequestId } = useProjectContext();
   //   const [showModal, setShowModal] = useState(false);
   const handleSubmit = async (data) => {
     // Example API call
@@ -1099,23 +1121,25 @@ const NewProjectsForm = ({ showModal, setShowModal, onSubmit }) => {
 
   const handleClose = () => {
     setShowModal(false);
-    navigate("/v2/projects");
+    // navigate(`/v2/projects/show/${newProjectRequestId}`);
   };
 
   useEffect(()=>{
     if(setColor === "green"){
       handleClose();
       notifySuccess("Project created successfully!");
+
     }else if(setColor === "red"){
       notifyError("Project creation failed!");
     }
-  },[setColor])
+  },[setColor,newProjectRequestId])
   return (
     <div className="container mt-5">
       <ProjectModal
         show={showModal}
         handleClose={handleClose}
         onSubmit={handleSubmit}
+        loader={isNewProjectsRequestLoading}
       />
     </div>
   );

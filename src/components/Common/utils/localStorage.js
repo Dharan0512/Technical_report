@@ -42,7 +42,7 @@ export const getTeamLabelFromLocalStorage = ()=>{
     const teamListArray = JSON.parse(getLocalStorageItems("dashboardTeamFilter"));
     // const teamListOptions = teamListArray.map((item)=>item.label);
     const getRoles = findListPageRole()
-    const getTeamId = teamListArray.find((item)=>item?.value === getRoles);
+    const getTeamId = teamListArray?.find((item)=>item?.value === getRoles);
     if(getRoles === getTeamId?.value){
         return "My Team"
     }

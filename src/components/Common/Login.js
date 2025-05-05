@@ -1,6 +1,5 @@
 import React,{useEffect, useState,useRef} from 'react'
 import { Button, Form, Row, Spinner }from "react-bootstrap"
-import { IconInfoCircleFilled, IconAlertOctagonFilled, IconAlertTriangleFilled, IconCheckCircleFilled, IconXCircleFilled, IconAlertCircleFilled, IconCircleCheckFilled } from '@tabler/icons-react'
 import {Link,useNavigate} from "react-router-dom"
 import {toast} from 'react-toastify'
 import { useEmailValidator } from '../../utils/validators/index';
@@ -268,7 +267,8 @@ const Login = () => {
     <>
     <Wrapper>
     <div className="app">
-      <div className="login-form" style={{marginTop:"8vh"}}>
+      {/* <div className="login-form" style={{marginTop:"8vh"}}> */}
+      <div className="login-form">
         {isSubmitted && isValid && isLogedIn ?  navigate("/v2/dashboard") : newRenderForm}
       </div>
     </div>

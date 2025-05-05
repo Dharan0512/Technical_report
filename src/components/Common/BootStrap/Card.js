@@ -17,4 +17,12 @@ export const CustomCardBody = ({className,children,...restProps}) => {
   )
 }
 
+export const CustomCardTitle = ({className,children,...restProps}) => {
+  return (
+    <Card.Title className={className} {...restProps}>
+        {children}
+    </Card.Title>
+  )
+}
+
 export default CustomCard;

@@ -79,6 +79,9 @@ import ViewOnboardingPage from "./pages/customerOnboarding/ViewOnboardingPage";
 import ViewProjectsListPage from "./pages/projects/ViewProjectsListPage";
 import ReportsOnboarding from "./pages/customerOnboarding/ReportsOnboarding";
 import NewProjectsForm from "./components/Projects/Form/NewProjectsForm";
+import ViewProjectPage from "./pages/projects/ViewProjectPage";
+import ReportsProjects from "./pages/projects/ReportsProjects";
+import { useProjectContext } from "./context/projectContext/projectContext";
 const App = () => {
 
   const location = useLocation();
@@ -107,7 +110,7 @@ const App = () => {
     getAllTotalCustomerAPIList,
     getAllTotalEnrichmentAPIList,
     apiDashboardFilterQuery,
-  } = useApiDashboardContext();
+  } = useApiDashboardContext();  
   const [isHovered, setIsHovered] = useState(false);
   const [currentMenuItem, setCurrentMenuItem] = useState("");
   const [isMenuVisible, setIsMenuVisible] = useState(false);
@@ -286,11 +289,12 @@ const App = () => {
     if (idleState === "Idle" && location.pathname !== "/login") {
       removeUserFromLocalStorage();
     }
+    
   }, [idleState]);
 
   return (
     <>
-      <div className="page" id="page" style={{ minHeight: "954px" }}>
+      <div className="page" id="page" style={{ minHeight: "100vh",height:"100vh" }}>
       {/* <div className="page" id="page"> */}
         {/* header */}
         <header
@@ -509,6 +513,7 @@ const App = () => {
                  hasPermission([
                   "SUPER-USER",
                   "PROJECTS_MANAGER",
+                  "PROJECTS_MANAGEMENT",
                   "PROJECTS_FULLACCESS",
                   "PROJECTS_READONLY",
                 ]) && 
@@ -549,6 +554,8 @@ const App = () => {
                  hasPermission([
                   "SUPER-USER",
                   "PROJECTS_FULLACCESS",
+                  "PROJECTS_MANAGER",
+                  "PROJECTS_MANAGEMENT",
                   "PROJECTS_READONLY",
                 ]) && 
                  (
@@ -582,7 +589,8 @@ const App = () => {
                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) &&(
                    <NavDropdown.Item
                    as={Link}
-                   to={`https://${currentDomain}/projects/reports`}
+                  //  to={`https://${currentDomain}/projects/reports`}
+                   to={`/v2/projects/reports`}
                    target="_top"
                    >
                     Reports
@@ -943,7 +951,7 @@ const App = () => {
             )}
             {/* Page Content */}
             <div id="page-content-wrapper">
-              <div className="page-begin ">
+              <div className="mt-7">
                 <div className="row">
                   <div className="col-md-11 col-lg-11 col-lg-offset-2">
                     <Routes>
@@ -1093,6 +1101,24 @@ const App = () => {
                       <Route exact path={"/v2/projects/show/new"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <ViewProjectsListPage/>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        exact
+                        path={"/v2/projects/show/:id"}
+                        element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ViewProjectPage ids={id} />
+                          </ProtectedRoute>
+                        }
+                      />
+                       <Route
+                        exact
+                        path={"/v2/projects/reports"}
+                        element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ReportsProjects />
                           </ProtectedRoute>
                         }
                       />

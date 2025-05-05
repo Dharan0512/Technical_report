@@ -149,12 +149,16 @@ const handleOnHold = ()=>{
               {isOnboardControl && (
                 <>
                 {requestInformation?.status === "Blocked"?
-                <RequestController type={"resume"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
-                : requestInformation?.status === "Cancelled" ||  requestInformation?.status === "Completed" ? 
+
+                  <RequestController type={"resume"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
+                
+                  : requestInformation?.status === "Cancelled" ||  requestInformation?.status === "Completed" ? 
                 <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={true}/>
-                : 
-                <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
+                
+                  : 
+                  <RequestController type={"onHold"} onChange={handleOnHold} isDisabled={!hasProjectFullAccess}/>
                 }
+
                 {requestInformation?.status === "Cancelled" ||  requestInformation?.status === "Completed" ? 
                   <RequestController type={"cancel"} onChange={handleCancel} isDisabled={true}/>
                 :

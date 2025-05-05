@@ -7,7 +7,7 @@ import { useProjectContext } from "../../../context/projectContext/projectContex
 import { handleTeamCountryIcon } from "../../Enrichment/utils/tableUI";
 
 const TotalKpiBox = ({
-  initialTitle = "ALL PROJECTS",
+  initialTitle = "All PROJECTS",
   apiURL,
   statusBoxAPIURL,
   totalCount,
@@ -26,7 +26,7 @@ const TotalKpiBox = ({
     // "B2B_INDIA",
     // "B2B_HKG",
     // "B2B_US"
-    "ALL Projects",
+    "All Projects",
     "All Active",
     "My Projects",
     "My Team",
@@ -82,11 +82,11 @@ const TotalKpiBox = ({
   useEffect(() => {
     setAllOptions(() => {
       return [
-        "ALL Projects",
+        "All Projects",
         "All Active",
         "My Projects",
-        "My Team",
         "My Active",
+        "My Team",
         "My Team Active",
         ...dropDownListOptions,
       ];
@@ -142,7 +142,6 @@ const TotalKpiBox = ({
           { action: "select-option", option: undefined, name: "view" },
           { label: query.view, value: query.view }
         );
-        // apiURL({})
       } else if (selectedOption === "All Active") {
         handleProjectListQueryChange(
           { action: "select-option", option: undefined, name: "view" },

@@ -35,6 +35,103 @@ import {
   CREATE_NEW_PROJECTS_REQUEST_BEGIN,
   CREATE_NEW_PROJECTS_REQUEST_ERROR,
   CREATE_NEW_PROJECTS_REQUEST_SUCCESS,
+  GET_PROJECTFORM_FILTEROPTION_BEGIN,
+  GET_PROJECTFORM_FILTEROPTION_SUCCESS,
+  GET_PROJECTFORM_FILTEROPTION_ERROR,
+  GET_PROJECTFORM_FILTEROPTION_CLEAR,
+  DISPLAY_PROJECT_DETAILS_BEGIN,
+  DISPLAY_PROJECT_DETAILS_SUCCESS,
+  DISPLAY_PROJECT_DETAILS_ERROR,
+  UPDATE_PROJECT_HIGHLIGHTS_BEGIN,
+  UPDATE_PROJECT_HIGHLIGHTS_SUCCESS,
+  UPDATE_PROJECT_HIGHLIGHTS_ERROR,
+  UPDATE_PROJECT_ATTENTION_POINTS_BEGIN,
+  UPDATE_PROJECT_ATTENTION_POINTS_SUCCESS,
+  UPDATE_PROJECT_ATTENTION_POINTS_ERROR,
+  DISPLAY_PROJECT_MILESTONE_DETAILS_BEGIN,
+  DISPLAY_PROJECT_MILESTONE_DETAILS_SUCCESS,
+  DISPLAY_PROJECT_MILESTONE_DETAILS_ERROR,
+  UPDATE_PROJECT_MILESTONE_BEGIN,
+  UPDATE_PROJECT_MILESTONE_SUCCESS,
+  UPDATE_PROJECT_MILESTONE_ERROR,
+  UPDATE_PROJECT_SKIP_MILESTONE_BEGIN,
+  UPDATE_PROJECT_SKIP_MILESTONE_SUCCESS,
+  UPDATE_PROJECT_SKIP_MILESTONE_ERROR,
+  UPDATE_PROJECT_REQUEST_BEGIN,
+  UPDATE_PROJECT_REQUEST_SUCCESS,
+  UPDATE_PROJECT_REQUEST_ERROR,
+  DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_BEGIN,
+  DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_SUCCESS,
+  DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_ERROR,
+
+  ADD_PROJECT_COMMENTS_BEGIN,
+ADD_PROJECT_COMMENTS_SUCCESS,
+ADD_PROJECT_COMMENTS_ERROR,
+
+GET_PROJECT_COMMENTS_BEGIN,
+GET_PROJECT_COMMENTS_SUCCESS,
+GET_PROJECT_COMMENTS_ERROR,
+
+EDIT_PROJECT_COMMENTS_BEGIN,
+EDIT_PROJECT_COMMENTS_SUCCESS,
+EDIT_PROJECT_COMMENTS_ERROR,
+
+GET_PROJECT_ATTACHMENT_BEGIN,
+GET_PROJECT_ATTACHMENT_SUCCESS,
+GET_PROJECT_ATTACHMENT_ERROR,
+DELETE_PROJECT_ATTACHMENT_BEGIN,DELETE_PROJECT_ATTACHMENT_SUCCESS,DELETE_PROJECT_ATTACHMENT_ERROR,
+
+GET_PROJECT_ATTACHMENT_DOWNLOAD_BEGIN,
+GET_PROJECT_ATTACHMENT_DOWNLOAD_SUCCESS,
+GET_PROJECT_ATTACHMENT_DOWNLOAD_ERROR,
+
+UPDATE_PROJECT_CHANGE_WEATHER_BEGIN,
+UPDATE_PROJECT_CHANGE_WEATHER_SUCCESS,
+UPDATE_PROJECT_CHANGE_WEATHER_ERROR,
+
+UPDATE_PROJECT_MARK_AS_DELAYED_BEGIN,
+UPDATE_PROJECT_MARK_AS_DELAYED_SUCCESS,
+UPDATE_PROJECT_MARK_AS_DELAYED_ERROR,
+
+
+UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_ERROR,
+UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_BEGIN,
+UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_SUCCESS,
+
+UPDATE_PROJECT_SWITCH_MILESTONE_BEGIN,
+UPDATE_PROJECT_SWITCH_MILESTONE_SUCCESS,
+UPDATE_PROJECT_SWITCH_MILESTONE_ERROR,
+GET_PROJECT_MILESTONE_LIST_BEGIN,
+GET_PROJECT_MILESTONE_LIST,
+GET_PROJECT_MILESTONE_LIST_ERROR,
+
+PROJECT_PRODUCTS_BLOCK_BEGIN,
+PROJECT_PRODUCTS_BLOCK_SUCCESS,
+PROJECT_PRODUCTS_BLOCK_ERROR,
+
+PROJECT_PRODUCTS_UNBLOCK_BEGIN,
+PROJECT_PRODUCTS_UNBLOCK_SUCCESS,
+PROJECT_PRODUCTS_UNBLOCK_ERROR,
+
+PROJECT_PRODUCTS_CANCEL_BEGIN,
+PROJECT_PRODUCTS_CANCEL_SUCCESS,
+PROJECT_PRODUCTS_CANCEL_ERROR,
+
+UPDATE_PROJECT_TAGS_REQUEST_BEGIN,
+UPDATE_PROJECT_TAGS_REQUEST_SUCCESS,
+UPDATE_PROJECT_TAGS_REQUEST_ERROR,
+
+PROJECT_PRODUCTS_EMAILLOGS_BEGIN,
+PROJECT_PRODUCTS_EMAILLOGS_SUCCESS,
+PROJECT_PRODUCTS_EMAILLOGS_ERROR,
+
+PROJECT_PRODUCTS_AUDITLOGS_BEGIN,
+PROJECT_PRODUCTS_AUDITLOGS_SUCCESS,
+PROJECT_PRODUCTS_AUDITLOGS_ERROR,
+
+PROJECT_PRODUCTS_DELETE_BEGIN,
+PROJECT_PRODUCTS_DELETE_SUCCESS,
+PROJECT_PRODUCTS_DELETE_ERROR,
 } from "./projectAction";
 
 const projectReducer = (state, action) => {
@@ -46,6 +143,10 @@ const projectReducer = (state, action) => {
       setColor: "",
 
       newProjectRequestId: false,
+      projectHightLightMsg: "",
+      projectAttentionPointsMsg: "",
+      isProjectHighlighLoading: false,
+      isProjectAttentionLoading: false,
     };
   }
 
@@ -174,6 +275,26 @@ const projectReducer = (state, action) => {
     };
   }
 
+  if (action.type === GET_PROJECT_MILESTONE_LIST_BEGIN) {
+    return {
+      ...state,
+      isProjectFilterLoading: true,
+      projectFilterMilestone:[]
+    };
+  }
+
+  if (action.type === GET_PROJECT_MILESTONE_LIST) {
+    return {
+      ...state,
+      projectFilterMilestone: action.payload.projectMilestones,
+    };
+  }
+  if (action.type === GET_PROJECT_MILESTONE_LIST_ERROR) {
+    return {
+      ...state,
+      projectFilterMilestone: [],
+    };
+  }
   if (action.type === GET_PROJECTLIST_OPTION_ERROR) {
     return {
       ...state,
@@ -389,27 +510,696 @@ const projectReducer = (state, action) => {
     };
   }
 
-  if(action.type === CREATE_NEW_PROJECTS_REQUEST_BEGIN){
-    return{
+  if (action.type === CREATE_NEW_PROJECTS_REQUEST_BEGIN) {
+    return {
       ...state,
       isNewProjectsRequestLoading: true,
-    }
+    };
   }
-  if(action.type === CREATE_NEW_PROJECTS_REQUEST_SUCCESS){
-    return{
+  if (action.type === CREATE_NEW_PROJECTS_REQUEST_SUCCESS) {
+    return {
       ...state,
       newProjectRequestId: action.payload.data.requestId,
-      setColor:"green",
+      setColor: "green",
       isNewProjectsRequestLoading: false,
-    }
+    };
   }
-  if(action.type === CREATE_NEW_PROJECTS_REQUEST_ERROR){
-    return{
+  if (action.type === CREATE_NEW_PROJECTS_REQUEST_ERROR) {
+    return {
       ...state,
       isNewProjectsRequestLoading: false,
-      setColor:"red",
-    }
+      setColor: "red",
+    };
   }
+
+  if (action.type === GET_PROJECTFORM_FILTEROPTION_BEGIN) {
+    console.log("reducer begin", action.payload.data, action.payload.filterKey);
+    return {
+      ...state,
+      [`${action.payload.filterKey}Option`]: [],
+      [`is${action.payload.filterKey}Loading`]: true,
+    };
+  }
+  if (action.type === GET_PROJECTFORM_FILTEROPTION_SUCCESS) {
+    console.log(
+      "reducer success",
+      action.payload.data,
+      action.payload.filterKey
+    );
+    return {
+      ...state,
+      // [`${action.payload.filterKey}Option`]: action.payload.data?.map((e) => ({ value: e.id, label: e.value })) || [],
+      [`${action.payload.filterKey}Option`]: action.payload.data,
+      [`is${action.payload.filterKey}Loading`]: true,
+    };
+  }
+  if (action.type === GET_PROJECTFORM_FILTEROPTION_ERROR) {
+    console.log("reducer error", action.payload.data, action.payload.filterKey);
+    return {
+      ...state,
+      [`${action.payload.filterKey}Option`]: [],
+      [`is${action.payload.filterKey}Loading`]: true,
+    };
+  }
+  if (action.type === GET_PROJECTFORM_FILTEROPTION_CLEAR) {
+    return {
+      ...state,
+      [`${action.payload.filterKey}Option`]: [],
+      [`is${action.payload.filterKey}Loading`]: true,
+    };
+  }
+
+  // view details
+  if (action.type === DISPLAY_PROJECT_DETAILS_BEGIN) {
+    return {
+      ...state,
+      viewProjectsDetailsLoading: true,
+      viewProjectsDetails: [],
+    };
+  }
+  if (action.type === DISPLAY_PROJECT_DETAILS_SUCCESS) {
+    return {
+      ...state,
+      viewProjectsDetails: action.payload.data,
+      viewProjectsDetailsLoading: false,
+    };
+  }
+  if (action.type === DISPLAY_PROJECT_DETAILS_ERROR) {
+    return {
+      ...state,
+      viewProjectsDetailsLoading: false,
+      viewProjectsDetails: [],
+    };
+  }
+
+  if (action.type === UPDATE_PROJECT_HIGHLIGHTS_BEGIN) {
+    return {
+      ...state,
+      isProjectHighlighLoading: true,
+      projectHightLightMsg: [],
+    };
+  }
+  if (action.type === UPDATE_PROJECT_HIGHLIGHTS_SUCCESS) {
+    return {
+      ...state,
+      projectHightLightMsg: action.payload.successMsg,
+      isProjectHighlighLoading: false,
+      setColor: action.payload.setColor,
+      viewProjectsDetails: {
+        ...(state.viewProjectsDetails || {}),
+        highlights: action.payload.highlight,
+      },
+    };
+  }
+  if (action.type === UPDATE_PROJECT_HIGHLIGHTS_ERROR) {
+    return {
+      ...state,
+      projectHightLightMsg: action.payload.errorMsg,
+      isProjectHighlighLoading: false,
+      setColor: "red",
+    };
+  }
+
+  if (action.type === UPDATE_PROJECT_ATTENTION_POINTS_BEGIN) {
+    return {
+      ...state,
+      isProjectAttentionLoading: true,
+    };
+  }
+  if (action.type === UPDATE_PROJECT_ATTENTION_POINTS_SUCCESS) {
+    return {
+      ...state,
+      projectAttentionPointsMsg: action.payload.successMsg,
+      setColor: action.payload.setColor,
+      viewProjectsDetails: {
+        ...(state.viewProjectsDetails || {}),
+        attentionPoints: action.payload.attentionPoints,
+      },
+      isProjectAttentionLoading: false,
+    };
+  }
+  if (action.type === UPDATE_PROJECT_ATTENTION_POINTS_ERROR) {
+    return {
+      ...state,
+      isProjectAttentionLoading: false,
+      setColor: "red",
+    };
+  }
+  if (action.type === DISPLAY_PROJECT_MILESTONE_DETAILS_BEGIN) {
+    return {
+      ...state,
+      isProjectMilestoneLoading: true,
+    };
+  }
+  if (action.type === DISPLAY_PROJECT_MILESTONE_DETAILS_SUCCESS) {
+    return {
+      ...state,
+      projectMilestoneDetails: action.payload.data,
+      isProjectMilestoneLoading: false,
+    };
+  }
+  if (action.type === DISPLAY_PROJECT_MILESTONE_DETAILS_ERROR) {
+    return {
+      ...state,
+      isProjectMilestoneLoading: false,
+    };
+  }
+
+  if (action.type === DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_BEGIN) {
+    return {
+      ...state,
+    };
+  }
+  if (action.type === DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_SUCCESS) {
+    return {
+      ...state,
+      projectMilestoneDetails: action.payload.data
+    };
+  }
+  if (action.type === DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_ERROR) {
+    return {
+      ...state,
+    };
+  }
+
+  if (action.type === UPDATE_PROJECT_MILESTONE_BEGIN) {
+    return {
+      ...state,
+      isProjectMilestoneProcessLoading: {[action.payload.key]:true},
+    };
+  }
+  if (action.type === UPDATE_PROJECT_MILESTONE_SUCCESS) {
+    const { highlight, message, status } = action.payload.data;
+    return {
+      ...state,
+      viewProjectsDetails: {
+        ...(state.viewProjectsDetails || {}),
+        highlights: `${state.viewProjectsDetails?.highlights || ""} \n${highlight}`,
+        requestInformation: {
+          ...(state.viewProjectsDetails?.requestInformation || {}),
+          status: {id:status,value:status},
+        }
+      },
+      isProjectMilestoneProcessLoading: {[action.payload.key]:false},
+    };
+  }
+  if (action.type === UPDATE_PROJECT_MILESTONE_ERROR) {
+    return {
+      ...state,
+      isProjectMilestoneProcessLoading: {[action.payload.key]:false},
+    };
+  }
+
+  if (action.type === UPDATE_PROJECT_SKIP_MILESTONE_BEGIN) {
+    return {
+      ...state,
+      isProjectSkipMilestoneLoading: {[action.payload.key]:true},
+    };
+  }
+  if (action.type === UPDATE_PROJECT_SKIP_MILESTONE_SUCCESS) {
+     const { status } = action.payload.data;
+    return {
+      ...state,
+       viewProjectsDetails: {
+        ...(state.viewProjectsDetails || {}),
+        requestInformation: {
+          ...(state.viewProjectsDetails?.requestInformation || {}),
+          status: {id:status,value:status},
+        }
+      },
+      isProjectSkipMilestoneLoading: {[action.payload.key]:false},
+    };
+  }
+  if (action.type === UPDATE_PROJECT_SKIP_MILESTONE_ERROR) {
+    return {
+      ...state,
+      isProjectSkipMilestoneLoading: {[action.payload.key]:false},
+    };
+  }
+
+  if (action.type === UPDATE_PROJECT_REQUEST_BEGIN) {
+    return {
+      ...state,
+      isUpdateProjectRequestLoading: true,
+    };
+  }
+  if (action.type === UPDATE_PROJECT_REQUEST_SUCCESS) {
+    return {
+      ...state,
+      showAlert: true,
+      alertMsg: ["Project Request Updated Successfully"],
+      setColor: "green",
+      isUpdateProjectRequestLoading: false,
+    };
+  }
+  if (action.type === UPDATE_PROJECT_REQUEST_ERROR) {
+    return {
+      ...state,
+      isUpdateProjectRequestLoading: false,
+    };
+  }
+
+     if(action.type === ADD_PROJECT_COMMENTS_BEGIN){
+    return{
+      ...state,
+      productCommentList:[],
+      isproductCommentLoading: true,
+    }
+   }
+   if(action.type === ADD_PROJECT_COMMENTS_SUCCESS){
+    const highlight = action.payload.highlight || "";
+    const attentionPoints = action.payload.attention || "";
+    return{
+      ...state,
+      isproductCommentLoading:false,
+      showProductCommentAlert : true,
+       viewProjectsDetails: {
+        ...(state.viewProjectsDetails || {}),
+        highlights: `${state.viewProjectsDetails?.highlights || ""} \r\n${highlight}`,
+        attentionPoints: `${state.viewProjectsDetails?.attentionPoints || ""} \r\n${attentionPoints}`,
+        requestInformation: {
+          ...(state.viewProjectsDetails?.requestInformation || {}),
+          // status: {id:status,value:status},
+        }
+      },
+      showAlert: true,
+      alertMsg: ["Comment added successfully"]
+    }
+   }
+   if(action.type === ADD_PROJECT_COMMENTS_ERROR){
+    return{
+      ...state,
+      isproductCommentLoading:false 
+    }
+   }
+
+   if(action.type === GET_PROJECT_COMMENTS_BEGIN){
+    return{
+      ...state,
+      isproductCommentLoading: true,
+      productCommentList: [],
+    }
+   }
+   if(action.type === GET_PROJECT_COMMENTS_SUCCESS){
+    return{
+      ...state,
+      isproductCommentLoading: false,
+      productCommentList: action.payload.comments.data,
+    }
+   }
+   if(action.type === GET_PROJECT_COMMENTS_ERROR){
+    return{
+      ...state,
+      isproductCommentLoading: true,
+      productCommentList: [],
+    }
+   }
+
+   if(action.type === EDIT_PROJECT_COMMENTS_BEGIN){
+    return{
+      ...state,
+      isproductCommentLoading: true,
+      productCommentList: [],
+    }
+   }
+   if(action.type === EDIT_PROJECT_COMMENTS_SUCCESS){
+    return{
+      ...state,
+      isproductCommentLoading: false,
+      showProductCommentAlert: true,
+      showAlert: true,
+      alertMsg: ["Comment updated successfully"]
+    }
+   }
+   if(action.type === EDIT_PROJECT_COMMENTS_ERROR){
+    return{
+      ...state,
+      isproductCommentLoading: false,
+    }
+   }
+   if(action.type === GET_PROJECT_ATTACHMENT_BEGIN){
+    return{
+      ...state,
+      isProjectAttachmentLoading:true,
+      projectAttachmentList: [],
+    }
+   }
+if(action.type === GET_PROJECT_ATTACHMENT_SUCCESS){
+  return{
+    ...state,
+      // projectAttachmentList: [...state.projectAttachmentList,action.payload.attachmentList],
+      projectAttachmentList: action.payload.attachmentList,
+      isProjectAttachmentLoading:false,
+  }
+}
+if(action.type === GET_PROJECT_ATTACHMENT_ERROR){
+  return{
+    ...state,
+      isProjectAttachmentLoading:false,
+      projectAttachmentList: [],
+  }
+}
+if(action.type === DELETE_PROJECT_ATTACHMENT_BEGIN){
+  return{
+    ...state,
+    isProjectAttachmentDeleteLoading: {[action.payload.key]:true},
+  }
+}
+if(action.type === DELETE_PROJECT_ATTACHMENT_SUCCESS){
+  const key = action.payload.key;
+  return{
+    ...state,
+    isProjectAttachmentDeleteLoading: {[key]:false},
+    projectAttachmentList: state.projectAttachmentList?.filter(file => file.id !== key)
+  }
+}
+if(action.type === DELETE_PROJECT_ATTACHMENT_ERROR){
+  return{
+    ...state,
+    isProjectAttachmentDeleteLoading: {[action.payload.key]:false},
+  }
+}
+
+if(action.type  ===  GET_PROJECT_ATTACHMENT_DOWNLOAD_BEGIN){
+  return{
+    ...state,
+    isProjectAttachmentDownloading: {[action.payload.key]:true},
+
+  }
+}
+if(action.type ===  GET_PROJECT_ATTACHMENT_DOWNLOAD_SUCCESS){
+  return{
+    ...state,
+    isProjectAttachmentDownloading: {[action.payload.key]:false},
+
+  }
+}
+if(action.type  === GET_PROJECT_ATTACHMENT_DOWNLOAD_ERROR){
+  return{
+    ...state,
+    isProjectAttachmentDownloading: {[action.payload.key]:false},
+
+  }
+}
+
+if(action.type ===UPDATE_PROJECT_CHANGE_WEATHER_BEGIN){
+  return{
+    ...state,
+    isGenericModalLoading: true,
+  }
+}
+if(action.type ===UPDATE_PROJECT_CHANGE_WEATHER_SUCCESS){
+  const {setColor,successMsg,weather} = action.payload;
+  return{
+    ...state,
+     successMsg: successMsg,
+      setColor: setColor,
+    viewProjectsDetails: {
+        ...(state.viewProjectsDetails || {}),
+        weather:{id:weather,value:weather},
+      },
+    isGenericModalLoading: false,
+  }
+}
+if(action.type ===UPDATE_PROJECT_CHANGE_WEATHER_ERROR){
+  return{
+    ...state,
+    isGenericModalLoading: false,
+    
+  }
+}
+if(action.type === UPDATE_PROJECT_MARK_AS_DELAYED_BEGIN){
+  return{
+    ...state,
+      isGenericModalLoading: true,
+  }
+}
+if(action.type === UPDATE_PROJECT_MARK_AS_DELAYED_SUCCESS){
+  const {setColor,successMsg,attentionPoints} = action.payload;
+  return{
+    ...state,
+    successMsg: successMsg,
+      setColor: setColor,
+    viewProjectsDetails: {
+        ...(state.viewProjectsDetails || {}),
+        requestInformation:{...state.viewProjectsDetails.requestInformation,delayed:"Y"},
+        attentionPoints: `${state.viewProjectsDetails?.attentionPoints || ""} \r\n${attentionPoints}`,
+      },
+      isGenericModalLoading: false,
+  }
+}
+if(action.type === UPDATE_PROJECT_MARK_AS_DELAYED_ERROR){
+  return{
+    ...state,
+    isGenericModalLoading: false,
+  }
+}
+
+
+if(action.type === UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_BEGIN){
+  return{
+    ...state,
+    isGenericModalLoading: true,
+
+  }
+}
+if(action.type === UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_SUCCESS){
+  const {setColor,successMsg,attentionPoints} = action.payload;
+  return{
+    ...state,
+    successMsg: successMsg,
+      setColor: setColor,
+     viewProjectsDetails: {
+        ...(state.viewProjectsDetails || {}),
+        requestInformation:{...state.viewProjectsDetails.requestInformation,delayed:"N"},
+        attentionPoints: `${state.viewProjectsDetails?.attentionPoints || ""} \r\n${attentionPoints}`,
+      },
+    isGenericModalLoading: false,
+  }
+}
+if(action.type === UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_ERROR){
+  return{
+    ...state,
+    isGenericModalLoading: false,
+  }
+}
+
+if(action.type === UPDATE_PROJECT_SWITCH_MILESTONE_BEGIN){
+  return{
+    ...state,
+    isGenericModalLoading: true,
+  }
+}
+if(action.type === UPDATE_PROJECT_SWITCH_MILESTONE_SUCCESS){
+  const {setColor,successMsg,status} = action.payload;
+  return{
+    ...state,
+    successMsg: successMsg,
+    setColor: setColor,
+    viewProjectsDetails: {
+        ...(state.viewProjectsDetails || {}),
+        requestInformation: {
+          ...(state.viewProjectsDetails?.requestInformation || {}),
+          status: {id:status,value:status},
+        }
+      },
+    isGenericModalLoading: false,
+  }
+}
+if(action.type === UPDATE_PROJECT_SWITCH_MILESTONE_ERROR){
+  return{
+    ...state,
+    isGenericModalLoading: false,
+  }
+}
+
+if(action.type === PROJECT_PRODUCTS_BLOCK_BEGIN){
+  return{
+    ...state,
+    isProjectBlockLoading: true,
+  }
+}
+if(action.type === PROJECT_PRODUCTS_BLOCK_SUCCESS){
+  const {status,highlight,weather} = action.payload;
+  console.log("block success",weather,status);
+  return{
+    ...state,
+    showAlert: true,
+    setColor: "green",
+    viewProjectsDetails: {
+        ...(state.viewProjectsDetails || {}),
+         weather:{id:weather,value:weather},
+        highlights: `${state.viewProjectsDetails?.highlights || ""} \r\n${highlight}`,
+        requestInformation: {
+          ...(state.viewProjectsDetails?.requestInformation || {}),
+          status: {id:status,value:status},
+        }
+    },
+    isProjectBlockLoading: false,
+  }
+}
+if(action.type === PROJECT_PRODUCTS_BLOCK_ERROR){
+  return{
+    ...state,
+    isProjectBlockLoading: false,
+    alertMsg: action.payload.errorMsg[0],
+    showAlert: true,
+    // isProductControlColor: "red",
+  }
+}
+
+if(action.type === PROJECT_PRODUCTS_UNBLOCK_BEGIN){
+  return{
+    ...state,
+    isProjectBlockLoading: true,
+  }
+
+}
+if(action.type === PROJECT_PRODUCTS_UNBLOCK_SUCCESS){
+  const {status,highlight} = action.payload;
+  return{
+    ...state,
+      showAlert: true,
+    isProjectBlockLoading: false,
+      viewProjectsDetails: {
+      ...(state.viewProjectsDetails || {}),
+      highlights: `${state.viewProjectsDetails?.highlights || ""} \r\n${highlight}`,
+      requestInformation: {
+          ...(state.viewProjectsDetails?.requestInformation || {}),
+          status: {id:status,value:status},
+      }
+    },
+    setColor: "green",
+  }
+}
+if(action.type === PROJECT_PRODUCTS_UNBLOCK_ERROR){
+  return{
+    ...state,
+    isProjectBlockLoading: false,
+  }
+}
+
+if(action.type === PROJECT_PRODUCTS_CANCEL_BEGIN){
+  return{
+    ...state,
+    isProjectBlockLoading: true,
+  }
+}
+if(action.type === PROJECT_PRODUCTS_CANCEL_SUCCESS){
+  return{
+    ...state,
+      alertMsg: "Project Cancelled",
+      showAlert: true,
+    isProjectBlockLoading: false,
+  }
+}
+if(action.type === PROJECT_PRODUCTS_CANCEL_ERROR){
+  return{
+    ...state,
+    isProjectBlockLoading: false,
+  }
+}
+
+if(action.type === UPDATE_PROJECT_TAGS_REQUEST_BEGIN){
+  return{
+    ...state,
+    isTagsUpdateLoading: true,
+  }
+}
+if(action.type === UPDATE_PROJECT_TAGS_REQUEST_SUCCESS){
+  const {updatedLabelData} = action.payload;
+  return{
+    ...state,
+    setColor: "green",
+     viewProjectsDetails: {
+      ...(state.viewProjectsDetails || {}),
+      tags: updatedLabelData,
+      },
+    isTagsUpdateLoading: false,
+  }
+}
+if(action.type === UPDATE_PROJECT_TAGS_REQUEST_ERROR){
+  return{
+    ...state,
+    isTagsUpdateLoading: false,
+  }
+}
+
+if (action.type === PROJECT_PRODUCTS_EMAILLOGS_BEGIN) {
+  return {
+    ...state,
+    isLogsDetailsLoading: true,
+    productEmailLogsList: [],
+  };
+}
+
+if (action.type === PROJECT_PRODUCTS_EMAILLOGS_SUCCESS) {
+  const {data,count,next} = action.payload.datas
+  return {
+    ...state,
+    isLogsDetailsLoading: false,
+    productEmailLogsList: action.payload.datas
+  };
+}
+
+if (action.type === PROJECT_PRODUCTS_EMAILLOGS_ERROR) {
+  return {
+    ...state,
+    isLogsDetailsLoading: false,
+    productEmailLogsList: [],
+  };
+}
+
+
+if (action.type === PROJECT_PRODUCTS_AUDITLOGS_BEGIN) {
+  return {
+    ...state,
+    isLogsDetailsLoading: true,
+    productAuditLogsList: [],
+  };
+}
+
+if (action.type === PROJECT_PRODUCTS_AUDITLOGS_SUCCESS) {
+  const {data,count,next} = action.payload.datas
+  return {
+    ...state,
+    isLogsDetailsLoading: false,
+    productAuditLogsList: action.payload.datas,
+  };
+}
+
+if (action.type === PROJECT_PRODUCTS_AUDITLOGS_ERROR) {
+  return {
+    ...state,
+    isLogsDetailsLoading: false,
+    productAuditLogsList: [],
+  };
+}
+
+if(action.type === PROJECT_PRODUCTS_DELETE_BEGIN){
+  return{
+    ...state,
+    isProjectBlockLoading: true,
+
+  }
+}
+if(action.type === PROJECT_PRODUCTS_DELETE_SUCCESS){
+  return{
+    ...state,
+    alertMsg: ["Project Deleted Successfully"],
+    setColor:"green",
+    showAlert: true,
+    isProjectBlockLoading: false,
+  }
+}
+if(action.type === PROJECT_PRODUCTS_DELETE_ERROR){
+  return{
+    ...state,
+    isProjectBlockLoading: false,
+  }
+}
+
+
 };
 
 export default projectReducer;

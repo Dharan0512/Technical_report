@@ -390,7 +390,7 @@ const handleChange = (value,action,filterKey) => {
       getOptionLabel={(e) => e.label}
       getOptionValue={(e) => e.value}
       blurInputOnSelect={false} // Prevents losing focus when selecting
-      closeMenuOnSelect={false} // Keeps menu open when selecting
+      closeMenuOnSelect={true} // Keeps menu open when selecting
       openMenuOnFocus={true} // Opens menu when component receives focus
       menuShouldBlockScroll={true}
       name={meta?.filterKey === "updatedAt" ? "fromDate" : meta?.filterKey}

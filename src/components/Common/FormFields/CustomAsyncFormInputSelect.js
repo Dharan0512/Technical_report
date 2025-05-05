@@ -72,7 +72,11 @@ const handleChange = (value,action,filterKey) => {
       defaultOptions={filterList}
       onChange={(value,action)=>handleChange(value,action,meta.filterKey)}
       // onInputChange={(inputValue) => {
-      //   handleSearchInput(inputValue,meta.filterKey)
+      //   if(handleSearchInput){
+      //     if(inputValue.length > 3){
+      //     handleSearchInput(inputValue,meta.filterKey)
+      //     }
+      //   }
       // }}
       loadOptions={loadOptions}
       options={filterList}

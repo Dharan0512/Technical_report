@@ -1879,6 +1879,7 @@ const retreiveFromProductGroupOption = async (query, type) => {
   }
   };
 
+  // used in projects module too
 
 const getAllRequestsReasonType = async(query)=>{
   dispatch({type: GET_REQUEST_REASON_OPTIONS_BEGIN})

@@ -13,11 +13,12 @@ import { toast } from "react-toastify";
 import { ReactComponent as CloseBtn } from "../../assets/images/icons/close-btn.svg";
 import { getUserId } from "./utils/localStorage";
 import { useBoardingContext } from "../../context/customerOnboardingContext/onBoardingContext";
+import { useProjectContext } from "../../context/projectContext/projectContext";
 const AUTOCLOSE = 3000;
 const notifyError = (str) => {
   toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
 };
-const EditComment = ({ onClose, comment, date, reqId, isOnboardingComponent=false }) => {
+const EditComment = ({ onClose, comment, date, reqId, isOnboardingComponent=false,isProjectComponent=false,actionValue="" }) => {
   const [editorContent, setEditorContent] = useState(comment);
   const [richText, setRichText] = useState("");
   const [isAlertVisible, setIsAlertVisible] = useState(false);
@@ -26,6 +27,7 @@ const EditComment = ({ onClose, comment, date, reqId, isOnboardingComponent=fals
   );
   const { editEnrichmentComments } = useEnrichmentContext();
   const {editOnboardComments} = useBoardingContext();
+  const {editProjectComments} = useProjectContext();
   const { id } = useParams();
   // const {editRoadmapComments} = useAppContext()
   // const {editRoadmapComments,selectedDate} = useRoadmapContext()
@@ -57,6 +59,15 @@ const EditComment = ({ onClose, comment, date, reqId, isOnboardingComponent=fals
           comment: editorContent,
           effectiveDate: effectiveDateValue,
           userId: getUserId(),
+        })
+      }else if(isProjectComponent){
+        editProjectComments({
+        requestId: parseInt(id),
+        commentId: reqId,
+        comment: editorContent,
+        effectiveDate: effectiveDateValue,
+        userId: getUserId(),
+        // action:actionValue
         })
       }else{
       editEnrichmentComments({

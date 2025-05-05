@@ -78,7 +78,7 @@ export const projectListFilterApi = {
     // partner && platform search
     optionSearchFilter: (query="*",type)=>{
         // console.log("checkSearch", query,type)
-        return `/projects/partners?filter=${query}&filterType=${type}`
+        return `/api/projects/partners?filter=${query}&filterType=${type}`
     },
     optionChannelType: ()=>{
         return `/api/projects/channelType`
@@ -114,6 +114,13 @@ export const projectListFilterApi = {
         return `/api/projects/filtercolumn/dropdowns`
     }
    
+}
+
+export const projectFormFilterAPI = {
+     optionSearchFilter: (query="*",type)=>{
+        // console.log("checkSearch", query,type)
+        return `/api/projects/partners?filter=${query}&filterType=${type}`
+    },
 }
 
 export const projectListApi = {

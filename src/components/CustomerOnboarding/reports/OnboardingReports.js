@@ -178,7 +178,7 @@ const handleAllSelect = (type, value, flag) => {
 
   const groupedFields = [];
   let group = [];
-  const rowFieldCounts = [7, 7, 7];
+  const rowFieldCounts = new Array(Math.ceil(productList?.length / 7)).fill(7);
 
   productList.forEach((field, index) => {
     group.push(field);
@@ -208,30 +208,6 @@ const handleAllSelect = (type, value, flag) => {
       }
   };
 const handleProductsChange = (type, value, isDelete) => {
-  // setFormData((prevFormData) => {
-  //   const newFormData = { ...prevFormData };
-
-  //   // Ensure we have a string to work with
-  //   const currentValue = newFormData[type] || "";
-
-  //   if (!isDelete && !isDisabled) {
-  //     const updatedValue = currentValue
-  //       .split(",")
-  //       .filter((item) => item !== value.toString())
-  //       .join(",");
-
-  //     // Avoid unnecessary updates
-  //     if (updatedValue === currentValue) return prevFormData;
-
-  //     newFormData[type] = updatedValue;
-  //   } else {
-  //     newFormData[type] = currentValue
-  //       ? `${currentValue},${value}`
-  //       : value.toString();
-  //   }
-
-  //   return newFormData;
-  // });
       setFormData((prevFormData) => {
      const newFormData = { ...prevFormData };
     if (!isDelete && !isDisabled) {
@@ -252,7 +228,7 @@ const handleProductsChange = (type, value, isDelete) => {
   useEffect(() => {
     getEnrichmentTeams();
     getEnrichmentReportProduct({range:"0-49"});
-    projectListFilterOption();
+    // projectListFilterOption();
   }, []);
 
   useEffect(() => {
@@ -285,19 +261,42 @@ const handleProductsChange = (type, value, isDelete) => {
         }
       </Col>
     </Row>
-    {isLoading ?
-    <SkeletonLoading count={1} height={50} style={{marginTop: '0.6rem',marginLeft: '14px'}} baseColor={"#f0f0f0"} highlightColor={"#e0e0e0"}/>
-    :
-    (groupedFields.map((group, groupIndex) => (
-        <Row key={groupIndex} className="mt-3" style={{ marginLeft: "10px"}}>
-        {group.map((field, fieldIndex) => (
-          <Col key={fieldIndex}>
-              <CustomSelectButton item={field} isDeselect={isDisabled} isSelectAll={isSelectAll} handleChange={handleProductsChange} name="Products"/>
-            </Col>
-          ))}
-        </Row>
-      )))
+    {isLoading ? (
+  <SkeletonLoading
+    count={1}
+    height={50}
+    style={{ marginTop: '0.6rem', marginLeft: '14px' }}
+    baseColor="#f0f0f0"
+    highlightColor="#e0e0e0"
+  />
+) : (
+  groupedFields.map((group, groupIndex) => {
+    const paddedGroup = [...group];
+    while (paddedGroup.length < 7) {
+      paddedGroup.push(null);
     }
+
+    return (
+      <Row key={groupIndex} className="mt-3" style={{ marginLeft: "10px" }}>
+        {paddedGroup.map((field, fieldIndex) => (
+          <Col key={fieldIndex}>
+            {field ? (
+              <CustomSelectButton
+                item={field}
+                isDeselect={isDisabled}
+                isSelectAll={isSelectAll}
+                handleChange={handleProductsChange}
+                name="Products"
+              />
+            ) : (
+              <div style={{ height: "38px" }} /> // placeholder for layout alignment
+            )}
+          </Col>
+        ))}
+      </Row>
+    );
+  })
+)}
     <Row className='mt-2'>
       <Col>
         <TitleHeader title={"TEAM"} />

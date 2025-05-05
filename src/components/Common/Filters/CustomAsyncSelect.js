@@ -175,116 +175,6 @@ import AsyncSelect from "react-select/async";
 import Select, { components } from "react-select";
 import { useProjectContext } from "../../../context/projectContext/projectContext";
 
-// Improved Custom ValueContainer to show count of selected items
-const ValueContainers = ({ children, ...props }) => {
-  const { getValue, hasValue, selectProps } = props;
-  const selected = getValue();
-  const count = selected.length;
-  
-  // Separate the input element from other children
-  const inputChild = React.Children.toArray(children).find(
-    child => React.isValidElement(child) && child.type.name === 'Input'
-  );
-  
-  // Other children that aren't the input
-  const valueChildren = React.Children.toArray(children).filter(
-    child => React.isValidElement(child) && child.type.name !== 'Input'
-  );
-
-  return (
-    <components.ValueContainer {...props}>
-      {count > 0 && (
-        <span style={{ 
-          marginRight: 6, 
-          fontSize: 12, 
-          color: "#04246a",
-          display: "flex", 
-          alignItems: "center" 
-        }}>
-          {`${count} item${count > 1 ? "s" : ""}`}
-        </span>
-      )}
-      {inputChild}
-    </components.ValueContainer>
-  );
-};
-
-const ValueContainerss = ({ children, ...props }) => {
-  const { getValue, hasValue } = props;
-  const selectedValues = getValue();
-  const count = selectedValues.length;
-  
-  // Separate the input element from other children
-  const inputChild = React.Children.toArray(children).find(
-    child => React.isValidElement(child) && child.type.name === 'Input'
-  );
-
-  return (
-    <components.ValueContainer {...props}>
-      {hasValue && count > 0 && (
-        <span style={{ 
-          marginRight: 6, 
-          fontSize: 12, 
-          color: "#04246a",
-          display: "flex", 
-          alignItems: "center",
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis"
-        }}>
-          {count === 1 
-            ? selectedValues[0].label 
-            : `${count} items`}
-        </span>
-      )}
-      {inputChild}
-    </components.ValueContainer>
-  );
-};
-
-const ValueContainersss = ({ children, ...props }) => {
-  const { getValue, hasValue } = props;
-  const selectedValues = getValue();
-  const count = selectedValues.length;
-
-  const inputChild = React.Children.toArray(children).find(
-    (child) =>
-      React.isValidElement(child) && child.type?.name === "Input"
-  );
-
-  return (
-    <components.ValueContainer {...props}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          flex: 1,
-          minWidth: 0, // 🔑 enables ellipsis
-        }}
-      >
-        {hasValue && count > 0 && (
-          <span
-            style={{
-              marginRight: 6,
-              fontSize: 12,
-              color: "#04246a",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              display: "block",
-              minWidth: 0,
-              flex: 9,
-            }}
-            title={count === 1 ? selectedValues[0].label : `${count} items`}
-          >
-            {count === 1 ? selectedValues[0].label : `${count} items`}
-          </span>
-        )}
-        {inputChild}
-      </div>
-    </components.ValueContainer>
-  );
-};
 const ValueContainer = ({ children, ...props }) => {
   const { getValue, hasValue, selectProps } = props;
   const selectedValues = getValue();
@@ -589,7 +479,7 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
   return (
     <AsyncSelect
     //   ref={selectRef}
-      isMulti
+      isMulti={filterList?.length > 2 ? meta?.isMulti: false}
       isClearable
       cacheOptions
       defaultOptions={filterList}
@@ -604,7 +494,7 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
       getOptionLabel={(e) => e.label}
       getOptionValue={(e) => e.value}
       blurInputOnSelect={false} // Prevents losing focus when selecting
-      closeMenuOnSelect={false} // Keeps menu open when selecting
+      closeMenuOnSelect={true} // Keeps menu open when selecting
       openMenuOnFocus={true} // Opens menu when component receives focus
       menuShouldBlockScroll={true}
       name={meta?.filterKey === "updatedAt" ? "fromDate" : meta?.filterKey}

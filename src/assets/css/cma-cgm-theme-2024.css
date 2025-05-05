@@ -668,7 +668,6 @@ tr.collapse.in {
   background: linear-gradient(to bottom right, white 30%, #93B3ff 100%);
   border-bottom-left-radius: 10px;
   border-bottom-right-radius: 10px;
-  margin-top: 1rem;
 }
 
 .title-align{
@@ -692,7 +691,9 @@ h3.title{
   position: relative;
   display: inline-block;
   font-size: large;
+  user-select: none;
 }
+
 
 .titles::after {
   content: '';
@@ -833,6 +834,13 @@ h3.title{
 }
 .icon-eye:hover,.icon-eye:focus{
   color: darkblue;
+  transform: scale(1.2);  
+}
+
+.icon-hightlight{
+  transition: color 0.3s, width 0.2s, height 0.2s ;
+}
+.icon-hightlight:hover,.icon-hightlight:focus{
   transform: scale(1.2);  
 }
 
@@ -1143,6 +1151,10 @@ h3.title{
   font-size: 14px !important;        /* Tooltip text size */
   border-radius: 5px !important;     /* Rounded corners */
 }
+
+.firstCharCapitalize::first-letter{
+  text-transform: uppercase;
+}
 @keyframes l {
   to {
     clip-path: inset(0 -1ch 0 0)
@@ -1225,4 +1237,10 @@ h3.title{
     background-color: rgba(255, 255, 255, 0.8);
     z-index: 1;
     margin-top: 2.5%;
+}
+
+/* status card for project view page */
+.status-card-button:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }

@@ -46,8 +46,8 @@ const DateRangeMenu = ({props,style,fromDateValue,toDateValue,fromDateName="from
     >
       {/* From Date */}
       <div style={{ marginBottom: "12px" }}>
-        <label style={{ fontSize: "14px", fontWeight: "500", color: "#333", marginBottom: "6px", display: "block" }}>
-          From Date
+        <label style={{textAlign:"left", fontSize: "14px", fontWeight: "500", color: "#333", marginBottom: "3px", display: "block" }}>
+          From Date :
         </label>
         <input
           ref={fromDateRef}
@@ -69,8 +69,8 @@ const DateRangeMenu = ({props,style,fromDateValue,toDateValue,fromDateName="from
 
       {/* To Date */}
       <div>
-        <label style={{ fontSize: "14px", fontWeight: "500", color: "#333", marginBottom: "6px", display: "block" }}>
-          To Date
+        <label style={{textAlign:"left", fontSize: "14px", fontWeight: "500", color: "#333", marginBottom: "3px", display: "block" }}>
+          To Date :
         </label>
         <input
           ref={toDateRef}

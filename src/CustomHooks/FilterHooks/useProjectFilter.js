@@ -3,13 +3,30 @@ import { useProjectContext } from "../../context/projectContext/projectContext";
 const useProjectFilter = ()=>{
   const {projectChannelFilterList,projectFilterTypeList,
     channelTypeOptionList,
-partnerListOption,platformListOption,projectProductsFilterList,partnerTypeListOption,integrationTypeListOptions,carrierListOptions,projectRegionFilterList,messageListOptions,projectFilterPrioritesList,leadListOption,workloadsListOptions,TrackListOption,projectListSearchFilterOption} = useProjectContext()
+projectProductsFilterList,partnerTypeListOption,integrationTypeListOptions,carrierListOptions,projectRegionFilterList,messageListOptions,projectFilterPrioritesList,leadListOption,workloadsListOptions,TrackListOption,projectListSearchFilterOption,
+getPlatfromAndPartnerBPCode,
+isPartnerLoading,
+PartnerOptionList,
+isPlatformLoading,
+PlatformOptionList,
+partnerIdListOption,
+platformIdListOption,
+projectProductsNestedFilterList,
+teamListOptions,
+// get all projects list api
+projectListFilterOption,
+segmentListOptions,
+geoScopeListOptions,
+isProjectFilterLoading,
+
+} = useProjectContext()
  const channelOptions = projectChannelFilterList?.map(p => ({
   label: p.name,
   value: p.id
 }));
 const typeFilterOptions = projectFilterTypeList?.map((type)=>{return{label:type.name,value:type.id}});
-const partnerOptions = partnerListOption;
+const partnerOptions = partnerIdListOption;
+const platformOptions = platformIdListOption;
 const channelTypeOptions = channelTypeOptionList?.map(p=>({
   value: p.id,
   label: p.name
@@ -44,15 +61,22 @@ const priorityOptions = projectFilterPrioritesList?.map(p =>({
 const leadFilterOptions = leadListOption?.map((type)=>({label:type.label,value:type.value}));
 
 const workloadsListOption = workloadsListOptions?.map((type)=>({label:type.name,value:type.id}));
+const projectTeamOptions = teamListOptions?.map(t => ({label: t.name,value:t.id}))
 
-
+const partnerBpCodeList = PartnerOptionList?.map((type)=>({label:type.name,value:type.id}));
+const platformBpCodeList = PlatformOptionList?.map((type)=>({label:type.name,value:type.id}));
+useEffect(()=>{
+  console.log("yes",teamListOptions);
+},[projectProductsNestedFilterList,teamListOptions])
   return{
     projectChannelFilterOption:channelOptions,
     projectTypeFilterOption:typeFilterOptions,
     channelTypeOptions:channelTypeOptions,
-    partnerListOption:partnerOptions,
     partnerTypeListOption:partnerTypeListOption,
-    platformListOption:platformListOption,
+
+    partnerListOption:partnerOptions,
+    platformListOption:platformOptions,
+
     projectProductsFilterList:productOptions,
     integrationTypeOptions:integrationTypeOptions,
     carrierTypeOptions:carrierTypeOptions,
@@ -61,6 +85,19 @@ const workloadsListOption = workloadsListOptions?.map((type)=>({label:type.name,
     projectFilterPrioritesList:priorityOptions,
     leadFilterOptions:leadFilterOptions,
     workloadsListOptions:workloadsListOption,
+    projectProductsNestedFilterList:projectProductsNestedFilterList || [],
+    projectTeamOptions,
+    geoScopeListOptions,
+    segmentListOptions,
+    // without filtered
+    teamListOptions,
+    handlers:{
+      getPlatfromAndPartnerBPCode,
+      projectListSearchFilterOption,
+    },
+    loaders:{
+      isProjectFilterLoading,
+    }
   }
 }
 

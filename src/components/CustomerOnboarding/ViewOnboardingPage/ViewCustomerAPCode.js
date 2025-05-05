@@ -104,7 +104,7 @@ const ViewCustomerAPCode = () => {
         />
         <Description
           dt={"AP Created/Updated Date"}
-          dd={reverseDate(applicativeCodeDetailsPRD?.createdAt.split("T")[0])}
+          dd={reverseDate(applicativeCodeDetailsPRD?.createdAt?.split("T")[0] || "-")}
         />
       </DescriptonList>
     ) : apCodeDetailsPRDLoading ? (
@@ -144,7 +144,7 @@ const ViewCustomerAPCode = () => {
 
         <Description
           dt={"Created At"}
-          dd={reverseDate(cockpitClientDetailsPRD?.clientDetails?.creationDate)}
+          dd={reverseDate(cockpitClientDetailsPRD?.clientDetails?.creationDate)|| "-"}
         />
       </DescriptonList>
     ) : cockpitDetailsPRDLoading ? (
@@ -243,7 +243,7 @@ const ViewCustomerAPCode = () => {
         <Description
           dt={"AP Created/Updated Date"}
           // dd={applicativeCodeDetailsUAT?.updatedAt}
-          dd={reverseDate(applicativeCodeDetailsUAT?.createdAt.split("T")[0])}
+          dd={reverseDate(applicativeCodeDetailsUAT?.createdAt?.split("T")[0])||"-"}
         />
       </DescriptonList>
     ) : apCodeDetailsUATLoading ? (
@@ -435,7 +435,8 @@ const ViewCustomerAPCode = () => {
     ],
   };
   function reverseDate(dateStr) {
-    return dateStr.split('-').reverse().join('-');
+    const temp = null;
+    return typeof dateStr === "string" ? dateStr.split('-').reverse().join('-'):"-";
 }
 
 // inital api page load 

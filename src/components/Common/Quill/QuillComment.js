@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import EditComment from '../EditComment';
 import { useAuthValidator } from '../../../utils/validators';
 import RichTextComponent from '../../../utils/RichTextComponent';
-const QuillComment = ({id,color, avatar, name, desc,type,dates,isOnboardingComponent}) => {
+const QuillComment = ({id,color, avatar, name, desc,type,dates,isOnboardingComponent=false,isProjectComponent=false,actionValue=""}) => {
     const [isHover, setIsHover] = useState(false)
     const [isModal, setIsModal] = useState(false)
     const [isExpanded, setIsExpanded] = useState(false);
@@ -60,7 +60,7 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates,isOnboardingCompo
                     )
                 )
                }
-               {isModal && <EditComment onClose={handleCloseModal} comment={desc} date={dates} reqId={id} isOnboardingComponent={isOnboardingComponent}/>}
+               {isModal && <EditComment onClose={handleCloseModal} comment={desc} date={dates} reqId={id} isOnboardingComponent={isOnboardingComponent} isProjectComponent={isProjectComponent} actionValue={actionValue}/>}
               <span className={`d-block text-muted ${isExpanded ? "" : "text-truncate"}`} key={id}>
                 <span className='d-inline'>
                   <RichTextComponent richText={desc}/>

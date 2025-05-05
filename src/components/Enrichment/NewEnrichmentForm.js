@@ -1102,26 +1102,6 @@ const deboucedProjectSearchFilterBpCode = _.debounce(ProjectSearchFilterBpCode,5
                           components={{
                             DropdownIndicator: DropdownIndicatorCustoms,
                           }}
-                          // noOptionsMessage={(props) => {
-                          //   const { children, inputValue } = props;
-                          //   const noOptions = suggestions.length === 0;
-
-                          //   return (
-                          //     noOptions && (
-                          //       <span className="d-flex justify-content-between">
-                          //         <i>No options found</i>{" "}
-                          //         <Button
-                          //           variant="primary"
-                          //           size="sm"
-                          //           href="https://niya.cma-cgm.com/login"
-                          //           target="_blank"
-                          //         >
-                          //           Create New Platform
-                          //         </Button>
-                          //       </span>
-                          //     )
-                          //   );
-                          // }}
                           noOptionsMessage={(props) => {
                           const noOptions = suggestions.length === 0;
                           return (

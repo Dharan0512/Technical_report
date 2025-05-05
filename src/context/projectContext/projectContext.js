@@ -38,6 +38,14 @@ import {
     UPDATE_CUSTOM_COLUMNS_LIST_SUCCESS,
     UPDATE_CUSTOM_COLUMNS_LIST_ERROR,
 
+    UPDATE_PROJECT_HIGHLIGHTS_BEGIN,
+    UPDATE_PROJECT_HIGHLIGHTS_SUCCESS,
+    UPDATE_PROJECT_HIGHLIGHTS_ERROR,
+
+    UPDATE_PROJECT_ATTENTION_POINTS_BEGIN,
+    UPDATE_PROJECT_ATTENTION_POINTS_SUCCESS,
+    UPDATE_PROJECT_ATTENTION_POINTS_ERROR,
+
     DISPLAY_PROJECT_LIST_DETAILS_BEGIN,
     DISPLAY_PROJECT_LIST_DETAILS_SUCCESS,
     DISPLAY_PROJECT_LIST_DETAILS_ERROR,
@@ -50,13 +58,122 @@ import {
 CREATE_NEW_PROJECTS_REQUEST_ERROR,
 CREATE_NEW_PROJECTS_REQUEST_SUCCESS,
 
+GET_PROJECTFORM_FILTEROPTION_BEGIN,
+GET_PROJECTFORM_FILTEROPTION_SUCCESS,
+GET_PROJECTFORM_FILTEROPTION_ERROR,
+GET_PROJECTFORM_FILTEROPTION_CLEAR,
+
+DISPLAY_PROJECT_DETAILS_BEGIN,
+DISPLAY_PROJECT_DETAILS_SUCCESS,
+DISPLAY_PROJECT_DETAILS_ERROR,
+
+DISPLAY_PROJECT_MILESTONE_DETAILS_BEGIN,
+DISPLAY_PROJECT_MILESTONE_DETAILS_SUCCESS,
+DISPLAY_PROJECT_MILESTONE_DETAILS_ERROR,
+
+UPDATE_PROJECT_MILESTONE_BEGIN,
+UPDATE_PROJECT_MILESTONE_SUCCESS,
+UPDATE_PROJECT_MILESTONE_ERROR,
+
+UPDATE_PROJECT_REQUEST_BEGIN,
+UPDATE_PROJECT_REQUEST_SUCCESS,
+UPDATE_PROJECT_REQUEST_ERROR,
+
+UPDATE_PROJECT_TAGS_REQUEST_BEGIN,
+UPDATE_PROJECT_TAGS_REQUEST_SUCCESS,
+UPDATE_PROJECT_TAGS_REQUEST_ERROR,
+
+UPDATE_PROJECT_SKIP_MILESTONE_BEGIN,
+UPDATE_PROJECT_SKIP_MILESTONE_SUCCESS,
+UPDATE_PROJECT_SKIP_MILESTONE_ERROR,
+
+DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_BEGIN,
+DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_SUCCESS,DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_ERROR,
+
+ADD_PROJECT_COMMENTS_BEGIN,
+ADD_PROJECT_COMMENTS_SUCCESS,
+ADD_PROJECT_COMMENTS_ERROR,
+
+GET_PROJECT_COMMENTS_BEGIN,
+GET_PROJECT_COMMENTS_SUCCESS,
+GET_PROJECT_COMMENTS_ERROR,
+
+EDIT_PROJECT_COMMENTS_BEGIN,
+EDIT_PROJECT_COMMENTS_SUCCESS,
+EDIT_PROJECT_COMMENTS_ERROR,
+
+GET_PROJECT_ATTACHMENT_BEGIN,
+GET_PROJECT_ATTACHMENT_SUCCESS,
+GET_PROJECT_ATTACHMENT_ERROR,
+
+DELETE_PROJECT_ATTACHMENT_BEGIN,
+DELETE_PROJECT_ATTACHMENT_SUCCESS,
+DELETE_PROJECT_ATTACHMENT_ERROR,
+
+GET_PROJECT_ATTACHMENT_DOWNLOAD_BEGIN,
+GET_PROJECT_ATTACHMENT_DOWNLOAD_SUCCESS,
+GET_PROJECT_ATTACHMENT_DOWNLOAD_ERROR,
+
+UPDATE_PROJECT_CHANGE_WEATHER_BEGIN,
+UPDATE_PROJECT_CHANGE_WEATHER_SUCCESS,
+UPDATE_PROJECT_CHANGE_WEATHER_ERROR,
+
+UPDATE_PROJECT_MARK_AS_DELAYED_BEGIN,
+UPDATE_PROJECT_MARK_AS_DELAYED_SUCCESS,
+UPDATE_PROJECT_MARK_AS_DELAYED_ERROR,
+
+UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_ERROR,
+UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_BEGIN,
+UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_SUCCESS,
+
+UPDATE_PROJECT_SWITCH_MILESTONE_BEGIN,
+UPDATE_PROJECT_SWITCH_MILESTONE_SUCCESS,
+UPDATE_PROJECT_SWITCH_MILESTONE_ERROR,
+GET_PROJECT_MILESTONE_LIST_BEGIN,
+GET_PROJECT_MILESTONE_LIST,
+
+PROJECT_PRODUCTS_BLOCK_BEGIN,
+PROJECT_PRODUCTS_BLOCK_SUCCESS,
+PROJECT_PRODUCTS_BLOCK_ERROR,
+
+PROJECT_PRODUCTS_UNBLOCK_BEGIN,
+PROJECT_PRODUCTS_UNBLOCK_SUCCESS,
+PROJECT_PRODUCTS_UNBLOCK_ERROR,
+
+PROJECT_PRODUCTS_CANCEL_BEGIN,
+PROJECT_PRODUCTS_CANCEL_SUCCESS,
+PROJECT_PRODUCTS_CANCEL_ERROR,
+
+PROJECT_PRODUCTS_DELETE_BEGIN,
+PROJECT_PRODUCTS_DELETE_SUCCESS,
+PROJECT_PRODUCTS_DELETE_ERROR,
+
+PROJECT_PRODUCTS_EMAILLOGS_BEGIN,
+PROJECT_PRODUCTS_EMAILLOGS_SUCCESS,
+PROJECT_PRODUCTS_EMAILLOGS_ERROR,
+
+PROJECT_PRODUCTS_AUDITLOGS_BEGIN,
+PROJECT_PRODUCTS_AUDITLOGS_SUCCESS,
+PROJECT_PRODUCTS_AUDITLOGS_ERROR,
+
 } from "./projectAction";
 import projectReducer from "./projectReducer";
 import { projectApi } from "../../api/project";
 import { projectListFilterApi } from "../../api/common/index";
 import serverHost from "../globalContext/appContext";
-import { projectListApi } from "../../api/common/common";
+import { projectFormFilterAPI, projectListApi } from "../../api/common/common";
 import { getProjectListRole, getUserId } from "../../components/Common/utils/localStorage";
+import { partnerFilterApi } from "../../api/partners/partners";
+import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+
+const AUTOCLOSE = 3000;
+const notifyError = (str) => { 
+ toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
+const notifySuccess = (str) => { 
+ toast.success(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
 
 // initial state
 export const initialState = {
@@ -87,6 +204,7 @@ export const initialState = {
     cateogryListOptions:[],
     weatherListOptions:[],
     integrationTypeListOptions:[],
+    projectProductsNestedFilterList:[],
     //platform //partner
     // filter gant query
     projectListQuery: {},
@@ -111,9 +229,43 @@ export const initialState = {
     TrackListOption:[],
     TrackLoading:false,
 
+    // new form partner/platform search
+    partnerOption: [],
+    platformOption: [],
+    ispartnerOptionLoading: false,
+    isplatformOptionLoading: false,
 
+    viewProjectsDetails:{ 
+      highlights: "",attentionPoints: ""},
+      projectHightLightMsg: "",
+      projectAttentionPointsMsg: "",
+      isProjectHighlighLoading: false,
+      isProjectAttentionLoading: false,
+      // milestone
+      projectMilestoneDetails: [],
+      isProjectMilestoneLoading: false,
+      isProjectMilestoneProcessLoading:false,
+      isProjectSkipMilestoneLoading: false,
 
-    // PROJECTIDListOption:[],projectProductsNestedFilterList:[],TrackListOption:[],UOCODEListOption:[],PARTNERCODEListOption:[],PARTNERTYPEListOption:[],
+      // comments: 
+      isproductCommentLoading: false,
+      productCommentList: [],
+      showProductCommentAlert: false,
+
+      isProjectAttachmentLoading: false,
+      projectAttachmentList:[],
+      isProjectAttachmentDeleteLoading:{},
+      isProjectAttachmentDownloading:false,
+      //used for block,unblock,cancel,delete
+      isGenericModalLoading:false,
+      isProjectBlockLoading: false,
+      isTagsUpdateLoading: false,
+
+    // PROJECTIDListOption:[],TrackListOption:[],UOCODEListOption:[],PARTNERCODEListOption:[],PARTNERTYPEListOption:[],
+    productAuditLogsList: [],
+    isLogsDetailsLoading: false,
+    productEmailLogsList: []
+  
 }
 
 // const localhost = "http://localhost:4000";
@@ -126,7 +278,7 @@ const ProjectContext = React.createContext();
 
 const ProjectProvider = ({children})=>{
     const [state, dispatch] = useReducer(projectReducer, initialState);
-
+    const {id} = useParams();
     // handle filter request change 
     const handleFilterQuery = ({ value, type }) => {
         if (value !== "" && value !== "-") {
@@ -189,12 +341,6 @@ const ProjectProvider = ({children})=>{
     dispatch({ type: GET_PROJECTLIST_OPTION_BEGIN });
 
     try {
-      // const projectType = await axios.get(roadmapProjectListApi.optionProjectType(localhost));
-      // const projectPriorities = await axios.get(roadmapProjectListApi.optionProjectPriorities(localhost))
-      // const projectProducts = await axios.get(roadmapProjectListApi.optionProjectProducts(localhost))
-      // const projectChannel = await axios.get(roadmapProjectListApi.optionProjectChannel(localhost))
-      // const projectStatus = await axios.get(roadmapProjectListApi.optionProjectStatus(localhost))
-      // const projectMilestone = await axios.get(roadmapProjectListApi.optionProjectMilestones(localhost))
 
       // responses
       const [
@@ -320,6 +466,39 @@ const ProjectProvider = ({children})=>{
       }
     }
   };
+
+  // run the milestone alone
+  const getProjectMilestonesOption = async (query = {}) => {
+  dispatch({ type: GET_PROJECT_MILESTONE_LIST_BEGIN });
+
+  try {
+    const response = await axiosInstance.get(
+      projectListFilterApi.optionProjectMilestones(),
+      { params: { Channel: "EDI", ...query } }
+    );
+
+    const projectMilestones = response.data || [];
+
+    dispatch({
+      type: GET_PROJECT_MILESTONE_LIST,
+      payload: {
+        ...state,
+        projectMilestones,
+      },
+    });
+
+  } catch (error) {
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK_SHOW });
+      setTimeout(() => {
+        dispatch({ type: ERR_NETWORK_CLEAR });
+      }, 5000);
+    } else {
+      return;
+    }
+  }
+};
+
 
 const projectListSearchFilterOption = async(query,range="0-49")=>{
     dispatch({ type: GET_PROJECTLIST_SEARCH_OPTION_BEGIN,payload:{
@@ -594,6 +773,98 @@ const updateCustomColumn = async (columns) => {
   }
 };
 
+const updateProjectHighLights = async (body) => {
+  try {
+    dispatch({
+      type: UPDATE_PROJECT_HIGHLIGHTS_BEGIN,
+      payload: { ...state },
+    });
+
+    const response = await axiosInstance.post(
+      projectApi.updateProjectHightlightsAPI(),
+      { userId: getUserId(), ...body }
+    );
+
+    const responseData = response.data;
+      dispatch({
+        type: UPDATE_PROJECT_HIGHLIGHTS_SUCCESS,
+        payload: {
+          ...state,
+          setColor: "green",
+          successMsg: responseData?.message,
+          highlight: responseData?.highlight
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+  } catch (error) {
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK });
+    } else {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_PROJECT_HIGHLIGHTS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+};
+const updateProjectAttentionPoints = async (body) => {
+  try {
+    dispatch({
+      type: UPDATE_PROJECT_ATTENTION_POINTS_BEGIN,
+      payload: { ...state },
+    });
+
+    const response = await axiosInstance.post(
+      projectApi.updateProjectAttentionPointsAPI(),
+      { userId: getUserId(), ...body }
+    );
+
+    const responseData = response.data;
+      dispatch({
+        type: UPDATE_PROJECT_ATTENTION_POINTS_SUCCESS,
+        payload: {
+          ...state,
+          setColor: "green",
+          successMsg: responseData?.message,
+          attentionPoints: responseData?.attentionPoints
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+  } catch (error) {
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK });
+    } else {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_PROJECT_ATTENTION_POINTS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+};
+
+
 const createNewOnboardingRequest = async (data) => {
     try {
       dispatch({
@@ -639,13 +910,1123 @@ const createNewOnboardingRequest = async (data) => {
     }
   };
 
+  const getPlatfromAndPartnerBPCode = async (query, type) => {
+    const filterType = type.split("Id")[0];
+    const capitalizedFilterType = filterType.charAt(0).toUpperCase() + filterType.slice(1);
+    dispatch({ type: GET_PROJECTFORM_FILTEROPTION_BEGIN,
+      payload:{
+        ...state,
+        data:[],
+        filterKey: filterType,
+      },
+     });
+    try {
+        const filterResponse = await axiosInstance.get(
+          projectFormFilterAPI.optionSearchFilter(query, capitalizedFilterType)
+        );
+        const partnerFilter = filterResponse.data;
+        dispatch({
+          type: GET_PROJECTFORM_FILTEROPTION_SUCCESS,
+          payload: {
+            ...state,
+            data: partnerFilter,
+            filterKey: filterType,
+          },
+        });
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      dispatch({
+        type: GET_PROJECTFORM_FILTEROPTION_ERROR,
+        payload: {
+          ...state,
+          data: [],
+          filterKey: filterType,
+        },
+      });
+      // dispatch({
+      //   type: GET_PROJECTFORM_FILTEROPTION_CLEAR,
+      //     data: [],
+      //     filterKey: type,
+      // });
+    }
+    }
+  };
 
+  const getViewProjectDetailsById = async (query=0)=>{
+    dispatch({
+      type: DISPLAY_PROJECT_DETAILS_BEGIN,
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        projectApi.getProjectDetailsById(query),
+        { params: {userId: getUserId()}|| {}, crossdomain: true }
+      );
+      let data = response.data;
+      dispatch({
+        type: DISPLAY_PROJECT_DETAILS_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_PROJECT_DETAILS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+}
+// getProjectsMilestoneDetailsById
+
+const getViewProjectMilestoneDetailsById = async (query=0)=>{
+    dispatch({
+      type: DISPLAY_PROJECT_MILESTONE_DETAILS_BEGIN,
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        projectApi.getProjectsMilestoneDetailsById(query),
+        { crossdomain: true }
+      );
+      let data = response.data;
+      dispatch({
+        type: DISPLAY_PROJECT_MILESTONE_DETAILS_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_PROJECT_MILESTONE_DETAILS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+}
+// this api to get updated project milestone details without refreshing the component
+const getUpdatedViewProjectMilestoneDetailsById = async (query=0)=>{
+    dispatch({
+      type: DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_BEGIN,
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        projectApi.getProjectsMilestoneDetailsById(query),
+        { crossdomain: true }
+      );
+      let data = response.data;
+      dispatch({
+        type: DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_PROJECT_UPDATED_MILESTONE_DETAILS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+}
+
+
+const updateViewProjectMilestone = async (body) => {
+  try {
+    dispatch({
+      type: UPDATE_PROJECT_MILESTONE_BEGIN,
+      payload: { ...state,key:body?.milestoneId },
+    });
+
+    const response = await axiosInstance.post(
+      projectApi.updateProjectsMilestoneDetailsAPI(),
+      { userId: getUserId(), ...body }
+    );
+
+    const responseData = response.data;
+    if(response.status === 201) {
+      getUpdatedViewProjectMilestoneDetailsById(body?.projectId);
+    }
+    setTimeout(()=>{
+      dispatch({
+        type: UPDATE_PROJECT_MILESTONE_SUCCESS,
+        payload: {
+          ...state,
+          setColor: "green",
+          data: responseData,
+          key:body?.milestoneId
+          // successMsg: responseData?.message,
+          // attentionPoints: responseData?.attentionPoints
+        },
+      });
+    },[500])
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+  } catch (error) {
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK });
+    } else {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_PROJECT_MILESTONE_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+          key:body?.milestoneId,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+};
+
+const updateViewProjectSkipMilestone = async (body) => {
+  try {
+    dispatch({
+      type: UPDATE_PROJECT_SKIP_MILESTONE_BEGIN,
+      payload: { ...state,key:body?.milestoneId },
+    });
+
+    const response = await axiosInstance.post(
+      projectApi.updateProjectsSkipMilestoneAPI(),
+      { userId: getUserId(), ...body }
+    );
+
+    const responseData = response.data;
+    if(response.status === 201) {
+      getUpdatedViewProjectMilestoneDetailsById(body?.projectId);
+    }
+    setTimeout(()=>{
+      dispatch({
+        type: UPDATE_PROJECT_SKIP_MILESTONE_SUCCESS,
+        payload: {
+          ...state,
+          setColor: "green",
+          data: responseData,
+          key:body?.milestoneId,
+          // successMsg: responseData?.message,
+          // attentionPoints: responseData?.attentionPoints
+        },
+      });
+    },[1000])
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+  } catch (error) {
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK });
+    } else {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_PROJECT_SKIP_MILESTONE_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+          key:body?.milestoneId,
+        },
+      });
+      notifyError(errorMsg[0])
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+};
+
+
+
+const updateNewProjectRequest = async (id,data) => {
+     try {
+      dispatch({
+        type: UPDATE_PROJECT_REQUEST_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.patch(
+        projectApi.updateNewProjectAPI(id),
+        data
+      );
+      const responseData = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: UPDATE_PROJECT_REQUEST_SUCCESS,
+          payload: {
+            ...state,
+            data: responseData,
+          },
+        });
+        notifySuccess(responseData?.message)
+      }
+      setTimeout(() => {
+        handleShowAlert();
+      }, 100);
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_PROJECT_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      notifyError(errorMsg[0])
+      setTimeout(()=>{
+        handleShowAlert();
+      },[100])
+    }
+    }
+}
+
+const duplicateNewProjectRequest = async (data)=>{
+    try {
+      dispatch({
+        type: CREATE_NEW_PROJECTS_REQUEST_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.post(
+        projectApi.duplicateNewProjectAPI(),
+        {...data,userId: getUserId()}
+      );
+      const responseData = response.data;
+      if (response.status === 201) {
+        dispatch({
+          type: CREATE_NEW_PROJECTS_REQUEST_SUCCESS,
+          payload: {
+            ...state,
+            setColor: "green",
+            data: responseData,
+          },
+        });
+
+      }
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: CREATE_NEW_PROJECTS_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+    }
+}
+  const addProjectComments = async (data) => {
+    try {
+      dispatch({
+        type: ADD_PROJECT_COMMENTS_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.post(
+        projectApi.createProjectCommentsAPI(),
+        data
+      );
+      const responseData = response.data;
+      //    dispatch
+      if (response.status === 201 || response.status === 200) {
+        dispatch({
+          type: ADD_PROJECT_COMMENTS_SUCCESS,
+          payload: {
+            ...state,
+            highlight:responseData?.highlight,
+            attention:responseData?.attentionPoints || ""
+            // requestId: responseData,
+          },
+        });
+        displayProjectComments(data?.projectId)
+        setTimeout(() => {
+          // dispatch({
+          //   type: ADD_ENRICHMENT_COMMENTS_ERROR,
+          //   payload: {
+          //     ...state,
+          //   },
+          // });
+          handleShowAlert();
+        }, 2000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: ADD_PROJECT_COMMENTS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      handleShowAlert();
+    }
+  }
+  };
+
+    const displayProjectComments = async (id) => {
+    dispatch({ type: GET_PROJECT_COMMENTS_BEGIN, payload: { ...state } });
+    try {
+      const commentList = await axiosInstance.get(
+        projectApi.getOnboardingCommentsAPI(id)
+      );
+      const comments = commentList.data;
+      dispatch({
+        type: GET_PROJECT_COMMENTS_SUCCESS,
+        payload: { ...state, comments },
+      });
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_PROJECT_COMMENTS_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  };
+
+  const editProjectComments = async(body)=>{
+    try {
+      dispatch({
+        type: EDIT_PROJECT_COMMENTS_BEGIN,
+        payload: { ...state },
+      });
+      const response = await axiosInstance.patch(
+        projectApi?.updateOnboardingCommentsAPI(body.commentId),
+        body
+      );
+      const data = response.data;
+      const successMsg = "AP code created successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: EDIT_PROJECT_COMMENTS_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+          },
+        });
+        displayProjectComments(body?.requestId)
+        setTimeout(() => {
+          handleShowAlert();
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error;
+      dispatch({
+        type: EDIT_PROJECT_COMMENTS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  };
+
+  const getProjectsAttachment = async (formData) => {
+  try {
+    dispatch({ type: GET_PROJECT_ATTACHMENT_BEGIN, payload: { ...state } });
+   
+    const extractionList = await axiosInstance.get(projectApi.getProjectAttachmentAPI(), {
+      params: formData,
+      crossdomain: true,
+    });
+      dispatch({
+        type: GET_PROJECT_ATTACHMENT_SUCCESS,
+        payload: {
+          ...state,
+          attachmentList: extractionList.data,
+        },
+      });
+    
+  } catch (error) {
+       if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+    console.error("report product 0:", error);
+
+    dispatch({
+      type: GET_PROJECT_ATTACHMENT_ERROR,
+      payload: {
+        ...state,
+        errorMsg: error.message,
+      },
+    });
+
+    setTimeout(() => {
+      handleShowAlert();
+    }, 1000);
+  }
+}
+};
+
+  const deleteProjectsAttachment = async (body) => {
+    dispatch({
+      type: DELETE_PROJECT_ATTACHMENT_BEGIN,
+      payload: { 
+        ...state,
+        key: body?.attachmentId
+       },
+    });
+    try {
+      const response = await axiosInstance.delete(
+        projectApi.deleteProjectAttachmentAPI(),
+        { params: body }
+      );
+      const data = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: DELETE_PROJECT_ATTACHMENT_SUCCESS,
+          payload: {
+            ...state,
+            data,
+            key: body?.attachmentId
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          // notifySuccess("File Deleted Successfully") 
+          getProjectsAttachment({requestId:body?.requestId,userId:getUserId()})
+        }, 1000);
+      }
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DELETE_PROJECT_ATTACHMENT_ERROR,
+        payload: { ...state, errorMsg,key: body?.attachmentId },
+      });
+      setTimeout(() => {
+        handleShowAlert();
+        getProjectsAttachment({requestId:body?.requestId,userId:getUserId()})
+      }, 1000);
+    }
+  }
+  };
+  const getAttachmentDownload = async (formData) => {
+  try {
+    // Dispatch to indicate download process has begun
+    dispatch({ type: GET_PROJECT_ATTACHMENT_DOWNLOAD_BEGIN, payload: { ...state,key:formData?.attachmentId } });
+
+    // Make the API call to fetch the file
+    const extractionList = await axiosInstance.get(projectApi.getAttachmentDownloadAPI(), {
+      params: formData,
+      responseType: 'arraybuffer', // IMPORTANT: Ensure the response is treated as binary data
+      crossdomain: true,
+    });
+
+    // Assuming the backend sends the file correctly, we proceed with file handling
+    const contentDisposition = extractionList.headers["content-disposition"];
+    let filename = "downloaded-file"; // Default filename
+    if (contentDisposition) {
+      const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+      const matches = contentDisposition.match(filenameRegex);
+      if (matches && matches[1]) {
+        filename = matches[1].replace(/['"]/g, "");
+      }
+    }
+
+    // Trigger file download
+    const blob = new Blob([extractionList.data], { type: extractionList.headers['content-type'] });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link); // Clean up the link element
+
+    // Dispatch success
+    dispatch({
+      type: GET_PROJECT_ATTACHMENT_DOWNLOAD_SUCCESS,
+      payload: {
+        ...state,
+        extractionListData: extractionList.data, // You might want to save file data here
+        key:formData?.attachmentId,
+      },
+    });
+    console.log('File download initiated:', filename);
+
+  } catch (error) {
+    // Error handling for download process
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK });
+    } else {
+      console.error("Error during download:", error);
+      dispatch({
+        type: GET_PROJECT_ATTACHMENT_DOWNLOAD_ERROR,
+        payload: {
+          ...state,
+          errorMsg: error.message,
+          key:formData?.attachmentId,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert(); // Show alert for error handling
+      }, 1000);
+    }
+  }
+};
+
+const updateProjectWeather = async (body) => {
+  try {
+    dispatch({
+      type: UPDATE_PROJECT_CHANGE_WEATHER_BEGIN,
+      payload: { ...state },
+    });
+
+    const response = await axiosInstance.post(
+      projectApi.updateProjectWeatherAPI(),
+      { userId: getUserId(), ...body }
+    );
+
+    const responseData = response.data;
+      dispatch({
+        type: UPDATE_PROJECT_CHANGE_WEATHER_SUCCESS,
+        payload: {
+          ...state,
+          setColor: "green",
+          successMsg: responseData?.message,
+          weather: responseData?.weather
+        },
+      });
+
+      // if(responseData?.status === 200){
+        
+      // }
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+  } catch (error) {
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK });
+    } else {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_PROJECT_CHANGE_WEATHER_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      notifyError(errorMsg[0])
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+};
+
+const updateProjectMarkAsDelayed = async (body) => {
+  try {
+    dispatch({
+      type: UPDATE_PROJECT_MARK_AS_DELAYED_BEGIN,
+      payload: { ...state },
+    });
+
+    const response = await axiosInstance.post(
+      projectApi.updateProjectMarkAsDelayedAPI(),
+      { userId: getUserId(), ...body }
+    );
+
+    const responseData = response.data;
+      dispatch({
+        type: UPDATE_PROJECT_MARK_AS_DELAYED_SUCCESS,
+        payload: {
+          ...state,
+          setColor: "green",
+          successMsg: responseData?.message,
+          attentionPoints: responseData?.attentionPoints
+        },
+      });
+
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+  } catch (error) {
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK });
+    } else {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_PROJECT_MARK_AS_DELAYED_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      notifyError(errorMsg[0])
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+};
+
+const updateProjectRemoveMarkAsDelayed = async (body) => {
+  try {
+    dispatch({
+      type: UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_BEGIN,
+      payload: { ...state },
+    });
+
+    const response = await axiosInstance.post(
+      projectApi.updateProjectRemoveMarkAsDelayedAPI(),
+      { userId: getUserId(), ...body }
+    );
+
+    const responseData = response.data;
+      dispatch({
+        type: UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_SUCCESS,
+        payload: {
+          ...state,
+          setColor: "green",
+          successMsg: responseData?.message,
+          attentionPoints: responseData?.attentionPoints
+        },
+      });
+
+      // if(responseData?.status === 200){
+        
+      // }
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+  } catch (error) {
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK });
+    } else {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      notifyError(errorMsg[0])
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+};
+
+const updateSwitchProjectMilestone = async (body)=>{
+  try {
+    dispatch({
+      type: UPDATE_PROJECT_SWITCH_MILESTONE_BEGIN,
+      payload: { ...state },
+    });
+
+    const response = await axiosInstance.post(
+      projectApi.updateProjectSwitchMilestonesAPI(),
+      { userId: getUserId(), ...body }
+    );
+
+    const responseData = response.data;
+      dispatch({
+        type: UPDATE_PROJECT_SWITCH_MILESTONE_SUCCESS,
+        payload: {
+          ...state,
+          setColor: "green",
+          successMsg: responseData?.message,
+          attentionPoints: responseData?.attentionPoints
+        },
+      });
+
+      if(responseData?.status === 200){
+        getViewProjectMilestoneDetailsById(body?.requestId)
+      }
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+  } catch (error) {
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK });
+    } else {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_PROJECT_SWITCH_MILESTONE_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      notifyError(errorMsg[0])
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+}
+
+const projectRequestBlock = async (body)=>{
+ try {
+      dispatch({ type: PROJECT_PRODUCTS_BLOCK_BEGIN, payload: { ...state } });
+      const response = await axiosInstance.post(
+        projectApi.projectRequestsBlockAPI(),
+        body
+      );
+      const data = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: PROJECT_PRODUCTS_BLOCK_SUCCESS,
+          payload: {
+            ...state,
+            successMsg:data?.message,
+            completed: data.status === "Completed" ? true : false,
+            status: data?.status,
+            hightlight: data?.highlight,
+            weather: data?.weather,
+          },
+        });
+        notifySuccess(data?.message)
+        setTimeout(() => {
+          handleShowAlert();
+          // getOnboardingRequestProductId(body.requestId, body.environment);
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      // const errorStatus = error.response.status;
+      dispatch({
+        type: PROJECT_PRODUCTS_BLOCK_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      notifyError(errorMsg[0])
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  } 
+}
+
+const projectRequestUnBlock = async (body)=>{
+ try {
+      dispatch({ type: PROJECT_PRODUCTS_UNBLOCK_BEGIN, payload: { ...state } });
+      const response = await axiosInstance.post(
+        projectApi.projectRequestsUnBlockAPI(),
+        body
+      );
+      const data = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: PROJECT_PRODUCTS_UNBLOCK_SUCCESS,
+          payload: {
+            ...state,
+            status: data?.status,
+            hightlight: data?.highlight,
+          },
+        });
+        notifySuccess(data?.message)
+        setTimeout(() => {
+          handleShowAlert();
+          // getOnboardingInformationById(body.requestId);
+          // getOnboardingRequestProductId(body.requestId, body.environment);
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      // const errorStatus = error.response.status;
+      dispatch({
+        type: PROJECT_PRODUCTS_UNBLOCK_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      notifyError(errorMsg[0])
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  } 
+}
+
+const projectRequestCancel = async (body)=>{
+ try {
+      dispatch({ type: PROJECT_PRODUCTS_CANCEL_BEGIN, payload: { ...state } });
+      const response = await axiosInstance.post(
+        projectApi.projectRequestsCancelAPI(),
+        body
+      );
+      const data = response.data;
+      const successMsg = "Product Cancel Successfully";
+      if (response.status === 200) {
+        dispatch({
+          type: PROJECT_PRODUCTS_CANCEL_SUCCESS,
+          payload: {
+            ...state,
+            successMsg,
+            completed: data.status === "Completed" ? true : false,
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          // getOnboardingInformationById(body.requestId);
+          // getOnboardingRequestProductId(body.requestId, body.environment);
+        }, 1000);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      // const errorStatus = error.response.status;
+      dispatch({
+        type: PROJECT_PRODUCTS_CANCEL_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      notifyError(errorMsg[0])
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  } 
+}
+
+const projectRequestDelete = async (body)=>{
+ try {
+      dispatch({ type: PROJECT_PRODUCTS_DELETE_BEGIN, payload: { ...state } });
+      const response = await axiosInstance.post(
+        projectApi.projectRequestsDeleteAPI(),
+        {...body,userId:getUserId()}
+      );
+      const data = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: PROJECT_PRODUCTS_DELETE_SUCCESS,
+          payload: {
+            ...state,
+            data: data
+          },
+        });
+        setTimeout(() => {
+          handleShowAlert();
+          // getOnboardingInformationById(body.requestId);
+          // getOnboardingRequestProductId(body.requestId, body.environment);
+        }, 100);
+      }
+    } catch (error) {
+         if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      // const errorStatus = error.response.status;
+      dispatch({
+        type: PROJECT_PRODUCTS_DELETE_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      notifyError(errorMsg[0])
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  } 
+}
+
+const updateProjectTags = async (id,data,updatedData) => {
+     try {
+      dispatch({
+        type: UPDATE_PROJECT_TAGS_REQUEST_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.patch(
+        projectApi.updateProjectTagsAPI(id),
+        data
+      );
+      const responseData = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: UPDATE_PROJECT_TAGS_REQUEST_SUCCESS,
+          payload: {
+            ...state,
+            data: responseData,
+            updatedLabelData:updatedData
+          },
+        });
+        notifySuccess(responseData?.message)
+      }
+      setTimeout(() => {
+        handleShowAlert();
+      }, 100);
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_PROJECT_TAGS_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      notifyError(errorMsg[0])
+      setTimeout(()=>{
+        handleShowAlert();
+      },[100])
+    }
+    }
+}
+
+const displayProjectAuditLogsDetails = async (query = 0, range = "0-49") => {
+    dispatch({
+      type: PROJECT_PRODUCTS_AUDITLOGS_BEGIN,
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        // enrichmentApi.getAllenrichmentRequest(),{params: query || {},crossdomain: true,headers:{range: range}}
+        projectApi.projectRequestAuditLogs(query),
+        { crossdomain: true, headers: { range: range } }
+      );
+      let datas = response.data;
+      dispatch({
+        type: PROJECT_PRODUCTS_AUDITLOGS_SUCCESS,
+        payload: {
+          ...state,
+          datas,
+        },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: PROJECT_PRODUCTS_AUDITLOGS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+  };
+
+  const displayProjectEmailLogsDetails = async (query = 0, range = "0-49") => {
+    dispatch({
+      type: PROJECT_PRODUCTS_EMAILLOGS_BEGIN,
+      payload: { ...state },
+    });
+
+    try {
+      const response = await axiosInstance.get(
+        projectApi.projectRequestEmailLogs(query),
+        { crossdomain: true, headers: { range: range } }
+      );
+      let datas = response.data;
+      dispatch({
+        type: PROJECT_PRODUCTS_EMAILLOGS_SUCCESS,
+        payload: {
+          ...state,
+          datas,
+        },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: PROJECT_PRODUCTS_EMAILLOGS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+  };
 
   const contextValue = useMemo(()=>({
       ...state,
       displayAllProjectDetails,
       handleFilterQuery,
       projectListFilterOption,
+      getProjectMilestonesOption,
       projectListSearchFilterOption,
 
       getProjectListStatus,
@@ -653,14 +2034,49 @@ const createNewOnboardingRequest = async (data) => {
       getProjectListDetailsWithQuery,
       getCustomColumnListDetails,
       updateCustomColumn,
+      updateProjectHighLights,
+      updateProjectAttentionPoints,
       createNewOnboardingRequest,
 
       handleProjectListQueryChange,
+      getPlatfromAndPartnerBPCode,
+
+      getViewProjectDetailsById,
+      getViewProjectMilestoneDetailsById,
+      getUpdatedViewProjectMilestoneDetailsById,
+      updateViewProjectMilestone,
+      updateViewProjectSkipMilestone,
+      updateNewProjectRequest,
+
+      addProjectComments,
+      displayProjectComments,
+      editProjectComments,
+
+      getProjectsAttachment,
+      deleteProjectsAttachment,
+      getAttachmentDownload,
+
+      updateProjectWeather,
+      updateProjectMarkAsDelayed,
+      updateProjectRemoveMarkAsDelayed,
+
+      updateSwitchProjectMilestone,
+      duplicateNewProjectRequest,
+      projectRequestBlock,
+      projectRequestUnBlock,
+      projectRequestCancel,
+      projectRequestDelete,
+
+      updateProjectTags,
+
+      displayProjectAuditLogsDetails,
+      displayProjectEmailLogsDetails,
   }),[
     state,
     displayAllProjectDetails,
     handleFilterQuery,
     projectListFilterOption,
+    getProjectMilestonesOption,
     projectListSearchFilterOption,
 
     getProjectListStatus,
@@ -668,9 +2084,44 @@ const createNewOnboardingRequest = async (data) => {
     getProjectListDetailsWithQuery,
     getCustomColumnListDetails,
     updateCustomColumn,
+    updateProjectHighLights,
+    updateProjectAttentionPoints,
     createNewOnboardingRequest,
 
     handleProjectListQueryChange,
+    getPlatfromAndPartnerBPCode,
+
+    getViewProjectDetailsById,
+    getViewProjectMilestoneDetailsById,
+    getUpdatedViewProjectMilestoneDetailsById,
+    updateViewProjectMilestone,
+    updateViewProjectSkipMilestone,
+    updateNewProjectRequest,
+
+    addProjectComments,
+          displayProjectComments,
+      editProjectComments,
+
+    getProjectsAttachment,
+    deleteProjectsAttachment,
+    getAttachmentDownload,
+
+   updateProjectWeather,
+   updateProjectMarkAsDelayed,
+   updateProjectRemoveMarkAsDelayed,
+
+   updateSwitchProjectMilestone,
+
+   duplicateNewProjectRequest,
+      projectRequestBlock,
+      projectRequestUnBlock,
+      projectRequestCancel,
+      projectRequestDelete,
+
+    updateProjectTags,
+
+    displayProjectAuditLogsDetails,
+    displayProjectEmailLogsDetails,
 ])
 
 return(

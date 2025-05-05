@@ -7,14 +7,6 @@ const TableHeadSort = ({ props, tableType=null,children=null,  sortColumn = null
   return (
     <>
       <StickyTableHead hasChildren={children}>
-        {/* style={{
-          position: "sticky",
-          top: `${children?"58px":"0px"}`,
-          zIndex: "9",
-          background: "transparent",
-        }}
-        id="header"
-      > */}
         <tr role="row">
           {props.map((data, index) => {
                         const isSortedAsc = sortColumn === data && sortDirection === "asc";
@@ -41,11 +33,11 @@ const StickyTableHead = styled.thead`
   z-index: 9;
   background: #fff; // Add a background color to ensure content doesn't show through
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1); // Optional: adds a subtle shadow for visual separation
-
+  padding-bottom: 0px;
 `;
 
 
-const StyledTH = styled.th`
+const StyledTHS = styled.th`
   cursor: pointer;
   user-select: none;
   position: relative;
@@ -53,6 +45,8 @@ const StyledTH = styled.th`
   font-weight: 600;
   font-size: 14px;
   color: #333;
+  margin-bottom:0px;
+  margin-top:0px;
   transition: background-color 0.2s ease;
 
   &::after {
@@ -76,5 +70,38 @@ const StyledTH = styled.th`
     color: #ff0000;
   }
 `;
+const StyledTH = styled.th`
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  padding: 8px 32px 0px 12px; /* Extra right padding for icon */
+  white-space: nowrap;
+
+  &::after {
+    content: "⇅";
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: #888;
+    pointer-events: none;
+  }
+
+  &.asc::after {
+    content: "↑";
+    color: #ff0000;
+  }
+
+  &.desc::after {
+    content: "↓";
+    color: #ff0000;
+  }
+`;
+
+
 
 export default TableHeadSort;

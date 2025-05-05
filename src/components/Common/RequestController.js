@@ -5,7 +5,7 @@ import { IconPlayerPauseFilled,IconReportAnalytics,IconX,IconMailFilled,IconPlay
 const RequestController = ({ type, onChange,isDisabled }) => {
   const getIcon = (requestType) => {
     const icons = {
-      onHold: <IconPlayerPauseFilled />,
+      onHold: <IconPlayerPauseFilled/>,
       cancel: <IconX style={{ strokeWidth: 3 }} />,
       auditLogs: <IconReportAnalytics />,
       emailLogs: <IconMailFilled />,

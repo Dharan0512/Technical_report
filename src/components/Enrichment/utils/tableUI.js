@@ -47,6 +47,10 @@ const STATUS_CONFIG = {
   "Blocked": { className: "status-orange" },
   "On-hold": { className: "status-orange" },
   "Active": { className: "status-green" },
+
+  "High": { className: "status-red" },
+  "Medium": { className: "status-orange" },
+  "Low": { className: "status-green" },
 };
 
 // const handleLeads = (data, zindex = 0, showEllipsis = true) => {
@@ -168,7 +172,7 @@ const handleCountryIcon = (data) => {
 const handleCarrierIcon = (item) => {
   if (!item?.carrier) return null;
 
-  const carriers = item.carrier.split(",");
+  const carriers = item?.carrier?.split(",");
   const imageStyle = { width: "18px", height: "auto", marginRight: "10px" };
 
   if (carriers.length > 1) {
@@ -185,8 +189,8 @@ const handleCarrierIcon = (item) => {
 
   return (
     <Image
-      src={CARRIER_ICONS[item.carrier]}
-      alt={item.carrier}
+      src={CARRIER_ICONS[item?.carrier]}
+      alt={item?.carrier}
       className="navbar-brand-image"
       style={imageStyle}
     />

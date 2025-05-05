@@ -8,12 +8,14 @@ import { useParams } from 'react-router-dom'
 import { formatDate } from '../../utils/formatedDates'
 import {handleLeads} from "../../components/Enrichment/utils/index"
 import { useBoardingContext } from '../../context/customerOnboardingContext/onBoardingContext'
-const LogsModal = ({onClose,title,type,header, handleApi,loading=false,isOnboardModule=false}) => {
+import { useProjectContext } from '../../context/projectContext/projectContext'
+const LogsModal = ({onClose,title,type,header, handleApi,loading=false,isOnboardModule=false,isProjectModule=false}) => {
   const {enrichmentEmailLogList,isLogLoading,enrichmentAuditLogList}= useEnrichmentContext()
   const {
     onboardingAuditLogsList,
     onboardingEmailLogsList
   } = useBoardingContext();
+  const {productEmailLogsList,productAuditLogsList} = useProjectContext();
   const {id} = useParams()
   const [currentPage, setCurrentPage] = useState(1);
   const [range, setRange] = useState("0-7");
@@ -66,6 +68,12 @@ const handlePageControlClick = (e) => {
     return text;
   }
 
+  useEffect(()=>{
+    console.log("productEmailLogsList,productAuditLogsList",productEmailLogsList,productAuditLogsList);
+    console.log("head",header);
+    handleApi(id);
+  },[])
+
 return (
     <>
     <Modal show onHide={onClose} centered backdrop="static" fullscreen style={{ 
@@ -73,7 +81,441 @@ return (
           marginTop:"2% auto", overflow: "hidden",
           justifyContent:"center",display:'flex',alignItems:"center"}}>
         <ModalHeader title={title} onClose={onClose}/>
-        {isOnboardModule ? 
+        {isProjectModule ? 
+        <Modal.Body style={{width:"96%"}}>
+          
+           <div className='table-container' style={{background:"white"}}>
+            <Table className={`table ${loading ? "" : "table-bordered table-hover"} table-responsive`} style={{
+              position: "relative",
+             borderCollapse: "collapse",
+              borderSpacing: 0,
+              overflowX:"scroll"
+            }}>
+    <TableHead props={header} tableType={"AUDIT"}/>
+    {type === "audit" && 
+        <tbody>
+        {
+            loading ? ( 
+                <tr>
+                    {header.map((item, index) => {
+                        return (
+                            <td key={index} className="text-center" style={{ zIndex: 1 }}>
+                                {index === Math.floor(header?.length / 3) && (
+                                    <div className="loader-container" style={{marginTop:"6%"}}>
+                                      <div className="loader"></div>
+                                    </div>
+                                )}
+                            </td>
+                        );
+                    })}
+                </tr>
+            ) : (
+               productAuditLogsList?.data.length === 0 ? (
+                    <tr>
+                        {header.map((item, index) => {
+                            return (
+                                <td key={index} className="mt-6" style={{ zIndex: 1 }}>
+                                    {index === Math.floor(3) && (
+                                        <div>No data found</div>
+                                    )}
+                                </td>
+                            );
+                        })}
+                    </tr>
+                ) :
+
+                productAuditLogsList?.data.map((data, index) => (
+                    <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'} onClick={() => handleRowClick(index)}>
+                        <td className='text-center'>
+                            <p>{data.id}</p>
+                        </td>
+                        <td className='text-center'>
+                            <p>{data.eventCategory}</p>
+                        </td>
+                        <td className='text-center'>
+                            <p>
+                                {expandedRow === index ? data.event : truncateText(data?.event, 50)}
+                            </p>
+                        </td>
+                        <td className='text-center'>
+                            <p>{data.ip}</p>
+                        </td>
+                        <td  
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title={data.createdBy}
+                        className='text-center'
+                        style={{ position:'relative'}}>
+                        <div className="text-center avatar-list avatar-list-stacked d-flex justify-content-center align-content-center" style={{ zIndex: 0, position:'absolute',top:'10px' }}
+                        >
+                            <p>{handleLeads([data.createdBy])}</p>
+                        </div>
+                        </td>
+                        <td className='text-center'>
+                            <p>{formatDate(data.createdAt)}</p>
+                        </td>
+                        <td style={{position:"relative"}} className="text-center">
+                            <p>{expandedRow === index ? data.data : truncateText(data.data, 50)}</p>
+                        </td>
+                        <td></td>
+                    </tr>
+                ))
+            )
+        }
+        </tbody>
+    }
+    {type === "email" && 
+        <tbody>
+        {
+            loading ? (
+                <tr>
+                    {header?.map((item, index) => {
+                        return (
+                            <td key={index} className="" style={{ zIndex: 1 }}>
+                                {index === Math.floor(6 / 2) && (
+                                    <div className="loader-container" style={{marginTop:"6%"}}>
+                                      <div className="loader"></div>
+                                    </div>
+                                )}
+                            </td>
+                        );
+                    })}
+                </tr>
+            ) : (
+                productEmailLogsList?.count === 0 ? (
+                    <tr>
+                        {header?.map((item, index) => {
+                            return (
+                                <td key={index} className="mt-3" style={{ zIndex: 1 }}>
+                                    {index === Math.floor(2) && (
+                                        <div>No data found</div>
+                                    )}
+                                </td>
+                            );
+                        })}
+                    </tr>
+                ) : (
+                   productEmailLogsList?.data.map((data, index) => (
+                        <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'} onClick={() => handleRowClick(index)}>
+                            <td className='text-center'>
+                                <p>{data.id}</p>
+                            </td>
+                            <td className='text-center'>
+                                <p>{data.subject}</p>
+                            </td>
+                            <td className='text-center'>
+                                <p>{data.emailTo}</p>
+                            </td>
+                            <td className='text-center'>
+                                <p>{data.emailCc !== null ? data.emailCc : "NA"}</p>
+                            </td>
+                            <td className='text-center'>
+                                <p>{data.sent}</p>
+                            </td>
+                            <td className='text-center'>
+                                <p>{formatDate(data.updatedAt)}</p>
+                            </td>
+                        </tr>
+                    ))
+                )
+            )
+        }
+        </tbody>
+    }
+</Table>
+
+          </div>
+          {type === "audit" &&(
+           <div className="d-flex  justify-content-between pagination-ui">
+            <div className='mb-3'  style={{ alignSelf: "flex-end" }}>
+                  {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
+                    itemOffset + 12 >= productAuditLogsList.count 
+                      ? productAuditLogsList?.count 
+                      : itemOffset + 12
+                  } of ${productAuditLogsList?.count || "loading..."} entries`}
+                </div>
+
+                <div className="pagination-container">
+                  <div className="pagination-controls">
+                    <button
+                      className="pagination-button switchPage previousPage"
+                      onClick={handlePageControlClick}
+                      disabled={currentPage === 1}
+                    >
+                      {"<< Prev"}
+                    </button>
+                  </div>
+                  <div className="pagination-pages">
+                  </div>
+                  <button
+                    className="pagination-button switchPage nextPage"
+                    onClick={handlePageControlClick}
+                    disabled={!onboardingAuditLogsList.next}
+                  >
+                    {"Next >>"}
+                  </button>
+            </div>
+              </div>
+          )}
+           {type === "email" &&(
+           <div className="d-flex  justify-content-between pagination-ui">
+                <div className='mb-3'  style={{ alignSelf: "flex-end" }}>
+                  {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
+                    itemOffset + 12 >= productEmailLogsList?.count 
+                      ? productEmailLogsList?.count 
+                      : itemOffset + 12 
+                  } of ${productEmailLogsList?.count || "loading..."} entries`}
+                </div>
+
+                <div className="pagination-container">
+                  <div className="pagination-controls">
+                    <button
+                      className="pagination-button switchPage previousPage"
+                      onClick={handlePageControlClick}
+                      disabled={currentPage === 1}
+                    >
+                      {"<< Prev"}
+                    </button>
+                  </div>
+                  <div className="pagination-pages">
+                    
+                  </div>
+                  <button
+                    className="pagination-button switchPage nextPage"
+                    onClick={handlePageControlClick}
+                    disabled={!onboardingEmailLogsList.next}
+                  >
+                    {"Next >>"}
+                  </button>
+            </div>
+              </div>
+          )}
+        </Modal.Body>
+
+// -------------------
+
+
+//             <Modal.Body style={{width:"96%"}}>
+//           <div className='table-container' style={{background:"white"}}>
+//             <Table className={`table ${loading ? "" : "table-bordered table-hover"} table-responsive`} style={{
+//               position: "relative",
+//              borderCollapse: "collapse",
+//               borderSpacing: 0,
+//               overflowX:"scroll"
+//             }}>
+//     <TableHead props={header} tableType={"AUDIT"}/>
+//     {type === "audit" && 
+//         <tbody>
+//         {
+//             loading ? ( 
+//                 <tr>
+//                     {header.map((item, index) => {
+//                         return (
+//                             <td key={index} className="text-center" style={{ zIndex: 1 }}>
+//                                 {index === Math.floor(header?.length / 3) && (
+//                                     <div className="loader-container" style={{marginTop:"6%"}}>
+//                                       <div className="loader"></div>
+//                                     </div>
+//                                 )}
+//                             </td>
+//                         );
+//                     })}
+//                 </tr>
+//             ) : (
+//                productAuditLogsList?.data.length === 0 ? (
+//                     <tr>
+//                         {header.map((item, index) => {
+//                             return (
+//                                 <td key={index} className="" style={{ zIndex: 1 }}>
+//                                     {index === Math.floor(header.length / 2) && (
+//                                         <div>No data found</div>
+//                                     )}
+//                                 </td>
+//                             );
+//                         })}
+//                     </tr>
+//                 ) :
+
+//                 productAuditLogsList?.data.map((data, index) => (
+//                     <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'} onClick={() => handleRowClick(index)}>
+//                         <td className='text-center'>
+//                             <p>{data.id}</p>
+//                         </td>
+//                         <td className='text-center'>
+//                             <p>{data.eventCategory}</p>
+//                         </td>
+//                         <td className='text-center'>
+//                             <p>
+//                                 {expandedRow === index ? data.event : truncateText(data?.event, 50)}
+//                             </p>
+//                         </td>
+//                         <td className='text-center'>
+//                             <p>{data.ip}</p>
+//                         </td>
+//                         <td  
+//                         data-bs-toggle="tooltip"
+//                         data-bs-placement="top"
+//                         title={data.createdBy}
+//                         className='text-center'
+//                         style={{ position:'relative'}}>
+//                         <div className="text-center avatar-list avatar-list-stacked d-flex justify-content-center align-content-center" style={{ zIndex: 0, position:'absolute',top:'10px' }}
+//                         >
+//                             <p>{handleLeads([data.createdBy])}</p>
+//                         </div>
+//                         </td>
+//                         <td className='text-center'>
+//                             <p>{formatDate(data.createdAt)}</p>
+//                         </td>
+//                         <td style={{position:"relative"}} className="text-center">
+//                             <p>{expandedRow === index ? data.data : truncateText(data.data, 50)}</p>
+//                         </td>
+//                         <td></td>
+//                     </tr>
+//                 ))
+//             )
+//         }
+//         </tbody>
+//     }
+//     {type === "email" && 
+//         <tbody>
+//         {
+//             loading ? (
+//                 <tr>
+//                     {header?.map((item, index) => {
+//                         return (
+//                             <td key={index} className="" style={{ zIndex: 1 }}>
+//                                 {index === Math.floor(6 / 2) && (
+//                                     <div className="loader-container" style={{marginTop:"6%"}}>
+//                                       <div className="loader"></div>
+//                                     </div>
+//                                 )}
+//                             </td>
+//                         );
+//                     })}
+//                 </tr>
+//             ) : (
+//                 productEmailLogsList?.count === 0 ? (
+//                     <tr>
+//                         {header?.map((item, index) => {
+//                             return (
+//                                 <td key={index} className="" style={{ zIndex: 1 }}>
+//                                     {index === Math.floor(header?.length / 2) && (
+//                                         <div>No data found</div>
+//                                     )}
+//                                 </td>
+//                             );
+//                         })}
+//                     </tr>
+//                 ) : (
+//                    productEmailLogsList?.data.map((data, index) => (
+//                         <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'} onClick={() => handleRowClick(index)}>
+//                             <td className='text-center'>
+//                                 <p>{data.id}</p>
+//                             </td>
+//                             <td className='text-center'>
+//                                 <p>{data.subject}</p>
+//                             </td>
+//                             <td className='text-center'>
+//                                 <p>{data.emailTo}</p>
+//                             </td>
+//                             <td className='text-center'>
+//                                 <p>{data.emailCc !== null ? data.emailCc : "NA"}</p>
+//                             </td>
+//                             <td className='text-center'>
+//                                 <p>{data.sent}</p>
+//                             </td>
+//                             <td className='text-center'>
+//                                 <p>{formatDate(data.updatedAt)}</p>
+//                             </td>
+//                         </tr>
+//                     ))
+//                 )
+//             )
+//         }
+//         </tbody>
+//     }
+// </Table>
+
+//           </div>
+//           {type === "audit" &&(
+//            <div className="d-flex  justify-content-between pagination-ui">
+//             <div className='mb-3'  style={{ alignSelf: "flex-end" }}>
+//                   {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
+//                     itemOffset + 12 >= productAuditLogsList.count 
+//                       ? productAuditLogsList?.count 
+//                       : itemOffset + 12
+//                   } of ${productAuditLogsList?.count || "loading..."} entries`}
+//                 </div>
+
+//                 <div className="pagination-container">
+//                   <div className="pagination-controls">
+//                     <button
+//                       className="pagination-button switchPage previousPage"
+//                       onClick={handlePageControlClick}
+//                       disabled={currentPage === 1}
+//                     >
+//                       {"<< Prev"}
+//                     </button>
+//                   </div>
+//                   <div className="pagination-pages">
+//                   </div>
+//                   <button
+//                     className="pagination-button switchPage nextPage"
+//                     onClick={handlePageControlClick}
+//                     disabled={!onboardingAuditLogsList.next}
+//                   >
+//                     {"Next >>"}
+//                   </button>
+//             </div>
+//                 {/* </div> */}
+//               </div>
+//           )}
+//            {type === "email" &&(
+//            <div className="d-flex  justify-content-between pagination-ui">
+//                 <div className='mb-3'  style={{ alignSelf: "flex-end" }}>
+//                   {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
+//                     itemOffset + 12 >= productEmailLogsList?.count 
+//                       ? productEmailLogsList?.count 
+//                       : itemOffset + 12 
+//                   } of ${productEmailLogsList?.count || "loading..."} entries`}
+//                 </div>
+
+//                 <div className="pagination-container">
+//                   <div className="pagination-controls">
+//                     <button
+//                       className="pagination-button switchPage previousPage"
+//                       onClick={handlePageControlClick}
+//                       disabled={currentPage === 1}
+//                     >
+//                       {"<< Prev"}
+//                     </button>
+//                   </div>
+//                   <div className="pagination-pages">
+//                     {/* {paginationRange.map((page, index) => (
+//                       <input
+//                         key={index}
+//                         type="button"
+//                         value={page}
+//                         className={`pagination-button pageNumber ${
+//                           page === currentPage ? "active" : ""
+//                         }`}
+//                         // onClick={(e) => handlePageClick(e)}
+//                       />
+//                     ))} */}
+//                   </div>
+//                   <button
+//                     className="pagination-button switchPage nextPage"
+//                     onClick={handlePageControlClick}
+//                     disabled={!onboardingEmailLogsList.next}
+//                   >
+//                     {"Next >>"}
+//                   </button>
+//             </div>
+//                 {/* </div> */}
+//               </div>
+//           )}
+//         </Modal.Body>
+        :isOnboardModule ? 
         <Modal.Body style={{width:"96%"}}>
           <div className='table-container' style={{background:"white"}}>
             <Table className={`table ${loading ? "" : "table-bordered table-hover"} table-responsive`} style={{

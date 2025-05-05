@@ -21,6 +21,7 @@ import { toast } from "react-toastify";
 import { useAuthValidator } from "../../utils/validators";
 import { getUserId } from "../Common/utils/localStorage";
 import { useBoardingContext } from "../../context/customerOnboardingContext/onBoardingContext";
+import { useProjectContext } from "../../context/projectContext/projectContext";
 const AUTOCLOSE = 3000;
 const notifyError = (str)=>{toast.error(str,{theme:"colored",autoClose: AUTOCLOSE})}
 const notifySuccess= (str)=>{toast.success(str,{theme:"colored",autoClose: AUTOCLOSE})}
@@ -30,7 +31,8 @@ const Comments = ({
   // displayComments,
   // commentList,
   // addComments,
-  isOnBoardingComponent=false
+  isOnBoardingComponent=false,
+  isProjectModuleComponent=false,
 }) => {
   const {isCommentLoading,showCommentAlert,displayComments, commentList,addComments } = useEnrichmentContext();
 
@@ -41,9 +43,17 @@ const Comments = ({
 
     displayOnboardComments,
     addOnboardComments,
-    viewOnboardingData
+    viewOnboardingData,
 
   } = useBoardingContext();
+  const {
+    productCommentList,
+    isproductCommentLoading,
+    showProductCommentAlert,
+    displayProjectComments,
+    addProjectComments,
+    editProjectComments
+  } = useProjectContext();
   const {requestInformation} = viewOnboardingData;
   const { id } = useParams();
   const [active, setActive] = useState(false);
@@ -51,6 +61,7 @@ const Comments = ({
   const [editorContent, setEditorContent] = useState("");
   const [isAlertVisible, setIsAlertVisible] = useState(false);
   const [effectiveDateValue,setEffectiveDateValue] = useState(getCurrentDate())
+   const [selectedActions, setSelectedActions] = useState([]);;
   const { hasPermission,hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
 
@@ -88,6 +99,16 @@ const Comments = ({
           userId: getUserId(), 
           commentType: "GEN",
         })
+      }else if(isProjectModuleComponent){
+        const actionString = selectedActions.join(",");
+        addProjectComments({
+          projectId: parseInt(id),
+          commentType: "GEN",
+          comment: editorContent,
+          action: actionString || "",
+          effectivateDate: effectiveDateValue,
+          userId: getUserId() 
+        })
       }else{
         addComments({enrichmentStatusId:10,enrichmentRequestId: parseInt(id),comment:editorContent,effectiveDate:effectiveDateValue,userId:getUserId(),commentType:"GEN"})
       }
@@ -101,6 +122,26 @@ const Comments = ({
       setEffectiveDateValue(e.target.value)
     }
   }
+
+    const handleCheckBox = (e) => {
+    const { name, checked } = e.target;
+    console.log("name",name,selectedActions);
+    if (checked) {
+      // Validation: prevent selecting H and A together
+      if (
+        (name === "H" && selectedActions.includes("A")) ||
+        (name === "A" && selectedActions.includes("H"))
+      ) {
+        notifyError("You cannot select 'Add to Highlights' and 'Add to Attention Points' at the same time.");
+        return;
+      }
+
+      setSelectedActions((prev) => [...prev, name]);
+    } else {
+      setSelectedActions((prev) => prev.filter((action) => action !== name));
+    }
+  };
+
   const handleQuillChange = (delta, oldDelta, source) => {
     setEditorContent(delta); 
   }
@@ -110,8 +151,10 @@ const Comments = ({
       displayComments(id);
     }else if(!isOnboardCommentLoading){
       displayOnboardComments(id);
+    }else if(!isproductCommentLoading){
+      displayProjectComments(id)
     }
-  }, [id,showCommentAlert,showOnboardCommentAlert]);
+  }, [id,showCommentAlert,showOnboardCommentAlert,showProductCommentAlert]);
 
   return (
     <div>
@@ -150,6 +193,61 @@ const Comments = ({
                         readOnly={!hasProjectFullAccess}
                       />
                     </div>
+                    {isProjectModuleComponent ? (
+                      <div className="d-flex justify-content-between mt-6 mb-2">
+  <Form.Control
+    as={"input"}
+    className="form-inputbox"
+    id="comment-date"
+    type="date"
+    name="comment-date"
+    max={getCurrentDate()}
+    style={{ width: "35%" }}
+    value={effectiveDateValue}
+    onChange={handleQuillDateChange}
+    onFocus={(e) => e.target.showPicker && e.target.showPicker()}
+  />
+  <div className="d-flex align-items-center mt-1">
+    <Form.Check
+      inline
+      label="Internal"
+      type="checkbox"
+      id="I"
+      name="I"
+      className="me-2"
+      checked={selectedActions?.includes("I")}
+      onChange={(e)=>handleCheckBox(e)}
+    />
+    <Form.Check
+      inline
+      label="Add to Highlights"
+      type="checkbox"
+      id="H"
+      name="H"
+      checked={selectedActions?.includes("H")}
+      onChange={(e)=>handleCheckBox(e)}
+      className="me-2"
+    />
+    <Form.Check
+      inline
+      label="Add to Attention Points"
+      checked={selectedActions?.includes("A")}
+      type="checkbox"
+      id="A"
+      name="A"
+      onChange={(e)=>handleCheckBox(e)}
+      className="me-2"
+    />
+    <Button
+      onClick={() => handleEditorSubmit()}
+      variant="info"
+    >
+      Save
+    </Button>
+  </div>
+</div>
+                    ):(
+
                     <div className="d-flex justify-content-between mt-6 mb-2">
                       <Form.Control
                         as={"input"}
@@ -171,12 +269,13 @@ const Comments = ({
                         </Button>
                       </div>
                     </div>
+                    )}
                   </div>
                   <PerfectScrollbar
                     style={{ width: "690px",maxHeight:window.innerHeight < 750?"455px":"653px" }}
                     
                   >
-                    {isCommentLoading || isOnboardCommentLoading && (
+                    {isCommentLoading || isOnboardCommentLoading || isproductCommentLoading && (
                       <div className="d-flex justify-content-center mt-5">
                         <div className="loader"></div>
                       </div>
@@ -204,6 +303,7 @@ const Comments = ({
                             desc={item.comment}
                             type={item.type}
                             isOnboardingComponent={isOnBoardingComponent}
+                            isProjectComponent={isProjectModuleComponent}
                           />
                         );
                         })
@@ -227,6 +327,31 @@ const Comments = ({
                             dates={item.effectivateDate}
                             desc={item.comment}
                             type={item.type}
+                          />
+                        );
+                      })}
+                      {isOnBoardingComponent === false && isProjectModuleComponent && productCommentList.map((item,index)=>{
+                         const updateColor =
+                          item.type === "STA"
+                            ? "red"
+                            : item.type === "GEN"
+                            ? "green"
+                            : "yellow";
+                        const updatedAvator =  item.updatedBy
+                          ? item.updatedBy
+                          : item.createdBy;
+                        return (
+                          <QuillComment
+                            id={item.id}
+                            color={updateColor}
+                            avatar={updatedAvator}
+                            name={item.createdBy}
+                            dates={item.effectivateDate}
+                            desc={item.comment}
+                            type={item.type}
+                            isOnboardingComponent={isOnBoardingComponent}
+                            isProjectComponent={isProjectModuleComponent}
+                            actionValue={selectedActions}
                           />
                         );
                       })}

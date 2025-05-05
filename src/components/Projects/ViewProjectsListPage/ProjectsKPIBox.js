@@ -8,7 +8,7 @@ import SkeletonLoading from "../../Common/SkeletonLoading";
 import StatusCard from "../../Common/CardComponent/StatusCard";
 import { findListPageRole, getTeamLabelFromLocalStorage, getTeamListFromLocalStorage } from "../../Common/utils/localStorage";
 
-const ProjectsKPIBox = React.memo(() => {
+const ProjectsKPIBox = React.memo(({teamsFilter}) => {
   const { isProjectStatusLoading, getProjectListStatus, productStatusDetails,getProjectListDetailsWithQuery,projectsCount,totalProjectsCount,teamListOptions } = useProjectContext();
 
   const projectLoaderData = [0,0,0,0,0];
@@ -85,7 +85,7 @@ const ProjectsKPIBox = React.memo(() => {
 
   useEffect(()=>{
     const teamListOptionsList = getTeamListFromLocalStorage();
-    const teamNameList = teamListOptionsList?.map((e)=> e.label);
+    const teamNameList = teamListOptionsList?.map((e)=> e.label) || teamsFilter?.map((e)=> e.label);
     setTeamOptions(teamNameList)
     // setLabel(getNameById(findListPageRole()))
   },[])

@@ -361,6 +361,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       index,
       productName,
       req,
+      isEventsAPI=false,
     }) => {
       const handleNotifyButtonClick = () => {
         setProductNotifyModal(true);
@@ -385,7 +386,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
               className="btn btn-block"
               key={index}
               onClick={()=>handleNotifyButtonClick(req)}
-              disabled={isDisabled || !hasProjectFullAccess}
+              disabled={!isEventsAPI || isDisabled || !hasProjectFullAccess}
             >
               {label}
             </Button>
@@ -945,9 +946,15 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                             [30,40,60,70].includes(requestInformation?.statusId) ||
                             //  id.isScopeRequired === "N" ||
                               id.status === "Cancelled" ||
-                              id.status === "Blocked" ||
-                             (env === "PRD" ? !id?.prdscopeCompletedAt : !id?.uatscopeCompletedAt),
-                            index:id.id
+                              id.status === "Blocked" 
+                              ||
+                              //  (env === "PRD" ?  !id?.prdscopeCompletedAt : !id?.uatscopeCompletedAt) || 
+                             (env === "PRD" ? id.isScopeRequired === "Y" && !id?.prdscopeCompletedAt : id.isScopeRequired === "Y" && !id?.uatscopeCompletedAt)
+                             ,
+                             index:id.id,
+                             isEventsAPI: (id.isScopeRequired === "N" && (env === "PRD"
+                                ? id.prdPartnerGroupingAt
+                                : id.uatPartnerGroupingAt) )
                           })}
                         </span>
                       </td>

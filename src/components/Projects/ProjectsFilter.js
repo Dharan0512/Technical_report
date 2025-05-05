@@ -60,18 +60,6 @@ const ProjectsFilter = () => {
   const [selectedOption, setSelectedOption] = useState(null);
   const [inputValue, setInputValue] = useState("");
   const [suggestions, setSuggestions] = useState([]);
-  const {
-    projectFilterType,
-    projectFilterProducts,
-    projectFilterStatus,
-    roadmapFilterStatus,
-      // filters
-    // ProjectSearchFilter,
-    // projectFilterPartner,
-      // test
-    // handleChangeFilter,
-    createFormTeamList,
-  } = useRoadmapContext();
   const {projectListFilterOption,teamListOptions,projectProductsFilterList,projectStatusFilterList,projectFilterMilestone,projectFilterTags,handleFilterQuery} = useProjectContext()
   const {ProjectSearchFilter,projectFilterPartner,isProjectFilterLoading} = useEnrichmentContext()
   // console.log("filters match", createFormTeamList);
@@ -486,7 +474,7 @@ const ProjectsFilter = () => {
 
   }
   useEffect(() => {
-    projectListFilterOption();
+    // projectListFilterOption();
     // handleChangeFilter({ value: "40,30,20", type: "status" });
     // handleChangeFilter({ value: "D", type: "sortBy" });
     // handleChangeFilter({ value: "asc", type: "sort" });
