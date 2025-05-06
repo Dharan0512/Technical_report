@@ -1509,11 +1509,12 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
                   
                   {/* Progress bar */}
                   {uploadProgress[file.id] !== undefined && (
-                    <div className="d-flex align-items-center flex-grow-1 mx-2">
+                    <div className="d-flex align-items-center flex-grow-1">
                       <ProgressBar 
                         now={uploadProgress[file.id]} 
                         label={`${uploadProgress[file.id]}%`} 
                         className="w-100"
+                        animated="border"
                       />
                     </div>
                   )}

@@ -28,8 +28,8 @@ export default function ProjectMilestone({
   reqId = 0,
   processLoader = {},
   skipLoader = {},
+  isAPINewDeploymentProject= false,
 }) {
-  const [expandedMilestone, setExpandedMilestone] = useState(null);
   const [localMilestones, setLocalMilestones] = useState([]);
 
   // Map API data to component format
@@ -226,7 +226,7 @@ export default function ProjectMilestone({
     }
     console.log("Milestone clicked:", e, milestone);
   };
-
+  
   return (
     <CustomCard className="mb-4 border-0" xs={5} md={5} lg={5} xl={5} xxl={5}>
       <CustomCardTitle>
@@ -275,7 +275,6 @@ export default function ProjectMilestone({
                   </div>
                   {/* define show dates */}
                   {
-
                   (milestone.completed !== "Y" && milestone.isSkipped !== "N") || (milestone.isSkipped !== "Y" &&milestone.completed !== "Y") ? (
                     // ( milestone.completed === "N" ||  milestone.isSkipped === "N") ? (
                     (milestone.inprogress === "Y" ? (
@@ -294,6 +293,7 @@ export default function ProjectMilestone({
                         }
                         max={getCurrentDate()}
                         onFocus={(e) => e.target.showPicker && e.target.showPicker()}
+                        disabled={isAPINewDeploymentProject}
                       />
                     </div>
                     ))
@@ -317,6 +317,7 @@ export default function ProjectMilestone({
                           onClick={(e) =>
                             handleMilestoneClick(e, milestone, true)
                           }
+                          disabled={isAPINewDeploymentProject}
                         >
                           {skipLoader[milestone?.id] && (
                             <Spinner
@@ -347,9 +348,10 @@ export default function ProjectMilestone({
                       variant={status.variant}
                       className={`d-flex align-items-center px-2 py-1 rounded ${status.btnClass} large`}
                       disabled={
-                        (previousMilestone?.completed !== "Y" ||
+                        isAPINewDeploymentProject ||
+                        ((previousMilestone?.completed !== "Y" ||
                           previousMilestone?.inprogress !== "Y") &&
-                        milestone.start === "N"
+                        milestone.start === "N")
                       }
                       onClick={(e) => handleMilestoneClick(e, milestone)}
                       name={status?.text}

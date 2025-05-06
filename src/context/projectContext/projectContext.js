@@ -205,6 +205,8 @@ export const initialState = {
     weatherListOptions:[],
     integrationTypeListOptions:[],
     projectProductsNestedFilterList:[],
+    projectEDIProductsNestedFilterList:[],
+    projectAPIProductsNestedFilterList:[],
     //platform //partner
     // filter gant query
     projectListQuery: {},
@@ -262,10 +264,9 @@ export const initialState = {
       isTagsUpdateLoading: false,
 
     // PROJECTIDListOption:[],TrackListOption:[],UOCODEListOption:[],PARTNERCODEListOption:[],PARTNERTYPEListOption:[],
-    productAuditLogsList: [],
+    productAuditLogsList: {data:[],count:0,next:false},
+    productEmailLogsList: {data:[],count:0,next:false},
     isLogsDetailsLoading: false,
-    productEmailLogsList: []
-  
 }
 
 // const localhost = "http://localhost:4000";
@@ -349,6 +350,8 @@ const ProjectProvider = ({children})=>{
 
         projectProducts,
         nestedproductsData,
+        nestedProductsEdiData,
+        nestedProductsApiData,
         // projectChannel,
         // projectStatus,
         projectStatus,
@@ -374,6 +377,8 @@ const ProjectProvider = ({children})=>{
         axiosInstance.get(projectListFilterApi.optionProjectPriorities()),
         axiosInstance.get(projectListFilterApi.optionProjectProducts(),{params:{IsEDI:"Y"}}),
         axiosInstance.get(projectListFilterApi.optionProjectProductsNested(),{params:query}),
+        axiosInstance.get(projectListFilterApi.optionProjectProductsNested(),{params:{isEdi:"Y"}}),
+        axiosInstance.get(projectListFilterApi.optionProjectProductsNested(),{params:{isApi:"Y"}}),
         // axios.get(roadmapProjectListApi.optionProjectChannel(localhost)),
         // axios.get(roadmapProjectListApi.optionProjectStatus(localhost)),
         axiosInstance.get(projectListFilterApi.optionProjectStatus()),
@@ -402,6 +407,8 @@ const ProjectProvider = ({children})=>{
       const priorities = projectPriorities.data || [];
       const products = projectProducts.data || [];
       const nestedProducts = nestedproductsData.data || [];
+      const nestedEDIProducts = nestedProductsEdiData.data || [];
+      const nestedAPIProducts = nestedProductsApiData.data || [];
       // const channel = projectChannel.data;
       // const status = projectStatus.data;
       const projectStatuses = projectStatus.data || [];
@@ -422,7 +429,6 @@ const ProjectProvider = ({children})=>{
       const weatherList = projectWeather.data || [];
       const integrationType = projectintegrationTypeListOption.data || [];
       const workloadsList = projectWorkLoadsTypeListOption.data || []; 
-      //  const parentIdProducts = products.filter(obj => obj.hasOwnProperty('parentId')) 
       
       dispatch({
         type: GET_PROJECTLIST_OPTION,
@@ -432,6 +438,8 @@ const ProjectProvider = ({children})=>{
           priorities,
           products,
           nestedProducts,
+          nestedEDIProducts,
+          nestedAPIProducts,
           // channel,
           // status,
           projectStatuses,
@@ -1386,9 +1394,9 @@ const duplicateNewProjectRequest = async (data)=>{
   }
   };
 
-  const getProjectsAttachment = async (formData) => {
+  const getProjectsAttachment = async (formData,isDelete=false) => {
   try {
-    dispatch({ type: GET_PROJECT_ATTACHMENT_BEGIN, payload: { ...state } });
+    dispatch({ type: GET_PROJECT_ATTACHMENT_BEGIN, payload: { ...state,isDelete:isDelete } });
    
     const extractionList = await axiosInstance.get(projectApi.getProjectAttachmentAPI(), {
       params: formData,
@@ -1449,7 +1457,7 @@ const duplicateNewProjectRequest = async (data)=>{
         setTimeout(() => {
           handleShowAlert();
           // notifySuccess("File Deleted Successfully") 
-          getProjectsAttachment({requestId:body?.requestId,userId:getUserId()})
+          getProjectsAttachment({requestId:body?.requestId,userId:getUserId()},true)
         }, 1000);
       }
     } catch (error) {
@@ -1706,7 +1714,7 @@ const updateSwitchProjectMilestone = async (body)=>{
         },
       });
 
-      if(responseData?.status === 200){
+      if(response?.status === 200){
         getViewProjectMilestoneDetailsById(body?.requestId)
       }
 

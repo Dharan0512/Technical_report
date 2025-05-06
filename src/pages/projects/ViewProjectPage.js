@@ -98,13 +98,19 @@ const {id} = useParams()
     getViewProjectMilestoneDetailsById(id)
     getProjectsAttachment({requestId:id,userId:getUserId()})
     displayProjectComments(id)
+    // used in edit page, switch milestone
+    projectListFilterOption()
   },[])
+
+  useEffect(()=>{
+
+  },[projectMilestoneDetails])
   return (
     <>
     <Container fluid className='dashboard-container'>
       <div className='d-flex'>
         <div className='col-12'>
-          <ViewProjectTitle id={requestInformation?.projectId} title={requestInformation?.title} loader={isProjectBlockLoading || isProjectUnBlockLoading || isProjectCancelLoading} product={requestInformation?.product?.value || null} flag={requestInformation?.region || null} requestInformation={requestInformation}/>
+          <ViewProjectTitle id={requestInformation?.projectId} title={requestInformation?.title} loader={isProjectBlockLoading || isProjectUnBlockLoading || isProjectCancelLoading} product={requestInformation?.product?.value || null} flag={requestInformation?.region || null} requestInformation={requestInformation} partnerInformation={partnerInformation}/>
         </div>
         <div className='col-12' >
           <Comments isProjectModuleComponent={true}/>
@@ -149,7 +155,7 @@ const {id} = useParams()
           </CustomCard>
         </CustomCol>
       </CustomRow>
-          <ProjectMilestone milestones={projectMilestoneDetails} loader={isProjectMilestoneLoading} editable={true} apiURL={updateViewProjectMilestone} skipApiURL={updateViewProjectSkipMilestone} reqId={id} processLoader={isProjectMilestoneProcessLoading} skipLoader={isProjectSkipMilestoneLoading}/>
+          <ProjectMilestone milestones={projectMilestoneDetails} loader={isProjectMilestoneLoading} editable={true} apiURL={updateViewProjectMilestone} skipApiURL={updateViewProjectSkipMilestone} reqId={id} processLoader={isProjectMilestoneProcessLoading} skipLoader={isProjectSkipMilestoneLoading} isAPINewDeploymentProject={requestInformation?.projectType?.id === "ND" && requestInformation?.channel?.id === "API"}/>
         </CustomCol>
         <CustomCol lg={2} md={6} sm={12}>
           {/* Timeline */}

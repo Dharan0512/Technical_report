@@ -358,7 +358,7 @@ const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDupli
       };
 
       // Call API function
-      if(requestInformation?.status?.value !== "To be Started"){
+      if(requestInformation?.status?.value === "To be Started"){
         const {validatedDate,requestedDate,...rest} = submissionData; 
         await updateNewProjectRequest(id,rest);
       }else{

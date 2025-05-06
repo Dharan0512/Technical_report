@@ -63,6 +63,8 @@ const ViewProjectReports = () => {
   const { ProjectSearchFilter, projectFilterPartner } = useEnrichmentContext();
   const {
     projectProductsNestedFilterList,
+    projectAPIProductsNestedFilterList,
+    projectEDIProductsNestedFilterList,
     projectTeamOptions,
     geoScopeListOptions,
     segmentListOptions,
@@ -110,12 +112,7 @@ const ViewProjectReports = () => {
   //     fetchTeams();
   //   }, []);
 
-  // Filter products when selected filter type changes
-  useEffect(() => {
-    if (products.length > 0) {
-      filterProductsByType(selectedFilterType);
-    }
-  }, [selectedFilterType, products]);
+
 
   // Get current date in YYYY-MM-DD format
   const getCurrentDate = () => {
@@ -138,527 +135,6 @@ const ViewProjectReports = () => {
     setIsLoading(true);
     try {
       // For demo, using the provided JSON data
-
-      const productsDatasOld = [
-        {
-          mainProductId: "SCH",
-          mainProductName: "Schedules",
-          mainproductShortName: "SCH",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "SCC",
-              name: "Customer Schedules",
-              shortName: "SCH CST",
-              edi: "Y",
-              api: "N",
-            },
-            {
-              id: "SCV",
-              name: "Vessel Schedules",
-              shortName: "SCH VSL",
-              edi: "Y",
-              api: "N",
-            },
-          ],
-        },
-        {
-          mainProductId: "PRI",
-          mainProductName: "Pricing",
-          mainproductShortName: "PRI",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "CFP",
-              name: "Charge Finder",
-              shortName: "CFP",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "DDSM",
-              name: "Pricing - DDSM",
-              shortName: "Pricing - ",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "PIT",
-              name: "Pricing - Intermodal",
-              shortName: "PRI INT",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "PRC",
-              name: "Pricing Contrcat",
-              shortName: "Pricing Co",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "PRF",
-              name: "Pricing - Contracts - USC",
-              shortName: "PRI USC",
-              edi: "Y",
-              api: "N",
-            },
-            {
-              id: "PRN",
-              name: "Pricing - Contracts - Quotations",
-              shortName: "PRI QUO",
-              edi: "Y",
-              api: "N",
-            },
-            {
-              id: "PRQ",
-              name: "Pricing - Instant Quote & Contracts",
-              shortName: "PRI IQ",
-              edi: "N",
-              api: "N",
-            },
-          ],
-        },
-        {
-          mainProductId: "BKG",
-          mainProductName: "Booking",
-          mainproductShortName: "BKG",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "BKC",
-              name: "Booking Confirmation",
-              shortName: "BKG CONF",
-              edi: "Y",
-              api: "N",
-            },
-            {
-              id: "BKR",
-              name: "Booking Request",
-              shortName: "BKG REQ",
-              edi: "Y",
-              api: "Y",
-            },
-            {
-              id: "BKS",
-              name: "Booking - Shipping Order",
-              shortName: "BKG SO",
-              edi: "Y",
-              api: "N",
-            },
-          ],
-        },
-        {
-          mainProductId: "SHIP",
-          mainProductName: "Shipment",
-          mainproductShortName: "Shipment",
-          edi: "N",
-          api: "Y",
-          subProducts: [
-            {
-              id: "SHEV",
-              name: "Shipment Events",
-              shortName: "Shipment E",
-              edi: "N",
-              api: "Y",
-            },
-          ],
-        },
-        {
-          mainProductId: "SI",
-          mainProductName: "Shipping Instructions",
-          mainproductShortName: "SI",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "SIC",
-              name: "Shipping Instructions - Confirmation",
-              shortName: "SI CONF",
-              edi: "Y",
-              api: "N",
-            },
-            {
-              id: "SIR",
-              name: "Shipping Instructions - Request",
-              shortName: "SI REQ",
-              edi: "Y",
-              api: "Y",
-            },
-          ],
-        },
-        {
-          mainProductId: "ALC",
-          mainProductName: "Allocation",
-          mainproductShortName: "ALC",
-          edi: "N",
-          api: "Y",
-          subProducts: [],
-        },
-        {
-          mainProductId: "BL",
-          mainProductName: "Bills of Lading",
-          mainproductShortName: "BL",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "BLD",
-              name: "Bills of Lading - Data",
-              shortName: "BL DATA",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "BLE",
-              name: "Bills of Lading - Events",
-              shortName: "BL EVENT",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "CBL",
-              name: "Bills of Lading - BLPDF - Copy",
-              shortName: "BLPDF",
-              edi: "Y",
-              api: "Y",
-            },
-            {
-              id: "OBL",
-              name: "Bills of Lading - Original",
-              shortName: "OBL",
-              edi: "N",
-              api: "Y",
-            },
-          ],
-        },
-        {
-          mainProductId: "TRK",
-          mainProductName: "Tracking",
-          mainproductShortName: "TRK",
-          edi: "Y",
-          api: "Y",
-          subProducts: [
-            {
-              id: "TRKEV",
-              name: "Tracking Events",
-              shortName: "Tracking E",
-              edi: "N",
-              api: "Y",
-            },
-          ],
-        },
-        {
-          mainProductId: "INV",
-          mainProductName: "Invoices",
-          mainproductShortName: "INV",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "INC",
-              name: "Invoice Copy PDF",
-              shortName: "Invoice Co",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "IND",
-              name: "Invoice Data",
-              shortName: "Invoice Da",
-              edi: "N",
-              api: "Y",
-            },
-          ],
-        },
-        {
-          mainProductId: "NOA",
-          mainProductName: "Arrival Notice",
-          mainproductShortName: "NOA",
-          edi: "Y",
-          api: "N",
-          subProducts: [],
-        },
-        {
-          mainProductId: "VGM",
-          mainProductName: "VGM",
-          mainproductShortName: "VGM",
-          edi: "Y",
-          api: "Y",
-          subProducts: [],
-        },
-        {
-          mainProductId: "VAS",
-          mainProductName: "Value Added Services",
-          mainproductShortName: "VAS",
-          edi: "N",
-          api: "Y",
-          subProducts: [],
-        },
-      ];
-      const productsDatas = [
-        {
-          mainProductId: "SCH",
-          mainProductName: "Schedules",
-          mainproductShortName: "SCH",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "SCC",
-              name: "Customer Schedules",
-              shortName: "SCH CST",
-              edi: "Y",
-              api: "N",
-            },
-            {
-              id: "SCV",
-              name: "Vessel Schedules",
-              shortName: "SCH VSL",
-              edi: "Y",
-              api: "N",
-            },
-          ],
-        },
-        {
-          mainProductId: "PRI",
-          mainProductName: "Pricing",
-          mainproductShortName: "PRI",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "CFP",
-              name: "Charge Finder",
-              shortName: "CFP",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "DDSM",
-              name: "Pricing - DDSM",
-              shortName: "Pricing - ",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "PIT",
-              name: "Pricing - Intermodal",
-              shortName: "PRI INT",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "PRC",
-              name: "Pricing Contrcat",
-              shortName: "Pricing Co",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "PRF",
-              name: "Pricing - Contracts - USC",
-              shortName: "PRI USC",
-              edi: "Y",
-              api: "N",
-            },
-            {
-              id: "PRN",
-              name: "Pricing - Contracts - Quotations",
-              shortName: "PRI QUO",
-              edi: "Y",
-              api: "N",
-            },
-            {
-              id: "PRQ",
-              name: "Pricing - Instant Quote & Contracts",
-              shortName: "PRI IQ",
-              edi: "N",
-              api: "N",
-            },
-          ],
-        },
-        {
-          mainProductId: "BKG",
-          mainProductName: "Booking",
-          mainproductShortName: "BKG",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "BKC",
-              name: "Booking Confirmation",
-              shortName: "BKG CONF",
-              edi: "Y",
-              api: "N",
-            },
-            {
-              id: "BKR",
-              name: "Booking Request",
-              shortName: "BKG REQ",
-              edi: "Y",
-              api: "Y",
-            },
-            {
-              id: "BKS",
-              name: "Booking - Shipping Order",
-              shortName: "BKG SO",
-              edi: "Y",
-              api: "N",
-            },
-          ],
-        },
-        {
-          mainProductId: "SHIP",
-          mainProductName: "Shipment",
-          mainproductShortName: "Shipment",
-          edi: "N",
-          api: "Y",
-          subProducts: [
-            {
-              id: "SHEV",
-              name: "Shipment Events",
-              shortName: "Shipment E",
-              edi: "N",
-              api: "Y",
-            },
-          ],
-        },
-        {
-          mainProductId: "SI",
-          mainProductName: "Shipping Instructions",
-          mainproductShortName: "SI",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "SIC",
-              name: "Shipping Instructions - Confirmation",
-              shortName: "SI CONF",
-              edi: "Y",
-              api: "N",
-            },
-            {
-              id: "SIR",
-              name: "Shipping Instructions - Request",
-              shortName: "SI REQ",
-              edi: "Y",
-              api: "Y",
-            },
-          ],
-        },
-        {
-          mainProductId: "ALC",
-          mainProductName: "Allocation",
-          mainproductShortName: "ALC",
-          edi: "N",
-          api: "Y",
-          subProducts: [],
-        },
-        {
-          mainProductId: "BL",
-          mainProductName: "Bills of Lading",
-          mainproductShortName: "BL",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "BLD",
-              name: "Bills of Lading - Data",
-              shortName: "BL DATA",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "BLE",
-              name: "Bills of Lading - Events",
-              shortName: "BL EVENT",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "CBL",
-              name: "Bills of Lading - BLPDF - Copy",
-              shortName: "BLPDF",
-              edi: "Y",
-              api: "Y",
-            },
-            {
-              id: "OBL",
-              name: "Bills of Lading - Original",
-              shortName: "OBL",
-              edi: "N",
-              api: "Y",
-            },
-          ],
-        },
-        {
-          mainProductId: "TRK",
-          mainProductName: "Tracking",
-          mainproductShortName: "TRK",
-          edi: "Y",
-          api: "Y",
-          subProducts: [
-            {
-              id: "TRKEV",
-              name: "Tracking Events",
-              shortName: "Tracking E",
-              edi: "N",
-              api: "Y",
-            },
-          ],
-        },
-        {
-          mainProductId: "INV",
-          mainProductName: "Invoices",
-          mainproductShortName: "INV",
-          edi: "Y",
-          api: "N",
-          subProducts: [
-            {
-              id: "INC",
-              name: "Invoice Copy PDF",
-              shortName: "Invoice Co",
-              edi: "N",
-              api: "Y",
-            },
-            {
-              id: "IND",
-              name: "Invoice Data",
-              shortName: "Invoice Da",
-              edi: "N",
-              api: "Y",
-            },
-          ],
-        },
-        {
-          mainProductId: "NOA",
-          mainProductName: "Arrival Notice",
-          mainproductShortName: "NOA",
-          edi: "Y",
-          api: "N",
-          subProducts: [],
-        },
-        {
-          mainProductId: "VGM",
-          mainProductName: "VGM",
-          mainproductShortName: "VGM",
-          edi: "Y",
-          api: "Y",
-          subProducts: [],
-        },
-        {
-          mainProductId: "VAS",
-          mainProductName: "Value Added Services",
-          mainproductShortName: "VAS",
-          edi: "N",
-          api: "Y",
-          subProducts: [],
-        },
-      ];
 
       //   setProducts(productsData);
       filterProductsByType("EDI");
@@ -741,7 +217,7 @@ const ViewProjectReports = () => {
       type === "EDI" ? product.edi === "Y" : product.api === "Y"
     );
 
-    setFilteredProducts(filtered);
+    setFilteredProducts(products);
   };
 
   // Handle filter type change (EDI/API)
@@ -820,8 +296,9 @@ const ViewProjectReports = () => {
     setFormData((prev) => ({ ...prev, Products: productIds }));
   };
   const handleProductsChange = (product, isSelected) => {
-    console.log("product change", product);
     let updatedSelected = [...selectedProducts];
+    console.log("filter product",filteredProducts);
+    console.log("product",product);
 
     const isParent = !!product.subProducts;
     const mainProductId = product.mainProductId || product.id;
@@ -1020,7 +497,6 @@ const ViewProjectReports = () => {
 
   const handleSearch = (e) => {
     const searchValue = e.target.value.toLowerCase();
-    console.log("e");
 
     const filtered = products
       .map((product) => {
@@ -1045,7 +521,6 @@ const ViewProjectReports = () => {
         return null;
       })
       .filter(Boolean); // removes null entries
-    console.log("filtered", products, filteredProducts, filtered);
 
     if (searchValue?.length > 0) {
       setFilteredProducts(filtered);
@@ -1057,18 +532,132 @@ const ViewProjectReports = () => {
   useEffect(() => {
     const hasProducts =
       projectProductsNestedFilterList &&
-      projectProductsNestedFilterList.length > 0;
-    const hasTeams = teamListOptions && teamListOptions.length > 0;
+      projectProductsNestedFilterList?.length > 0;
+      const hasEDIProducts =
+      projectEDIProductsNestedFilterList &&
+      projectEDIProductsNestedFilterList?.length > 0;
+      const hasAPIProducts =
+      projectAPIProductsNestedFilterList &&
+      projectAPIProductsNestedFilterList?.length > 0;
+    const hasTeams = teamListOptions && teamListOptions?.length > 0;
 
-    if (hasProducts) {
-      setProducts(projectProductsNestedFilterList);
+    if (selectedFilterType === "EDI") {
+      if(hasEDIProducts){
+        setFilteredProducts(projectEDIProductsNestedFilterList)
+        setProducts(projectEDIProductsNestedFilterList);
+      }
+    }
+    if(selectedFilterType === "API"){
+      if(hasAPIProducts){
+        setProducts(projectAPIProductsNestedFilterList)
+        setFilteredProducts(projectAPIProductsNestedFilterList)
+      }
     }
 
     if (hasTeams) {
       setTeamsList(teamListOptions);
       setTeamsIdList(teamListOptions.map((team) => team.id)); // Use raw list, not mapped one
     }
-  }, [projectProductsNestedFilterList, teamListOptions]);
+  }, [projectAPIProductsNestedFilterList,projectEDIProductsNestedFilterList,teamListOptions]);
+
+  useEffect(() => {
+   if (projectEDIProductsNestedFilterList?.length && filteredProducts?.length) {
+    let updatedSelected = [];
+
+    projectEDIProductsNestedFilterList.forEach((product) => {
+      const isParent = !!product.subProducts;
+      const mainProductId = product.mainProductId || product.id;
+
+      if (isParent) {
+        const parent = filteredProducts.find(
+          (p) => p.mainProductId === mainProductId
+        );
+        if (parent) {
+          if (
+            !updatedSelected.some((p) => p.mainProductId === parent.mainProductId)
+          ) {
+            updatedSelected.push({
+              mainProductId: parent.mainProductId,
+              mainProductName: parent.mainProductName,
+            });
+          }
+          parent.subProducts.forEach((sub) => {
+            if (!updatedSelected.some((p) => p.id === sub.id)) {
+              updatedSelected.push({
+                ...sub,
+                mainProductId: parent.mainProductId,
+              });
+            }
+          });
+        }
+      } else {
+        if (!updatedSelected.some((p) => p.id === product.id)) {
+          updatedSelected.push(product);
+        }
+      }
+    });
+
+    setSelectedProducts(updatedSelected);
+    const productIds = updatedSelected.map((p) => p.id || p.mainProductId);
+    setFormData((prev) => ({ ...prev, Products: productIds }));
+  }
+}, [projectEDIProductsNestedFilterList, filteredProducts]);
+
+useEffect(() => {
+  if (projectAPIProductsNestedFilterList?.length && filteredProducts?.length) {
+    let updatedSelected = [];
+
+    projectAPIProductsNestedFilterList.forEach((product) => {
+      const isParent = !!product.subProducts;
+      const mainProductId = product.mainProductId || product.id;
+
+      if (isParent) {
+        const parent = filteredProducts.find(
+          (p) => p.mainProductId === mainProductId
+        );
+        if (parent) {
+          if (
+            !updatedSelected.some((p) => p.mainProductId === parent.mainProductId)
+          ) {
+            updatedSelected.push({
+              mainProductId: parent.mainProductId,
+              mainProductName: parent.mainProductName,
+            });
+          }
+          parent.subProducts.forEach((sub) => {
+            if (!updatedSelected.some((p) => p.id === sub.id)) {
+              updatedSelected.push({
+                ...sub,
+                mainProductId: parent.mainProductId,
+              });
+            }
+          });
+        }
+      } else {
+        if (!updatedSelected.some((p) => p.id === product.id)) {
+          updatedSelected.push(product);
+        }
+      }
+    });
+
+    setSelectedProducts(updatedSelected);
+    const productIds = updatedSelected.map((p) => p.id || p.mainProductId);
+    setFormData((prev) => ({ ...prev, Products: productIds }));
+  }
+}, [projectAPIProductsNestedFilterList, filteredProducts]);
+
+
+    // Filter products when selected filter type changes
+  useEffect(() => {
+      if(selectedFilterType === "EDI"){
+        setProducts(projectEDIProductsNestedFilterList)
+        setFilteredProducts(projectEDIProductsNestedFilterList)
+      }
+      if(selectedFilterType === "API"){
+        setProducts(projectAPIProductsNestedFilterList)
+        setFilteredProducts(projectAPIProductsNestedFilterList)
+      }
+  }, [selectedFilterType]);
 
   return (
     <CustomRow className="d-flex flex-row">
@@ -1140,7 +729,7 @@ const ViewProjectReports = () => {
                         {product.subProducts &&
                           product.subProducts.length > 0 && (
                             <div className="sub-products ml-4">
-                              {product.subProducts.map((subProduct) => (
+                              {product?.subProducts.map((subProduct) => (
                                 <Form.Check
                                   key={subProduct.id}
                                   type="checkbox"
@@ -1185,9 +774,9 @@ const ViewProjectReports = () => {
               className="selected-products-container"
               style={{ padding: "15px", minHeight: "100px", width: "100%" }}
             >
-              {selectedProducts?.length === 0 ? (
-                <div className="d-flex justify-content-center">
-                  <i className="text-secondary fs-1">Please select product</i>
+              {selectedProducts?.length === 10 ? (
+                <div className="d-flex justify-content-start align-content-end">
+                  <i className="text-secondary">Please select product</i>
                 </div>
               ) : (
                 <div className="selected-products-list d-flex flex-wrap">
@@ -1253,7 +842,7 @@ const ViewProjectReports = () => {
             <Col>
               <TitleHeader title={"TEAM"} />
             </Col>
-            <Col className="text-end mt-3 mx-3">
+            <Col className="text-end mt-3 mx-4">
               {isDisabledTeams ? (
                 <Button
                   variant="primary"
@@ -1273,7 +862,7 @@ const ViewProjectReports = () => {
               )}
             </Col>
           </Row>
-          <CustomCardBody className={"d-flex flex-wrap gap-2"}>
+          <CustomCardBody className={"d-flex flex-wrap"}>
             {loaders.isProjectFilterLoading ? (
               <SkeletonLoading
                 count={1}

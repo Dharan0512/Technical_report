@@ -208,7 +208,7 @@ const ProjectUtilts = () => {
     </>
   )}
 
-{requestInformation?.status?.value !== "Completed" && (
+{(requestInformation?.status?.value !== "Completed") && (
 
   <div className="p-3 mb-2 rounded shadow-sm border bg-white d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("milestone")}>
     <IconSwitchHorizontal className="me-2" size={22} color="#0a3d62" />

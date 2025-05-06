@@ -12,6 +12,8 @@ PlatformOptionList,
 partnerIdListOption,
 platformIdListOption,
 projectProductsNestedFilterList,
+projectAPIProductsNestedFilterList,
+projectEDIProductsNestedFilterList,
 teamListOptions,
 // get all projects list api
 projectListFilterOption,
@@ -65,9 +67,7 @@ const projectTeamOptions = teamListOptions?.map(t => ({label: t.name,value:t.id}
 
 const partnerBpCodeList = PartnerOptionList?.map((type)=>({label:type.name,value:type.id}));
 const platformBpCodeList = PlatformOptionList?.map((type)=>({label:type.name,value:type.id}));
-useEffect(()=>{
-  console.log("yes",teamListOptions);
-},[projectProductsNestedFilterList,teamListOptions])
+
   return{
     projectChannelFilterOption:channelOptions,
     projectTypeFilterOption:typeFilterOptions,
@@ -86,6 +86,8 @@ useEffect(()=>{
     leadFilterOptions:leadFilterOptions,
     workloadsListOptions:workloadsListOption,
     projectProductsNestedFilterList:projectProductsNestedFilterList || [],
+    projectAPIProductsNestedFilterList:projectAPIProductsNestedFilterList || [],
+    projectEDIProductsNestedFilterList:projectEDIProductsNestedFilterList || [],
     projectTeamOptions,
     geoScopeListOptions,
     segmentListOptions,

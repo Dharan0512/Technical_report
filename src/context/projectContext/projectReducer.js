@@ -247,12 +247,16 @@ const projectReducer = (state, action) => {
   }
 
   if (action.type === GET_PROJECTLIST_OPTION) {
+    console.log("nestedProducts API",action.payload.nestedAPIProducts);
+    console.log("nestedProducts EDI",action.payload.nestedEDIProducts);
     return {
       ...state,
       projectFilterTypeList: action.payload.type,
       projectFilterPrioritesList: action.payload.priorities,
       projectProductsFilterList: action.payload.products,
       projectProductsNestedFilterList: action.payload.nestedProducts,
+      projectAPIProductsNestedFilterList: action.payload.nestedAPIProducts,
+      projectEDIProductsNestedFilterList: action.payload.nestedEDIProducts,
       projectStatusFilterList: action.payload.projectStatuses,
       projectFilterMilestone: action.payload.projectMilestones,
       projectFilterTags: action.payload.projectTags,
@@ -838,10 +842,11 @@ const projectReducer = (state, action) => {
     }
    }
    if(action.type === GET_PROJECT_ATTACHMENT_BEGIN){
+    const {isDelete} = action.payload;
     return{
       ...state,
-      isProjectAttachmentLoading:true,
-      projectAttachmentList: [],
+      isProjectAttachmentLoading:isDelete?false:true,
+      // projectAttachmentList: [],
     }
    }
 if(action.type === GET_PROJECT_ATTACHMENT_SUCCESS){
@@ -883,7 +888,7 @@ if(action.type === DELETE_PROJECT_ATTACHMENT_ERROR){
 if(action.type  ===  GET_PROJECT_ATTACHMENT_DOWNLOAD_BEGIN){
   return{
     ...state,
-    isProjectAttachmentDownloading: {[action.payload.key]:true},
+    // isProjectAttachmentDownloading: {[action.payload.key]:true},
 
   }
 }

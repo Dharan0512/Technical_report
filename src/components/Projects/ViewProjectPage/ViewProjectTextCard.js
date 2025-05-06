@@ -6,6 +6,7 @@ import Description from '../../Common/Description/Description';
 import { parseContacts } from '../../../utils/stringUtils/parseContacts';
 import { useProjectContext } from '../../../context/projectContext/projectContext';
 import CustomCard, { CustomCardBody, CustomCardTitle } from '../../Common/BootStrap/Card';
+import { getLeadName } from '../../Common/utils/localStorage';
 const ViewProjectTextCard = ({title,requestInformation,loader}) => {
     // const {viewOnboardingData, isOnboardingDataLoading} = useProjectContext();
     // const {contacts} = viewOnboardingData;
@@ -16,6 +17,8 @@ const ViewProjectTextCard = ({title,requestInformation,loader}) => {
           const formatTextWithBreaks = (text) => {
     return text.split("\r\n").map((line, index) => (
       <React.Fragment key={index}>
+        {getLeadName()}
+        <br/>
         {line}
         <br />
       </React.Fragment>

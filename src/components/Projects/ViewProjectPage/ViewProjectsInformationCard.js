@@ -209,7 +209,11 @@ const ViewProjectsInformationCard = ({
   const handleSubmit = ()=>{
     const getTagsValue = defaultTagValue?.map(id=>id.value).join(",")
     const getTagsLabel = defaultTagValue?.map(id=>id.label).join(",")
-    updateProjectTags(id,{userId:getUserId(),projectTags:getTagsValue},getTagsLabel)
+    if(getTagsValue === ""){
+      updateProjectTags(id,{userId:getUserId()})
+    }else{
+      updateProjectTags(id,{userId:getUserId(),projectTags:getTagsValue},getTagsLabel)
+    }
   }
 
   useEffect(()=>{
