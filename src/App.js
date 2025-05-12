@@ -292,6 +292,19 @@ const App = () => {
     
   }, [idleState]);
 
+  // TODO: remove this in the after project module release
+  useEffect(() => {
+  const userData = JSON.parse(localStorage.getItem("userDetails"));
+
+  // Check if user is logged in and roles exist
+  if (!userData || !userData?.roles || userData?.roles.length === 0) {
+    // If roles are missing, redirect to login
+    localStorage.clear(); // Optional: clear corrupted/incomplete data
+    // window.location.href = "/login"; // Or use your router's redirect method
+    navigate("/v2/login");
+  }
+}, []);
+
   return (
     <>
       <div className="page" id="page" style={{ minHeight: "100vh",height:"100vh" }}>
@@ -1122,6 +1135,7 @@ const App = () => {
                           </ProtectedRoute>
                         }
                       />
+                      {/* Partners */}
                       <Route exact path={"/v2/partners"} element={
                           <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
                             <Partners/>
