@@ -145,69 +145,6 @@ const ViewProjectReports = () => {
     }
   };
 
-  // Fetch teams from API
-  const fetchTeams = async () => {
-    setIsLoading(true);
-    try {
-      // Mock data for teams
-      const teamsData = [
-        {
-          id: 1001,
-          name: "ECOM_HO",
-          value: "1001",
-          createdAt: "2020-08-02T09:38:26",
-          updatedAt: "2020-08-02T09:38:27",
-        },
-        {
-          id: 1002,
-          name: "ECOM_HO_B2B",
-          parentId: 1001,
-          value: "1002",
-          createdAt: "2020-08-02T09:39:42",
-          updatedAt: "2020-08-02T09:39:43",
-        },
-        {
-          id: 1003,
-          name: "ECOM_HO_WEB",
-          parentId: 1001,
-          value: "1003",
-          createdAt: "2020-08-02T09:39:42",
-          updatedAt: "2020-08-02T09:39:43",
-        },
-        {
-          id: 1004,
-          name: "ECOM_HKG_B2B",
-          parentId: 1002,
-          value: "1004",
-          createdAt: "2020-08-02T09:39:42",
-          updatedAt: "2020-08-02T09:39:43",
-        },
-        {
-          id: 1005,
-          name: "ECOM_MDR_B2B",
-          parentId: 1003,
-          value: "1005",
-          createdAt: "2020-08-02T09:39:42",
-          updatedAt: "2020-08-02T09:39:43",
-        },
-        {
-          id: 1006,
-          name: "ECOM_US_B2B",
-          parentId: 1002,
-          value: "1006",
-          createdAt: "2020-08-02T09:39:42",
-          updatedAt: "2020-08-02T09:39:42",
-        },
-      ];
-
-      //   setTeamsList(teamsData);
-      //   setTeamsIdList(teamsData.map((team) => team.id));
-    } catch (error) {
-      console.error("Error fetching teams:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   // Filter products by EDI or API
   const filterProductsByType = (type) => {
@@ -228,77 +165,8 @@ const ViewProjectReports = () => {
     setFormData((prev) => ({ ...prev, Products: null }));
   };
 
-  // Handle product selection
-  const handleProductsChangeOld = (product, isSelected) => {
-    console.log("prodcut ", product);
-    let updatedSelected = [...selectedProducts];
-
-    const isParent = !!product.mainProductId || !!product.subProducts;
-    const mainProductId = product.mainProductId || product.id;
-
-    if (isSelected) {
-      // ADDING products
-      if (isParent) {
-        const parent = filteredProducts.find(
-          (p) => p.mainProductId === mainProductId
-        );
-        if (parent) {
-          // Add parent
-          if (
-            !updatedSelected.some(
-              (p) => p.mainProductId === parent.mainProductId
-            )
-          ) {
-            updatedSelected.push({
-              mainProductId: parent.mainProductId,
-              mainProductName: parent.mainProductName,
-            });
-          }
-          // Add children
-          parent.subProducts.forEach((sub) => {
-            if (!updatedSelected.some((p) => p.id === sub.id)) {
-              updatedSelected.push({
-                ...sub,
-                mainProductId: parent.mainProductId,
-              });
-            }
-          });
-        }
-      } else {
-        // It's a child product
-        if (!updatedSelected.some((p) => p.id === product.id)) {
-          updatedSelected.push(product);
-        }
-      }
-    } else {
-      // REMOVING products
-      if (isParent) {
-        // Remove parent + all its subProducts
-        updatedSelected = updatedSelected.filter(
-          (p) =>
-            p.mainProductId !== mainProductId &&
-            !(
-              p.id &&
-              filteredProducts
-                .find((d) => d.mainProductId === mainProductId)
-                ?.subProducts.some((sp) => sp.id === p.id)
-            )
-        );
-      } else {
-        // Remove only this child
-        updatedSelected = updatedSelected.filter((p) => p.id !== product.id);
-      }
-    }
-
-    setSelectedProducts(updatedSelected);
-
-    const productIds = updatedSelected.map((p) => p.id || p.mainProductId);
-    setFormData((prev) => ({ ...prev, Products: productIds }));
-  };
   const handleProductsChange = (product, isSelected) => {
     let updatedSelected = [...selectedProducts];
-    console.log("filter product",filteredProducts);
-    console.log("product",product);
 
     const isParent = !!product.subProducts;
     const mainProductId = product.mainProductId || product.id;
@@ -557,13 +425,14 @@ const ViewProjectReports = () => {
     if (hasTeams) {
       setTeamsList(teamListOptions);
       setTeamsIdList(teamListOptions.map((team) => team.id)); // Use raw list, not mapped one
+      handleAllSelect("Team", teamListOptions?.map((team)=>team.id), 2)
+      console.log("hasTeams",teamsIdList,teamListOptions);
     }
   }, [projectAPIProductsNestedFilterList,projectEDIProductsNestedFilterList,teamListOptions]);
 
   useEffect(() => {
-   if (projectEDIProductsNestedFilterList?.length && filteredProducts?.length) {
+   if (projectEDIProductsNestedFilterList?.length && filteredProducts?.length && selectedFilterType === "EDI") {
     let updatedSelected = [];
-
     projectEDIProductsNestedFilterList.forEach((product) => {
       const isParent = !!product.subProducts;
       const mainProductId = product.mainProductId || product.id;
@@ -596,7 +465,6 @@ const ViewProjectReports = () => {
         }
       }
     });
-
     setSelectedProducts(updatedSelected);
     const productIds = updatedSelected.map((p) => p.id || p.mainProductId);
     setFormData((prev) => ({ ...prev, Products: productIds }));
@@ -604,7 +472,7 @@ const ViewProjectReports = () => {
 }, [projectEDIProductsNestedFilterList, filteredProducts]);
 
 useEffect(() => {
-  if (projectAPIProductsNestedFilterList?.length && filteredProducts?.length) {
+  if (projectAPIProductsNestedFilterList?.length && filteredProducts?.length && selectedFilterType === "API") {
     let updatedSelected = [];
 
     projectAPIProductsNestedFilterList.forEach((product) => {
@@ -713,6 +581,7 @@ useEffect(() => {
                     }}
                   >
                     {filteredProducts.map((product) => (
+
                       <div key={product.mainProductId} className="product-item">
                         <Form.Check
                           type="checkbox"
@@ -751,7 +620,8 @@ useEffect(() => {
                             </div>
                           )}
                       </div>
-                    ))}
+                          )
+)}
                   </div>
                 )}
               </Col>
@@ -808,7 +678,7 @@ useEffect(() => {
 
                     return (
                       <Button
-                        variant="primary"
+                        variant={shouldShowIcon?"secondary":"primary"}
                         key={productKey}
                         className="selected-product-item m-1 p-2"
                         style={{ display: "flex", alignItems: "center" }}
@@ -820,7 +690,7 @@ useEffect(() => {
                         <span>
                           {shouldShowIcon ? (
                             <IconX
-                              color="red"
+                              color="white"
                               className="icon-highlight cursor-pointer mx-2"
                             />
                           ) : (
@@ -848,6 +718,7 @@ useEffect(() => {
                   variant="primary"
                   onClick={() => handleAllSelect("Team", teamsIdList, 2)}
                   style={{ height: "2rem" }}
+                  
                 >
                   Select-All
                 </Button>
@@ -967,510 +838,6 @@ useEffect(() => {
             )}
           </Row>
         </CustomCard>
-        {/* Activity Date range */}
-        <CustomCard>
-          <TitleHeader title={"CREATED DATE RANGE"} />
-          <CustomCardBody>
-            <Row style={{ gap: "20px", width: "30vw", marginLeft: "10px" }}>
-              <Col>
-                <label htmlFor="fromDate">FromDate</label>
-              </Col>
-              <Col>
-                <label htmlFor="toDate">ToDate</label>
-              </Col>
-            </Row>
-            <Row style={{ gap: "20px", width: "30vw", marginLeft: "10px" }}>
-              {/* customer details */}
-              <Col>
-                <Form.Control
-                  as="input"
-                  className="form-inputbox"
-                  type="date"
-                  name={"FromDate"}
-                  onClick={(e) => e.target.showPicker && e.target.showPicker()}
-                  // value={formData[field.name]}
-                  // defaultValue={
-                  //   getCurrentDate()
-                  // }
-                  onChange={(e) => handleObjChange("FromDate", e.target.value)}
-                  required
-                  max={getCurrentDate()}
-                />
-              </Col>
-              {/* partner details */}
-              <Col>
-                <Form.Control
-                  as="input"
-                  className="form-inputbox"
-                  // id={field.id}
-                  type="date"
-                  name={"ToDate"}
-                  // value={formData[field.name]}
-                  // defaultValue={
-                  //   getCurrentDate()
-                  // }
-                  onClick={(e) => e.target.showPicker && e.target.showPicker()}
-                  onChange={(e) => handleObjChange("ToDate", e.target.value)}
-                  required
-                  max={getCurrentDate()}
-                />
-              </Col>
-            </Row>
-          </CustomCardBody>
-        </CustomCard>
-        {/* Others */}
-        <CustomCard>
-          <TitleHeader title={"Others"} />
-          <CustomCardBody>
-            <Row style={{ gap: "20px", width: "30vw", marginLeft: "10px" }}>
-              <Col>
-                <label htmlFor="reportType">
-                  Report Type
-                  <span style={{ color: "red" }}>&nbsp;*</span>
-                </label>
-              </Col>
-              <Col>
-                <label htmlFor="reportScope">
-                  Report Scope
-                  <span style={{ color: "red" }}></span>
-                </label>
-              </Col>
-            </Row>
-            <Row style={{ gap: "20px", width: "30vw", marginLeft: "10px" }}>
-              <Col>
-                <Select
-                  options={reportTypeOption}
-                  components={{ DropdownIndicator: DropdownIndicatorCustoms }}
-                  placeholder="Select Type"
-                  name="reportType"
-                  isSearchable={true}
-                  isClearable={true}
-                  styles={customStyles}
-                  onChange={(newValue, { action }) =>
-                    handleObjChange("ReportType", newValue, action)
-                  }
-                  menuPlacement="top"
-                />
-              </Col>
-              <Col>
-                <Select
-                  options={reportScopeOption}
-                  components={{ DropdownIndicator: DropdownIndicatorCustoms }}
-                  placeholder="Select Scope"
-                  name="reportScope"
-                  isSearchable={true}
-                  styles={customStyles}
-                  isClearable
-                  onChange={(newValue, { action }) =>
-                    handleObjChange("ReportScope", newValue, action)
-                  }
-                  menuPlacement="top"
-                />
-              </Col>
-            </Row>
-          </CustomCardBody>
-        </CustomCard>
-        {/* Generate reports */}
-        <CustomCol>
-          {isLoading ? (
-            <div className="text-end">
-              <Button variant="danger" onClick={handleGenerateReport}>
-                <IconFileText />
-                Generate Report
-                <span className="px-2">
-                  <Spinner size="sm" animation="border" />
-                </span>
-              </Button>
-            </div>
-          ) : (
-            <div className="text-end">
-              <Button variant="danger" onClick={handleGenerateReport}>
-                <IconFileText />
-                Generate Report
-              </Button>
-            </div>
-          )}
-        </CustomCol>
-      </CustomCol>
-    </CustomRow>
-  );
-
-  return (
-    <CustomRow className="d-flex flex-row gap-2">
-      {/* left side bar */}
-
-      <CustomCol xs={12} xl={3}>
-        <CustomCard className={"h-70"}>
-          <CustomCardBody className={"h-90"}>
-            {/* Product Selection */}
-            <Row className="justify-content-between">
-              <Col>
-                <TitleHeader title={"PRODUCT"} />
-              </Col>
-              <Col className="mt-4">
-                <Form.Check
-                  inline
-                  type="radio"
-                  label="EDI"
-                  name="productFilter"
-                  id="edi-filter"
-                  checked={selectedFilterType === "EDI"}
-                  onChange={() => handleFilterTypeChange("EDI")}
-                />
-                <Form.Check
-                  inline
-                  type="radio"
-                  label="API"
-                  name="productFilter"
-                  id="api-filter"
-                  checked={selectedFilterType === "API"}
-                  onChange={() => handleFilterTypeChange("API")}
-                />
-              </Col>
-            </Row>
-
-            <Row className="mt-2">
-              <Col md={12}>
-                <Form.Control
-                  type="text"
-                  placeholder="Search"
-                  className="mb-3"
-                  onChange={handleSearch}
-                />
-
-                {false ? (
-                  <SkeletonLoading count={5} height={500} />
-                ) : (
-                  <div
-                    className="product-list"
-                    style={{
-                      height: "100vh",
-                      borderRight: "1px solid #dee2e6",
-                      //   overflowY:"scroll",
-                      borderRadius: "4px",
-                    }}
-                  >
-                    {filteredProducts.map((product) => (
-                      <div key={product.mainProductId} className="product-item">
-                        <Form.Check
-                          type="checkbox"
-                          id={`product-${product.mainProductId}`}
-                          label={product.mainProductName}
-                          onChange={(e) =>
-                            handleProductsChange(product, e.target.checked)
-                          }
-                          checked={selectedProducts.some(
-                            (p) => p.mainProductId === product.mainProductId
-                          )}
-                        />
-
-                        {product.subProducts &&
-                          product.subProducts.length > 0 && (
-                            <div className="sub-products ml-4">
-                              {product.subProducts.map((subProduct) => (
-                                <Form.Check
-                                  key={subProduct.id}
-                                  type="checkbox"
-                                  id={`subproduct-${subProduct.id}`}
-                                  label={subProduct.name}
-                                  className="ml-3"
-                                  style={{ marginLeft: "20px" }}
-                                  onChange={(e) =>
-                                    handleProductsChange(
-                                      subProduct,
-                                      e.target.checked
-                                    )
-                                  }
-                                  checked={selectedProducts.some(
-                                    (p) => p.id === subProduct.id
-                                  )}
-                                />
-                              ))}
-                            </div>
-                          )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </Col>
-            </Row>
-          </CustomCardBody>
-        </CustomCard>
-      </CustomCol>
-      {/* right side components */}
-      <CustomCol
-        xs={12}
-        xl={9}
-        className={"d-flex flex-column"}
-        // style={{ maxWidth: "78dvw", maxHeight: "90dvh" }}
-      >
-        {/* <CustomCard width={"78dvw"}> */}
-        <CustomCard className={"w-100 h-100"}>
-          <Row>
-            <Col>
-              <TitleHeader title={"SELECTED PRODUCTS"} />
-            </Col>
-          </Row>
-          <Row md={8}>
-            <div
-              className="selected-products-container"
-              style={{ padding: "15px", minHeight: "210px", width: "100%" }}
-            >
-              {selectedProducts?.length === 0 ? (
-                <div className="d-flex justify-content-center">
-                  <i className="text-secondary fs-1">Please select product</i>
-                </div>
-              ) : (
-                <div className="selected-products-list d-flex flex-wrap">
-                  {selectedProducts.map((product) => {
-                    console.log("products selected", product);
-                    const isMainProduct = !!product.mainProductName;
-                    const isSubProduct =
-                      !!product.id && !!product.mainProductId;
-                    const productKey = product.id || product.mainProductId;
-
-                    // For hover state
-                    const isHoveringMain = isHover === product.mainProductId;
-                    // const isHoveringThis = isHover === productKey;
-
-                    // Show IconX when:
-                    // - Hovering a mainProduct: show for all items with same mainProductId
-                    // - Hovering a subProduct: show only for that product
-                    const shouldShowIcon = isMainProduct
-                      ? isHover === product.mainProductId
-                      : isHover === product.id ||
-                        isHover === product.mainProductId;
-
-                    const handleRemoveClick = () => {
-                      if (isMainProduct && isHoveringMain) {
-                        handleProductsChange(
-                          { mainProductId: product.mainProductId },
-                          false
-                        );
-                        // } else if (isSubProduct && isHoveringThis) {
-                      } else {
-                        handleProductsChange(product, false);
-                      }
-                    };
-
-                    // Determine the hover key to apply on hover
-                    const hoverKey = isMainProduct
-                      ? product.mainProductId
-                      : product.id;
-
-                    return (
-                      <Button
-                        variant="primary"
-                        key={productKey}
-                        className="selected-product-item m-1 p-2"
-                        style={{ display: "flex", alignItems: "center" }}
-                        onMouseEnter={() => setIsHover(hoverKey)}
-                        onMouseLeave={() => setIsHover(null)}
-                        onClick={handleRemoveClick}
-                      >
-                        <span>{product.name || product.mainProductName}</span>
-
-                        <span>
-                          {shouldShowIcon ? (
-                            <IconX
-                              color="red"
-                              className="icon-highlight cursor-pointer mx-2"
-                            />
-                          ) : (
-                            <IconChecks className="icon-highlight mx-2 cursor-pointer" />
-                          )}
-                        </span>
-                      </Button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </Row>
-        </CustomCard>
-        {/* Team Selection */}
-        <CustomCard className={"mb-4 mt-0"}>
-          <Row>
-            <Col>
-              <TitleHeader title={"TEAM"} />
-            </Col>
-            <Col className="text-end mt-3 mx-3">
-              {isDisabledTeams ? (
-                <Button
-                  variant="primary"
-                  onClick={() => handleAllSelect("Team", teamsIdList, 2)}
-                  style={{ height: "2rem" }}
-                >
-                  Select-All
-                </Button>
-              ) : (
-                <Button
-                  variant="danger"
-                  onClick={() => handleDeSelect("Team", null, 2)}
-                  style={{ height: "2rem" }}
-                >
-                  De-Select
-                </Button>
-              )}
-            </Col>
-          </Row>
-          <CustomCardBody className={"d-flex flex-wrap gap-2"}>
-            {loaders.isProjectFilterLoading ? (
-              <SkeletonLoading
-                count={1}
-                height={50}
-                style={{ marginLeft: "10px", width: "64vw" }}
-                baseColor={"#f0f0f0"}
-                highlightColor={"#e0e0e0"}
-              />
-            ) : (
-              teamsList?.map((item, index) => (
-                <Col key={index}>
-                  <CustomSelectButton
-                    item={item}
-                    name="Teams"
-                    handleChange={handleTeamProductsChange}
-                    isDeselect={isDisabledTeams}
-                    isSelectAll={isSelectAllTeams}
-                  />
-                </Col>
-              ))
-            )}
-          </CustomCardBody>
-        </CustomCard>
-
-        {/* Partner Details */}
-        <CustomCard>
-          <Row>
-            <Col>
-              <TitleHeader title={"PARTNER DETAILS"} />
-            </Col>
-          </Row>
-
-          <Row>
-            {false ? (
-              <SkeletonLoading
-                count={1}
-                height={50}
-                style={{ marginTop: "0.6rem", marginLeft: "14px" }}
-                baseColor={"#f0f0f0"}
-                highlightColor={"#e0e0e0"}
-              />
-            ) : (
-              <CustomCardBody>
-                <Row
-                  style={{
-                    gap: "20px",
-                    width: "50vw",
-                    marginLeft: "10px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <Col>
-                    <label htmlFor="Customer">Customer</label>
-                  </Col>
-                  <Col>
-                    <label htmlFor="Customer">Platform</label>
-                  </Col>
-                  <Col>
-                    <label htmlFor="Segment">Segment</label>
-                  </Col>
-                  <Col>
-                    <label htmlFor="GeoGraphical Scope">
-                      Geographical Scope
-                    </label>
-                  </Col>
-                </Row>
-                <Row
-                  style={{
-                    gap: "20px",
-                    width: "50vw",
-                    marginLeft: "10px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <Col>
-                    <Select
-                      options={partnerListOptions}
-                      components={{
-                        DropdownIndicator: DropdownIndicatorCustoms,
-                      }}
-                      placeholder="Select Customer"
-                      name="CustomerName"
-                      isClearable={true}
-                      isSearchable={true}
-                      styles={customStyles}
-                      onChange={(newValue, { action }) =>
-                        handleObjChange("CustomerName", newValue, action)
-                      }
-                      onInputChange={(newValue, meta) =>
-                        handleInputChange(newValue, meta, "Partner")
-                      }
-                    />
-                  </Col>
-                  <Col>
-                    <Select
-                      options={partnerListOptions}
-                      components={{
-                        DropdownIndicator: DropdownIndicatorCustoms,
-                      }}
-                      placeholder="Select Platform"
-                      name="Platform"
-                      isClearable={true}
-                      isSearchable={true}
-                      styles={customStyles}
-                      onChange={(newValue, { action }) =>
-                        handleObjChange("Platform", newValue, action)
-                      }
-                      onInputChange={(newValue, meta) =>
-                        handleInputChange(newValue, meta, "Platform")
-                      }
-                    />
-                  </Col>
-                  <Col>
-                    <Select
-                      options={segmentOption}
-                      components={{
-                        DropdownIndicator: DropdownIndicatorCustoms,
-                      }}
-                      placeholder="Select Platform"
-                      name="PlatformName"
-                      isSearchable={true}
-                      isClearable={true}
-                      styles={customStyles}
-                      onChange={(newValue, { action }) =>
-                        // handleObjChange("PlatformName",newValue, action)
-                        handleObjChange("Segment", newValue, action)
-                      }
-                      onInputChange={(newValue, meta) =>
-                        handleInputChange(newValue, meta, "Platform")
-                      }
-                    />
-                  </Col>
-                  <Col>
-                    <Select
-                      options={geoScopeOption}
-                      components={{
-                        DropdownIndicator: DropdownIndicatorCustoms,
-                      }}
-                      placeholder="Select Scope"
-                      name="GeographicalScope"
-                      isSearchable={true}
-                      styles={customStyles}
-                      isClearable
-                      onChange={(newValue, { action }) =>
-                        handleObjChange("GeoScope", newValue, action)
-                      }
-                    />
-                  </Col>
-                </Row>
-              </CustomCardBody>
-            )}
-          </Row>
-        </CustomCard>
-
         {/* Activity Date range */}
         <CustomCard>
           <TitleHeader title={"CREATED DATE RANGE"} />

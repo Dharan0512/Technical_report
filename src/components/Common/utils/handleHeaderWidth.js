@@ -439,7 +439,7 @@ export function handleHeaderWidth(data, tableType) {
         case "UPDATED AT":
           return { minWidth: "100px", width: "40px", maxWidth: "200px" };
         case "VIEW":
-          return { minWidth: "40px", maxWidth: "60px",width:"4%" };
+          return { minWidth: "40px", width: "10px",maxWidth: "2%" };
         default:
           return { minWidth: "40px", maxWidth: "60px",width:"60px" };
       }

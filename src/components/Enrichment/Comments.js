@@ -106,7 +106,7 @@ const Comments = ({
           commentType: "GEN",
           comment: editorContent,
           action: actionString || "",
-          effectivateDate: effectiveDateValue,
+          effectiveDate: effectiveDateValue,
           userId: getUserId() 
         })
       }else{
@@ -299,7 +299,7 @@ const Comments = ({
                             color={updateColor}
                             avatar={updatedAvator}
                             name={item.createdBy}
-                            dates={item.effectivateDate}
+                            dates={item.effectiveDate}
                             desc={item.comment}
                             type={item.type}
                             isOnboardingComponent={isOnBoardingComponent}
@@ -324,7 +324,7 @@ const Comments = ({
                             color={updateColor}
                             avatar={updatedAvator}
                             name={item.createdBy}
-                            dates={item.effectivateDate}
+                            dates={item.effectiveDate}
                             desc={item.comment}
                             type={item.type}
                           />
@@ -346,7 +346,7 @@ const Comments = ({
                             color={updateColor}
                             avatar={updatedAvator}
                             name={item.createdBy}
-                            dates={item.effectivateDate}
+                            dates={item.effectiveDate}
                             desc={item.comment}
                             type={item.type}
                             isOnboardingComponent={isOnBoardingComponent}

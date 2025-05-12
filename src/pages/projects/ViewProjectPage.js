@@ -19,7 +19,7 @@ import { getLeadName, getUserId } from '../../components/Common/utils/localStora
 import ProjectUtilts from '../../components/Projects/InformationCard/ProjectUtilts'
 const defaultFieldMappings = [
     { key: "projectId", label: "Project Id", type: "text" },
-    { key: "title", label: "CRM Id", type: "text" },
+    { key: "sourceId", label: "CRM Id", type: "text" },
     {
       key: "projectType",
       label: "Project Type",
@@ -74,7 +74,7 @@ const defaultPartnerFieldMappings = [
 ]
 const ViewProjectPage = () => {
 const {id} = useParams()
-  const { viewProjectsDetailsLoading, viewProjectsDetails,getViewProjectDetailsById,updateProjectHighLights,updateProjectAttentionPoints,projectMilestoneDetails,isProjectMilestoneLoading,isProjectAttentionLoading,isProjectHighlighLoading,getViewProjectMilestoneDetailsById,updateViewProjectMilestone,updateViewProjectSkipMilestone,isProjectMilestoneProcessLoading,isProjectSkipMilestoneLoading,projectAttachmentList,isProjectAttachmentLoading,getProjectsAttachment,displayProjectComments,projectListFilterOption,isProjectBlockLoading ,isProjectUnBlockLoading ,isProjectCancelLoading} = useProjectContext();
+  const { viewProjectsDetailsLoading, viewProjectsDetails,getViewProjectDetailsById,updateProjectHighLights,updateProjectAttentionPoints,projectMilestoneDetails,isProjectMilestoneLoading,isProjectAttentionLoading,isProjectHighlighLoading,getViewProjectMilestoneDetailsById,updateViewProjectMilestone,updateViewProjectSkipMilestone,isProjectMilestoneProcessLoading,isProjectSkipMilestoneLoading,projectAttachmentList,isProjectAttachmentLoading,getProjectsAttachment,displayProjectComments,projectListFilterOption,isProjectBlockLoading ,isProjectUnBlockLoading ,isProjectCancelLoading,newProjectRequestId} = useProjectContext();
 
 
   const {requestInformation,partnerInformation,dates,weather,highlights,attentionPoints,description,contacts,team,tags=""} = viewProjectsDetails || {};
@@ -100,17 +100,19 @@ const {id} = useParams()
     displayProjectComments(id)
     // used in edit page, switch milestone
     projectListFilterOption()
-  },[])
+  },[newProjectRequestId])
 
-  useEffect(()=>{
-
-  },[projectMilestoneDetails])
+  // useEffect(()=>{
+  //   console.log("weather",weather);
+  // },[projectMilestoneDetails,weather])
   return (
     <>
     <Container fluid className='dashboard-container'>
       <div className='d-flex'>
         <div className='col-12'>
-          <ViewProjectTitle id={requestInformation?.projectId} title={requestInformation?.title} loader={isProjectBlockLoading || isProjectUnBlockLoading || isProjectCancelLoading} product={requestInformation?.product?.value || null} flag={requestInformation?.region || null} requestInformation={requestInformation} partnerInformation={partnerInformation}/>
+          <ViewProjectTitle id={requestInformation?.projectId} title={requestInformation?.title} loader={isProjectBlockLoading || isProjectUnBlockLoading || isProjectCancelLoading} product={requestInformation?.product?.value || null} flag={requestInformation?.region || null} requestInformation={requestInformation} partnerInformation={partnerInformation}
+          milestoneInformation={projectMilestoneDetails}
+          />
         </div>
         <div className='col-12' >
           <Comments isProjectModuleComponent={true}/>
@@ -165,7 +167,9 @@ const {id} = useParams()
             <CustomStatusCard statusTitle={{id:"Delayed",value:"Delayed"}}/>
           )}
           <ProjectUtilts/>
+          <div className='mt-3'>
           <AttachmentFeature loader={isProjectAttachmentLoading} attachedFiles={projectAttachmentList} apiURL={getProjectsAttachment}/>
+          </div>
            <ViewProjectTextCard
             title={"CONTACTS"}
             loader={viewProjectsDetailsLoading}

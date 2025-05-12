@@ -45,21 +45,16 @@ export const CustomSelectButton = ({item, handleChange, name, isDeselect, isSele
 
   return (
         <Wrapper>
-        <Button size='lg' 
+        <Button 
+        size='lg' 
          variant={handleVariant()} 
-         style={{ display: "flex", width: '156px',justifyContent:"space-between", alignItems: "center"}} 
+         style={{ display: "flex", width: '176px',justifyContent:"space-between", alignItems: "center"}} 
          type='checkbox'
          onClick={handleClick}
          id={item?.id}
          name={item?.productId}
          >
           <small>
-          {/* 
-            <span title={item?.name}>
-              {truncateText(item?.name, 15)} 
-            </span>
-          </small>
-            <small> */}
           <TooltipWrapper>
             <span>{truncateText(item?.name, 15)}</span>
             <Tooltip>{item?.name}</Tooltip>
@@ -68,9 +63,9 @@ export const CustomSelectButton = ({item, handleChange, name, isDeselect, isSele
           <span>
               {
                 !clicked ?
-                <IconChecks size={14}/>
+                <IconChecks size={22}/>
                 :
-                <IconX size={14} />
+                <IconX size={22} />
               }
            </span>
         </Button>

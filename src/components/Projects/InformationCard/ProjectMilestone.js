@@ -10,10 +10,11 @@ import {
   IconHourglass,
 } from "@tabler/icons-react";
 import { Button, Spinner } from "react-bootstrap";
-import CustomCard, { CustomCardTitle } from "../../Common/BootStrap/Card";
+import CustomCard, { CustomCardBody, CustomCardTitle } from "../../Common/BootStrap/Card";
 import SkeletonLoading from "../../Common/SkeletonLoading";
 import { toast } from "react-toastify";
 import { getCurrentDate } from "../../../utils/formatedDates";
+import { useProjectContext } from "../../../context/projectContext/projectContext";
 
 const notifyError = (message) => {
   toast.error(message, { theme: "colored", autoClose: 2000 });
@@ -31,6 +32,8 @@ export default function ProjectMilestone({
   isAPINewDeploymentProject= false,
 }) {
   const [localMilestones, setLocalMilestones] = useState([]);
+  const {viewProjectsDetails} = useProjectContext();
+  const {requestInformation} = viewProjectsDetails;
 
   // Map API data to component format
   useEffect(() => {
@@ -234,21 +237,16 @@ export default function ProjectMilestone({
           <h3 className="titles text-uppercase fw-bold">{"MILESTONE"}</h3>
         </div>
       </CustomCardTitle>
-      {/* <div className="border-bottom border-secondary-subtle p-3">
-  <h2 className="text-uppercase fw-bold text-dark fs-6 position-relative ps-3 mb-0">
-    <span className="position-absolute start-0 top-50 translate-middle-y bg-danger" style={{ width: '4px', height: '20px' }}></span>
-    MILESTONE
-  </h2>
-</div> */}
 
+<CustomCardBody className={"p-2 pb-2"}>
       <div>
         {loader ? (
           <>
             <SkeletonLoading
               count={1}
-              height={400}
+              height={320}
               width={"99%"}
-              style={{ marginTop: "0.6rem", margin: "0.2rem" }}
+              style={{ marginTop: "0.6rem", margin: "0.2rem",padding:"20px" }}
               baseColor={"#f0f0f0"}
               highlightColor={"#e0e0e0"}
             />
@@ -263,118 +261,113 @@ export default function ProjectMilestone({
               milestone.start === "Y";
             return (
               <div
-                key={milestone.id}
-                className={`d-flex justify-content-between align-items-center px-3 py-2 mx-3 border-bottom ${
-                  status.bgColor
-                } ${isActive ? "bg-light" : ""} mt-1`}
-                style={{ borderLeft: `4px solid ${status.bgColor}` }}
-              >
-                <div>
-                  <div className="fw-semibold medium text-dark">
-                    {milestone.name}
-                  </div>
-                  {/* define show dates */}
-                  {
-                  (milestone.completed !== "Y" && milestone.isSkipped !== "N") || (milestone.isSkipped !== "Y" &&milestone.completed !== "Y") ? (
-                    // ( milestone.completed === "N" ||  milestone.isSkipped === "N") ? (
-                    (milestone.inprogress === "Y" ? (
-                    <div className="d-flex align-items-center text-muted mt-1">
-                        <IconCalendar size={18} className="me-1" />
-                        {formatDate(milestone.effectivedate)}
-                      </div>
-                    ): (
-                       <div className="mt-1">
-                      <input
-                        type="date"
-                        className="form-control form-control-sm w-auto"
-                        value={milestone.effectivedate || ""}
-                        onChange={(e) =>
-                          handleDateChange(milestone.id, e.target.value)
-                        }
-                        max={getCurrentDate()}
-                        onFocus={(e) => e.target.showPicker && e.target.showPicker()}
-                        disabled={isAPINewDeploymentProject}
-                      />
-                    </div>
-                    ))
-                  ) : milestone.effectivedate ? (
-                    <div className="d-flex align-items-center text-muted mt-1">
-                      <IconCalendar size={18} className="me-1" />
-                      {formatDate(milestone.effectivedate)}
-                    </div>
-                  ) : null}
-                </div>
+  key={milestone.id}
+  className={`d-flex justify-content-between align-items-center px-3 py-2 mx-3 border-bottom ${status.bgColor} ${isActive ? "bg-light" : ""} mt-1`}
+  style={{ borderLeft: `4px solid ${status.bgColor}`, minHeight: "50px" }} // Ensures row height consistency
+>
+  {/* Milestone Name */}
+  <div style={{ minWidth: "180px", maxWidth: "220px" }} className="fw-semibold text-dark text-truncate">
+    {milestone.name}
+  </div>
 
-                <div className="d-flex align-items-center justify-content-evenly gap-5">
-                  {milestone?.canSkip === "Y" &&
-                    milestone.isSkipped === "N" &&
-                    previousMilestone?.inprogress === "Y" && (
-                      <div>
-                        <Button
-                          size="lg"
-                          variant="primary"
-                          className="d-flex align-items-center px-2 py-1 rounded"
-                          onClick={(e) =>
-                            handleMilestoneClick(e, milestone, true)
-                          }
-                          disabled={isAPINewDeploymentProject}
-                        >
-                          {skipLoader[milestone?.id] && (
-                            <Spinner
-                              animation="border"
-                              size="sm"
-                              role="status"
-                              className="me-1"
-                            />
-                          )}{" "}
-                          SKIP
-                        </Button>
-                      </div>
-                    )}
-                  {milestone.completed === "Y" ||  
-                  milestone.isSkipped === "Y" ? (
-                    <div className="d-inline-flex align-items-center px-2 py-1 bg-success text-white rounded large">
-                      <IconCheck size={12} className="me-1" />
-                      Completed
-                    </div>
-                  ) : milestone.inprogress === "Y" ? (
-                    <div className="d-inline-flex align-items-center px-2 py-1 bg-primary text-white rounded large">
-                      <IconHourglass size={12} className="me-1" />
-                      In Progress 
-                    </div>
-                  ) : (
-                    <Button
-                      size="xl"
-                      variant={status.variant}
-                      className={`d-flex align-items-center px-2 py-1 rounded ${status.btnClass} large`}
-                      disabled={
-                        isAPINewDeploymentProject ||
-                        ((previousMilestone?.completed !== "Y" ||
-                          previousMilestone?.inprogress !== "Y") &&
-                        milestone.start === "N")
-                      }
-                      onClick={(e) => handleMilestoneClick(e, milestone)}
-                      name={status?.text}
-                    >
-                      {processLoader[milestone?.id] ? (
-                        <Spinner
-                          animation="border"
-                          size="sm"
-                          role="status"
-                          className="me-1"
-                        />
-                      ) : (
-                        status.icon
-                      )}
-                      <span className="ms-1 large">{status.text}</span>
-                    </Button>
-                  )}
-                </div>
-              </div>
+  {/* Date Section */}
+  <div style={{ minWidth: "160px",marginLeft:"19rem" }} className="d-flex align-items-center justify-content-center">
+    {(milestone.completed !== "Y" && milestone.isSkipped !== "N") ||
+    (milestone.isSkipped !== "Y" && milestone.completed !== "Y") ? (
+      milestone.inprogress === "Y" ? (
+        <div className="d-flex align-items-center text-muted">
+          <IconCalendar size={20} className="me-1" />
+          <span>{formatDate(milestone.effectivedate)}</span>
+        </div>
+      ) : (
+        <input
+          type="date"
+          className="form-control form-control-sm"
+          value={milestone.effectivedate || ""}
+          onChange={(e) => handleDateChange(milestone.id, e.target.value)}
+          max={getCurrentDate()}
+          onFocus={(e) => e.target.showPicker && e.target.showPicker()}
+          // 10-new 20-tobestarted 30-inprogress
+          disabled={isAPINewDeploymentProject 
+            || !["10","20","30","In-Progress"].includes(requestInformation?.status.id)
+          }
+        />
+      )
+    ) : milestone.effectivedate ? (
+      <div className="d-flex align-items-center text-muted">
+        <IconCalendar size={18} className="me-1" />
+        {formatDate(milestone.effectivedate)}
+      </div>
+    ) : null}
+  </div>
+
+  {/* Skip Button */}
+  <div style={{ minWidth: "90px" }} className="d-flex justify-content-center">
+    {milestone?.canSkip === "Y" &&
+      milestone.isSkipped === "N" &&
+      previousMilestone?.inprogress === "Y" && milestone?.completed === "N" && (
+        <Button
+          size="lg"
+          variant="primary"
+          className="px-2 py-1 rounded"
+          onClick={(e) => handleMilestoneClick(e, milestone, true)}
+           // 10-new 20-tobestarted 30-inprogress
+          disabled={isAPINewDeploymentProject || !["10","20","30","In-Progress"].includes(requestInformation?.status.id)}
+        >
+          {skipLoader[milestone?.id] ? (
+            <Spinner animation="border" size="sm" role="status" className="me-1" />
+          ): (
+            <IconClock size={18} color={"orange"}/>
+          )}
+          &nbsp;
+          SKIP
+        </Button>
+      )}
+  </div>
+
+  {/* Status Button */}
+  <div style={{ minWidth: "140px" }} className="d-flex justify-content-end">
+    {milestone.completed === "Y" || milestone.isSkipped === "Y" ? (
+      <div className="d-inline-flex align-items-center px-2 py-2 bg-success text-white rounded">
+        <IconCheck size={12} className="me-1" />
+        Completed
+      </div>
+    ) : milestone.inprogress === "Y" ? (
+      <div className="d-inline-flex align-items-center px-2 py-2 bg-primary text-white rounded">
+        <IconHourglass size={12} className="me-1" />
+        In Progress
+      </div>
+    ) : (
+      <Button
+        size="xl"
+        variant={status.variant}
+        className={`d-flex align-items-center px-2 rounded ${status.btnClass}`}
+        disabled={
+          isAPINewDeploymentProject ||
+          ((previousMilestone?.completed !== "Y" ||
+            previousMilestone?.inprogress !== "Y") &&
+            milestone.start === "N")
+            //  10-new 20-tobestarted 30-inprogress
+          || !["10","20","30","In-Progress"].includes(requestInformation?.status.id)
+        }
+        onClick={(e) => handleMilestoneClick(e, milestone)}
+      >
+        {processLoader[milestone?.id] ? (
+          <Spinner animation="border" size="sm" role="status" className="me-1" />
+        ) : (
+          status.icon
+        )}
+        <span className="ms-1">{status.text}</span>
+      </Button>
+    )}
+  </div>
+</div>
+
             );
           })
         )}
       </div>
+</CustomCardBody>
     </CustomCard>
   );
 }

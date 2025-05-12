@@ -28,7 +28,11 @@ const ViewProjectTitle = ({
   loader,
   requestInformation,
   partnerInformation,
+  milestoneInformation,
 }) => {
+
+  const hasEDIGoLive = milestoneInformation[milestoneInformation?.length -2]?.inprogress === "Y"
+  const isEDIProject = requestInformation?.channel?.id === "EDI"
   const [showModal, setShowModal] = React.useState(false);
   const [duplicateForm, setDuplicateForm] = React.useState(false);
   const projectId = id?.split(" - ")[1];
@@ -388,7 +392,7 @@ const ViewProjectTitle = ({
     }
     const code = getFlagCode(flag);
     if (!code) {
-      return <h6>{flag}</h6>;
+      return <span>{flag}</span>;
     } else {
       return (
         <>
@@ -490,16 +494,19 @@ const ViewProjectTitle = ({
             />
         ) : ( */}
         <CustomCardBody>
-          <div className="d-flex justify-content-between align-items-center mt-1">
-            <div className="d-flex align-items-center">
+          <div className="d-flex justify-content-between align-items-center mt-1 flex-wrap">
+            <div className="d-flex align-items-center flex-grow-1 flex-wrap">
               <div className="project-icon me-2">
                 <IconDeviceImacCode color="#BD0000" size={40} />
               </div>
-              <h1 className="mb-0 text-navy">
+              <h1 className="mb-0 text-navy"  style={{ minWidth: 0 }}>
+                <span className="text-break">
+
                 {id} / {product} / {partnerInformation?.partner} - &nbsp;
                 {/* <div className="d-flex align-items-center"> */}
                 {handleFlag(flag)}
                 {/* </div> */}
+                </span>
               </h1>
             </div>
             <div
@@ -520,7 +527,7 @@ const ViewProjectTitle = ({
                   isDisabled={!hasProjectFullAccess}
                 />
               ) : requestInformation?.status?.value === "Cancelled" ||
-                requestInformation?.status?.value === "Completed" ? (
+                requestInformation?.status?.value === "Completed" || hasEDIGoLive ? (
                 <RequestController
                   type={"onHold"}
                   onChange={() =>
@@ -547,12 +554,12 @@ const ViewProjectTitle = ({
                   isDisabled={
                     !hasProjectFullAccess ||
                     requestInformation?.status?.value === "Cancelled" ||
-                    requestInformation?.status?.value === "Completed"
+                    requestInformation?.status?.value === "Completed" || hasEDIGoLive
                   }
                 />
               )}
               {requestInformation?.status === "Cancelled" ||
-              requestInformation?.status === "Completed" ? (
+              requestInformation?.status === "Completed" || hasEDIGoLive ? (
                 <RequestController
                   type={"cancel"}
                   onChange={() =>

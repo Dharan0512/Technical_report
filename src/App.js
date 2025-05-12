@@ -576,7 +576,7 @@ const App = () => {
                     as={Link}
                     // to={`https://${currentDomain}/projects`}
                     to={"/v2/projects"}
-                    target="_top"
+                    // target="_top"
                     >
                     Manage Projects 
                 </NavDropdown.Item>
@@ -586,7 +586,7 @@ const App = () => {
                     as={Link}
                     // to={`https://${currentDomain}/projects/create`}
                     to={`/v2/projects/show/new`}
-                    target="_top"
+                    // target="_top"
                   >
                     New Projects 
                   </NavDropdown.Item>
@@ -604,7 +604,7 @@ const App = () => {
                    as={Link}
                   //  to={`https://${currentDomain}/projects/reports`}
                    to={`/v2/projects/reports`}
-                   target="_top"
+                  //  target="_top"
                    >
                     Reports
                   </NavDropdown.Item>
@@ -614,7 +614,7 @@ const App = () => {
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/tags`}
-                    target="_top"
+                    // target="_top"
                   >
                     Tags
                   </NavDropdown.Item>
@@ -623,7 +623,7 @@ const App = () => {
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/productsetups`}
-                    target="_top"
+                    // target="_top"
                   >
                     Product Setup
                   </NavDropdown.Item>
@@ -632,7 +632,7 @@ const App = () => {
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/milestonesetups`}
-                    target="_top"
+                    // target="_top"
                   >
                     Milestone Setup
                   </NavDropdown.Item>
@@ -644,24 +644,6 @@ const App = () => {
 
                 {/* Partners modules */}
 
-                {/* {
-                hasPermission([
-                  "SUPER-USER",
-                  "PROJECTS_READONLY",
-                  "PROJECTS_FULLACCESS",
-                  ]) && (
-                    <Nav.Link
-                    as={Link}
-                    active={window.location.pathname === "/partners" ? true : false}
-                    to="https://niya.cma-cgm.com/projects/partners"
-                  target="_blank"
-                  // onClick={() => navigate('/login')}
-                  >
-                  <IconUsersGroup />
-                  <span>Partners</span>
-                  </Nav.Link>
-                  )
-                  } */}
                 {
                   hasPermission([
                     "SUPER-USER",
@@ -734,7 +716,7 @@ const App = () => {
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/partners/reports`}
-                    target="_top"
+                    // target="_top"
                   >
                     Reports 
                   </NavDropdown.Item>
@@ -780,7 +762,7 @@ const App = () => {
                     className={
                       location.pathname === "/v2/b2b-onboarding" ? "active" : ""
                     }
-                    target="_top"
+                    // target="_top"
                     // to={`https://${currentDomain}/b2b-onboarding`}
                   >
                     Manage Onboarding
@@ -793,8 +775,7 @@ const App = () => {
                     className={
                       location.pathname === "/v2/b2b-onboarding/show/new" ? "active" : ""
                     }
-                    target="_top"
-                    // to={`https://${currentDomain}/b2b-onboarding/create`}
+                    // target="_top"
                   >
                     New Onboarding
                   </NavDropdown.Item>
@@ -806,7 +787,7 @@ const App = () => {
                     className={
                       location.pathname === "/v2/b2b-onboarding/reports" ? "active" : ""
                     }
-                    target="_top"
+                    // target="_top"
                   >
                     Onboarding Reports
                   </NavDropdown.Item>

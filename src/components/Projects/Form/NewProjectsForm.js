@@ -44,6 +44,7 @@ const FormField = ({
   isMulti,
   isMenuPlacement = "bottom",
   todayMaxDate = false,
+  isPartnerNotExist=false
 }) => {
   const handleChange = (e) => {
     // const val = e.target?.value !== undefined ? e.target.value : e;
@@ -113,6 +114,7 @@ const FormField = ({
         ? "#90b5e2"
         : provided.borderColor,
       borderWeight: "1px",
+      borderWidth: "1px",
       borderStyle: className?.includes("is-invalid") ? "none" : "solid",
       boxShadow: className?.includes("is-invalid")
         ? "0 0 0 1px #d63939"
@@ -176,6 +178,7 @@ const FormField = ({
               `basic-single ${error ? "is-invalid" : ""}`
             )}
             required={required}
+            isPartnerNotExist={isPartnerNotExist}
           />
         </span>
         {renderError()}
@@ -424,6 +427,7 @@ const StepOne = ({ formData, handleInputChange,handleSearchInputChange, errors }
             required
             name="partnerId"
             isMulti={false}
+            isPartnerNotExist={true}
             searchInput={true}
           />
         </Col>
@@ -938,11 +942,12 @@ const ProjectModal = ({ show, handleClose, onSubmit,loader }) => {
         formData.estimatedStartDate &&
         formData.estimatedEndDate &&
         new Date(formData.estimatedStartDate) >
-          new Date(formData.estimatedEndDate)
+          new Date(formData.estimatedEndDate) && new Date(formData.requestedDate) > new Date(formData.estimatedEndDate)  
+          && new Date(formData.validatedDate) > new Date(formData.estimatedEndDate)
       ) {
-        newErrors.estimatedEndDate =
-          "Estimated End Date must be after Estimated Start Date";
         isValid = false;
+        newErrors.estimatedEndDate =
+          "Estimated End Date must be after Estimated Start Date, Requested Start Date and Validated Date";
       }
 
 
@@ -1121,12 +1126,12 @@ const NewProjectsForm = ({ showModal, setShowModal, onSubmit }) => {
 
   const handleClose = () => {
     setShowModal(false);
-    // navigate(`/v2/projects/show/${newProjectRequestId}`);
   };
 
   useEffect(()=>{
     if(setColor === "green"){
       handleClose();
+      navigate(`/v2/projects/show/${newProjectRequestId}`);
       notifySuccess("Project created successfully!");
 
     }else if(setColor === "red"){

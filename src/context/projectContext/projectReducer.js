@@ -521,6 +521,7 @@ const projectReducer = (state, action) => {
     };
   }
   if (action.type === CREATE_NEW_PROJECTS_REQUEST_SUCCESS) {
+    console.log("response data",action.payload.data);
     return {
       ...state,
       newProjectRequestId: action.payload.data.requestId,
@@ -618,9 +619,9 @@ const projectReducer = (state, action) => {
   if (action.type === UPDATE_PROJECT_HIGHLIGHTS_ERROR) {
     return {
       ...state,
-      projectHightLightMsg: action.payload.errorMsg,
+      // projectHightLightMsg: action.payload.errorMsg,
       isProjectHighlighLoading: false,
-      setColor: "red",
+      // setColor: "red",
     };
   }
 
@@ -646,7 +647,7 @@ const projectReducer = (state, action) => {
     return {
       ...state,
       isProjectAttentionLoading: false,
-      setColor: "red",
+      // setColor: "red",
     };
   }
   if (action.type === DISPLAY_PROJECT_MILESTONE_DETAILS_BEGIN) {
@@ -694,11 +695,13 @@ const projectReducer = (state, action) => {
   }
   if (action.type === UPDATE_PROJECT_MILESTONE_SUCCESS) {
     const { highlight, message, status } = action.payload.data;
+    const innerHtmlHightlight = highlight.replace(/\r\n/g, "<br/>")
+    console.log("hightlights",highlight,innerHtmlHightlight);
     return {
       ...state,
       viewProjectsDetails: {
         ...(state.viewProjectsDetails || {}),
-        highlights: `${state.viewProjectsDetails?.highlights || ""} \n${highlight}`,
+        highlights: `${state.viewProjectsDetails?.highlights || ""} <br/>${innerHtmlHightlight}`,
         requestInformation: {
           ...(state.viewProjectsDetails?.requestInformation || {}),
           status: {id:status,value:status},
@@ -888,7 +891,7 @@ if(action.type === DELETE_PROJECT_ATTACHMENT_ERROR){
 if(action.type  ===  GET_PROJECT_ATTACHMENT_DOWNLOAD_BEGIN){
   return{
     ...state,
-    // isProjectAttachmentDownloading: {[action.payload.key]:true},
+    isProjectAttachmentDownloading: {[action.payload.key]:true},
 
   }
 }

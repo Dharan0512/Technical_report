@@ -181,7 +181,12 @@ const ProjectUtilts = () => {
       {/*  Menu */}
   {requestInformation?.channel?.id === "EDI" && (
     <>
-      <div className="p-3 mb-2 rounded shadow-sm bg-white border d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("weather")}>
+      <div className="p-3 mb-2 rounded-3 bg-white border d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("weather")}
+        style={{
+    boxShadow: "0 6px 12px rgba(0, 0, 0, 0.15)" // More depth at the bottom
+  }}
+        >
+          
         <IconCloudFilled className="me-2" size={22} color="#0a3d62" />
         <span>Change Weather</span>
       </div>
@@ -191,8 +196,12 @@ const ProjectUtilts = () => {
 
   {(requestInformation?.status?.id === "30" && requestInformation?.delayed === "N") && (
     <>
-      <div className="p-3 mb-2 rounded shadow-sm bg-white border d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("delay")}>
-        <IconClockFilled className="me-2" size={22} color="#0a3d62" />
+      <div className="p-3 mb-2 rounded shadow-sm bg-white border d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("delay")}
+        style={{
+    boxShadow: "0 6px 12px rgba(0, 0, 0, 0.15)" // More depth at the bottom
+  }}
+        >
+        <IconClockFilled className="me-2" size={22} color="orange" />
         <span>Mark as Delayed</span>
       </div>
     </>
@@ -200,8 +209,12 @@ const ProjectUtilts = () => {
 
   {requestInformation?.delayed === "Y" && (
     <>
-      <div className="p-3 mb-2 rounded shadow-sm border bg-white d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("removedelay")}>
-        <IconX className="me-2" size={22} color="#0a3d62" />
+      <div className="p-3 mb-2 rounded shadow-sm border bg-white d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("removedelay")}
+        style={{
+    boxShadow: "0 6px 12px rgba(0, 0, 0, 0.15)" // More depth at the bottom
+  }}
+        >
+        <IconX className="me-2" size={22} color="red" />
         <span>Remove Delayed Flag</span>
       </div>
       {/* <hr className="my-1" /> */}
@@ -210,7 +223,11 @@ const ProjectUtilts = () => {
 
 {(requestInformation?.status?.value !== "Completed") && (
 
-  <div className="p-3 mb-2 rounded shadow-sm border bg-white d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("milestone")}>
+  <div className="p-3 mb-2 rounded-3 shadow-sm border bg-white d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("milestone")}
+    style={{
+    boxShadow: "0 6px 12px rgba(0, 0, 0, 0.15)" // More depth at the bottom
+  }}
+  >
     <IconSwitchHorizontal className="me-2" size={22} color="#0a3d62" />
     <span>Switch Milestone</span>
   </div>

@@ -1072,7 +1072,7 @@ const AttachmentFeatureOld = ({loader, attachedFiles, apiURL}) => {
 };
 
 const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
-  const {deleteProjectsAttachment, projectAttachmentList, isProjectAttachmentDeleteLoading, getAttachmentDownload, isProjectAttachmentDownloading} = useProjectContext();
+  const {deleteProjectsAttachment, isProjectAttachmentDeleteLoading, getAttachmentDownload, isProjectAttachmentDownloading} = useProjectContext();
   const [attachments, setAttachments] = useState([]);
   const {id} = useParams();
   const [uploadedFiles, setUploadedFiles] = useState([]);
@@ -1153,11 +1153,26 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
 
   // Format file name to truncate if too long
   const formatFileName = (name) => {
-    if (name?.length > 25) {
-      return name.substring(0, 10) + '...';
-    }
-    return name;
-  };
+  if (!name) return "";
+
+  const width = window.innerWidth;
+
+  let maxLength;
+  if (width >= 1200) {
+    maxLength = 18; // For desktops
+  } else if (width >= 768) {
+    maxLength = 15; // For tablets
+  } else {
+    maxLength = 10; // For mobile devices
+  }
+
+  if (name.length > maxLength) {
+    return name.substring(0, maxLength) + '...';
+  }
+
+  return name;
+};
+
 
   // Handle file drop
   const handleDrop = useCallback((e) => {
@@ -1403,7 +1418,7 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
   };
 
   return (
-    <CustomCard>
+    <CustomCard className={"mt-2"}>
       <CustomCardTitle className="d-flex justify-content-start">
         <h3 className="titles">ATTACHMENT</h3>
       </CustomCardTitle>
@@ -1509,12 +1524,12 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
                   
                   {/* Progress bar */}
                   {uploadProgress[file.id] !== undefined && (
-                    <div className="d-flex align-items-center flex-grow-1">
-                      <ProgressBar 
-                        now={uploadProgress[file.id]} 
-                        label={`${uploadProgress[file.id]}%`} 
-                        className="w-100"
-                        animated="border"
+                    <div className="d-flex align-items-center">
+                      <Spinner
+                        animation="border"
+                        className="me-2"
+                        style={{ width: '1rem', height: '1rem' }}
+                        size="sm"
                       />
                     </div>
                   )}

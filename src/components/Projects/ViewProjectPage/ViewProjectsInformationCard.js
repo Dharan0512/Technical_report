@@ -270,7 +270,9 @@ const ViewProjectsInformationCard = ({
             {isHover  &&
               // (hasProjectFullAccess && requestInformation?.status !== "Completed" || !isOnboardingDataLoading ? (
               (hasProjectFullAccess && 
-              requestInformation?.status?.value !== "Completed" ? (
+              // requestInformation?.status?.value !== "Completed" && 
+              ["10","20","30","In-Progress","To be Started","New"].includes(requestInformation?.status?.id) ?
+               (
                 <IconEdit onClick={handleEditForm} className={"icon-eye"} />
               ) : (
                 <IconEdit className="icon-eye-disabled" />

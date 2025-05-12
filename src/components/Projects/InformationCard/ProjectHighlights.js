@@ -20,13 +20,10 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
   const [isEmpty, setIsEmpty] = useState({});
   // Function to handle the API call for saving content
   const saveContent = () => {
-    console.log("contents",content[type]);
-    console.log("highlights",highlights);
     // Your API call to save the content
     const isHighLightContentEqual = _.isEqual(highlights, content["highlights"]);
     const isAttentionPointsContentEqual = _.isEqual(attentionPoints,content["attentionPoints"]);
     if(type === "highlights"&&types.current){
-        console.log("highlights",isHighLightContentEqual);
         if(!isHighLightContentEqual){
             updateProjectHighLights({[type]:content["highlights"],requestId:reqId})
         }
@@ -67,9 +64,10 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
     setIsEmpty({[type]:value?.length > 0});
   };
 
-  useEffect(()=>{
-    setContent({[type]:comment});
-  },[comment])
+  useEffect(() => {
+  const cleanedComment = comment?.replace(/<br\s*\/?>/, ""); // only removes the first <br> or <br/>
+  setContent({ [type]: cleanedComment });
+}, [comment]);
 
   return (
     <CustomCard
@@ -94,7 +92,7 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
             )}
           </div>
         </CustomCardTitle>
-        <CustomCardBody className={"m-0 flex-grow-1 d-flex flex-column"}>
+        <CustomCardBody className={"m-0 pt-0 flex-grow-1 d-flex flex-column"}>
           <QuillEditor style={{ maxHeight: '14vh', overflow: 'auto', border: '1px solid #ccc', borderRadius: '4px' }}>
             <ReactQuill 
               ref={types} // Create a ref for the editor

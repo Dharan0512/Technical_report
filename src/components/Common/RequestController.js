@@ -21,8 +21,8 @@ const RequestController = ({ type, onChange,isDisabled }) => {
       cancel: "Cancel Request",
       auditLogs: "Audit Logs",
       emailLogs: "Email Logs",
-      resume: "Resume Enrichment Request",
-      delete: "Delete Enrichment Request"
+      resume: "Resume Request",
+      delete: "Delete Request"
     };
     return tooltips[requestType];
   };

@@ -28,7 +28,7 @@ const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDupli
   const [formModified, setFormModified] = useState(false);
   const [initialLoad, setInitialLoad] = useState(true);
   const [projectDatas,setProjectData] = useState(projectData || []);
-  const {viewProjectsDetails,updateNewProjectRequest,isUpdateProjectRequestLoading}=useProjectContext();
+  const {viewProjectsDetails,updateNewProjectRequest,isUpdateProjectRequestLoading,duplicateNewProjectRequest,setColor,newProjectRequestId}=useProjectContext();
   const {title,requestInformation,partnerInformation,dates,weather,highlights,attentionPoints} = viewProjectsDetails || {};
 
   const [formData, setFormData] = useState({
@@ -358,12 +358,21 @@ const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDupli
       };
 
       // Call API function
-      if(requestInformation?.status?.value === "To be Started"){
-        const {validatedDate,requestedDate,...rest} = submissionData; 
-        await updateNewProjectRequest(id,rest);
+      // if(requestInformation?.status?.value === "To be Started"){
+        // const {validatedDate,requestedDate,...rest} = submissionData; 
+        // await updateNewProjectRequest(id,rest);
+      // }else{
+      if(isDuplicateProjectForm){
+      if(requestInformation?.projectType?.id === "ND" ){
+        const {title,...rest} = submissionData; 
+        await duplicateNewProjectRequest(rest)
+      }else{
+        await duplicateNewProjectRequest(submissionData)
+      }
       }else{
         await updateNewProjectRequest(id,submissionData);
       }
+      // }
 
       // Close modal on success
       // handleClose();
@@ -382,7 +391,17 @@ const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDupli
   useEffect(()=>{
     setProjectData({...requestInformation,...partnerInformation,...dates})
   },[viewProjectsDetails])
+    useEffect(()=>{
+    if(setColor === "green"){
+      handleClose();
+      navigate(`/v2/projects/show/${newProjectRequestId}`)
+    } 
+   },[setColor,newProjectRequestId])
 
+   useEffect(()=>{
+      handlers.projectListSearchFilterOption({inputValue:"",filterKey:"partnerId"})
+      handlers.projectListSearchFilterOption({inputValue:"",filterKey:"platformId"})
+   },[])
   return (
     <CustomModal
       show={show}
@@ -499,10 +518,10 @@ const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDupli
                   role="status"
                   aria-hidden="true"
                 />
-                <span className="ms-2">{isDuplicateProjectForm ? "Submit" : "Update"}</span>
+                <span className="ms-2">{isDuplicateProjectForm ? "Duplicate" : "Update"}</span>
               </>
             ) : (
-              "Update"
+                <span className="ms-2">{isDuplicateProjectForm ? "Duplicate" : "Update"}</span>
             )}
           </Button>
         )}
@@ -541,6 +560,7 @@ const FormField = ({
   isMulti,
   isMenuPlacement = "bottom",
   todayMaxDate = false,
+  isPartnerNotExist=false
 }) => {
   const handleChange = (e) => {
     if (e && e.target !== undefined) {
@@ -671,6 +691,7 @@ const FormField = ({
               `basic-single ${error ? "is-invalid" : ""}`
             )}
             required={required}
+            isPartnerNotExist={isPartnerNotExist}
           />
         </span>
         {renderError()}
@@ -826,6 +847,7 @@ const StepOne = ({ formData, handleInputChange, handleSearchInputChange, errors,
     if (!formData?.projectLead) {
       handleInputChange("projectLead", getUserId());
     }
+
   }, []);
 
   return (
@@ -914,6 +936,7 @@ const StepOne = ({ formData, handleInputChange, handleSearchInputChange, errors,
             name="partnerId"
             isMulti={false}
             searchInput={true}
+            isPartnerNotExist={true}
           />
         </Col>
         <Col md={4}>
@@ -1080,7 +1103,8 @@ const StepOne = ({ formData, handleInputChange, handleSearchInputChange, errors,
             isReactSelect={true}
             options={leadFilterOptions}
             // value={formData.projectTypeId}
-            value={getOptionFromValue(leadFilterOptions, String(formData?.projectLead))}
+            // value={getOptionFromValue(leadFilterOptions, String(formData?.projectLead))||{value:getUserId(),label:getLeadName()}}
+            value={{value:getUserId(),label:getLeadName()}}
             onChange={handleInputChange}
             error={errors.projectLead}
             required={true}

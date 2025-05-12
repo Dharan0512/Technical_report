@@ -665,7 +665,6 @@ const displayAllProjectDetails = async (query = {}, range = "0-49") => {
       type: GET_PROJECT_STATUS_DETAILS_BEGIN,
       payload: { ...state },
     });
-
     try {
       const response = await axiosInstance.get(
         projectListApi.getProjectStatusDetailsAPI(),
@@ -681,6 +680,7 @@ const displayAllProjectDetails = async (query = {}, range = "0-49") => {
           count,
         },
       });
+      // getProjectListDetailsWithQuery(query)
     } catch (error) {
       if(!error.response){
         dispatch({type: ERR_NETWORK})
@@ -819,6 +819,7 @@ const updateProjectHighLights = async (body) => {
           errorMsg,
         },
       });
+      notifyError(errorMsg[0])
 
       setTimeout(() => {
         handleShowAlert();
@@ -864,6 +865,7 @@ const updateProjectAttentionPoints = async (body) => {
           errorMsg,
         },
       });
+      notifyError(errorMsg[0])
 
       setTimeout(() => {
         handleShowAlert();
@@ -1249,7 +1251,7 @@ const duplicateNewProjectRequest = async (data)=>{
             data: responseData,
           },
         });
-
+        notifySuccess(responseData?.message)
       }
       setTimeout(() => {
         handleShowAlert();
@@ -1266,6 +1268,7 @@ const duplicateNewProjectRequest = async (data)=>{
           errorMsg,
         },
       });
+      notifyError(errorMsg[0])
       setTimeout(() => {
         handleShowAlert();
       }, 1000);
@@ -1710,6 +1713,7 @@ const updateSwitchProjectMilestone = async (body)=>{
           ...state,
           setColor: "green",
           successMsg: responseData?.message,
+          status: responseData?.status,
           attentionPoints: responseData?.attentionPoints
         },
       });
@@ -1759,7 +1763,7 @@ const projectRequestBlock = async (body)=>{
             completed: data.status === "Completed" ? true : false,
             status: data?.status,
             hightlight: data?.highlight,
-            weather: data?.weather,
+            weather: body?.weather,
           },
         });
         notifySuccess(data?.message)

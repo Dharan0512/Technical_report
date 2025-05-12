@@ -4,7 +4,7 @@ import { animated, useSpring} from '@react-spring/web'
 
 function Number({n}){
     const {number} = useSpring({
-        from: { number:  n > 0 ? n - 10 : 0, transform: 'translateY(100%)' },
+        from: { number:  n > 10 ? n - 10 : 0, transform: 'translateY(100%)' },
         to: { number: n, transform: 'translateY(0%)' },
         delay: 100,
         config: { mass: 1, tension: 120, friction: 14},
