@@ -14,7 +14,7 @@ import CustomModalTitle from '../../Common/Modal/CustomModalTitle';
 import CustomModalBody from '../../Common/Modal/CustomModalBody';
 import CustomAsyncFormInputSelect from '../../Common/FormFields/CustomAsyncFormInputSelect';
 import useProjectFilter from '../../../CustomHooks/FilterHooks/useProjectFilter';
-import { getCurrentDate } from '../../../utils/formatedDates';
+import { formatDate, getCurrentDate } from '../../../utils/formatedDates';
 import { getUserId,getLeadName } from '../../Common/utils/localStorage';
 import { useProjectContext } from '../../../context/projectContext/projectContext';
 import { getOptionFromValue } from '../../../helpers/selectHelpers/formSelectHelpers';
@@ -56,7 +56,7 @@ const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDupli
     customerContact: "",
     description: "",
     itRequestReference: "",
-    ediTrackId: "",
+    // ediTrackId: "",
     // Additional fields needed for update
     projectId: "",
     status: "",
@@ -569,6 +569,14 @@ const FormField = ({
       onChange(name, e); // direct value (e.g., from react-select or manual call)
     }
   };
+   const handleDateChange = (e) => {
+    if (e && e.target !== undefined) {
+      // const date = e.target.value || formatDate(e.target.value)
+      const date = e.target.value;
+      console.log("formfield e",date);
+      onChange(name, date);
+    }
+  };
 
   const handleInputChange = (e) => {
     if (e && e.target !== undefined) {
@@ -656,6 +664,11 @@ const FormField = ({
       textAlign: "left",
     }),
   });
+  const formatDateToDisplay = (dateStr) => {
+  if (!dateStr) return "";
+  const [yyyy, mm, dd] = dateStr.split("-");
+  return `${dd}/${mm}/${yyyy.slice(2)}`;
+};
 
   const renderError = () => {
     if (!error) return null;
@@ -738,9 +751,9 @@ const FormField = ({
           as={"input"}
           name={name}
           isInvalid={!!error}
-          value={value || ""}
-          defaultValue={value || ""}
-          onChange={handleChange}
+          value={value||""}
+          defaultValue={value||""}
+          onChange={handleDateChange}
           onClick={(e) => e.target.showPicker && e.target.showPicker()}
           disabled={disabled}
           required={required}

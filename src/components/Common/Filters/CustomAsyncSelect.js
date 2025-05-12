@@ -394,17 +394,10 @@ valueContainer: (provided) => ({
 
 const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
   const [selectedOptions, setSelectedOptions] = useState([]);
+  const[defaultValueTemp, setDefaultValue] = useState([]);
   const selectRef = useRef(null);
 
-  const defaultLists = filterList?.slice(0,100);
-  const filterListss = filterList?.slice(100);
 
-  // Filter matching options
-  // const filterOptions = (inputValue) => {
-  //   return filterList.filter((opt) =>
-  //     opt.label.includes(inputValue.toLowerCase()).slice(0,100)
-  //   );
-  // };
 
   //   // Filter matching options
   const filterOptions = (inputValue) => {
@@ -429,36 +422,17 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
   const restChunk = filterList?.slice(1000) || [];
 
   const defaultList = firstChunk.slice(0, 100); // Initial default dropdown
-
-  // Filter matching options
-  const filterOptionss = (inputValue) => {
-    const matchesInFirstChunk = firstChunk.filter((opt) =>
-      opt.label.toLowerCase().includes(inputValue.toLowerCase())
-    );
-
-    if (matchesInFirstChunk.length > 0) {
-      return matchesInFirstChunk.slice(0, 100); // limit to 100 results
+  const handleChange = (value,action,filterKey) => {
+    console.log("meta 2",value,filterKey,meta);
+    setSelectedOptions(value);
+    if(action.action === "clear"){
+      setDefaultValue(null)
+    }else{
+      setDefaultValue(value)
     }
+    handleOnChange(value,action,filterKey)
+}
 
-    // If nothing matched in firstChunk, fallback to search in restChunk
-    const matchesInRest = restChunk.filter((opt) =>
-      opt.label.toLowerCase().includes(inputValue.toLowerCase())
-    );
-
-    return matchesInRest.slice(0, 100); // also limit here
-  };
-
-  // Load options asynchronously
-  const loadOptionss = (inputValue) =>
-    new Promise((resolve) => {
-      setTimeout(() => {
-        if (!inputValue) {
-          resolve(defaultList); // show default 100
-        } else {
-          resolve(filterOptions(inputValue));
-        }
-      }, 200); // minimal delay
-    });
     
   // Focus the input whenever it needs to be focused
   useEffect(() => {
@@ -474,8 +448,6 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
     }
   }, [selectedOptions]); // Re-focus when selections change
 
-
-
   return (
     <AsyncSelect
     //   ref={selectRef}
@@ -484,12 +456,14 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
       cacheOptions
       defaultOptions={filterList}
     //   value={selectedOptions}
-      onChange={(value,action)=>handleOnChange(value,action,meta?.key)}
+      onChange={(value,action)=>handleChange(value,action,meta?.key)}
       loadOptions={loadOptions}
       components={{ ValueContainer }}
       styles={customStyles}
       isLoading={meta?.isLoading}
       placeholder={"--"}
+      // value={meta?.value || selectedOptions}
+      value={meta?.value}
       hideSelectedOptions={false}
       getOptionLabel={(e) => e.label}
       getOptionValue={(e) => e.value}

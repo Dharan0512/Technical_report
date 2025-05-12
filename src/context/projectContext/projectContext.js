@@ -10,6 +10,7 @@ import {
     HANDLE_FILTER_CHANGE,
     HANDLE_INPUT_CHANGE,
     HANDLE_FILTER_CHANGE_CLEAR,
+    HANDLE_FILTER_CHANGE_ALL_CLEAR,
 
     GET_PROJECTLIST_OPTION_BEGIN,
     GET_PROJECTLIST_OPTION,
@@ -296,6 +297,7 @@ const ProjectProvider = ({children})=>{
   }
 
   const handleProjectListQueryChange = (action,value)=>{
+    console.log("querychange action",action,value);
     if(action.action === "select-option"){
       dispatch({
         type: HANDLE_FILTER_CHANGE,
@@ -323,6 +325,12 @@ const ProjectProvider = ({children})=>{
         payload: { [action.name]: value },
       });
     }
+  }
+
+  const handleProjectListAllClearChange = ()=>{
+    dispatch({
+        type: HANDLE_FILTER_CHANGE_ALL_CLEAR,
+      });
   }
 
      const handleShowAlert = () => {
@@ -2051,6 +2059,7 @@ const displayProjectAuditLogsDetails = async (query = 0, range = "0-49") => {
       createNewOnboardingRequest,
 
       handleProjectListQueryChange,
+      handleProjectListAllClearChange,
       getPlatfromAndPartnerBPCode,
 
       getViewProjectDetailsById,
@@ -2101,6 +2110,7 @@ const displayProjectAuditLogsDetails = async (query = 0, range = "0-49") => {
     createNewOnboardingRequest,
 
     handleProjectListQueryChange,
+    handleProjectListAllClearChange,
     getPlatfromAndPartnerBPCode,
 
     getViewProjectDetailsById,

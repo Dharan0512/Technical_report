@@ -440,7 +440,8 @@ const CustomNestedAsyncSelect = ({ initialData = [],meta,handleOnChange }) => {
         cacheOptions={true}
         defaultOptions={activeProductOptions}
         loadOptions={loadOptions}
-        value={selectedValues}
+        value={meta?.value}
+        // value={meta?.value? selectedValues:null}
         onChange={(value, action) => handleChange(value, action, meta?.filterKey)}
         isMulti
         styles={customStyles}

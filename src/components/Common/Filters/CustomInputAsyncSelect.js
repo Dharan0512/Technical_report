@@ -329,6 +329,7 @@ const CustomInputAsyncSelect = ({ filterList, handleSearchInput, handleOnChange,
 };
 
 const handleChange = (value,action,filterKey) => {
+  console.log("meta",value,filterKey,meta?.value);
     setSelectedOptions(value);
     if(action.action === "clear"){
       setDefaultValue(null)
@@ -361,7 +362,6 @@ const handleChange = (value,action,filterKey) => {
   }, [selectedOptions,filterList]); // Re-focus when selections change
 
   useEffect(()=>{
-    console.log("selectedOptions defaultValue",defaultValue,meta.key);
     if(defaultValue){
       setDefaultValue(defaultValue)
     }
@@ -386,7 +386,8 @@ const handleChange = (value,action,filterKey) => {
       placeholder={"--"}
       hideSelectedOptions={false}
       defaultValue={defaultValueTemp}
-      value={defaultValueTemp}
+      // value={meta?.value||defaultValueTemp}
+      value={meta?.value}
       getOptionLabel={(e) => e.label}
       getOptionValue={(e) => e.value}
       blurInputOnSelect={false} // Prevents losing focus when selecting

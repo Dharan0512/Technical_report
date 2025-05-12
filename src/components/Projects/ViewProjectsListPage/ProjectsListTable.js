@@ -1,4 +1,4 @@
-import { IconDownload, IconEye, IconPlaylistAdd, IconSettings } from '@tabler/icons-react';
+import { IconCircleX, IconCircleXFilled, IconDownload, IconEye, IconFilterFilled, IconPlaylistAdd, IconSettings, IconX } from '@tabler/icons-react';
 import React,{useEffect, useMemo, useRef, useState} from 'react'
 import { Button, OverlayTrigger, Spinner, Table, Tooltip } from 'react-bootstrap';
 import Select,{components} from 'react-select'
@@ -17,8 +17,8 @@ import { handleLeads } from '../../Enrichment/utils';
 import { handleCarrierIcon, handleChannelIcon, handleCountryIcon,handleTagsIcon, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon, handleActiveNotActive, handleTeamCountryIcon } from '../../Enrichment/utils/tableUI';
 import usePagination from "../../../CustomHooks/usePagination"
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCross, faSquare } from '@fortawesome/free-solid-svg-icons';
-import _ from 'lodash';
+import { faCross, faFilter, faSquare } from '@fortawesome/free-solid-svg-icons';
+import _, { filter } from 'lodash';
 import { useEnrichmentContext } from '../../../context/enrichmentContext/enrichmentContext';
 import axios from 'axios';
 import { saveAs } from 'file-saver';
@@ -292,6 +292,7 @@ const ProjectsListTable = () => {
       projectListColumnQuery,
 
       handleProjectListQueryChange,
+      handleProjectListAllClearChange,
       getProjectListDetailsWithQuery,
       projectsCount,
       projectListSearchFilterOption,
@@ -349,7 +350,7 @@ const [currentSortDirection, setCurrentSortDirection] = useState(null);
 const [isLoader, setIsLoading] = useState(false);
 const [leadFilterLabel,setLeadFilterLabel] = useState(null);
 
-const [teamFilterLabelTemp, setTeamFilterLabelTemp]= useState(null)
+const [teamFilterLabelTemp, setTeamFilterLabelTemp]= useState(null);
 
 const [isNewProjectModalOpen,setIsNewProjectModal] = useState(false);
 const selectRef = useRef(null);
@@ -479,7 +480,7 @@ const toggleMenu = (key, isOpen) => {
       setMilestoneDropdownOpen(false); // Close dropdown if clicked outside
     }
   };
-const customInputField = (filter,handleOnChange) => {
+const customInputField = (filter,handleOnChange,filterKey) => {
   const handleDateChange = (e) => {
     setDropdownOpen(true);
   }
@@ -492,6 +493,7 @@ const customInputField = (filter,handleOnChange) => {
         type="input"
         ref={inputRef}
         value={`${projectListColumnQuery.fromDate ? projectListColumnQuery.fromDate : ""} ${projectListColumnQuery.toDate ? projectListColumnQuery.toDate : ""}`}
+        // value={`${filter?.value?.value}`}
         className="form-control-sm form-control form-inputbox"
         onChange={handleDateChange} // Trigger handleDateChange when the value changes
         placeholder=""
@@ -519,6 +521,7 @@ const customInputField = (filter,handleOnChange) => {
           toDateValue={projectListColumnQuery.toDate}
           fromDateName="fromDate"
           toDateName="toDate"
+          type={filterKey}
       />
     )}
     </>
@@ -585,12 +588,12 @@ const customMilestoneField = (filter,handleOnChange) => {
 
   const HandleViewIcon = ()=>{
       <>
-      <FontAwesomeIcon icon={faCross} color={"red"}/>
+      <FontAwesomeIcon icon={faFilter}  size={8} color={"white"}/>
       </>
   }
 
 const columnFiltersConfig = [
-  { key: "id",filterKey:"projectId", label: "Id", options: PROJECTIDListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI: (e)=>e,isLoading:projectIdLoading},
+  { key: "id",filterKey:"projectId", label: "Id", options: PROJECTIDListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI: (e)=>e,isLoading:projectIdLoading,value:null},
   { key: "projectLead",filterKey:"lead", label: "Lead", options: leadFilterOptions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>handleLeads([e]),isLoading: false,
     defaultValue:()=>{
     const getValueLabelById = (id)=>{
@@ -598,12 +601,12 @@ const columnFiltersConfig = [
       return result ? { value: result.id, label: result.name } : null;
     }
     return getValueLabelById(projectListColumnQuery?.lead) || null;
-  }
+  },value:null
   },
-  { key: "crmId",filterKey:"crmId", label: "CRM Id", options: crmIdListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e,isLoading: crmIdLoading },
+  { key: "crmId",filterKey:"crmId", label: "CRM Id", options: crmIdListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e,isLoading: crmIdLoading,value:null },
 
-  { key: "projectTypeId",filterKey:"type", label: "Type", options: typeFilterOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTypeIcon(e) },
-  { key: "priorityId",filterKey:"priority", label: "Priority", options: priorityOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handlePriorityIcon(e)},
+  { key: "projectTypeId",filterKey:"type", label: "Type", options: typeFilterOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTypeIcon(e),value:null },
+  { key: "priorityId",filterKey:"priority", label: "Priority", options: priorityOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handlePriorityIcon(e),value:null},
   { key: "productId",filterKey:"product", label: "Product", options: projectProductsNestedFilterList, isSearchable: true, isMulti: true, inputSearch: false, 
     handleUI: (e,color) => (
     <span>
@@ -618,38 +621,37 @@ const columnFiltersConfig = [
        />
       &nbsp;{e}
     </span>
-  )
+  ),value:null
    },
-  { key: "channelId",filterKey:"channel", label: "Channel", options: channelOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleChannelIcon(e)},
-  { key: "channelTypeId",filterKey:"channelType", label: "Channel Type", options: channelTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e },
-  { key: "messageTypeId",filterKey:"messageType", label: "Format", options: messageTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e },
-  { key: "platformId",filterKey:"platform", label: "Platform", options: ProjectPlatformSuggestions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>e },
+  { key: "channelId",filterKey:"channel", label: "Channel", options: channelOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleChannelIcon(e),value:null},
+  { key: "channelTypeId",filterKey:"channelType", label: "Channel Type", options: channelTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null },
+  { key: "messageTypeId",filterKey:"messageType", label: "Format", options: messageTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null },
+  { key: "platformId",filterKey:"platform", label: "Platform", options: ProjectPlatformSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null },
 
-  { key: "partnerId",filterKey:"partner", label: "Partner", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e},
+  { key: "partnerId",filterKey:"partner", label: "Partner", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null},
 
-  {key: "partnerTypeId",filterKey:"partnerType",label:"Partner Type",options:partnerTypeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerTypeLoading},
-  {key:"partnerCode",filterKey:"partnerCode",label:"Partner Code",options:partnerCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerCodeLoading},
-  {key: "uoCode",filterKey:"uoCode",label:"UO Code",options:UOCODEListOption || uoCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:uoCodeLoading},
-
-
-  { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e},
-  {key: "segmentId",filterKey:"Segment",label:"Segment",options:segmentOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e},
-    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e, isLoading: titleLoading },
-  { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e})},
-
-  { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e)},
-
-  { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e) },
-
-  {key: "itRequestReference",filterKey:"Track",label:"EDI/API Track",options:TrackListOption,isSearchable:true,isMulti:false,inputSearch:true, handleUI:  (e)=> e, isLoading: TrackLoading},
-
-  { key: "statusId",filterKey:"status", label: "Status", options: statusOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleStatus(e) },
-  { key: "milestoneId",filterKey:"milestoneIds", label: "Milestone", options: milestoneOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e },
-
-  {key: "strategicAccount",filterKey:"StrategicAccount",label:"SA",options:strategicOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleActiveNotActive(e)},
+  {key: "partnerTypeId",filterKey:"partnerType",label:"Partner Type",options:partnerTypeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerTypeLoading,value:null},
+  {key:"partnerCode",filterKey:"partnerCode",label:"Partner Code",options:partnerCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerCodeLoading,value:null},
+  {key: "uoCode",filterKey:"uoCode",label:"UO Code",options:UOCODEListOption || uoCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:uoCodeLoading,value:null},
 
 
-    {key: "milestoneUpdatedAt",filterKey:"milestoneUpdatedAt",label:"Milestone At",options:[],isSearchable:false,isMulti:false,inputSearch:false,type:"date", handleUI:  (e)=>e},
+  { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null},
+  {key: "segmentId",filterKey:"Segment",label:"Segment",options:segmentOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,value:null},
+    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e, isLoading: titleLoading ,value:null},
+  { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e}),value:null},
+
+  { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e),value:null},
+
+  { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e),value:null },
+
+  {key: "itRequestReference",filterKey:"Track",label:"EDI/API Track",options:TrackListOption,isSearchable:true,isMulti:false,inputSearch:true, handleUI:  (e)=> e, isLoading: TrackLoading,value:null},
+
+  { key: "statusId",filterKey:"status", label: "Status", options: statusOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleStatus(e),value:null },
+  { key: "milestoneId",filterKey:"milestoneIds", label: "Milestone", options: milestoneOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null },
+
+  {key: "strategicAccount",filterKey:"StrategicAccount",label:"SA",options:strategicOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleActiveNotActive(e),value:null},
+
+  {key: "milestoneUpdatedAt",filterKey:"milestoneUpdatedAt",label:"Milestone At",options:[],isSearchable:false,isMulti:false,inputSearch:false,type:"date", handleUI:  (e)=>e,value:null},
 
   {key: "teamId",filterKey:"team",label:"Team",options:projectTeamOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleTeamCountryIcon(e),defaultValue:()=>{
     const getValueLabelById = (id) => {
@@ -657,14 +659,12 @@ const columnFiltersConfig = [
       return result ? { value: result.id, label: result.name } : null;
     };
     return getValueLabelById(projectListColumnQuery?.team || findListPageRole())
-  },},
+  },value:null},
 
+  {key: "weather",filterKey:"weather",label:"Weather",options:weatherOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,value:null},
 
-
-  {key: "weather",filterKey:"weather",label:"Weather",options:weatherOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e},
-
-  { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, handleUI: "", inputSearch: false, type: "date",handleUI:  (e)=>e },
-  {key: "view",filterKey:"view",label:"",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  ()=>  <HandleViewIcon/>},
+  { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, handleUI: "", inputSearch: false, type: "date",handleUI:  (e)=>e,value:null },
+  {key: "view",filterKey:"view",label:"view",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  ()=>  <HandleViewIcon/>,value:null},
 ];
 
 const customStylesOld = {
@@ -939,6 +939,39 @@ const Menu = props => {
 };
 
 const handleOnChange = (value, action, filterKey) => {
+  if(filterKey !== undefined){
+
+  let updatedFilters = JSON.parse(localStorage.getItem("projectFilters")) || [];
+
+  // if (action.action === "clear") {
+  //   // Remove the filter from localStorage array
+  //   updatedFilters = updatedFilters.filter(item => !item[filterKey]);
+  // } else {
+  //   // Remove old and add new value for the filterKey
+  //   updatedFilters = updatedFilters.filter(item => !item[filterKey]);
+  //   updatedFilters.push({ [filterKey]: value });
+  // }
+   // Always remove existing filterKey entry regardless of value (null or not)
+  updatedFilters = updatedFilters.filter(item => !item.hasOwnProperty(filterKey));
+
+  if (action.action !== "clear") {
+    updatedFilters.push({ [filterKey]: value });
+  }
+
+  localStorage.setItem("projectFilters", JSON.stringify(updatedFilters));
+
+    setColumnFilters(prevConfig =>
+    prevConfig.map(meta =>
+      (meta?.filterKey === filterKey) || (meta?.key === filterKey)
+        ? { ...meta, value: value }
+        : meta
+    )
+  );
+  setTimeout(()=>{
+    console.log("customerFileter",columnFilters?.filter((fil)=>fil?.filterKey === filterKey),columnFilters);
+  },100)
+  }
+  // columnFiltersConfig 
   if(filterKey === "teamId" && action.action === "clear"){
     setTeamFilterLabelTemp(null)
   }else if(filterKey === "teamId"){
@@ -1150,6 +1183,35 @@ const BrokenShipLoaderComponent = ()=>{
     }
   }
 
+  const handleClearAllFilter = async ()=>{
+    const queryKeyCount = Object.keys(projectListColumnQuery)?.length
+    console.log(Object.keys(projectListColumnQuery),queryKeyCount);
+    if(queryKeyCount > 0){
+      setLeadFilterLabel(null)
+      setTeamFilterLabelTemp(null)
+      setColumnFilters(prevConfig =>
+      prevConfig.map(meta => ({
+      ...meta,
+      value: null
+      }))
+      );
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'fromDate'} ,"updatedAt")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'team'} ,"team")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'toDate'} ,"updatedAt")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'milestoneFromDate'} ,"milestoneUpdatedAt")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'milestoneToDate'} ,"milestoneUpdatedAt")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'status'} ,"statusId")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'product'} ,"product")
+      handleOnChange(null,{actin:"clear",name:'category'},"categoryId")
+      // getProjectListDetailsWithQuery({}, range)
+      handleProjectListAllClearChange()
+      console.log("projectslistQuery",)
+      console.log("columnFilters",projectListColumnQuery,columnFilters);
+    }
+    // map all the values with setCustomFilter map the all the values with filterKey and change the value as null
+   
+  }
+
   const renderTooltip = (props) => (
   <Tooltip id="button-tooltip" {...props}>
     Download first 1000 records from the table
@@ -1157,15 +1219,80 @@ const BrokenShipLoaderComponent = ()=>{
 );
 
 const selectedTeamOption = useMemo(() => {
-  const projectTeamOption = projectTeamOptions?.find(option => option.value === projectListColumnQuery?.team)
-  console.log("ProjectTeamOptions",projectTeamOptions,projectListColumnQuery?.team);
-  // setTeamFilterLabelTemp()
   return projectTeamOptions?.find(option => option.value === projectListColumnQuery?.team);
 }, [projectTeamOptions, projectListColumnQuery?.team]);
 
 const selectedLeadOption = useMemo(() => {
-  return leadFilterOptions?.find(option => option.value === projectListColumnQuery?.lead);
+  const leadOption = leadFilterOptions?.find(option => option.value === String(projectListColumnQuery?.lead));
+  return leadOption
 },[leadFilterOptions, projectListColumnQuery?.lead])
+
+
+const loadFiltersFromLocalStorage = () => {
+  let storedFiltersArray = [];
+
+  try {
+    const raw = localStorage.getItem("projectFilters");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        storedFiltersArray = parsed;
+      }
+    }
+  } catch (err) {
+    console.error("Failed to parse projectFilters from localStorage", err);
+    storedFiltersArray = [];
+  }
+
+  // Convert to key-value map for fast access
+  const storedFilters = storedFiltersArray.reduce((acc, item) => {
+    if (item && typeof item === "object" && !Array.isArray(item)) {
+      const key = Object.keys(item)[0];
+      if (key) acc[key] = item[key];
+    }
+    return acc;
+  }, {});
+
+  setColumnFilters(prevConfig =>
+    prevConfig.map(meta => {
+      const key = meta?.filterKey || meta?.key;
+      const storedValue = key && storedFilters.hasOwnProperty(key)
+        ? storedFilters[key]
+        : undefined;
+
+      return storedValue !== undefined ? { ...meta, value: storedValue } : meta;
+    })
+  );
+};
+
+
+const loadFiltersFromLocalStorageOld = () => {
+  const storedFiltersArray = JSON.parse(localStorage.getItem("projectFilters")) || [];
+
+  // Convert array of objects into a key-value map
+  const storedFilters = storedFiltersArray.reduce((acc, item) => {
+    const key = Object.keys(item)[0];
+    acc[key] = item[key];
+    return acc;
+  }, {});
+
+  setColumnFilters(prevConfig =>
+    prevConfig.map(meta => {
+      const filterKey = meta.filterKey;
+      const key = meta.key;
+
+      // Prefer filterKey match, fallback to key
+      const storedValue =
+        (filterKey && storedFilters.hasOwnProperty(filterKey)) ? storedFilters[filterKey] :
+        (key && storedFilters.hasOwnProperty(key)) ? storedFilters[key] :
+        undefined;
+
+      return storedValue !== undefined
+        ? { ...meta, value: storedValue }
+        : meta;
+    })
+  );
+};
 
 
 useEffect(() => {
@@ -1215,16 +1342,14 @@ useEffect(()=>{
       }
     }
 
-    // if(projectListColumnQuery?.lead){
-    //   const getLeadFilterLabel =  getLeadName()
-    //   const getLeadId = getUserId()
-    //   setLeadFilterLabel({value:getLeadId,label:getLeadFilterLabel})
-    // }else{
-    //   setLeadFilterLabel(null)
-    // }
+    // update when query modified
     getProjectListDetailsWithQuery(projectListColumnQuery);
-    // displayAllProjectListDetails(projectListColumnQuery);
   },[projectListColumnQuery])
+
+  useEffect(()=>{
+    setTeamFilterLabelTemp(selectedTeamOption)
+  },[selectedTeamOption])
+
 
   useEffect(()=>{
     setColumnFilters(prevConfig => prevConfig.map(filter =>{
@@ -1234,16 +1359,6 @@ useEffect(()=>{
       if(filter.key === "productId"){
         return { ...filter, options: projectProductsNestedFilterList,isLoading: false }; // Update 'id' options
       }
-      // if(filter.key === "projectLead") {
-      //   return { ...filter, defaultValue: leadFilterLabel,isLoading: false }
-      // }
-       // Update 'lead' options
-      //  if (filter.key === "crmId") {
-      //   return { ...filter, options: crmIdListOption }; // Update 'crmid' options
-      // }
-      // if (filter.key === "title") {
-      //   return { ...filter, options: titleListOption }; // Update 'title' options
-      // }
       if(filter.key === 'itRequestReference'){ // update EDI/API Track
         
         return {...filter, options: trackListOption,isLoading: TrackLoading}
@@ -1251,16 +1366,6 @@ useEffect(()=>{
       if(filter.key === 'uoCode'){ // update Uocode
         return {...filter, options: UOCODEListOption || uoCodeListOption,isLoading: uoCodeLoading}
       } 
-      // if(filter.key === 'partnerTypeId'){ // update PartnerType
-      //   return {...filter, options: partnerTypeListOption,isLoading: partnerTypeLoading}
-      // }
-      // if(filter.key === 'partnerCode'){ // update PartnerType
-      //   return {...filter, options: partnerCodeListOption,isLoading: partnerCodeLoading}
-      // }
-      
-      // if(filter.key === "partnerId" || filter.key === "platformId")
-      
-      //   return {...filter, options: ProjectPartnerSuggestions}
       return filter;
     }))
   },[trackListOption,uoCodeListOption,PROJECTIDListOption])
@@ -1278,6 +1383,8 @@ useEffect(()=>{
   projectListSearchFilterOption({inputValue:"",filterKey:"partnerType"})
   projectListSearchFilterOption({inputValue:"",filterKey:"partnerId"})
   projectListSearchFilterOption({inputValue:"",filterKey:"platformId"})
+
+    displayAllProjectListDetails({...projectListColumnQuery})
 },[])
 
 useEffect(()=>{
@@ -1328,8 +1435,11 @@ useEffect(() => {
     setActiveTab((prev)=>prev !== "2"? "2" : prev);
     activeRef.current = false; // Prevent future updates
   }
-
 }, [projectsViewSelection]);
+
+useEffect(()=>{
+    loadFiltersFromLocalStorage()
+},[])
 
   return (
     <>
@@ -1354,7 +1464,7 @@ useEffect(() => {
       <div className="d-flex filtertable justify-content-between align-items-center mt-2 flex-wrap">
   {/* Left - New Project Request */}
   <div className="filter-btn mt-1">
-    <Button variant="danger" onClick={()=>setIsNewProjectModal(true)}>
+    <Button variant="danger" onClick={()=>setIsNewProjectModal(true)} disabled={isProjectListLoading}>
       <IconPlaylistAdd size={22} /> &nbsp; New Project Request
     </Button>
   </div>
@@ -1431,7 +1541,18 @@ useEffect(() => {
           customMilestoneField(filter,handleOnChange,"milestoneUpdatedAt")
         ) : filter.key === "view" ? (
           <>
-          {filter.handleUI()}
+         <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '35px', height: '35px' }} className="icon-highlight icon-eye" onClick={()=>handleClearAllFilter()}>
+  <IconFilterFilled size={30} color="white" />
+  <IconCircleXFilled
+    size={20}
+    color="#04246a"
+    style={{
+      position: 'absolute',
+      bottom: '-4px', // adjust to control how far outside
+      right: '0px',
+    }}
+  />
+</div>
           </>
         ): filter.key === "projectLead"?(
           <Select
@@ -1457,7 +1578,9 @@ useEffect(() => {
           menuPortalTarget={document.body}
           name={filter?.filterKey}
           isLoading={filter?.isLoading || false}
-          value = {selectedLeadOption || leadFilterLabel}
+          // value = {selectedLeadOption || leadFilterLabel}
+          // value = {filter?.value ? filter?.value : leadFilterLabel || selectedLeadOption }
+          value = {filter?.value}
           // defaultValue={selectedLeadOption || null}
           defaultValue={filter?.defaultValue()}
           menuIsOpen={openMenus[filter.key] || ""}
@@ -1488,8 +1611,9 @@ useEffect(() => {
           menuPortalTarget={document.body}
           name={filter?.filterKey}
           isLoading={filter?.isLoading || false}
-          value={teamFilterLabelTemp || selectedTeamOption}
-          // defaultValue={selectedTeamOption}
+          // value={teamFilterLabelTemp || selectedTeamOption}
+          // value={filter?.value}
+          value={filter?.value ? filter?.value : teamFilterLabelTemp } 
           menuIsOpen={openMenus[filter.key] || ""}
           onMenuOpen={() => toggleMenu(filter.key, true)}
           onMenuClose={() => toggleMenu(filter.key, false)}
@@ -1507,11 +1631,11 @@ useEffect(() => {
           />
         ):(
     <CustomAsyncSelect filterList={filter.options} handleOnChange={handleOnChange} meta={filter} />
-    // <CustomSelect filterOptions={filter.options}/>
       )}
       </th>
     ))}
-    <th/> {/* View icon column */}
+    {/* <th/>  */}
+    {/* View icon column */}
         </motion.tr>
       )}
         </TableHeadSort>
@@ -1530,36 +1654,33 @@ useEffect(() => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
           >
-          {/* <tr key={idx}> */}
-            {columnFilters?.map((column,colIdx)=>(
+            {/* {columnFilters?.map((column,colIdx)=>(
               <td key={colIdx} className='text-center border-end'>
+                <div>{column?.key}</div>
                 {column.handleUI(item[column?.key],item?.productColor) || "-"}
               </td>
-            ))}
-            {columnFilters && columnFilters?.length > 0 && (
-              
-             <td
-                className="text-center border-end"
-                data-bs-toggle="tooltip"
-                data-bs-placement="top"
-                title="view page"
-                style={{ position:'relative' }}
-            >{
-               <Link to={`/v2/projects/show/${item.id}`} rel='noopener noreferrer'>
-                <div className="d-inline-start">
-                {/* <a href={`http://${REDIRECTDOMAIN}/projects/show/${item.id}`} rel="noopener noreferrer" > */}
-                <IconEye className="icon-eye mx-1" style={{zIndex:0,
-                position:"sticky",
-                top:"13px",
-                 }} />
-                {/* </a> */}
-                </div>
-                </Link>
-              }
-             </td> 
-            )
-              }
-          {/* </tr> */}
+            ))} */}
+            {columnFilters?.map((column, colIdx) => (
+  <td key={colIdx} className="text-center border-end">
+    {column.key === "view" ? (
+      <Link to={`/v2/projects/show/${item.id}`} rel="noopener noreferrer">
+        <div className="d-inline-start">
+          <IconEye
+            className="icon-eye mx-1"
+            style={{
+              zIndex: 0,
+              position: "sticky",
+              top: "13px",
+            }}
+          />
+        </div>
+      </Link>
+    ) : (
+      column.handleUI?.(item[column.key], item?.productColor) || "-"
+    )}
+  </td>
+))}
+
           </motion.tr>
         ))}
       </tbody>

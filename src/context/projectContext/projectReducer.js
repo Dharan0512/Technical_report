@@ -25,6 +25,7 @@ import {
   HANDLE_ALERT,
   HANDLE_FILTER_CHANGE,
   HANDLE_FILTER_CHANGE_CLEAR,
+  HANDLE_FILTER_CHANGE_ALL_CLEAR,
   HANDLE_INPUT_CHANGE,
   DISPLAY_PROJECT_LIST_DETAILS_BEGIN,
   DISPLAY_PROJECT_LIST_DETAILS_SUCCESS,
@@ -247,8 +248,6 @@ const projectReducer = (state, action) => {
   }
 
   if (action.type === GET_PROJECTLIST_OPTION) {
-    console.log("nestedProducts API",action.payload.nestedAPIProducts);
-    console.log("nestedProducts EDI",action.payload.nestedEDIProducts);
     return {
       ...state,
       projectFilterTypeList: action.payload.type,
@@ -375,14 +374,13 @@ const projectReducer = (state, action) => {
       projectsViewSelection: view,
       // projectsColumnList: [...restColumns,"VIEW"],
       projectsColumnList: updatedColumns,
-      totalProjectsCount: count,
+      // totalProjectsCount: count,
       projectsTableDataList: data,
       isProjectListLoading: false,
     };
   }
 
   if (action.type === DISPLAY_ALL_PROJECT_LIST_DETAILS_ERROR) {
-    console.log("reducer error", action.payload.isCustomColumnErrorStatus);
     return {
       ...state,
       projectsViewSelection: "",
@@ -479,6 +477,14 @@ const projectReducer = (state, action) => {
     };
   }
 
+  if (action.type === HANDLE_FILTER_CHANGE_ALL_CLEAR) {
+    return {
+      ...state,
+      // projectListColumnQuery: getProjectListRole() || {},
+      projectListColumnQuery: {},
+    };
+  }
+
   if (action.type === HANDLE_INPUT_CHANGE) {
     const key = Object.keys(action.payload);
     return {
@@ -521,7 +527,6 @@ const projectReducer = (state, action) => {
     };
   }
   if (action.type === CREATE_NEW_PROJECTS_REQUEST_SUCCESS) {
-    console.log("response data",action.payload.data);
     return {
       ...state,
       newProjectRequestId: action.payload.data.requestId,
@@ -538,7 +543,6 @@ const projectReducer = (state, action) => {
   }
 
   if (action.type === GET_PROJECTFORM_FILTEROPTION_BEGIN) {
-    console.log("reducer begin", action.payload.data, action.payload.filterKey);
     return {
       ...state,
       [`${action.payload.filterKey}Option`]: [],
@@ -546,11 +550,6 @@ const projectReducer = (state, action) => {
     };
   }
   if (action.type === GET_PROJECTFORM_FILTEROPTION_SUCCESS) {
-    console.log(
-      "reducer success",
-      action.payload.data,
-      action.payload.filterKey
-    );
     return {
       ...state,
       // [`${action.payload.filterKey}Option`]: action.payload.data?.map((e) => ({ value: e.id, label: e.value })) || [],
@@ -559,7 +558,6 @@ const projectReducer = (state, action) => {
     };
   }
   if (action.type === GET_PROJECTFORM_FILTEROPTION_ERROR) {
-    console.log("reducer error", action.payload.data, action.payload.filterKey);
     return {
       ...state,
       [`${action.payload.filterKey}Option`]: [],
@@ -696,7 +694,6 @@ const projectReducer = (state, action) => {
   if (action.type === UPDATE_PROJECT_MILESTONE_SUCCESS) {
     const { highlight, message, status } = action.payload.data;
     const innerHtmlHightlight = highlight.replace(/\r\n/g, "<br/>")
-    console.log("hightlights",highlight,innerHtmlHightlight);
     return {
       ...state,
       viewProjectsDetails: {
@@ -1029,7 +1026,6 @@ if(action.type === PROJECT_PRODUCTS_BLOCK_BEGIN){
 }
 if(action.type === PROJECT_PRODUCTS_BLOCK_SUCCESS){
   const {status,highlight,weather} = action.payload;
-  console.log("block success",weather,status);
   return{
     ...state,
     showAlert: true,

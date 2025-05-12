@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 
 
-const DateRangeMenu = ({props,style,fromDateValue,toDateValue,fromDateName="fromDate",toDateName="toDate"}) => {
+const DateRangeMenu = ({props,style,fromDateValue,toDateValue,fromDateName="fromDate",toDateName="toDate",typeName="updatedAt"}) => {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const fromDateRef = useRef(null);
@@ -30,7 +30,8 @@ const DateRangeMenu = ({props,style,fromDateValue,toDateValue,fromDateName="from
       value: { fromDate: type === 'from' ? value : fromDate, toDate: type === 'to' ? value : toDate },
     },
     name: type
-  }
+  },
+  typeName
 );
   };
 

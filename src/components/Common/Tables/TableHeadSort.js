@@ -11,12 +11,14 @@ const TableHeadSort = ({ props, tableType=null,children=null,  sortColumn = null
           {props.map((data, index) => {
                         const isSortedAsc = sortColumn === data && sortDirection === "asc";
             const isSortedDesc = sortColumn === data && sortDirection === "desc";
+            const isLastColumn = index === props.length - 1;
             return <StyledTH key={index}
+            isLastColumn={isLastColumn}
             scope="col"
             className={`text-center sorting header ${isSortedAsc ? "asc" : isSortedDesc ? "desc" : ""}`}
                         tabIndex="0"
                         style={handleHeaderWidth(data,tableType)}
-            onClick={()=>handleSortClick(data,sortDirection)}
+            onClick={()=>!isLastColumn && handleSortClick(data,sortDirection)}
             >{data}
             </StyledTH>;
           })}
@@ -36,40 +38,6 @@ const StickyTableHead = styled.thead`
   padding-bottom: 0px;
 `;
 
-
-const StyledTHS = styled.th`
-  cursor: pointer;
-  user-select: none;
-  position: relative;
-  padding-right: 24px; /* Space for sort icon */
-  font-weight: 600;
-  font-size: 14px;
-  color: #333;
-  margin-bottom:0px;
-  margin-top:0px;
-  transition: background-color 0.2s ease;
-
-  &::after {
-    content: "⇅";
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 12px;
-    color: #888;
-    pointer-events: none;
-  }
-
-  &.asc::after {
-    content: "↑";
-    color: #ff0000;
-  }
-
-  &.desc::after {
-    content: "↓";
-    color: #ff0000;
-  }
-`;
 const StyledTH = styled.th`
   cursor: pointer;
   user-select: none;
@@ -80,26 +48,31 @@ const StyledTH = styled.th`
   padding: 8px 32px 0px 12px; /* Extra right padding for icon */
   white-space: nowrap;
 
-  &::after {
-    content: "⇅";
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 12px;
-    color: #888;
-    pointer-events: none;
-  }
 
-  &.asc::after {
-    content: "↑";
-    color: #ff0000;
-  }
+  ${({ isLastColumn }) =>
+    !isLastColumn &&
+    `
+    &::after {
+      content: "⇅";
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: #888;
+      pointer-events: none;
+    }
 
-  &.desc::after {
-    content: "↓";
-    color: #ff0000;
-  }
+    &.asc::after {
+      content: "↑";
+      color: #ff0000;
+    }
+
+    &.desc::after {
+      content: "↓";
+      color: #ff0000;
+    }
+  `}
 `;
 
 

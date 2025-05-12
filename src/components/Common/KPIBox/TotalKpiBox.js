@@ -17,15 +17,10 @@ const TotalKpiBox = ({
   const { handleProjectListQueryChange, projectListColumnQuery } =
     useProjectContext();
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedOption, setSelectedOption] = useState(initialTitle);
+  const getSelectedTeamFromLocalstorage = localStorage.getItem("projectSelectedTeam")
+  const [selectedOption, setSelectedOption] = useState(getSelectedTeamFromLocalstorage || initialTitle);
   const [totalNumber, setTotalNumber] = useState(totalCount);
   const [teamOptions, setAllOptions] = useState([
-    // "ALL PROJECTS",
-    // "My Projects",
-    // "My Team Projects",
-    // "B2B_INDIA",
-    // "B2B_HKG",
-    // "B2B_US"
     "All Projects",
     "All Active",
     "My Projects",
@@ -109,6 +104,7 @@ const TotalKpiBox = ({
   }, [totalCount]);
 
   const handleOptionClick = (option) => {
+    localStorage.setItem("projectSelectedTeam",option)
     setSelectedOption(option);
     setIsOpen(false);
   };
@@ -117,149 +113,77 @@ const TotalKpiBox = ({
     setTotalNumber(totalCount);
   }, [totalCount]);
 
-  // Call API when selected option changes
-  useEffect(() => {
-    if (selectedOption) {
-      const query = getQueryFromOption(selectedOption);
-      if (query?.view === "All Projects") {
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "view" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "team" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "lead" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "status" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "select-option", option: undefined, name: "view" },
-          { label: query.view, value: query.view }
-        );
-      } else if (selectedOption === "All Active") {
-        handleProjectListQueryChange(
-          { action: "select-option", option: undefined, name: "view" },
-          { label: "All Active", value: "All Active" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "team" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "lead" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "select-option", option: undefined, name: "status" },
-          { label: query.status, value: query.status }
-        );
-      } else if (selectedOption === "My Projects") {
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "view" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "team" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "status" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "select-option", option: undefined, name: "lead" },
-          { label: query?.lead, value: query?.lead }
-        );
-      } else if (selectedOption === "My Team") {
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "view" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "lead" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "status" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "select-option", option: undefined, name: "team" },
-          { label: query?.team, value: query?.team }
-        );
-      } else if (selectedOption === "My Active") {
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "view" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "team" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "select-option", option: undefined, name: "status" },
-          { label: query?.status, value: query?.status }
-        );
-        handleProjectListQueryChange(
-          { action: "select-option", option: undefined, name: "lead" },
-          { label: query?.lead, value: query?.lead }
-        );
-      } else if (selectedOption === "My Team Active") {
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "view" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "lead" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "select-option", option: undefined, name: "team" },
-          { label: query?.team, value: query?.team }
-        );
-        handleProjectListQueryChange(
-          { action: "select-option", option: undefined, name: "status" },
-          { label: query?.status, value: query?.status }
-        );
-      } else if (
-        selectedOption === "ECOM_HO" ||
-        selectedOption === "ECOM_HO_B2B" ||
-        selectedOption === "ECOM_HO_WEB" ||
-        selectedOption === "ECOM_HKG_B2B" ||
-        selectedOption === "ECOM_MDR_B2B" ||
-        selectedOption === "ECOM_US_B2B"
-      ) {
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "view" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "team" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "lead" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "clear", option: undefined, name: "status" },
-          { label: "", value: "" }
-        );
-        handleProjectListQueryChange(
-          { action: "select-option", option: undefined, name: "team" },
-          { label: query?.team, value: query?.team }
-        );
-      }
+ 
+const queryFromSelectedOption = useMemo(() => {
+  if (!selectedOption) return null;
+  console.log("selectedOption", selectedOption);
+  return getQueryFromOption(selectedOption);
+}, [selectedOption]);
+useEffect(() => {
+  if (!queryFromSelectedOption || !selectedOption) return;
 
-      statusBoxAPIURL(query);
-    }
-  }, [selectedOption]);
+  const query = queryFromSelectedOption;
+  console.log("queryFromSelectionOption",query);
+  const clearField = (name) =>
+    handleProjectListQueryChange({ action: "clear", option: undefined, name }, { label: "", value: "" });
+
+  const selectField = (name, label, value) =>
+    handleProjectListQueryChange({ action: "select-option", option: undefined, name }, { label, value });
+
+  switch (selectedOption) {
+    case "All Projects":
+      ["view", "team", "lead", "status"].forEach(clearField);
+      selectField("view", query.view, query.view);
+      break;
+
+    case "All Active":
+      selectField("view", "All Active", "All Active");
+      ["team", "lead"].forEach(clearField);
+      selectField("status", query.status, query.status);
+      break;
+
+    case "My Projects":
+      ["view", "team", "status"].forEach(clearField);
+      selectField("lead", query?.lead, query?.lead);
+      break;
+
+    case "My Team":
+      ["view", "lead", "status"].forEach(clearField);
+      selectField("team", query?.team, query?.team);
+      break;
+
+    case "My Active":
+      ["view", "team"].forEach(clearField);
+      selectField("status", query?.status, query?.status);
+      selectField("lead", query?.lead, query?.lead);
+      break;
+
+    case "My Team Active":
+      ["view", "lead"].forEach(clearField);
+      selectField("team", query?.team, query?.team);
+      selectField("status", query?.status, query?.status);
+      break;
+
+    default:
+      if (
+        [
+          "ECOM_HO",
+          "ECOM_HO_B2B",
+          "ECOM_HO_WEB",
+          "ECOM_HKG_B2B",
+          "ECOM_MDR_B2B",
+          "ECOM_US_B2B",
+        ].includes(selectedOption)
+      ) {
+        ["view", "team", "lead", "status"].forEach(clearField);
+        selectField("team", query?.team, query?.team);
+      }
+      break;
+  }
+
+  statusBoxAPIURL(query);
+}, [queryFromSelectedOption, selectedOption]);
+
 
   return (
     <WrapperText ref={dropdownRef}>

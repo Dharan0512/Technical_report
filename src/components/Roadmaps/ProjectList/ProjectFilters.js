@@ -101,10 +101,6 @@ const ProjectFilters = ({projectChannel=true}) => {
     }
   };
 
-  // test
-  useEffect(() => {
-    projectListFilterOption();
-  }, []);
 
   useEffect(() => {
     if (inputValue.length >= 3) {

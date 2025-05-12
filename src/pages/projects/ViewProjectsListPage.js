@@ -11,12 +11,11 @@ const ViewProjectsListPage = () => {
 
   useEffect(()=>{
     // list kpi box
-    getProjectListStatus({...projectListColumnQuery});
+    // getProjectListStatus({...projectListColumnQuery});
     // list details
-    displayAllProjectListDetails({...projectListColumnQuery});
+    // displayAllProjectListDetails({...projectListColumnQuery});
     // filter options
     projectListFilterOption();
-
   },[])
   return (
     <>

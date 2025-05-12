@@ -1,6 +1,6 @@
 import React from 'react'
 import { Card, Button } from 'react-bootstrap'
-import { IconDeviceImacCode } from '@tabler/icons-react'
+import { IconDeviceImacCode, IconList } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 const StaticHeader = ({title,manageTitle="enrichment"}) => {
   return (
@@ -18,7 +18,9 @@ const StaticHeader = ({title,manageTitle="enrichment"}) => {
               {/* <div style={{marginLeft: "42%"}}> */}
               <div className='d-flex align-items-center mb-3' style={{gap:"0px 10px", marginRight:"35px"}}>
                 <Link to={`/v2/${manageTitle}`}>
-                  <Button className='btn btn-block' size='xl'>Manage {manageTitle?.charAt(0)?.toLocaleUpperCase()+manageTitle.slice(1)}</Button> 
+                  <Button className='btn btn-block' size='xl'>
+                    <IconList size={20} />&nbsp;
+                    Manage {manageTitle?.charAt(0)?.toLocaleUpperCase()+manageTitle.slice(1)}</Button> 
                 </Link>
               </div>
             </div>
