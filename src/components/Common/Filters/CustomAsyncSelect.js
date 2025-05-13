@@ -283,9 +283,9 @@ const customStyles = {
     width: "auto",
     minWidth: "180px",
     maxWidth: "400px",
-    zIndex: 10,
     whiteSpace: 'nowrap',
     textAlign: "left",
+    marginTop: "14px",
   }),
   menuList: (provided) => ({
     ...provided,

@@ -210,6 +210,7 @@ const customStyles = {
     zIndex: 10,
     whiteSpace: 'nowrap',
     textAlign: "left",
+    marginTop: "14px"
   }),
   menuList: (provided) => ({
     ...provided,

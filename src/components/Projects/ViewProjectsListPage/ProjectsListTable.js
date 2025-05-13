@@ -1349,6 +1349,10 @@ useEffect(()=>{
   useEffect(()=>{
     setTeamFilterLabelTemp(selectedTeamOption)
   },[selectedTeamOption])
+  
+  useEffect(()=>{
+    setLeadFilterLabel(selectedLeadOption)
+  },[selectedLeadOption])
 
 
   useEffect(()=>{
@@ -1579,8 +1583,8 @@ useEffect(()=>{
           name={filter?.filterKey}
           isLoading={filter?.isLoading || false}
           // value = {selectedLeadOption || leadFilterLabel}
-          // value = {filter?.value ? filter?.value : leadFilterLabel || selectedLeadOption }
-          value = {filter?.value}
+          value = {filter?.value ? filter?.value : projectListColumnQuery?.lead && leadFilterLabel }
+          // value = {filter?.value}
           // defaultValue={selectedLeadOption || null}
           defaultValue={filter?.defaultValue()}
           menuIsOpen={openMenus[filter.key] || ""}
