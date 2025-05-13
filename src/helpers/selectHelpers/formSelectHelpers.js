@@ -1,8 +1,6 @@
 // utils/selectHelpers.js
 export const getOptionFromValue = (options = [], selectedValue,name) => {
-    if(name === "true"){
-        console.log("options",options,selectedValue);
-    }
+
   if (!selectedValue) return [];
 
   if (Array.isArray(selectedValue)) {
@@ -23,10 +21,8 @@ export const getOptionFromValue = (options = [], selectedValue,name) => {
     return single ? [single] : [];
   }
 
+
   const match = options.find((option) => option.value === selectedValue);
-    if(name === "true"){
-  console.log("match",match);
-    }
   return match ? [match] : [];
 };
 

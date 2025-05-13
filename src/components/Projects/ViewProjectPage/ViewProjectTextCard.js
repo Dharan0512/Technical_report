@@ -28,10 +28,9 @@ const ViewProjectTextCard = ({title,requestInformation,loader}) => {
        <>
         {
         getPrasedContacts?.length > 0 ? (
-            <dt>
-
-             <dd>{formatTextWithBreaks(requestInformation)}</dd>
-            </dt>
+            <span>
+             <p>{formatTextWithBreaks(requestInformation)}</p>
+            </span>
         ) : (
             <p>No data available</p>
         )}

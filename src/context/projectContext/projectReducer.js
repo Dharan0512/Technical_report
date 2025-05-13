@@ -362,19 +362,13 @@ const projectReducer = (state, action) => {
     const [firstCol, ...restColumns] = columns;
     let updatedColumns = [];
 
-    // if (firstCol === "ID") {
-    //     updatedColumns = [...restColumns, "VIEW"];
-    // } else if (firstCol === "LEAD") {
-    //     updatedColumns = [firstCol, ...restColumns, "VIEW"];
-    // } else {
     updatedColumns = [...columns, "VIEW"];
-    // }
     return {
       ...state,
       projectsViewSelection: view,
       // projectsColumnList: [...restColumns,"VIEW"],
       projectsColumnList: updatedColumns,
-      // totalProjectsCount: count,
+      totalProjectsCount: count,
       projectsTableDataList: data,
       isProjectListLoading: false,
     };

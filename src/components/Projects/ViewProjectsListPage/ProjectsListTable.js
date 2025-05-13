@@ -14,11 +14,11 @@ import CustomColumnModal from '../../Common/CustomDataTable/CustomColumnModal';
 import { toast } from 'react-toastify';
 import BrokenShipLoader from '../../../assets/css/Loader/BrokenShipLoader';
 import { handleLeads } from '../../Enrichment/utils';
-import { handleCarrierIcon, handleChannelIcon, handleCountryIcon,handleTagsIcon, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon, handleActiveNotActive, handleTeamCountryIcon } from '../../Enrichment/utils/tableUI';
+import { handleCarrierIcon, handleChannelIcon, handleCountryIcon,handleTagsIcon, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon, handleActiveNotActive, handleTeamCountryIcon, handleWeatherIcon } from '../../Enrichment/utils/tableUI';
 import usePagination from "../../../CustomHooks/usePagination"
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCross, faFilter, faSquare } from '@fortawesome/free-solid-svg-icons';
-import _, { filter } from 'lodash';
+import _, { filter, includes } from 'lodash';
 import { useEnrichmentContext } from '../../../context/enrichmentContext/enrichmentContext';
 import axios from 'axios';
 import { saveAs } from 'file-saver';
@@ -351,6 +351,7 @@ const [isLoader, setIsLoading] = useState(false);
 const [leadFilterLabel,setLeadFilterLabel] = useState(null);
 
 const [teamFilterLabelTemp, setTeamFilterLabelTemp]= useState(null);
+const [statusFilterLabelTemp, setStatusFilterLabelTemp]= useState(null);
 
 const [isNewProjectModalOpen,setIsNewProjectModal] = useState(false);
 const selectRef = useRef(null);
@@ -661,7 +662,7 @@ const columnFiltersConfig = [
     return getValueLabelById(projectListColumnQuery?.team || findListPageRole())
   },value:null},
 
-  {key: "weather",filterKey:"weather",label:"Weather",options:weatherOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,value:null},
+  {key: "weather",filterKey:"weather",label:"Weather",options:weatherOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleWeatherIcon(e),value:null},
 
   { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, handleUI: "", inputSearch: false, type: "date",handleUI:  (e)=>e,value:null },
   {key: "view",filterKey:"view",label:"view",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  ()=>  <HandleViewIcon/>,value:null},
@@ -939,18 +940,11 @@ const Menu = props => {
 };
 
 const handleOnChange = (value, action, filterKey) => {
+  console.log("handleOnChange",value,action,filterKey);
   if(filterKey !== undefined){
 
   let updatedFilters = JSON.parse(localStorage.getItem("projectFilters")) || [];
 
-  // if (action.action === "clear") {
-  //   // Remove the filter from localStorage array
-  //   updatedFilters = updatedFilters.filter(item => !item[filterKey]);
-  // } else {
-  //   // Remove old and add new value for the filterKey
-  //   updatedFilters = updatedFilters.filter(item => !item[filterKey]);
-  //   updatedFilters.push({ [filterKey]: value });
-  // }
    // Always remove existing filterKey entry regardless of value (null or not)
   updatedFilters = updatedFilters.filter(item => !item.hasOwnProperty(filterKey));
 
@@ -981,6 +975,11 @@ const handleOnChange = (value, action, filterKey) => {
     setLeadFilterLabel(null)
   }else if(filterKey === "projectLead" ){
     setLeadFilterLabel(value)
+  }
+  if(filterKey === "statusId" && action.action === "clear"){
+    setStatusFilterLabelTemp(null)
+  }else if(filterKey === "statusId" ){
+    setStatusFilterLabelTemp(value)
   }
   handleProjectListQueryChange(action, value);
 
@@ -1186,7 +1185,7 @@ const BrokenShipLoaderComponent = ()=>{
   const handleClearAllFilter = async ()=>{
     const queryKeyCount = Object.keys(projectListColumnQuery)?.length
     console.log(Object.keys(projectListColumnQuery),queryKeyCount);
-    if(queryKeyCount > 0){
+    if(queryKeyCount > 0 && ["All Projects","All Active",].includes(localStorage?.getItem("projectSelectedTeam"))){
       setLeadFilterLabel(null)
       setTeamFilterLabelTemp(null)
       setColumnFilters(prevConfig =>
@@ -1196,6 +1195,7 @@ const BrokenShipLoaderComponent = ()=>{
       }))
       );
       handleOnChange(null ,{action: 'clear', option: {}, name: 'fromDate'} ,"updatedAt")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'lead'} ,"lead")
       handleOnChange(null ,{action: 'clear', option: {}, name: 'team'} ,"team")
       handleOnChange(null ,{action: 'clear', option: {}, name: 'toDate'} ,"updatedAt")
       handleOnChange(null ,{action: 'clear', option: {}, name: 'milestoneFromDate'} ,"milestoneUpdatedAt")
@@ -1227,6 +1227,15 @@ const selectedLeadOption = useMemo(() => {
   return leadOption
 },[leadFilterOptions, projectListColumnQuery?.lead])
 
+const selectedStatusOption = useMemo(() => {
+  const projectList = projectListColumnQuery?.status?.split(',').map(Number); // [20, 30, 40]
+
+  const getStatusSelectedOptions = statusOptions?.length > 1 ? statusOptions?.filter(status => 
+    projectList?.includes(status.value)
+  ): [];
+
+  return getStatusSelectedOptions;
+},[statusFilterLabelTemp,projectListColumnQuery?.status])
 
 const loadFiltersFromLocalStorage = () => {
   let storedFiltersArray = [];
@@ -1266,45 +1275,13 @@ const loadFiltersFromLocalStorage = () => {
 };
 
 
-const loadFiltersFromLocalStorageOld = () => {
-  const storedFiltersArray = JSON.parse(localStorage.getItem("projectFilters")) || [];
-
-  // Convert array of objects into a key-value map
-  const storedFilters = storedFiltersArray.reduce((acc, item) => {
-    const key = Object.keys(item)[0];
-    acc[key] = item[key];
-    return acc;
-  }, {});
-
-  setColumnFilters(prevConfig =>
-    prevConfig.map(meta => {
-      const filterKey = meta.filterKey;
-      const key = meta.key;
-
-      // Prefer filterKey match, fallback to key
-      const storedValue =
-        (filterKey && storedFilters.hasOwnProperty(filterKey)) ? storedFilters[filterKey] :
-        (key && storedFilters.hasOwnProperty(key)) ? storedFilters[key] :
-        undefined;
-
-      return storedValue !== undefined
-        ? { ...meta, value: storedValue }
-        : meta;
-    })
-  );
-};
-
-
 useEffect(() => {
   // After Promise.all, you already have the filter lists
   const normalizedApiColumns = projectsColumnList.map(col => col.toUpperCase());
-
-// Filter config that matches API columns
+  // Filter config that matches API columns
   const filteredColumnFiltersConfig = columnFiltersConfig.filter(filter => 
     normalizedApiColumns.includes(filter.label.toUpperCase()),
   );
-
-
   setColumnFilters(filteredColumnFiltersConfig);
 }, [
   projectsColumnList,
@@ -1325,22 +1302,83 @@ useEffect(()=>{
 },[showAlert])
 
  useEffect(()=>{
-  if(projectListColumnQuery?.view){
-    setLeadFilterLabel(null);
+  // clear all the filters if the projectSelectedTeam is All Projects or All Active
     setTeamFilterLabelTemp(null);
-  }
-    if(projectListColumnQuery?.team){
-      const teamFilter = columnFilters.find(filter => filter.key === "teamId");
-      if(teamFilter){
-        teamFilter.defaultValue = teamFilter.options.find(option => option.value === projectListColumnQuery?.team);
-      }
-    }
-    if(projectListColumnQuery?.status){
+    setLeadFilterLabel(null);
+    setStatusFilterLabelTemp(null);
+  // For status filter
+    if(["All Active","My Active","My Team Active"].includes(localStorage.getItem("projectSelectedTeam"))){
+        const projectList = projectListColumnQuery?.status?.split(',').map(Number); // [20, 30, 40]
+
+        const getStatusSelectedOptions = statusOptions?.length > 1 ? statusOptions?.filter(status => 
+        projectList?.includes(status.value)
+      ): [];
+      setStatusFilterLabelTemp(getStatusSelectedOptions);
+
       const statusFilter = columnFilters.find(filter => filter.key === "statusId");
       if(statusFilter){
-        statusFilter.defaultValue = statusFilter.options.find(option => option.value === projectListColumnQuery?.status);
+        statusFilter.value = null;
       }
     }
+  // for lead filter
+    if (
+  ["My Active", "My Projects"].includes(localStorage.getItem("projectSelectedTeam")) &&
+  projectListColumnQuery?.lead
+) {
+  // Normalize to array of numbers
+  const rawLeadList = projectListColumnQuery.lead;
+  const projectList = typeof rawLeadList === "string"
+    ? rawLeadList.split(',').map(Number)
+    : typeof rawLeadList === "number"
+      ? [rawLeadList]
+      : [];
+
+  console.log("projectList", projectList);
+
+  // Filter lead options based on normalized projectList
+  const getLeadSelectedOptions =
+    Array.isArray(leadFilterOptions) && leadFilterOptions.length > 1
+      ? leadFilterOptions.filter(status => projectList.includes(status?.value))
+      : [];
+
+  setLeadFilterLabel(getLeadSelectedOptions);
+
+  // Reset existing projectLead column filter
+  const leadFilter = columnFilters.find(filter => filter.key === "projectLead");
+  if (leadFilter) {
+    leadFilter.value = null;
+  }
+}
+
+    
+  // for team filter
+    if(["My Team","My Team Active","ECOM_HO","ECOM_HO_B2B","ECOM_HO_WEB","ECOM_HKG_B2B","ECOM_MDR_B2B","ECOM_US_B2B"].includes(localStorage.getItem("projectSelectedTeam")) && projectListColumnQuery?.team){
+let teamListRaw = projectListColumnQuery?.team;
+// Ensure teamList is always an array of numbers
+let teamList = [];
+
+if (typeof teamListRaw === "string") {
+  teamList = teamListRaw.split(',').map(Number);
+} else if (Array.isArray(teamListRaw)) {
+  teamList = teamListRaw.map(Number);
+} else if (typeof teamListRaw === "number") {
+  teamList = [teamListRaw];
+} // else leave teamList as empty []
+
+const getTeamSelectedOptions =
+  Array.isArray(projectTeamOptions) && projectTeamOptions.length > 1
+    ? projectTeamOptions.filter(status => teamList.includes(status.value))
+    : [];
+
+    setTeamFilterLabelTemp(getTeamSelectedOptions);
+
+      const teamFilter = columnFilters.find(filter => filter.key === "teamId");
+      console.log("teamFilter",teamFilter);
+      if(teamFilter){
+        teamFilter.value = null;
+      }
+    }
+
 
     // update when query modified
     getProjectListDetailsWithQuery(projectListColumnQuery);
@@ -1353,6 +1391,10 @@ useEffect(()=>{
   useEffect(()=>{
     setLeadFilterLabel(selectedLeadOption)
   },[selectedLeadOption])
+
+  useEffect(()=>{
+    setStatusFilterLabelTemp(selectedStatusOption)
+  },[selectedStatusOption])
 
 
   useEffect(()=>{
@@ -1545,17 +1587,18 @@ useEffect(()=>{
           customMilestoneField(filter,handleOnChange,"milestoneUpdatedAt")
         ) : filter.key === "view" ? (
           <>
-         <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '35px', height: '35px' }} className="icon-highlight icon-eye" onClick={()=>handleClearAllFilter()}>
-  <IconFilterFilled size={30} color="white" />
+         {/* <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '35px', height: '35px' }} className="icon-highlight icon-eye" onClick={()=>handleClearAllFilter()}> */}
+  {/* <IconFilterFilled size={30} color="white" />
   <IconCircleXFilled
     size={20}
-    color="#04246a"
+    color={["All Projects","All Projects",].includes(localStorage?.getItem("projectSelectedTeam")) ? "#04246a" :"grey"}
     style={{
       position: 'absolute',
       bottom: '-4px', // adjust to control how far outside
       right: '0px',
     }}
-  />
+  /> */}
+  <div>
 </div>
           </>
         ): filter.key === "projectLead"?(
@@ -1582,10 +1625,8 @@ useEffect(()=>{
           menuPortalTarget={document.body}
           name={filter?.filterKey}
           isLoading={filter?.isLoading || false}
-          // value = {selectedLeadOption || leadFilterLabel}
-          value = {filter?.value ? filter?.value : projectListColumnQuery?.lead && leadFilterLabel }
-          // value = {filter?.value}
-          // defaultValue={selectedLeadOption || null}
+          // value = {filter?.value ? projectListColumnQuery?.lead && filter?.value : projectListColumnQuery?.lead && leadFilterLabel }
+          value = {filter?.value ? filter?.value : leadFilterLabel}
           defaultValue={filter?.defaultValue()}
           menuIsOpen={openMenus[filter.key] || ""}
           onMenuOpen={() => toggleMenu(filter.key, true)}
@@ -1593,7 +1634,7 @@ useEffect(()=>{
           required
           menuShouldBlockScroll={true}
           menuPosition="fixed"
-          // isDisabled={!projectListColumnQuery.view && (projectListColumnQuery?.lead)}
+          isDisabled={["My Projects","My Active"].includes(localStorage.getItem("projectSelectedTeam")) }
           />
         ): filter.key === "teamId" ? (
           <Select
@@ -1624,17 +1665,42 @@ useEffect(()=>{
           required
           menuShouldBlockScroll={true}
           menuPosition="fixed"
-          isDisabled={!projectListColumnQuery.view && (projectListColumnQuery?.team)}
+          isDisabled={["My Team","My Team Active","ECOM_HO","ECOM_HO_B2B","ECOM_HO_WEB","ECOM_HKG_B2B","ECOM_MDR_B2B","ECOM_US_B2B"].includes(localStorage.getItem("projectSelectedTeam"))}
           />
-        )
-        :
+        ): filter.key === "statusId" ? (
+          <Select
+          options={filter.options || []}
+          onChange={(value, action) => handleOnChange(value, action, filter?.key)}
+          placeholder={null}
+          styles={customStyles}
+          components={{
+            ValueContainer
+          }}
+          isClearable={true}
+          isMulti={true}
+          isSearchable={true||filter.isSearchable}
+          hideSelectedOptions={false}
+          closeMenuOnSelect={true}
+          menuPortalTarget={document.body}
+          name={filter?.filterKey}
+          isLoading={filter?.isLoading || false}
+          value={filter?.value ? filter?.value : statusFilterLabelTemp } 
+          menuIsOpen={openMenus[filter.key] || ""}
+          onMenuOpen={() => toggleMenu(filter.key, true)}
+          onMenuClose={() => toggleMenu(filter.key, false)}
+          required
+          menuShouldBlockScroll={true}
+          menuPosition="fixed"
+          isDisabled={!projectListColumnQuery.view && (projectListColumnQuery?.status) || ["My Active","All Active","My Team Active"].includes(localStorage.getItem("projectSelectedTeam"))}
+          />
+        ):
         filter.inputSearch ? (
           <CustomInputAsyncSelect filterList={filter.options || []} handleSearchInput={handleSearchableInput} meta={filter}
           handleOnChange={handleOnChange}
           defaultValue={filter?.defaultValue}
           />
         ):(
-    <CustomAsyncSelect filterList={filter.options} handleOnChange={handleOnChange} meta={filter} />
+        <CustomAsyncSelect filterList={filter.options} handleOnChange={handleOnChange} meta={filter} />
       )}
       </th>
     ))}
@@ -1667,7 +1733,7 @@ useEffect(()=>{
             {columnFilters?.map((column, colIdx) => (
   <td key={colIdx} className="text-center border-end">
     {column.key === "view" ? (
-      <Link to={`/v2/projects/show/${item.id}`} rel="noopener noreferrer">
+      <Link to={`/v2/projects/show/${item.id}`} target='_blank' rel="noopener noreferrer">
         <div className="d-inline-start">
           <IconEye
             className="icon-eye mx-1"

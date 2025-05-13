@@ -20,6 +20,7 @@ import anl from "../../../assets/images/carrierIcons/0002.png";
 import cma3 from "../../../assets/images/carrierIcons/0011.png";
 import cma4 from "../../../assets/images/carrierIcons/0015.png";
 import { Image, OverlayTrigger, Tooltip } from "react-bootstrap";
+import { IconCloud, IconCloudBolt, IconCloudRain, IconSunFilled } from "@tabler/icons-react";
 
 const currentDomain = REDIRECTDOMAIN;
 
@@ -597,6 +598,41 @@ const handleActiveNotActive = (status)=>{
   )
 }
 
+const handleWeatherIcon = (status)=>{
+  const weatherConfig = {
+  Sunny: {
+    icon: IconSunFilled,
+    color: '#facc15' // Yellow
+  },
+  Cloudy: {
+    icon: IconCloud,
+    color: '#60a5fa' // Light Blue
+  },
+  Rainy: {
+    icon: IconCloudRain,
+    color: '#3b82f6' // Blue
+  },
+  Stormy: {
+    icon: IconCloudBolt,
+    color: '#ef4444' // Red
+  }
+};
+  const config = weatherConfig[status]; 
+  if (!config || !config.icon) {
+    return <span>-</span>;
+  }
+  const IconComponent = config.icon;
+  return(
+    <>
+    <OverlayTrigger key={status} placement="top" overlay={renderTooltip(status)}>
+     <span>
+      <IconComponent size={32} color={config.color} />
+    </span> 
+      </OverlayTrigger>
+    </>
+  )
+}
+
 export {
   handleProductSquare,
   handleTypeIcon,
@@ -610,4 +646,5 @@ export {
   handleTagsIcon,
   handleTeamCountryIcon,
   handleActiveNotActive,
+  handleWeatherIcon,
 };

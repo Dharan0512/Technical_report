@@ -810,7 +810,7 @@ const ProjectModal = ({ show, handleClose, onSubmit,loader }) => {
       // Convert array of {label, value} objects to comma-separated string
       formattedValue = value.map((item) => item.value).join(",");
     } else {
-      formattedValue = value?.value || value?.trim();
+      formattedValue = value?.value || value;
     }
 
     setFormData((prev) => ({ ...prev, [field]: formattedValue }));

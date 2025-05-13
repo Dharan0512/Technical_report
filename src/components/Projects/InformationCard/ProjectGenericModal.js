@@ -31,7 +31,7 @@ const {projectFilterMilestone} = useProjectContext();
     }),
   };
 
-  const renderWeatherField = ({handleSelect,formData})=>{
+  const renderWeatherFieldOld = ({handleSelect,formData})=>{
     return(
       <Form.Group className="mb-3" aria-required>
               <Row className="g-2">
@@ -97,6 +97,110 @@ const {projectFilterMilestone} = useProjectContext();
       </Form.Group>
     )
   }
+  const renderWeatherField = ({ handleSelect, formData }) => {
+  return (
+    <Form.Group className="mb-3" aria-required>
+      <Row className="g-2">
+
+        {/* Sunny */}
+        <Col xs={3} className="text-center">
+          <OverlayTrigger placement="top" overlay={<Tooltip>Sunny</Tooltip>}>
+            <div
+              className={`p-2 border rounded ${formData.weatherType === 'Sunny' ? 'border-primary' : ''}`}
+              onClick={() => handleSelect('weatherType', 'Sunny')}
+              style={{ cursor: 'pointer' }}
+            >
+              <div className="p-2 rounded position-relative bg-light">
+                <div className="cloud-icon mx-auto">
+                  <IconSunFilled size={55} color="#facc15" />
+                </div>
+              </div>
+              <Form.Check
+                type="radio"
+                name="weatherType"
+                checked={formData.weatherType === 'Sunny'}
+                onChange={() => handleSelect('weatherType', 'Sunny')}
+              />
+            </div>
+          </OverlayTrigger>
+        </Col>
+
+        {/* Cloudy */}
+        <Col xs={3} className="text-center">
+          <OverlayTrigger placement="top" overlay={<Tooltip>Cloudy</Tooltip>}>
+            <div
+              className={`p-2 border rounded ${formData.weatherType === 'Cloudy' ? 'border-primary' : ''}`}
+              onClick={() => handleSelect('weatherType', 'Cloudy')}
+              style={{ cursor: 'pointer' }}
+            >
+              <div className="p-2 rounded position-relative bg-light">
+                <div className="cloud-icon mx-auto">
+                  <IconCloud size={55} color="#60a5fa" />
+                </div>
+              </div>
+              <Form.Check
+                type="radio"
+                name="weatherType"
+                checked={formData.weatherType === 'Cloudy'}
+                onChange={() => handleSelect('weatherType', 'Cloudy')}
+              />
+            </div>
+          </OverlayTrigger>
+        </Col>
+
+        {/* Rainy */}
+        <Col xs={3} className="text-center">
+          <OverlayTrigger placement="top" overlay={<Tooltip>Rainy</Tooltip>}>
+            <div
+              className={`p-2 border rounded ${formData.weatherType === 'Rainy' ? 'border-primary' : ''}`}
+              onClick={() => handleSelect('weatherType', 'Rainy')}
+              style={{ cursor: 'pointer' }}
+            >
+              <div className="p-2 rounded position-relative bg-light">
+                <div className="rainy-icon mx-auto">
+                  <IconCloudRain size={55} color="#3b82f6" />
+                </div>
+              </div>
+              <Form.Check
+                type="radio"
+                name="weatherType"
+                checked={formData.weatherType === 'Rainy'}
+                onChange={() => handleSelect('weatherType', 'Rainy')}
+              />
+            </div>
+          </OverlayTrigger>
+        </Col>
+
+        {/* Stormy */}
+        <Col xs={3} className="text-center">
+          <OverlayTrigger placement="top" overlay={<Tooltip>Stormy</Tooltip>}>
+            <div
+              className={`p-2 border rounded ${formData.weatherType === 'Stormy' ? 'border-primary' : ''}`}
+              onClick={() => handleSelect('weatherType', 'Stormy')}
+              style={{ cursor: 'pointer' }}
+            >
+              <div className="p-2 rounded position-relative bg-light">
+                <div className="stormy-icon mx-auto">
+                  <IconCloudBolt size={55} color="#ef4444" />
+                </div>
+              </div>
+              <Form.Check
+                type="radio"
+                name="weatherType"
+                checked={formData.weatherType === 'Stormy'}
+                onChange={() => handleSelect('weatherType', 'Stormy')}
+              />
+            </div>
+          </OverlayTrigger>
+        </Col>
+
+      </Row>
+    </Form.Group>
+  );
+};
+
+
+
   const renderEffectiveDateField = ({handleInputChange,formData,title="Effective Date"})=>{
     return(
        <Form.Group className="mb-3">

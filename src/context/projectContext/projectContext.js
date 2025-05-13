@@ -1202,7 +1202,7 @@ const updateNewProjectRequest = async (id,data) => {
 
       const response = await axiosInstance.patch(
         projectApi.updateNewProjectAPI(id),
-        data
+        {userId:getUserId(),...data}
       );
       const responseData = response.data;
       if (response.status === 200) {
