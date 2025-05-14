@@ -1659,7 +1659,7 @@ useEffect(()=>{
           isLoading={filter?.isLoading || false}
           // value={teamFilterLabelTemp || selectedTeamOption}
           // value={filter?.value}
-          value={filter?.value ? filter?.value : teamFilterLabelTemp } 
+          value={filter?.value ? projectListColumnQuery?.team ? filter?.value :null : projectListColumnQuery?.team ?  teamFilterLabelTemp : null } 
           menuIsOpen={openMenus[filter.key] || ""}
           onMenuOpen={() => toggleMenu(filter.key, true)}
           onMenuClose={() => toggleMenu(filter.key, false)}
@@ -1685,7 +1685,7 @@ useEffect(()=>{
           menuPortalTarget={document.body}
           name={filter?.filterKey}
           isLoading={filter?.isLoading || false}
-          value={filter?.value ? filter?.value : statusFilterLabelTemp } 
+          value={filter?.value ? projectListColumnQuery?.status ? filter?.value :null : projectListColumnQuery?.status ? statusFilterLabelTemp : null } 
           menuIsOpen={openMenus[filter.key] || ""}
           onMenuOpen={() => toggleMenu(filter.key, true)}
           onMenuClose={() => toggleMenu(filter.key, false)}
