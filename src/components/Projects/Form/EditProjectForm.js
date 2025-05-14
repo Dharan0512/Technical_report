@@ -29,7 +29,7 @@ const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDupli
   const [initialLoad, setInitialLoad] = useState(true);
   const [projectDatas,setProjectData] = useState(projectData || []);
   const {viewProjectsDetails,updateNewProjectRequest,isUpdateProjectRequestLoading,duplicateNewProjectRequest,setColor,newProjectRequestId,alertMsg}=useProjectContext();
-  const {title,requestInformation,partnerInformation,dates,weather,highlights,attentionPoints} = viewProjectsDetails || {};
+  const {title,requestInformation,partnerInformation,dates,weather,highlights,attentionPoints,description,contacts} = viewProjectsDetails || {};
 
   
   const [formData, setFormData] = useState({
@@ -70,6 +70,7 @@ const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDupli
 
   // Initialize form with project data when modal opens
   useEffect(() => {
+    console.log("projectData",projectDatas);
     if (show && projectData && Object.keys(projectDatas).length > 0) {
       const formattedData = {
         ...formData,
@@ -96,6 +97,8 @@ const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDupli
         validatedDate: formatDateString(projectDatas.validatedDate),
         estimatedStartDate: formatDateString(projectDatas.estimatedStartDate),
         estimatedEndDate: formatDateString(projectDatas.estimatedEndDate),
+        description: projectDatas.description,
+        customerContact: projectDatas.contacts,
       };
       setFormData(formattedData);
       setOriginalData(formattedData);
@@ -405,7 +408,7 @@ const formatDateString = (dateString) => {
   };
 
   useEffect(()=>{
-    setProjectData({...requestInformation,...partnerInformation,...dates})
+    setProjectData({...requestInformation,...partnerInformation,...dates,description,contacts})
   },[viewProjectsDetails])
     useEffect(()=>{
     if(setColor === "green"){
@@ -801,24 +804,6 @@ const FormField = ({
     </Form.Group>
   );
 };
-
-// Helper function to convert values to options for react-select
-// const getOptionFromValue = (options = [], selectedValue) => {
-//   console.log("options",options,selectedValue);
-//   if (!selectedValue) return [];
-
-//   // If it's a string of comma-separated values
-//   if (typeof selectedValue === "string" && selectedValue.includes(",")) {
-//     const valuesArray = selectedValue.split(",")?.map((v) => v?.trim());
-//     return valuesArray
-//       .map((val) => options.find((option) => option.value === val))
-//       .filter(Boolean); // Remove nulls if any value doesn't match
-//   }
-
-//   // If it's a single value string
-//   const singleMatch = options.find((option) => option.value === selectedValue);
-//   return singleMatch ? [singleMatch] : [];
-// };
 
 // Step One Component
 const StepOneOld = ({ formData, handleInputChange, handleSearchInputChange, errors, isDuplicateProjectForm }) => {

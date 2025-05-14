@@ -17,7 +17,7 @@ const ViewProjectTextCard = ({title,requestInformation,loader}) => {
           const formatTextWithBreaks = (text) => {
     return text.split("\r\n").map((line, index) => (
       <React.Fragment key={index}>
-        {getLeadName()}
+        {title === "PROJECT TEAM" && getLeadName()}
         <br/>
         {line}
         <br />
