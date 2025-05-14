@@ -11,7 +11,7 @@ import styled from 'styled-components';
 
 const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,loader=false,editorRef }) => {
     const {updateProjectHighLights,updateProjectAttentionPoints,projectHightLightMsg,setColor,viewProjectsDetails,projectAttentionPointsMsg} = useProjectContext();
-    const {highlights=null,attentionPoints=null} = viewProjectsDetails
+    const {highlights=null,attentionPoints=null,requestInformation} = viewProjectsDetails
   // Assuming you have state for storing the editor content
   const internalRef = useRef(null);
   const types =  editorRef  ?? internalRef
@@ -102,6 +102,7 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
               style={{ height: '100%' }} // Adjust height as needed
               className='mt-0 flex-grow-1 custom-quill'
               modules={{toolbar: false}}
+              readOnly={requestInformation?.status?.value === "Completed"}
             />
           </QuillEditor>
         </CustomCardBody>
