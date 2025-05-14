@@ -86,7 +86,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     }
   };
   const { id } = useParams();
-  const { cockpitClientDetails,requestInformation } = viewOnboardingData;
+  const { cockpitClientDetails,requestInformation } = viewOnboardingData || {};
   const userId = getUserId();
   const [selectedRow, setSelectedRow] = useState([]);
   const [range, setRange] = useState("0-7");

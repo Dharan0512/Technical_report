@@ -1586,6 +1586,7 @@ useEffect(()=>{
         ) : filter.key === "milestoneUpdatedAt" ? (
           customMilestoneField(filter,handleOnChange,"milestoneUpdatedAt")
         ) : filter.key === "view" ? (
+          // TODO: clear all filter will be handled later
           <>
          {/* <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '35px', height: '35px' }} className="icon-highlight icon-eye" onClick={()=>handleClearAllFilter()}> */}
   {/* <IconFilterFilled size={30} color="white" />
@@ -1626,7 +1627,7 @@ useEffect(()=>{
           name={filter?.filterKey}
           isLoading={filter?.isLoading || false}
           // value = {filter?.value ? projectListColumnQuery?.lead && filter?.value : projectListColumnQuery?.lead && leadFilterLabel }
-          value = {filter?.value ? filter?.value : leadFilterLabel}
+          value = {filter?.value ? projectListColumnQuery?.lead ? filter?.value : null : projectListColumnQuery?.lead  ? leadFilterLabel :null}
           defaultValue={filter?.defaultValue()}
           menuIsOpen={openMenus[filter.key] || ""}
           onMenuOpen={() => toggleMenu(filter.key, true)}

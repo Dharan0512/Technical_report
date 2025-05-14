@@ -70,6 +70,8 @@ const ViewProjectReports = () => {
     segmentListOptions,
     teamListOptions,
     loaders,
+    platformListOption,
+    partnerListOption,
   } = useProjectFilter();
   const partnerListOptions = projectFilterPartner?.map((id) => {
     return { value: id.partner.code, label: id.name };
@@ -814,7 +816,7 @@ useEffect(() => {
                     (fieldName) => (
                       <Col key={fieldName}>
                         <Select
-                          options={fieldName === "Segment" ? segmentOption : fieldName === "GeoScope"?geoScopeOption:partnerListOptions}
+                          options={fieldName === "Segment" ? segmentOption : fieldName === "GeoScope"?geoScopeOption:fieldName==="CustomerName"?partnerListOption:platformListOption}
                           components={{
                             DropdownIndicator: DropdownIndicatorCustoms,
                           }}

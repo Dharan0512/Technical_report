@@ -2,13 +2,11 @@ import React, { useState } from 'react'
 import EditComment from '../EditComment';
 import { useAuthValidator } from '../../../utils/validators';
 import RichTextComponent from '../../../utils/RichTextComponent';
-const QuillComment = ({id,color, avatar, name, desc,type,dates,isOnboardingComponent=false,isProjectComponent=false,actionValue=""}) => {
+const QuillCommentOld = ({id,color, avatar, name, desc,type,dates,isOnboardingComponent=false,isProjectComponent=false,actionValue=""}) => {
     const [isHover, setIsHover] = useState(false)
     const [isModal, setIsModal] = useState(false)
     const [isExpanded, setIsExpanded] = useState(false);
-    // const {isLoading, editRoadmapComments} = useAppContext()
-    // const {isLoading, editRoadmapComments,isCommentLoading} = useRoadmapContext()
-    const { hasPermission,hasAnyPermission } = useAuthValidator();
+    const { hasAnyPermission } = useAuthValidator();
     const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
    
     const handleIsHover = ()=>{
@@ -70,6 +68,108 @@ const QuillComment = ({id,color, avatar, name, desc,type,dates,isOnboardingCompo
           </div>
         </div>
       }
+    </>
+  );
+};
+
+const QuillComment = ({
+  id,
+  color = "primary",
+  avatar = "",
+  name = "User",
+  desc = "",
+  type = "",
+  dates = "",
+  isOnboardingComponent = false,
+  isProjectComponent = false,
+  actionValue = ""
+}) => {
+  const [isHover, setIsHover] = useState(false);
+  const [isModal, setIsModal] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const { hasAnyPermission } = useAuthValidator();
+  const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
+
+  const isLongHtml = typeof desc === "string" && desc.length > 100 && desc[100] === "<";
+  const initialAvatar = typeof avatar === "string" && avatar.length > 0 ? avatar[0] : "?";
+
+  const handleMouseEnter = () => setIsHover(true);
+  const handleMouseLeave = () => setIsHover(false);
+  const handleEditComment = () => setIsModal(true);
+  const handleCloseModal = () => setIsModal(false);
+  const toggleExpand = () => setIsExpanded((prev) => !prev);
+
+  return (
+    <>
+      <div
+        className="list-group-item"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        <div className="row align-items-center">
+          <div
+            className={`col-auto ${isLongHtml ? "mb-3" : ""}`}
+            title={type}
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+          >
+            <span className={`badge bg-${color}`} />
+          </div>
+
+          <div className={`col-auto ${isLongHtml ? "mb-3" : ""}`}>
+            <span className="avatar avatar-sm round icon-eye">
+              {initialAvatar}
+            </span>
+          </div>
+
+          <div
+            className={`col ${isExpanded ? "text-wrap" : "text-truncate"}`}
+            onClick={toggleExpand}
+            style={{ cursor: "pointer" }}
+          >
+            <span>
+              <span className="text-reset">
+                <strong>{name}</strong>
+              </span>
+              &nbsp;
+              <span className="text-muted">{dates}</span>
+
+              {hasProjectFullAccess && isHover && (
+                <button
+                  type="button"
+                  className={`btn btn-link p-0 float-end ${
+                    type === "GEN" ? "quillEdit" : "quillEditNone"
+                  }`}
+                  onClick={handleEditComment}
+                >
+                  Edit
+                </button>
+              )}
+
+              {isModal && (
+                <EditComment
+                  onClose={handleCloseModal}
+                  comment={desc}
+                  date={dates}
+                  reqId={id}
+                  isOnboardingComponent={isOnboardingComponent}
+                  isProjectComponent={isProjectComponent}
+                  actionValue={actionValue}
+                />
+              )}
+            </span>
+
+            <span
+              className={`d-block text-muted ${
+                isExpanded ? "" : "text-truncate"
+              }`}
+            >
+              <RichTextComponent richText={desc} />
+            </span>
+          </div>
+        </div>
+      </div>
     </>
   );
 };

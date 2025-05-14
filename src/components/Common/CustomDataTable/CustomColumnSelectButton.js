@@ -3,7 +3,7 @@ import { Button } from "react-bootstrap";
 import { IconChecks, IconX } from "@tabler/icons-react"; // Adjust if you're using different icons
 import styled from "styled-components";
 
-export const CustomColumnSelectButton = ({ item, handleChange, name, isRequired , isSelected }) => {
+export const CustomColumnSelectButtonOld = ({ item, handleChange, name, isRequired , isSelected }) => {
   const [clicked, setClicked] = useState(false);
 
   useEffect(() => {
@@ -72,6 +72,55 @@ export const CustomColumnSelectButton = ({ item, handleChange, name, isRequired 
     </Wrapper>
   );
 };
+
+export const CustomColumnSelectButton = ({
+  item,
+  handleChange,
+  isRequired,
+  isSelected,
+}) => {
+  const handleClick = () => {
+    if (isRequired) return;
+    handleChange(item, !isSelected); // Use isSelected from parent
+  };
+
+  const truncateText = (text, maxLength = 15) => {
+    return text?.length > maxLength ? text.substring(0, maxLength) + "..." : text;
+  };
+
+  const handleVariant = () => {
+    if (item.required === "Y") return "success";
+    return isSelected ? "success" : "primary";
+  };
+
+  return (
+    <Wrapper>
+      <Button
+        size="lg"
+        variant={handleVariant()}
+        style={{
+          display: "flex",
+          width: "100%",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+        onClick={handleClick}
+        id={item?.id}
+        name={item?.productId}
+        disabled={item?.required === "Y"}
+      >
+        <small>
+          <TooltipWrapper>
+            <span>{truncateText(item?.name.toUpperCase())}</span>
+            <Tooltip>{item?.name?.toUpperCase()}</Tooltip>
+          </TooltipWrapper>
+        </small>
+        <span>{isSelected || isRequired ? <IconChecks size={14} /> : <IconX size={14} />}</span>
+      </Button>
+    </Wrapper>
+  );
+};
+
 
 const Wrapper = styled.span`
   .iconChecks{

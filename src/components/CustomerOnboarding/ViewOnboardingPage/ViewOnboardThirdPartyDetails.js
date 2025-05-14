@@ -9,7 +9,7 @@ const ViewOnboardThirdPartyDetails = ({title}) => {
 
   const { viewOnboardingData, isOnboardingDataLoading } =
     useBoardingContext();
-  const { partnerInformation } = viewOnboardingData;
+  const { partnerInformation } = viewOnboardingData || {};
   const [isLoading, setIsLoading] = useState(true);
   const renderContent = () => {
     return (

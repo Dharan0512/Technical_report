@@ -189,7 +189,7 @@ export default function ProjectMilestone({
       btnClass: "btn btn-secondary d-flex align-items-center",
       icon: null,
       leftBorder: false,
-      bgColor: "",
+      bgColor: "grey",
     };
   };
 

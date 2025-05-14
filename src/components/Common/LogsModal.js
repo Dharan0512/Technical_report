@@ -69,8 +69,6 @@ const handlePageControlClick = (e) => {
   }
 
   useEffect(()=>{
-    console.log("productEmailLogsList,productAuditLogsList",productEmailLogsList,productAuditLogsList);
-    console.log("head",header);
     handleApi(id);
   },[])
 
@@ -97,7 +95,7 @@ return (
         {
             loading ? ( 
                 <tr>
-                    {header.map((item, index) => {
+                    {header?.map((item, index) => {
                         return (
                             <td key={index} className="text-center" style={{ zIndex: 1 }}>
                                 {index === Math.floor(header?.length / 3) && (
@@ -154,9 +152,39 @@ return (
                         <td className='text-center'>
                             <p>{formatDate(data?.createdAt)}</p>
                         </td>
-                        <td style={{position:"relative"}} className="text-center">
-                            <p>{expandedRow === index ? data.data : truncateText(data.data, 50)}</p>
-                        </td>
+                        <td className="text-center" style={{ position: "relative" }}>
+  {expandedRow === index ? (
+    <div
+      style={{
+        whiteSpace: "pre-wrap",
+        wordBreak: "break-word",
+        maxHeight: "300px",
+        overflowY: "auto",
+        textAlign: "left",
+        padding: "10px",
+        border: "none",
+        // backgroundColor: "#f9f9f9",
+      }}
+    >
+      {JSON.stringify(data.data, null, 2)}
+    </div>
+  ) : (
+    <>
+      <p>{truncateText(data.data, 50)}</p>
+      {data.data.length > 50 && (
+        <span
+          data-bs-toggle="tooltip"
+          data-bs-placement="top"
+          title="Show more"
+          style={{ cursor: "pointer", color: "#007bff" }}
+          onClick={() => setExpandedRow(index)} // Expand on click
+        >
+          Show more
+        </span>
+      )}
+    </>
+  )}
+</td>
                         <td></td>
                     </tr>
                 ))
@@ -283,7 +311,7 @@ return (
                   <button
                     className="pagination-button switchPage nextPage"
                     onClick={handlePageControlClick}
-                    disabled={!onboardingEmailLogsList.next}
+                    disabled={!onboardingEmailLogsList?.next}
                   >
                     {"Next >>"}
                   </button>
@@ -306,7 +334,7 @@ return (
         {
             loading ? ( 
                 <tr>
-                    {header.map((item, index) => {
+                    {header?.map((item, index) => {
                         return (
                             <td key={index} className="text-center" style={{ zIndex: 1 }}>
                                 {index === Math.floor(header?.length / 3) && (
@@ -321,10 +349,10 @@ return (
             ) : (
                onboardingAuditLogsList?.data.length === 0 ? (
                     <tr>
-                        {header.map((item, index) => {
+                        {header?.map((item, index) => {
                             return (
                                 <td key={index} className="" style={{ zIndex: 1 }}>
-                                    {index === Math.floor(header.length / 2) && (
+                                    {index === Math.floor(header?.length / 2) && (
                                         <div>No data found</div>
                                     )}
                                 </td>
@@ -342,7 +370,7 @@ return (
                         </td>
                         <td className='text-center'>
                             <p>
-                                {expandedRow === index ? data.event : truncateText(data?.event, 50)}
+                                {expandedRow === index ? data?.event : truncateText(data?.event, 50)}
                             </p>
                         </td>
                         <td className='text-center'>
@@ -362,9 +390,43 @@ return (
                         <td className='text-center'>
                             <p>{formatDate(data.createdAt)}</p>
                         </td>
-                        <td style={{position:"relative"}} className="text-center">
+                        {/* <td style={{position:"relative"}} className="text-center">
                             <p>{expandedRow === index ? data.data : truncateText(data.data, 50)}</p>
-                        </td>
+                        </td> */}
+                         <td className="text-center" style={{ position: "relative" }}>
+  {expandedRow === index ? (
+    <div
+      style={{
+        whiteSpace: "pre-wrap",
+        wordBreak: "break-word",
+        maxHeight: "300px",
+        overflowY: "auto",
+        textAlign: "left",
+        padding: "10px",
+        border: "none",
+        // backgroundColor: "#f9f9f9",
+      }}
+    >
+      {JSON.stringify(data.data, null, 2)}
+    </div>
+  ) : (
+    <>
+      <p>{truncateText(data.data, 50)}</p>
+      {data.data.length > 50 && (
+        <span
+          data-bs-toggle="tooltip"
+          data-bs-placement="top"
+          title="Show more"
+          style={{ cursor: "pointer", color: "#007bff" }}
+          onClick={() => setExpandedRow(index)} // Expand on click
+        >
+          Show more
+        </span>
+      )}
+    </>
+  )}
+</td>
+                        
                         <td></td>
                     </tr>
                 ))
@@ -377,7 +439,7 @@ return (
         {
             loading ? (
                 <tr>
-                    {header.map((item, index) => {
+                    {header?.map((item, index) => {
                         return (
                             <td key={index} className="" style={{ zIndex: 1 }}>
                                 {index === Math.floor(6 / 2) && (
@@ -390,7 +452,7 @@ return (
                     })}
                 </tr>
             ) : (
-                onboardingEmailLogsList.data.length === 0 ? (
+                onboardingEmailLogsList?.data?.length === 0 ? (
                     <tr>
                         {header.map((item, index) => {
                             return (
@@ -403,7 +465,7 @@ return (
                         })}
                     </tr>
                 ) : (
-                   onboardingEmailLogsList.data.map((data, index) => (
+                   onboardingEmailLogsList?.data.map((data, index) => (
                         <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'} onClick={() => handleRowClick(index)}>
                             <td className='text-center'>
                                 <p>{data.id}</p>
@@ -437,7 +499,7 @@ return (
            <div className="d-flex  justify-content-between pagination-ui">
             <div className='mb-3'  style={{ alignSelf: "flex-end" }}>
                   {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
-                    itemOffset + 12 >= onboardingAuditLogsList.count 
+                    itemOffset + 12 >= onboardingAuditLogsList?.count 
                       ? onboardingAuditLogsList?.count 
                       : itemOffset + 12
                   } of ${onboardingAuditLogsList?.count || "loading..."} entries`}
@@ -470,10 +532,10 @@ return (
            <div className="d-flex  justify-content-between pagination-ui">
                 <div className='mb-3'  style={{ alignSelf: "flex-end" }}>
                   {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
-                    itemOffset + 12 >= onboardingEmailLogsList.count 
-                      ? onboardingEmailLogsList.count 
+                    itemOffset + 12 >= onboardingEmailLogsList?.count 
+                      ? onboardingEmailLogsList?.count 
                       : itemOffset + 12 
-                  } of ${onboardingEmailLogsList.count || "loading..."} entries`}
+                  } of ${onboardingEmailLogsList?.count || "loading..."} entries`}
                 </div>
 
                 <div className="pagination-container">
@@ -502,7 +564,7 @@ return (
                   <button
                     className="pagination-button switchPage nextPage"
                     onClick={handlePageControlClick}
-                    disabled={!onboardingEmailLogsList.next}
+                    disabled={!onboardingEmailLogsList?.next}
                   >
                     {"Next >>"}
                   </button>
@@ -583,9 +645,42 @@ return (
                         <td className='text-center'>
                             <p>{formatDate(data.createdAt)}</p>
                         </td>
-                        <td style={{position:"relative"}} className="text-center">
+                        {/* <td style={{position:"relative"}} className="text-center">
                             <p>{expandedRow === index ? data.data : truncateText(data.data, 50)}</p>
-                        </td>
+                        </td> */}
+                        <td className="text-center" style={{ position: "relative" }}>
+  {expandedRow === index ? (
+    <div
+      style={{
+        whiteSpace: "pre-wrap",
+        wordBreak: "break-word",
+        maxHeight: "300px",
+        overflowY: "auto",
+        textAlign: "left",
+        padding: "10px",
+        border: "none",
+        // backgroundColor: "#f9f9f9",
+      }}
+    >
+      {JSON.stringify(data.data, null, 2)}
+    </div>
+  ) : (
+    <>
+      <p>{truncateText(data.data, 50)}</p>
+      {data.data.length > 50 && (
+        <span
+          data-bs-toggle="tooltip"
+          data-bs-placement="top"
+          title="Show more"
+          style={{ cursor: "pointer", color: "#007bff" }}
+          onClick={() => setExpandedRow(index)} // Expand on click
+        >
+          Show more
+        </span>
+      )}
+    </>
+  )}
+</td>
                         <td></td>
                     </tr>
                 ))

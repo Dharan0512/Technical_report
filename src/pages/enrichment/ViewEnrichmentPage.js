@@ -52,7 +52,7 @@ const ViewEnrichmentPage = ({ ids }) => {
           <ViewEnrichTitle title={customerName} id={id}/>
           </div>
           <div className="col-12">
-            <Comments/>
+            <Comments isOnBoardingComponent={false} isProjectModuleComponent={false}/>
           </div>
       </div>
       <div className="grid-container">

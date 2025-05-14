@@ -7,7 +7,7 @@ import Description from '../../Common/Description/Description';
 
 const ViewOnboardEcommerceRO = ({title}) => {
    const {viewOnboardingData, isOnboardingDataLoading} = useBoardingContext();
-    const {ecommerceRo} = viewOnboardingData;
+    const {ecommerceRo} = viewOnboardingData || {};
 
     const renderContent = ()=>{
         return (

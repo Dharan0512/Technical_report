@@ -44,7 +44,7 @@ const ViewCustomerAPCode = () => {
     getOnboardingRequestProductId,
   } = useBoardingContext();
 
-  const { cockpitClientDetails, partnerInformation } = viewOnboardingData;
+  const { cockpitClientDetails, partnerInformation } = viewOnboardingData || {};
   const cockpitPrdClientId = cockpitClientDetails?.prdClientId;
   const cockpitUatClientId = cockpitClientDetails?.uatClientId;
   const [cockpitModalPrd, setCockpitPrdModal] = useState(false);
@@ -117,7 +117,7 @@ const ViewCustomerAPCode = () => {
     //   return null;
     // }
     // console.log("render cockpit",cockpitClientDetailsPRD?.clientDetails)
-    const { clientDetails } = cockpitClientDetailsPRD;
+    const { clientDetails } = cockpitClientDetailsPRD || {};
     const { name, status } = clientDetails ? clientDetails : {};
 
     return cockpitClientDetailsPRD?.clientDetails ? (

@@ -57,7 +57,7 @@ const EditOnboardingForm = ({onClose}) => {
     cockpitClientDetailsPRD,
     cockpitClientDetailsUAT,
   } = useBoardingContext();
-const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitClientDetails} = viewOnboardingData;
+const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitClientDetails} = viewOnboardingData || {};
   const parseContacts = (contactsString) => {
   if (!contactsString) return [];
 

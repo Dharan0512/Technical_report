@@ -10,7 +10,8 @@ import ReasonModal from '../../Enrichment/ReasonModal'
 import { handleCountryIcon } from '../../Enrichment/utils/tableUI'
 
 const ViewOnboardTitle = ({title,id,isOnboardControl}) => {
-  const {viewOnboardingData,getOnboardingAuditLogs,getOnboardingEmailLogs,isLogLoading,setColor,showAlert,isProductControlColor,isProductBlockLoading,isProductUnBlockLoading,isProductCancelLoading} = useBoardingContext();
+  const {viewOnboardingData,getOnboardingAuditLogs,getOnboardingEmailLogs,isLogLoading,setColor,showAlert,isProductControlColor,isProductBlockLoading,isProductUnBlockLoading,isProductCancelLoading,
+  getOnboardingInformationById,getAPCodeDetails,getOnboardingRequestProductId} = useBoardingContext()
 
   const [emailLogModal, setEmailLogModal] = useState(false);
   const [auditLogModal, setAuditLogModal] = useState(false);
@@ -62,6 +63,20 @@ const handleOnHold = ()=>{
  const handleCancel = ()=>{
   setCancelModal(true)
  }
+ const handleAuditLogClose = ()=>{
+  // getOnboardingInformationById(id)
+  // getAPCodeDetails(id,"PRD")
+  // getOnboardingRequestProductId(id, "PRD");
+  setAuditLogModal(false)
+  window.location.reload();
+ }
+ const handleEmailLogClose = ()=>{
+  // getOnboardingInformationById(id)
+  // getAPCodeDetails(id,"PRD")
+  // getOnboardingRequestProductId(id, "PRD");
+  setEmailLogModal(false)
+  window.location.reload();
+ }
   const handleDeleteEnrichmentRequest = ()=>{
     setDeleteModal(true)
  }
@@ -108,23 +123,25 @@ const handleOnHold = ()=>{
     {
       auditLogModal && (
         <LogsModal 
-         onClose={()=>setAuditLogModal(false)} 
+         onClose={()=>handleAuditLogClose()} 
          title={"AUDIT LOGS"} 
-         header={auditHeadData} 
+         header={auditHeadData || []} 
          handleApi={getOnboardingAuditLogs}
          type={"audit"}
          loading={isLogLoading}
          isOnboardModule={true}
+         isProjectModule={false}
         />
         )}
         {
         emailLogModal && (
-        <LogsModal onClose={()=>setEmailLogModal(false)}  
-         title={"EMAIL LOGS"} header={emailHeadData}
+        <LogsModal onClose={()=>handleEmailLogClose()}  
+         title={"EMAIL LOGS"} header={emailHeadData || []}
          handleApi={getOnboardingEmailLogs} 
          type={"email"}
          loading={isLogLoading}
          isOnboardModule={true}
+         isProjectModule={false}
         />
         )}
       <Card className='d-flex title-align' id='enrichmentPageTitle' style={{height: "80px"}}>

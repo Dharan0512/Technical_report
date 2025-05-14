@@ -8,6 +8,7 @@ import SkeletonLoading from "../SkeletonLoading";
 import { CustomColumnSelectButton } from "./CustomColumnSelectButton";
 import { toast } from "react-toastify";
 import styled from "styled-components";
+import { errorNotify } from "../../../helpers/notifyMessage";
 
 const AUTOCLOSE = 3000;
 const notifyError = (str) => {
@@ -93,8 +94,8 @@ const CustomColumnModal = ({
     setSelectedColumns(initialSelected);
   }, [customColumnData]);
 
-  const handleProductsChange = (item, isSelected) => {
-    if (item.required === "Y") return;
+  const handleProductsChangeOld = (item, isSelected) => {
+      if (item.required === "Y") return;
     setSelectedColumns((prev) => {
       const updated = new Set(prev);
       if (isSelected) {
@@ -103,8 +104,28 @@ const CustomColumnModal = ({
         updated.delete(item.id);
       }
       return updated;
-    });
+      });
   };
+  const handleProductsChange = (item, isSelected) => {
+  if (item.required === "Y") return;
+
+  setSelectedColumns((prev) => {
+    const updated = new Set(prev);
+
+    if (isSelected) {
+      if (updated.size >= 15) {
+        errorNotify("A maximum of 15 columns can be viewed at a time.");
+        return prev; // Don't update
+      }
+      updated.add(item.id);
+    } else {
+      updated.delete(item.id);
+    }
+
+    return updated;
+  });
+};
+
 
   return (
     <>

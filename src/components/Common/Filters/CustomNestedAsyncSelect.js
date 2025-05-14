@@ -144,7 +144,6 @@ const CustomNestedAsyncSelect = ({ initialData = [],meta,handleOnChange }) => {
   }, [dropdownOptions]);
 
   const handleChange = (selectedOptions, action, filterKey) => {
-    console.log("selectedOptions", selectedOptions, action, filterKey);
     setSelectedValues(selectedOptions || []);
     handleOnChange(selectedOptions, action, filterKey);
   };
@@ -265,7 +264,7 @@ const CustomNestedAsyncSelect = ({ initialData = [],meta,handleOnChange }) => {
           cursor: "pointer"
         }}
       />
-      <strong>{data.label}</strong>
+      <strong onClick={(e)=>{e.stopPropagation();handleParentCheckboxChange(data,!isParentSelected(data))}}>{data.label}</strong>
     </div>
   );
     // Custom standalone option component
@@ -276,7 +275,7 @@ const CustomNestedAsyncSelect = ({ initialData = [],meta,handleOnChange }) => {
         paddingBottom: "5px",
         cursor: "pointer"
       }}
-      onClick={() => handleParentCheckboxChange(data, !isParentSelected(data))}
+      onClickCapture={() => handleParentCheckboxChange(data, !isParentSelected(data))}
     >
       <input
         type="checkbox"
@@ -440,8 +439,8 @@ const CustomNestedAsyncSelect = ({ initialData = [],meta,handleOnChange }) => {
         cacheOptions={true}
         defaultOptions={activeProductOptions}
         loadOptions={loadOptions}
-        value={meta?.value}
-        // value={meta?.value? selectedValues:null}
+        // value={meta?.value}
+        value={meta?.value? selectedValues:null}
         onChange={(value, action) => handleChange(value, action, meta?.filterKey)}
         isMulti
         styles={customStyles}

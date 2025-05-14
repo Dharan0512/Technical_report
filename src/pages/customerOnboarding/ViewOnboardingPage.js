@@ -41,7 +41,7 @@ const ViewOnboardingPage = ({ids}) => {
         title={[`${requestInformation?.customerName || ""}`, `${requestInformation?.country || ""}`,requestInformation?.country || ""]} id={id} isOnboardControl={true}/>
       </div>
       <div className="col-12">
-        <Comments isOnBoardingComponent={true}/>
+        <Comments isOnBoardingComponent={true} isProjectModuleComponent={false}/>
       </div>
     </div>
     <div>

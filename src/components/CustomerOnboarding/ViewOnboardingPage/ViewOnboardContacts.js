@@ -7,7 +7,7 @@ import Description from '../../Common/Description/Description';
 import { parseContacts } from '../../../utils/stringUtils/parseContacts';
 const ViewOnboardContacts = ({title}) => {
     const {viewOnboardingData, isOnboardingDataLoading} = useBoardingContext();
-    const {contacts} = viewOnboardingData;
+    const {contacts} = viewOnboardingData || {};
 
     const getPrasedContacts = parseContacts(contacts);
 

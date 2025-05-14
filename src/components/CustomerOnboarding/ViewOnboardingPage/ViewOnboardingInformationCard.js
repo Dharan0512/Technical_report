@@ -11,7 +11,7 @@ import EditOnboardingForm from '../Form/EditOnboardingForm';
 const ViewOnboardingInformationCard = ({title,loaderCount=10,loaderCountHeight=20}) => {
   const {showAlert,isOnboardingDataLoading,viewOnboardingData} = useBoardingContext();
   const {id}=useParams();
-  const {contacts,dates,ecommerceRo,partnerInformation,requestInformation} = viewOnboardingData;
+  const {requestInformation} = viewOnboardingData || {};
 
   const {hasPermission} = useAuthValidator();
   const hasProjectFullAccess = hasPermission("PROJECTS_FULLACCESS");

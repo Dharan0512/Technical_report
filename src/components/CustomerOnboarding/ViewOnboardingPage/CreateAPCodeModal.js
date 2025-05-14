@@ -93,7 +93,7 @@ const CreateAPCodeModal = ({onClose, env,data}) => {
 
 const CreateNew = ({env}) => {
   const { viewOnboardingData, isOnboardingDataLoading,createNewAPCode,isCreateApCodeLoading} = useBoardingContext();
-  const { partnerInformation, requestInformation } = viewOnboardingData;
+  const { partnerInformation, requestInformation } = viewOnboardingData || {};
   const getEnrichmentIdData = {}
   const isLoading= false;
   const customerName="";

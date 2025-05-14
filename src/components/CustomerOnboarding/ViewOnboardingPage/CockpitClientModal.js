@@ -98,7 +98,7 @@ const CockpitClientModal = ({onClose,env}) => {
 const CreateNewCockpitClientCreation = ({env})=>{
     const isLoading= false;
     const {isCockpitClientLoading,createNewCockpitClient,viewOnboardingData,applicativeCodeDetailsPRD,applicativeCodeDetailsUAT} = useBoardingContext();
-    const { requestInformation,partnerInformation,contacts,ecommerceRo } = viewOnboardingData;
+    const { requestInformation,partnerInformation,contacts,ecommerceRo } = viewOnboardingData || {};
 
     const findIsTestNiya = ()=>{
       const isTest = process.env.REACT_APP_API_URL === "https://niya-uat.cma-cgm.com/" || "http://localhost:4000/" ? true : false

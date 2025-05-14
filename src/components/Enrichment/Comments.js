@@ -54,7 +54,7 @@ const Comments = ({
     addProjectComments,
     editProjectComments
   } = useProjectContext();
-  const {requestInformation} = viewOnboardingData;
+  const {requestInformation} = viewOnboardingData || {};
   const { id } = useParams();
   const [active, setActive] = useState(false);
   const [showOffCanvas, setShowOffCanvas] = useState(false);
