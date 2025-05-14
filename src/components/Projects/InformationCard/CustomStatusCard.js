@@ -135,6 +135,7 @@ const handleStatusCardColor = (status, mode = 'light') => {
 
     case 'Delayed':
     case 'Cancelled':
+    case 'Blocked':
     case 'Inactive':
       backgroundColor = isDark ? '#fecaca' : '#ffe4e6'; // light red
       color = "#CD201F";
