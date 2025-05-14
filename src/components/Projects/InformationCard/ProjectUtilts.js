@@ -179,7 +179,7 @@ const ProjectUtilts = () => {
   return (
     <div>
       {/*  Menu */}
-  {requestInformation?.channel?.id === "EDI" && (
+  {requestInformation?.channel?.id === "EDI" && requestInformation?.status?.value !== "Completed" && (
     <>
       <div className="p-3 mb-2 rounded-3 bg-white border d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("weather")}
         style={{
@@ -207,7 +207,7 @@ const ProjectUtilts = () => {
     </>
   )}
 
-  {requestInformation?.delayed === "Y" && (
+  {requestInformation?.delayed === "Y" && requestInformation?.status?.value !== "Completed" && (
     <>
       <div className="p-3 mb-2 rounded shadow-sm border bg-white d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("removedelay")}
         style={{
