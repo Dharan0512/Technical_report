@@ -32,6 +32,7 @@ const ViewProjectTitle = ({
 }) => {
 
   const hasEDIGoLive = milestoneInformation[milestoneInformation?.length -2]?.inprogress === "Y"
+  const hasEDIGoLiveCompleted = milestoneInformation[milestoneInformation?.length -2]?.completed === "Y"
   const isEDIProject = requestInformation?.channel?.id === "EDI"
   const [showModal, setShowModal] = React.useState(false);
   const [duplicateForm, setDuplicateForm] = React.useState(false);
@@ -527,7 +528,7 @@ const ViewProjectTitle = ({
                   isDisabled={!hasProjectFullAccess}
                 />
               ) : requestInformation?.status?.value === "Cancelled" ||
-                requestInformation?.status?.value === "Completed" || hasEDIGoLive ? (
+                requestInformation?.status?.value === "Completed" || hasEDIGoLive || hasEDIGoLiveCompleted ? (
                 <RequestController
                   type={"onHold"}
                   onChange={() =>
@@ -559,7 +560,7 @@ const ViewProjectTitle = ({
                 />
               )}
               {requestInformation?.status === "Cancelled" ||
-              requestInformation?.status === "Completed" || hasEDIGoLive ? (
+              requestInformation?.status === "Completed" || hasEDIGoLive || hasEDIGoLiveCompleted? (
                 <RequestController
                   type={"cancel"}
                   onChange={() =>
@@ -595,7 +596,7 @@ const ViewProjectTitle = ({
                 onChange={handleAuditLinks}
               />
               <RequestController type={"emailLogs"} onChange={handleEmail} />
-              {DeleteAccess && (
+              {DeleteAccess &&  (
                 <RequestController
                   type={"delete"}
                   onChange={() =>
@@ -606,7 +607,7 @@ const ViewProjectTitle = ({
                       { reqId: projectId }
                     )
                   }
-                  isDisabled={!hasProjectFullAccess}
+                  isDisabled={!hasProjectFullAccess || requestInformation?.status?.value === "Completed" || hasEDIGoLiveCompleted}
                 />
               )}
 

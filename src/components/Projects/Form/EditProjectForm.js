@@ -383,7 +383,7 @@ const formatDateString = (dateString) => {
         const {title,...rest} = submissionData; 
         await duplicateNewProjectRequest(rest)
       }else{
-        await duplicateNewProjectRequest(submissionData)
+        await duplicateNewProjectRequest(cleanObject(submissionData))
       }
       }else{
         await updateNewProjectRequest(id,cleanObject(submissionData));
@@ -409,9 +409,11 @@ const formatDateString = (dateString) => {
   },[viewProjectsDetails])
     useEffect(()=>{
     if(setColor === "green"){
-      handleClose();
       // helps to reload the page after edit.
-      navigate(`/v2/projects/show/${id}`)
+      if(isDuplicateProjectForm){
+        navigate(`/v2/projects/show/${newProjectRequestId || id}`)
+      }
+      handleClose()
     } 
    },[setColor,newProjectRequestId])
 

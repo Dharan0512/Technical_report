@@ -66,7 +66,7 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
 
   useEffect(() => {
   const cleanedComment = comment?.replace(/<br\s*\/?>/, ""); // only removes the first <br> or <br/>
-  setContent({ [type]: cleanedComment });
+  setContent({ [type]: comment });
 }, [comment]);
 
   return (

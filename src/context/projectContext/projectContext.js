@@ -1465,6 +1465,7 @@ const duplicateNewProjectRequest = async (data)=>{
             key: body?.attachmentId
           },
         });
+        notifySuccess("File Deleted Successfully")
         setTimeout(() => {
           handleShowAlert();
           // notifySuccess("File Deleted Successfully") 
@@ -1476,14 +1477,21 @@ const duplicateNewProjectRequest = async (data)=>{
         dispatch({type: ERR_NETWORK})
       }else{
       const errorMsg = error.response.data;
-      dispatch({
+     
+      if (error.response.status === 400) {
+      notifyError(errorMsg?.errors[0])
+      return
+      }else{
+         dispatch({
         type: DELETE_PROJECT_ATTACHMENT_ERROR,
         payload: { ...state, errorMsg,key: body?.attachmentId },
       });
-      setTimeout(() => {
+        setTimeout(() => {
         handleShowAlert();
         getProjectsAttachment({requestId:body?.requestId,userId:getUserId()})
       }, 1000);
+      }
+    
     }
   }
   };

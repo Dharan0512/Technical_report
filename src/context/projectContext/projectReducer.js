@@ -692,7 +692,7 @@ const projectReducer = (state, action) => {
       ...state,
       viewProjectsDetails: {
         ...(state.viewProjectsDetails || {}),
-        highlights: `${state.viewProjectsDetails?.highlights || ""} <br/>${innerHtmlHightlight}`,
+        highlights: `${innerHtmlHightlight}`,
         requestInformation: {
           ...(state.viewProjectsDetails?.requestInformation || {}),
           status: {id:status,value:status},
@@ -767,14 +767,16 @@ const projectReducer = (state, action) => {
    if(action.type === ADD_PROJECT_COMMENTS_SUCCESS){
     const highlight = action.payload.highlight || "";
     const attentionPoints = action.payload.attention || "";
+    const innerHtmlHightlight = highlight.replace(/\r\n/g, "<br/>")
+     const innerHtmlAttentionPoints = attentionPoints.replace(/\r\n/g, "<br/>")
     return{
       ...state,
       isproductCommentLoading:false,
       showProductCommentAlert : true,
        viewProjectsDetails: {
         ...(state.viewProjectsDetails || {}),
-        highlights: `${state.viewProjectsDetails?.highlights || ""} \r\n${highlight}`,
-        attentionPoints: `${state.viewProjectsDetails?.attentionPoints || ""} \r\n${attentionPoints}`,
+        highlights: `${innerHtmlHightlight}`,
+        attentionPoints: `${innerHtmlAttentionPoints}`,
         requestInformation: {
           ...(state.viewProjectsDetails?.requestInformation || {}),
           // status: {id:status,value:status},
@@ -869,7 +871,8 @@ if(action.type === DELETE_PROJECT_ATTACHMENT_SUCCESS){
   return{
     ...state,
     isProjectAttachmentDeleteLoading: {[key]:false},
-    projectAttachmentList: state.projectAttachmentList?.filter(file => file.id !== key)
+    projectAttachmentList: state.projectAttachmentList?.filter(file => file.id !== key),
+    setColor: "green",
   }
 }
 if(action.type === DELETE_PROJECT_ATTACHMENT_ERROR){
@@ -935,6 +938,7 @@ if(action.type === UPDATE_PROJECT_MARK_AS_DELAYED_BEGIN){
 }
 if(action.type === UPDATE_PROJECT_MARK_AS_DELAYED_SUCCESS){
   const {setColor,successMsg,attentionPoints} = action.payload;
+  const innerHtmlAttentionPoints = attentionPoints.replace(/\r\n/g, "<br/>")
   return{
     ...state,
     successMsg: successMsg,
@@ -942,7 +946,7 @@ if(action.type === UPDATE_PROJECT_MARK_AS_DELAYED_SUCCESS){
     viewProjectsDetails: {
         ...(state.viewProjectsDetails || {}),
         requestInformation:{...state.viewProjectsDetails.requestInformation,delayed:"Y"},
-        attentionPoints: `${state.viewProjectsDetails?.attentionPoints || ""} \r\n${attentionPoints}`,
+        attentionPoints: `${innerHtmlAttentionPoints}`,
       },
       isGenericModalLoading: false,
   }
@@ -964,6 +968,7 @@ if(action.type === UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_BEGIN){
 }
 if(action.type === UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_SUCCESS){
   const {setColor,successMsg,attentionPoints} = action.payload;
+  const innerHtmlAttentionPoints = attentionPoints.replace(/\r\n/g, "<br/>")
   return{
     ...state,
     successMsg: successMsg,
@@ -971,7 +976,7 @@ if(action.type === UPDATE_PROJECT_REMOVE_MARK_AS_DELAYED_SUCCESS){
      viewProjectsDetails: {
         ...(state.viewProjectsDetails || {}),
         requestInformation:{...state.viewProjectsDetails.requestInformation,delayed:"N"},
-        attentionPoints: `${state.viewProjectsDetails?.attentionPoints || ""} \r\n${attentionPoints}`,
+        attentionPoints: `${innerHtmlAttentionPoints}`,
       },
     isGenericModalLoading: false,
   }
