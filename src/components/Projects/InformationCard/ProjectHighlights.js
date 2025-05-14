@@ -102,7 +102,7 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
               style={{ height: '100%' }} // Adjust height as needed
               className='mt-0 flex-grow-1 custom-quill'
               modules={{toolbar: false}}
-              readOnly={requestInformation?.status?.value === "Completed"}
+              readOnly={requestInformation?.status?.value === "Completed" || requestInformation?.status?.value === "Deleted" || requestInformation?.status?.value === "Cancelled"}
             />
           </QuillEditor>
         </CustomCardBody>
