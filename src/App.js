@@ -614,7 +614,7 @@ const App = () => {
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/tags`}
-                    // target="_top"
+                    target="_top"
                   >
                     Tags
                   </NavDropdown.Item>
@@ -623,7 +623,7 @@ const App = () => {
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/productsetups`}
-                    // target="_top"
+                    target="_top"
                   >
                     Product Setup
                   </NavDropdown.Item>
@@ -632,7 +632,7 @@ const App = () => {
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/milestonesetups`}
-                    // target="_top"
+                    target="_top"
                   >
                     Milestone Setup
                   </NavDropdown.Item>
@@ -716,7 +716,7 @@ const App = () => {
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/partners/reports`}
-                    // target="_top"
+                    target="_top"
                   >
                     Reports 
                   </NavDropdown.Item>
