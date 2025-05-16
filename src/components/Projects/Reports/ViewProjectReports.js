@@ -79,9 +79,6 @@ const ViewProjectReports = () => {
     platformListOption,
     partnerListOption,
   } = useProjectFilter();
-  const partnerListOptions = projectFilterPartner?.map((id) => {
-    return { value: id.partner.code, label: id.name };
-  });
   const geoScopeOption = geoScopeListOptions?.map((item) => {
     return { value: item.id, label: item.name };
   });
@@ -115,11 +112,6 @@ const ViewProjectReports = () => {
     Channel: "EDI",
   });
 
-  // Fetch products and teams on component mount
-  //   useEffect(() => {
-  //     fetchProducts();
-  //     fetchTeams();
-  //   }, []);
 
   // Get current date in YYYY-MM-DD format
   const getCurrentDate = () => {
@@ -232,41 +224,6 @@ const ViewProjectReports = () => {
     setFormData((prev) => ({ ...prev, Products: productIds }));
   };
 
-  // const handleTeamProductsChange = (type, value, isDelete) => {
-  //   setFormData((prevFormData) => {
-  //     const newFormData = { ...prevFormData };
-  //     if (!isDelete && !isDisabledTeams) {
-  //       newFormData[type] = newFormData[type]
-  //         ?.split(",")
-  //         .filter((item) => item !== value.toString())
-  //         .join(",");
-  //     } else {
-  //       newFormData[type] = newFormData[type]
-  //         ? `${newFormData[type]},${value}`
-  //         : value;
-  //     }
-  //     return newFormData;
-  //   });
-  // };
-  //   const handleTeamProductsChange = (type, value, isDelete) => {
-  //   setFormData((prevFormData) => {
-  //     const existing = prevFormData[type]?.split(",").filter(Boolean) || [];
-  //     let updated;
-
-  //     if (isDelete) {
-  //       // Remove item
-  //       updated = existing.filter((id) => id !== value.toString());
-  //     } else {
-  //       // Add item (avoid duplicates)
-  //       updated = [...new Set([...existing, value.toString()])];
-  //     }
-
-  //     return {
-  //       ...prevFormData,
-  //       [type]: updated.length > 0 ? updated.join(",") : null,
-  //     };
-  //   });
-  // };
 
   const handleTeamProductsChange = (name, id, wasSelected) => {
     const newSelected = wasSelected
@@ -296,31 +253,6 @@ const ViewProjectReports = () => {
     }
   };
 
-  // Handle Select All for teams
-  // const handleAllSelectOld = (type, value, flag) => {
-  //   if (flag === 2) {
-  //     setIsDisabledTeams(false);
-  //     setIsSelectAllTeams(true);
-  //   }
-
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     [type]: value?.join(","),
-  //   }));
-  // };
-
-  // Handle De-Select for teams
-  // const handleDeSelectOld = (type, value, flag) => {
-  //   if (flag === 2) {
-  //     setIsDisabledTeams(true);
-  //     setIsSelectAllTeams(false);
-  //   }
-
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     [type]: null,
-  //   }));
-  // };
 
   const handleAllSelect = (type, value, flag) => {
     const allIds = teamsList.map((item) => item.id);
@@ -355,7 +287,7 @@ const ViewProjectReports = () => {
       try {
         setIsLoading(true);
         const response = await axios.get(
-          `${process.env.REACT_APP_API_URL}api/projects/reports`,
+          `${process.env.REACT_APP_API_URL}/api/projects/reports`,
           {
             responseType: "blob",
             params: formData,
