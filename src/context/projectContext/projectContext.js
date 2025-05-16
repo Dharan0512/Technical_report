@@ -297,7 +297,6 @@ const ProjectProvider = ({children})=>{
   }
 
   const handleProjectListQueryChange = (action,value)=>{
-    console.log("querychange action",action,value);
     if(action.action === "select-option"){
       dispatch({
         type: HANDLE_FILTER_CHANGE,
@@ -1537,7 +1536,6 @@ const duplicateNewProjectRequest = async (data)=>{
         key:formData?.attachmentId,
       },
     });
-    console.log('File download initiated:', filename);
 
   } catch (error) {
     // Error handling for download process

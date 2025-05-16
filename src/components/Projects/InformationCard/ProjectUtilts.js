@@ -103,7 +103,6 @@ const ProjectUtilts = () => {
     return isValid;
   }
   const handleSubmit = () => {
-    console.log("Form data submitted:", formData, action);
     // setShowDelayModal(false);
 
     if (action === "weather") {
@@ -135,7 +134,6 @@ const ProjectUtilts = () => {
       }
     }
     if(action === "milestone"){
-      console.log("milestone data",formData);
 //       {
 //   "projectId": 1001,
 //   "userId": 1001,

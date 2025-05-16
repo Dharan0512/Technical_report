@@ -55,7 +55,6 @@ const [timelineData, setTimelineData] = useState([]);
 function determineStatus(dates, stage) {
   // Your logic to determine if a stage is past, current, or future
   // ...
-    console.log("status",stage,dates?.length);
   switch (dates && stage) {
     case "requested"  :
         return "requested"     
@@ -77,7 +76,6 @@ function determineStatus(dates, stage) {
   useEffect(() => {
     if (dates) {
       // Format dates in the order they should appear
-     console.log("dates timeline",dates); 
       setTimelineData(transformApiDataToTimelineFormat(dates));
     //   setTimelineData(formattedDates(dates));
     }

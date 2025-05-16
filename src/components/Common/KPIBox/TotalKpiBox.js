@@ -116,14 +116,12 @@ const TotalKpiBox = ({
  
 const queryFromSelectedOption = useMemo(() => {
   if (!selectedOption) return null;
-  console.log("selectedOption", selectedOption);
   return getQueryFromOption(selectedOption);
 }, [selectedOption]);
 useEffect(() => {
   if (!queryFromSelectedOption || !selectedOption) return;
 
   const query = queryFromSelectedOption;
-  console.log("queryFromSelectionOption",query);
   const clearField = (name) =>
     handleProjectListQueryChange({ action: "clear", option: undefined, name }, { label: "", value: "" });
 

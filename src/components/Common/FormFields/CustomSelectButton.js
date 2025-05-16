@@ -13,9 +13,8 @@ export const CustomSelectButton = ({item, handleChange, name, isDeselect, isSele
   const [selectAll, setSelectAll] = useState(false)
 
   const handleClick = () => {
-      setClicked(!clicked);
- 
     handleChange(name,item?.id,clicked);
+    setClicked(!clicked);
   };
   function truncateText(text, maxLength) {
     if (text?.length > maxLength) {

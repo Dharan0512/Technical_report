@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Row, Col, Button, Form, Spinner } from "react-bootstrap";
 import Select from "react-select";
 import { saveAs } from "file-saver";
@@ -17,6 +17,7 @@ import { errorNotify } from "../../../helpers/notifyMessage";
 import { IconChecks, IconFile, IconFileText, IconX } from "@tabler/icons-react";
 import { useEnrichmentContext } from "../../../context/enrichmentContext/enrichmentContext";
 import CustomRow from "../../Common/BootStrap/Row";
+import { CustomTeamListButton } from "./CustomTeamListButton";
 
 // Dropdown indicator custom component
 const DropdownIndicatorCustoms = (props) => {
@@ -55,10 +56,15 @@ const ViewProjectReports = () => {
   const [selectedFilterType, setSelectedFilterType] = useState("EDI");
   const [selectedProducts, setSelectedProducts] = useState([]);
 
-  const [teamsList, setTeamsList] = useState([]);
-  const [isDisabledTeams, setIsDisabledTeams] = useState(true);
-  const [isSelectAllTeams, setIsSelectAllTeams] = useState(false);
+  // const [teamsList, setTeamsList] = useState([]);
+  // const [isDisabledTeams, setIsDisabledTeams] = useState(false);
+  // const [isSelectAllTeams, setIsSelectAllTeams] = useState(true);
   const [teamsIdList, setTeamsIdList] = useState([]);
+
+  const [teamsList, setTeamsList] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [isDisabledTeams, setIsDisabledTeams] = useState(true);
+  const hasInitializedTeams = useRef(false);
   //   common project search filter
   const { ProjectSearchFilter, projectFilterPartner } = useEnrichmentContext();
   const {
@@ -97,7 +103,7 @@ const ViewProjectReports = () => {
   const [formData, setFormData] = useState({
     Products: null,
     Team: null,
-    CustomerName: null,
+    Customer: null,
     Segment: null,
     GeoScope: null,
     FromDate: null,
@@ -106,6 +112,7 @@ const ViewProjectReports = () => {
     ActivityID: null,
     ReportType: null,
     ReportStatus: null,
+    Channel: "EDI",
   });
 
   // Fetch products and teams on component mount
@@ -113,8 +120,6 @@ const ViewProjectReports = () => {
   //     fetchProducts();
   //     fetchTeams();
   //   }, []);
-
-
 
   // Get current date in YYYY-MM-DD format
   const getCurrentDate = () => {
@@ -146,7 +151,6 @@ const ViewProjectReports = () => {
       setIsLoading(false);
     }
   };
-
 
   // Filter products by EDI or API
   const filterProductsByType = (type) => {
@@ -228,21 +232,52 @@ const ViewProjectReports = () => {
     setFormData((prev) => ({ ...prev, Products: productIds }));
   };
 
-  const handleTeamProductsChange = (type, value, isDelete) => {
-    setFormData((prevFormData) => {
-      const newFormData = { ...prevFormData };
-      if (!isDelete && !isDisabledTeams) {
-        newFormData[type] = newFormData[type]
-          ?.split(",")
-          .filter((item) => item !== value.toString())
-          .join(",");
-      } else {
-        newFormData[type] = newFormData[type]
-          ? `${newFormData[type]},${value}`
-          : value;
-      }
-      return newFormData;
-    });
+  // const handleTeamProductsChange = (type, value, isDelete) => {
+  //   setFormData((prevFormData) => {
+  //     const newFormData = { ...prevFormData };
+  //     if (!isDelete && !isDisabledTeams) {
+  //       newFormData[type] = newFormData[type]
+  //         ?.split(",")
+  //         .filter((item) => item !== value.toString())
+  //         .join(",");
+  //     } else {
+  //       newFormData[type] = newFormData[type]
+  //         ? `${newFormData[type]},${value}`
+  //         : value;
+  //     }
+  //     return newFormData;
+  //   });
+  // };
+  //   const handleTeamProductsChange = (type, value, isDelete) => {
+  //   setFormData((prevFormData) => {
+  //     const existing = prevFormData[type]?.split(",").filter(Boolean) || [];
+  //     let updated;
+
+  //     if (isDelete) {
+  //       // Remove item
+  //       updated = existing.filter((id) => id !== value.toString());
+  //     } else {
+  //       // Add item (avoid duplicates)
+  //       updated = [...new Set([...existing, value.toString()])];
+  //     }
+
+  //     return {
+  //       ...prevFormData,
+  //       [type]: updated.length > 0 ? updated.join(",") : null,
+  //     };
+  //   });
+  // };
+
+  const handleTeamProductsChange = (name, id, wasSelected) => {
+    const newSelected = wasSelected
+      ? selectedIds.filter((val) => val !== id)
+      : [...selectedIds, id];
+    setSelectedIds(newSelected);
+    setFormData((prev) => ({
+      ...prev,
+      Team: newSelected?.join(","),
+    }));
+    setIsDisabledTeams(newSelected.length === teamsList.length && false);
   };
 
   // Handle object change for dropdowns
@@ -262,28 +297,47 @@ const ViewProjectReports = () => {
   };
 
   // Handle Select All for teams
-  const handleAllSelect = (type, value, flag) => {
-    if (flag === 2) {
-      setIsDisabledTeams(false);
-      setIsSelectAllTeams(true);
-    }
+  // const handleAllSelectOld = (type, value, flag) => {
+  //   if (flag === 2) {
+  //     setIsDisabledTeams(false);
+  //     setIsSelectAllTeams(true);
+  //   }
 
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     [type]: value?.join(","),
+  //   }));
+  // };
+
+  // Handle De-Select for teams
+  // const handleDeSelectOld = (type, value, flag) => {
+  //   if (flag === 2) {
+  //     setIsDisabledTeams(true);
+  //     setIsSelectAllTeams(false);
+  //   }
+
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     [type]: null,
+  //   }));
+  // };
+
+  const handleAllSelect = (type, value, flag) => {
+    const allIds = teamsList.map((item) => item.id);
+    setSelectedIds(allIds);
+    setIsDisabledTeams(false);
     setFormData((prev) => ({
       ...prev,
-      [type]: value?.join(","),
+      [type]: allIds?.join(","),
     }));
   };
 
-  // Handle De-Select for teams
   const handleDeSelect = (type, value, flag) => {
-    if (flag === 2) {
-      setIsDisabledTeams(true);
-      setIsSelectAllTeams(false);
-    }
-
+    setSelectedIds([]);
+    setIsDisabledTeams(true);
     setFormData((prev) => ({
       ...prev,
-      [type]: null,
+      Team: null,
     }));
   };
 
@@ -301,7 +355,7 @@ const ViewProjectReports = () => {
       try {
         setIsLoading(true);
         const response = await axios.get(
-          `${process.env.REACT_APP_API_URL}/api/projects/reports`,
+          `${process.env.REACT_APP_API_URL}api/projects/reports`,
           {
             responseType: "blob",
             params: formData,
@@ -315,8 +369,17 @@ const ViewProjectReports = () => {
         const blob = new Blob([response.data], {
           type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         });
+        let filename = "project_reports.xlsx";
+        const contentDisposition = response.headers["content-disposition"];
+        if (contentDisposition) {
+          const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+          const matches = contentDisposition.match(filenameRegex);
+          if (matches && matches[1]) {
+            filename = matches[1].replace(/['"]/g, "");
+          }
+        }
 
-        saveAs(blob, `project_reports_${formattedDate}.xlsx`);
+        saveAs(blob, filename);
 
         setIsLoading(false);
       } catch (error) {
@@ -336,19 +399,14 @@ const ViewProjectReports = () => {
             const text = reader.result;
             try {
               const jsonError = JSON.parse(text);
-              console.error(jsonError.errors?.[0] || "Unknown error");
-              alert(
-                jsonError.errors?.[0] ||
-                  "An error occurred while processing the file."
-              );
+              errorNotify(jsonError.errors?.[0] || "An error occurred");
             } catch (e) {
-              console.error("Error parsing error response:", e);
-              alert("An unexpected error occurred.");
+              errorNotify("Error parsing error response", e);
             }
           };
           reader.readAsText(error.response.data);
         } else {
-          alert("An unknown network error occurred.");
+          errorNotify("An unknown network error occurred.");
         }
 
         setIsLoading(false);
@@ -403,130 +461,160 @@ const ViewProjectReports = () => {
     const hasProducts =
       projectProductsNestedFilterList &&
       projectProductsNestedFilterList?.length > 0;
-      const hasEDIProducts =
+    const hasEDIProducts =
       projectEDIProductsNestedFilterList &&
       projectEDIProductsNestedFilterList?.length > 0;
-      const hasAPIProducts =
+    const hasAPIProducts =
       projectAPIProductsNestedFilterList &&
       projectAPIProductsNestedFilterList?.length > 0;
     const hasTeams = teamListOptions && teamListOptions?.length > 0;
 
     if (selectedFilterType === "EDI") {
-      if(hasEDIProducts){
-        setFilteredProducts(projectEDIProductsNestedFilterList)
+      if (hasEDIProducts) {
+        setFilteredProducts(projectEDIProductsNestedFilterList);
         setProducts(projectEDIProductsNestedFilterList);
       }
     }
-    if(selectedFilterType === "API"){
-      if(hasAPIProducts){
-        setProducts(projectAPIProductsNestedFilterList)
-        setFilteredProducts(projectAPIProductsNestedFilterList)
+    if (selectedFilterType === "API") {
+      if (hasAPIProducts) {
+        setProducts(projectAPIProductsNestedFilterList);
+        setFilteredProducts(projectAPIProductsNestedFilterList);
       }
     }
 
-    if (hasTeams) {
+    //   if (hasTeams) {
+    //     setTeamsList(teamListOptions);
+    //     setTeamsIdList(teamListOptions.map((team) => team.id)); // Use raw list, not mapped one
+    //     handleAllSelect("Team", teamListOptions?.map((team)=>team.id), 2)
+    //   }
+    //     if (!hasInitializedTeams && hasTeams && Array.isArray(teamListOptions) && teamListOptions.length > 0) {
+    //   const allTeamIds = teamListOptions.map((team) => team.id);
+    //   setTeamsList(teamListOptions);
+    //   setSelectedIds(allTeamIds); // default select-all
+    //   setIsDisabledTeams(true);   // lock button state to "Select-All" initially
+    //   handleAllSelect("Team", allTeamIds, 2); // trigger parent handler if needed
+    // }
+  }, [projectAPIProductsNestedFilterList, projectEDIProductsNestedFilterList]);
+
+  useEffect(() => {
+    if (Array.isArray(teamListOptions) && teamListOptions.length > 0) {
       setTeamsList(teamListOptions);
-      setTeamsIdList(teamListOptions.map((team) => team.id)); // Use raw list, not mapped one
-      handleAllSelect("Team", teamListOptions?.map((team)=>team.id), 2)
-      console.log("hasTeams",teamsIdList,teamListOptions);
+      const allIds = teamListOptions.map((team) => team.id);
+      setSelectedIds(allIds);
+      setIsDisabledTeams(false); // Already selected
+      setFormData((prev) => ({
+        ...prev,
+        Team: allIds.join(","),
+      }));
     }
-  }, [projectAPIProductsNestedFilterList,projectEDIProductsNestedFilterList,teamListOptions]);
+  }, [teamListOptions]);
 
   useEffect(() => {
-   if (projectEDIProductsNestedFilterList?.length && filteredProducts?.length && selectedFilterType === "EDI") {
-    let updatedSelected = [];
-    projectEDIProductsNestedFilterList.forEach((product) => {
-      const isParent = !!product.subProducts;
-      const mainProductId = product.mainProductId || product.id;
+    if (
+      projectEDIProductsNestedFilterList?.length &&
+      filteredProducts?.length &&
+      selectedFilterType === "EDI"
+    ) {
+      let updatedSelected = [];
+      projectEDIProductsNestedFilterList.forEach((product) => {
+        const isParent = !!product.subProducts;
+        const mainProductId = product.mainProductId || product.id;
 
-      if (isParent) {
-        const parent = filteredProducts.find(
-          (p) => p.mainProductId === mainProductId
-        );
-        if (parent) {
-          if (
-            !updatedSelected.some((p) => p.mainProductId === parent.mainProductId)
-          ) {
-            updatedSelected.push({
-              mainProductId: parent.mainProductId,
-              mainProductName: parent.mainProductName,
-            });
-          }
-          parent.subProducts.forEach((sub) => {
-            if (!updatedSelected.some((p) => p.id === sub.id)) {
+        if (isParent) {
+          const parent = filteredProducts.find(
+            (p) => p.mainProductId === mainProductId
+          );
+          if (parent) {
+            if (
+              !updatedSelected.some(
+                (p) => p.mainProductId === parent.mainProductId
+              )
+            ) {
               updatedSelected.push({
-                ...sub,
                 mainProductId: parent.mainProductId,
+                mainProductName: parent.mainProductName,
               });
             }
-          });
-        }
-      } else {
-        if (!updatedSelected.some((p) => p.id === product.id)) {
-          updatedSelected.push(product);
-        }
-      }
-    });
-    setSelectedProducts(updatedSelected);
-    const productIds = updatedSelected.map((p) => p.id || p.mainProductId);
-    setFormData((prev) => ({ ...prev, Products: productIds }));
-  }
-}, [projectEDIProductsNestedFilterList, filteredProducts]);
-
-useEffect(() => {
-  if (projectAPIProductsNestedFilterList?.length && filteredProducts?.length && selectedFilterType === "API") {
-    let updatedSelected = [];
-
-    projectAPIProductsNestedFilterList.forEach((product) => {
-      const isParent = !!product.subProducts;
-      const mainProductId = product.mainProductId || product.id;
-
-      if (isParent) {
-        const parent = filteredProducts.find(
-          (p) => p.mainProductId === mainProductId
-        );
-        if (parent) {
-          if (
-            !updatedSelected.some((p) => p.mainProductId === parent.mainProductId)
-          ) {
-            updatedSelected.push({
-              mainProductId: parent.mainProductId,
-              mainProductName: parent.mainProductName,
+            parent.subProducts.forEach((sub) => {
+              if (!updatedSelected.some((p) => p.id === sub.id)) {
+                updatedSelected.push({
+                  ...sub,
+                  mainProductId: parent.mainProductId,
+                });
+              }
             });
           }
-          parent.subProducts.forEach((sub) => {
-            if (!updatedSelected.some((p) => p.id === sub.id)) {
-              updatedSelected.push({
-                ...sub,
-                mainProductId: parent.mainProductId,
-              });
-            }
-          });
+        } else {
+          if (!updatedSelected.some((p) => p.id === product.id)) {
+            updatedSelected.push(product);
+          }
         }
-      } else {
-        if (!updatedSelected.some((p) => p.id === product.id)) {
-          updatedSelected.push(product);
-        }
-      }
-    });
+      });
+      setSelectedProducts(updatedSelected);
+      const productIds = updatedSelected.map((p) => p.id || p.mainProductId);
+      setFormData((prev) => ({ ...prev, Products: productIds }));
+    }
+  }, [projectEDIProductsNestedFilterList, filteredProducts]);
 
-    setSelectedProducts(updatedSelected);
-    const productIds = updatedSelected.map((p) => p.id || p.mainProductId);
-    setFormData((prev) => ({ ...prev, Products: productIds }));
-  }
-}, [projectAPIProductsNestedFilterList, filteredProducts]);
-
-
-    // Filter products when selected filter type changes
   useEffect(() => {
-      if(selectedFilterType === "EDI"){
-        setProducts(projectEDIProductsNestedFilterList)
-        setFilteredProducts(projectEDIProductsNestedFilterList)
-      }
-      if(selectedFilterType === "API"){
-        setProducts(projectAPIProductsNestedFilterList)
-        setFilteredProducts(projectAPIProductsNestedFilterList)
-      }
+    if (
+      projectAPIProductsNestedFilterList?.length &&
+      filteredProducts?.length &&
+      selectedFilterType === "API"
+    ) {
+      let updatedSelected = [];
+
+      projectAPIProductsNestedFilterList.forEach((product) => {
+        const isParent = !!product.subProducts;
+        const mainProductId = product.mainProductId || product.id;
+
+        if (isParent) {
+          const parent = filteredProducts.find(
+            (p) => p.mainProductId === mainProductId
+          );
+          if (parent) {
+            if (
+              !updatedSelected.some(
+                (p) => p.mainProductId === parent.mainProductId
+              )
+            ) {
+              updatedSelected.push({
+                mainProductId: parent.mainProductId,
+                mainProductName: parent.mainProductName,
+              });
+            }
+            parent.subProducts.forEach((sub) => {
+              if (!updatedSelected.some((p) => p.id === sub.id)) {
+                updatedSelected.push({
+                  ...sub,
+                  mainProductId: parent.mainProductId,
+                });
+              }
+            });
+          }
+        } else {
+          if (!updatedSelected.some((p) => p.id === product.id)) {
+            updatedSelected.push(product);
+          }
+        }
+      });
+
+      setSelectedProducts(updatedSelected);
+      const productIds = updatedSelected.map((p) => p.id || p.mainProductId);
+      setFormData((prev) => ({ ...prev, Products: productIds }));
+    }
+  }, [projectAPIProductsNestedFilterList, filteredProducts]);
+
+  // Filter products when selected filter type changes
+  useEffect(() => {
+    if (selectedFilterType === "EDI") {
+      setProducts(projectEDIProductsNestedFilterList);
+      setFilteredProducts(projectEDIProductsNestedFilterList);
+    }
+    if (selectedFilterType === "API") {
+      setProducts(projectAPIProductsNestedFilterList);
+      setFilteredProducts(projectAPIProductsNestedFilterList);
+    }
   }, [selectedFilterType]);
 
   return (
@@ -583,7 +671,6 @@ useEffect(() => {
                     }}
                   >
                     {filteredProducts.map((product) => (
-
                       <div key={product.mainProductId} className="product-item">
                         <Form.Check
                           type="checkbox"
@@ -622,8 +709,7 @@ useEffect(() => {
                             </div>
                           )}
                       </div>
-                          )
-)}
+                    ))}
                   </div>
                 )}
               </Col>
@@ -680,7 +766,7 @@ useEffect(() => {
 
                     return (
                       <Button
-                        variant={shouldShowIcon?"secondary":"primary"}
+                        variant={shouldShowIcon ? "secondary" : "primary"}
                         key={productKey}
                         className="selected-product-item m-1 p-2"
                         style={{ display: "flex", alignItems: "center" }}
@@ -720,7 +806,6 @@ useEffect(() => {
                   variant="primary"
                   onClick={() => handleAllSelect("Team", teamsIdList, 2)}
                   style={{ height: "2rem" }}
-                  
                 >
                   Select-All
                 </Button>
@@ -747,12 +832,12 @@ useEffect(() => {
             ) : (
               teamsList?.map((item, index) => (
                 <Col key={index}>
-                  <CustomSelectButton
+                  <CustomTeamListButton
+                    key={item.id}
                     item={item}
                     name="Teams"
                     handleChange={handleTeamProductsChange}
-                    isDeselect={isDisabledTeams}
-                    isSelectAll={isSelectAllTeams}
+                    selectedIds={selectedIds}
                   />
                 </Col>
               ))
@@ -812,11 +897,19 @@ useEffect(() => {
                     justifyContent: "space-between",
                   }}
                 >
-                  {["CustomerName", "Platform", "Segment", "GeoScope"].map(
+                  {["Customer", "Platform", "Segment", "GeoScope"].map(
                     (fieldName) => (
                       <Col key={fieldName}>
                         <Select
-                          options={fieldName === "Segment" ? segmentOption : fieldName === "GeoScope"?geoScopeOption:fieldName==="CustomerName"?partnerListOption:platformListOption}
+                          options={
+                            fieldName === "Segment"
+                              ? segmentOption
+                              : fieldName === "GeoScope"
+                              ? geoScopeOption
+                              : fieldName === "Customer"
+                              ? partnerListOption
+                              : platformListOption
+                          }
                           components={{
                             DropdownIndicator: DropdownIndicatorCustoms,
                           }}
@@ -829,7 +922,11 @@ useEffect(() => {
                             handleObjChange(fieldName, newValue, action)
                           }
                           onInputChange={(newValue, meta) =>
-                            handleInputChange(newValue, meta, fieldName==="CustomerName"?"Partner":"Platform")
+                            handleInputChange(
+                              newValue,
+                              meta,
+                              fieldName === "Customer" ? "Partner" : "Platform"
+                            )
                           }
                         />
                       </Col>

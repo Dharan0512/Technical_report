@@ -227,7 +227,6 @@ export default function ProjectMilestone({
       notifyError("Please select a date to proceed.");
       return;
     }
-    console.log("Milestone clicked:", e, milestone);
   };
   
   return (

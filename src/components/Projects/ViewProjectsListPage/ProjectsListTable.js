@@ -940,7 +940,6 @@ const Menu = props => {
 };
 
 const handleOnChange = (value, action, filterKey) => {
-  console.log("handleOnChange",value,action,filterKey);
   if(filterKey !== undefined){
 
   let updatedFilters = JSON.parse(localStorage.getItem("projectFilters")) || [];
@@ -961,9 +960,6 @@ const handleOnChange = (value, action, filterKey) => {
         : meta
     )
   );
-  setTimeout(()=>{
-    console.log("customerFileter",columnFilters?.filter((fil)=>fil?.filterKey === filterKey),columnFilters);
-  },100)
   }
   // columnFiltersConfig 
   if(filterKey === "teamId" && action.action === "clear"){
@@ -1184,7 +1180,6 @@ const BrokenShipLoaderComponent = ()=>{
 
   const handleClearAllFilter = async ()=>{
     const queryKeyCount = Object.keys(projectListColumnQuery)?.length
-    console.log(Object.keys(projectListColumnQuery),queryKeyCount);
     if(queryKeyCount > 0 && ["All Projects","All Active",].includes(localStorage?.getItem("projectSelectedTeam"))){
       setLeadFilterLabel(null)
       setTeamFilterLabelTemp(null)
@@ -1205,8 +1200,6 @@ const BrokenShipLoaderComponent = ()=>{
       handleOnChange(null,{actin:"clear",name:'category'},"categoryId")
       // getProjectListDetailsWithQuery({}, range)
       handleProjectListAllClearChange()
-      console.log("projectslistQuery",)
-      console.log("columnFilters",projectListColumnQuery,columnFilters);
     }
     // map all the values with setCustomFilter map the all the values with filterKey and change the value as null
    
@@ -1333,7 +1326,6 @@ useEffect(()=>{
       ? [rawLeadList]
       : [];
 
-  console.log("projectList", projectList);
 
   // Filter lead options based on normalized projectList
   const getLeadSelectedOptions =
@@ -1373,7 +1365,6 @@ const getTeamSelectedOptions =
     setTeamFilterLabelTemp(getTeamSelectedOptions);
 
       const teamFilter = columnFilters.find(filter => filter.key === "teamId");
-      console.log("teamFilter",teamFilter);
       if(teamFilter){
         teamFilter.value = null;
       }
@@ -1725,12 +1716,6 @@ useEffect(()=>{
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
           >
-            {/* {columnFilters?.map((column,colIdx)=>(
-              <td key={colIdx} className='text-center border-end'>
-                <div>{column?.key}</div>
-                {column.handleUI(item[column?.key],item?.productColor) || "-"}
-              </td>
-            ))} */}
             {columnFilters?.map((column, colIdx) => (
   <td key={colIdx} className="text-center border-end">
     {column.key === "view" ? (

@@ -255,7 +255,6 @@ const ReasonModal = ({
 
   const handleWeatherSelect = (field, value) => {
     setFormData({ ...formData, [field]: value});
-    console.log("prev data",formData);
   };
 
   // Get the field name for the reason party

@@ -177,39 +177,6 @@ const handleEditorSubmit = (e) => {
               </div>
             </Col>
           </Row>
-          {/* <Row className="d-flex algin-item-center"> */}
-            {/* <div className='page' onDrop={handleOnDrop} onDropOver={handleDropOver}> */}
-            {/* <div className='widgets'> */}
-{/* 
-            {widgets.map((key, index) => {
-              const widget = key;
-              console.log("widget", widget);
-              return (
-                <div
-                  className="dropped-widget justify-content-center"
-                  key={index}
-                  draggable
-                  // onDragStart={()=>{widgetObj.current = index}}
-                  // onDragEnter={()=>{draggedOverObj.current = index}}
-                  // onDragEnd={handleSort1}
-                  // onDragHover={(e)=>e.preventDefault()}
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData("text/plain", index.toString());
-                  }}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    const draggedIndex = parseInt(
-                      e.dataTransfer.getData("text/plain"),
-                      10
-                    );
-                    handleSort(draggedIndex, index);
-                  }}
-                >
-                  <span>{widget.toLocaleUpperCase()}</span>
-                </div>
-              );
-            })}
-          </Row> */}
           <DandD/>
         </Modal.Body>
         <Modal.Footer>

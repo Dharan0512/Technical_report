@@ -715,7 +715,7 @@ const App = () => {
                 ]) && 
                   <NavDropdown.Item
                     as={Link}
-                    to={`https://${currentDomain}/projects/partners/reports`}
+                    to={`https://${currentDomain}/partners/reports`}
                     // target="_top"
                   >
                     Reports 

@@ -330,7 +330,6 @@ const CustomInputAsyncSelect = ({ filterList, handleSearchInput, handleOnChange,
 };
 
 const handleChange = (value,action,filterKey) => {
-  console.log("meta",value,filterKey,meta?.value);
     setSelectedOptions(value);
     if(action.action === "clear"){
       setDefaultValue(null)

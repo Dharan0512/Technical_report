@@ -125,7 +125,6 @@ const Comments = ({
 
     const handleCheckBox = (e) => {
     const { name, checked } = e.target;
-    console.log("name",name,selectedActions);
     if (checked) {
       // Validation: prevent selecting H and A together
       if (

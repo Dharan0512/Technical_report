@@ -803,7 +803,6 @@ const ProjectModal = ({ show, handleClose, onSubmit,loader }) => {
   }, [show]);
 
   const handleInputChange = (field, value) => {
-    console.log("field",field,value);
     let formattedValue;
 
     if (Array.isArray(value)) {
@@ -996,7 +995,6 @@ const ProjectModal = ({ show, handleClose, onSubmit,loader }) => {
       } else {
         // Simulate API call delay
         await new Promise((resolve) => setTimeout(resolve, 1000));
-        console.log("Form submitted successfully:", formattedData);
       }
 
       // Close modal after successful submission

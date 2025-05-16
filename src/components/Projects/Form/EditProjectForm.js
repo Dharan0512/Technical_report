@@ -70,7 +70,6 @@ const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDupli
 
   // Initialize form with project data when modal opens
   useEffect(() => {
-    console.log("projectData",projectDatas);
     if (show && projectData && Object.keys(projectDatas).length > 0) {
       const formattedData = {
         ...formData,
