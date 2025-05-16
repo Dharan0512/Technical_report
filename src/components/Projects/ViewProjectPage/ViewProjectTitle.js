@@ -478,7 +478,7 @@ const ViewProjectTitle = ({
       <CustomCard
         className="d-flex title-align"
         id="enrichmentPageTitle"
-        style={{ height: "80px" }}
+        style={{ height: "80px",fontSize:"1rem" }}
         xs={12}
         md={12}
         lg={12}
@@ -496,18 +496,18 @@ const ViewProjectTitle = ({
         ) : ( */}
         <CustomCardBody>
           <div className="d-flex justify-content-between align-items-center mt-1 flex-wrap">
-            <div className="d-flex align-items-center flex-grow-1 flex-wrap">
-              <div className="project-icon me-2">
+            <div className="d-flex align-items-center flex-grow-1" style={{ minWidth: 0 }}>
+              <div className="project-icon me-2 flex-shrink-0" style={{ flexShrink: 0, width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <IconDeviceImacCode color="#BD0000" size={40} />
               </div>
-              <h1 className="mb-0 text-navy"  style={{ minWidth: 0 }}>
-                <span className="text-break">
+              <h1 className="mb-0 text-navy text-truncate"  style={{ minWidth: 0, flexGrow: 1, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
+                
 
                 {id} / {product} / {partnerInformation?.partner} - &nbsp;
                 {/* <div className="d-flex align-items-center"> */}
                 {handleFlag(flag)}
                 {/* </div> */}
-                </span>
+                
               </h1>
             </div>
             <div

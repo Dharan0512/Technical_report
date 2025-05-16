@@ -1683,7 +1683,8 @@ useEffect(()=>{
           required
           menuShouldBlockScroll={true}
           menuPosition="fixed"
-          isDisabled={!projectListColumnQuery.view && (projectListColumnQuery?.status) || ["My Active","All Active","My Team Active"].includes(localStorage.getItem("projectSelectedTeam"))}
+          // isDisabled={!projectListColumnQuery.view && (projectListColumnQuery?.status) || ["My Active","All Active","My Team Active"].includes(localStorage.getItem("projectSelectedTeam"))}
+          isDisabled={["My Active","All Active","My Team Active"].includes(localStorage.getItem("projectSelectedTeam"))}
           />
         ):
         filter.inputSearch ? (

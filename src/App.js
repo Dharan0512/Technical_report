@@ -78,10 +78,29 @@ import ViewAPIDashboardListPage from "./pages/apiDashboard/ViewAPIDashboardListP
 import ViewOnboardingPage from "./pages/customerOnboarding/ViewOnboardingPage";
 import ViewProjectsListPage from "./pages/projects/ViewProjectsListPage";
 import ReportsOnboarding from "./pages/customerOnboarding/ReportsOnboarding";
-import NewProjectsForm from "./components/Projects/Form/NewProjectsForm";
 import ViewProjectPage from "./pages/projects/ViewProjectPage";
 import ReportsProjects from "./pages/projects/ReportsProjects";
-import { useProjectContext } from "./context/projectContext/projectContext";
+
+function useAdjustRootFontSize() {
+  useEffect(() => {
+    function adjustRootFontSize() {
+      const baseFontSize = 16;
+      const zoomLevel = window.devicePixelRatio || 1;
+      const adjustedFontSize = baseFontSize / zoomLevel;
+      document.documentElement.style.fontSize = adjustedFontSize + "px";
+    }
+
+    adjustRootFontSize(); // Run on mount
+
+    window.addEventListener("resize", adjustRootFontSize); // Re-run on resize
+
+    return () => {
+      window.removeEventListener("resize", adjustRootFontSize); // Cleanup on unmount
+      // Optional: reset font size on unmount if you want
+      // document.documentElement.style.fontSize = "";
+    };
+  }, []);
+}
 const App = () => {
 
   const location = useLocation();
@@ -250,6 +269,24 @@ const App = () => {
       return permission.some((role) => permissions.includes(role));
     }
   };
+  // function adjustRootFontSize() {
+  //   const baseFontSize = 15; // default px
+  //   const scale = window.devicePixelRatio || 1; // e.g., 1.25 or 1.5
+  //   document.documentElement.style.fontSize = (baseFontSize / scale) + "px";
+  // }
+
+  // useEffect(() => {
+  //   // Call once on mount
+  //   adjustRootFontSize();
+
+  //   // Add resize listener
+  //   window.addEventListener("resize", adjustRootFontSize);
+
+  //   // Cleanup listener on unmount
+  //   return () => {
+  //     window.removeEventListener("resize", adjustRootFontSize);
+  //   };
+  // }, []);
 
   useEffect(() => {
     // clear all the data of array which is used to fetch from url.
@@ -304,6 +341,8 @@ const App = () => {
     navigate("/v2/login");
   }
 }, []);
+
+ useAdjustRootFontSize();
 
   return (
     <>
