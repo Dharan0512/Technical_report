@@ -195,10 +195,13 @@ useEffect(() => {
             >
               <span
                 style={{
-                  fontSize: selectedOption.length > 13 ? "1.5rem" : "1.7rem",
+                  // fontSize: selectedOption.length > 13 ? "1.5rem" : "1.7rem",
                 }}
               >
+                <SelectedOptionText>
+
                 {selectedOption?.toUpperCase()}
+                </SelectedOptionText>
               </span>
               <DropdownArrow isOpen={isOpen}>▼</DropdownArrow>
             </StyledDropdownTitle>
@@ -301,6 +304,17 @@ const StyledDropdownTitle = styled.h3`
   &:hover {
     color: #0056b3;
   }
+`;
+
+const SelectedOptionText = styled.span`
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  max-width: 180px; /* You can tweak this width or make it % based on parent */
+  font-size: clamp(0.9rem, 1.6vw, 1.6rem);
+  font-weight: 500;
+  font-family: "Antonio", sans-serif;
 `;
 
 const DropdownArrow = styled.span`

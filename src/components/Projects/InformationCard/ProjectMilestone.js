@@ -15,6 +15,7 @@ import SkeletonLoading from "../../Common/SkeletonLoading";
 import { toast } from "react-toastify";
 import { getCurrentDate } from "../../../utils/formatedDates";
 import { useProjectContext } from "../../../context/projectContext/projectContext";
+import styled from "styled-components";
 
 const notifyError = (message) => {
   toast.error(message, { theme: "colored", autoClose: 2000 });
@@ -259,20 +260,20 @@ export default function ProjectMilestone({
               milestone.inprogress === "Y" ||
               milestone.start === "Y";
             return (
-<div
+<MilestoneWrapper
   key={milestone.id}
   className={`d-flex justify-content-between align-items-center px-3 py-2 mx-3 border-bottom ${status.bgColor} ${isActive ? "bg-light" : ""} mt-1`}
   style={{ borderLeft: `4px solid ${status.bgColor}`, minHeight: "50px" }}
 >
   {/* First Column: Milestone Name (50% width) */}
-  <div style={{ flex: "0 0 50%" }}>
+  <div style={{ flex: "0 0 30%" }}>
     <div style={{ minWidth: "180px", maxWidth: "220px" }} className="fw-semibold text-dark text-truncate">
       {milestone.name}
     </div>
   </div>
 
   {/* Second Column: Actions + Date + Status */}
-  <div className="d-flex justify-content-between align-items-center flex-grow-1">
+  <div className="d-flex justify-content-between align-items-center flex-grow-1 flex-wrap gap-1">
     
     {/* Skip Button */}
     <div style={{ minWidth: "90px" }} className="d-flex justify-content-center">
@@ -332,7 +333,14 @@ export default function ProjectMilestone({
     </div>
 
     {/* Status Button */}
-    <div style={{ minWidth: "140px" }} className="d-flex justify-content-end">
+    {/* <div style={{ minWidth: "140px" }} className="d-flex justify-content-end"> */}
+    <div  style={{
+    flex: "0 0 auto",          // Do not grow or shrink
+    maxWidth: "160px",         // Restrict max width
+    overflow: "hidden",        // Prevent overflow
+    whiteSpace: "nowrap",      // Prevent text wrap
+    textOverflow: "ellipsis",  // If needed
+  }} className="d-flex justify-content-end">
       {milestone.completed === "Y" || milestone.isSkipped === "Y" ? (
         <div className="d-inline-flex align-items-center px-2 py-2 bg-success text-white rounded">
           <IconCheck size={12} className="me-1" />
@@ -366,7 +374,7 @@ export default function ProjectMilestone({
       )}
     </div>
   </div>
-</div>
+</MilestoneWrapper>
 
             );
           })
@@ -376,3 +384,33 @@ export default function ProjectMilestone({
     </CustomCard>
   );
 }
+
+const MilestoneWrapper = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;           /* Allow wrapping if space is tight */
+  gap: 0.5rem;               /* Space between wrapped items */
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid #e0e0e0;
+  min-height: 50px;
+  background-color: ${(props) => (props.isActive ? "#f8f9fa" : "#ffffff")};
+
+  // Prevent buttons from breaking layout
+  .status-button-wrapper {
+    flex: 0 0 auto;
+    max-width: 160px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 1200px) {
+    .status-button-wrapper {
+      max-width: 100% !important;
+      justify-content: center;
+    }
+  }
+`;

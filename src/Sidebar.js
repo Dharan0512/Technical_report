@@ -102,13 +102,13 @@ const Sidebar = () => {
         className="navbar navbar-inverse fixed-top"
         id="sidebar-wrapper"
         role="navigation"
-        style={{ width: isHovered === true ? 220 : 63 }}
+        style={{ width: isHovered === true ? "220vw" : "63vw" }}
         onMouseEnter={() => handleMouseEnter()}
         onMouseLeave={() => handleMouseLeave()}
       >
         <Nav className="nav sidebar-nav flex-column dropdown-title">
           <Nav.Link as={Link} active={location.pathname === "/home"} to="/home">
-            <IconBrandNetflix />
+            <IconBrandNetflix/>
             <span>Dashboard</span>
           </Nav.Link>
 

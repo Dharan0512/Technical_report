@@ -132,14 +132,14 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
 
   const width = window.innerWidth;
 
-  let maxLength;
-  if (width >= 1200) {
-    maxLength = 18; // For desktops
-  } else if (width >= 768) {
-    maxLength = 15; // For tablets
-  } else {
-    maxLength = 10; // For mobile devices
-  }
+  let maxLength = 9;
+  // if (width >= 1200) {
+  //   maxLength = 9; // For desktops
+  // } else if (width >= 768) {
+  //   maxLength = 9; // For tablets
+  // } else {
+  //   maxLength = 10; // For mobile devices
+  // }
 
   if (name.length > maxLength) {
     return name.substring(0, maxLength) + '...';

@@ -151,10 +151,10 @@ const ReasonModal = ({
     <Form.Group className="mb-3 mt-3" aria-required>
       <Row className="g-2">
         {[
-          { type: 'Sunny', icon: <IconSunFilled size={55} />, bg: 'bg-light-green-200' },
-          { type: 'Cloudy', icon: <IconCloud size={55} />, bg: 'bg-yellow-100' },
-          { type: 'Rainy', icon: <IconCloudRain size={55} />, bg: 'bg-yellow-100' },
-          { type: 'Stormy', icon: <IconCloudBolt size={55} />, bg: 'bg-yellow-100' }
+          { type: 'Sunny', icon: <IconSunFilled size={55} color="#facc15"/>, bg: 'bg-light-green-200' },
+          { type: 'Cloudy', icon: <IconCloud size={55} color="#60a5fa" />, bg: 'bg-yellow-100' },
+          { type: 'Rainy', icon: <IconCloudRain size={55} color="#3b82f6"/>, bg: 'bg-yellow-100' },
+          { type: 'Stormy', icon: <IconCloudBolt size={55}  color="#ef4444"/>, bg: 'bg-yellow-100' }
         ].map((weather) => (
           <Col key={weather.type} xs={3} className="text-center">
             <OverlayTrigger placement="top" overlay={<Tooltip>{weather.type}</Tooltip>}>
@@ -178,7 +178,7 @@ const ReasonModal = ({
         ))}
       </Row>
     </Form.Group>
-  );
+  );  
 
   // Handle select dropdown change
   const handleSelectChange = (e, label) => {

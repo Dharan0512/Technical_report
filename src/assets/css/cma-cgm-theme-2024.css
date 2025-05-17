@@ -690,7 +690,7 @@ h3.title{
 .titles {
   position: relative;
   display: inline-block;
-  font-size: large;
+  font-size: 0.8rem;
   user-select: none;
 }
 
@@ -1185,9 +1185,7 @@ h3.title{
 
 
 @media only screen and (max-width: 1300px){
-  td {
-    white-space: nowrap;
-    } 
+
   .scroll-bar-control{
       width: 100%;
       height: "700px" !important;
@@ -1243,4 +1241,152 @@ h3.title{
 .status-card-button:hover {
   transform: scale(1.02);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.projects-title-dropdown{
+  font-size: 1.5rem;
+}
+@media screen and (min-width: 1280px) {
+ .titles {
+  font-size: 1rem;
+}
+
+  h1{
+    font-size: 1rem;
+  }
+
+  h2{
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 1600px) {
+  :root {
+    --tblr-body-font-size: 0.7rem;
+    --tblr-body-font-size-smaller: 0.75rem;
+    --bs-nav-link-font-size: 0.8rem;
+
+    --pagination-padding-x: 0.5rem;
+    --pagination-padding-y: 0.2rem;
+
+    --tblr-card-border-width: 0.15px;
+    --tblr-border-width: 0.8px;
+
+    --card-title-font-size: 1rem;
+  }
+
+  body {
+    font-size: var(--tblr-body-font-size);
+  }
+
+  .card-title {
+    font-size: var(--card-title-font-size);
+  }
+
+  .navbar-brand-image {
+    font-size: large;
+  }
+
+  .filtertable > div,
+  .filtertable > div > input {
+    margin-left: 0.8rem;
+  }
+
+  .filtertable > div > h4 {
+    font-size: 0.9rem;
+  }
+
+  .table, .table th, .table td {
+    padding: 6px;
+  }
+
+  td{
+    font-size: 0.7rem;
+  }
+
+  small{
+    font-size: 0.6rem;
+  }
+
+  h1{
+    font-size: 1.2rem;
+  }
+
+  h2{
+    font-size: 1rem;
+  }
+  .btn {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.75rem;
+  }
+ .projects-title-dropdown{
+    font-size: 1rem;
+  }
+ 
+}
+
+
+/* Medium devices (tablets, 768px and up) */
+@media (max-width: 992px) {
+  :root {
+    --tblr-body-font-size: 0.75rem;
+    --bs-nav-link-font-size: 0.85rem;
+  }
+
+  .card-title {
+    font-size: 1rem;
+  }
+
+  .navbar-brand-image {
+    font-size: large;
+  }
+}
+
+/* Small devices (phones, 576px and up) */
+@media (max-width: 768px) {
+  :root {
+    --tblr-body-font-size: 0.7rem;
+    --bs-nav-link-font-size: 0.8rem;
+  }
+
+  .card-title {
+    font-size: 0.9rem;
+  }
+
+  .navbar-brand-image {
+    font-size: medium;
+  }
+
+  .filtertable > div > h4 {
+    font-size: 0.85rem;
+  }
+}
+
+/* Extra-small devices (phones under 576px) */
+@media (max-width: 576px) {
+  :root {
+    --tblr-body-font-size: 0.65rem;
+    --bs-nav-link-font-size: 0.75rem;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+  }
+
+  .navbar-brand-image {
+    font-size: small;
+  }
+
+  .filtertable {
+    flex-direction: column;
+    padding: 0.5rem;
+  }
+
+  .filtertable > div {
+    margin-left: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .filter-btn {
+    margin-right: 0 !important;
+  }
 }

@@ -84,23 +84,38 @@ import ReportsProjects from "./pages/projects/ReportsProjects";
 function useAdjustRootFontSize() {
   useEffect(() => {
     function adjustRootFontSize() {
-      const baseFontSize = 16;
-      const zoomLevel = window.devicePixelRatio || 1;
-      const adjustedFontSize = baseFontSize / zoomLevel;
-      document.documentElement.style.fontSize = adjustedFontSize + "px";
+      // const innerWidth = window.innerWidth;
+      // let scale = 1;
+
+      // if (innerWidth <= 1280) {
+      //   scale = 0.67; // simulate 67% zoom
+      // } else if (innerWidth >= 1920) {
+      //   scale = 0.8; // simulate 80% zoom
+      // } else {
+      //   // Linearly interpolate between 67% and 80%
+      //   const minWidth = 1280;
+      //   const maxWidth = 1920;
+      //   scale =
+      //     0.67 + ((innerWidth - minWidth) / (maxWidth - minWidth)) * (0.8 - 0.67);
+      // }
+
+      // const baseFontSize = 16; // px
+      // const adjustedFontSize = baseFontSize * scale;
+
+      // document.documentElement.style.fontSize = `${adjustedFontSize+2}px`;
+
+      console.log("innerWidth:", window.innerWidth);
     }
 
-    adjustRootFontSize(); // Run on mount
-
-    window.addEventListener("resize", adjustRootFontSize); // Re-run on resize
+    adjustRootFontSize(); // on mount
+    window.addEventListener("resize", adjustRootFontSize);
 
     return () => {
-      window.removeEventListener("resize", adjustRootFontSize); // Cleanup on unmount
-      // Optional: reset font size on unmount if you want
-      // document.documentElement.style.fontSize = "";
+      window.removeEventListener("resize", adjustRootFontSize);
     };
   }, []);
 }
+
 const App = () => {
 
   const location = useLocation();
@@ -342,7 +357,7 @@ const App = () => {
   }
 }, []);
 
- useAdjustRootFontSize();
+//  useAdjustRootFontSize();
 
   return (
     <>
@@ -404,10 +419,11 @@ const App = () => {
             {isMenuVisible && (
             <Navbar
               defaultChecked={"/v2/dashboard"}
-              className="navbar navbar-inverse fixed-top col-md-3 col-lg-2 index-1000"
+              className="navbar show navbar-inverse fixed-top col-md-3 col-lg-2 index-1000"
               id="sidebar-wrapper"
               role="navigation"
-              style={{ width: isHovered === true ? 220 : 60}}
+              style={{ width: isHovered === true ? 220 : 50}}
+              // style={{ width: isHovered === true ? 220 : 220}}
               onMouseEnter={() => handleMouseEnter()}
               onMouseLeave={() => handleMouseLeave()}
             >
@@ -422,8 +438,8 @@ const App = () => {
                     <span
                       className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
                     >
-                      <span className={`${isDropdownOpen?"nav-content":""}`}>
-                        <IconBrandNetflix />
+                      <span className={`${isDropdownOpen?"nav-content":""} `}>
+                        <IconBrandNetflix className="resp-nav-icon"/>
                       </span>
                       <span className={`${isDropdownOpen?"nav-content":""}`}>
                         Dashboard</span>
@@ -473,94 +489,7 @@ const App = () => {
                 </NavDropdown>
                   )
                 }
-                {/* {
-                hasPermission([
-                  "PROJECTS_FULLACCESS",
-                  ]) && (
-                <Nav.Link
-                  as={Link}
-                  active={window.location.pathname.split("/")[2] === "dashboard" ? true : false}
-                  to="/v2/dashboard"
-                  >
-                  <IconBrandNetflix />
-                  <span>EDI Dashboard</span>
-                </Nav.Link>
-                  )
-                } */}
-                {/* API dashboard */}
-                {/* project modules v1 */}
-                {/* {
-                hasPermission([
-                  "SUPER-USER",
-                  "PROJECTS_READONLY",
-                  "PROJECTS_FULLACCESS",
-                ]) && (
-                <Nav.Link
-                  as={Link}
-                  active={window.location.pathname === "/partners" ? true : false}
-                  to="https://niya.cma-cgm.com/projects"
-                  target="_blank"
-                  // onClick={() => navigate('/login')}
-                  >
-                   <IconServer2 />
-                  <span>Projects</span>
-                </Nav.Link>
-                  )
-                } */}
-                {/* project modules v1 end*/}
-             
-                {/* project modules */}
-                {/* {
-                  hasPermission(["SUPER-USER","PROJECTS_READONLY","PROJECTS_FULLACCESS"]) && (
-                <NavDropdown
-                  active={false}
-                  title={
-                    <span
-                      className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
-                    >
-                      <span>
-                        <IconServer2 />
-                      </span>
-
-                      <span>Projects</span>
-                      <span className={`dropdown-arrow justify-content-end`}>
-                        {isProjectsDropdownOpen ? (
-                          <IconArrowBadgeUpFilled className="icon-arrow-Badge" />
-                        ) : (
-                          <IconArrowBadgeDownFilled className="icon-arrow-Badge" />
-                        )}
-                      </span>
-                    </span>
-                  }
-                  show={isProjectsDropdownOpen}
-                  onToggle={handleProjectsDropdownToggle}
-                  id="basic-nav-dropdown"
-                  className={`dropdown dropdown-navbar animated `}
-                >
-                  <NavDropdown.Item
-                    as={Link}
-                    className={
-                      location.pathname === "/manageprojects" ? "active" : ""
-                    }
-                    // active={window.location.pathname === "/projects" ? true : false}
-                    to="https://niya.cma-cgm.com/projects"
-                    target="_blank"
-                  >
-                    <Nav.Link>
-                    Manage Projects
-                    </Nav.Link>
-                  </NavDropdown.Item>
-                  <NavDropdown.Item
-                    as={Link}
-                    to="/newprojects"
-                    className={
-                      location.pathname === "/newprojects" ? "active" : ""
-                    }
-                  >
-                    New Projects
-                  </NavDropdown.Item>
-                </NavDropdown>
-                )} */}
+              
                 {
                  hasPermission([
                   "SUPER-USER",
@@ -579,7 +508,7 @@ const App = () => {
                       className={`dropdown-arrow ${isProjectsDropdownOpen?"show":""}  d-flex justify-content-between align-items-center`}
                     >
                       <span className={`${isProjectsDropdownOpen?"nav-content":""}`}>
-                        <IconServer2 />
+                        <IconServer2 className="resp-nav-icon"/>
                       </span>
                       <span className={`${isProjectsDropdownOpen?"nav-content":""}`}>
                         Projects
@@ -600,6 +529,7 @@ const App = () => {
                   id={`basic-nav-dropdown `}
                   // className={`dropdown dropdown-navbar animated `}
                   className={` dropdown dropdown-navbar animated `}
+                  style={{width: "100%"}}
                 >
                                       
                 {
@@ -699,7 +629,7 @@ const App = () => {
                       className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
                       >
                       <span className={`${isPartnersDropdownOpen?"nav-content":""}`}>
-                        <IconUsersGroup />
+                        <IconUsersGroup className="resp-nav-icon" />
                       </span>
                       <span className={`${isPartnersDropdownOpen?"nav-content":""}`}>
                         Partners</span>
@@ -775,7 +705,7 @@ const App = () => {
                       className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
                     >
                       <span className={`${isCustomerDropdownOpen ?"nav-content":""}`}>
-                        <IconCloudComputing />
+                        <IconCloudComputing className="resp-nav-icon" />
                       </span>
                       <span className={`${isCustomerDropdownOpen ?"nav-content":""}`}>
                         Cust. Onboarding</span>{" "}
@@ -848,7 +778,7 @@ const App = () => {
                       className={`dropdown-arrow  d-flex justify-content-between align-items-center`}
                     >
                       <span className={`${isEnrichmentDropdownOpen ?"nav-content":""}`}>
-                        <IconWebhook />
+                        <IconWebhook className="resp-nav-icon"/>
                       </span>
                       <span className={`${isEnrichmentDropdownOpen ?"nav-content":""}`}>
                         API Enrichment</span>
@@ -917,7 +847,7 @@ const App = () => {
                       className={`dropdown-arrow d-flex justify-content-between align-items-center`}
                     >
                       <span>
-                        <Icon24Hours />
+                        <Icon24Hours className="resp-nav-icon"/>
                       </span>
                       <span>L3 support</span>
                       <span className={`dropdown-arrow justify-content-end`}>
@@ -973,7 +903,7 @@ const App = () => {
                   target="_top"
                   // onClick={() => navigate('/login')}
                   >
-                  <Icon24Hours />
+                  <Icon24Hours className="resp-nav-icon"/>
                   <span>Reports</span>
                 </Nav.Link>
                   )
