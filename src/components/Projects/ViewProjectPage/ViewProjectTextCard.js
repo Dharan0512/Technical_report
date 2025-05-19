@@ -22,8 +22,8 @@ const ViewProjectTextCard = ({ title, requestInformation, loader }) => {
         <React.Fragment key={index}>
           {title === "PROJECT TEAM" && (
             <>
-              <br />
               {getLeadName()}
+              <br />
             </>
           )}
           {/* <br/> */}
