@@ -308,7 +308,7 @@ const StyledDropdownTitle = styled.h3`
 
 const SelectedOptionText = styled.span`
   white-space: nowrap;
-  overflow: hidden;
+  // overflow: hidden;
   text-overflow: ellipsis;
   display: inline-block;
   max-width: 180px; /* You can tweak this width or make it % based on parent */
