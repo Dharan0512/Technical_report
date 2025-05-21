@@ -10,9 +10,9 @@ import CustomCard, {
   CustomCardTitle,
 } from "../../Common/BootStrap/Card";
 import { getLeadName } from "../../Common/utils/localStorage";
-const ViewProjectTextCard = ({ title, requestInformation, loader }) => {
-  // const {viewOnboardingData, isOnboardingDataLoading} = useProjectContext();
-  // const {contacts} = viewOnboardingData;
+const ViewProjectTextCard = ({ title, requestInformation, leadName="", loader }) => {
+  // const {viewOnboardingData} = useProjectContext();
+  // const {projectLead} = viewOnboardingData;
 
   const getPrasedContacts = requestInformation;
 
@@ -22,7 +22,7 @@ const ViewProjectTextCard = ({ title, requestInformation, loader }) => {
         <React.Fragment key={index}>
           {title === "PROJECT TEAM" && (
             <>
-              {getLeadName()}
+              {leadName}
               <br />
             </>
           )}

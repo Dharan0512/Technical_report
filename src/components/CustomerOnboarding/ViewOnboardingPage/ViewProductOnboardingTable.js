@@ -386,7 +386,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
               className="btn btn-block"
               key={index}
               onClick={()=>handleNotifyButtonClick(req)}
-              disabled={!isEventsAPI || isDisabled || !hasProjectFullAccess}
+              disabled={isEventsAPI ? !isEventsAPI : isDisabled || !hasProjectFullAccess}
             >
               {label}
             </Button>
@@ -954,7 +954,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                              index:id.id,
                              isEventsAPI: (id.isScopeRequired === "N" && (env === "PRD"
                                 ? id.prdPartnerGroupingAt
-                                : id.uatPartnerGroupingAt) )
+                                : id.uatPartnerGroupingAt))
                           })}
                         </span>
                       </td>
@@ -977,7 +977,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                               id.status === "Blocked" || 
                               // (env === "PRD"
                                 // ? !cockpitClientDetails?.prdClientId
-                                // : !cockpitClientDetails?.uatClientId)
+                                // : !cockpitClientDetais?.uatClientId)
                                  (env === "PRD"
                                 ? !id.prdNotificationSkippedAt
                                 : !id.uatNotificationSkippedAt 
@@ -994,8 +994,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                       {env === "PRD" && (
                         <td>
                           {
-                            // 65 - go live
-                            // 75 - cancelled
                             [65,75].includes(id.statusId) || 
                             ![30,40,50,60,70].includes(requestInformation?.statusId)
                             && (

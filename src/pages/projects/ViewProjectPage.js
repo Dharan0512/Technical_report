@@ -77,7 +77,7 @@ const {id} = useParams()
   const { viewProjectsDetailsLoading, viewProjectsDetails,getViewProjectDetailsById,updateProjectHighLights,updateProjectAttentionPoints,projectMilestoneDetails,isProjectMilestoneLoading,isProjectAttentionLoading,isProjectHighlighLoading,getViewProjectMilestoneDetailsById,updateViewProjectMilestone,updateViewProjectSkipMilestone,isProjectMilestoneProcessLoading,isProjectSkipMilestoneLoading,projectAttachmentList,isProjectAttachmentLoading,getProjectsAttachment,displayProjectComments,projectListFilterOption,isProjectBlockLoading ,isProjectUnBlockLoading ,isProjectCancelLoading,newProjectRequestId} = useProjectContext();
 
 
-  const {requestInformation,partnerInformation,dates,weather,highlights,attentionPoints,description,contacts,team,tags=""} = viewProjectsDetails || {};
+  const {requestInformation,partnerInformation,dates,weather,highlights,attentionPoints,description,contacts,team,tags="",projectLead} = viewProjectsDetails || {};
   const customFields = [
     { 
       key: 'customerOnboardingId', 
@@ -178,6 +178,7 @@ const {id} = useParams()
             {/* {getLeadName()} */}
            <ViewProjectTextCard
             title={"PROJECT TEAM"}
+            leadName={projectLead?.value}
             loader={viewProjectsDetailsLoading}
             requestInformation={team}
           />
