@@ -494,6 +494,7 @@ const projectReducer = (state, action) => {
     return {
       ...state,
       [`${action.payload.filterKey}Loading`]: true,
+      isProjectFilterLoading:true,
     };
   }
 
@@ -504,6 +505,7 @@ const projectReducer = (state, action) => {
         action.payload.data?.map((e) => ({ value: e.id, label: e.value })) ||
         [],
       [`${action.payload.filterKey}Loading`]: false,
+      isProjectFilterLoading:false,
     };
   }
 
@@ -511,6 +513,7 @@ const projectReducer = (state, action) => {
     return {
       ...state,
       [`${action.payload.filterKey}Loading`]: false,
+      isProjectFilterLoading:false,
     };
   }
 

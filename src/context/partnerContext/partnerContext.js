@@ -27,9 +27,14 @@ import {
     HANDLE_ALERT,
     ERR_NETWORK,
     ERR_NETWORK_CLEAR,
-    ERR_NETWORK_SHOW
+    ERR_NETWORK_SHOW,
+
+    GET_LOI_FILTER_BEGIN,
+    GET_LOI_FILTER_ERROR,
+    GET_LOI_FILTER_SUCCESS,
 } from "./partnerAction"
 import serverHost from "../globalContext/appContext";
+import { getUserId } from "../../components/Common/utils/localStorage";
 export const initialState = {
   triggerPageNotFound: false,
    isPartnerListLoading: false, 
@@ -40,6 +45,7 @@ export const initialState = {
    partnerAutoSuggestionList: {},
    categoryFilterSuggestionsList:[],
    segmentFilterSuggestionsList:[],
+   levelOfInfluenceSuggestionsList:[],
    partnerCreationForm:{},
   //  error handling
     showAlert: false,
@@ -246,6 +252,42 @@ const PartnerProvider = ({ children }) => {
     } 
   }
 
+  const getLevelOfInfluenceFilterList = async(query,range="0-49")=>{
+    dispatch({ type: GET_LOI_FILTER_BEGIN,payload:{
+      ...state,
+      filterKey: query?.filterKey,
+    } });
+     try {
+      const response = await axiosInstance.get(
+        partnerFilterApi.getLOIFilterListAPI(),
+        { params: {userId: getUserId(),filterKey:"LEVELOFINFLUENCE",inputValue:""} || {}, crossdomain: true, headers: { range: range } }
+      );
+      let data = response.data;
+      dispatch({
+        type: GET_LOI_FILTER_SUCCESS,
+        payload: {
+          ...state,
+          data,
+          filterKey: query?.filterKey
+        },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_LOI_FILTER_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+}
+
   //create new Partner
 
   const createNewPartner = async(body)=>{
@@ -346,7 +388,9 @@ const contextValue = useMemo(
         getSegmentFilterList,
         createNewPartner,
         getParterSuggestionCreateForm,
-        clearPartnerList
+        clearPartnerList,
+
+        getLevelOfInfluenceFilterList,
     }),
     [
         state,
@@ -357,7 +401,9 @@ const contextValue = useMemo(
         getSegmentFilterList,
         createNewPartner,
         getParterSuggestionCreateForm,
-        clearPartnerList
+        clearPartnerList,
+
+        getLevelOfInfluenceFilterList,
     ])
     return(
         <PartnerContext.Provider value={contextValue}>

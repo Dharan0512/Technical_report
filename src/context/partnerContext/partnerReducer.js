@@ -8,6 +8,9 @@ import {
   GET_CATEGORIES_FILTER_BEGIN,
   GET_CATEGORIES_FILTER_LIST,
   GET_CATEGORIES_FILTER_ERROR,
+     GET_LOI_FILTER_BEGIN,
+    GET_LOI_FILTER_ERROR,
+    GET_LOI_FILTER_SUCCESS,
   HANDLE_FILTER_CHANGE,
   HANDLE_FILTER_CHANGE_CLEAR,
   HANDLE_INPUT_CHANGE,
@@ -109,23 +112,27 @@ const partnerReducer = (state, action) => {
   if (action.type === GET_PARTNERS_FILTER_LIST_BEGIN) {
     return {
       ...state,
+      isPartnerFilterListLoading: true,
     };
   }
   if (action.type === GET_PARTNERS_FILTER_LIST) {
     return {
       ...state,
       partnerFilterSuggestionsList: action.payload.data,
+      isPartnerFilterListLoading: false,
     };
   }
   if (action.type === GET_PARTNERS_FILTER_LIST_ERROR) {
     return {
       ...state,
       partnerFilterSuggestionsList: [action.payload.errorMsg],
+      isPartnerFilterListLoading: false,
     };
   }
   if (action.type === GET_CATEGORIES_FILTER_BEGIN) {
     return {
       ...state,
+      isPartnerFilterListLoading: true,
     };
   }
 
@@ -133,17 +140,20 @@ const partnerReducer = (state, action) => {
     return {
       ...state,
       categoryFilterSuggestionsList: action.payload.data,
+      isPartnerFilterListLoading: false,
     };
   }
   if (action.type === GET_CATEGORIES_FILTER_ERROR) {
     return {
       ...state,
       categoryFilterSuggestionsList: [action.payload.errorMsg],
+      isPartnerFilterListLoading: false,
     };
   }
   if (action.type === GET_SEGMENT_FILTER_BEGIN) {
     return {
       ...state,
+      isPartnerFilterListLoading: true,
     };
   }
 
@@ -151,13 +161,37 @@ const partnerReducer = (state, action) => {
     return {
       ...state,
       segmentFilterSuggestionsList: action.payload.data,
+      isPartnerFilterListLoading: false,
     };
   }
   if (action.type === GET_SEGMENT_FILTER_ERROR) {
     return {
       ...state,
       segmentFilterSuggestionsList: [action.payload.errorMsg],
+      isPartnerFilterListLoading: false,
     };
+  }
+  
+  if(action.type === GET_LOI_FILTER_BEGIN){
+    return{
+      ...state,
+      levelOfInfluenceSuggestionsList:[],
+      isPartnerFilterListLoading: true
+    }
+  }
+  if(action.type === GET_LOI_FILTER_SUCCESS){
+    return{
+      ...state,
+      levelOfInfluenceSuggestionsList: action.payload.data?.map((e) => ({ value: e.id, label: e.value })) || [],
+      isPartnerFilterListLoading: false,
+    }
+  }
+  if(action.type === GET_LOI_FILTER_ERROR){
+    return{
+      ...state,
+      levelOfInfluenceSuggestionsList: [],
+      isPartnerFilterListLoading: false, 
+    }
   }
   if(action.type===CREATE_NEW_PARTNER_BEGIN){
     return{

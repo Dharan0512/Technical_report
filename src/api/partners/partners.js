@@ -19,5 +19,8 @@ export const partnerFilterApi = {
     },
     getSegmentFilterListAPI: ()=>{
         return `api/partners/filter/segments`
+    },
+    getLOIFilterListAPI:()=>{
+        return `/api/projects/filtercolumn/dropdowns`
     }
 }

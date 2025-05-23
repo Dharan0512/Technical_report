@@ -80,6 +80,7 @@ import ViewProjectsListPage from "./pages/projects/ViewProjectsListPage";
 import ReportsOnboarding from "./pages/customerOnboarding/ReportsOnboarding";
 import ViewProjectPage from "./pages/projects/ViewProjectPage";
 import ReportsProjects from "./pages/projects/ReportsProjects";
+import { handleLeads } from "./components/Enrichment/utils";
 
 function useAdjustRootFontSize() {
   useEffect(() => {
@@ -390,8 +391,14 @@ const App = () => {
           <div className="d-flex py-2" style={{marginRight:"1.5%"}}>
             <Dropdown style={{zIndex:1000,boxShadow:"none"}}>
               <Dropdown.Toggle variant="outline" id="dropdown-basic" style={{boxShadow:"none"}}>
-                <IconUser size={25}/><h2>{JSON.parse(user).userName?.split(" ")[0]}</h2>{" "}
-                <IconArrowBadgeDownFilled className="mt-1" stroke={9}/>
+              <span
+              className="avatar avatar-sm round"
+              style={{ zIndex: 1 }}
+            >
+             {JSON.parse(user).userName?.charAt(0)?.toUpperCase()} 
+            </span>
+                <h2>{JSON.parse(user).userName?.split(" ")[0]}</h2>{" "}
+                <IconArrowBadgeDownFilled className="mt-1" stroke={6}/>
               </Dropdown.Toggle>
               <Dropdown.Menu
                 style={{ position: "relative", whiteSpace: "normal",minWidth:"100%" }}

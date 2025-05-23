@@ -10,11 +10,12 @@ import { useDashboardContext } from '../../context/dashboardContext/dashboardCon
 import OopsPage from '../../utils/OopsPage'
 const Partners = () => {
   const location = useLocation()
-  const {showAlert,isPartnerCreationLoading,setColor,segmentFilterSuggestionsList,getSegmentFilterList,projectsFilterQuery,handlePartnersChange,displayAllParntersList,categoryFilterSuggestionsList,getCategoriesFilterList,getPartnersFilterList,partnerFilterSuggestionsList,triggerPageNotFound} = usePartnerContext()
+  const {showAlert,isPartnerFilterListLoading,isPartnerCreationLoading,setColor,segmentFilterSuggestionsList,levelOfInfluenceSuggestionsList,getSegmentFilterList,getLevelOfInfluenceFilterList,projectsFilterQuery,handlePartnersChange,displayAllParntersList,categoryFilterSuggestionsList,getCategoriesFilterList,getPartnersFilterList,partnerFilterSuggestionsList,triggerPageNotFound} = usePartnerContext()
   const {handleDashboardQueryClear} = useDashboardContext()
   const partnerFilter = partnerFilterSuggestionsList.map((id)=>{return {value: id.name,label:id.name}})
   const categoriesFilter = categoryFilterSuggestionsList.map((id)=>{return {value:id.id,label:id.name}})
   const segmentFilter = segmentFilterSuggestionsList.map((id)=>{return {value:id.id,label:id.name}})
+  const levelOfInfluenceFilter = levelOfInfluenceSuggestionsList;
   // active
   const activeFilter = [
     {value:"Y",label:"Yes"},
@@ -33,6 +34,7 @@ const Partners = () => {
   const [partnerSelectOption,setPartnerSelectOption] = useState([])
   const [categorySelectOption,setCategorySelectOption] = useState([])
   const [segmentSelectOption,setSegmentSelectOption] = useState([])
+  const [levelOfInfluenceOption,setLevelOfInfluenceOption] = useState([])
   const [partnerTypeSelectOption,setPartnerTypeSelectOption] = useState([])
   const [uoCodeSelectOption,setuoCodeSelectOption] = useState([])
   const [gaSelectOption,setgaSelectOption] = useState([])
@@ -51,6 +53,9 @@ const Partners = () => {
           return;
         case "Segment":
           setSegmentSelectOption(value)
+          return;
+        case "LevelOfInfluence":
+          setLevelOfInfluenceOption(value)
           return;
         case "GaFlag":
           setgaSelectOption(value)
@@ -73,6 +78,9 @@ const Partners = () => {
         case "Segment":
           setSegmentSelectOption(null)
           break;
+        case "LevelOfInfluence":
+          setLevelOfInfluenceOption(null)
+          return;
         case "GaFlag":
           setgaSelectOption(null)
           break;
@@ -100,6 +108,7 @@ const Partners = () => {
       getCategoriesFilterList()
       displayAllParntersList()
       getSegmentFilterList()
+      getLevelOfInfluenceFilterList()
   },[])
   useEffect(()=>{
       displayAllParntersList(projectsFilterQuery)
@@ -123,6 +132,7 @@ const Partners = () => {
           <Col>Partner</Col>
           <Col>Category</Col>
           <Col>UO Code</Col>
+          <Col>Level Of Influence</Col>
           <Col>Segment</Col>
           <Col>GA</Col>
           <Col>Active</Col>
@@ -137,6 +147,7 @@ const Partners = () => {
                 selectedOption={partnerSelectOption}
                 isSearchable={true}
                 isDropdownIndicator = {false}
+                isLoading={isPartnerFilterListLoading}
               />
             </Col>
             <Col>
@@ -147,6 +158,7 @@ const Partners = () => {
                 handleFilterChange={handleFilterChange}
                 selectedOption={partnerTypeSelectOption}
                 isDropdownIndicator={true}
+                isLoading={isPartnerFilterListLoading}
               />
             </Col>
             <Col>
@@ -159,6 +171,7 @@ const Partners = () => {
                 isDropdownIndicator={true}
                 // isMulti={true}
                 isSearchable={true}
+                isLoading={isPartnerFilterListLoading}
               />
             </Col>
             <Col>
@@ -175,6 +188,19 @@ const Partners = () => {
             <Col>
               <PartnerFilter
                 placeholder={"Select"} 
+                name={"LevelOfInfluence"} 
+                filterOptions={levelOfInfluenceFilter}
+                handleFilterChange={handleFilterChange}
+                selectedOption={levelOfInfluenceOption}
+                // isMulti={true}
+                isSearchable={true}
+                isDropdownIndicator={true}
+                isLoading={isPartnerFilterListLoading}
+              />
+            </Col>
+            <Col>
+              <PartnerFilter
+                placeholder={"Select"} 
                 name={"Segment"} 
                 filterOptions={segmentFilter}
                 handleFilterChange={handleFilterChange}
@@ -182,6 +208,7 @@ const Partners = () => {
                 // isMulti={true}
                 isSearchable={true}
                 isDropdownIndicator={true}
+                isLoading={isPartnerFilterListLoading}
               />
             </Col>
             <Col>

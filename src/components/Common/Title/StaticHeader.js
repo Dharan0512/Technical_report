@@ -12,7 +12,7 @@ const StaticHeader = ({title,manageTitle="enrichment"}) => {
                 <IconDeviceImacCode color='#BD0000' size={40}/>
                 </span>
                 <div className='mt-1' style={{ marginLeft: "10px" }}>
-                  <h1>{title}</h1>
+                  <h1 className='top-title'>{title}</h1>
                 </div>
               </div>
               {/* <div style={{marginLeft: "42%"}}> */}

@@ -1,6 +1,6 @@
 import React,{useState,useEffect} from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Col, Form, Modal, Row, Spinner } from 'react-bootstrap'
+import { Button, Col, Form, Modal, ModalTitle, Row, Spinner } from 'react-bootstrap'
 import { IconCircleXFilled } from '@tabler/icons-react'
 import PartnerInputFilter from './PartnerInputFilter'
 import NewFormInput from './NewFormInput'
@@ -8,6 +8,7 @@ import PartnerFilter from "../../components/Partners/PartnerFilter"
 import { usePartnerContext } from '../../context/partnerContext/partnerContext'
 import { getUserId } from '../Common/utils/localStorage'
 import { toast,ToastContainer } from 'react-toastify'
+import CustomModalTitle from '../Common/Modal/CustomModalTitle'
 const NewPartnerForm = ({onClose}) => {
     const navigate = useNavigate();
     const {showAlert,setColor,alertMsg,isPartnerCreationLoading,createNewPartner,isSuggestionListLoading,clearPartnerList,partnerAutoSuggestionList,getParterSuggestionCreateForm,segmentFilterSuggestionsList,getSegmentFilterList,projectsFilterQuery,handlePartnersChange,displayAllParntersList,categoryFilterSuggestionsList,getCategoriesFilterList,getPartnersFilterList,partnerFilterSuggestionsList} = usePartnerContext();
@@ -52,6 +53,7 @@ const NewPartnerForm = ({onClose}) => {
     const [geoScopeSelection, setGeoScopeSelection] = useState(null)
     const [gaFlagSelection, setGaFlagSelection] = useState(null)
     const [strategicSelection, setStrategicSelection] = useState(null)
+    const [levelOfInfluence, setLevelOfInfluence] = useState(null)
     const [isSubmit, setIsSubmit ] = useState(false)
     //modal close
     const handleCloseRedirectNav = ()=>{
@@ -80,6 +82,7 @@ const NewPartnerForm = ({onClose}) => {
                     setGaFlagSelection(null)
                     setUoCodeInput("")
                     setPartnerNameInput("")
+                    setLevelOfInfluence(null)
                     clearPartnerList("partnerAutoSuggestionList",{})
                 }
                break;
@@ -94,7 +97,6 @@ const NewPartnerForm = ({onClose}) => {
        }
     }
     const handleFilterChange = (value,action)=>{
-        
         if(action.action === 'select-option' || action.action === "remove-value"){
             switch(action.name){
                 case "partnerType":
@@ -112,9 +114,12 @@ const NewPartnerForm = ({onClose}) => {
                 case "gaFlag":
                     setGaFlagSelection(value)
                     return;
-                case "strategicAccount":
-                    setStrategicSelection(value)
+                case "levelofInfluence":
+                    setLevelOfInfluence(value)
                     return;
+                // case "strategicAccount":
+                //     setStrategicSelection(value)
+                //     return;
             }
         }else if(action.action === "clear"){
             switch(action.name){
@@ -133,9 +138,12 @@ const NewPartnerForm = ({onClose}) => {
                 case "gaFlag":
                     setGaFlagSelection(null)
                     return;
-                case "strategicAccount":
-                    setStrategicSelection(null)
+                case "levelofInfluence":
+                    setLevelOfInfluence(null)
                     return;
+                // case "strategicAccount":
+                //     setStrategicSelection(null)
+                //     return;
             }
         }
     }
@@ -172,7 +180,8 @@ const NewPartnerForm = ({onClose}) => {
                 "segment":segmentSelection?.value,
                 "geoScope":geoScopeSelection?.value,
                 "gaFlag":gaFlagSelection?.value,
-                "strategicAccount":strategicSelection?.value,
+                // "strategicAccount":strategicSelection?.value,
+                "levelofInfluence":levelOfInfluence?.value,
                 "userId":getUserId()
             }
             )
@@ -203,6 +212,9 @@ const NewPartnerForm = ({onClose}) => {
             if(partnerAutoSuggestionList?.partnerFullName){
                 setPartnerNameInput(partnerAutoSuggestionList.partnerFullName)
             }
+            if(partnerAutoSuggestionList?.levelofInfluence){
+                setLevelOfInfluence({value:partnerAutoSuggestionList.levelofInfluence,label:partnerAutoSuggestionList.levelofInfluence})
+            }
         }else{
             setPartnerCodeInput("")
             setSegmentSelection(null)
@@ -211,6 +223,7 @@ const NewPartnerForm = ({onClose}) => {
             setUoCodeInput("")
             setPartnerNameInput("")
             setPartnerTypeSelection(null)
+            setLevelOfInfluence(null)
         }
     },[partnerAutoSuggestionList])
 
@@ -228,25 +241,14 @@ const NewPartnerForm = ({onClose}) => {
             setGaFlagSelection(null)
             setUoCodeInput("")
             setPartnerNameInput("")
+            setLevelOfInfluence(null)
         }
     },[showAlert])
   return (
     <>
     <Modal show onHide={onClose} fullscreen className='modal-mediumscreen new-form' backdrop="static">
         {/* header start */}
-           <div className="d-flex mt-4 justify-content-between modal-head">
-          <div></div>
-          <div className="justify-content-center mt-4">
-            <h2>NEW PARTNER</h2>
-          </div>
-          <div className="ml-3 mt-4">
-            <IconCircleXFilled
-              onClick={() => handleCloseRedirectNav()}
-              size={30}
-              id="close-btn"
-            />
-          </div>
-        </div>
+        <CustomModalTitle title={"NEW PARTNER"} redirectFun={()=>handleCloseRedirectNav()}/>
         {/* header end*/}
         <Modal.Body className='px-6'>
             {/* {set a loader} */}
@@ -297,7 +299,7 @@ const NewPartnerForm = ({onClose}) => {
             <Row className='mt-5'>
                 <Col>
                     <label for="UoCode" className="new-form mb-0">Ulitimate OwnerCode
-                    {strategicSelection?.value === "Y" && (
+                    {levelOfInfluence?.value === "Y" && (
                         <span style={{ color: "red" }}>&nbsp;*</span>
                     )}
                     </label>
@@ -313,7 +315,7 @@ const NewPartnerForm = ({onClose}) => {
                         // isDisabled={partnerAutoSuggestionList.hasOwnProperty("groupCode")}
                         isDisabled={handleDisabledOption(partnerAutoSuggestionList,"groupCode")}
                     />
-                    {isSubmit && strategicSelection?.value === "Y" && !uoCodeInput && (
+                    {isSubmit && levelOfInfluence?.value === "Y" && !uoCodeInput && (
                     <span style={{ color: "red" }}>&nbsp;
                         {"Partner type field is required"}
                     </span>
@@ -424,16 +426,16 @@ const NewPartnerForm = ({onClose}) => {
                 </Col>
                 <Col>
                     <label for="gaFlag" className="new-form mb-0">
-                        Strategic account
-                        <span style={{ color: "red" }}>&nbsp;*</span>
+                        Level Of Influence
                     </label>
                     <PartnerFilter
-                        placeholder={"Select Strategic account"}
-                        filterOptions={strategicAccount}
-                        name={"strategicAccount"}
+                        // filterOptions={strategicAccount}
+                        placeholder={"Level of influence"}
+                        name={"levelofInfluence"}
                         handleFilterChange={handleFilterChange}
-                        selectedOption={strategicSelection}
+                        selectedOption={levelOfInfluence ? levelOfInfluence : {value:"NA",label:"NA"}}
                         isDropdownIndicator={true}
+                        isDisabled={handleDisabledOption(partnerAutoSuggestionList,"levelofInfluence")}
                     />
                 </Col>
             </Row>

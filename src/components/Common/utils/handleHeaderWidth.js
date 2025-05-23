@@ -119,6 +119,8 @@ export function handleHeaderWidth(data, tableType) {
           return { width: "10%" };
         case "UO CODE":
           return { width: "10%" };
+        case "LOF":
+          return { width: "10%" };
         case "SEGMENT":
           return { width: "10%" };
         case "GA":
@@ -130,7 +132,7 @@ export function handleHeaderWidth(data, tableType) {
         case " ":
           return { width: "7%" };
         default:
-          return "";
+          return { width: "7%" };
       }
     case "DASHBOARD":
       switch (data) {

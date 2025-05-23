@@ -13,6 +13,7 @@ import RoadmapFilters from '../../components/Roadmaps/RoadmapFilters';
 import { useDashboardContext } from '../../context/dashboardContext/dashboardContext';
 import { useProjectContext } from '../../context/projectContext/projectContext';
 import OopsPage from '../../utils/OopsPage';
+import StaticHeader from '../../components/Common/Title/StaticHeader';
 const ProjectGanttChart = () => {
   const {handleDashboardQueryClear} = useDashboardContext()
   const {triggerPageNotFound} = useProjectContext()
@@ -37,7 +38,7 @@ const ProjectGanttChart = () => {
   return (
     <>
     <div>
-      <h1>EDI Gantt Chart</h1>
+       <StaticHeader title="EDI GANTT CHART" manageTitle="projects" />
         <Card className='mb-5 mt-3'>
             <Container>
                 {/* <EnrichmentFilter/> */}

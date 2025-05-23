@@ -763,7 +763,7 @@ const ViewProjectReports = () => {
               />
             ) : (
               teamsList?.map((item, index) => (
-                <Col key={index}>
+                <Col key={index} className="mb-2">
                   <CustomTeamListButton
                     key={item.id}
                     item={item}

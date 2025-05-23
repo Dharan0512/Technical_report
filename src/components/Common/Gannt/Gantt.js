@@ -1,24 +1,16 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect,useRef, useState } from "react";
 import { gantt } from "dhtmlx-gantt";
 import "dhtmlx-gantt/codebase/dhtmlxgantt.css";
 import "dhtmlx-gantt/codebase/skins/dhtmlxgantt_material.css";
 import html2canvas from "html2canvas";
 import download from "downloadjs";
 import { jsPDF } from "jspdf";
-import { Button, Form, Spinner, ToggleButton } from "react-bootstrap";
+import { Button, Spinner} from "react-bootstrap";
 import "./Gantt.css";
-import { Alert, InfoAlert } from "../../Common/Alert";
-import { useRoadmapContext } from "../../../context/roadmapContext/roadmapContext";
 import { usePagination } from "../../../CustomHooks/usePagination";
-import data1 from "./data1.json";
-import { getNextDate } from "../../../utils/formatedDates";
 import moment from "moment";
 import { toast } from "react-toastify";
 import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
-import cma from "../../../assets/images/carrierIcons/0001.png"
-import anl from "../../../assets/images/carrierIcons/0002.png"
-import apl from "../../../assets/images/carrierIcons/0011.png"
-import cnc from "../../../assets/images/carrierIcons/0015.png"
 const currentDomain = REDIRECTDOMAIN;
 const AUTOCLOSE = 3000;
 const errorNotify = (str) => {
@@ -93,6 +85,7 @@ const GanttChart = ({ data, context }) => {
         end_date: id.end,
         status: id.status,
         delayed: id.delayed,
+        milestone: id.milestone,
         isDelayInStart: id.delayInStart,
         // progress: 0.3,
         // blocked_start: new Date("2018-06-18"),
@@ -208,8 +201,10 @@ const GanttChart = ({ data, context }) => {
     let setPriorityColor;
     let setDelayedStatus;
     let setStatusColor;
+    let setMilestoneColor;
 
     let setStatusSVG;
+
 
     // priorityColors
     if (task.priority === "High" || task.priority === "Critical") {
@@ -220,6 +215,25 @@ const GanttChart = ({ data, context }) => {
     }
     if (task.priority === "Medium") {
       setPriorityColor = "orange";
+    }
+
+    // milestone color
+    if(task.milestone === "New Demand - Validated"){
+      setMilestoneColor = "green"
+    }else if(task.milestone === "Study"){
+      setMilestoneColor = "blue"
+    }else if(task.milestone === "Build - IT Development / Setup"){
+      setMilestoneColor = "blue"
+    }else if(task.milestone === "UAT - To be Started"){
+      setMilestoneColor = "orange"
+    }else if(task.milestone === "UAT - In Progress"){
+      setMilestoneColor = "orange"
+    }else if(task.milestone === "UAT - Ready for Deployment"){
+      setMilestoneColor = "orange"
+    }else if(task.milestone === "Go Live - Hypercare"){
+      setMilestoneColor = "green"
+    }else{
+      setMilestoneColor = "green"
     }
 
     // // statusColors
@@ -278,12 +292,6 @@ const GanttChart = ({ data, context }) => {
       "0011": `<img class="w-3 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0011.png" alt="0011">`,
       "0015": `<img class="w-4 mah-4" src="https://${currentDomain}/images/logo/carrier-logo/icons/h25/0015.png" alt="0015">`,
     };
-  //   let icons= {
-  //   "0001": cma,
-  //   "0002": anl,
-  //   "0011": apl,
-  //   "0015": cnc,
-  // };
     const carrierResult = carrierSplit
       .map((value) => icons[value])
       .join("&nbsp");
@@ -352,6 +360,9 @@ const GanttChart = ({ data, context }) => {
         `<br/>${setStatusSVG}` +
         `<b>&nbsp; Status: &nbsp; </b>` +
         `<span style="color: ${setStatusColor}">${task.status}</span>` +
+        `<br/>${setStatusSVG}` +
+        `<b>&nbsp; Milestone: &nbsp; </b>` +
+        `<span style="color: ${setMilestoneColor}">${task.milestone}</span>` +
         `<br/>${projectCountSVG}` +
         "<b>&nbsp; Channel type: &nbsp; </b> " +
         task.channel +
@@ -402,6 +413,9 @@ const GanttChart = ({ data, context }) => {
         `<br/>${setStatusSVG}` +
         `<b>&nbsp; Status: &nbsp; </b>` +
         `<span style="color: ${setStatusColor}">${task.status}</span>` +
+        `<br/>${setStatusSVG}` +
+        `<b>&nbsp; Milestone: &nbsp; </b>` +
+        `<span style="color: ${setMilestoneColor}">${task.milestone}</span>` +
         `<br/>${projectCountSVG}` +
         "<b>&nbsp; Channel type: &nbsp; </b> " +
         task.channel +
@@ -428,43 +442,6 @@ const GanttChart = ({ data, context }) => {
       );
       // if delayed and isDelayInStart is equal to true write the else if BUG
     }
-    // else if(task?.title){
-    //   return(
-    //   '<h2 class="text-primary">' +
-    //     task.text +
-    //     // ' <span class="text-red">|</span> <span class="text-secondary">' +
-    //     `<b/><h4 class="text-red"> ${task.product} </h4>` +
-    //     "</span></h2>" +
-    //     countryDiv +
-    //     `<br/>${setStatusSVG}` +
-    //     `<b> &nbsp; Title: ${task.title?task.title: '-'}</b>`
-    //     `<b>&nbsp; Status: &nbsp; </b>` +
-    //     `\t\t\t\t\t\t<span style="color: ${setStatusColor}">${task.status}</span>` +
-    //      `<br/>${projectCountSVG}` +
-    //     "<b>&nbsp; Channel type: &nbsp; </b> " +
-    //     task.channel +
-    //     `<br/> ${tagsSVG} ` +
-    //     "<b>&nbsp; Tags: &nbsp; </b> " +
-    //     `<small>${task.tags?task.tags:"-"}</small>`+
-    //     `<br/> ${prioritySVG} ` +
-    //     "<b>&nbsp; Priority : &nbsp; </b>" +
-    //     `<span style="color: ${setPriorityColor}">${task.priority}</span>` +
-    //     // priority +
-    //     // `${task.status === "On-Hold"?`<b class="cleared>${task.status}</b>`:""}` +
-    //     `<br/>${startDateSVG}` +
-    //     "<b>&nbsp; Start date : &nbsp; </b> " +
-    //     gantt.templates.tooltip_date_format(start) +
-    //     `<br/>${endDateSVG}` +
-    //     "<b>&nbsp; End date : &nbsp; </b> " +
-    //     gantt.templates.tooltip_date_format(end) +
-    //     // `<br/>${projectCountSVG}` +
-    //     // "<b>&nbsp; Project Count : &nbsp; </b> " +
-    //     // task.projectCount +
-    //     `<br/> ${carrierSVG} ` +
-    //     "<b>&nbsp; Carriers : &nbsp; </b> " +
-    //     carrierResult
-    //   )
-    // } 
     else {
       return (
         '<h2 class="text-primary">' +
@@ -482,6 +459,9 @@ const GanttChart = ({ data, context }) => {
         `<br/>${setStatusSVG}` +
           `<b>&nbsp; Status: &nbsp; </b>` +
           `\t\t\t\t\t\t<span style="color: ${setStatusColor}">${task.status}</span>` +
+        `<br/>${setStatusSVG}` +
+        `<b>&nbsp; Milestone: &nbsp; </b>` +
+        `<span style="color: ${setMilestoneColor}">${task.milestone}</span>` +
         `<br/>${projectCountSVG}` +
         "<b>&nbsp; Channel type: &nbsp; </b> " +
         task.channel +
@@ -568,27 +548,6 @@ const GanttChart = ({ data, context }) => {
     });
   };
 
-  // api request projectListQuery
-  // if projectListQuery have value clear the localstorage
-  // generatePages();
-  // TODO need to be fixed
-  // useEffect(() => {
-    // if (
-      // projectListQuery.team ||
-      // projectListQuery.product?.length > 0 ||
-      // projectListQuery.status?.length > 0 ||
-      // projectListQuery.platform?.length > 0 ||
-      // projectListQuery.partner?.length > 0
-      // currentPage > 1
-    // ) {
-      // setCurrentPage(1);
-      // setRange("0-49");
-      // displayAllProjectDetails(projectListQuery, range);
-    // } else {
-      // setCurrentPage(1);
-      // displayAllProjectDetails(projectListQuery, range);
-    // }
-  // }, [projectListQuery, range]);
   useEffect(()=>{
     setCurrentPage(1)
     setRange('0-49')
@@ -606,21 +565,6 @@ const GanttChart = ({ data, context }) => {
       errorNotify(showGanttError);
     }
   }, [showGanttAlert]);
-
-  // const handlePageClick = (event) => {
-  //   if (event.isNext || event.selected) {
-  //     console.log("next works");
-  //     // range are computational
-  //     roadmapListDataApi(projectListQuery, "50-99");
-  //   }
-  //   // roadmapListDataApi(projectListQuery, counterValue)
-  //   console.log("event", event);
-  //   const newOffset = (event.selected * itemsPerPage) % roadmapDataList.length;
-  //   console.log(
-  //     `User requested page number ${event.selected}, which is offset ${newOffset}`
-  //   );
-  //   setItemOffset(newOffset);
-  // };
 
   const handlePageClick = (e) => {
     const pageValue = parseInt(e.target.value);
@@ -696,23 +640,6 @@ const GanttChart = ({ data, context }) => {
     fetchDataFromApi({ rangeValue: rangeStr });
     };
 
-  //  const generatePages = () => {
-  //   const tasks = 0; // Replace with your actual task count
-  //     if (tasksPerPage > tasks) {
-  //       setTasksPerPage(tasks);
-  //     } else {
-  //       setPages(Math.ceil(50 / tasks)); //setPages Count eg: 1,2,3..
-  //     }
-  //   };
-
-  // const updateCurrentPage = () => {
-  //   if (currentPage < 1) {
-  //     setCurrentPage(1);
-  //   }
-  //   if (currentPage > pages) {
-  //     setCurrentPage(pages);
-  //   }
-  // };
 
   useEffect(() => {
     // gantt.config.autosize = "xy";
@@ -731,24 +658,6 @@ const GanttChart = ({ data, context }) => {
         min_width: 80,
         tree: true,
       },
-      // {
-      //   name: "delayed",
-      //   label: "",
-      //   max_width: 30,
-      //   template: function handleIcon(ob) {
-      //     if (ob.delayed === "Y") {
-      //       // return `<i class="fa-solid fa-business-time fa-sm" style="color: #f1c40f;"></i>`
-      //       return `<svg xmlns="http://www.w3.org/2000/svg" height="1.25em" class="svgicon-delayed" viewBox="0 0 640 512"><!--! Font Awesome Free 6.4.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. --><style></style><path d="M184 48H328c4.4 0 8 3.6 8 8V96H176V56c0-4.4 3.6-8 8-8zm-56 8V96H64C28.7 96 0 124.7 0 160v96H192 352h8.2c32.3-39.1 81.1-64 135.8-64c5.4 0 10.7 .2 16 .7V160c0-35.3-28.7-64-64-64H384V56c0-30.9-25.1-56-56-56H184c-30.9 0-56 25.1-56 56zM320 352H224c-17.7 0-32-14.3-32-32V288H0V416c0 35.3 28.7 64 64 64H360.2C335.1 449.6 320 410.5 320 368c0-5.4 .2-10.7 .7-16l-.7 0zm320 16a144 144 0 1 0 -288 0 144 144 0 1 0 288 0zM496 288c8.8 0 16 7.2 16 16v48h32c8.8 0 16 7.2 16 16s-7.2 16-16 16H496c-8.8 0-16-7.2-16-16V304c0-8.8 7.2-16 16-16z"/></svg>`;
-      //     } else {
-      //       return "";
-      //     }
-      //   },
-      // },
-      // { name: "status", label: "Status", min_width: 120, align: "center"  },
-      // { name: "country",label: "Region", align: "center", width: 100, template: function handleCountry(ob){
-      // if(ob.country === "USA"){
-      //     return `<div class="gantt_flag flag-icon flag-icon-us"></div>${ob.country}`
-      // }},
     ];
 
     // css for status
@@ -772,10 +681,7 @@ const GanttChart = ({ data, context }) => {
     const scrollPosition = gantt.getScrollState();
     const posY = scrollPosition.y;
 
-    // console.log("scroll height",ganttContainer.current.scrollHeight,ganttContainer.current.clientHeight)
-    // if (ganttContainer.scrollTop + ganttContainer.clientHeight >= posY) {
-    //   roadmapProjectListApi()
-    // }
+
     gantt.templates.task_row_class = function (start, end, task) {
       if (task.status === "On-Hold") {
         return "delayHighlight";
@@ -788,30 +694,12 @@ const GanttChart = ({ data, context }) => {
       return `<div class='gantt_box' style= 'background-color: ${task.color}'></div>`;
     };
 
-    //     function showCustomTooltip(taskId) {
-    //   // Get the task by its ID
-    //   const task = gantt.getTask(taskId);
-
-    //   // Create a custom tooltip content
-    //   const tooltipContent = `
-    //     <div>
-    //       <h3>${task.text}</h3>
-    //       <p>Start Date: ${task.start_date.toDateString()}</p>
-    //       <p>End Date: ${task.end_date.toDateString()}</p>
-    //       <!-- Add more task-related information here -->
-    //     </div>
-    //   `;
-
-    //   // Show the tooltip using showLightbox method with the custom content
-    //   gantt.showLightbox(taskId, tooltipContent);
-
-    // }
     // BUG place in component function
     gantt.attachEvent("onTaskClick", (id, e) => {
       const clickedElement = e.target;
       if (clickedElement.classList.contains("gantt_task_content")) {
         window.open(
-          `https://${currentDomain}/projects/show/${id}`,
+          `https://${currentDomain}/v2/projects/show/${id}`,
           "_blank"
         );
       }
@@ -844,28 +732,6 @@ const GanttChart = ({ data, context }) => {
       return true;
       });
 
-    // get the data
-    // Define the Gantt chart data
-    // gantt.parse({
-    //   data: [
-    //     {
-    //       id: 1,
-    //       text: "PORT OF ROTTERDAM",
-    //       product: "SCH CST",
-    //       duration:  1200,
-    //       country:`AUS`,
-    //       status: 'In-Progress',
-    //       color: "#00c2e0",
-    //       start_date: "2020-05-06",
-    //     },
-    //   ],
-    //   // links: [
-    //   //   { id: 1, source: 1, target: 2, type: "0" },
-    //   //   { id: 2, source: 1, target: 3, type: "0" },
-    //   //   { id: 3, source: 4, target: 5, type: "0" },
-    //   //   { id: 4, source: 4, target: 6, type: "0" },
-    //   // ],
-    // });
 
     //BUG task loading
     if (dataListCount === 0 && !dataList) {
@@ -911,8 +777,6 @@ const GanttChart = ({ data, context }) => {
       }
       return ""; // Default class for other cells
     };
-    // componentDidUpdate()
-    // componentWillUnmount()
 
     // Clean up
     // LOGIC: if we click the pdf button this effect also render. so, handled with activeHeight state. after the pdf is func ended the activeHeight will be set as false

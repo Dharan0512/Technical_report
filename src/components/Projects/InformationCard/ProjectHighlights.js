@@ -71,7 +71,7 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
 
   return (
     <CustomCard
-        className="border-0 responsive-card"
+        className="border-0 responsive-card d-flex flex-column"
         xs={5} md={5} lg={5} xl={5} xxl={5}
         style={{ height: '22vh' }}
      >
@@ -92,17 +92,24 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
             )}
           </div>
         </CustomCardTitle>
-        <CustomCardBody className={"m-0 pt-0 flex-grow-1 d-flex flex-column"}>
+        <CustomCardBody className={"m-0 mt-1 pt-0 flex-grow-1 d-flex flex-column"}>
           <QuillEditor style={{ maxHeight: '14vh', overflow: 'auto', border: '1px solid #ccc', borderRadius: '4px' }}>
             <ReactQuill 
               ref={types} // Create a ref for the editor
               value={content[type]} 
               onChange={handleChange}
               // style={{ maxHeight: '5vh' }} // Adjust height as needed
-              style={{ height: '100%' }} // Adjust height as needed
-              className='mt-0 flex-grow-1 custom-quill'
+              // style={{ height: '100%' }} // Adjust height as needed
+              className='flex-grow-1 custom-quill'
               modules={{toolbar: false}}
               readOnly={requestInformation?.status?.value === "Completed" || requestInformation?.status?.value === "Deleted" || requestInformation?.status?.value === "Cancelled"}
+              style={{
+          flex: 1,
+          overflow: 'auto',
+          // border: '1px solid #ccc',
+          borderRadius: '4px',
+          minHeight: 0 // important to avoid overflow
+        }}
             />
           </QuillEditor>
         </CustomCardBody>

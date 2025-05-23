@@ -27,6 +27,7 @@ const PartnersListTable = () => {
     "CATEGORY",
     "PARTNER CODE",
     "UO CODE",
+    "LOF",
     "SEGMENT",
     "GA",
     "SA",
@@ -135,7 +136,6 @@ const PartnersListTable = () => {
   return (
     <>
     {isNewFormModal && <NewPartnerForm onClose={handleCloseModal}/>}
-    {/* {isNewFormModal && <NewEnrichmentForm onClose={handleCloseModal}/>} */}
     <div className="d-flex flex-row filtertable justify-content-start">
       <div className="d-flex me-auto">
         <div className="filter-btn mt-1">
@@ -162,7 +162,7 @@ const PartnersListTable = () => {
                 return (
                   <td key={index} className="px-2" style={{ zIndex: 1,backgroundColor:"white" }}>
                     {index ===
-                      Math.floor(partnersHeaderConstant.length / 3) && (
+                      Math.floor(4) && (
                       <div className="loader" style={{margin:"auto"}}></div>
                     )}
                   </td>
@@ -174,7 +174,7 @@ const PartnersListTable = () => {
         {partnerDetailsList.length === 0 && !isPartnerListLoading ? (
           <tbody>
             <tr>
-               {partnersHeaderConstant.map((item, index) => {
+               {partnersHeaderConstant?.map((item, index) => {
                 return (
                   <td key={index} className="px-5" style={{ zIndex: 1 }}>
                     {index ===
@@ -208,7 +208,10 @@ const PartnersListTable = () => {
                   {!item.uoCode ? "NA" : item.uoCode }
                   </td>
                   <td className="text-center border-end">
-                 {item.segment}
+                  {!item?.levelofInfluence ? "NA" : item?.levelofInfluence}
+                  </td>
+                  <td className="text-center border-end">
+                   {item.segment}
                   </td>
                   <td className="text-center border-end">
                   <span className={`status ${item.gaFlag === 'Y' ? 'status-green': 'status-red'}`}>
@@ -233,14 +236,14 @@ const PartnersListTable = () => {
                     <Col className="mx-1">
                       <IconTrash color="red"/>
                     </Col>
-                    <Col className="mx-1">
+                    {/* <Col className="mx-1">
                     <Link
                       to={`https://${currentDomain}/projects/partners/show/${item.id}`}
                       target="_top"
                       >
                        <IconEye color="darkblue" className="icon-eye"/>
                       </Link>
-                    </Col>
+                    </Col> */}
                     </Row>
                   </td>
                 </tr>              
