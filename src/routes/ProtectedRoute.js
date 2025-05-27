@@ -1,8 +1,9 @@
-import {useNavigate} from 'react-router-dom';
+import { useEffect } from 'react';
+import {useNavigate,useLocation} from 'react-router-dom';
 // Assume you have a function getCurrentUserRole() that returns the current user's role
 // and a roles object as defined in the previous example
 
-export const ProtectedRoute = ({requiredRoles,children,perms}) => {
+const ProtectedRouteOld = ({requiredRoles,children,perms}) => {
 //   const currentUserRole = getCurrentUserRole();
   // const {permissions,userId,isLoading} = useLoginContext()
   const navigate = useNavigate()
@@ -19,4 +20,31 @@ export const ProtectedRoute = ({requiredRoles,children,perms}) => {
   return children
 
 };
+
+
+export const ProtectedRoute = ({ children }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const isAuth = localStorage.getItem("auth");
+  const userDetails = localStorage.getItem("userDetails");
+
+  useEffect(() => {
+    // If not authenticated, save intended path and redirect to login
+    if (isAuth !== "Active" || userDetails === null) {
+      console.log("storage path in protected route",location.pathname);
+      localStorage.setItem("redirectPath", location.pathname);
+      navigate('/v2/login', { replace: true });
+    }
+  }, [isAuth, userDetails, location.pathname, navigate]);
+
+  // If user is authenticated, allow access
+  if (isAuth === "Active" && userDetails !== null) {
+    return children;
+  }
+
+  // While redirecting, return null or loading
+  return null;
+};
+
 

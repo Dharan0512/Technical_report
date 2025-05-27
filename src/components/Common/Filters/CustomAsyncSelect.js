@@ -227,9 +227,9 @@ const customStyles = {
   container: (provided) => ({
     ...provided,
     fontSize: "11px",
-    minHeight: "32px",
-    height: "32px",
-    maxHeight: "32px",
+    // minHeight: "32px",
+    height: "2%",
+    // maxHeight: "32px",
   }),
   // valueContainer: (provided) => ({
   //   ...provided,

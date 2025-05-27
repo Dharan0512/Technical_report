@@ -185,7 +185,7 @@ const DashboardListTable = ({projectListURL})=>{
                     return(
                         <tr key={index}  onClick={() => handleRowClick(item.title)}>
                         <td
-                            className="border-end" 
+                            className="text-center border-end" 
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
                             title={`${item.lead}`
@@ -244,8 +244,7 @@ const DashboardListTable = ({projectListURL})=>{
                             data-bs-placement="top"
                             title={`${item.region}`} 
                         >
-                          {/* <small>{handleCountryIcon(item.region)}</small> */}
-                          <small dangerouslySetInnerHTML={{ __html: handleCountryIcon(item.region) }} />
+                          <small>{handleCountryIcon(item.region)}</small>
                         </td>
                         <td className="text-center border-end">
                           <small>{handleStatus(item.status)}</small>

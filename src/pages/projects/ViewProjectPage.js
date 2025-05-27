@@ -17,6 +17,7 @@ import ViewProjectTextCard from '../../components/Projects/ViewProjectPage/ViewP
 import AttachmentFeature from '../../components/Projects/InformationCard/AttachementFeature'
 import { getLeadName, getUserId } from '../../components/Common/utils/localStorage'
 import ProjectUtilts from '../../components/Projects/InformationCard/ProjectUtilts'
+import ProjectAttentionPoints from '../../components/Projects/InformationCard/ProjectAttentionPoints'
 const defaultFieldMappings = [
     { key: "projectId", label: "Project Id", type: "text" },
     { key: "sourceId", label: "CRM Id", type: "text" },
@@ -153,7 +154,8 @@ const {id} = useParams()
           <CustomCol>
 
         <CustomCard lg={12} md={12}>
-                <ProjectHighlights title={'ATTENTION POINTS'} comment={attentionPoints|| ""} apiURL={updateProjectAttentionPoints} type="attentionPoints" reqId={id} loader={isProjectAttentionLoading} editorRef={attentionPointsRef}/>
+                <ProjectAttentionPoints title={'ATTENTION POINTS'} comment={attentionPoints|| ""} apiURL={updateProjectAttentionPoints} type="attentionPoints" reqId={id} loader={isProjectAttentionLoading} editorRef={attentionPointsRef}/>
+                
           </CustomCard>
         </CustomCol>
       </CustomRow>

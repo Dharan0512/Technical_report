@@ -263,10 +263,10 @@ const formatDateString = (dateString) => {
         isValid = false;
       }
 
-      if (!formData.sourceId?.trim() && formData?.projectTypeId === "ND") {
-        newErrors.sourceId = "Source id is required";
-        isValid = false;
-      }
+      // if (!formData.sourceId?.trim() && formData?.projectTypeId === "ND") {
+      //   newErrors.sourceId = "Source id is required";
+      //   isValid = false;
+      // }
 
       if (!formData.priorityId) {
         newErrors.priorityId = "Priority is required";
@@ -805,329 +805,6 @@ const FormField = ({
 };
 
 // Step One Component
-const StepOneOld = ({ formData, handleInputChange, handleSearchInputChange, errors, isDuplicateProjectForm }) => {
-  const {
-    projectChannelFilterOption,
-    projectTypeFilterOption,
-    channelTypeOptions,
-    partnerListOption,
-    platformListOption,
-    projectProductsFilterList,
-    partnerTypeListOption,
-    integrationTypeOptions,
-    projectsMessageTypeOptions,
-    carrierTypeOptions,
-    projectsRegionOptions,
-    projectFilterPrioritesList,
-    leadFilterOptions,
-    workloadsListOptions,
-  } = useProjectFilter();
-  
-  const [projectsProductsFilterList, setProjectsProductsFilterList] = useState(projectProductsFilterList);
-  const [projectTypeFilterList, setProjectTypeFilterList] = useState([]);
-
-  const projectProductsFilterByAPIFlag = projectProductsFilterList?.filter(
-    (product) => product?.isApi === "Y"
-  );
-
-  const projectProductsFilterByEDIFlag = projectProductsFilterList?.filter(
-    (product) => product?.isEdi === "Y"
-  );
-
-  useEffect(() => {
-    if (formData?.channelId === "API") {
-      setProjectsProductsFilterList(projectProductsFilterByAPIFlag);
-    } else if (formData?.channelId === "EDI") {
-      setProjectsProductsFilterList(projectProductsFilterByEDIFlag);
-    } else if(formData?.product){
-      // setProjectsProductsFilterList(projectProductsFilterList);
-    }
-    
-    if (formData?.channelId === "API") {
-      const [neglectNewDeployment, ...rest] = projectTypeFilterOption;
-      setProjectTypeFilterList(rest);
-      if (formData?.projectTypeId === "ND") {
-        handleInputChange("projectTypeId", rest[0]?.value);
-      }
-    } else {
-      setProjectTypeFilterList(projectTypeFilterOption);
-    }
-  }, [formData?.channelId, projectProductsFilterList, projectTypeFilterOption]);
-
-  useEffect(() => {
-    if (!formData?.projectLead) {
-      handleInputChange("projectLead", getUserId());
-    }
-
-  }, []);
-
-  return (
-    <div>
-      <Row>
-        <Col md={4}>
-          <FormField
-            label="Channel"
-            isReactSelect={true}
-            options={projectChannelFilterOption}
-            value={getOptionFromValue(
-              projectChannelFilterOption,
-              formData?.channelId
-            )}
-            onChange={handleInputChange}
-            error={errors.channelId}
-            required
-            name="channelId"
-            disabled={formData?.product}
-          />
-        </Col>
-        <Col md={4}>
-          <FormField
-            label="Type"
-            isReactSelect={true}
-            options={projectTypeFilterList}
-            value={getOptionFromValue(
-              projectTypeFilterList,
-              formData?.projectTypeId
-            )}
-            onChange={handleInputChange}
-            error={errors.projectTypeId}
-            required
-            name="projectTypeId"
-            disabled={!isDuplicateProjectForm}
-          />
-        </Col>
-        <Col md={4}>
-          {(formData.projectTypeId === "EN" ||
-            formData.projectTypeId === "BG") && (
-            <FormField
-              label="Title"
-              type="textarea"
-              placeholder="Enter project title"
-              value={formData.title}
-              onChange={handleInputChange}
-              error={errors.title}
-              required={
-                formData?.channelId === "EDI" &&
-                formData?.projectTypeId === "EN" ||
-                formData?.projectTypeId === "BG"
-              }
-              name="title"
-            />
-          )}
-        </Col>
-      </Row>
-
-      <Row className='mt-2'>
-        <Col md={4}>
-          <FormField
-            label="Channel Type"
-            type="select"
-            options={channelTypeOptions}
-            value={getOptionFromValue(
-              channelTypeOptions,
-              formData?.channelTypeId
-            )}
-            onChange={handleInputChange}
-            error={errors.channelTypeId}
-            name="channelTypeId"
-            isReactSelect={true}
-            required
-          />
-        </Col>
-        <Col md={4}>
-          <FormField
-            label="Partner"
-            isReactSelect
-            options={partnerListOption}
-            value={getOptionFromValue(partnerListOption, formData?.partnerId)}
-            onChange={handleInputChange}
-            onInputChange={handleSearchInputChange}
-            error={errors.partnerId}
-            required
-            name="partnerId"
-            isMulti={false}
-            searchInput={true}
-            isPartnerNotExist={true}
-          />
-        </Col>
-        <Col md={4}>
-          {formData.channelTypeId && (
-            <FormField
-              label={
-                formData.channelTypeId === "D" ? "Third Party" : "Platform"
-              }
-              isReactSelect
-              options={platformListOption}
-              value={getOptionFromValue(
-                platformListOption,
-                formData?.platformId,
-                "true"
-              )}
-              onChange={handleInputChange}
-              onInputChange={handleSearchInputChange}
-              required={formData?.channelTypeId === "P"}
-              error={formData?.channelTypeId === "P" && errors.platformId}
-              isMulti={false}
-              name="platformId"
-              searchInput={true}
-            />
-          )}
-        </Col>
-      </Row>
-
-      <Row className='mt-2'>
-        <Col md={4}>
-          <FormField
-            label="Product"
-            isReactSelect={true}
-            isMulti={false}
-            options={projectsProductsFilterList}
-            placeholder="Enter product"
-            value={getOptionFromValue(
-              projectProductsFilterList,
-              formData?.product
-            )}
-            onChange={handleInputChange}
-            error={errors.product}
-            name="product"
-            required
-          />
-        </Col>
-        <Col md={4}>
-          <FormField
-            label="Integration Type"
-            isReactSelect={true}
-            isMulti={false}
-            options={integrationTypeOptions}
-            value={getOptionFromValue(
-              integrationTypeOptions,
-              formData?.integrationTypeId
-            )}
-            onChange={handleInputChange}
-            error={errors.integrationTypeId}
-            name="integrationTypeId"
-            required
-          />
-        </Col>
-        <Col md={4}>
-          <FormField
-            label="Message"
-            isReactSelect={true}
-            isMulti={false}
-            options={projectsMessageTypeOptions}
-            value={getOptionFromValue(
-              projectsMessageTypeOptions,
-              formData?.messageTypeId
-            )}
-            onChange={handleInputChange}
-            error={errors.messageTypeId}
-            name="messageTypeId"
-            required
-          />
-        </Col>
-      </Row>
-
-      <Row className='mt-2'>
-        <Col md={4}>
-          <FormField
-            label="Carrier"
-            type="select"
-            options={carrierTypeOptions}
-            isMulti={true}
-            placeholder="Enter carrier"
-            value={getOptionFromValue(
-              carrierTypeOptions,
-              formData?.shipcompCode
-            )}
-            onChange={handleInputChange}
-            error={errors.shipcompCode}
-            name="shipcompCode"
-            required
-            isReactSelect={true}
-            isMenuPlacement="top"
-          />
-        </Col>
-        <Col md={4}>
-          <FormField
-            label="Region"
-            options={projectsRegionOptions}
-            isMulti={true}
-            placeholder=""
-            value={getOptionFromValue(projectsRegionOptions, formData?.region)}
-            onChange={handleInputChange}
-            error={errors.region}
-            name="region"
-            required
-            isReactSelect={true}
-            isMenuPlacement="top"
-          />
-        </Col>
-        <Col md={4}>
-          <FormField
-            label="Source ID"
-            type="textarea"
-            placeholder="Enter source ID"
-            value={formData.sourceId}
-            onChange={handleInputChange}
-            error={errors.sourceId}
-            required={formData?.projectTypeId === "ND"}
-            // disabled={}
-            name="sourceId"
-          />
-        </Col>
-      </Row>
-      <Row className='mt-2'>
-        <Col md={4}>
-          <FormField
-            label="Priority"
-            isReactSelect={true}
-            isMulti={false}
-            options={projectFilterPrioritesList}
-            value={getOptionFromValue(
-              projectFilterPrioritesList,
-              formData?.priorityId
-            )}
-            onChange={handleInputChange}
-            error={errors.priorityId}
-            required
-            name="priorityId"
-            isMenuPlacement="top"
-          />
-        </Col>
-        <Col md={4}>
-          <FormField
-            label="Workload"
-            isReactSelect={true}
-            options={workloadsListOptions}
-            value={getOptionFromValue(
-              workloadsListOptions,
-              Number(formData?.workloadId))
-            }
-            onChange={handleInputChange}
-            name="workloadId"
-            isMenuPlacement="top"
-          />
-        </Col>
-        <Col md={4}>
-          {/* Lead */}
-          <FormField
-            label="Project Lead"
-            isReactSelect={true}
-            options={leadFilterOptions}
-            // value={formData.projectTypeId}
-            // value={getOptionFromValue(leadFilterOptions, String(formData?.projectLead))||{value:getUserId(),label:getLeadName()}}
-            value={{value:getUserId(),label:getLeadName()}}
-            onChange={handleInputChange}
-            error={errors.projectLead}
-            required={true}
-            name="projectLead"
-            isMenuPlacement="top"
-            disabled={formData?.projectLead}
-          />
-        </Col>
-      </Row>
-</div>
-  )}
   const StepOne = ({
   formData,
   handleInputChange,
@@ -1336,6 +1013,7 @@ const selectedProjectLead = useMemo(
             isMulti={false}
             searchInput
             isPartnerNotExist
+            disabled={isDuplicateProjectForm ? false:true}
           />
         </Col>
 
@@ -1353,6 +1031,7 @@ const selectedProjectLead = useMemo(
               isMulti={false}
               name="platformId"
               searchInput
+              disabled={isDuplicateProjectForm ? false:true}
             />
           )}
         </Col>
@@ -1372,6 +1051,7 @@ const selectedProjectLead = useMemo(
             error={errors.product}
             name="product"
             required
+            disabled={isDuplicateProjectForm ? false:true}
           />
         </Col>
 
@@ -1446,7 +1126,6 @@ const selectedProjectLead = useMemo(
             value={formData.sourceId}
             onChange={handleInputChange}
             error={errors.sourceId}
-            required={formData?.projectTypeId === "ND"}
             name="sourceId"
           />
         </Col>
@@ -1492,7 +1171,7 @@ const selectedProjectLead = useMemo(
             required
             name="projectLead"
             isMenuPlacement="top"
-            disabled={formData?.projectLead}
+            disabled={false}
           />
         </Col>
       </Row>

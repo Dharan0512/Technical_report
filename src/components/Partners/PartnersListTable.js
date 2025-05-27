@@ -30,7 +30,6 @@ const PartnersListTable = () => {
     "LOF",
     "SEGMENT",
     "GA",
-    "SA",
     "ACTIVE",
     " ",
   ];
@@ -218,11 +217,11 @@ const PartnersListTable = () => {
                     {item.gaFlag? item.gaFlag: "-"}  
                   </span>
                   </td>
-                  <td className="text-center border-end">
+                  {/* <td className="text-center border-end">
                   <span className={`status ${item.strategic_account === 'Y' ? 'status-green': 'status-red'}`}>
                     {item.strategic_account ? item.strategic_account : "-"}  
                   </span>
-                  </td>
+                  </td> */}
                   <td className="text-center border-end">
                      <span className={`status ${item.active === 'Y' ? 'status-green': 'status-red'}`}>
                       {item.active}

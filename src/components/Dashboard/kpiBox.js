@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import SkeletonLoading from "../Common/SkeletonLoading";
 import { Card } from "react-bootstrap";
 import NumberTransition from "../Common/Animations/NumberTransition";
+import CustomCard from "../Common/BootStrap/Card";
 //min height - used for skeleton loading and for card height in kpi boxes,
 const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor,className,isToolTip=false}) => {
   const [currentTotal, setCurrentTotal] = useState(null);
@@ -52,10 +53,10 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor
     <>
       {loader ? (
         <div>
-        <SkeletonLoading count={1} height={minHeight ? 209 : 137} width={minHeight ? "100%" : "100%" } baseColor={"white"} />
+        <SkeletonLoading count={1} height={minHeight ? 202 : 130} width={minHeight ? "100%" : "100%" } baseColor={"white"} />
         </div>
       ) : (
-          <Card style={{minHeight : minHeight ? "209px" : "",background: bgColor ? bgColor : "white"}} className={className}>
+          <CustomCard style={{minHeight : minHeight ? "200px" : "",background: bgColor ? bgColor : "white"}} className={className}>
           <div style={{ textAlign: "center" }} className={minHeight ? "mt-5" : "mt-1"}>
             <div style={{ padding: "10px" }}>
               <div style={{ alignContent: "middle", fontSize: "13px" }}>
@@ -65,7 +66,7 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor
                 <h6>{icon}{heading}</h6>
                 }
               </div>
-              <div className="d-flex justify-content-center">
+              <div className="d-flex justify-content-center mt-3">
                 {/* <h1 style={{ fontSize: "36px" }}>{data.currentTotal}</h1> */}
                 <h1 style={{ fontSize: "36px" }}>
                   {
@@ -84,13 +85,13 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor
                 <h4 className="pt-2 mt-1">{isToolTip && `${data?.currentTotal == 1 ? 'Day' : data?.currentTotal > 1 ? 'Days' : ""}`}</h4>
               </div>
               {heading !== "Turn Around Time" && (
-              <p style={{ fontSize: "11px" }}>
+              <p style={{ fontSize: "11px" }} className="mt-3">
                 < span style={{ fontWeight: "bold", fontSize: minHeight? "20px":"12px"}} className={colorClass}>{signSymbol} {data.totalDifference } </span> vs. the last period
               </p>
               )}
             </div>
           </div>
-        </Card>
+        </CustomCard>
       )}
     </>
   );

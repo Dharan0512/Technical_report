@@ -382,7 +382,7 @@ const ProjectProvider = ({children})=>{
       ] = await Promise.all([
         axiosInstance.get(projectListFilterApi.optionProjectType()),
         axiosInstance.get(projectListFilterApi.optionProjectPriorities()),
-        axiosInstance.get(projectListFilterApi.optionProjectProducts(),{params:{IsEDI:"Y"}}),
+        axiosInstance.get(projectListFilterApi.optionProjectProducts()),
         axiosInstance.get(projectListFilterApi.optionProjectProductsNested(),{params:query}),
         axiosInstance.get(projectListFilterApi.optionProjectProductsNested(),{params:{isEdi:"Y"}}),
         axiosInstance.get(projectListFilterApi.optionProjectProductsNested(),{params:{isApi:"Y"}}),
@@ -615,7 +615,7 @@ const displayAllProjectDetails = async (query = {}, range = "0-49") => {
       }else{
       // console.error("Error fetching enrichment request:", error);
       const isCustomColumnErrorStatus = error.response.status === 400;
-      const errorMsg = error.response.data || "The Users doesn't have custom column";
+      const errorMsg = error.response.data || "The user doesn't have custom view";
       dispatch({
         type: DISPLAY_ALL_PROJECT_LIST_DETAILS_ERROR,
         payload: {

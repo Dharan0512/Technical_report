@@ -286,7 +286,7 @@ const ContentBox = styled.div`
   display: flex;
   flex-direction: row;
   align-items: baseline;
-  gap: 8px;
+  gap: 2px;
 `;
 
 const DropdownContainer = styled.div`
@@ -297,7 +297,7 @@ const DropdownContainer = styled.div`
 const StyledDropdownTitle = styled.h3`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0px;
   cursor: pointer;
   color: #04246a;
   transition: color 0.2s;

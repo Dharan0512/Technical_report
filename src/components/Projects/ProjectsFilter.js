@@ -60,7 +60,7 @@ const ProjectsFilter = () => {
   const [selectedOption, setSelectedOption] = useState(null);
   const [inputValue, setInputValue] = useState("");
   const [suggestions, setSuggestions] = useState([]);
-  const {projectListFilterOption,teamListOptions,projectProductsFilterList,projectStatusFilterList,projectFilterMilestone,projectFilterTags,handleFilterQuery} = useProjectContext()
+  const {projectListFilterOption,teamListOptions,projectProductsFilterList,projectStatusFilterList,projectFilterMilestone,projectFilterTags,leadListOption,handleFilterQuery,projectListSearchFilterOption} = useProjectContext()
   const {ProjectSearchFilter,projectFilterPartner,isProjectFilterLoading} = useEnrichmentContext()
   // console.log("filters match", createFormTeamList);
   const ProjectTeams = [
@@ -96,6 +96,8 @@ const ProjectsFilter = () => {
     })
   ]
 
+  const leadFilterOptions = leadListOption?.map((type)=>({label:type.label,value:type.value}));
+
   // const ProjectMilestone = [
   //   defaultOption,
   //   ...projectFilterMilestone.map((id) => {
@@ -108,10 +110,11 @@ const ProjectsFilter = () => {
   });
 
   const handleChange = (newValue, type) => {
+    console.log("newValue",newValue,type);
     // handleChangeFilter({value: type.action === "clear"?"":type.name !== 'status' || type.name !== 'milestone'?typeof(newValue.value) === 'number'?newValue.label: newValue.value, type: type.name: ""})
     let multiFilter = "";
     // if(0){
-    if (type.name === "product" || type.name === "status") {
+    if (type.name === "product" || type.name === "status" || type.name === "lead") {
       newValue.map((id) => {
         multiFilter = id.value + "," + multiFilter;
       });
@@ -481,6 +484,7 @@ const ProjectsFilter = () => {
     handleFilterQuery({ value: "20,30,40", type: "status" });
     handleFilterQuery({ value: "D", type: "sortBy" });
     handleFilterQuery({ value: "desc", type: "sort" });
+    projectListSearchFilterOption({inputValue:"",filterKey:"lead"})
   }, []);
 
   useEffect(() => {
@@ -659,6 +663,7 @@ const ProjectsFilter = () => {
         <Col>Product</Col>
         <Col>Tags</Col>
         <Col>Status</Col>
+        <Col>Lead</Col>
         {selected && (
           <>
             <Col>From Date</Col>
@@ -706,6 +711,16 @@ const ProjectsFilter = () => {
             options={ProjectStatus}
             placeholder={"Select"}
             name="status"
+            isMulti
+          />
+        </Col>
+        <Col>
+          <Select
+            defaultValue={defaultOption}
+            onChange={(newValue, type) => handleChange(newValue, type)}
+            options={leadFilterOptions}
+            placeholder={"Select"}
+            name="lead"
             isMulti
           />
         </Col>

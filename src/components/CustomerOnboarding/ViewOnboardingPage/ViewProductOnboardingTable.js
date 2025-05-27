@@ -434,30 +434,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     [loadingUatRows]
   );
 
-  const handleRefreshScopeAPI1 = (env) => {
-    const filteredProducts = onboardingProductsList.filter((item) => {
-      const isPRDValid =
-        env === "PRD" &&
-        item.isScopeRequired === "Y" &&
-        !item.prdscopeCompletedAt &&
-        item.prdscopeRequestAt;
-      const isUATValid =
-        env === "UAT" &&
-        item.isScopeRequired === "Y" &&
-        !item.uatscopeCompletedAt &&
-        item.uatscopeRequestAt;
-      return isPRDValid || isUATValid;
-    });
-    // Loop through filtered products and call getProductsScope
-    filteredProducts.forEach((id) => {
-      getProductsScope({
-        requestId: id.requestId,
-        productId: id.productId,
-        environment: env,
-        userId: getUserId(),
-      },rowIndex);
-    });
-  };
 
   const handleRefreshScopeAPI = async (env,index) => {
     const filteredProducts = onboardingProductsList.filter((item) => {
@@ -537,12 +513,11 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     hasTriggeredScopeRefresh.current = false;
   }, [env]);
 
-  // useEffect(()=>{
-  //   console.log("onboardingProductsList",onboardingProductsList[0]?.requestId);
-  //   if(onboardingProductsList[0]?.requestId !== Number(id)){
-  //       getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
-  //   }
-  // },[onboardingProductsList[0]?.requestId])
+  useEffect(()=>{
+    if(onboardingProductsList[0]?.requestId !== Number(id)){
+        getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
+    }
+  },[onboardingProductsList[0]?.requestId])
   return (
     <>
       {blockModal && (

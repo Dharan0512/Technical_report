@@ -1383,9 +1383,9 @@ const getTeamSelectedOptions =
     setLeadFilterLabel(selectedLeadOption)
   },[selectedLeadOption])
 
-  useEffect(()=>{
-    setStatusFilterLabelTemp(selectedStatusOption)
-  },[selectedStatusOption])
+  // useEffect(()=>{
+  //   setStatusFilterLabelTemp(selectedStatusOption)
+  // },[selectedStatusOption])
 
 
   useEffect(()=>{
@@ -1573,6 +1573,7 @@ useEffect(()=>{
             initialData={filter.options}
             meta={filter}
             handleOnChange={handleOnChange}
+            isLoading={filter.loading || isProjectFilterLoading}
             />
         ) : filter.key === "milestoneUpdatedAt" ? (
           customMilestoneField(filter,handleOnChange,"milestoneUpdatedAt")
@@ -1647,7 +1648,7 @@ useEffect(()=>{
           // blurInputOnSelect={true}
           menuPortalTarget={document.body}
           name={filter?.filterKey}
-          isLoading={filter?.isLoading || false}
+          isLoading={filter?.isLoading || isProjectFilterLoading}
           // value={teamFilterLabelTemp || selectedTeamOption}
           // value={filter?.value}
           value={filter?.value ? projectListColumnQuery?.team ? filter?.value :null : projectListColumnQuery?.team ?  teamFilterLabelTemp : null } 
@@ -1675,7 +1676,7 @@ useEffect(()=>{
           closeMenuOnSelect={true}
           menuPortalTarget={document.body}
           name={filter?.filterKey}
-          isLoading={filter?.isLoading || false}
+          isLoading={filter?.isLoading || isProjectFilterLoading}
           value={filter?.value ? projectListColumnQuery?.status ? filter?.value :null : projectListColumnQuery?.status ? statusFilterLabelTemp : null } 
           menuIsOpen={openMenus[filter.key] || ""}
           onMenuOpen={() => toggleMenu(filter.key, true)}

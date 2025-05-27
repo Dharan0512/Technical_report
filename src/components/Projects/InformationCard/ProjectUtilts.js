@@ -177,7 +177,7 @@ const ProjectUtilts = () => {
   return (
     <div>
       {/*  Menu */}
-  {requestInformation?.channel?.id === "EDI" && requestInformation?.status?.value !== "Completed" && (
+  {requestInformation?.channel?.id === "EDI" && !["Completed","Blocked","Cancelled"].includes(requestInformation?.status?.value) && (
     <>
       <div className="p-3 mb-2 rounded-3 bg-white border d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("weather")}
         style={{
@@ -192,7 +192,7 @@ const ProjectUtilts = () => {
     </>
   )}
 
-  {(requestInformation?.status?.id === "30" && requestInformation?.delayed === "N") && (
+  {(requestInformation?.status?.value === "In-Progress" && requestInformation?.delayed === "N") && (
     <>
       <div className="p-3 mb-2 rounded shadow-sm bg-white border d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("delay")}
         style={{
@@ -219,7 +219,7 @@ const ProjectUtilts = () => {
     </>
   )}
 
-{(requestInformation?.status?.value !== "Completed") && (
+{(!["Completed","Blocked","Cancelled"].includes(requestInformation?.status?.value)) && (
 
   <div className="p-3 mb-2 rounded-3 shadow-sm border bg-white d-flex align-items-center cursor-pointer hover:bg-light" onClick={() => handleMenuItemClick("milestone")}
     style={{

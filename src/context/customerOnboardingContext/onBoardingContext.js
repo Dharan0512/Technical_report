@@ -195,6 +195,8 @@ import serverHost from "../globalContext/appContext";
 import onBoardingReducer from "./onBoardingReducer";
 import { onboardingApi,onboardingFilterApi } from "../../api/onboarding";
 import { commonfilterListApi } from "../../api/common";
+import axios from "axios";
+import { useParams } from "react-router-dom";
 export const initialState = {
     showAlert: false,
     alertMsg: [],
@@ -306,6 +308,7 @@ const parseMessageSetupDate = (isoDateString) => {
 const OnBoardingProvider = ({ children }) => {
 
     const [state, dispatch] = useReducer(onBoardingReducer, initialState);
+    const {id} = useParams()
 
    const handleShowAlert = () => {
     dispatch({
@@ -1222,48 +1225,17 @@ const OnBoardingProvider = ({ children }) => {
     }
   };
 
-  const getOnboardingRequestProductId = async (id,env)=>{
-      try {
-        dispatch({ type: GET_REQUESTED_PRODUCTS_DATA_BEGIN });
-        const response = await axiosInstance.get(
-          onboardingApi.getRequestedProductsIdAPI(id,env)
-        );
-        const data = response.data;
-        dispatch({
-          type: GET_REQUESTED_PRODUCTS_DATA_SUCCESS,
-          payload: {
-            ...state,
-            data,
-          },
-      });
-    } catch (error) {
-      if(!error.response){
-        dispatch({type: ERR_NETWORK_SHOW})
-      }else{
-        const errorMsg = error.response.data
-        dispatch({ type: GET_REQUESTED_PRODUCTS_DATA_ERROR,
-          payload:{
-            ...state,
-            errorMsg
-          }});
-      setTimeout(() => {
-        handleShowAlert();
-      }, 1000);
-      }
-    }
-
-    // -----------
-  //      if(env === "PRD"){
+  // const getOnboardingRequestProductId = async (id,env)=>{
   //     try {
-  //       dispatch({ type: GET_COCKPITCLIENT_PRD_DATA_BEGIN });
+  //       dispatch({ type: GET_REQUESTED_PRODUCTS_DATA_BEGIN });
   //       const response = await axiosInstance.get(
-  //         onboardingApi.getCockpitClientAPI(id,env)
+  //         onboardingApi.getRequestedProductsIdAPI(id,env)
   //       );
   //       const data = response.data;
-  //       console.log("data:",data)
   //       dispatch({
-  //         type: GET_COCKPITCLIENT_PRD_DATA_SUCCESS,
+  //         type: GET_REQUESTED_PRODUCTS_DATA_SUCCESS,
   //         payload: {
+  //           ...state,
   //           data,
   //         },
   //     });
@@ -1272,7 +1244,7 @@ const OnBoardingProvider = ({ children }) => {
   //       dispatch({type: ERR_NETWORK_SHOW})
   //     }else{
   //       const errorMsg = error.response.data
-  //       dispatch({ type: GET_COCKPITCLIENT_PRD_DATA_ERROR,
+  //       dispatch({ type: GET_REQUESTED_PRODUCTS_DATA_ERROR,
   //         payload:{
   //           ...state,
   //           errorMsg
@@ -1282,33 +1254,59 @@ const OnBoardingProvider = ({ children }) => {
   //     }, 1000);
   //     }
   //   }
-  // }else{
-  //   try {
-  //     dispatch({ type: GET_COCKPITCLIENT_UAT_DATA_BEGIN });
-  //     const response = await axiosInstance.get(
-  //       onboardingApi.getCockpitClientAPI(id,env)
-  //     );
-  //     const data = response.data;
-  //     dispatch({
-  //       type: GET_COCKPITCLIENT_UAT_DATA_SUCCESS,
-  //       payload: {
-  //         data,
-  //       },
-  //     });
-  //   } catch (error) {
-  //      const errorMsg = error.response.data;
-  //     if(!error.response){
-  //       dispatch({type: ERR_NETWORK_SHOW})
-  //     }else{
-  //       dispatch({ type: GET_COCKPITCLIENT_UAT_DATA_ERROR,payload:{...state,errorMsg} });
-  //     setTimeout(() => {
-  //       handleShowAlert();
-  //     }, 1000);
-  //     }
-  //   }
   // }
-  
+  let onboardingRequestController = null; // Define this in a wider scope if needed
+
+const getOnboardingRequestProductId = async (id, env) => {
+  // Abort any previous request
+  if (onboardingRequestController) {
+    onboardingRequestController.abort();
   }
+
+  onboardingRequestController = new AbortController();
+  const { signal } = onboardingRequestController;
+
+  try {
+    dispatch({ type: GET_REQUESTED_PRODUCTS_DATA_BEGIN });
+
+    const response = await axiosInstance.get(
+      onboardingApi.getRequestedProductsIdAPI(id, env),
+      { signal } // pass abort signal here
+    );
+
+    const data = response.data;
+    dispatch({
+      type: GET_REQUESTED_PRODUCTS_DATA_SUCCESS,
+      payload: {
+        ...state,
+        data,
+      },
+    });
+  } catch (error) {
+    if (axios.isCancel(error)) {
+      console.log("Request cancelled:", error.message);
+      // Optional: dispatch a cancel-specific action if needed
+      return;
+    }
+
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK_SHOW });
+    } else {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_REQUESTED_PRODUCTS_DATA_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+};
 
   const handleOnboardingMessageSetup = async(body,index,env)=>{
     try {

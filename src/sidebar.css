@@ -47,7 +47,7 @@ html { height: 100%;}
   color: #ffffff;
   min-height: 3.5rem !important;
   justify-content: normal;
-  padding-left: 1.6em;
+  /* padding-left: 1.6em; */
   border-radius: 30px 0 0 30px;
   width: auto;
 }
@@ -488,10 +488,10 @@ header{
     padding-left: 45px;
   }
 
-  .navbar .navbar-nav .nav-link,
+  /* .navbar .navbar-nav .nav-link,
   .navbar .navbar-nav .nav-link.active {
-    padding-left: 1.2em;
-  }
+    padding-left: 1.6em;
+  } */
    .resp-nav-icon {
     width: 25px;
     height: 25px;

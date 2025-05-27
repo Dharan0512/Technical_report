@@ -1,6 +1,6 @@
 import React,{useEffect, useState,useRef} from 'react'
 import { Button, Form, Row, Spinner }from "react-bootstrap"
-import {Link,useNavigate} from "react-router-dom"
+import {Link,useNavigate,useLocation} from "react-router-dom"
 import {toast} from 'react-toastify'
 import { useEmailValidator } from '../../utils/validators/index';
 // import "../../assets/css/Home/login.css"
@@ -21,6 +21,7 @@ const Login = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isValidSubmit, setLoading] = useState(false);
   const idRef = useRef(null);
+  const location = useLocation();
 
   const {loginUser, isLoading, handleChange, alertText,showAlert,isLogedIn, logoutUser, userDetails} = useLoginContext() 
   let navigate = useNavigate();
@@ -236,6 +237,15 @@ const Login = () => {
 </div>
   )
 
+  const redirectLoginPath = ()=>{
+     const storedRedirectPath = localStorage.getItem("redirectPath");
+      const redirect = new URLSearchParams(location.search).get("redirect");
+      const finalRedirect = redirect || storedRedirectPath || "/v2/dashboard";
+      console.log("finalRedirect",finalRedirect);
+      localStorage.removeItem("redirectPath");
+      return isAuth === "Active" && navigate(finalRedirect, { replace: true });
+  }
+
 
   useEffect(()=>{
     if (showAlert && isLogedIn) {
@@ -243,6 +253,13 @@ const Login = () => {
         // notify("User Login Successfully");
         localStorage.setItem("auth","Active")
         localStorage.setItem("userDetails",JSON.stringify(userDetails))
+
+      const storedRedirectPath = localStorage.getItem("redirectPath");
+      const redirect = new URLSearchParams(location.search).get("redirect");
+      const finalRedirect = redirect || storedRedirectPath || "/v2/dashboard";
+      console.log("login redirect path",storedRedirectPath,redirect);
+      isAuth === "Active" && navigate(finalRedirect, { replace: true });
+      localStorage.removeItem("redirectPath");
       }
       if(showAlert && !isLogedIn){
         // notify(alertText);
@@ -261,7 +278,7 @@ const Login = () => {
     }
   }, [values.username]);
 
-  isAuth === "Active" && navigate("/v2/dashboard")
+  // isAuth === "Active" && navigate("/v2/dashboard")
 
   return (
     <>
@@ -269,7 +286,7 @@ const Login = () => {
     <div className="app">
       {/* <div className="login-form" style={{marginTop:"8vh"}}> */}
       <div className="login-form">
-        {isSubmitted && isValid && isLogedIn ?  navigate("/v2/dashboard") : newRenderForm}
+        {isSubmitted && isValid && isLogedIn ?  redirectLoginPath() : newRenderForm}
       </div>
     </div>
     </Wrapper>

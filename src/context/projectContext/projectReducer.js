@@ -768,8 +768,8 @@ const projectReducer = (state, action) => {
     }
    }
    if(action.type === ADD_PROJECT_COMMENTS_SUCCESS){
-    const highlight = action.payload.highlight || "";
-    const attentionPoints = action.payload.attention || "";
+    const highlight = action.payload.highlight || state.viewProjectsDetails.highlights;
+    const attentionPoints = action.payload.attention || state.viewProjectsDetails.attentionPoints;
     const innerHtmlHightlight = highlight.replace(/\r\n/g, "<br/>")
      const innerHtmlAttentionPoints = attentionPoints.replace(/\r\n/g, "<br/>")
     return{

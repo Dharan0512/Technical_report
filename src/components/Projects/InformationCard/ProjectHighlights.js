@@ -17,7 +17,7 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
   const types =  editorRef  ?? internalRef
 
   const [content, setContent] = useState({[type]:comment});
-  const [isEmpty, setIsEmpty] = useState({});
+
   // Function to handle the API call for saving content
   const saveContent = () => {
     // Your API call to save the content
@@ -27,15 +27,12 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
         if(!isHighLightContentEqual){
             updateProjectHighLights({[type]:content["highlights"],requestId:reqId})
         }
-    }else if(type === "attentionPoints"&&types.current){
-        if(!isAttentionPointsContentEqual){
-            updateProjectAttentionPoints({[type]:content["attentionPoints"],requestId:reqId})
-        }
     }
     //  if (types.current) return;
     //   types.current = true;
     //   setTimeout(() => types.current = false, 500);
   };
+
 
   // Effect to capture Ctrl+S
   useEffect(() => {
@@ -57,11 +54,11 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [content]); // Dependency on content to ensure we save the latest version
-  
+
   // Handle editor content change
   const handleChange = (value) => {
     setContent({[type]:value});
-    setIsEmpty({[type]:value?.length > 0});
+   
   };
 
   useEffect(() => {

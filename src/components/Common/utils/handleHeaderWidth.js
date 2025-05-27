@@ -137,39 +137,39 @@ export function handleHeaderWidth(data, tableType) {
     case "DASHBOARD":
       switch (data) {
         case "LEAD":
-          return { width: "3%" };
+          return { width: "6.25%" };
         case "TYPE":
-          return { width: "5%" };
+          return { width: "6.25%" };
         case "PRTY":
-          return { width: "5%" };
+          return { width: "6.25%" };
         case "PRODUCT":
-          return { width: "8%" };
+          return { width: "6.25%" };
         case "CHANNEL":
-          return { width: "3%" };
+          return { width: "6.25%" };
         case "FORMAT":
-          return { width: "5%" };
+          return { width: "6.25%" };
         case "PLATFORM":
-          return { width: "10%" };
+          return { width: "6.25%" };
         case "CARRIER":
-          return { width: "8%" };
+          return { width: "6.25%" };
         case "PARTNER":
-          return { width: "10%" };
+          return { width: "6.25%" };
         case "TITLE":
-          return { width: "7%" };
+          return { width: "6.25%" };
         case "TAGS":
-          return { width: "7%" };
+          return { width: "6.25%" };
         case "REGION":
-          return { width: "5%" };
+          return { width: "6.25%" };
         case "STATUS":
-          return { width: "10%" };
+          return { width: "6.25%" };
         case "MILESTONE":
-          return { width: "12%" };
+          return { width: "6.25%" };
         case "UPDATED":
-          return { width: "16%" };
+          return { width: "6.25%" };
         case "VIEW":
-          return { width: "5%" };
+          return { width: "6.25%" };
         default:
-          return { zindex: "0", width: "5%" };
+          return { zindex: "0", width: "6.25%" };
       }
     case "Enrichment":
       switch (data) {

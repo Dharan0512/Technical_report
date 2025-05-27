@@ -520,7 +520,13 @@ const handlePriorityIcon = (priority) => {
   };
 
   const config = priorityConfig[priority] || { icon: faCaretDown, color: "green" };
-  return <FontAwesomeIcon icon={config.icon} color={config.color} size="xl" />;
+  return(
+    config && (
+      <OverlayTrigger placement="top" key={1} overlay={renderTooltip(priority)}>
+        <FontAwesomeIcon icon={config.icon} color={config.color} size="xl" />
+      </OverlayTrigger>
+    )
+  )
 };
 
 const handleTypeIcon = (type) => {
@@ -535,7 +541,14 @@ const handleTypeIcon = (type) => {
   const config = typeConfig[type];
   if (!config) return null;
 
-  return <FontAwesomeIcon icon={config.icon} color={config.color} size="lg" />;
+  return (
+    config && (
+
+      <OverlayTrigger placement="top" overlay={renderTooltip(type)}>
+        <FontAwesomeIcon icon={config.icon} color={config.color} size="lg" />
+      </OverlayTrigger>
+    )
+  )
 };
 
 const handleProductSquare = (color) => {

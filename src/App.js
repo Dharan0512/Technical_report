@@ -395,9 +395,9 @@ const App = () => {
               className="avatar avatar-sm round"
               style={{ zIndex: 1 }}
             >
-             {JSON.parse(user).userName?.charAt(0)?.toUpperCase()} 
+             {JSON.parse(user)?.userName?.charAt(0)?.toUpperCase()} 
             </span>
-                <h2>{JSON.parse(user).userName?.split(" ")[0]}</h2>{" "}
+                <h2>{JSON.parse(user)?.userName?.split(" ")[0]}</h2>{" "}
                 <IconArrowBadgeDownFilled className="mt-1" stroke={6}/>
               </Dropdown.Toggle>
               <Dropdown.Menu
@@ -691,7 +691,7 @@ const App = () => {
                 ]) && 
                   <NavDropdown.Item
                     as={Link}
-                    to={`https://${currentDomain}/partners/reports`}
+                    to={`https://${currentDomain}/projects/partners/reports`}
                     target="_top"
                   >
                     Reports 
