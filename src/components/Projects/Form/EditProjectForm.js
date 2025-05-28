@@ -422,6 +422,7 @@ const formatDateString = (dateString) => {
    useEffect(()=>{
       handlers.projectListSearchFilterOption({inputValue:"",filterKey:"partnerId"})
       handlers.projectListSearchFilterOption({inputValue:"",filterKey:"platformId"})
+      handlers.projectListSearchFilterOption({inputValue:"",filterKey:"lead"})
    },[])
   return (
     <CustomModal
@@ -828,6 +829,8 @@ const FormField = ({
     leadFilterOptions,
     workloadsListOptions,
   } = useProjectFilter();
+  const {viewProjectsDetails} = useProjectContext();
+  const {projectLead} = viewProjectsDetails || {};
 
   const [projectsProductsFilterList, setProjectsProductsFilterList] = useState(projectProductsFilterList);
   const [projectTypeFilterList, setProjectTypeFilterList] = useState([]);
@@ -904,7 +907,7 @@ const selectedProjectLead = useMemo(
     getOptionFromValue(
       leadFilterOptions,
       String(formData?.projectLead)
-    ) || { value: getUserId(), label: getLeadName() },
+    ) || formData?.projectLead,
   [formData?.projectLead, leadFilterOptions]
 );
 
@@ -928,7 +931,7 @@ const selectedProjectLead = useMemo(
 
   useEffect(() => {
     if (!formData?.projectLead) {
-      handleInputChange("projectLead", getUserId());
+      handleInputChange("projectLead",projectLead?.id);
     }
   }, []);
 
@@ -1165,7 +1168,8 @@ const selectedProjectLead = useMemo(
             label="Project Lead"
             isReactSelect
             options={leadFilterOptions}
-            value={{ value: getUserId(), label: getLeadName() }}
+            value={selectedProjectLead}
+            // defaultValue={{ value: getUserId(), label: getLeadName() }}
             onChange={handleInputChange}
             error={errors.projectLead}
             required

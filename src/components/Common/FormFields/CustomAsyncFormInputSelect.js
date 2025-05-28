@@ -87,7 +87,7 @@ const CustomAsyncFormInputSelect = ({
       styles={customStyles}
       placeholder={"--"}
       hideSelectedOptions={false}
-      defaultValue={defaultValueTemp}
+      defaultValue={defaultValueTemp || meta.value}
       value={meta.value || defaultValueTemp}
       getOptionLabel={(e) => e.label}
       getOptionValue={(e) => e.value}
