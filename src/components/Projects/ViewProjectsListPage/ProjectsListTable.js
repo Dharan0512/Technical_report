@@ -638,7 +638,7 @@ const columnFiltersConfig = [
 
   { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null},
   {key: "segmentId",filterKey:"Segment",label:"Segment",options:segmentOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,value:null},
-    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e, isLoading: titleLoading ,value:null},
+    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e, isLoading: titleLoading ,value:null},
   { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e}),value:null},
 
   { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e),value:null},

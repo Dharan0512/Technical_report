@@ -122,7 +122,7 @@ return (
                     </tr>
                 ) :
 
-                productAuditLogsList?.data.map((data, index) => (
+                productAuditLogsList?.data?.map((data, index) => (
                     <tr id={data.id} className={expandedRow === index ? '' : 'truncate-text'} onClick={() => handleRowClick(index)}>
                         <td className='text-center'>
                             <p>{data?.id}</p>
@@ -166,12 +166,12 @@ return (
         // backgroundColor: "#f9f9f9",
       }}
     >
-      {JSON.stringify(data.data, null, 2)}
+      {JSON.stringify(data?.data, null, 2)}
     </div>
   ) : (
     <>
-      <p>{truncateText(data.data, 50)}</p>
-      {data.data.length > 50 && (
+      <p>{truncateText(data?.data, 50)}</p>
+      {data?.data?.length > 50 && (
         <span
           data-bs-toggle="tooltip"
           data-bs-placement="top"
@@ -257,7 +257,7 @@ return (
            <div className="d-flex  justify-content-between pagination-ui">
             <div className='mb-3'  style={{ alignSelf: "flex-end" }}>
                   {`Showing ${itemOffset <= 0 ? 1 : itemOffset + 1} to ${
-                    itemOffset + 12 >= productAuditLogsList.count 
+                    itemOffset + 12 >= productAuditLogsList?.count 
                       ? productAuditLogsList?.count 
                       : itemOffset + 12
                   } of ${productAuditLogsList?.count || 0} entries`}

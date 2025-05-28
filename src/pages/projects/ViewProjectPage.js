@@ -27,6 +27,7 @@ const defaultFieldMappings = [
       type: "object",
       property: "value",
     },
+    {key: "title", label: "Title", type: "text"},
     {
       key: "priority",
       label: "Priority",
@@ -84,7 +85,8 @@ const {id} = useParams()
       key: 'customerOnboardingId', 
       label: 'Customer Onboarding ID', 
       type: 'text' 
-    }
+    },
+    {key: "title", label: "Title", type: "text"},
   ];
 
   const highLightRef = useRef(null);

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Button } from 'react-bootstrap'
+import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { IconPlayerPauseFilled,IconReportAnalytics,IconX,IconMailFilled,IconPlayerPlayFilled, IconTrash   } from '@tabler/icons-react'
 
 const RequestController = ({ type, onChange,isDisabled }) => {
@@ -26,19 +26,26 @@ const RequestController = ({ type, onChange,isDisabled }) => {
     };
     return tooltips[requestType];
   };
+  const renderTooltip = (code) => (
+  <Tooltip id={`tooltip-${code}`}>
+    {getTooltip(code)}
+  </Tooltip>
+);
 
   return (
+    <OverlayTrigger key={type} placement="bottom" overlay={renderTooltip(type)}>
     <Button
       className="rounded-circle"
       size="lg"
       onClick={onChange}
-      data-bs-toggle="tooltip"
-      data-bs-placement="bottom"
-      title={getTooltip(type)}
+      // data-bs-toggle="tooltip"
+      // data-bs-placement="bottom"
+      // title={getTooltip(type)}
       disabled={isDisabled}
     >
       {getIcon(type)}
     </Button>
+    </OverlayTrigger>
   );
 };
 

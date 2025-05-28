@@ -167,12 +167,17 @@ const ViewProjectsInformationCard = ({
     return mergedFields;
   }, [customFields]);
 
+  const isEnchancement = requestInformation?.projectType?.id;
   const channelValue = requestInformation?.channel?.value;
   const visibleFields = useMemo(() => {
     return fieldMappings.filter((field) => {
       // Only show customerOnboardingId if channel is API
+    
       if (field.key === "customerOnboardingId") {
         return channelValue === "API";
+      }
+      if(field.key === "title"){
+        return isEnchancement === "EN";
       }
       return true;
     });

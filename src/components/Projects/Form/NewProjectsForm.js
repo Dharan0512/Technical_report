@@ -1124,6 +1124,7 @@ const NewProjectsForm = ({ showModal, setShowModal, onSubmit }) => {
 
   const handleClose = () => {
     setShowModal(false);
+    navigate("/v2/projects");
   };
 
   useEffect(()=>{

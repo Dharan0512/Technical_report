@@ -167,6 +167,7 @@ import { getProjectListRole, getUserId } from "../../components/Common/utils/loc
 import { partnerFilterApi } from "../../api/partners/partners";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import axios from "axios";
 
 const AUTOCLOSE = 3000;
 const notifyError = (str) => { 
@@ -631,7 +632,7 @@ const displayAllProjectDetails = async (query = {}, range = "0-49") => {
   }
   }
 //render tablebody
-   const getProjectListDetailsWithQuery = async (query = {}, range = "0-24") => {
+   const getProjectListDetailsWithQueryOld = async (query = {}, range = "0-24") => {
     dispatch({
       type: DISPLAY_PROJECT_LIST_DETAILS_BEGIN,
       payload: { ...state },
@@ -666,8 +667,65 @@ const displayAllProjectDetails = async (query = {}, range = "0-49") => {
     }
   }
   }
+  let projectListAbortController = null;
 
-  const getProjectListStatus = async (query = {}) => {
+const getProjectListDetailsWithQuery = async (query = {}, range = "0-24") => {
+  // Abort previous request if still pending
+  if (projectListAbortController) {
+    projectListAbortController.abort();
+  }
+
+  // Create a new AbortController instance
+  projectListAbortController = new AbortController();
+
+  dispatch({
+    type: DISPLAY_PROJECT_LIST_DETAILS_BEGIN,
+    payload: { ...state },
+  });
+
+  try {
+    const response = await axiosInstance.get(
+      projectApi.getAllProjectDetailsListAPI(),
+      {
+        params: { userId: getUserId(), ...query } || {},
+        headers: { range: range },
+        signal: projectListAbortController.signal, // attach signal here
+        crossdomain: true,
+      }
+    );
+
+    let data = response.data;
+
+    dispatch({
+      type: DISPLAY_PROJECT_LIST_DETAILS_SUCCESS,
+      payload: {
+        ...state,
+        data,
+      },
+    });
+  } catch (error) {
+    if (axios.isCancel?.(error) || error.name === "CanceledError") {
+      console.log("Request cancelled");
+      return; // Don't dispatch error actions on abort
+    }
+
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK });
+    } else {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DISPLAY_PROJECT_LIST_DETAILS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+};
+
+
+  const getProjectListStatusOld = async (query = {}) => {
     dispatch({
       type: GET_PROJECT_STATUS_DETAILS_BEGIN,
       payload: { ...state },
@@ -704,6 +762,67 @@ const displayAllProjectDetails = async (query = {}, range = "0-49") => {
     }
   }
   }
+  let projectStatusAbortController = null;
+
+const getProjectListStatus = async (query = {}) => {
+  // Abort any ongoing request
+  if (projectStatusAbortController) {
+    projectStatusAbortController.abort();
+  }
+
+  // Create new controller for this request
+  projectStatusAbortController = new AbortController();
+
+  dispatch({
+    type: GET_PROJECT_STATUS_DETAILS_BEGIN,
+    payload: { ...state },
+  });
+
+  try {
+    const response = await axiosInstance.get(
+      projectListApi.getProjectStatusDetailsAPI(),
+      {
+        params: { userId: getUserId(), ...query } || { userId: getUserId() },
+        signal: projectStatusAbortController.signal,
+        crossdomain: true,
+      }
+    );
+
+    let data = response.data?.data;
+    let count = response.data?.count;
+
+    dispatch({
+      type: GET_PROJECT_STATUS_DETAILS_SUCCESS,
+      payload: {
+        ...state,
+        data,
+        count,
+      },
+    });
+
+    // Optional: Trigger other dependent calls
+    // getProjectListDetailsWithQuery(query);
+  } catch (error) {
+    if (axios.isCancel?.(error) || error.name === "CanceledError") {
+      console.log("Request cancelled");
+      return; // Don't dispatch error for aborted request
+    }
+
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK });
+    } else {
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_PROJECT_STATUS_DETAILS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+};
+
 
   const getCustomColumnListDetails = async (query = {}, range = "0-49") => {
     dispatch({

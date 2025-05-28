@@ -103,10 +103,11 @@ const TotalKpiBox = ({
     );
   }, [totalCount]);
 
-  const handleOptionClick = (option) => {
+  const handleOptionClick = (option,e) => {
     localStorage.setItem("projectSelectedTeam",option)
     setSelectedOption(option);
     setIsOpen(false);
+    e.stopPropagation(); // Prevent the dropdown from closing immediately
   };
 
   useEffect(() => {
@@ -212,7 +213,7 @@ useEffect(() => {
                   <React.Fragment key={index}>
                     <DropdownItem
                       key={index}
-                      onClick={() => handleOptionClick(option)}
+                      onClick={(e) => handleOptionClick(option,e)}
                       isSelected={option === selectedOption}
                     >
                       {option} &nbsp;
