@@ -32,7 +32,6 @@ export const ProtectedRoute = ({ children }) => {
   useEffect(() => {
     // If not authenticated, save intended path and redirect to login
     if (isAuth !== "Active" || userDetails === null) {
-      console.log("storage path in protected route",location.pathname);
       localStorage.setItem("redirectPath", location.pathname);
       navigate('/v2/login', { replace: true });
     }

@@ -239,10 +239,9 @@ const Login = () => {
 
   const redirectLoginPath = ()=>{
      const storedRedirectPath = localStorage.getItem("redirectPath");
-      const redirect = new URLSearchParams(location.search).get("redirect");
-      const finalRedirect = redirect || storedRedirectPath || "/v2/dashboard";
-      console.log("finalRedirect",finalRedirect);
-      localStorage.removeItem("redirectPath");
+      // const redirect = new URLSearchParams(location.search).get("redirect");
+      const finalRedirect = storedRedirectPath || "/v2/dashboard";
+      // localStorage.removeItem("redirectPath");
       return isAuth === "Active" && navigate(finalRedirect, { replace: true });
   }
 
@@ -256,19 +255,15 @@ const Login = () => {
 
       const storedRedirectPath = localStorage.getItem("redirectPath");
       const redirect = new URLSearchParams(location.search).get("redirect");
-      const finalRedirect = redirect || storedRedirectPath || "/v2/dashboard";
+      const finalRedirect =  storedRedirectPath || "/v2/dashboard";
       console.log("login redirect path",storedRedirectPath,redirect);
       isAuth === "Active" && navigate(finalRedirect, { replace: true });
-      localStorage.removeItem("redirectPath");
+      // localStorage.removeItem("redirectPath");
       }
       if(showAlert && !isLogedIn){
         // notify(alertText);
         notifyError(alertText)
       }
-      // if(alertText === "Invalid email format."){
-      //   setEmailError(alertText)
-      //   notifyError(alertText)
-      // }
   },[alertText,showAlert])
 
     useEffect(() => {
