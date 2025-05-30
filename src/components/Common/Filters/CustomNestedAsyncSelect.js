@@ -1067,7 +1067,7 @@ const CustomNestedAsyncSelect = ({ initialData = [], meta, handleOnChange,isLoad
         menuShouldBlockScroll={true}
         name={meta?.filterKey}
         isClearable={true}
-        isLoading={isLoading}
+        isLoading={ meta?.isLoading}
       />
     </div>
   );

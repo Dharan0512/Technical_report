@@ -133,6 +133,7 @@ PROJECT_PRODUCTS_AUDITLOGS_ERROR,
 PROJECT_PRODUCTS_DELETE_BEGIN,
 PROJECT_PRODUCTS_DELETE_SUCCESS,
 PROJECT_PRODUCTS_DELETE_ERROR,
+GET_PROJECTLIST_OPTION_SUCCESS,
 } from "./projectAction";
 
 const projectReducer = (state, action) => {
@@ -250,6 +251,8 @@ const projectReducer = (state, action) => {
   if (action.type === GET_PROJECTLIST_OPTION) {
     return {
       ...state,
+      // isProjectFilterLoading: true,
+      // isProjectListLoading: true,
       projectFilterTypeList: action.payload.type,
       projectFilterPrioritesList: action.payload.priorities,
       projectProductsFilterList: action.payload.products,
@@ -258,7 +261,7 @@ const projectReducer = (state, action) => {
       projectEDIProductsNestedFilterList: action.payload.nestedEDIProducts,
       projectStatusFilterList: action.payload.projectStatuses,
       projectFilterMilestone: action.payload.projectMilestones,
-      projectFilterTags: action.payload.projectTags,
+      projectFilterTags: action.payload.projectTags?.map(t => ({label: t.name, value: t.id})),
       channelTypeOptionList: action.payload.channelType,
       projectRegionFilterList: action.payload.projectRegionList,
       projectChannelFilterList: action.payload.projectChannelList,
@@ -273,9 +276,23 @@ const projectReducer = (state, action) => {
       weatherListOptions: action.payload.weatherList,
       integrationTypeListOptions: action.payload.integrationType,
       workloadsListOptions: action.payload.workloadsList,
-      isProjectFilterLoading: false,
-      isProjectListLoading: false,
+     
     };
+  }
+
+  if(action.type === GET_PROJECTLIST_OPTION_SUCCESS){
+    return{
+      ...state,
+       isProjectFilterLoading: false,
+      isProjectListLoading: false,
+    }
+  }
+  if(action.type === GET_PROJECTLIST_OPTION_ERROR){
+    return{
+      ...state,
+       isProjectFilterLoading: false,
+      isProjectListLoading: false,
+    }
   }
 
   if (action.type === GET_PROJECT_MILESTONE_LIST_BEGIN) {

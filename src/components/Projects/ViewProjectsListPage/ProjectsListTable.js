@@ -297,18 +297,19 @@ const ProjectsListTable = () => {
       projectsCount,
       projectListSearchFilterOption,
 
-      idListOption,
-      idLoading,
+
       titleLoading,
       titleListOption,
-      TITLEListOption,
 
+      leadLoading,
       leadListOption,
       crmIdListOption,
       crmIdLoading,
 
       TrackListOption,
       TrackLoading,
+      platformLoading,
+      partnerLoading,
       projectIdListOption,
       PROJECTIDListOption,
       PROJECTIDLoading,
@@ -395,68 +396,162 @@ const loadOptions = (inputValue, callback,filterList) => {
 };
 
 const projectIdList = projectIdListOption || [];
-const typeFilterOptions = projectFilterTypeList?.map((type)=>{return{label:type.name,value:type.id}});
-const leadFilterOptions = leadListOption?.map((type)=>({label:type.label,value:type.value}));
+// const typeFilterOptions = projectFilterTypeList?.map((type)=>{return{label:type.name,value:type.id}});
+// const leadFilterOptions = leadListOption?.map((type)=>({label:type.label,value:type.value}));
 
-const priorityOptions = projectFilterPrioritesList?.map(p => ({
-  label: p.name,
-  value: p.id
-}));
-const productOptions = projectProductsFilterList?.map(p => ({
-  label: p.name,
-  value: p.id
-}));
-const channelOptions = projectChannelFilterList?.map(p => ({
-  label: p.name,
-  value: p.id
-}));
+// const priorityOptions = projectFilterPrioritesList?.map(p => ({
+  // label: p.name,
+  // value: p.id
+// }));
+// const productOptions = projectProductsFilterList?.map(p => ({
+  // label: p.name,
+  // value: p.id
+// }));
+// const channelOptions = projectChannelFilterList?.map(p => ({
+  // label: p.name,
+  // value: p.id
+// }));
 
-const channelTypeOptions = channelTypeOptionList?.map(p=>({
-  value: p.id,
-  label: p.name
-}))
+// const channelTypeOptions = channelTypeOptionList?.map(p=>({
+  // value: p.id,
+  // label: p.name
+// }))
 
-const segmentOptions = segmentListOptions?.map(s => ({
-  value: s.id,
-  label: s.name
-}))
+// const segmentOptions = segmentListOptions?.map(s => ({
+  // value: s.id,
+  // label: s.name
+// }))
 
-const messageTypeOptions = messageListOptions?.map(e =>({
-  value: e.id,
-  label: e.name
-}))
-const regionOptions = projectRegionFilterList?.map(r => ({
-  label: r.name,
-  value: r.id
-}));
+// const messageTypeOptions = messageListOptions?.map(e =>({
+  // value: e.id,
+  // label: e.name
+// }))
+// const regionOptions = projectRegionFilterList?.map(r => ({
+  // label: r.name,
+  // value: r.id
+// }));
 
-const cateogryOptions = cateogryListOptions?.map(r => ({
-  label: r.name,
-  value: r.id
-}))
-const statusOptions = projectStatusFilterList?.map(s => ({
-  label: s.name,
-  value: s.id
-}));
+// const cateogryOptions = cateogryListOptions?.map(r => ({
+//   label: r.name,
+//   value: r.id
+// }))
+// const statusOptions = projectStatusFilterList?.map(s => ({
+//   label: s.name,
+//   value: s.id
+// }));
 
-const milestoneOptions = projectFilterMilestone?.map(m => ({
-  label: m.name,
-  value: m.id
-}));
+// const milestoneOptions = projectFilterMilestone?.map(m => ({
+//   label: m.name,
+//   value: m.id
+// }));
 
-const ProjectPlatformSuggestions = platformListOption;
+// const ProjectPlatformSuggestions = platformListOption;
 
+// const ProjectPartnerSuggestions = partnerListOption;
+
+// const projectTeamOptions = teamListOptions?.map(t => ({label: t.name,value:t.id}))
+const typeFilterOptions = React.useMemo(() => 
+  projectFilterTypeList?.map(type => ({
+    label: type.name,
+    value: type.id
+  })), [projectFilterTypeList]);
+
+const leadFilterOptions = React.useMemo(() =>
+  leadListOption?.map(type => ({
+    label: type.label,
+    value: type.value
+  })), [leadListOption]);
+
+const priorityOptions = React.useMemo(() =>
+  projectFilterPrioritesList?.map(p => ({
+    label: p.name,
+    value: p.id
+  })), [projectFilterPrioritesList]);
+
+const productOptions = React.useMemo(() =>
+  projectProductsFilterList?.map(p => ({
+    label: p.name,
+    value: p.id
+  })), [projectProductsFilterList]);
+
+const channelOptions = React.useMemo(() =>
+  projectChannelFilterList?.map(p => ({
+    label: p.name,
+    value: p.id
+  })), [projectChannelFilterList]);
+
+const channelTypeOptions = React.useMemo(() =>
+  channelTypeOptionList?.map(p => ({
+    value: p.id,
+    label: p.name
+  })), [channelTypeOptionList]);
+
+const segmentOptions = React.useMemo(() =>
+  segmentListOptions?.map(s => ({
+    value: s.id,
+    label: s.name
+  })), [segmentListOptions]);
+
+const messageTypeOptions = React.useMemo(() =>
+  messageListOptions?.map(e => ({
+    value: e.id,
+    label: e.name
+  })), [messageListOptions]);
+
+const regionOptions = React.useMemo(() =>
+  projectRegionFilterList?.map(r => ({
+    label: r.name,
+    value: r.id
+  })), [projectRegionFilterList]);
+
+const cateogryOptions = React.useMemo(() =>
+  cateogryListOptions?.map(r => ({
+    label: r.name,
+    value: r.id
+  })), [cateogryListOptions]);
+
+const statusOptions = React.useMemo(() =>
+  projectStatusFilterList?.map(s => ({
+    label: s.name,
+    value: s.id
+  })), [projectStatusFilterList]);
+
+const milestoneOptions = React.useMemo(() =>
+  projectFilterMilestone?.map(m => ({
+    label: m.name,
+    value: m.id
+  })), [projectFilterMilestone]);
+
+const projectTagsOptions = React.useMemo(() =>
+  projectFilterTags, [projectFilterTags]);
+
+const carriersOptions = React.useMemo(() =>
+  carrierListOptions?.map(c => ({
+    label: c.name,
+    value: c.id
+  })), [carrierListOptions]);
+
+const projectTeamOptions = React.useMemo(() =>
+  teamListOptions?.map(t => ({
+    label: t.name,
+    value: t.id
+  })), [teamListOptions]);
+
+const weatherOptions = React.useMemo(() =>
+  weatherListOptions?.map(w => ({
+    label: w.name,
+    value: w.id
+  })), [weatherListOptions]);
+
+  const ProjectPlatformSuggestions = platformListOption;
 const ProjectPartnerSuggestions = partnerListOption;
 
-const projectTeamOptions = teamListOptions?.map(t => ({label: t.name,value:t.id}))
 
-const projectTagsOptions = projectFilterTags?.map(t => ({label: t.name, value: t.id}))
-
-const carriersOptions = carrierListOptions?.map(c => ({label: c.name,value:c.id}))
+// const carriersOptions = carrierListOptions?.map(c => ({label: c.name,value:c.id}))
 
 const strategicOptions = [{label: "Y",value:"Y"},{label:"N",value:"N"}]
 
-const weatherOptions = weatherListOptions?.map(w => ({label: w.name,value:w.id}))
+// const weatherOptions = weatherListOptions?.map(w => ({label: w.name,value:w.id}))
 
 
 
@@ -595,7 +690,7 @@ const customMilestoneField = (filter,handleOnChange) => {
 
 const columnFiltersConfig = [
   { key: "id",filterKey:"projectId", label: "Id", options: PROJECTIDListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI: (e)=>e,isLoading:projectIdLoading,value:null},
-  { key: "projectLead",filterKey:"lead", label: "Lead", options: leadFilterOptions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>handleLeads([e]),isLoading: false,
+  { key: "projectLead",filterKey:"lead", label: "Lead", options: leadFilterOptions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>handleLeads([e]),isLoading: leadLoading,
     defaultValue:()=>{
     const getValueLabelById = (id)=>{
       const result = leadFilterOptions?.find(item => Number(item.value) === id);
@@ -606,9 +701,11 @@ const columnFiltersConfig = [
   },
   { key: "crmId",filterKey:"crmId", label: "CRM Id", options: crmIdListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e,isLoading: crmIdLoading,value:null },
 
-  { key: "projectTypeId",filterKey:"type", label: "Type", options: typeFilterOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTypeIcon(e),value:null },
-  { key: "priorityId",filterKey:"priority", label: "Priority", options: priorityOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handlePriorityIcon(e),value:null},
+  { key: "projectTypeId",filterKey:"type", label: "Type", options: typeFilterOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTypeIcon(e),value:null,isLoading: isProjectFilterLoading || leadLoading },
+  
+  { key: "priorityId",filterKey:"priority", label: "Priority", options: priorityOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handlePriorityIcon(e),value:null,isLoading: isProjectFilterLoading || leadLoading},
   { key: "productId",filterKey:"product", label: "Product", options: projectProductsNestedFilterList, isSearchable: true, isMulti: true, inputSearch: false, 
+    isLoading: isProjectFilterLoading || leadLoading,
     handleUI: (e,color) => (
     <span>
       <FontAwesomeIcon icon={faSquare} color={color}
@@ -624,33 +721,33 @@ const columnFiltersConfig = [
     </span>
   ),value:null
    },
-  { key: "channelId",filterKey:"channel", label: "Channel", options: channelOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleChannelIcon(e),value:null},
-  { key: "channelTypeId",filterKey:"channelType", label: "Channel Type", options: channelTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null },
-  { key: "messageTypeId",filterKey:"messageType", label: "Format", options: messageTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null },
-  { key: "platformId",filterKey:"platform", label: "Platform", options: ProjectPlatformSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null },
+  { key: "channelId",filterKey:"channel", label: "Channel", options: channelOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleChannelIcon(e),value:null,isLoading: isProjectFilterLoading || leadLoading},
+  { key: "channelTypeId",filterKey:"channelType", label: "Channel Type", options: channelTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading || leadLoading },
+  { key: "messageTypeId",filterKey:"messageType", label: "Format", options: messageTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading || leadLoading },
+  { key: "platformId",filterKey:"platform", label: "Platform", options: ProjectPlatformSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: platformLoading },
 
-  { key: "partnerId",filterKey:"partner", label: "Partner", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null},
+  { key: "partnerId",filterKey:"partner", label: "Partner", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: partnerLoading},
 
   {key: "partnerTypeId",filterKey:"partnerType",label:"Partner Type",options:partnerTypeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerTypeLoading,value:null},
   {key:"partnerCode",filterKey:"partnerCode",label:"Partner Code",options:partnerCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerCodeLoading,value:null},
   {key: "uoCode",filterKey:"uoCode",label:"UO Code",options:UOCODEListOption || uoCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:uoCodeLoading,value:null},
 
 
-  { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null},
-  {key: "segmentId",filterKey:"Segment",label:"Segment",options:segmentOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,value:null},
+  { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading || leadLoading },
+  {key: "segmentId",filterKey:"Segment",label:"Segment",options:segmentOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading || leadLoading },
     { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e, isLoading: titleLoading ,value:null},
-  { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e}),value:null},
+  { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e}),value:null,isLoading: isProjectFilterLoading || leadLoading },
 
-  { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e),value:null},
+  { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e),value:null,isLoading: isProjectFilterLoading || leadLoading },
 
-  { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e),value:null },
+  { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e),value:null,isLoading: isProjectFilterLoading || leadLoading  },
 
-  {key: "itRequestReference",filterKey:"Track",label:"EDI/API Track",options:TrackListOption,isSearchable:true,isMulti:false,inputSearch:true, handleUI:  (e)=> e, isLoading: TrackLoading,value:null},
+  {key: "itRequestReference",filterKey:"Track",label:"EDI/API Track",options:TrackListOption,isSearchable:true,isMulti:false,inputSearch:true, handleUI:  (e)=> e, isLoading: TrackLoading,value:null },
 
-  { key: "statusId",filterKey:"status", label: "Status", options: statusOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleStatus(e),value:null },
-  { key: "milestoneId",filterKey:"milestoneIds", label: "Milestone", options: milestoneOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null },
+  { key: "statusId",filterKey:"status", label: "Status", options: statusOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleStatus(e),value:null,isLoading: isProjectFilterLoading || leadLoading  },
+  { key: "milestoneId",filterKey:"milestoneIds", label: "Milestone", options: milestoneOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading || leadLoading  },
 
-  {key: "strategicAccount",filterKey:"StrategicAccount",label:"SA",options:strategicOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleActiveNotActive(e),value:null},
+  {key: "strategicAccount",filterKey:"StrategicAccount",label:"SA",options:strategicOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleActiveNotActive(e),value:null,isLoading: isProjectFilterLoading || leadLoading },
 
   {key: "milestoneUpdatedAt",filterKey:"milestoneUpdatedAt",label:"Milestone At",options:[],isSearchable:false,isMulti:false,inputSearch:false,type:"date", handleUI:  (e)=>e,value:null},
 
@@ -660,9 +757,9 @@ const columnFiltersConfig = [
       return result ? { value: result.id, label: result.name } : null;
     };
     return getValueLabelById(projectListColumnQuery?.team || findListPageRole())
-  },value:null},
+  },value:null,isLoading: isProjectFilterLoading || leadLoading },
 
-  {key: "weather",filterKey:"weather",label:"Weather",options:weatherOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleWeatherIcon(e),value:null},
+  {key: "weather",filterKey:"weather",label:"Weather",options:weatherOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleWeatherIcon(e),value:null,isLoading: isProjectFilterLoading || leadLoading },
 
   { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, handleUI: "", inputSearch: false, type: "date",handleUI:  (e)=>e,value:null },
   {key: "view",filterKey:"view",label:"view",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  ()=>  <HandleViewIcon/>,value:null},
@@ -738,181 +835,7 @@ const customStylesOld = {
   }),
 };
 
-
-
-
-
-
-const CustomMultiValueDisplay = (props) => {
-  const { getValue, selectProps } = props;
-  const selectedValues = getValue();
-  const count = selectedValues.length;
-
-  return selectProps.isMulti && count > 0 ? (
-    <div style={{ fontSize: '12px', color: '#04246a', padding: '0 50px' }}>
-      {count} {count === 1 ? 'item' : 'items'} selected
-    </div>
-  ) : (
-    <components.SingleValue {...props} />
-  );
-};
-
-const CustomValueContainer = (props) => {
-  const { children, getValue, selectProps } = props;
-  const selectedValues = getValue();
-  const count = selectedValues.length;
-   const selectedCount = getValue().length;
-    const hasValue = selectedValues.length > 0;
-     const inputChild = React.Children.toArray(children).find(
-    child => React.isValidElement(child) && child.type?.name === 'Input'
-  );
-
-  const valueChildren = React.Children.toArray(children).filter(
-    child => React.isValidElement(child) && child.type?.name !== 'Input'
-  );
-
-
-  return (
-    // <components.ValueContainer {...props}>
-    //   {selectProps.isMulti && count > 0 ? (
-    //     <div
-    //       style={{
-    //         fontSize: "12px",
-    //         color: "#04246a",
-    //         padding: "0 8px",
-    //         whiteSpace: "nowrap",
-    //         overflow: "hidden",
-    //         textOverflow: "ellipsis",
-    //         width: "100%",
-    //       }}
-    //     >
-    //       {count === 1 ? selectedValues[0]?.label : count + " options selected"} 
-    //     </div>
-    //   ):(
-    //     <components.ValueContainer {...props}>
-    //       {children}
-    //     </components.ValueContainer>
-    //   )}
-    // </components.ValueContainer>
-    <components.ValueContainer {...props}>
-      {/* Show count/summary only if it's multi and has values */}
-      {selectProps.isMulti && hasValue ? (
-        <div
-          style={{
-            fontSize: "12px",
-            color: "#04246a",
-            padding: "0 8px",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            display: "flex",
-            alignItems: "center"
-          }}
-        >
-          {selectedValues.length === 1
-            ? selectedValues[0]?.label
-            : `${selectedValues.length} options selected`}
-        </div>
-      ) : (
-        valueChildren
-      )}
-
-      {/* Always render input so searchable works */}
-      {inputChild}
-    </components.ValueContainer>
-
-  );
-};
-const ValueContainers = ({ children, ...props }) => {
-  const { getValue, hasValue } = props;
-  const nbValues = getValue().length;
-  if (!hasValue) {
-    return (
-      <components.ValueContainer ref={props.innerRef} {...props}>
-        {children}
-      </components.ValueContainer>
-    );
-  }
-  return (
-    <components.ValueContainer {...props}>
-      {`${nbValues} items selected`}
-    </components.ValueContainer>
-  );
-};
-
-
-const MultiValue = props => {
-  return "3 Selected";
-};
 const components = { ValueContainer };
-
-
-const CustomValueContainers = (props) => {
-  const { children, getValue, selectProps } = props;
-  const selectedValues = getValue();
-  const count = selectedValues.length;
-
-  if (!selectProps.isMulti) {
-    // Ensure single select still displays the input field properly
-    return (
-      <components.ValueContainer {...props}>
-        {children}
-      </components.ValueContainer>
-    );
-  }
-
-  return (
-    <components.ValueContainer {...props}>
-      {/* Ensure that search input is not blocked */}
-      {selectProps.isSearchable && children[0]}
-
-      {count > 0 ? (
-        <div
-          style={{
-            fontSize: "12px",
-            color: "#04246a",
-            padding: "0 8px",
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            width: "100%",
-          }}
-        >
-          {count === 1 ? selectedValues[0]?.label : count + " options"} selected
-        </div>
-      ) : (
-        children
-      )}
-    </components.ValueContainer>
-  );
-};
-
-
-// Custom option component to show selected items in the dropdown
-const CustomOption = ({ children, isSelected, ...props }) => {
-  return (
-     <components.Option {...props}>
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'space-between',
-        alignItems: 'center'
-      }}>
-        <span >
-        {children}
-        </span>
-        {isSelected && <span>✓</span>}
-      </div>
-    </components.Option>
-  );
-};
-
-const Menu = props => {
-  return (
-    <components.Menu {...props}>
-      {props.children}
-    </components.Menu>
-  );
-};
 
   const handleSearchableInput = (inputValue, filterKey) => {
     if(inputValue?.length === 1 && filterKey === "projectLead"){
@@ -1383,25 +1306,21 @@ const getTeamSelectedOptions =
     setLeadFilterLabel(selectedLeadOption)
   },[selectedLeadOption])
 
-  // useEffect(()=>{
-  //   setStatusFilterLabelTemp(selectedStatusOption)
-  // },[selectedStatusOption])
-
 
   useEffect(()=>{
     setColumnFilters(prevConfig => prevConfig.map(filter =>{
        if (filter.key === "id") {
-        return { ...filter, options: PROJECTIDListOption,isLoading: PROJECTIDLoading }; // Update 'id' options
+        return { ...filter, options: PROJECTIDListOption }; // Update 'id' options
       }
       if(filter.key === "productId"){
-        return { ...filter, options: projectProductsNestedFilterList,isLoading: false }; // Update 'id' options
+        return { ...filter, options: projectProductsNestedFilterList }; // Update 'id' options
       }
       if(filter.key === 'itRequestReference'){ // update EDI/API Track
         
-        return {...filter, options: trackListOption,isLoading: TrackLoading}
+        return {...filter, options: trackListOption}
       }
       if(filter.key === 'uoCode'){ // update Uocode
-        return {...filter, options: UOCODEListOption || uoCodeListOption,isLoading: uoCodeLoading}
+        return {...filter, options: UOCODEListOption || uoCodeListOption}
       } 
       return filter;
     }))
@@ -1452,15 +1371,6 @@ useEffect(()=>{
 },[location])
 
 
-// useEffect(()=>{
-//   if(projectsViewSelection === "Default" && activeRef.current === true){
-//     setActiveTab("1")
-//   }else if(projectsViewSelection === "Custom"  && activeRef.current === true){
-//     setActiveTab("2")
-//   }
-//   console.log("activeRef.current",activeRef.current);
-//   activeRef.current = false;
-// },[projectsViewSelection])
 useEffect(() => {
   // if (!activeRef.current) return;
 
@@ -1477,7 +1387,6 @@ useEffect(() => {
 useEffect(()=>{
     loadFiltersFromLocalStorage()
 },[])
-
   return (
     <>
     {isNewProjectModalOpen && 
@@ -1573,24 +1482,13 @@ useEffect(()=>{
             initialData={filter.options}
             meta={filter}
             handleOnChange={handleOnChange}
-            isLoading={filter.loading || isProjectFilterLoading}
+            isLoading={filter.isLoading || isProjectFilterLoading}
             />
         ) : filter.key === "milestoneUpdatedAt" ? (
           customMilestoneField(filter,handleOnChange,"milestoneUpdatedAt")
         ) : filter.key === "view" ? (
           // TODO: clear all filter will be handled later
           <>
-         {/* <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '35px', height: '35px' }} className="icon-highlight icon-eye" onClick={()=>handleClearAllFilter()}> */}
-  {/* <IconFilterFilled size={30} color="white" />
-  <IconCircleXFilled
-    size={20}
-    color={["All Projects","All Projects",].includes(localStorage?.getItem("projectSelectedTeam")) ? "#04246a" :"grey"}
-    style={{
-      position: 'absolute',
-      bottom: '-4px', // adjust to control how far outside
-      right: '0px',
-    }}
-  /> */}
   <div>
 </div>
           </>

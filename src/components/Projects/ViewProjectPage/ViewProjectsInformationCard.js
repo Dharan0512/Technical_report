@@ -127,7 +127,7 @@ const ViewProjectsInformationCard = ({
   const [showModal, setShowModal] = useState(false);
   const [showEditTagModal,setEditTagModal] = useState(false);
   const [defaultTagValue,setDefaultTagValue] = useState([]);
-  const projectTagsOptions = projectFilterTags?.map(t => ({label: t.name, value: t.id}))
+  const projectTagsOptions = projectFilterTags;
   
   const handleStatus = (status) => {
     if (!status) return ["secondary", "Unknown"];
@@ -232,8 +232,8 @@ const ViewProjectsInformationCard = ({
     if(tags && projectFilterTags){
       const tagNamesArray = tags.split(",");
       const selectedTags = tagNamesArray.map(tagName => {
-  const matched = projectFilterTags.find(tag => tag.name === tagName.trim());
-  return matched ? { label: matched.name, value: matched.id } : null;
+  const matched = projectFilterTags.find(tag => tag.label === tagName.trim());
+  return matched ? { label: matched.label, value: matched.value } : null;
 }).filter(Boolean);
 
     setDefaultTagValue(selectedTags)

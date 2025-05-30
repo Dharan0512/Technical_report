@@ -14,6 +14,7 @@ import {
 
     GET_PROJECTLIST_OPTION_BEGIN,
     GET_PROJECTLIST_OPTION,
+    GET_PROJECTLIST_OPTION_SUCCESS,
     GET_PROJECTLIST_OPTION_ERROR,
     
 
@@ -346,7 +347,7 @@ const ProjectProvider = ({children})=>{
     
   */
  
-  const projectListFilterOption = async (query={}) => {
+  const projectListFilterOptionOld = async (query={}) => {
     dispatch({ type: GET_PROJECTLIST_OPTION_BEGIN });
 
     try {
@@ -482,6 +483,105 @@ const ProjectProvider = ({children})=>{
       }
     }
   };
+
+const projectListFilterOption = async (query = {}) => {
+  dispatch({ type: GET_PROJECTLIST_OPTION_BEGIN });
+
+  try {
+    const apiCalls = [
+      projectListFilterApi.optionProjectType(),
+      projectListFilterApi.optionProjectPriorities(),
+      projectListFilterApi.optionProjectProducts(),
+      projectListFilterApi.optionProjectProductsNested({ params: query }),
+      projectListFilterApi.optionProjectProductsNested({ params: { isEdi: "Y" } }),
+      projectListFilterApi.optionProjectProductsNested({ params: { isApi: "Y" } }),
+      projectListFilterApi.optionProjectStatus(),
+      projectListFilterApi.optionProjectMilestones({ params: { Channel: "EDI" } }),
+      projectListFilterApi.optionProjectTags(),
+      projectListFilterApi.optionChannelType(),
+      projectListFilterApi.optionProjectRegion(),
+      projectListFilterApi.optionProjectChannel(),
+      projectListFilterApi.optionCarrierList(),
+      projectListFilterApi.optionTeamsList(),
+      projectListFilterApi.optionGeoScopesList(),
+      projectListFilterApi.optionCategoryList(),
+      projectListFilterApi.optionMessageTypeList(),
+      projectListFilterApi.optionSegmentList(),
+      projectListFilterApi.optionProjectWeather(),
+      projectListFilterApi.optionProjectIntegrationType(),
+      projectListFilterApi.optionProjectWorkLoads(),
+    ];
+
+    const [
+      projectTypeRes,
+      prioritiesRes,
+      productsRes,
+      nestedProductsRes,
+      nestedEdiProductsRes,
+      nestedApiProductsRes,
+      statusRes,
+      milestonesRes,
+      tagsRes,
+      channelTypeRes,
+      regionRes,
+      channelRes,
+      carrierRes,
+      teamRes,
+      geoScopeRes,
+      categoryRes,
+      messageTypeRes,
+      segmentRes,
+      weatherRes,
+      integrationTypeRes,
+      workloadsRes,
+    ] = await Promise.all(apiCalls.map(api => axiosInstance.get(api)));
+
+    dispatch({
+      type: GET_PROJECTLIST_OPTION,
+      payload: {
+        ...state,
+        type: projectTypeRes.data || [],
+        priorities: prioritiesRes.data || [],
+        products: productsRes.data || [],
+        nestedProducts: nestedProductsRes.data || [],
+        nestedEDIProducts: nestedEdiProductsRes.data || [],
+        nestedAPIProducts: nestedApiProductsRes.data || [],
+        projectStatuses: statusRes.data || [],
+        projectMilestones: milestonesRes.data || [],
+        projectTags: tagsRes.data || [],
+        channelType: channelTypeRes.data || [],
+        projectRegionList: regionRes.data || [],
+        projectChannelList: channelRes.data || [],
+        carrierList: carrierRes.data || [],
+        teamList: teamRes.data || [],
+        geoScopeList: geoScopeRes.data || [],
+        categoryList: categoryRes.data || [],
+        messageTypeList: messageTypeRes.data || [],
+        segmentList: segmentRes.data || [],
+        weatherList: weatherRes.data || [],
+        integrationType: integrationTypeRes.data || [],
+        workloadsList: workloadsRes.data || [],
+      },
+    });
+    setTimeout(()=>{
+      // for loader off
+      dispatch({ type: GET_PROJECTLIST_OPTION_SUCCESS });
+    },[1000])
+  } catch (error) {
+    if (!error.response) {
+      dispatch({ type: ERR_NETWORK_SHOW });
+      setTimeout(() => {
+        dispatch({ type: ERR_NETWORK_CLEAR });
+      }, 5000);
+    } else {
+      dispatch({
+        type: GET_PROJECTLIST_OPTION_ERROR,
+        payload: { errorMsg: error.response?.data || "Unexpected error occurred." },
+      });
+    }
+  }
+};
+
 
   // run the milestone alone
   const getProjectMilestonesOption = async (query = {}) => {
