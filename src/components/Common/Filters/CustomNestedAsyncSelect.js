@@ -1029,7 +1029,6 @@ const CustomNestedAsyncSelect = ({ initialData = [], meta, handleOnChange,isLoad
 
   // Custom component renderer based on option type
   const formatOptionLabel = (option, { context }) => {
-    console.log("option",option);
     if (context === 'menu') {
       if (option.hasNoChildren) {
         return customStandaloneOption({ data: option });
@@ -1043,7 +1042,6 @@ const CustomNestedAsyncSelect = ({ initialData = [], meta, handleOnChange,isLoad
   };
 
   useEffect(()=>{
-    console.log("Selected values:", activeProductOptions);
   },[activeProductOptions])
 
   return (

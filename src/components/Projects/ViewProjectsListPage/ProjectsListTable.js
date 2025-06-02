@@ -939,6 +939,7 @@ useEffect(()=>{
   }
 },[showAlert])
 
+
  useEffect(()=>{
   // clear all the filters if the projectSelectedTeam is All Projects or All Active
     setTeamFilterLabelTemp(null);
@@ -974,10 +975,9 @@ useEffect(()=>{
 
   // Filter lead options based on normalized projectList
   const getLeadSelectedOptions =
-    Array.isArray(leadFilterOptions) && leadFilterOptions.length > 1
-      ? leadFilterOptions.filter(status => projectList.includes(status?.value))
-      : [];
-
+      Array.isArray(leadFilterOptions) && leadFilterOptions.length > 0
+  ? leadFilterOptions.filter(option => projectList.includes(parseInt(option.value)))
+  : [];
   setLeadFilterLabel(getLeadSelectedOptions);
 
   // Reset existing projectLead column filter
