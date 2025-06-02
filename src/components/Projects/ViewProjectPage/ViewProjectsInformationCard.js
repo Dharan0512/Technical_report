@@ -276,7 +276,9 @@ const ViewProjectsInformationCard = ({
               // (hasProjectFullAccess && requestInformation?.status !== "Completed" || !isOnboardingDataLoading ? (
               (hasProjectFullAccess && 
               requestInformation?.channel?.value === "EDI" && 
-              ["10","20","30","In-Progress","To be Started","New"].includes(requestInformation?.status?.id) ?
+              ["10","20","30","In-Progress","To be Started","New"].includes(requestInformation?.status?.id) ||
+              requestInformation?.channel?.value === "API" && !["ND"].includes(requestInformation?.projectType?.id) && ["10","20","30","In-Progress","To be Started","New"].includes(requestInformation?.status?.id)
+              ?
                (
                 <IconEdit onClick={handleEditForm} className={"icon-eye"} />
               ) : (

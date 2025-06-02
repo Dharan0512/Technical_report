@@ -830,7 +830,7 @@ const FormField = ({
     workloadsListOptions,
   } = useProjectFilter();
   const {viewProjectsDetails} = useProjectContext();
-  const {projectLead} = viewProjectsDetails || {};
+  const {projectLead,requestInformation} = viewProjectsDetails || {};
 
   const [projectsProductsFilterList, setProjectsProductsFilterList] = useState(projectProductsFilterList);
   const [projectTypeFilterList, setProjectTypeFilterList] = useState([]);
@@ -859,7 +859,16 @@ const selectedPartnerId = useMemo(
 );
 
 const selectedPlatformId = useMemo(
-  () => getOptionFromValue(platformListOption, formData?.platformId, "true"),
+  () => 
+  {
+    const getOptionValue = getOptionFromValue(platformListOption, formData?.platformId, "true")
+      return getOptionValue?.length<1 ? [{label:requestInformation?.platform?.value,value:requestInformation?.platform?.id}] : getOptionValue;
+  },
+  [formData?.platformId, platformListOption]
+);
+const selectedPlatformIdOld = useMemo(
+  () => 
+    getOptionFromValue(platformListOption, formData?.platformId)
   [formData?.platformId, platformListOption]
 );
 
@@ -919,8 +928,8 @@ const selectedProjectLead = useMemo(
     }
 
     if (formData?.channelId === "API") {
-      const [, ...nonNDTypes] = projectTypeFilterOption;
-      setProjectTypeFilterList(nonNDTypes);
+      const [, ...nonNDTypes] = projectTypeFilterOption || [];
+      setProjectTypeFilterList(nonNDTypes||[]);
       if (formData?.projectTypeId === "ND") {
         handleInputChange("projectTypeId", nonNDTypes[0]?.value);
       }
@@ -934,6 +943,7 @@ const selectedProjectLead = useMemo(
       handleInputChange("projectLead",projectLead?.id);
     }
   }, []);
+  
 
   return (
     <div>
@@ -1032,8 +1042,8 @@ const selectedProjectLead = useMemo(
               required={formData?.channelTypeId === "P"}
               error={formData?.channelTypeId === "P" && errors.platformId}
               isMulti={false}
-              name="platformId"
               searchInput
+              name="platformId"
               disabled={isDuplicateProjectForm ? false:true}
             />
           )}

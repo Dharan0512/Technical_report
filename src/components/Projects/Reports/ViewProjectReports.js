@@ -554,7 +554,7 @@ const ViewProjectReports = () => {
       {/* Left Sidebar */}
       <CustomCol xl={3} lg={4} md={12} sm={12}>
         <CustomCard className={"h-70"}>
-          <CustomCardBody className={"h-90"}>
+          <CustomCardBody className={"h-90 pt-0"} >
             {/* Product Selection */}
             <Row className="justify-content-between">
               <Col>
@@ -592,7 +592,7 @@ const ViewProjectReports = () => {
                 />
 
                 {false ? (
-                  <SkeletonLoading count={5} height={500} />
+                  <SkeletonLoading count={5} height={400} />
                 ) : (
                   <div
                     className="product-list"
@@ -752,7 +752,7 @@ const ViewProjectReports = () => {
               )}
             </Col>
           </Row>
-          <CustomCardBody className={"d-flex flex-wrap"}>
+          <CustomCardBody className={"d-flex flex-wrap pt-0"}>
             {loaders.isProjectFilterLoading ? (
               <SkeletonLoading
                 count={1}
@@ -789,13 +789,13 @@ const ViewProjectReports = () => {
             {false ? (
               <SkeletonLoading
                 count={1}
-                height={50}
+                height={40}
                 style={{ marginTop: "0.6rem", marginLeft: "14px" }}
                 baseColor={"#f0f0f0"}
                 highlightColor={"#e0e0e0"}
               />
             ) : (
-              <CustomCardBody>
+              <CustomCardBody className={"mt-0 pt-0"}>
                 <Row
                   style={{
                     gap: "20px",
@@ -872,7 +872,7 @@ const ViewProjectReports = () => {
         {/* Activity Date range */}
         <CustomCard>
           <TitleHeader title={"CREATED DATE RANGE"} />
-          <CustomCardBody>
+          <CustomCardBody className={"mt-0 pt-0"}>
             <Row style={{ gap: "20px", width: "30vw", marginLeft: "10px" }}>
               <Col>
                 <label htmlFor="fromDate">FromDate</label>
@@ -923,7 +923,7 @@ const ViewProjectReports = () => {
         {/* Others */}
         <CustomCard>
           <TitleHeader title={"Others"} />
-          <CustomCardBody>
+          <CustomCardBody className={"mt-0 pt-0"}>
             <Row style={{ gap: "20px", width: "30vw", marginLeft: "10px" }}>
               <Col>
                 <label htmlFor="reportType">

@@ -39,6 +39,8 @@ export const CustomTeamListButton = ({ item, handleChange, name, selectedIds = [
           width: '176px',
           justifyContent: "space-between",
           alignItems: "center",
+          flexWrap:"wrap",
+          flexGrow:"1"
         }}
         onClick={handleClick}
         id={item?.id}
