@@ -423,7 +423,6 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
 
   const defaultList = firstChunk.slice(0, 100); // Initial default dropdown
   const handleChange = (value,action,filterKey) => {
-    console.log("meta 2",value,filterKey,meta);
     setSelectedOptions(value);
     if(action.action === "clear"){
       setDefaultValue(null)

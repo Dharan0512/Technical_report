@@ -13,6 +13,8 @@ import { PartnerProvider } from "./context/partnerContext/partnerContext";
 import { DashboardProvider } from "./context/dashboardContext/dashboardContext";
 import { OnBoardingProvider } from "./context/customerOnboardingContext/onBoardingContext";
 import { ApiDashboardProvider } from "./context/apiDashboardContext/apiDashboardContext";
+import { Provider } from "react-redux";
+import { store } from "./store/store";
 // import Snowfall from "react-snowfall";
   const onRender = (
     id,
@@ -39,7 +41,8 @@ root.render(
       </Snowfall> */}
 
     {/* <AppProvider> */}
-      <LoginProvider>
+    <Provider store={store}>
+      {/* <LoginProvider> */}
         <DashboardProvider>
           <ApiDashboardProvider>
             <ProjectProvider>
@@ -60,7 +63,8 @@ root.render(
         </ProjectProvider>
           </ApiDashboardProvider>
         </DashboardProvider>
-      </LoginProvider>
+      {/* </LoginProvider> */}
+    </Provider>
     {/* </AppProvider> */}
   </React.StrictMode>
 );

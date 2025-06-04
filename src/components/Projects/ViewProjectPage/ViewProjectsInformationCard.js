@@ -300,6 +300,7 @@ const ViewProjectsInformationCard = ({
                     let flag = null;
                     let carrier = null;
                     let tags = ""
+                    let link = ""
 
                     switch (field.type) {
                       case "object":
@@ -323,6 +324,9 @@ const ViewProjectsInformationCard = ({
                       case "tags":
                         tags = value?.split(",") || value || field?.defaultValue || ["-"];
                         break;
+                      case "link":
+                        link = value;
+                        break;
                       default:
                         if (typeof value === "object" && value !== null) {
                           displayValue = value?.value || JSON.stringify(value); // fallback if no `.value` key
@@ -341,6 +345,7 @@ const ViewProjectsInformationCard = ({
                         testId={`${testId}-field-${field.key}`}
                         carrier={carrier||null}
                         tags={tags}
+                        link={link}
                         isHover={isHover}
                         onTagsEdit={()=>setEditTagModal(true)}
                       />

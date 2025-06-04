@@ -17,6 +17,8 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
   const types =  editorRef  ?? internalRef
 
   const [content, setContent] = useState({[type]:comment});
+  const [debounceTimer, setDebounceTimer] = useState(null);
+  const hasUserTyped = useRef(false); // ⬅️ Track user interaction
 
   // Function to handle the API call for saving content
   const saveContent = () => {
@@ -28,11 +30,23 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
             updateProjectHighLights({[type]:content["highlights"],requestId:reqId})
         }
     }
-    //  if (types.current) return;
-    //   types.current = true;
-    //   setTimeout(() => types.current = false, 500);
   };
 
+    // Debounced Save
+  useEffect(() => {
+    console.log("hasUserType",hasUserTyped.current);
+    if (!hasUserTyped.current) return;
+    if (debounceTimer) clearTimeout(debounceTimer);
+
+    const timer = setTimeout(() => {
+      saveContent();
+      hasUserTyped.current = false 
+    }, 2000); // 2 seconds
+
+    setDebounceTimer(timer);
+
+    return () => clearTimeout(timer);
+  }, [content]);
 
   // Effect to capture Ctrl+S
   useEffect(() => {
@@ -42,6 +56,10 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
         e.preventDefault();
         
         // Call your save function
+        saveContent();
+      }
+      if(e.key === "Tab"){
+        e.preventDefault();
         saveContent();
       }
     };
@@ -57,13 +75,12 @@ const ProjectHighlights = ({ title,onClose, comment, date, reqId, apiURL,type,lo
 
   // Handle editor content change
   const handleChange = (value) => {
+    hasUserTyped.current = true
     setContent({[type]:value});
-   
   };
 
   useEffect(() => {
-  const cleanedComment = comment?.replace(/<br\s*\/?>/, ""); // only removes the first <br> or <br/>
-  setContent({ [type]: comment });
+    setContent({ [type]: comment });
 }, [comment]);
 
   return (

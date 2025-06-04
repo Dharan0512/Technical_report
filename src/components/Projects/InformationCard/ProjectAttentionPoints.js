@@ -14,6 +14,8 @@ const ProjectAttentionPoints = ({ comment, reqId, editorRef, loader = false }) =
   const types = editorRef ?? internalRef;
 
   const [content, setContent] = useState({ attentionPoints: comment });
+  const [debounceTimer, setDebounceTimer] = useState(null);
+  const hasUserTyped = useRef(false); // Track typing
 
   // Save API call
   const saveContent = () => {
@@ -23,10 +25,28 @@ const ProjectAttentionPoints = ({ comment, reqId, editorRef, loader = false }) =
     }
   };
 
-  // Ctrl+S to save
+  // Debounced Save
+  useEffect(() => {
+    if (!hasUserTyped.current) return;
+    if (debounceTimer) clearTimeout(debounceTimer);
+
+    const timer = setTimeout(() => {
+      saveContent();
+      hasUserTyped.current = false;
+    }, 2000); // 2 seconds
+
+    setDebounceTimer(timer);
+    return () => clearTimeout(timer);
+  }, [content]);
+
+  // Ctrl+S and Tab to save
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        saveContent();
+      }
+      if (e.key === 'Tab') {
         e.preventDefault();
         saveContent();
       }
@@ -37,6 +57,7 @@ const ProjectAttentionPoints = ({ comment, reqId, editorRef, loader = false }) =
 
   // On content change
   const handleChange = (value) => {
+    hasUserTyped.current = true;
     setContent({ attentionPoints: value });
   };
 
@@ -53,7 +74,9 @@ const ProjectAttentionPoints = ({ comment, reqId, editorRef, loader = false }) =
         <div className="d-flex justify-content-between">
           <h3 className="titles text-uppercase fw-bold">Attention Points</h3>
           {loader && <Spinner size="sm" />}
-          {projectAttentionPointsMsg === 'Project Attention Updated successfully' && <span className='text text-green small'>Saved</span>}
+          {projectAttentionPointsMsg === 'Project Attention Updated successfully' && (
+            <span className='text text-green small'>Saved</span>
+          )}
         </div>
       </CustomCardTitle>
       <CustomCardBody className="m-0 mt-1 pt-0 flex-grow-1 d-flex flex-column">

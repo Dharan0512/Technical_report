@@ -1,6 +1,5 @@
 import { useContext, useState } from "react"
 import { useIdleTimer } from "react-idle-timer"
-import { useLoginContext } from "../context/loginContext/loginContext"
 /**
  * @param onIdle - function to notify user when idle timeout is close
  * @param idleTime - number of seconds to wait before user is logged out

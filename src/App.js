@@ -81,6 +81,7 @@ import ReportsOnboarding from "./pages/customerOnboarding/ReportsOnboarding";
 import ViewProjectPage from "./pages/projects/ViewProjectPage";
 import ReportsProjects from "./pages/projects/ReportsProjects";
 import { handleLeads } from "./components/Enrichment/utils";
+import { useSelector } from "react-redux";
 
 function useAdjustRootFontSize() {
   useEffect(() => {
@@ -159,7 +160,9 @@ const App = () => {
   const [isEnrichmentDropdownOpen, setEnrichmentDropdownOpen] = useState(false);
   const [isL3DropdownOpen, setL3DropdownOpen] = useState(false);
   const { ClearEnrichmentData } = useEnrichmentContext();
-  const {permissions} = useLoginContext()
+  const loginStates = useSelector(state => state)
+  // const {permissions} = useLoginContext()
+  const {permissions} = loginStates?.login;
   const { id } = useParams(); // to use view enrichment page
   const currentDomain = REDIRECTDOMAIN;
   // const query = new URLSearchParams(location.search);

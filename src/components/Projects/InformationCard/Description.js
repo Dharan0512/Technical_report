@@ -34,7 +34,7 @@ const Tags = ({ tags }) => {
   );
 };
 
-const Description = ({ dt, dd, status, flag, testId,carrier=null,tags,isHover=false,onTagsEdit }) => {
+const Description = ({ dt, dd, status, flag, testId,carrier=null,tags,isHover=false,onTagsEdit,link }) => {
   return (
     <CustomRow className="mb-2" data-testid={testId}>
       <CustomCol xs={4} md={5} lg={5} xl={5} xxl={5} className="lh-lg">
@@ -84,6 +84,10 @@ const Description = ({ dt, dd, status, flag, testId,carrier=null,tags,isHover=fa
                       );
                     })}
                   </span>
+        ) : link ? (
+          <span>
+            <a href={`https://${currentDomain}/b2b-onboarding`} className="link-opacity-100">{link}</a>
+          </span>
         ) : (
           <span style={{ fontWeight: "500" }}>
             {dd || "-"}

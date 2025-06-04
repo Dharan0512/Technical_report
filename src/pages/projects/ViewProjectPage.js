@@ -52,9 +52,9 @@ const defaultFieldMappings = [
     {
       key: "customerOnboardingId",
       label: "Cust. Onboarding ID",
-      type: "object",
+      type: "link",
       property: "value",
-      type: "API",
+      // type: "API",
     },
     { key: "messageType", label: "Format", type: "object", property: "value" },
     { key: "carrier", label: "Carrier", type: "carrier" },

@@ -771,8 +771,12 @@ const displayAllProjectDetails = async (query = {}, range = "0-49") => {
 
 const getProjectListDetailsWithQuery = async (query = {}, range = "0-24") => {
   // Abort previous request if still pending
-  if (projectListAbortController) {
+  if (projectListAbortController?.signal?.aborted === false) {
+      try {
     projectListAbortController.abort();
+  } catch (e) {
+    console.warn("Abort failed:", e);
+  }
   }
 
   // Create a new AbortController instance
