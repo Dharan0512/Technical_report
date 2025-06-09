@@ -660,7 +660,7 @@ return (
       const clickedElement = e.target;
       if (clickedElement.classList.contains("gantt_task_content")) {
         window.open(
-          `https://${currentDomain}/projects/show/${id}`,
+          `https://${currentDomain}/v2/projects/show/${id}`,
           "_blank"
         );
       }

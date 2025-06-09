@@ -129,7 +129,7 @@ const Partners = () => {
         {/* <Container> */}
         <Row>
           <Col>Name</Col>
-          <Col>Partner</Col>
+          <Col>Partner Type</Col>
           <Col>Category</Col>
           <Col>UO Code</Col>
           <Col>Level Of Influence</Col>

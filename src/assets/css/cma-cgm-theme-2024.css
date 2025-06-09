@@ -43,6 +43,7 @@
   --tblr-body-font-size-smaller: 0.875rem;
   --bs-nav-link-font-size: 0.9rem;
   --card-title-font-size: 1.125rem;
+  --default-font-size: 16px;
 
   /* Color Palette - Primary */
   --theme-blue: #04246a;
@@ -137,6 +138,7 @@ html {
   text-size-adjust: none;
   box-sizing: border-box;
   scroll-behavior: smooth;
+  font-size: var(--default-font-size)
 }
 
 *,

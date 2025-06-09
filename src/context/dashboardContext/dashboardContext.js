@@ -612,7 +612,7 @@ const DashboardProvider = ({ children }) => {
       });
     } catch (error) {
       // console.error("Error fetching enrichment request:", error);
-        if(!error.response){
+      if(!error.response){
         dispatch({type: ERR_NETWORK})
       }else{
       const errorMsg = error.response.data;

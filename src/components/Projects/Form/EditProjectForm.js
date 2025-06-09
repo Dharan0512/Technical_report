@@ -834,6 +834,7 @@ const FormField = ({
 
   const [projectsProductsFilterList, setProjectsProductsFilterList] = useState(projectProductsFilterList);
   const [projectTypeFilterList, setProjectTypeFilterList] = useState([]);
+  const isProjectStatusToBeStarted = requestInformation?.status?.value === "To Be Started" || requestInformation?.status.value === "To be Started";
 
   const apiFilteredProducts = projectProductsFilterList?.filter(p => p?.isApi === "Y");
   const ediFilteredProducts = projectProductsFilterList?.filter(p => p?.isEdi === "Y");
@@ -1026,7 +1027,7 @@ const selectedProjectLead = useMemo(
             isMulti={false}
             searchInput
             isPartnerNotExist
-            disabled={isDuplicateProjectForm ? false:true}
+            disabled={isDuplicateProjectForm === true && false || isProjectStatusToBeStarted === true ? false : true}
           />
         </Col>
 
@@ -1044,7 +1045,7 @@ const selectedProjectLead = useMemo(
               isMulti={false}
               searchInput
               name="platformId"
-              disabled={isDuplicateProjectForm ? false:true}
+              disabled={isDuplicateProjectForm === true && false || isProjectStatusToBeStarted === true ? false : true}
             />
           )}
         </Col>

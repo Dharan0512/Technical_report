@@ -41,7 +41,7 @@ const {
 } = useApiDashboardContext();
 
 
-  const customStyles = {
+  const customStylesOld = {
     valueContainer: (provided) => ({
       ...provided,
       width: "80px",
@@ -55,6 +55,29 @@ const {
       transition: "background-color 0.3s ease"
     })
   };
+  const customStyles = {
+  valueContainer: (provided) => ({
+    ...provided,
+    width: "100%", // Take full width of parent
+    maxWidth: "200px", // Constrain width on large screens
+    minWidth: "80px",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+
+  //     flex: "1 1 auto", // flex-grow + shrink
+  // minWidth: 0,
+  // whiteSpace: "nowrap",
+  // overflow: "hidden",
+  // textOverflow: "ellipsis",
+  }),
+  menu: (provided) => ({
+    ...provided,
+    zIndex: 10,
+    transition: "background-color 0.3s ease",
+  }),
+};
+
 
   return (
     <Card className="mt-3" style={{ zIndex: 99 }}>

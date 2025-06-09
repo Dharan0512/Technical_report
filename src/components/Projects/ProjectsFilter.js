@@ -14,6 +14,7 @@ import { InfoAlert } from "../Common/Alert";
 import { useRoadmapContext } from "../../context/roadmapContext/roadmapContext";
 import { useProjectContext } from "../../context/projectContext/projectContext";
 import PartnerInputFilter from "../Partners/PartnerInputFilter";
+import { useAuthValidator } from "../../utils/validators";
 
 const ProjectsFilter = () => {
   // const defaultOption = { value: "", label: "-" };
@@ -28,6 +29,8 @@ const ProjectsFilter = () => {
     { value: "P", label: "Product" },
     { value: "D", label: "Date" },
   ];
+
+  const {hasPermission} = useAuthValidator();
 
   const today = new Date()
   const [valueFrom, onChangeFrom] = useState(new Date());
@@ -663,7 +666,9 @@ const ProjectsFilter = () => {
         <Col>Product</Col>
         <Col>Tags</Col>
         <Col>Status</Col>
+        {hasPermission("SUPER-USER","PROJECTS_MANAGER") && (
         <Col>Lead</Col>
+        )}
         {selected && (
           <>
             <Col>From Date</Col>
@@ -714,6 +719,7 @@ const ProjectsFilter = () => {
             isMulti
           />
         </Col>
+        {hasPermission("SUPER-USER","PROJECTS_MANAGER") && (
         <Col>
           <Select
             defaultValue={defaultOption}
@@ -724,6 +730,7 @@ const ProjectsFilter = () => {
             isMulti
           />
         </Col>
+        )}
         {selected && (
           <>
             <Col>

@@ -767,7 +767,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                         <b>
                           <CustomLink>
                           <Link
-                            to={`https://${REDIRECTDOMAIN}/projects/show/${id.projectId}`}
+                            to={`https://${REDIRECTDOMAIN}/v2/projects/show/${id.projectId}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             title="open project"

@@ -150,13 +150,14 @@ const {id} = useParams()
 
         <CustomCol>
           <CustomCard lg={6} md={6} >
-                <ProjectHighlights title={'HIGHLIGHTS'} comment={highlights||""} apiURL={updateProjectHighLights} type="highlights" reqId={id} loader={isProjectHighlighLoading} editorRef={highLightRef}/>
+                <ProjectHighlights title={'HIGHLIGHTS'} comment={highlights||""} apiURL={updateProjectHighLights} type="highlights" reqId={id} loader={isProjectHighlighLoading} />
           </CustomCard>
         </CustomCol>
           <CustomCol>
 
         <CustomCard lg={12} md={12}>
-                <ProjectAttentionPoints title={'ATTENTION POINTS'} comment={attentionPoints|| ""} apiURL={updateProjectAttentionPoints} type="attentionPoints" reqId={id} loader={isProjectAttentionLoading} editorRef={attentionPointsRef}/>
+                {/* <ProjectAttentionPoints title={'ATTENTION POINTS'} comment={attentionPoints|| ""} apiURL={updateProjectAttentionPoints} type="attentionPoints" reqId={id} loader={isProjectAttentionLoading} editorRef={attentionPointsRef}/> */}
+                <ProjectAttentionPoints title={'ATTENTION POINTS'} comment={attentionPoints|| ""} apiURL={updateProjectAttentionPoints} type="attentionPoints" reqId={id} loader={isProjectAttentionLoading}/>
                 
           </CustomCard>
         </CustomCol>

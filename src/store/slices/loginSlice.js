@@ -23,7 +23,7 @@ export const loginUser = createAsyncThunk(
         return rejectWithValue('Login failed');
       }
     } catch (error) {
-      return rejectWithValue(error.response?.data || 'Network error');
+      return rejectWithValue(error.response?.data || ['Network error']);
     }
   }
 );

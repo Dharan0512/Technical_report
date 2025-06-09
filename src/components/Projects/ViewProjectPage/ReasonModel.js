@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, Form, Modal, Spinner } from 'react-bootstrap';
 import { ReactComponent as CloseBtn } from "../../../assets/images/icons/close-btn.svg";
 import { IconAlertOctagonFilled } from '@tabler/icons-react';
@@ -129,7 +129,7 @@ const ReasonModal = ({
       value: item?.partyTypeId || item?.partyType[0], 
       label: item?.partyType 
     }));
-  }, [loadBlockCancelOptions, options]);
+  }, [loadBlockCancelOptions, options,loadBlockCancelLoading]);
 
   const [selectReasponsibleParty, setSelectResponsibleParty] = useState(getResponsiblePartyOption());
   const [selectedReasons, setSelectedReason] = useState(getReasonsByPartyType(responsiblePartySelect));
@@ -413,15 +413,15 @@ const ReasonModal = ({
 
   // Update state when module context changes
   useEffect(() => {
-    setSelectedReason(getReasonsByPartyType(responsiblePartySelect));
-    setSelectResponsibleParty(getResponsiblePartyOption());
+    // setSelectedReason(getReasonsByPartyType(responsiblePartySelect));
+    // setSelectResponsibleParty(getResponsiblePartyOption());
     
     // Load reasons for the current action type if onboarding module
     if (module === 'onboarding' || module === 'project') {
       const reasonType = normalizedReason === "cancell" ? "cancel" : normalizedReason;
       services.getAllRequestsReasonType?.({ reasontype: reasonType });
     }
-  }, [responsiblePartySelect, context.loadBlockCancelOptions, module]);
+  }, [module]);
 
   // Close modal when operation completes successfully
   useEffect(() => {
@@ -438,6 +438,12 @@ const ReasonModal = ({
   useEffect(() => {
     setShowReasonField(type === "Delete" || type === "Resume");
   }, [type]);
+
+  useEffect(()=>{
+  // const reasonType = getReasonsByPartyType(responsiblePartySelect) 
+  setSelectedReason(getReasonsByPartyType(responsiblePartySelect))
+  setSelectResponsibleParty(getResponsiblePartyOption())
+},[responsiblePartySelect,loadBlockCancelOptions])
 
   return (
     <CustomModal show onHide={onClose} centered backdrop="static" className='modal-small'>
@@ -531,11 +537,11 @@ const ReasonModal = ({
             id='effectiveDate'
             type='date'
             name='effectiveDate'
-            disabled={normalizedReason === "delete" || type === "Delete"}
+            disabled={(normalizedReason === "delete" || type === "Delete") || (normalizedReason === "unblock"||type === "Resume")}
             max={getCurrentDate()}
             onChange={(e) => handleFromDateInput(e)}
             onClick={(e) => e.target.showPicker && e.target.showPicker()}
-            value={normalizedReason === "delete" || type === "Delete" ? new Date().toISOString().split("T")[0] : valueFrom}
+            value={(normalizedReason === "delete" || type === "Delete") || (normalizedReason === "unblock"||type === "Resume") ? new Date().toISOString().split("T")[0] : valueFrom}
           />
         </div>
 
@@ -549,7 +555,7 @@ const ReasonModal = ({
             disabled={isLoading}
           >
             <span className='px-0 firstCharCapitalize'>
-              {normalizedReason === "delete" ? "Confirm" : normalizedReason === "cancel" ? "Cancel" : normalizedReason}
+              {normalizedReason === "delete" ? "Confirm" : normalizedReason === "cancel" ? "Cancel" : normalizedReason?.charAt(0).toUpperCase() + normalizedReason?.slice(1)}
               <span className='px-1'>
                 {isLoading && <Spinner as="span" animation="border" size="sm" />}
               </span>

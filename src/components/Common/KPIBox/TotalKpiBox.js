@@ -97,7 +97,7 @@ const TotalKpiBox = ({
         {totalCount > 0 ? (
           <NumberTransition isVisible={true}>{totalCount}</NumberTransition>
         ) : (
-          <span>0</span>
+          <h1>0</h1>
         )}
       </NumberWrapper>
     );

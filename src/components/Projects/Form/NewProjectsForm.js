@@ -25,6 +25,10 @@ const notifySuccess = (str) => {
 const notifyError = (str) => {
   toast.error(str, { theme: "colored", autoClose: AUTOCLOSE });
 };
+const notifyInfo = (str) => { 
+ toast.info(str, { theme: "colored", autoClose: AUTOCLOSE });
+};
+
 
 // Custom form field component with validation
 const FormField = ({
@@ -324,7 +328,10 @@ const StepOne = ({ formData, handleInputChange,handleSearchInputChange, errors }
       const [neglectNewDeployment, ...rest] = projectTypeFilterOption;
       setProjectTypeFilterList(rest);
       if (formData?.projectTypeId === "ND") {
-        handleInputChange("projectTypeId", rest[0]?.value);
+        // handleInputChange("projectTypeId", rest[0]?.value);
+        handleInputChange("projectTypeId", null);
+        // notifyInfo("Type has been automatically selected for API Channel Enhancement.")
+        // notifyInfo("‘NewDeployment’ type is not available for the API channel. ‘Enhancement’ type has been selected automatically")
       }
     } else {
       setProjectTypeFilterList(projectTypeFilterOption);

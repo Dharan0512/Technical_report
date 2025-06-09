@@ -257,7 +257,7 @@ const DashboardListTable = ({projectListURL})=>{
                         </td>
                         <td>
                       <Link
-                      to={`https://${currentDomain}/projects/show/${item.id}`}
+                      to={`https://${currentDomain}/v2/projects/show/${item.id}`}
                       target="_top"
                       >
                        <IconEye color="darkblue" className="icon-eye"/>

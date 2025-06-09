@@ -125,8 +125,8 @@ const DashboardTitle = memo(({
                 cursor={"pointer"}
               />
             )}
-          <div
-            className="text-left"
+          <h1
+            className="text-left top-title"
             style={{
               // paddingTop: '20px',
               // fontSize: '27px',
@@ -139,7 +139,7 @@ const DashboardTitle = memo(({
             }}
           >
             {title}
-          </div>
+          </h1>
         </div>
         </Col>
        {filterOff &&

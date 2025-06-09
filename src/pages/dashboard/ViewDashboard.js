@@ -742,7 +742,7 @@ function objectToQueryString(obj) {
   return (
     <div ref={captureRef}>
       <DashboardTitle
-      title={"EDI Dashboard"}
+      title={"EDI DASHBOARD"}
       setFilterTriggerOnce={setFilterTriggerOnce}
       handleClearFilter={handleClearFilter}
       handleDownload={handleDownload}

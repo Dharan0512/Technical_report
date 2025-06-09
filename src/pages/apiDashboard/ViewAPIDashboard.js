@@ -673,7 +673,7 @@ function convertArrayToObject(array) {
     // <div ref={captureRef} style={pngLoader ? { padding: '30px' } : {}}>
     <div ref={captureRef}>
       <DashboardTitle
-        title={"API Dashboard"} 
+        title={"API DASHBOARD"} 
         setFilterTriggerOnce={false}
         handleClearFilter={handleClearFilter}
         handleDownload={handleDownload}

@@ -613,7 +613,7 @@ const projectReducer = (state, action) => {
     return {
       ...state,
       isProjectHighlighLoading: true,
-      projectHightLightMsg: [],
+      projectHightLightMsg: "",
     };
   }
   if (action.type === UPDATE_PROJECT_HIGHLIGHTS_SUCCESS) {
@@ -641,6 +641,7 @@ const projectReducer = (state, action) => {
     return {
       ...state,
       isProjectAttentionLoading: true,
+      projectAttentionPointsMsg: "",
     };
   }
   if (action.type === UPDATE_PROJECT_ATTENTION_POINTS_SUCCESS) {
@@ -787,8 +788,8 @@ const projectReducer = (state, action) => {
    if(action.type === ADD_PROJECT_COMMENTS_SUCCESS){
     const highlight = action.payload.highlight || state.viewProjectsDetails.highlights;
     const attentionPoints = action.payload.attention || state.viewProjectsDetails.attentionPoints;
-    const innerHtmlHightlight = highlight.replace(/\r\n/g, "<br/>")
-     const innerHtmlAttentionPoints = attentionPoints.replace(/\r\n/g, "<br/>")
+    const innerHtmlHightlight = highlight?.replace(/\r\n/g, "<br/>") || action.payload.highlight
+     const innerHtmlAttentionPoints = attentionPoints?.replace(/\r\n/g, "<br/>") || action.payload.attention
     return{
       ...state,
       isproductCommentLoading:false,
