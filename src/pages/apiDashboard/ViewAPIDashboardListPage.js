@@ -452,6 +452,7 @@ function getMonthStringByNumber(monthNumber) {
     setSegmentSelectOption(()=>SegmentSelectedFilter);
     setCategorySelectOption(()=>CategorySelectedFilter);
     handleDashboardListQueryFiller(initalDashboardFilterQuery);
+    document.title = "API Dashboard List Page - Niya | CMA CGM Group"
   },[]);
   
   // useEffect(()=>{

@@ -13,6 +13,7 @@ const ReportsOnboarding = () => {
       // handleDashboardQueryClear()
       // getOnboardingReport({range: "0-49"})
       window.scrollTo(0, 0);
+      document.title = "Onboarding Reports - Niya | CMA CGM Group"
     },[])
 
     if(false){

@@ -23,6 +23,7 @@ const ReportsProjects = () => {
     projectListFilterOption();
     projectListSearchFilterOption({ inputValue: "", filterKey: "partnerId" });
     projectListSearchFilterOption({ inputValue: "", filterKey: "platformId" });
+    document.title = "Projects Reports - Niya | CMA CGM Group"
   }, []);
   return (
     <div className="container-fluid">

@@ -620,12 +620,12 @@ const projectReducer = (state, action) => {
     return {
       ...state,
       projectHightLightMsg: action.payload.successMsg,
-      isProjectHighlighLoading: false,
-      setColor: action.payload.setColor,
+      // setColor: action.payload.setColor,
       viewProjectsDetails: {
         ...(state.viewProjectsDetails || {}),
         highlights: action.payload.highlight,
       },
+      isProjectHighlighLoading: false,
     };
   }
   if (action.type === UPDATE_PROJECT_HIGHLIGHTS_ERROR) {
@@ -648,7 +648,7 @@ const projectReducer = (state, action) => {
     return {
       ...state,
       projectAttentionPointsMsg: action.payload.successMsg,
-      setColor: action.payload.setColor,
+      // setColor: action.payload.setColor,
       viewProjectsDetails: {
         ...(state.viewProjectsDetails || {}),
         attentionPoints: action.payload.attentionPoints,

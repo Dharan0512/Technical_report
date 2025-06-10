@@ -18,6 +18,7 @@ const {handleDashboardQueryClear} = useDashboardContext()
       enrichmentFilterListOption()
       getEnrichmentTeams()
       window.scrollTo(0, 0);
+      document.title = "Enrichment Reports - Niya | CMA CGM Group"
   },[])
 
   if(triggerPageNotFound){

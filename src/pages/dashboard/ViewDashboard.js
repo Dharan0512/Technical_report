@@ -709,6 +709,7 @@ function objectToQueryString(obj) {
     // getUpcomingDeliveriesList(dashboardFilterQuery);
     getAllInUATCount(params);
     // }, [dashboardFilterQuery]);
+    document.title = "EDI Dashboard - Niya | CMA CGM Group"
   }, []);
 
   useEffect(()=>{

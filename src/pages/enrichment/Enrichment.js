@@ -18,6 +18,7 @@ const Enrichment = () => {
       handleEnrichmentProductsClear()
       window.scrollTo(0, 0);
     }
+    document.title = "Manage Enrichment - Niya | CMA CGM Group"
   },[location.pathname])
 
   if(triggerPageNotFound){

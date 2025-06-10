@@ -28,6 +28,7 @@ const ProjectGanttChart = () => {
     ]
    useEffect(() => {
      handleDashboardQueryClear()
+     document.title = "Projects - Gantt Chart - Niya | CMA CGM Group"
    },[]) 
 
    if(triggerPageNotFound){

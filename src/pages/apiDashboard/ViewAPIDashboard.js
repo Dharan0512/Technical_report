@@ -663,6 +663,7 @@ function convertArrayToObject(array) {
         getEnrichmentByTeamPIEChart(params)
         getBackLogEnrichmentPlatformChart(params)
       }
+      document.title = "API Dashboard - Niya | CMA CGM Group"
     },[])
 
   if(triggerPageNotFound){

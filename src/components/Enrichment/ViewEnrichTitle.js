@@ -65,7 +65,10 @@ const ViewEnrichTitle = ({title,id,dataProps, icon , arrows = false, muted = fal
   setDuplicateModal(!duplicateModal)
  }
 
- useEffect(()=>{},[getEnrichmentIdData])
+ useEffect(()=>{
+   document.title = `ND-${id || "Niya"} / ${title || "..."} - Niya | CMA CGM Group`
+ },[getEnrichmentIdData])
+
   return (
     <>
         {Modal && (<ReasonModal onClose={()=>setModal(false)} reason={status === 'Blocked'?'Resume':'Block'} type={status === 'Blocked'?'Resume':'Blocked'}/>)}

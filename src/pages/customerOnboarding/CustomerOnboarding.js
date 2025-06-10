@@ -361,6 +361,7 @@ const CustomerOnboarding = () => {
       getOnboardingStatusFilterList()
       // getOnboardingPartnersFilterList()
       getOnboardingPartnersTypeFilterList()
+      document.title = "Manage Onboarding - Niya | CMA CGM Group"
   },[])
   useEffect(()=>{
     displayAllOnboardingRequest({userId:getUserId(),...onboardingFilterQuery});

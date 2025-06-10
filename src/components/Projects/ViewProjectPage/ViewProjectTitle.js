@@ -290,6 +290,9 @@ const toggleTitleExpand = () => {
       navigate("/v2/projects");
     }
   }, [projectContext?.alertMsg]);
+  useEffect(()=>{
+    document.title = `${id || 'Niya'} / ${product || "..."} / ${partnerInformation?.partner || "..."} - Niya | CMA CGM Groups`
+  },[id])
   return (
     <>
       {showModal && (

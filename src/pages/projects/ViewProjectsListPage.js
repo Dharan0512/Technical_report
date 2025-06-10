@@ -16,6 +16,7 @@ const ViewProjectsListPage = () => {
     // displayAllProjectListDetails({...projectListColumnQuery});
     // filter options
     projectListFilterOption();
+    document.title = "Manage Projects - Niya | CMA CGM Group"
   },[])
   return (
     <>

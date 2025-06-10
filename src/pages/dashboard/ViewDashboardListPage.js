@@ -443,6 +443,7 @@ const yearFilterOptionsFunction = () => {
     setSegmentSelectOption(()=>SegmentSelectedFilter);
     setCategorySelectOption(()=>CategorySelectedFilter);
     handleDashboardQueryFiller(initalDashboardFilterQuery);
+    document.title = "EDI Dashboard List Page - Niya | CMA CGM Group"
   },[])
 
 

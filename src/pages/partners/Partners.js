@@ -109,6 +109,7 @@ const Partners = () => {
       displayAllParntersList()
       getSegmentFilterList()
       getLevelOfInfluenceFilterList()
+      document.title = "Manage Partners - Niya | CMA CGM Group"
   },[])
   useEffect(()=>{
       displayAllParntersList(projectsFilterQuery)

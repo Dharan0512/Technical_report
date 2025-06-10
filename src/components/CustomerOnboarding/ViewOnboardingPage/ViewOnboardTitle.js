@@ -81,6 +81,10 @@ const handleOnHold = ()=>{
     setDeleteModal(true)
  }
 
+ useEffect(()=>{
+  document.title = `ND-${id || "Niya"} / ${title[0] || "..."} - Niya | CMA CGM Group`
+ },[id,title])
+
   return (
     <>
     {blockModal && (
