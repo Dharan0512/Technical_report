@@ -421,7 +421,8 @@ const handleCountryIcon = (data) => {
   }
 
   if (data?.length >= 3) {
-    return <h6>{data}</h6>;
+    // return <h6>{data}</h6>;
+    return <span>{data}</span>;
   }
 
   return (
