@@ -61,9 +61,9 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor
             <div style={{ padding: "10px" }}>
               <div style={{ alignContent: "middle", fontSize: "13px" }}>
                 {minHeight ?
-                <h5>{icon}{heading}</h5>
+                <h5 style={{fontSize: "13px"}}>{icon}{heading}</h5>
                 :
-                <h6>{icon}{heading}</h6>
+                <h6 style={{fontSize: "13px"}}>{icon}{heading}</h6>
                 }
               </div>
               <div className="d-flex justify-content-center mt-3">
@@ -86,7 +86,7 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor
               </div>
               {heading !== "Turn Around Time" && (
               <p style={{ fontSize: "11px" }} className="mt-3">
-                < span style={{ fontWeight: "bold", fontSize: minHeight? "20px":"12px"}} className={colorClass}>{signSymbol} {data.totalDifference } </span> vs. the last period
+                < span style={{ fontWeight: "bold", fontSize: minHeight? "20px":"13px"}} className={colorClass}>{signSymbol} {data.totalDifference } </span> vs. the last period
               </p>
               )}
             </div>
