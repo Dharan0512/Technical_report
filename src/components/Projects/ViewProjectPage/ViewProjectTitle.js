@@ -122,7 +122,8 @@ const ViewProjectTitle = ({
   partnerInformation,
   milestoneInformation,
 }) => {
-
+  const {viewProjectsDetails} = useProjectContext()
+  const {weather} = viewProjectsDetails;
   const hasEDIGoLive = milestoneInformation[milestoneInformation?.length -2]?.inprogress === "Y"
   const hasEDIGoLiveCompleted = milestoneInformation[milestoneInformation?.length -2]?.completed === "Y"
   const isEDIProject = requestInformation?.channel?.id === "EDI"
@@ -362,7 +363,7 @@ const toggleTitleExpand = () => {
               </div>
               <TitleTextWrapper>
 
-              <span ref={titleRef}>
+              <h5 ref={titleRef}>
                 
 
                 {id} / {product} / {partnerInformation?.partner} - &nbsp;
@@ -370,7 +371,7 @@ const toggleTitleExpand = () => {
                 {handleFlag(flag)} 
                 {/* </div> */}
                 
-              </span>
+              </h5>
               </TitleTextWrapper>
             </TitleSection>
             <ActionSection>
@@ -383,7 +384,7 @@ const toggleTitleExpand = () => {
                       "Resume",
                       "UnBlock",
                       {},
-                      { reqId: projectId }
+                      { reqId: projectId,weather:"sunny" }
                     )
                   }
                   isDisabled={!hasProjectFullAccess}
@@ -397,7 +398,7 @@ const toggleTitleExpand = () => {
                       "Block",
                       "Block",
                       {},
-                      { reqId: projectId, id: "weather" }
+                      { reqId: projectId, id: "weather",weather:weather?.id}
                     )
                   }
                   isDisabled={true}
@@ -410,7 +411,7 @@ const toggleTitleExpand = () => {
                       "Block",
                       "Block",
                       {},
-                      { reqId: projectId, id: "weather" }
+                      { reqId: projectId, id: "weather",weather:weather?.id }
                     )
                   }
                   isDisabled={
@@ -429,7 +430,7 @@ const toggleTitleExpand = () => {
                       "Cancell",
                       "Cancel",
                       {},
-                      { reqId: projectId }
+                      { reqId: projectId,weather:weather?.id }
                     )
                   }
                   isDisabled={true}
@@ -442,7 +443,7 @@ const toggleTitleExpand = () => {
                       "Cancell",
                       "Cancel",
                       {},
-                      { reqId: projectId }
+                      { reqId: projectId,weather:weather?.id }
                     )
                   }
                   isDisabled={
