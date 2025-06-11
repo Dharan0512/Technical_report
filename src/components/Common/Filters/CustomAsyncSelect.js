@@ -450,6 +450,7 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
   return (
     <AsyncSelect
     //   ref={selectRef}
+      classNamePrefix="react-select"
       isMulti={filterList?.length > 2 ? meta?.isMulti: false}
       isClearable
       cacheOptions

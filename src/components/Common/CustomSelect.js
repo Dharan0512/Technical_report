@@ -11,6 +11,7 @@ const CustomSelect = ({
 }) => {
   return (
     <Select
+      classNamePrefix="react-select"
       onChange={(newValue, type) => handleObjChange("name", newValue, type, thirdArgument)}
       onInputChange={(newValue, meta) => handleApiType(newValue, meta, "Partner")}
       options={suggestions}

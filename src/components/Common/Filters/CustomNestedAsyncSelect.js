@@ -1047,6 +1047,7 @@ const CustomNestedAsyncSelect = ({ initialData = [], meta, handleOnChange,isLoad
   return (
     <div>
       <AsyncSelect
+        classNamePrefix="react-select"
         cacheOptions={true}
         defaultOptions={activeProductOptions}
         loadOptions={loadOptions}

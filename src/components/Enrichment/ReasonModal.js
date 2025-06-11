@@ -407,6 +407,7 @@ useEffect(()=>{
               <label>Responsible Party</label>
               <span style={{color:"red"}}>&nbsp;*</span>
               <Select
+                classNamePrefix="react-select"
                 options={selectReasponsibleParty}
                 onChange={(e,prev)=>handleSelectOnboardStatus(e,prev)}
                 name={`${type.toLowerCase() === "unblock" ? "unblockReasonParty" : `${reason.toLowerCase()}edReasonParty`}`}
@@ -425,6 +426,7 @@ useEffect(()=>{
                     <label>Reason</label> 
                     <span style={{color: "red"}}>&nbsp;*</span>
                     <Select
+                      classNamePrefix="react-select"
                       options={selectedReasons} 
                       onChange={(e,prev)=>handleSelectOnboardStatus(e,prev)}
                       styles={customStyles}
@@ -510,6 +512,7 @@ useEffect(()=>{
             <label>Select Status</label>
             <span style={{ color: "red" }}>&nbsp;*</span>
               <Select
+                classNamePrefix="react-select"
                 options={suggestions}
                 onChange={(e,prev)=>handleSelectStatus(e,prev)}
                 name={`${type.toLowerCase() === "unblock" ? "unblockReasonParty" : `${type.toLowerCase()}edReasonParty`}`}

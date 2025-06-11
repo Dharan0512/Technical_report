@@ -1221,6 +1221,7 @@ useEffect(()=>{
           </>
         ): filter.key === "projectLead"?(
           <Select
+          classNamePrefix="react-select"
           options={filter.options || []}
           onChange={(value, action) => handleOnChange(value, action, filter?.key)}
           onInputChange={(inputValue) => {
@@ -1256,6 +1257,7 @@ useEffect(()=>{
           />
         ): filter.key === "teamId" ? (
           <Select
+          classNamePrefix="react-select"
           options={filter.options || []}
           onChange={(value, action) => handleOnChange(value, action, filter?.key)}
           placeholder={null}
@@ -1287,6 +1289,7 @@ useEffect(()=>{
           />
         ): filter.key === "statusId" ? (
           <Select
+          classNamePrefix="react-select"
           options={filter.options || []}
           onChange={(value, action) => handleOnChange(value, action, filter?.key)}
           placeholder={null}

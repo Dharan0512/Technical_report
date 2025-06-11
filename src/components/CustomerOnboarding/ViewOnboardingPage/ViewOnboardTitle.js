@@ -155,14 +155,14 @@ const handleOnHold = ()=>{
                   <IconDeviceImacCode color='#BD0000' size={40}/>
                 </span>
                 <div className='mt-1' style={{ marginLeft: "10px" }}>
-                  <h1>ND-{id} / {title[0]}&nbsp;-&nbsp;
+                  <h5>ND-{id} / {title[0]}&nbsp;-&nbsp;
                      <span>
                       <small className="text-info">
                         <span className={`flag flag-sm flag-country-${title[1]?.toLowerCase()}`}></span> &nbsp;
                       </small>
                       </span>
                       {title[2]}
-                  </h1>
+                  </h5>
                 </div>
               </div>
               {/* <div style={{marginLeft: "42%"}}> */}

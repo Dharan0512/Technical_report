@@ -130,6 +130,7 @@ const ProjectFilters = ({projectChannel=true}) => {
             <Row>
               <Col>
                 <Select
+                classNamePrefix="react-select"
                   defaultValue={defaultOption}
                   // onChange={(value)=>setSelectedOption(value)}
                   onChange={(newValue, type) => handleChange(newValue, type)}
@@ -148,6 +149,7 @@ const ProjectFilters = ({projectChannel=true}) => {
               </Col> */}
               <Col>
                 <Select
+                classNamePrefix="react-select"
                   defaultValue={defaultOption}
                   onChange={(newValue, type) => handleChange(newValue, type)}
                   options={ProjectProducts}
@@ -159,6 +161,7 @@ const ProjectFilters = ({projectChannel=true}) => {
                 projectChannel && (
                   <Col>
                 <Select
+                classNamePrefix="react-select"
                   defaultValue={defaultOption}
                   onChange={(newValue, type) => handleChange(newValue, type)}
                   options={ProjectChannel}
@@ -170,6 +173,7 @@ const ProjectFilters = ({projectChannel=true}) => {
                 }
               <Col>
                 <Select
+                classNamePrefix="react-select"
                   defaultValue={defaultOption}
                   onChange={(newValue, type) => handleChange(newValue, type)}
                   options={ProjectStatus}
@@ -179,6 +183,7 @@ const ProjectFilters = ({projectChannel=true}) => {
               </Col>
               <Col>
                 <Select
+                classNamePrefix="react-select"
                   defaultValue={defaultOption}
                   onChange={(newValue, type) => handleChange(newValue, type)}
                   options={ProjectMilestone}
@@ -189,6 +194,7 @@ const ProjectFilters = ({projectChannel=true}) => {
               {/* Get the values through the filters */}
               <Col>
                 <Select
+                classNamePrefix="react-select"
                   defaultValue={selectedOption}
                   // onChange={setSelectedOption}
                   onChange={(newValue, type) => handleChange(newValue, type)}
@@ -205,6 +211,7 @@ const ProjectFilters = ({projectChannel=true}) => {
               </Col>
               <Col>
                 <Select
+                classNamePrefix="react-select"
                   defaultValue={selectedOption}
                   onChange={(newValue, type) => handleChange(newValue, type)}
                   onInputChange={(newValue, meta) =>

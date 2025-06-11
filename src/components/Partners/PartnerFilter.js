@@ -62,6 +62,7 @@ const PartnerFilter = ({
         <Col>
           <Select
             value={selectedOption}
+            classNamePrefix="react-select"
             onChange={(value, action) => handleFilterChange(value, action)}
             options={filterOptions ? filterOptions: []}
             placeholder={placeholder}
