@@ -363,6 +363,7 @@ const Login = () => {
       // notify(alertText);
       notifyError(alertText);
     }
+    document.title = `Niya | CMA CGM Group`
   }, [alertText, showAlert,userDetails]);
 
   useEffect(() => {

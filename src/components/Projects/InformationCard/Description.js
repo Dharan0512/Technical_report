@@ -37,10 +37,10 @@ const Tags = ({ tags }) => {
 const Description = ({ dt, dd, status, flag, testId,carrier=null,tags,isHover=false,onTagsEdit,link }) => {
   return (
     <CustomRow className="mb-2" data-testid={testId}>
-      <CustomCol xs={4} md={5} lg={5} xl={5} xxl={5} className="lh-lg">
-        <span style={{ fontWeight: "600", userSelect: "none" }}>{dt}:</span>
+      <CustomCol xs={4} md={5} lg={5} xl={5} xxl={5} className="lh-2">
+        <span style={{ fontWeight: "600", userSelect: "none",fontSize:"11px" }}>{dt}:</span>
       </CustomCol>
-      <CustomCol xs={8} md={5} lg={7} xl={7} xxl={7}>
+      <CustomCol xs={8} md={5} lg={7} xl={7} xxl={7} className="lh-2">
         {status ? (
           <div className="d-flex align-items-center">
             {/* <IconCircleFilled className={`text-${status} me-1`} size={10} /> */}
@@ -52,12 +52,12 @@ const Description = ({ dt, dd, status, flag, testId,carrier=null,tags,isHover=fa
               <>
               <FontAwesomeIcon icon={faGlobe} size="lg" />
               &nbsp;
-              <span style={{ fontWeight: "500" }}>{dd}</span>
+              <span style={{ fontWeight: "300" }}>{dd}</span>
               </>
             ) :(
               <>
             <span className={`me-1 flag flag-sm flag-country-${flag}`}></span>
-            <span style={{ fontWeight: "500" }}>{dd}</span>
+            <span style={{ fontWeight: "300" }}>{dd}</span>
               </>
             )}
           </div>
@@ -89,7 +89,7 @@ const Description = ({ dt, dd, status, flag, testId,carrier=null,tags,isHover=fa
             <a href={`https://${currentDomain}/b2b-onboarding`} className="link-opacity-100">{link}</a>
           </span>
         ) : (
-          <span style={{ fontWeight: "500" }}>
+          <span style={{ fontWeight: "300" }}>
             {dd || "-"}
           </span>
         )}
