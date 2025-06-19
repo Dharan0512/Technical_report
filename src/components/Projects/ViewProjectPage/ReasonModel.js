@@ -637,7 +637,7 @@ const ReasonModal = ({
               normalizedReason === "delete" ||
               type === "Delete" ||
               normalizedReason === "unblock" ||
-              type === "Resume"
+              type === "Resume" || type === "Cancell"
             }
             max={getCurrentDate()}
             onChange={(e) => handleFromDateInput(e)}
@@ -646,7 +646,7 @@ const ReasonModal = ({
               normalizedReason === "delete" ||
               type === "Delete" ||
               normalizedReason === "unblock" ||
-              type === "Resume"
+              type === "Resume" || type === "Cancell"
                 ? new Date().toISOString().split("T")[0]
                 : valueFrom
             }
