@@ -99,7 +99,7 @@ const ViewProjectReports = () => {
 
   const [formData, setFormData] = useState({
     Products: null,
-    Team: null,
+    Teams: null,
     Customer: null,
     Segment: null,
     GeoScope: null,
@@ -232,7 +232,7 @@ const ViewProjectReports = () => {
     setSelectedIds(newSelected);
     setFormData((prev) => ({
       ...prev,
-      Team: newSelected?.join(","),
+      Teams: newSelected?.join(","),
     }));
     setIsDisabledTeams(newSelected.length === teamsList.length && false);
   };
@@ -269,7 +269,7 @@ const ViewProjectReports = () => {
     setIsDisabledTeams(true);
     setFormData((prev) => ({
       ...prev,
-      Team: null,
+      Teams: null,
     }));
   };
 
@@ -436,7 +436,7 @@ const ViewProjectReports = () => {
       setIsDisabledTeams(false); // Already selected
       setFormData((prev) => ({
         ...prev,
-        Team: allIds.join(","),
+        Teams: allIds.join(","),
       }));
     }
   }, [teamListOptions]);
@@ -736,7 +736,7 @@ const ViewProjectReports = () => {
               {isDisabledTeams ? (
                 <Button
                   variant="primary"
-                  onClick={() => handleAllSelect("Team", teamsIdList, 2)}
+                  onClick={() => handleAllSelect("Teams", teamsIdList, 2)}
                   style={{ height: "2rem" }}
                 >
                   Select-All
@@ -744,7 +744,7 @@ const ViewProjectReports = () => {
               ) : (
                 <Button
                   variant="danger"
-                  onClick={() => handleDeSelect("Team", null, 2)}
+                  onClick={() => handleDeSelect("Teams", null, 2)}
                   style={{ height: "2rem" }}
                 >
                   De-Select
@@ -753,7 +753,8 @@ const ViewProjectReports = () => {
             </Col>
           </Row>
           <CustomCardBody className={"d-flex flex-wrap pt-0"}>
-            {loaders.isProjectFilterLoading ? (
+            {/* {loaders.isProjectFilterLoading ? ( */}
+            {false ? (
               <SkeletonLoading
                 count={1}
                 height={50}

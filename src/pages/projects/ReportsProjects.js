@@ -4,18 +4,6 @@ import CustomCard from "../../components/Common/BootStrap/Card";
 import StaticHeader from "../../components/Common/Title/StaticHeader";
 import ViewProjectReports from "../../components/Projects/Reports/ViewProjectReports";
 
-const ReportsProjectss = () => {
-  return (
-    <div className="col-12">
-      <div className="col-12">
-        <StaticHeader title={"PROJECTS REPORTS"} manageTitle="projects" />
-      </div>
-      <div className="col-12">
-        <ViewProjectReports />
-      </div>
-    </div>
-  );
-};
 const ReportsProjects = () => {
   const { projectListFilterOption, projectListSearchFilterOption } =
     useProjectContext();

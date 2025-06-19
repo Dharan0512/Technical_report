@@ -25,7 +25,7 @@ const Login = () => {
   const isAuth = localStorage.getItem("auth");
   const [email, setEmail] = useState("");
   const [isValidEmail, setIsValidEmail] = useState(false);
-  const [errorMessages, setErrorMessages] = useState({});
+  const [errorMessages, setErrorMessages] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isValidSubmit, setLoading] = useState(false);
   const idRef = useRef(null);
@@ -74,7 +74,6 @@ const Login = () => {
     setLoading(true);
     setIsSubmitted(true);
     // loginUser(values)
-    if (isValid) {
       // loginUser(values);
       // dispatch(loginUser(values))
       const resultAction = await dispatch(loginUser(values));
@@ -88,64 +87,7 @@ const Login = () => {
           dispatch(resetLoginState());
         }, 3000);
       }
-    } else {
-      // console.log("Invalid email format")
-    }
   };
-
-  const renderForm = (
-    <div className="form_container rounded bg-white">
-      <Form onSubmit={handleSubmit}>
-        <div className="input-container mt-6">
-          <label htmlFor="emailaddress">Email address</label>
-          <input
-            className="form-control"
-            type="text"
-            name="username"
-            placeholder="enter email"
-            onChange={handleChanges}
-            value={values.username}
-            required
-          />
-          {renderErrorMessage("uname")}
-          {/* {emailError && <div className='error'>{emailError}</div>} */}
-          {/* {emailError === "Invalid email format." && <div>{emailError}</div>} */}
-          {!isValid && !isLogedIn && isSubmitted && (
-            <div className="error">
-              Invalid email format.{isLogedIn ? "true" : "false"}
-            </div>
-          )}
-          {/* {!isLogedIn&& <div className='error'>Invalid email format.{isLogedIn?"true":"false"}</div>} */}
-        </div>
-        <div className="input-container mt-3">
-          <label htmlFor="password">Password</label>
-          <input
-            className="form-control"
-            type="password"
-            name="password"
-            placeholder="enter password"
-            onChange={handleChanges}
-            value={values.password}
-            required
-          />
-          {renderErrorMessage("pass")}
-        </div>
-        {/* <div className='button-container'>
-                <button type='submit'>Sign In<span className='loader'></span></button>
-            </div> */}
-        <div className="d-flex justify-content-center">
-          <Button
-            type="submit"
-            // onClick={downloadExcel}
-            className="mt-4"
-          >
-            <span className="px-2">Login</span>
-            {isLoading ? <Spinner animation="border" /> : null}
-          </Button>
-        </div>
-      </Form>
-    </div>
-  );
 
   const xMasRenderForm = (
     <div>
@@ -275,9 +217,10 @@ const Login = () => {
                       Email
                     </label>
                     {renderErrorMessage("uname")}
-                    {!isValid && !isLogedIn && isSubmitted && (
-                      <div className="error">Invalid email format.</div>
-                    )}
+                    {/* {!isValid && !isLogedIn && isSubmitted && (
+                      // <div className="error">Invalid email format.</div>
+                      notifyError("Invalid email format.")
+                    )} */}
                   </div>
                   <div className="input-field">
                     <input
@@ -372,7 +315,17 @@ const Login = () => {
       idRef.current.focus();
     }
   }, [values.username]);
-
+ 
+  useEffect(()=>{
+      if (!isValid && !isLogedIn && isSubmitted && !errorMessages) {
+    notifyError("Invalid email format.");
+    setErrorMessages(true); // prevent repeated error
+  }
+  // Reset errorShown when email becomes valid or when user changes input
+  if (isValid || !isSubmitted) {
+    setErrorMessages(false);
+  }
+  },[isValid,isLogedIn,isSubmitted,errorMessages])
   // isAuth === "Active" && navigate("/v2/dashboard")
 
   return (

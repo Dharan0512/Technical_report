@@ -31,14 +31,12 @@ export const useEmailValidator = (email) => {
   // Initialize the state of isValid to false
   const [isValid, setIsValid] = useState(false);
 
-  // This effect is triggered whenever the email prop changes
   useEffect(() => {
-    // Regular expression to validate email addresses
-    const regex = /^[a-zA-Z0-9._%+-]+@(?:[cC][mM][aA]-[cC][gG][mM]\.[cC][oO][mM])$/;
+  // Case-insensitive regex to match emails like john@cma-cgm.com, john@usa.cma-cgm.com, etc.
+  const regex = /^[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9.-]+\.)?cma-cgm\.com$/i;
 
-    // Test the email with the regular expression and update the state accordingly
-    setIsValid(regex.test(email));
-  }, [email]);
+  setIsValid(regex.test(email));
+}, [email]);
 
   // Return the isValid property, which indicates if the email is valid
   return { isValid };
