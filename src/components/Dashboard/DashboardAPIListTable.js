@@ -220,7 +220,7 @@ const DashboardAPIListTable = ({projectListURL,tableType,headerConstant}) => {
                                   className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center"
                                   style={{ zIndex: 0 }}
                                 >
-                                  {handleLeads(item?.lead.split(","))}
+                                  {handleLeads(item?.lead?.split(","))}
                                 </div>
                                 </div>
                             </td>

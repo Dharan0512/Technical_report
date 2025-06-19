@@ -852,13 +852,13 @@ const PartnerSearch = ({
             <i>Partner codes will be added to the selected messages</i>
             <div className="d-flex mt-6">
               <div>
-                <h5>Message</h5>
+                <strong>Message</strong>
               </div>
               <div className="px-3"></div>
               <CheckboxWrapper>
               {onboardProductMessageList?.map((id,index) => {
                 return (
-                  <h4 key={index} className='d-flex align-items-center mb-2 mr-2'>
+                  <strong key={index} className='d-flex align-items-center mb-2 mr-2'>
                     <input
                       type="checkbox"
                       className="form-input"
@@ -871,7 +871,7 @@ const PartnerSearch = ({
                     <label className="ms-2" htmlFor={index}>
                       {id?.message} &nbsp;&nbsp;
                     </label>
-                  </h4>
+                  </strong>
                 );
                 })}
               </CheckboxWrapper>
@@ -879,7 +879,7 @@ const PartnerSearch = ({
               <div></div>
               <div className="mt-3">
               <div className="mt-2">
-                <h5>Partner Code</h5>
+                <strong>Partner Code</strong>
               </div>
                 <div>
                   <GroupingTextarea

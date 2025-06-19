@@ -751,11 +751,11 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
             <i>Partner codes will be added to the selected messages</i>
             <div className="d-flex justify-content-between mt-6">
               <div>
-                <h5>Message</h5>
+                <strong>Messages</strong>
               </div>
               {existingProductListInEnrichProduct.map((id) => {
                 return (
-                  <h4 key={id} className='d-flex align-items-center mb-2'>
+                  <strong key={id} className='d-flex align-items-center mb-2'>
                     <input
                       type="checkbox"
                       className="form-input"
@@ -769,14 +769,14 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                     <label className="ms-2">
                       {id.message}
                     </label>
-                  </h4>
+                  </strong>
                 );
               })}
               <div></div>
             </div>
             <div className="d-flex justify-content-between mt-3">
               <div className="mt-2">
-                <h5>Partner Code</h5>
+                <strong>Partner Code</strong>
                 {/* {selectedValues} {ids.prodId}{" "} */}
                 {/* {"set limit to 10"} */}
               </div>

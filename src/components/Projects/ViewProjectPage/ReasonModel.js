@@ -447,10 +447,14 @@ const ReasonModal = ({
             requestId: ids.reqId,
             comment: formData[getReasonFieldName()],
           }),
-        // 'Cancell': () => services.projectProductCancel({
-        //   ...commonPayload,
-        //   effectiveDate: formData.effectiveDate
-        // }),
+        Cancell: () => 
+          services.projectRequestCancel({
+            userId: formData.userId,
+            requestId: ids.reqId,
+            cancelReasonParty: formData[getReasonPartyFieldName()],
+            cancelReason: formData[getReasonFieldName()],
+            effectiveDate: formData.effectiveDate,
+        }),
         CancelRequest: () =>
           services.projectRequestCancel({
             userId: formData.userId,

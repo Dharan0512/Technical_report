@@ -517,7 +517,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     if(onboardingProductsList[0]?.requestId !== Number(id)){
         getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
     }
-  },[onboardingProductsList[0]?.requestId])
+  },[])
   return (
     <>
       {blockModal && (
@@ -785,6 +785,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                         data-bs-placement="top"
                         key={id.id}
                         id={index}
+                        title={`${env === "PRD" ? id.prdMessageSetupAt: id.uatMessageSetupAt || ""}`}
                       >
                         <span>
                           {SetupButton({
@@ -821,7 +822,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                         data-bs-placement="top"
                         key={id?.productId}
                         id={id?.id}
-                        // title={`${id.prdCustomerGroupingAt || ""}`}
+                        title={`${env === "PRD" ? id.prdPartnerGroupingAt : id.uatPartnerGroupingAt || ""}`}
                       >
                         <span className="">
                           {GroupingButton({
@@ -857,7 +858,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                         className="text-center"
                         data-bs-toggle="tooltip"
                         data-bs-placement="top"
-                        title={`${id.prdPlatformGroupingAt || ""}`}
+                        title={`${env === "PRD" ? id.prdscopeCompletedAt : id.uatscopeCompletedAt || ""}`}
                       >
                         <span>
                           
@@ -902,7 +903,14 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                           
                         </span>
                       </td>
-                      <td>
+                      <td
+                      className="text-center"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      key={id?.productId}
+                      id={id?.id}
+                      title={`${env === "PRD" ? id?.prdNotificationSkippedAt : id?.uatNotificationSkippedAt || ""}`}
+                      >
                         <span>
                           {NotifyButton({
                             productName: id.productName,
@@ -934,7 +942,13 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                         </span>
                       </td>
                       {env === "UAT" && (
-                        <td className="text-center">
+                        <td className="text-center"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        key={id?.productId}
+                        id={id?.id}
+                        title={`${id.uatNotificationSkippedAt || ""}`}
+                        >
                           {UATButton({
                             label: "Done",
                             varient: "danger",
