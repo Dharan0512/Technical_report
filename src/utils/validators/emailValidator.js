@@ -33,7 +33,8 @@ export const useEmailValidator = (email) => {
 
   useEffect(() => {
   // Case-insensitive regex to match emails like john@cma-cgm.com, john@usa.cma-cgm.com, etc.
-  const regex = /^[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9.-]+\.)?cma-cgm\.com$/i;
+  // const regex = /^[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9.-]+\.)?cma-cgm\.com$/i;
+  const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
   setIsValid(regex.test(email));
 }, [email]);

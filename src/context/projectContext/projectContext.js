@@ -347,7 +347,7 @@ const ProjectProvider = ({children})=>{
     
   */
  
-  const projectListFilterOptionOld = async (query={}) => {
+  const projectListFilterOption = async (query={}) => {
     dispatch({ type: GET_PROJECTLIST_OPTION_BEGIN });
 
     try {
@@ -484,7 +484,7 @@ const ProjectProvider = ({children})=>{
     }
   };
 
-const projectListFilterOption = async (query = {}) => {
+const projectListFilterOptionNew = async (query = {}) => {
   dispatch({ type: GET_PROJECTLIST_OPTION_BEGIN });
 
   try {
