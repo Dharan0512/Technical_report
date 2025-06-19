@@ -15,16 +15,4 @@ runSonar: false
 runJavadoc: false
 
 provisionFor: 
-- master
-- development
-- release
-- test-1
-- develop
-- deploy-test-react
-- niya-v2-uat-release
-- release_prod_1.0.0
-- release_prod_1.0.1
-- customer_onboarding_1.0.4
-- enhancement_release_1.1.0
-- project_development_1.0.0
 - release_1.2.0
