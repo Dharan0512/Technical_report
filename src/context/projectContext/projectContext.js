@@ -472,6 +472,11 @@ const ProjectProvider = ({children})=>{
         },
       });
       
+    setTimeout(()=>{
+      // for loader off
+      dispatch({ type: GET_PROJECTLIST_OPTION_SUCCESS });
+    },[1000])
+      
     } catch (error) {
       if(!error.response){
         dispatch({type: ERR_NETWORK_SHOW})
