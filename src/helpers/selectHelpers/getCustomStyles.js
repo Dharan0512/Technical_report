@@ -30,6 +30,7 @@ export const getListFilterCustomStyles = {
     zIndex: 10,
     whiteSpace: 'nowrap',
     textAlign: "left",
+    fontSize: "11px"
   }),
   menuList: (provided) => ({
     ...provided,
@@ -45,7 +46,7 @@ export const getListFilterCustomStyles = {
   }),
   placeholder: (provided) => ({
     ...provided,
-    fontSize: "12px",
+    fontSize: "11px",
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -60,6 +61,7 @@ export const getListFilterCustomStyles = {
     color: state.isSelected ? "#04246a" : provided.color,
     fontWeight: state.isSelected ? "600" : "normal",
     padding: "8px 12px",
+    fontSize: "11px",
     cursor: "pointer",
     '&:hover': {
       backgroundColor: '#f0f8ff',
@@ -100,6 +102,7 @@ control: (provided, state) => ({
   minHeight: "30px",
   height: "32px",
   maxHeight: "32px",
+  fontSize: "11px",
   borderColor: state.isFocused ? "#90b5e2" : provided.borderColor,
   boxShadow: state.isFocused
     ? "0 0 0 0.25rem rgba(32, 107, 196, 0.25)"
@@ -114,6 +117,7 @@ valueContainer: (provided) => ({
   minHeight: "32px",
   maxHeight: "32px",
   display: "flex",
+  fontSize: "11px",
   alignItems: "center",
   flex: 1,
   overflow: "hidden",

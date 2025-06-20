@@ -293,6 +293,9 @@ const ContentBox = styled.div`
 const DropdownContainer = styled.div`
   position: relative;
   cursor: pointer;
+  min-width: 100px;
+  max-width: 100%;
+  width: fit-content;
 `;
 
 const StyledDropdownTitle = styled.h3`

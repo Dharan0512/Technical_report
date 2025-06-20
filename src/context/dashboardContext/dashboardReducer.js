@@ -273,8 +273,6 @@ import {
         };
       }
 
-
-
       if (action.type === DISPLAY_TOBESTARTED_BEGIN){
         return {
             ...state,

@@ -38,7 +38,8 @@ const Description = ({ dt, dd, status, flag, testId,carrier=null,tags,isHover=fa
   return (
     <CustomRow className="mb-2" data-testid={testId}>
       <CustomCol xs={4} md={5} lg={5} xl={5} xxl={5} className="lh-2">
-        <span style={{ fontWeight: "600", userSelect: "none",fontSize:"11px" }}>{dt}:</span>
+        {/* <span style={{ fontWeight: "600", userSelect: "none",fontSize:"11px" }}>{dt}:</span> */}
+        <dt>{dt}:</dt>
       </CustomCol>
       <CustomCol xs={8} md={5} lg={7} xl={7} xxl={7} className="lh-2">
         {status ? (

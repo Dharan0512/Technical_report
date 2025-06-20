@@ -153,9 +153,8 @@ const DashboardTitle = memo(({
             }}
          >
           {/* start */}
-                <div className="tab-container ml-2 mr-2">
+                {/* <div className="tab-container ml-2 mr-2">
             <Row className=" d-flex tabs-header justify-content-center">
-                {/* <Col className="tab-item1 pr-0" id="1" name="1" onClick={(e)=>handleTabSelect(e)} */}
                 <Col className="tab-item1 pr-0" id="1" name="1"
                   style={{paddingRight:"0px"}}
                 >
@@ -191,7 +190,7 @@ const DashboardTitle = memo(({
                   </Link>
                 </Col>
              </Row>
-          </div>
+          </div> */}
           {/* end */}
         </div>
         </Col>

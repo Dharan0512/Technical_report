@@ -283,7 +283,7 @@ export default function ProjectMilestone({
                   <div style={{ flex: "0 0 30%" }}>
                     <div
                       style={{ minWidth: "180px", maxWidth: "220px" }}
-                      className="fw-semibold text-dark text-truncate"
+                      className="fw-medium text-dark text-truncate"
                     >
                       {milestone.name}
                     </div>

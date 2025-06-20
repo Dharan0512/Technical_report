@@ -19,7 +19,7 @@ const ViewOnboardContacts = ({title}) => {
             <span className={`${index==0 ? "mt-0":"mt-1"}`}>
           <DescriptonList key={contact?.contactType?.value}>
             <dt>{`${contact?.contactType?.value}`}</dt>
-            <h4>{contact?.contactName}&nbsp;-&nbsp;{`${contact?.contactEmail}`}</h4>
+            <dd>{contact?.contactName}&nbsp;-&nbsp;{`${contact?.contactEmail}`}</dd>
           </DescriptonList>
             </span>
             ))

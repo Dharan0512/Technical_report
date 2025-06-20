@@ -174,8 +174,9 @@ import React, { useState, useRef, useEffect } from "react";
 import AsyncSelect from "react-select/async";
 import Select, { components } from "react-select";
 import { useProjectContext } from "../../../context/projectContext/projectContext";
+import { getListFilterCustomStyles, getListFilterValueContainerStyles } from "../../../helpers/selectHelpers/getCustomStyles";
 
-const ValueContainer = ({ children, ...props }) => {
+const ValueContainerOld = ({ children, ...props }) => {
   const { getValue, hasValue, selectProps } = props;
   const selectedValues = getValue();
   const count = selectedValues.length;
@@ -223,7 +224,7 @@ const ValueContainer = ({ children, ...props }) => {
 };
 
 // Updated styling with fixed issues
-const customStyles = {
+const customStylesOld = {
   container: (provided) => ({
     ...provided,
     fontSize: "11px",
@@ -391,6 +392,9 @@ valueContainer: (provided) => ({
 // }),
 
 };
+
+const ValueContainer = getListFilterValueContainerStyles;
+const customStyles = getListFilterCustomStyles;
 
 const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
   const [selectedOptions, setSelectedOptions] = useState([]);

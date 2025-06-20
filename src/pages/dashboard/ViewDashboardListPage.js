@@ -9,6 +9,8 @@ import DashboardListTable from '../../components/Dashboard/DashboardListTable'
 import { useLocation } from 'react-router-dom'
 import OopsPage from "../../utils/OopsPage.js"
 import useApiDashboardFilter from '../../CustomHooks/FilterHooks/useAPIDashboardFilter.js'
+import getFilterParamValue from '../../utils/urlSupports/getFilterParamValue.js'
+import DashboardProjectTitle from '../../components/Dashboard/DashboardProjectTitle.js'
 const ViewDashboardListPage = ({dashAPIURL}) => {
   const location = useLocation();
   const {
@@ -88,6 +90,8 @@ const ViewDashboardListPage = ({dashAPIURL}) => {
 
   const checkParams = decodeURIComponent(filterQueryString).split('&');
   // const checkParams = filterQueryString.split('&');
+
+  const getChannelValueFromParams = getFilterParamValue("Channel")
 
 
 function getMatchedTypes(transformedArray, labelToMatch, filterArray) {
@@ -282,7 +286,7 @@ const yearFilterOptionsFunction = () => {
         case "Product":
           setProductSelectOption(value);
           break;
-        case "Channel":
+        case "ChannelType":
           setChannelSelectOption(value);
           break;
         case "Segment":
@@ -323,7 +327,7 @@ const yearFilterOptionsFunction = () => {
         case "Product":
           setProductSelectOption(null);
           break;
-        case "Channel":
+        case "ChannelType":
           setChannelSelectOption(null);
           break;
         case "Segment":
@@ -340,6 +344,49 @@ const yearFilterOptionsFunction = () => {
     // Implement logic to handle selected filter option
     // For example, fetch filtered data based on the selected option
   };
+  
+ const handleURLSearchParams = async () => {
+    // const parsedURL = JSON.parse(new URLSearchParams(window.location.search).get("Module")) || null;
+    const parsedURL = decodeURIComponent(new URLSearchParams(window.location.search).get("filter")) || null;
+    const params = parsedURL ? Object.fromEntries(new URLSearchParams(parsedURL).entries()) : null;
+    if(params?.Year){
+      setYearSelectOption({value: params?.Year, label: params?.Year})
+    }
+  if(params?.Month){
+    const findMonthOption = monthFilterOptions.find((option) => option.value === params?.Month);
+    setMonthSelectOption(findMonthOption)
+  }
+  if(params?.Team){
+    const TeamSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Team",teamsFilter);
+    setTeamSelectOption(TeamSelectedFilter)
+    handleFilterChange(TeamSelectedFilter,{name:"Team",action:"select-option"})
+  }
+  if(params?.Type){
+    const TypeSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Type",typeFilter);
+    setTypeSelectOption(TypeSelectedFilter)
+    handleFilterChange(TypeSelectedFilter,{name:"Type",action:"select-option"})
+  }
+  if(params?.Product){
+    const ProductSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Product",productsFilterEDI);
+    setProductSelectOption(ProductSelectedFilter)
+    handleFilterChange(ProductSelectedFilter,{name:"Product",action:"select-option"})
+  }
+  if(params?.ChannelType){
+    const ChannelSelectedFilter = await getMatchedTypes(transformArray(checkParams),"ChannelType",channelFilter);
+    setChannelSelectOption(ChannelSelectedFilter)
+    handleFilterChange(ChannelSelectedFilter,{name:"ChannelType",action:"select-option"})
+  }
+  if(params?.Category){
+    const CategorySelectedFilter = await getMatchedTypes(transformArray(checkParams),"Category",categoryFilter);
+    setCategorySelectOption(CategorySelectedFilter)
+    handleFilterChange(CategorySelectedFilter,{name:"Category",action:"select-option"})
+  }
+  if(params?.Segment){
+    const SegmentSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Segment",segmentFilter);
+    setSegmentSelectOption(SegmentSelectedFilter)
+    handleFilterChange(SegmentSelectedFilter,{name:"Segment",action:"select-option"})
+  }
+  }
 
     const handleClearFilter = () => {
       setPeriodText(`Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
@@ -443,7 +490,9 @@ const yearFilterOptionsFunction = () => {
     setSegmentSelectOption(()=>SegmentSelectedFilter);
     setCategorySelectOption(()=>CategorySelectedFilter);
     handleDashboardQueryFiller(initalDashboardFilterQuery);
-    document.title = "EDI Dashboard List Page - Niya | CMA CGM Group"
+    // document.title = "EDI Dashboard List Page - Niya | CMA CGM Group"
+    document.title = `${!getChannelValueFromParams?"EDI":getChannelValueFromParams} Project Dashboard List - Niya | CMA CGM Group`;
+    handleURLSearchParams()
   },[])
 
 
@@ -455,11 +504,12 @@ const yearFilterOptionsFunction = () => {
   
   return (
     <>
-    <DashboardTitle
-      title={`EDI ${handleTitleText()} List Page`}
+    <DashboardProjectTitle
+      title={`${!getChannelValueFromParams?"EDI":getChannelValueFromParams} Project ${handleTitleText()} List`}
       setFilterTriggerOnce={setFilterTriggerOnce}
       handleClearFilter={handleClearFilter}
       handleDownload={null}
+      handleFilterChange={handleFilterChange}
       periodText={periodText}
       KPIBoxBackLogLoading={KPIBoxBackLogLoading}
       toBeStartedLoader={toBeStartedLoader}

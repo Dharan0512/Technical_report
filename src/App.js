@@ -479,7 +479,7 @@ const App = () => {
                   active={window.location.pathname.split("/")[2] === "dashboard" ? true : false}
                   to="/v2/dashboard"
                   >
-                  EDI Dashboard
+                  Project Dashboard
                 </NavDropdown.Item>
                   )
                 }

@@ -143,7 +143,7 @@ import {
 import dashboardReducer from "./dashboardReducer.js";
 import { ediDashboardColumnChartApi, ediDashboardKPIApi, ediDashboardLineChartApi, ediDashboardListApi, ediDashboardFilterApi, ediDashboardProjectListApi } from "../../api/ediDashboard/index.js";
 
-import serverHost from "../globalContext/appContext.js";
+import { dashboardServerHost } from "../globalContext/appContext.js";
 
 export const initialState = {
   // main usage for headers,filter columns, edited context reducer
@@ -230,7 +230,7 @@ const localhost = "http://localhost:4000";
 const localhostEnv = process.env.REACT_APP_API_URL;
 const REACT_APP_API_URL = "http://10.30.99.160:4000/api";
 // const axiosInstance = axios.create({ baseURL: localhostEnv});
-const axiosInstance = serverHost;
+const axiosInstance = dashboardServerHost;
 
 const DashboardContext = React.createContext();
 
@@ -565,7 +565,13 @@ const DashboardProvider = ({ children }) => {
       const response = await axiosInstance.get(
         ediDashboardKPIApi.getAllUATCount(), //change here from ediDashboard file
         { params: query || {}, crossdomain: true }
-      );
+      ).catch(err => {
+        if(axios.isCancel(err)){
+          console.log("Request cancelled:", err.message);
+        }else{
+          console.log("other error:", err);
+        }
+      });
       let data = response.data;
       dispatch({
         type: DISPLAY_INUAT_SUCCESS,//change here 

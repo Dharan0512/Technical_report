@@ -104,8 +104,8 @@ const DashboardFilters = ({
       {FILTERTYPE === "EDI" && (
       <Col className="Channel">
         <DashFilter
-          placeholder={"Channel"}
-          name={"Channel"}
+          placeholder={"Channel Type"}
+          name={"ChannelType"}
           filterOptions={channelFilterOptions}
           handleFilterChange={handleFilterChange}
           selectedOption={channelSelectOption}

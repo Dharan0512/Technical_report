@@ -101,6 +101,7 @@ const STATUS_CONFIG = {
     </Tooltip>
   );
 const handleLeads = (data, zindex = 0, showEllipsis = true) => {
+  if(!Array.isArray(data)) return null; 
   const renderTooltip = (char) => (
     <Tooltip id={`tooltip-${char}`} placement="bottom" overlay={char}>
       {char}

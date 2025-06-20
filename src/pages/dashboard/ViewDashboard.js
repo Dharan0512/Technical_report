@@ -45,6 +45,7 @@ import DashboardTitle from "../../components/Dashboard/DashboardTitle";
 import { Link, useLocation } from "react-router-dom";
 import OopsPage from "../../utils/OopsPage";
 import useApiDashboardFilter from "../../CustomHooks/FilterHooks/useAPIDashboardFilter";
+import DashboardProjectTitle from "../../components/Dashboard/DashboardProjectTitle";
 
 const ViewDashboardCopy = () => {
   //declarations
@@ -399,49 +400,7 @@ function convertArrayToObject(array) {
   const channelFilterOptions = channelFilter;
   const segmentFilterOptions = segmentFilter;
   const categoryFilterOptions = categoryFilter;
-
-    const handleURLSearchParams = async () => {
-    // const parsedURL = JSON.parse(new URLSearchParams(window.location.search).get("Module")) || null;
-    const parsedURL = decodeURIComponent(new URLSearchParams(window.location.search).get("filter")) || null;
-    const params = parsedURL ? Object.fromEntries(new URLSearchParams(parsedURL).entries()) : null;
-    if(params?.Year){
-      setYearSelectOption({value: params?.Year, label: params?.Year})
-    }
-  if(params?.Month){
-    const findMonthOption = monthFilterOptions.find((option) => option.value === params?.Month);
-    setMonthSelectOption(findMonthOption)
-  }
-  if(params?.Team){
-    const TeamSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Team",teamsFilter);
-    setTeamSelectOption(TeamSelectedFilter)
-    handleFilterChange(TeamSelectedFilter,{name:"Team",action:"select-option"})
-  }
-  if(params?.Type){
-    const TypeSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Type",typeFilter);
-    setTypeSelectOption(TypeSelectedFilter)
-    handleFilterChange(TypeSelectedFilter,{name:"Type",action:"select-option"})
-  }
-  if(params?.Product){
-    const ProductSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Product",productsFilterEDI);
-    setProductSelectOption(ProductSelectedFilter)
-    handleFilterChange(ProductSelectedFilter,{name:"Product",action:"select-option"})
-  }
-  if(params?.Channel){
-    const ChannelSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Channel",channelFilter);
-    setChannelSelectOption(ChannelSelectedFilter)
-    handleFilterChange(ChannelSelectedFilter,{name:"Channel",action:"select-option"})
-  }
-  if(params?.Category){
-    const CategorySelectedFilter = await getMatchedTypes(transformArray(checkParams),"Category",categoryFilter);
-    setCategorySelectOption(CategorySelectedFilter)
-    handleFilterChange(CategorySelectedFilter,{name:"Category",action:"select-option"})
-  }
-  if(params?.Segment){
-    const SegmentSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Segment",segmentFilter);
-    setSegmentSelectOption(SegmentSelectedFilter)
-    handleFilterChange(SegmentSelectedFilter,{name:"Segment",action:"select-option"})
-  }
-  }
+  
   //handle the filter changes
   const handleFilterChange = (value, action) => {
     // setSelectedOption(value);
@@ -512,7 +471,7 @@ function convertArrayToObject(array) {
         case "Product":
           setProductSelectOption(value);
           break;
-        case "Channel":
+        case "ChannelType":
           setChannelSelectOption(value);
           break;
         case "Segment":
@@ -553,7 +512,7 @@ function convertArrayToObject(array) {
         case "Product":
           setProductSelectOption(null);
           break;
-        case "Channel":
+        case "ChannelType":
           setChannelSelectOption(null);
           break;
         case "Segment":
@@ -570,6 +529,49 @@ function convertArrayToObject(array) {
     // Implement logic to handle selected filter option
     // For example, fetch filtered data based on the selected option
   };
+
+ const handleURLSearchParams = async () => {
+    // const parsedURL = JSON.parse(new URLSearchParams(window.location.search).get("Module")) || null;
+    const parsedURL = decodeURIComponent(new URLSearchParams(window.location.search).get("filter")) || null;
+    const params = parsedURL ? Object.fromEntries(new URLSearchParams(parsedURL).entries()) : null;
+    if(params?.Year){
+      setYearSelectOption({value: params?.Year, label: params?.Year})
+    }
+  if(params?.Month){
+    const findMonthOption = monthFilterOptions.find((option) => option.value === params?.Month);
+    setMonthSelectOption(findMonthOption)
+  }
+  if(params?.Team){
+    const TeamSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Team",teamsFilter);
+    setTeamSelectOption(TeamSelectedFilter)
+    handleFilterChange(TeamSelectedFilter,{name:"Team",action:"select-option"})
+  }
+  if(params?.Type){
+    const TypeSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Type",typeFilter);
+    setTypeSelectOption(TypeSelectedFilter)
+    handleFilterChange(TypeSelectedFilter,{name:"Type",action:"select-option"})
+  }
+  if(params?.Product){
+    const ProductSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Product",productsFilterEDI);
+    setProductSelectOption(ProductSelectedFilter)
+    handleFilterChange(ProductSelectedFilter,{name:"Product",action:"select-option"})
+  }
+  if(params?.ChannelType){
+    const ChannelSelectedFilter = await getMatchedTypes(transformArray(checkParams),"ChannelType",channelFilter);
+    setChannelSelectOption(ChannelSelectedFilter)
+    handleFilterChange(ChannelSelectedFilter,{name:"ChannelType",action:"select-option"})
+  }
+  if(params?.Category){
+    const CategorySelectedFilter = await getMatchedTypes(transformArray(checkParams),"Category",categoryFilter);
+    setCategorySelectOption(CategorySelectedFilter)
+    handleFilterChange(CategorySelectedFilter,{name:"Category",action:"select-option"})
+  }
+  if(params?.Segment){
+    const SegmentSelectedFilter = await getMatchedTypes(transformArray(checkParams),"Segment",segmentFilter);
+    setSegmentSelectOption(SegmentSelectedFilter)
+    handleFilterChange(SegmentSelectedFilter,{name:"Segment",action:"select-option"})
+  }
+  }
 
   const handleClearFilter = () => {
     setPeriodText(`Period from 01 ${getCurrentMonth()} ${getCurrentYear()} until ${formatDateString(
@@ -692,22 +694,22 @@ function objectToQueryString(obj) {
 
   //passing param in api?
   useEffect(() => {
-    getAllBacklogCount(params);
-    getAllToBeStartedCount(params);
-    getAllInProgressCount(params);
-    getAllCancelledCount(params);
-    getAllBlockedCount(params);
-    getAllNoUpdateCount(params);
-    getAllNewRequestCount(params );
-    getAllUpcomingDeliveriesCount(params);
-    getAllDeployedCount(params);
-    getBacklogMilestoneWise(params);
-    getBacklogProductWiseCount(params);
-    getNewProjectsMonthWise(params );
-    getDeployedProjectsMonthWise(params);
+    getAllBacklogCount({...params,channel:"EDI"});
+    getAllToBeStartedCount({...params,channel:"EDI"});
+    getAllInProgressCount({...params,channel:"EDI"});
+    getAllCancelledCount({...params,channel:"EDI"});
+    getAllBlockedCount({...params,channel:"EDI"});
+    getAllNoUpdateCount({...params,channel:"EDI"});
+    getAllNewRequestCount({...params,channel:"EDI"} );
+    getAllUpcomingDeliveriesCount({...params,channel:"EDI"});
+    getAllDeployedCount({...params,channel:"EDI"});
+    getBacklogMilestoneWise({...params,channel:"EDI"});
+    getBacklogProductWiseCount({...params,channel:"EDI"});
+    getNewProjectsMonthWise({...params,channel:"EDI"} );
+    getDeployedProjectsMonthWise({...params,channel:"EDI"});
     // getDeployedProjectsList(dashboardFilterQuery);
     // getUpcomingDeliveriesList(dashboardFilterQuery);
-    getAllInUATCount(params);
+    getAllInUATCount({...params,channel:"EDI"});
     // }, [dashboardFilterQuery]);
     document.title = "EDI Dashboard - Niya | CMA CGM Group"
   }, []);
@@ -742,11 +744,12 @@ function objectToQueryString(obj) {
   }
   return (
     <div ref={captureRef}>
-      <DashboardTitle
-      title={"EDI DASHBOARD"}
+      <DashboardProjectTitle
+      title={"PROJECT DASHBOARD"}
       setFilterTriggerOnce={setFilterTriggerOnce}
       handleClearFilter={handleClearFilter}
       handleDownload={handleDownload}
+      handleFilterChange={handleFilterChange}
       periodText={periodText}
       KPIBoxBackLogLoading={KPIBoxBackLogLoading}
       toBeStartedLoader={toBeStartedLoader}
@@ -837,10 +840,10 @@ function objectToQueryString(obj) {
               isMulti={true}
             />
           </Col>
-          <Col className="Channel">
+          <Col className="Channel Type">
             <DashFilter
-              placeholder={"Channel"}
-              name={"Channel"}
+              placeholder={"Channel Type"}
+              name={"ChannelType"}
               filterOptions={channelFilterOptions}
               handleFilterChange={handleFilterChange}
               selectedOption={channelSelectOption}
@@ -888,7 +891,7 @@ function objectToQueryString(obj) {
               to={{
                 pathname: `/v2/dashboard/newrequest/projects/show/`,
                 // search: `?filter=${objectToQueryString(dashboardFilterQuery)}`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -934,11 +937,11 @@ function objectToQueryString(obj) {
                     size={19} // Adjust icon size
                     style={{ position: "absolute", top: "3px", left: "-5px" }}
                   />
-                  <h3 style={{ marginLeft: "20px", fontSize: "13px" }}>
+                  <span style={{ marginLeft: "20px", fontWeight: 600 }}>
                     Monthly Progression - New Requests
-                  </h3>
+                  </span>
                   <LineChart
-                    apiUrl={() => getNewProjectsMonthWise(params)}
+                    apiUrl={() => getNewProjectsMonthWise({...params,Channel:"EDI"})}
                     Xaxis={newProjectsChartX}
                     Yaxis={newProjectsChartY}
                     loader={newProjectsChartLoading}
@@ -967,7 +970,7 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/deployedprojects/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1013,13 +1016,13 @@ function objectToQueryString(obj) {
                     size={19} // Adjust icon size
                     style={{ position: "absolute", top: "3px", left: "-5px" }}
                   />
-                  <h3 style={{ marginLeft: "20px", fontSize: "13px" }}>
+                  <span style={{ marginLeft: "20px", fontWeight: 600}}>
                     Monthly Progression - Deployed Projects
-                  </h3>
+                  </span>
                 </div>
                 <LineChart
                   apiUrl={() =>
-                    getDeployedProjectsMonthWise(params)
+                    getDeployedProjectsMonthWise({...params,Channel:"EDI"})
                   }
                   Xaxis={deployedChartX}
                   Yaxis={deployedChartY}
@@ -1046,7 +1049,7 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/upcomingdeliveries/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1087,7 +1090,7 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/active/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1117,7 +1120,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/tobestarted/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1145,7 +1148,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/inprogress/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1173,7 +1176,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/blocked/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1211,7 +1214,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/inuat/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1251,7 +1254,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/cancelled/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1290,7 +1293,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/noupdate/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString(dashboardFilterQuery))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1333,7 +1336,7 @@ function objectToQueryString(obj) {
               </div>
 
               <ColumnChart
-                apiUrl={() => getBacklogProductWiseCount(params)}
+                apiUrl={() => getBacklogProductWiseCount({...params,Channel:"EDI"})}
                 Xaxis={byProductChartX}
                 Yaxis={byProductChartY}
                 fileName={`BacklogProjectsbyProducts_${getTodayDate}`}
@@ -1360,7 +1363,7 @@ function objectToQueryString(obj) {
                 </h3>
               </div>
               <ColumnChart
-                apiUrl={() => getBacklogMilestoneWise(params)}
+                apiUrl={() => getBacklogMilestoneWise({...params,Channel:"EDI"})}
                 Xaxis={byMilestoneChartX}
                 Yaxis={byMilestoneChartY}
                 fileName={`BacklogProjectsbyMilestones_${getTodayDate}`}

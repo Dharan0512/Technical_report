@@ -436,7 +436,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
 
 
   const handleRefreshScopeAPI = async (env,index) => {
-    const filteredProducts = onboardingProductsList.filter((item) => {
+    const filteredProducts = onboardingProductsList?.filter((item) => {
       const isPRDValid =
         env === "PRD" &&
         item.isScopeRequired === "Y" &&
@@ -811,7 +811,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                               loadingMessageSetupRows[index] === "Done" ||
                               env === "PRD"
                                 ? id.prdMessageSetupAt
-                                : id.uatMessageSetupAt,
+                                : id.uatMessageSetupAt || "",
                           })}
                         </span>
                       </td>

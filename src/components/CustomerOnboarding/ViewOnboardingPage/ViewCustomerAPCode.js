@@ -201,7 +201,7 @@ const ViewCustomerAPCode = () => {
 
         <div className="row">
           <div className="col-md-6">
-            <h5>Contact Details</h5>
+            <dd>Contact Details</dd>
             <table className="table table-borderless">
               <tbody>
                 {/* <DescriptionList> */}
@@ -441,18 +441,8 @@ const ViewCustomerAPCode = () => {
 
 // inital api page load 
   useEffect(() => {
-    // console.log("AP Code",applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== id);
-    // console.log("UAT AP Code",applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== id);
-    // if (applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== id) {
-    // }
-    // if (applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== id) {
-    // }
-    // if(!cockpitClientDetails?.prdClientId){
-    // getAPCodeDetails(id, "PRD");
-    // getAPCodeDetails(id, "UAT");
     getCockpitClientDetails(id, "PRD");
     getCockpitClientDetails(id, "UAT");
-    // }
   }, []);
 
   useEffect(() => {
@@ -551,7 +541,7 @@ const ViewCustomerAPCode = () => {
             </div>
             <div className="row">
               <div className="col-md-6">
-                <h4>Contact Details</h4>
+                <dt>Contact Details</dt>
                 <DescriptonList>
                   {cockpitClientDetailsPRD?.clientDetails?.contacts?.map((item, index) => (
                     <div key={index}>
@@ -657,7 +647,7 @@ const ViewCustomerAPCode = () => {
             </div>
             <div className="row">
               <div className="col-md-10">
-                <h4>Contact Details</h4>
+                <dt>Contact Details</dt>
                 <DescriptonList>
                   {cockpitClientDetailsUAT?.clientDetails?.contacts?.map((item, index) => (
                     <div key={item?.role}>

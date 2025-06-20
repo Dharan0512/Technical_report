@@ -59,11 +59,11 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor
           <CustomCard style={{minHeight : minHeight ? "200px" : "",background: bgColor ? bgColor : "white"}} className={className}>
           <div style={{ textAlign: "center" }} className={minHeight ? "mt-5" : "mt-1"}>
             <div style={{ padding: "10px" }}>
-              <div style={{ alignContent: "middle", fontSize: "13px" }}>
+              <div style={{ alignContent: "middle"}}>
                 {minHeight ?
-                <h5 style={{fontSize: "13px"}}>{icon}{heading}</h5>
+                <small style={{fontWeight: "600"}}>{icon}{heading}</small>
                 :
-                <h6 style={{fontSize: "13px"}}>{icon}{heading}</h6>
+                <small style={{fontWeight: "600"}}>{icon}{heading}</small>
                 }
               </div>
               <div className="d-flex justify-content-center mt-3">
