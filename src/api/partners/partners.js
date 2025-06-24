@@ -5,6 +5,9 @@ export const partnersApi = {
     createNewPartnerAPI: ()=>{
         return `/api/partners/new`
     },
+    createNewPartnerManualAPI: ()=>{
+        return `/api/partners/manual/new`
+    },
     getParterSuggestionCreateFormAPI: ()=>{
         return `/api/partners/new`
     }

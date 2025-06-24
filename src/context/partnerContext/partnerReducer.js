@@ -29,7 +29,10 @@ import {
   HANDLE_ALERT,
   ERR_NETWORK_CLEAR,
   ERR_NETWORK_SHOW,
-  ERR_NETWORK
+  ERR_NETWORK,
+      CREATE_NEW_PARTNER_MANUAL_BEGIN,
+    CREATE_NEW_PARTNER_MANUAL_SUCCESS,
+    CREATE_NEW_PARTNER_MANUAL_ERROR,
 } from "./partnerAction";
 const partnerReducer = (state, action) => {
 
@@ -250,24 +253,49 @@ const partnerReducer = (state, action) => {
     }
   }
 
-    if(ERR_NETWORK){
+    if(action.type === ERR_NETWORK){
       return{
         ...state,
         triggerPageNotFound: true 
      }
     }
-  if(ERR_NETWORK_SHOW){
+  if(action.type === ERR_NETWORK_SHOW){
       return{
         ...state,
         triggerPageNotFound: true 
       }
  }
-  if(ERR_NETWORK_CLEAR){
-      return{
+  if( action.type === ERR_NETWORK_CLEAR){
+      return{ 
         ...state,
         triggerPageNotFound: false 
       }
  }
+  
+if(action.type === CREATE_NEW_PARTNER_MANUAL_BEGIN){
+  return{
+    ...state,
+     isPartnerCreationLoading:true,
+  }
+}
+  if(action.type === CREATE_NEW_PARTNER_MANUAL_SUCCESS){
+    return{
+      ...state,
+      isPartnerCreationLoading:false,
+      setColor: "green",
+      showAlert: true,
+      alertMsg: "Partner Successfully Created",
+    }
+  }
+  if(action.type === CREATE_NEW_PARTNER_MANUAL_ERROR){
+    return{
+      ...state,
+      isPartnerCreationLoading:false,
+      setColor: "red",
+      showAlert: true,
+      alertMsg: action.payload.errorMsg[0],
+    }
+  }
 };
 
 export default partnerReducer;

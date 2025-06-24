@@ -1112,6 +1112,10 @@ h3.title {
   cursor: pointer;
 }
 
+.cursor-pointer {
+  cursor: pointer;
+}
+
 .quillEditNone {
   display: none;
 }
@@ -1695,4 +1699,121 @@ h3.title {
 .custom-scrollbar:focus {
   outline: 2px solid var(--theme-blue-link);
   outline-offset: 2px;
+}
+
+/* .custom-radio input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #fff;
+  border: 2px solid var(--theme-blue); /* border color when unselected 
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  position: relative;
+  cursor: pointer;
+}
+
+.custom-radio input[type="radio"]:checked::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  background-color: var(--theme-blue); /* fill color when selected 
+  border-radius: 50%;
+}
+
+.custom-radio{
+  font-size: calc(var(--tblr-body-font-size) + 0.1rem);
+} */
+
+/* .custom-radio input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #fff;
+  border: 2px solid var(--theme-blue);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.custom-radio input[type="radio"]:hover {
+  border-color: #0056b3; /* Darker blue on hover
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25); 
+}
+
+.custom-radio input[type="radio"]:focus {
+  border-color: var(--theme-blue);
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.4); /* Focus ring 
+}
+
+.custom-radio input[type="radio"]:checked::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  background-color: var(--theme-blue);
+  border-radius: 50%;
+}
+
+.custom-radio {
+  font-size: calc(var(--tblr-body-font-size) + 0.1rem);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+} */
+
+/* ---/* Make the radio button larger and styled */
+.custom-radio input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #fff;
+  border: 2px solid var(--theme-blue);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+  vertical-align: middle;
+}
+
+/* Selected dot inside */
+.custom-radio input[type="radio"]:checked::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  background-color: var(--theme-blue);
+  border-radius: 50%;
+}
+
+/* Hover effect */
+.custom-radio input[type="radio"]:hover {
+  border-color: #0056b3;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+}
+
+/* Focus ring */
+.custom-radio input[type="radio"]:focus {
+  border-color: var(--theme-blue);
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.4);
+}
+
+/* Label styling */
+.custom-radio label {
+  font-size: calc(var(--tblr-body-font-size) + 0.1rem);
+  cursor: pointer;
+  margin-left: 8px;
+  vertical-align: middle;
 }

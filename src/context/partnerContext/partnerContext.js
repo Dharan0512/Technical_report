@@ -20,6 +20,9 @@ import {
     CREATE_NEW_PARTNER_BEGIN,
     CREATE_NEW_PARTNER_SUCCESS,
     CREATE_NEW_PARTNER_ERROR,
+    CREATE_NEW_PARTNER_MANUAL_BEGIN,
+    CREATE_NEW_PARTNER_MANUAL_SUCCESS,
+    CREATE_NEW_PARTNER_MANUAL_ERROR,
     GET_PARTNER_FILTER_OPTIONS_BEGIN,
     GET_PARTNER_FILTER_OPTIONS_ERROR,
     GET_PARTNER_FILTER_OPTIONS_SUCCESS,
@@ -331,6 +334,48 @@ const PartnerProvider = ({ children }) => {
   }
 }
 }
+
+const createNewPartnerManual = async(body)=>{
+    dispatch({
+      type: CREATE_NEW_PARTNER_MANUAL_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.post(
+        partnersApi.createNewPartnerManualAPI(),
+        body 
+      );
+      let data = response.data;
+     if(response.status){
+       dispatch({
+         type: CREATE_NEW_PARTNER_MANUAL_SUCCESS,
+         payload:{
+           ...state,
+           data
+          }
+        })
+        setTimeout(()=>{
+          handleShowAlert()
+        },2000)
+      }
+  }catch(error){
+          if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+    const errorMsg = error.response.data;
+    dispatch({
+      type: CREATE_NEW_PARTNER_MANUAL_ERROR,
+      payload: {
+        ...state,
+        errorMsg,
+      },
+    });
+    setTimeout(()=>{
+      handleShowAlert()
+    },2000)
+  }
+}
+}
   const getParterSuggestionCreateForm = async(query={})=>{
       dispatch({
       type: GET_PARTNER_FILTER_OPTIONS_BEGIN,
@@ -387,6 +432,7 @@ const contextValue = useMemo(
         handlePartnersChange,
         getSegmentFilterList,
         createNewPartner,
+        createNewPartnerManual,
         getParterSuggestionCreateForm,
         clearPartnerList,
 
@@ -400,6 +446,7 @@ const contextValue = useMemo(
         handlePartnersChange,
         getSegmentFilterList,
         createNewPartner,
+        createNewPartnerManual,
         getParterSuggestionCreateForm,
         clearPartnerList,
 

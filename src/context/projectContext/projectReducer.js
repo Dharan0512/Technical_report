@@ -1113,6 +1113,7 @@ if(action.type === PROJECT_PRODUCTS_CANCEL_SUCCESS){
   return{
     ...state,
       alertMsg: "Project Cancelled",
+      setColor: "green", //used to close the modal
       showAlert: true,
     isProjectBlockLoading: false,
   }

@@ -143,7 +143,7 @@ const {id} = useParams()
         // md={12}
         >
           {/* Timeline */}
-              <ProjectTimeline dates={dates}/> 
+              <ProjectTimeline dates={dates} isProjectModule={true}/> 
           {/* Highlights & Attention points row*/}
         </CustomCard>
       <CustomRow>

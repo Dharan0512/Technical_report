@@ -4,7 +4,7 @@ import { Container } from 'react-bootstrap';
 import CustomRow from '../../Common/BootStrap/Row';
 import CustomCol from '../../Common/BootStrap/Col';
 
-export default function ProjectTimeline({ dates }) {
+export default function ProjectTimeline({ dates,isOnboardingModule=false,isProjectModule=false }) {
    const transformApiDataToTimelineFormats = (apiDates) => {
   return [
     { label: 'REQUESTED', value: apiDates?.requestedDate || "-", status: 'past' },
@@ -15,21 +15,31 @@ export default function ProjectTimeline({ dates }) {
     { label: 'ACT. END', value: apiDates?.actualEndDate || "-", status: determineStatus(apiDates, 'actEnd') }
   ];
 };   
-const labelMap = {
+const labelMap = isProjectModule ?{
   requestedDate: "REQUESTED",
   validatedDate: "VALIDATED",
   estimatedStartDate: "EST. START",
   actualStartDate: "ACT. START",
   estimatedEndDate: "EST. END",
   actualEndDate: "ACT. END"
+} : {
+  requestedDate: "REQUESTED",
+  validatedDate: "VALIDATED",
+  actualStartDate: "ACT. START",
+  actualEndDate: "ACT. END",
 };
 
-const keyToStatusType = {
+const keyToStatusType = isProjectModule ?{
   requestedDate: "requested",
   validatedDate: "validated",
   estimatedStartDate: "estStart",
   actualStartDate: "actStart",
   estimatedEndDate: "estEnd",
+  actualEndDate: "actEnd"
+} : {
+  requestedDate: "requested",
+  validatedDate: "validated",
+  actualStartDate: "actStart",
   actualEndDate: "actEnd"
 };
 const keyToColor = {

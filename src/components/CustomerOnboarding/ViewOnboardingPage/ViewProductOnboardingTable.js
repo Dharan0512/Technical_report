@@ -858,7 +858,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                         className="text-center"
                         data-bs-toggle="tooltip"
                         data-bs-placement="top"
-                        title={`${env === "PRD" ? id.prdscopeCompletedAt : id.uatscopeCompletedAt || ""}`}
+                        title={`${env === "PRD" ? !id.prdscopeCompletedAt ?
+                          id?.prdscopeRequestAt : id?.prdscopeCompletedAt  : !id.uatscopeCompletedAt ? id?.uatscopeRequestAt : id?.uatscopeCompletedAt  }`}
                       >
                         <span>
                           

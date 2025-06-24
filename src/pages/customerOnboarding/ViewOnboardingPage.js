@@ -9,6 +9,8 @@ import ViewOnboardThirdPartyDetails from '../../components/CustomerOnboarding/Vi
 import TimelineProgress from '../../components/Common/TimelineProgress';
 import ViewOnboardEcommerceRO from '../../components/CustomerOnboarding/ViewOnboardingPage/ViewOnboardEcommerceRO';
 import ViewOnboardContacts from '../../components/CustomerOnboarding/ViewOnboardingPage/ViewOnboardContacts';
+import ProjectTimeline from '../../components/Projects/InformationCard/ProjectsTimeline';
+import CustomCard from '../../components/Common/BootStrap/Card';
 
 const ViewOnboardingPage = ({ids}) => {
 
@@ -44,9 +46,9 @@ const ViewOnboardingPage = ({ids}) => {
         <Comments isOnBoardingComponent={true} isProjectModuleComponent={false}/>
       </div>
     </div>
-    <div>
+    {/* <div>
       <TimelineProgress steps={dates} loader={isOnboardingDataLoading}/>
-    </div>
+    </div> */}
     <div>
      <div className='customer-onboarding-grid-container'>
         <div className='cust-onboard-grid-1' style={{display:"inline-grid"}}>
@@ -56,6 +58,9 @@ const ViewOnboardingPage = ({ids}) => {
           <ViewOnboardEcommerceRO title={"ECOMMERCE RO"}/>
         </div>
         <div className="cust-onboard-grid-2" style={{display: "inline-grid"}}>
+          <CustomCard>
+            <ProjectTimeline dates={dates} isOnboardingModule={true}/>
+          </CustomCard>
           <ViewCustomerAPCode />
         </div>
       </div>

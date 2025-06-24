@@ -24,7 +24,7 @@ const PartnerInputFilter = ({
             placeholder={placeholder}
             name={name}
             minLength={minLength}
-            style={{minHeight:"45px"}}
+            style={{minHeight:"45px",fontSize:"12px"}}
             isInvalid={!isValid}
             defaultValue={selectedOption ? selectedOption : ""}
             disabled={isDisabled}
@@ -43,7 +43,7 @@ const PartnerInputFilter = ({
 const InputWrapper = styled.div`
   .form-inputbox::placeholder {
     font-weight: 400;
-    font-size: "15px";
+    font-size: "11px";
     color: rgb(128, 128, 128);
 
 }
