@@ -62,11 +62,10 @@ const FilterButton = ({type}) => {
 
     const handleApiTrigger = ()=>{
         if(type === "EDI"){
-            const filterQuery = objectToQueryString(dashboardFilterQuery);
+            const filterQuery = objectToQueryString({Channel:"EDI",...dashboardFilterQuery});
 
             const searchParams = new URLSearchParams(location.search);
             searchParams.set('filter', filterQuery);  // Updates or adds the filter
-
             navigate({
                 pathname: location.pathname,
                 search: searchParams.toString(),  // This now correctly handles the filter parameter

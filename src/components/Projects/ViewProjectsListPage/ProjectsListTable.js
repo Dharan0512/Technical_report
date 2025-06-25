@@ -1016,10 +1016,8 @@ const getTeamSelectedOptions =
     }
 
     if(currentSortColumn && currentSortDirection){
-      console.log("projectListColumnQuery with sort",projectListColumnQuery);
       getProjectListDetailsWithQuery({sort:currentSortColumn,sortBy:currentSortDirection,...projectListColumnQuery});
     }else{
-      console.log("projectListColumnQuery without sort",projectListColumnQuery);
       getProjectListDetailsWithQuery(projectListColumnQuery);
     }
     // update when query modified

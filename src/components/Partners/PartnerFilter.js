@@ -46,7 +46,7 @@ const PartnerFilter = ({
     }),
     placeholder: (provided) => ({
     ...provided,
-    fontSize: "15px",
+    fontSize: "11px",
     fontWeight: 200,
   }),
       control: (provided) => ({

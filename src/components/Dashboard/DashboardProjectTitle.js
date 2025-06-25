@@ -12,6 +12,7 @@ import axios from "axios";
 import { saveAs } from "file-saver";
 import { toast } from "react-toastify";
 import { useDashboardContext } from "../../context/dashboardContext/dashboardContext";
+import { objectToQueryString } from "../../utils/urlSupports";
 
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
@@ -64,9 +65,17 @@ const DashboardProjectTitle = memo(
     } = useDashboardContext();
     const location = useLocation();
     const navigate = useNavigate();
+    const searchParams = new URLSearchParams(location.search);
+      const filterString = searchParams.get("filter");
+
+  function getQueryValue(queryString,key){
+    const params = new URLSearchParams(queryString);
+    return params.get(key)
+  }
+  const queryChannelValue = getQueryValue(filterString, "Channel") || "EDI";
     const [isLoader, setIsLoader] = useState(false);
-    const [isEDIProjectActive, setIsEDIProjectActive] = useState(true);
-    const [isAPIProjectActive, setIsAPIProjectActive] = useState(false);
+    const [isEDIProjectActive, setIsEDIProjectActive] = useState(queryChannelValue === "EDI");
+    const [isAPIProjectActive, setIsAPIProjectActive] = useState(queryChannelValue === "API");
 
     const handleBack = () => {
       navigate(-1);
@@ -209,6 +218,12 @@ const DashboardProjectTitle = memo(
         { value: "EDI", label: "EDI" },
         { action: "select-option", name: "Channel" }
       );
+      //set channel as EDI in url for api calls
+      const filterQuery = objectToQueryString({...dashboardFilterQuery,Channel:"EDI"});
+      const searchParams = new URLSearchParams(location.search);
+      searchParams.set('filter',filterQuery);
+      const newUrl = `${location.pathname}?${searchParams.toString()}`;
+      navigate(newUrl, { replace: true });
     };
     const handleAPIProjectChannel = (e) => {
       e.stopPropagation();
@@ -220,6 +235,11 @@ const DashboardProjectTitle = memo(
         { value: "API", label: "API" },
         { action: "select-option", name: "Channel" }
       );
+      const filterQuery = objectToQueryString({...dashboardFilterQuery,Channel:"API"});
+      const searchParams = new URLSearchParams(location.search);
+      searchParams.set('filter',filterQuery);
+      const newUrl = `${location.pathname}?${searchParams.toString()}`;
+      navigate(newUrl, { replace: true });
     };
 
     return (

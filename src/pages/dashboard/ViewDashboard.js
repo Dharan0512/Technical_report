@@ -400,10 +400,11 @@ function convertArrayToObject(array) {
   const channelFilterOptions = channelFilter;
   const segmentFilterOptions = segmentFilter;
   const categoryFilterOptions = categoryFilter;
-  
+  const queryChannelValue = getQueryValue(filterString, "Channel") || "EDI";
   //handle the filter changes
   const handleFilterChange = (value, action) => {
     // setSelectedOption(value);
+    handleDashboardChange({value:queryChannelValue,label:queryChannelValue},{action:"select-option",name:"Channel"});
     handleDashboardChange(value, action);
     if (action.action === "select-option" || action.action === "remove-value") {
       switch (action.name) {
@@ -694,22 +695,22 @@ function objectToQueryString(obj) {
 
   //passing param in api?
   useEffect(() => {
-    getAllBacklogCount({...params,channel:"EDI"});
-    getAllToBeStartedCount({...params,channel:"EDI"});
-    getAllInProgressCount({...params,channel:"EDI"});
-    getAllCancelledCount({...params,channel:"EDI"});
-    getAllBlockedCount({...params,channel:"EDI"});
-    getAllNoUpdateCount({...params,channel:"EDI"});
-    getAllNewRequestCount({...params,channel:"EDI"} );
-    getAllUpcomingDeliveriesCount({...params,channel:"EDI"});
-    getAllDeployedCount({...params,channel:"EDI"});
-    getBacklogMilestoneWise({...params,channel:"EDI"});
-    getBacklogProductWiseCount({...params,channel:"EDI"});
-    getNewProjectsMonthWise({...params,channel:"EDI"} );
-    getDeployedProjectsMonthWise({...params,channel:"EDI"});
+    getAllBacklogCount({...params,Channel:queryChannelValue});
+    getAllToBeStartedCount({...params,Channel:queryChannelValue});
+    getAllInProgressCount({...params,Channel:queryChannelValue});
+    getAllCancelledCount({...params,Channel:queryChannelValue});
+    getAllBlockedCount({...params,Channel:queryChannelValue});
+    getAllNoUpdateCount({...params,Channel:queryChannelValue});
+    getAllNewRequestCount({...params,Channel:queryChannelValue} );
+    getAllUpcomingDeliveriesCount({...params,Channel:queryChannelValue});
+    getAllDeployedCount({...params,Channel:queryChannelValue});
+    getBacklogMilestoneWise({...params,Channel:queryChannelValue});
+    getBacklogProductWiseCount({...params,Channel:queryChannelValue});
+    getNewProjectsMonthWise({...params,Channel:queryChannelValue} );
+    getDeployedProjectsMonthWise({...params,Channel:queryChannelValue});
     // getDeployedProjectsList(dashboardFilterQuery);
     // getUpcomingDeliveriesList(dashboardFilterQuery);
-    getAllInUATCount({...params,channel:"EDI"});
+    getAllInUATCount({...params,Channel:queryChannelValue});
     // }, [dashboardFilterQuery]);
     document.title = "EDI Dashboard - Niya | CMA CGM Group"
   }, []);
@@ -891,7 +892,7 @@ function objectToQueryString(obj) {
               to={{
                 pathname: `/v2/dashboard/newrequest/projects/show/`,
                 // search: `?filter=${objectToQueryString(dashboardFilterQuery)}`,
-                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:queryChannelValue,...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -941,7 +942,7 @@ function objectToQueryString(obj) {
                     Monthly Progression - New Requests
                   </span>
                   <LineChart
-                    apiUrl={() => getNewProjectsMonthWise({...params,Channel:"EDI"})}
+                    apiUrl={() => getNewProjectsMonthWise({...params,Channel:queryChannelValue})}
                     Xaxis={newProjectsChartX}
                     Yaxis={newProjectsChartY}
                     loader={newProjectsChartLoading}
@@ -970,7 +971,7 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/deployedprojects/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:queryChannelValue,...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1022,7 +1023,7 @@ function objectToQueryString(obj) {
                 </div>
                 <LineChart
                   apiUrl={() =>
-                    getDeployedProjectsMonthWise({...params,Channel:"EDI"})
+                    getDeployedProjectsMonthWise({...params,Channel:queryChannelValue})
                   }
                   Xaxis={deployedChartX}
                   Yaxis={deployedChartY}
@@ -1049,7 +1050,7 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/upcomingdeliveries/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:queryChannelValue,...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1090,7 +1091,7 @@ function objectToQueryString(obj) {
             <Link
               to={{
                 pathname: `/v2/dashboard/active/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:queryChannelValue,...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1120,7 +1121,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/tobestarted/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:queryChannelValue,...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1148,7 +1149,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/inprogress/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:queryChannelValue,...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1176,7 +1177,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/blocked/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:queryChannelValue,...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1214,7 +1215,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/inuat/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:queryChannelValue,...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1254,7 +1255,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/cancelled/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:queryChannelValue,...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1293,7 +1294,7 @@ function objectToQueryString(obj) {
           <Link
               to={{
                 pathname: `/v2/dashboard/noupdate/projects/show/`,
-                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:"EDI",...dashboardFilterQuery}))}`,
+                search: `?filter=${encodeURIComponent(objectToQueryString({Channel:queryChannelValue,...dashboardFilterQuery}))}`,
               }}
               target="_top"
             >
@@ -1336,7 +1337,7 @@ function objectToQueryString(obj) {
               </div>
 
               <ColumnChart
-                apiUrl={() => getBacklogProductWiseCount({...params,Channel:"EDI"})}
+                apiUrl={() => getBacklogProductWiseCount({...params,Channel:queryChannelValue})}
                 Xaxis={byProductChartX}
                 Yaxis={byProductChartY}
                 fileName={`BacklogProjectsbyProducts_${getTodayDate}`}
@@ -1363,7 +1364,7 @@ function objectToQueryString(obj) {
                 </h3>
               </div>
               <ColumnChart
-                apiUrl={() => getBacklogMilestoneWise({...params,Channel:"EDI"})}
+                apiUrl={() => getBacklogMilestoneWise({...params,Channel:queryChannelValue})}
                 Xaxis={byMilestoneChartX}
                 Yaxis={byMilestoneChartY}
                 fileName={`BacklogProjectsbyMilestones_${getTodayDate}`}
