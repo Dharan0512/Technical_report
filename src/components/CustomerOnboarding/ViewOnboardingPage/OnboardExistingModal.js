@@ -471,7 +471,7 @@ useEffect(()=>{
               <i>Partner codes will be added to below choosed messages</i>
               <div className="d-flex justify-content-between mt-6">
               <div>
-                <h5>Message</h5>
+                <strong>Message</strong>
               </div>
               <CheckboxWrapper>
 
@@ -509,7 +509,7 @@ useEffect(()=>{
               </div>
                <div className="mt-3">
               <div className="mt-2">
-                <h5>Partner Code</h5>
+                <strong>Partner Code</strong>
               </div>
               <div>
                 <GroupingTextarea
