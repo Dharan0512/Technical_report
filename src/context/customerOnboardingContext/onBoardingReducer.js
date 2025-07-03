@@ -722,16 +722,19 @@ const onBoardingReducer = (state, action) => {
     return{
       ...state,
       isRequestedProductsLoading: true,
+      onboardingProductsList: [],
       loadingMessageSetupRows: [],
       loadingScopeSetupRows:[],
-      onboardingProductsList: [],
     }
   }
 
   if(action.type === GET_REQUESTED_PRODUCTS_DATA_SUCCESS){
+    const requestId = Number(action.payload?.id) || 0;
+    const matchedProduct = action.payload?.data?.filter((product) => product.requestId === requestId) || [];
     return{
       ...state,
-      onboardingProductsList: action.payload.data,
+      // onboardingProductsList: action.payload.data,
+      onboardingProductsList: matchedProduct,
       isRequestedProductsLoading: false,
     }
   }
@@ -739,8 +742,8 @@ const onBoardingReducer = (state, action) => {
   if(action.type === GET_REQUESTED_PRODUCTS_DATA_ERROR){
     return{
       ...state,
-      isRequestedProductsLoading: false,
       onboardingProductsList: [],
+      isRequestedProductsLoading: false,
       showApCodeAlert: true,
       alertMsg: action.payload.errorMsg,
       setColor: "red"
@@ -1210,8 +1213,8 @@ const onBoardingReducer = (state, action) => {
   if(action.type === GET_ONBOARD_AUDIT_LOGS_SUCCESS){
     return{
       ...state,
+      onboardingAuditLogsList: action.payload?.auditData || [],
       isLogLoading: false,
-      onboardingAuditLogsList: action.payload.auditData
     }
   }
   if(action.type === GET_ONBOARD_AUDIT_LOGS_ERROR){
@@ -1417,7 +1420,7 @@ const onBoardingReducer = (state, action) => {
           ...state.loadingScopeSetupRows,
           [action.payload.scopeRowId]: action.payload.scopeCompleted? "Done":false, // Mark the row as loading
       },
-      onboardingProductsList: action?.payload?.updatedProductsList,
+      // onboardingProductsList: action?.payload?.updatedProductsList,
     }
   }
   if(action.type === GET_REFRESH_PRODUCTS_SCOPE_ERROR){

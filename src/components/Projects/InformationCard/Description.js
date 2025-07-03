@@ -87,7 +87,7 @@ const Description = ({ dt, dd, status, flag, testId,carrier=null,tags,isHover=fa
                   </span>
         ) : link ? (
           <span>
-            <a href={`https://${currentDomain}/b2b-onboarding`} className="link-opacity-100">{link}</a>
+            <a href={`https://${currentDomain}/v2/b2b-onboarding/show/${link}`} className="link-opacity-100">{link}</a>
           </span>
         ) : (
           <span style={{ fontWeight: "300" }}>

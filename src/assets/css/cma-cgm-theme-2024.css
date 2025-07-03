@@ -1792,8 +1792,8 @@ h3.title {
 .custom-radio input[type="radio"]:checked::before {
   content: "";
   position: absolute;
-  top: 4px;
-  left: 4px;
+  top: 21%;
+  left: 22%;
   width: 10px;
   height: 10px;
   background-color: var(--theme-blue);

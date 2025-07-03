@@ -1083,6 +1083,9 @@ const EnrichmentProvider = ({ children }) => {
 
   // get AP code
   const displayAPDetails = async (apcode) => {
+    if(!apcode){
+      return;
+    }
     try {
       dispatch({
         type: DISPLAY_AP_CODE_BEGIN,

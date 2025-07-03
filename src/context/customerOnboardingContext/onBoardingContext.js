@@ -227,7 +227,7 @@ export const initialState = {
     cockpitPartnerDetailsListCount: 0,
 
     isOnboardingProductsListLoading: false,
-    onboardingProductsList: [],
+    // onboardingProductsList: [],
 
     isOnboardingProductsPackageListLoading: true,
     onboardingPackageList: [], 
@@ -1280,6 +1280,7 @@ const getOnboardingRequestProductId = async (id, env) => {
       payload: {
         ...state,
         data,
+        id,
       },
     });
   } catch (error) {
@@ -1840,7 +1841,7 @@ const getOnboardingAuditLogs = async (query,range)=>{
       
       dispatch({
         type: GET_ONBOARD_AUDIT_LOGS_SUCCESS,
-        payload: { auditData },
+        payload: {...state, auditData },
       });
     } catch (error) {
          if(!error.response){

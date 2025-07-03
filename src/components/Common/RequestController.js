@@ -38,9 +38,6 @@ const RequestController = ({ type, onChange,isDisabled }) => {
       className="rounded-circle"
       size="lg"
       onClick={onChange}
-      // data-bs-toggle="tooltip"
-      // data-bs-placement="bottom"
-      // title={getTooltip(type)}
       disabled={isDisabled}
     >
       {getIcon(type)}
