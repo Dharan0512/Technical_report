@@ -268,7 +268,7 @@ useEffect(()=>{
     } 
     {reasonModal && 
     <ReasonModal
-      onClose={handleReasonClose}
+      onClose={()=>handleReasonClose()}
       reason='delete'
       type={"Delete"}
       data={{...bodyData,env:req?.environment}}
@@ -285,15 +285,19 @@ useEffect(()=>{
       loader={isDeleteOnboardExistingGrouping}
     />
     }
-    <CustomModal show  style={{margin:"auto 0"}} onHide={isCloseModal} centered className="modal-lg" fullscreen backdrop="static" id="enrichment-grouping-modal">
+    <CustomModal show  style={{margin:"auto 0"}} onHide={isCloseModal} centered className="lg" fullscreen backdrop="static" id="enrichment-grouping-modal">
         <CustomModalTitle title={"Business Partner Grouping"} redirectFun={isCloseModal}></CustomModalTitle>
         <CustomModalBody className="customer-grouping-modal" >
           <Row>
           <Col xs={8}>
           <div className="d-flex justify-content-between">
             <div className='d-flex'>
-            <h2>Existing Message Grouping</h2>
-              &nbsp;&nbsp;<Button onClick={handleOpenModal}>Search Partners Code</Button>
+            <h4>Existing Message Grouping</h4>
+              &nbsp;&nbsp;<Button onClick={handleOpenModal}>
+                <small>
+                  Search Partners Code
+                </small>
+              </Button>
               &nbsp;&nbsp;
               <Button 
                 onClick={()=>handleGroupBySkipPartner()}  
@@ -301,9 +305,9 @@ useEffect(()=>{
                 disabled={selectedValues?.length < 1}
                 //  disabled={ existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 || isProductDetailLoading}>
                 >
-                  <span>
+                  <small>
                     Skip Partners
-                  </span>
+                  </small>
                   <span data-bs-toggle="tooltip" data-bs-placement="top" title="add existing partners for grouping" className="px-1">
                     {isPlatformMessageLoading ? 
                     <Spinner animation="border" size='sm'/>
@@ -359,7 +363,7 @@ useEffect(()=>{
               </div>
             </div>
           <div className="table-scroll mt-3">
-            <Table className="table table-vcenter table-hover table-bordered flex-widths">
+            <Table className="table table-vcenter table-hover table-bordered flex-widths table-responsive">
               <TableHead props={headerConstant} tableType={"Existing Grouping"}/>
               <tbody className='scroll'>
                 {isProductMessageLoading && (
@@ -494,7 +498,9 @@ useEffect(()=>{
                       onChange={handleCheckboxChange}
                     />
                     <label className='ms-0' htmlFor={`checkbox-${index}`}>
-                      {id?.message}&nbsp;&nbsp;
+                      <small>
+                        {id?.message}&nbsp;&nbsp;
+                      </small>
                     </label>
                   </h4>
                 );

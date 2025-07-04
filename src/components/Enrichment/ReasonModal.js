@@ -356,7 +356,7 @@ useEffect(()=>{
 
   if((!isDeleteEnrichmentRequestLoading && showAlert)){
       if(setColor === "green"){
-        onClose();
+        // onClose();
         navigate("/v2/enrichment");
       }
     }
@@ -364,8 +364,8 @@ useEffect(()=>{
 },[isDeleteEnrichmentRequestLoading])
 // onboarding
 useEffect(()=>{
-  if(!loader && loaderShowAlert){
-    if(loaderSetColor === "green"){
+  if(!loader && setColor){
+    if(setColor === "green"){
       onClose();
       successNotify(alertMsg,"green")
     }

@@ -767,7 +767,9 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                     />
                     &nbsp;{id.message}
                     <label className="ms-2">
-                      {id.message}
+                      <small>
+                        {id.message}
+                      </small>
                     </label>
                   </strong>
                 );

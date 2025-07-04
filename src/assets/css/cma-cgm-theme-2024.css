@@ -1124,6 +1124,7 @@ h3.title {
 .table-scroll {
   height: 434px;
   padding: 0px;
+  overflow-x: auto;
 }
 
 .table-scroll table {
