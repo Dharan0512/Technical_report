@@ -453,7 +453,7 @@ const ReasonModal = ({
             requestId: ids.reqId,
             cancelReasonParty: formData[getReasonPartyFieldName()],
             cancelReason: formData[getReasonFieldName()],
-            effectiveDate: formData.effectiveDate,
+            cancelledAt: formData?.effectiveDate,
         }),
         CancelRequest: () =>
           services.projectRequestCancel({
@@ -461,7 +461,7 @@ const ReasonModal = ({
             requestId: ids.reqId,
             cancelReasonParty: formData[getReasonPartyFieldName()],
             cancelReason: formData[getReasonFieldName()],
-            effectiveDate: formData.effectiveDate,
+            cancelledAt: formData?.effectiveDate,
           }),
         Delete: () =>
           services.deleteProjectRequest({

@@ -753,7 +753,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
               <div>
                 <strong>Messages</strong>
               </div>
-              {existingProductListInEnrichProduct.map((id) => {
+              {/* {existingProductListInEnrichProduct.map((id) => {
                 return (
                   <strong key={id} className='d-flex align-items-center mb-2'>
                     <input
@@ -773,7 +773,30 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                     </label>
                   </strong>
                 );
-              })}
+              })} */}
+              {existingProductListInEnrichProduct.map((item, index) => {
+  const value = item.message;
+  return (
+    <label
+      key={value}
+      htmlFor={`checkbox-${index}`}
+      className="d-flex align-items-center mb-2"
+      style={{ cursor: "pointer" }}
+    >
+      <input
+        type="checkbox"
+        className="form-input me-2"
+        id={`checkbox-${index}`}
+        size={25}
+        value={value}
+        checked={selectedValues.includes(value)}
+        onChange={handleCheckboxChange}
+        style={{marginRight: '8px'}}
+      />
+      <small>{value}</small>
+    </label>
+  );
+})}
               <div></div>
             </div>
             <div className="d-flex justify-content-between mt-3">

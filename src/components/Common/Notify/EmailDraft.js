@@ -507,7 +507,7 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
                         ) : (
                           <IconSend2 size={30} />
                         )}
-                        <h3>SEND</h3>
+                        <h2>SEND</h2>
                       </span>
                     </Button>
                   </div>
@@ -525,7 +525,7 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
                   <Row>
                     <Col xs={1}>
                   <div className="mt-3">
-                    <h5>To</h5>
+                    <h6>To</h6>
                   </div>
                     </Col>
                     <Col xs={10}>
@@ -540,7 +540,7 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
                   <Row>
                   <Col xs={1}>
                   <div className="mt-2">
-                    <h5>Cc</h5>
+                    <h6>Cc</h6>
                   </div>
                     </Col>
                     <Col xs={10}>
@@ -557,7 +557,7 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
                   <Row>
                   <Col xs={1}>
                   <div className="mt-2">
-                    <h5>Bcc</h5>
+                    <h6>Bcc</h6>
                   </div>
                     </Col>
                     <Col xs={10}>
@@ -731,14 +731,14 @@ const Wrapper = styled.div`
     margin-left: 1rem;
   }
   .send-icon {
-    margin-top: 0.8rem;
+    margin-top: 0.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
   }
   .send-icon span {
     padding-bottom: 0.3rem;
-    padding-top: 1.6rem;
+    padding-top: 1.3rem;
   }
   .attach-icon {
     display: flex;
@@ -763,22 +763,7 @@ const Wrapper = styled.div`
   }
 `;
 
-// const FileUploadWrapper = styled.div`
-//   input[type="file"] {
-//     display: none;
-//   }
 
-//   .custom-file-upload {
-//     background-color: #04246a;
-//     color: white;
-//     border: 1px solid #ccc;
-//     display: inline-block;
-//     padding: 6px 12px;
-//     cursor: pointer;
-//     justify-content: center;
-//     border-radius: 5px;
-//   }
-// `;
 const FileUploadWrapper = styled.div`
  *{
 cursor:pointer;

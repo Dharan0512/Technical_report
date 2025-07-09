@@ -885,7 +885,7 @@ label.new-form {
 
 .modal-body.existing-grouping-modal,
 .modal-body.customer-grouping-modal {
-  overflow: hidden;
+  overflow: scroll;
   margin: 0 1.5rem !important;
 }
 
@@ -1122,9 +1122,9 @@ h3.title {
 }
 
 .table-scroll {
-  height: 434px;
+  max-height: 434px;
   padding: 0px;
-  overflow-x: auto;
+  overflow-y: auto;
 }
 
 .table-scroll table {

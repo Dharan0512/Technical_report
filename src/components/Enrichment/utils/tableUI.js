@@ -39,6 +39,7 @@ const STATUS_CONFIG = {
   "UAT Setup Completed": { className: "status-limegreen" },
   "Uat Completed": { className: "status-green" },
   "Prod Setup In Progress": { className: "status-yellow" },
+  "Prod Setup Completed": { className: "status-green" },
   "In-progress": { className: "status-yellow" },
   "In-Progress": { className: "status-yellow" },
   "Completed": { className: "status-green" },
@@ -495,6 +496,18 @@ const handleTagsIcon = (tags) => {
   );
 };
 
+//if the text is longer than 30 characters, it will show a tooltip with the full text and break it into a new line
+const handleTitleText = (text)=>{
+  const maxLength = 30; // Maximum length of the text
+  if (text?.length > maxLength) {
+    return (
+      <OverlayTrigger placement="top" overlay={<Tooltip>{text}</Tooltip>}>
+        <span style={{ maxWidth: "150px", wordWrap: "break-word", whiteSpace: "normal" }}>{text.slice(0, maxLength)}...</span>
+      </OverlayTrigger>
+    );
+  }
+  return <span style={{ maxWidth: "150px", wordWrap: "break-word", whiteSpace: "normal" }}>{text}</span>;
+}
 
 const handleReqIconStatus = ({ status }) => {
   const iconConfig = {
@@ -654,6 +667,7 @@ export {
   handlePriorityIcon,
   handleLeads,
   handleStatus,
+  handleTitleText,
   handleReqIconStatus,
   handleCountryIcon,
   handleCarrierIcon,

@@ -289,25 +289,27 @@ useEffect(()=>{
         <CustomModalTitle title={"Business Partner Grouping"} redirectFun={isCloseModal}></CustomModalTitle>
         <CustomModalBody className="customer-grouping-modal" >
           <Row>
-          <Col xs={8}>
+          <Col xs={12} lg={8} md={12}>
           <div className="d-flex justify-content-between">
             <div className='d-flex'>
-            <h4>Existing Message Grouping</h4>
-              &nbsp;&nbsp;<Button onClick={handleOpenModal}>
-                <small>
+            <h5>Existing Message Grouping</h5>
+              &nbsp;&nbsp;
+              <Button onClick={handleOpenModal} size='sm'>
+                <p>
                   Search Partners Code
-                </small>
+                </p>
               </Button>
               &nbsp;&nbsp;
               <Button 
                 onClick={()=>handleGroupBySkipPartner()}  
                 variant='danger'
                 disabled={selectedValues?.length < 1}
+                size='lg'
                 //  disabled={ existingProductListInEnrichProduct[messageProduct]?.partnerDetails.length === 0 || isProductDetailLoading}>
                 >
-                  <small>
+                  <p>
                     Skip Partners
-                  </small>
+                  </p>
                   <span data-bs-toggle="tooltip" data-bs-placement="top" title="add existing partners for grouping" className="px-1">
                     {isPlatformMessageLoading ? 
                     <Spinner animation="border" size='sm'/>
@@ -363,7 +365,7 @@ useEffect(()=>{
               </div>
             </div>
           <div className="table-scroll mt-3">
-            <Table className="table table-vcenter table-hover table-bordered flex-widths table-responsive">
+            <Table className="table table-vcenter table-hover table-bordered flex-widths table-responsive" style={{height:"100px"}}>
               <TableHead props={headerConstant} tableType={"Existing Grouping"}/>
               <tbody className='scroll'>
                 {isProductMessageLoading && (
@@ -449,7 +451,26 @@ useEffect(()=>{
                 }
               </tbody>
             </Table>
-            <div className="d-flex justify-content-end mt-3">
+            {/* <div className="d-flex justify-content-end mt-3">
+          <div className="pagination-container">
+            <button
+              className="pagination-button switchPage previousPage"
+              onClick={handlePageControlClick}
+              disabled={currentPage === 1}
+            >
+              {"<< Prev"}
+            </button>
+            <button
+              className="pagination-button switchPage nextPage"
+              onClick={handlePageControlClick}
+              disabled={!onboardProductMessageList[messageProduct]?.nextCount}
+            >
+              {"Next >>"}
+            </button>
+          </div>
+        </div> */}
+          </div>
+           <div className="d-flex justify-content-end mt-3">
           <div className="pagination-container">
             <button
               className="pagination-button switchPage previousPage"
@@ -467,10 +488,9 @@ useEffect(()=>{
             </button>
           </div>
         </div>
-          </div>
             </Col>
-            <Col xs={2} className="border-end" style={{marginLeft: "10px"}}></Col>
-            <Col xs={3} style={{marginLeft:"15px",flex:"1 0 auto"}}>
+            <Col xs={1} lg={1} md={1} className="border-end" style={{marginLeft: "10px"}}></Col>
+            <Col xs={12} lg={3} md={12} style={{marginLeft:"15px",flex:"1 0 auto"}}>
               <h2>Add New Partners</h2>
               <i>Partner codes will be added to below choosed messages</i>
               <div className="d-flex justify-content-between mt-6">
@@ -485,24 +505,24 @@ useEffect(()=>{
               // :
               onboardProductMessageList?.map((id,index) => {
                 return (
-                  <h4 key={id.message} className='d-flex align-items-center mb-2'>
+                  <label key={id.message} className='d-flex align-items-center mb-2'>
                     <input
                       type="checkbox"
                       className="form-input"
                       key={id?.message}
                       value={id?.message}
                       id={`checkbox-${index}`}
-                      // id={index}
                       size={25}
                       checked={selectedValues.includes(id?.message)}
                       onChange={handleCheckboxChange}
+                      style={{ marginRight: '8px' }}
                     />
-                    <label className='ms-0' htmlFor={`checkbox-${index}`}>
+                    {/* <label className='ms-0' htmlFor={`checkbox-${index}`}> */}
                       <small>
                         {id?.message}&nbsp;&nbsp;
                       </small>
-                    </label>
-                  </h4>
+                    {/* </label> */}
+                  </label>
                 );
               })}
               </CheckboxWrapper>

@@ -470,7 +470,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
 
   const handleSkipNotify = ()=>{
     setSkipConfirmationModal(true);
-    // skipNotifyEmail({mappedId: id,userId:getUserId()})
+    skipNotifyEmail({mappedId: id,userId:getUserId()})
   }
   const handleNotify = () => {
     // setTimeout(()=>{

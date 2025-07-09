@@ -14,7 +14,7 @@ import CustomColumnModal from '../../Common/CustomDataTable/CustomColumnModal';
 import { toast } from 'react-toastify';
 import BrokenShipLoader from '../../../assets/css/Loader/BrokenShipLoader';
 import { handleLeads } from '../../Enrichment/utils';
-import { handleCarrierIcon, handleChannelIcon, handleCountryIcon,handleTagsIcon, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon, handleActiveNotActive, handleTeamCountryIcon, handleWeatherIcon } from '../../Enrichment/utils/tableUI';
+import { handleCarrierIcon, handleChannelIcon, handleCountryIcon,handleTagsIcon, handlePriorityIcon, handleProductSquare, handleStatus, handleTypeIcon, handleActiveNotActive, handleTeamCountryIcon, handleWeatherIcon, handleTitleText } from '../../Enrichment/utils/tableUI';
 import usePagination from "../../../CustomHooks/usePagination"
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCross, faFilter, faSquare } from '@fortawesome/free-solid-svg-icons';
@@ -524,7 +524,7 @@ const columnFiltersConfig = useMemo(()=>[
 
   { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading },
   {key: "segmentId",filterKey:"Segment",label:"Segment",options:segmentOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading },
-    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e, isLoading: titleLoading ,value:null},
+    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTitleText(e), isLoading: titleLoading ,value:null},
   { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e}),value:null,isLoading: isProjectFilterLoading },
 
   { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e),value:null,isLoading: isProjectFilterLoading },
@@ -1344,7 +1344,7 @@ useEffect(()=>{
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
           >
-            {columnFilters?.map((column, colIdx) => (
+     {columnFilters?.map((column, colIdx) => (
   <td key={colIdx} className="text-center border-end">
     {column.key === "view" ? (
       <Link to={`/v2/projects/show/${item.id}`} target='_blank' rel="noopener noreferrer">
