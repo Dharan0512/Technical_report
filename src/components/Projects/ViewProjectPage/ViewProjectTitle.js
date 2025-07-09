@@ -390,7 +390,7 @@ const toggleTitleExpand = () => {
                   isDisabled={!hasProjectFullAccess}
                 />
               ) : requestInformation?.status?.value === "Cancelled" ||
-                requestInformation?.status?.value === "Completed" || hasEDIGoLive || hasEDIGoLiveCompleted ? (
+                requestInformation?.status?.value === "Completed" || hasEDIGoLive || hasEDIGoLiveCompleted || !isEDIProject ? (
                 <RequestController
                   type={"onHold"}
                   onChange={() =>
@@ -417,12 +417,12 @@ const toggleTitleExpand = () => {
                   isDisabled={
                     !hasProjectFullAccess ||
                     requestInformation?.status?.value === "Cancelled" ||
-                    requestInformation?.status?.value === "Completed" || hasEDIGoLive
+                    requestInformation?.status?.value === "Completed" || hasEDIGoLive || !isEDIProject
                   }
                 />
               )}
               {requestInformation?.status === "Cancelled" ||
-              requestInformation?.status === "Completed" || hasEDIGoLive || hasEDIGoLiveCompleted? (
+              requestInformation?.status === "Completed" || hasEDIGoLive || hasEDIGoLiveCompleted || !isEDIProject ? (
                 <RequestController
                   type={"cancel"}
                   onChange={() =>
