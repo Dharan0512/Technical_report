@@ -10,7 +10,7 @@ npmPublishArgs: "./dist"
 
 runTests: false
 
-runSonar: false
+runSonar: true
 
 runJavadoc: false
 
