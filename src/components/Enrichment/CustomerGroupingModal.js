@@ -340,7 +340,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       retreiveFromProductGroupList(
       {
         // partnerCode: displayCustomerAPCodeDetails.code,
-        partnerCode: groupLayer === '2' ? displayCustomerAPCodeDetails.code : platformApCode,
+        partnerCode: groupLayer == '2' ? displayCustomerAPCodeDetails.code : platformApCode,
         Application: productGroupValue.applicationValue,
         Message: productGroupValue.messageValue,
         Layer: groupLayer,
@@ -355,7 +355,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
         setCurrentPage(1);
       retreiveFromProductGroupList(
       {
-        partnerCode: groupLayer === '2' ? displayCustomerAPCodeDetails.code : platformApCode,
+        partnerCode: groupLayer == '2' ? displayCustomerAPCodeDetails.code : platformApCode,
         Application: productGroupValue.applicationValue,
         Message: productGroupValue.messageValue,
         Layer: groupLayer,
@@ -428,10 +428,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
           <Col xs={8}>
             <Form>
               <div
-                className={`d-flex ${
-                  selectedPlatformOption.value === 1
-                    ? "justify-content-between"
-                    : "justify-content-between"
+                className={`d-flex ${"justify-content-between"
                 }`}
               >
                 <Form.Group>

@@ -1011,7 +1011,6 @@ export const MultiStepForm = () => {
             color: "#fff",
             backgroundColor: "#117a8b",
             borderColor: "#117a8b",
-            marginLeft: "10rem",
             marginLeft: "13rem",
           },
         }}

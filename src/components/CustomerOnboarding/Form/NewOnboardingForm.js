@@ -765,7 +765,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     );
   };
 
-  const checkMandatoryFieldStepThree = () => {
+  const checkMandatoryFieldStepThreeOld = () => {
     const validatePackages = () => {
       const isValid = formData.packages?.every(
         (pack) =>
@@ -785,6 +785,27 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     }
     return formData?.packages.length > 0 && validatePackages();
   };
+
+  const checkMandatoryFieldStepThree = () => {
+  const validatePackages = () => {
+    return formData?.packages?.every(
+      (pack) =>
+        pack?.packageName?.trim() !== "" &&
+        pack?.offer?.trim() !== "" &&
+        pack?.offerComments?.trim() !== "" &&
+        Array.isArray(pack?.products) &&
+        pack.products.length > 0
+    );
+  };
+
+  const hasPackages = Array.isArray(formData?.packages) && formData.packages.length > 0;
+  const isValid = hasPackages && validatePackages();
+
+  updateValidation("packages", isValid);
+
+  return isValid;
+};
+
 
   const handleValueChange = (name, newValue, type) => {
     if (type.action === "select-option") {
@@ -2271,10 +2292,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                                       name={`product-${product?.packageId}`}
                                       id={product?.packageId}
                                       style={{
-                                        accentColor: expanded[
-                                          product?.packageId
-                                        ]
-                                          ? "#00008b"
+                                        accentColor
                                           : "#00008b",
                                       }}
                                       value={product?.packageId}
@@ -2334,9 +2352,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                                           );
                                           handleOfferSelection(
                                             product,
-                                            offer || { id: 0 },
-                                            product.products
-                                          );
+                                            offer || { id: 0 });
                                           // handleOfferChange(e, product)
                                         }}
                                         className="form-select"

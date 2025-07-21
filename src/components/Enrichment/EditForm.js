@@ -42,7 +42,7 @@ const EditForm = ({onClose}) => {
         representativeEmail:representativeEmail
     })
 
-const fields = [
+const [fields, setFields] = useState([
   { id: "customerName", name: "customerName", label: "Partner Name", editable: false,defaultValue: customerName },
   { id: "bpcode", name: "partnersbpcode", label: "Partner BP Code", editable: false, defaultValue: customerBpCode },
   { id: "representativeName", name: "representativeName", label: "Representative Name", editable: true, placeHolder: "string",defaultValue: representativeName},
@@ -56,9 +56,10 @@ const fields = [
   { id: "platformAPCode", name: "platformAPCode", label: "Platform AP Code", editable: false,defaultValue: platformApCode },
   { id: "platformBPCode", name: "platformBPCode", label: "Platform BP Code", editable: false,defaultValue: platformBpCode },
 //   { id: "platformProducts", name: "platformProducts", label: "Platform Products", editable: false },
-]
-const handleObjChange = (field, value)=>{
+]);
+const handleObjChangeOld = (field, value)=>{
     if (value !== null && typeof value !== "undefined") {
+
         setFormData({ ...formData, [field]: value});
         fields.map((field)=>{
             if(field.name === field){
@@ -70,9 +71,41 @@ const handleObjChange = (field, value)=>{
     }
 }
 
+const handleObjChangeNew = (field, value) => {
+  if (value !== null && typeof value !== "undefined") {
+    setFormData({ ...formData, [field]: value });
+
+    // Mutate the matching field directly
+    fields.forEach((f) => {
+      if (f.name === field) {
+        f.value = value;
+      }
+    });
+  } else {
+    setFormData({ ...formData, [field]: "" });
+  }
+};
+
+const handleObjChange = (field, value) => {
+  const newFormData = { ...formData, [field]: value ?? "" };
+  setFormData(newFormData);
+
+  const updatedFields = fields.map((f) =>
+    f.name === field ? { ...f, defaultValue: value } : f
+  );
+  setFields(updatedFields);
+};
+
+
+
+
 const handleSubmit = ()=>{
+  if(!formData?.thirdPartyEmail){
+    updateEnrichmentRequest(id,{...formData,thirdPartyEmail: platformEmail})
+    }else{
     updateEnrichmentRequest(id,formData)
-}
+    }
+  }
 useEffect(()=>{
     enrichmentFilterListOption()
 },[])

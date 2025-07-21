@@ -53,16 +53,14 @@ const KpiBox = ({ apiUrl, heading, icon, data, loader = false, minHeight,bgColor
     <>
       {loader ? (
         <div>
-        <SkeletonLoading count={1} height={minHeight ? 202 : 130} width={minHeight ? "100%" : "100%" } baseColor={"white"} />
+        <SkeletonLoading count={1} height={minHeight ? 202 : 130} width={"100%"} baseColor={"white"} />
         </div>
       ) : (
           <CustomCard style={{minHeight : minHeight ? "200px" : "",background: bgColor ? bgColor : "white"}} className={className}>
           <div style={{ textAlign: "center" }} className={minHeight ? "mt-5" : "mt-1"}>
             <div style={{ padding: "10px" }}>
               <div style={{ alignContent: "middle"}}>
-                {minHeight ?
-                <small style={{fontWeight: "600"}}>{icon}{heading}</small>
-                :
+                {
                 <small style={{fontWeight: "600"}}>{icon}{heading}</small>
                 }
               </div>

@@ -308,7 +308,6 @@ header{
 }
 /*Fontawesome icons*/
 .nav.sidebar-nav li a::before {
-    font-family: fontawesome;
     content: "\f12e";
     vertical-align: baseline;
     display: inline-block;

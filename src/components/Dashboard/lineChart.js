@@ -63,7 +63,7 @@ const LineChart = ({ apiUrl, Xaxis, Yaxis, icon, heading, bgColor,loader=false})
       },
       xaxis: {
         // categories: Xaxis === undefined ? [] : Xaxis,
-        categories: Xaxis ? ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] : ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] ,
+        categories: ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] ,
 
         labels: {
           rotate: -45,

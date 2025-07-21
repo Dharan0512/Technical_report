@@ -1,13 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import ReactApexChart from 'react-apexcharts'
 
-const LoadingSpinner = ()=>{
-  <div id='pie-chart' style={{width:"100px",height:"100px"}}>
-    <div className="spinner"></div>
-    <p>Loading...</p>
-  </div>
-
-}
 
 const PieChart = ({apiUrl,Xaxis,Yaxis,icon,heading,bgColor,loader=false}) => {
   if (loader || !Xaxis || !Yaxis || Xaxis.length === 0 || Yaxis.length === 0) {

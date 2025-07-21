@@ -59,7 +59,6 @@ const FeatureDropdown = ({
                   return (
                     <>
                       <option value="">-- Select Status--</option>
-                      // BUG
                       <option className="_options" value={"20"}>{"In-Progress"}</option>
                     </>
                   );

@@ -48,9 +48,9 @@ export const projectListFilterApi = {
     optionProjectRegion: ()=>{
         return `/api/projects/region`
     },
-    optionProjectTags: ()=>{
-        return `/api/projects/tags`
-    },
+    // optionProjectTags: ()=>{
+    //     return `/api/projects/tags`
+    // },
     optionProjectStatus: ()=>{
         return `/api/projects/status`
     },

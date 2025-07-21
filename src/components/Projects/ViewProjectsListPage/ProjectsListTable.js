@@ -471,11 +471,11 @@ const customMilestoneField = (filter,handleOnChange) => {
     };
   }, []);
 
-  const HandleViewIcon = ()=>{
+  const HandleViewIcon = ()=>(
       <>
       <FontAwesomeIcon icon={faFilter}  size={8} color={"white"}/>
       </>
-  }
+  )
 
 const columnFiltersConfig = useMemo(()=>[
   { key: "id",filterKey:"projectId", label: "Id", options: PROJECTIDListOption || [], isSearchable: true, isMulti: true, inputSearch: true, handleUI: (e)=>e,isLoading:projectIdLoading,value:null},
@@ -550,7 +550,7 @@ const columnFiltersConfig = useMemo(()=>[
 
   {key: "weather",filterKey:"weather",label:"Weather",options:weatherOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleWeatherIcon(e),value:null,isLoading: isProjectFilterLoading },
 
-  { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, handleUI: "", inputSearch: false, type: "date",handleUI:  (e)=>e,value:null },
+  { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, inputSearch: false, type: "date",handleUI:  (e)=>e,value:null },
   {key: "view",filterKey:"view",label:"view",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  ()=>  <HandleViewIcon/>,value:null},
 ],[isProjectFilterLoading,PROJECTIDListOption,leadFilterOptions,crmIdListOption,typeFilterOptions,priorityOptions,productOptions,channelOptions,channelTypeOptions,messageTypeOptions,ProjectPlatformSuggestions,ProjectPartnerSuggestions,segmentOptions,regionOptions,cateogryOptions,statusOptions,milestoneOptions,projectTagsOptions,carriersOptions,projectTeamOptions,weatherOptions,titleListOption,UOCODEListOption,uoCodeListOption,UOCODELoading,uoCodeLoading,partnerTypeListOption,partnerTypeLoading,partnerCodeListOption,partnerCodeLoading,trackListOption]);
 
@@ -804,20 +804,20 @@ const BrokenShipLoaderComponent = ()=>{
         
         // setIsFileDownload(false)
       } catch (error) {
-        notifyError(error.response.data,"red")
+        notifyError(error.response.data)
         // Assuming error.response.data is a blob
         const reader = new FileReader();
         reader.onload = function () {
           const text = reader.result; // This will be the blob data as a string
 
           const jsonError = JSON.parse(text);
-          notifySuccess(jsonError.errors[0], "red");
+          notifyError(jsonError.errors[0]);
         };
         reader.readAsText(error.response.data);
         setIsLoading(false)
       }
     }else{
-      notifyError("Please wait for the previous request to complete","red")
+      notifyError("Please wait for the previous request to complete")
     }
   }
 
@@ -1210,7 +1210,7 @@ useEffect(()=>{
             isLoading={filter.isLoading || isProjectFilterLoading}
             />
         ) : filter.key === "milestoneUpdatedAt" ? (
-          customMilestoneField(filter,handleOnChange,"milestoneUpdatedAt")
+          customMilestoneField(filter,handleOnChange)
         ) : filter.key === "view" ? (
           // TODO: clear all filter will be handled later
           <>

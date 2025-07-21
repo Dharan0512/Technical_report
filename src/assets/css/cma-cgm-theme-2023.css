@@ -126,7 +126,6 @@ h2 {
 .navbar-brand-image {
   cursor: pointer;
   color: rgb(248, 243, 243);
-  font-family: 'nico moji';
   font-size: x-large;
   font-weight: bold;
   padding-left: 45%;
@@ -1607,7 +1606,7 @@ div.gantt_grid_scale:after, div.gantt_scale_line:last-child:after{
 }
 
 .form-container .footers button {
-  border-radius: 7px;
+  /* border-radius: 7px; */
   width: 100px;
   height: 40px;
   font-weight: bold;

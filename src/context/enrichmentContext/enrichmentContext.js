@@ -600,33 +600,20 @@ const EnrichmentProvider = ({ children }) => {
   const ProjectSearchFilterBpCode = async (query, type) => {
     dispatch({ type: GET_PROJECTLIST_FILTEROPTION_BEGIN });
     try {
-      if (type === "Platform") {
-        const filterResponse = await axiosInstance.get(
-          commonfilterListApi.optionPartnerSearchFilterForBPcode(query, type)
-        );
-        const partnerFilter = filterResponse.data;
-        dispatch({
-          type: GET_PROJECTLIST_BPCODE_FILTEROPTION,
-          payload: {
-            ...state,
-            partnerFilter,
-          },
-        });
-      } else {
-        const filterResponse = await axiosInstance.get(
-          commonfilterListApi.optionPartnerSearchFilterForBPcode(query, type)
-        );
-        const partnerFilter = filterResponse.data;
+          const filterResponse = await axiosInstance.get(
+      commonfilterListApi.optionPartnerSearchFilterForBPcode(query, type)
+    );
+    const partnerFilter = filterResponse.data;
 
-        dispatch({
-          type: GET_PROJECTLIST_BPCODE_FILTEROPTION,
-          payload: {
-            ...state,
-            partnerFilter,
-          },
-        });
-      }
+    dispatch({
+      type: GET_PROJECTLIST_BPCODE_FILTEROPTION,
+      payload: {
+        ...state,
+        partnerFilter,
+      },
+    });
     } catch (error) {
+      console.error("enrichment fetch searchFilter Bp error. ref: 616",);
     }
   };
 
@@ -2442,7 +2429,6 @@ const skipNotifyEmail = async (query)=>{
           payload: {
             ...state,
             data,
-            data,
           },
         });
 
@@ -2507,7 +2493,7 @@ const getNotifyDomainList = async () => {
 
 
   const handleReduceElement = (array,value) => {
-    if(typeof value === Number){
+    if(typeof value == Number){
       dispatch({ type: REDUCE_ELEMENT,payload: {...state,arrayData:value,target:array}});
     }else{
       dispatch({ type: CLEAR_VALUES,payload: {...state,arrayData:value,target:array}});

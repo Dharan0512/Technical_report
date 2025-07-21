@@ -187,7 +187,6 @@ export const initialState = {
     isListLoading: false,
     dataList: [],
     dataListCount: 0,
-    isProjectListLoading: false,
     // filter list option
     teamListOptions: [],
     geoScopeListOptions:[],
@@ -201,7 +200,6 @@ export const initialState = {
 
     projectFilterType: [],
     projetFilterPrioritesList: [],
-    projectStatusFilterList: [],
     projectRegionFilterList: [],
     projectChannelFilterList: [],
     cateogryListOptions:[],

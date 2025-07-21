@@ -30,8 +30,6 @@ export const loginUser = createAsyncThunk(
 
 
 const initialState = {
-  username: '',
-  password: '',
   user: null,
   error: null,
     refresh: false,

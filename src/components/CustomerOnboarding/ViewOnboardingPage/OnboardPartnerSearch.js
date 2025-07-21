@@ -420,12 +420,12 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
   };
 
   const handleSearch = () => {
-    if (selectedPlatformOption.value === 1 && customerValue.length < 3) {
+    if (selectedPlatformOption.value == 1 && customerValue.length < 3) {
       notifyError('Enter at least 3 characters for Partner Name');
       return;
     }
     
-    if (selectedPlatformOption.value === 2 && uoCodeValue.length < 10) {
+    if (selectedPlatformOption.value == 2 && uoCodeValue.length < 10) {
       notifyError('Enter 10 characters for UO Code');
       return;
     }
@@ -704,7 +704,7 @@ const PartnerSearch = ({
             </Form.Group>
           )}
 
-          {state.selectedPlatformOption.value === 3 && (
+          {state.selectedPlatformOption.value == 3 && (
             <>
               <Form.Group>
                 <label htmlFor="productGroup" className="new-form">

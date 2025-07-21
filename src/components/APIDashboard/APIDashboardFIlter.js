@@ -1,8 +1,7 @@
-import React from "react"
 import {Row,Col} from "react-bootstrap"
 import DashFilter from "../Dashboard/dashFilter"
 
-const APIDashboardFilter = ({})=>{
+const APIDashboardFilter = ()=>{
     return(
         <Row className="Filters">
             <Col className="Year">

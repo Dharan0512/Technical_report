@@ -139,7 +139,9 @@ const ViewCustomerAPCode = () => {
           <Description dt={"Status"} status={["green", status]} />
         )}
         {status !== "Active" && (
-          <Description dt={"Status"} status={["red", status]} />
+          <div className="mt-2">
+            <Description dt={"Status"} status={["red", status]} />
+          </div>
         )}
 
         <Description
@@ -152,78 +154,6 @@ const ViewCustomerAPCode = () => {
     ) : null;
   };
 
-  const RenderPRDCockpitInfoDescription = (show, onHide) => {
-    const { clientDetails } = cockpitClientDetailsPRD;
-    const {
-      name,
-      status,
-      applicativePartnerCode,
-      businessPartnerCode,
-      contacts,
-      authorizedApis,
-    } = clientDetails ? clientDetails : {};
-    <CustomModal
-      show={show}
-      onHide={onHide}
-      style={{ margin: "auto 0" }}
-      centered
-      className="modal-lg"
-    >
-      <CustomModalTitle title="Cockpit Client Details" redirectFun={onHide} />
-      <CustomModalBody>
-        <div className="row">
-          <div className="col-md-6">
-            <table className="table table-borderless">
-              <tbody>
-                {/* <DescriptionList> */}
-                {/* <Description dt="Client Name" dd={name || "-"} /> */}
-                {/* <Description dt="Business Profile" dd={businessProfile || "-"} /> */}
-                {/* <Description dt="Country" dd={country || "-"} /> */}
-                {/* <Description dt="Status" dd={status || "-"} /> */}
-                {/* <Description dt="Quota Request" dd={quotaRequest || "-"} /> */}
-                {/* </DescriptionList> */}
-              </tbody>
-            </table>
-          </div>
-          <div className="col-md-6">
-            <table className="table table-borderless">
-              <tbody>
-                {/* <DescriptionList> */}
-                {/* <Description dt="Regional Office" dd={regionalOffice || "-"} /> */}
-                {/* <Description dt="Business Partner Code" dd={businessPartnerCode || "-"} /> */}
-                {/* <Description dt="Applicative Partner Code" dd={applicativePartnerCode || "-"} /> */}
-                {/* <Description dt="Creation Date" dd={creationDate || "-"} /> */}
-                {/* </DescriptionList> */}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-md-6">
-            <dd>Contact Details</dd>
-            <table className="table table-borderless">
-              <tbody>
-                {/* <DescriptionList> */}
-                {contacts.length > 0 ? (
-                  contacts.map((contact, index) => (
-                    <React.Fragment key={index}>
-                      {/* <Description dt="Type" dd={contact.type || "-"} /> */}
-                      {/* <Description dt="Name" dd={contact.name || "-"} /> */}
-                      {/* <Description dt="Email" dd={contact.email || "-"} /> */}
-                    </React.Fragment>
-                  ))
-                ) : (
-                  <Description dt="No Contacts Available" dd="-" />
-                )}
-                {/* </DescriptionList> */}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </CustomModalBody>
-    </CustomModal>;
-  };
 
   const renderUATNiyaAPCodeDescription = () => {
     // if (!isInfo) {
@@ -295,11 +225,6 @@ const ViewCustomerAPCode = () => {
     setActiveTab(targetId);
     if (activeTab !== targetId) {
       if (targetId === "1") {
-        // if (!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== id) {
-        // console.log("API PROD",!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== Number(id));
-        // if (!applicativeCodeDetailsPRD?.apCode && applicativeCodeDetailsPRD?.requestId !== Number(id)) {
-        //   getAPCodeDetails(id, "PRD");
-        // }
         if (cockpitPrdClientId) {
           if((cockpitClientDetailsPRD?.clientDetails?.id === undefined) ||cockpitClientDetailsPRD?.clientDetails?.id !== cockpitPrdClientId){
             getCockpitClientDetails(id, "PRD");
@@ -307,11 +232,6 @@ const ViewCustomerAPCode = () => {
         }
          getOnboardingRequestProductId(id, "PRD");
       } else if (targetId === "2") {
-        // if (!applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== id) {
-        // console.log("API UAT",!applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== Number(id));
-        // if (!applicativeCodeDetailsUAT?.apCode && applicativeCodeDetailsUAT?.requestId !== Number(id)) {
-        //   getAPCodeDetails(id, "UAT");
-        // }
         if (cockpitUatClientId) {
           if((cockpitClientDetailsUAT?.clientDetails?.id === undefined) || cockpitClientDetailsUAT?.clientDetails?.id !== cockpitUatClientId){
             getCockpitClientDetails(id, "UAT");

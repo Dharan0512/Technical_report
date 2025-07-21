@@ -367,10 +367,10 @@ useEffect(()=>{
   if(!loader && setColor){
     if(setColor === "green"){
       onClose();
-      successNotify(alertMsg,"green")
+      successNotify(alertMsg)
     }
     if(loaderSetColor === "red"){
-      errorNotify(alertMsg,"red")
+      errorNotify(alertMsg)
     }
 
   }

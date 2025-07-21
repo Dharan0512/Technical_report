@@ -1018,9 +1018,9 @@ const checkMandatoryFieldsStepTwo = () => {
   return formData?.roContact && formData?.ecommerceRo && formData?.customerQuota && validateContacts();
 };
 
-const checkMandatoryFieldStepThree = ()=>{
+const checkMandatoryFieldStepThreeOld = ()=>{
    const validatePackages = () => {
-    const isValid = formData.packages.length === 0 ? true : formData.packages?.every(pack => 
+    const isValid = formData?.packages?.length === 0 ? true : formData?.packages?.every(pack => 
       pack?.packageName?.trim() !== "" &&
       pack?.offer?.trim() !== "" &&
       pack?.offerComments?.trim() !== "" &&
@@ -1037,6 +1037,32 @@ const checkMandatoryFieldStepThree = ()=>{
   }
   return (validatePackages())
 }
+const checkMandatoryFieldStepThree = () => {
+  const validatePackages = () => {
+    const packages = formData?.packages || [];
+
+    // If no packages, we consider it valid
+    if (packages.length === 0) return true;
+
+    // Check each package field
+    return packages.every(pack =>
+      pack?.packageName?.trim() !== "" &&
+      pack?.offer?.trim() !== "" &&
+      pack?.offerComments?.trim() !== "" &&
+      Array.isArray(pack?.products) && pack.products.length > 0
+    );
+  };
+
+  const isValid = validatePackages();
+
+  // Correct conditional check
+  if (!(formData?.packages?.length > 0)) {
+    updateValidation("packages", isValid);  // still may be redundant unless used elsewhere
+  }
+
+  return isValid;
+};
+
 
 const handleValueChange = (name, newValue, type) => {
     if (type.action === "select-option") {
@@ -2893,7 +2919,7 @@ useEffect(() => {
                       id={product?.packageId}
                       style={{
                         // accentColor: expanded[product?.packageId] ? "#00008b" : "#007bff",
-                        accentColor: expanded[product?.packageId] ? "#00008b" : "#00008b",
+                        accentColor:"#00008b",
                       }}
                       value={product?.packageId}
                       checked={selectedPackage(product) ? true : formData.packages.some((p)=>p.id === product.packageId)}
@@ -2913,7 +2939,7 @@ useEffect(() => {
                         value={selectedOffer[product.packageId] ? selectedOffer[product.packageId].id : 0}
                         onChange={(e) => {
                             const offer = product.offers.find(o => o.id === Number(e.target.value));
-                        handleOfferSelection(product, offer || { id: 0 }, product.products);
+                        handleOfferSelection(product, offer || { id: 0 });
                         }}
                         disabled={isOnboardingProductsPackageListLoading || !!initialOfferState[product.packageId]} 
                       >
@@ -2953,7 +2979,7 @@ useEffect(() => {
                       backgroundColor: "#e0e0e0",
                       borderBottomLeftRadius: "10px",
                       borderBottomRightRadius: "10px",
-                      height: "100px",
+                      height: "100%",
                       width: "100%",
                       marginLeft: "0%",
                       marginRight: "1%",
