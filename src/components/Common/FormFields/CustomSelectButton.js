@@ -45,7 +45,7 @@ export const CustomSelectButton = ({item, handleChange, name, isDeselect, isSele
   return (
         <Wrapper>
         <Button 
-        size='lg' 
+        size='md' 
          variant={handleVariant()} 
          style={{ display: "flex", width: '176px',justifyContent:"space-between", alignItems: "center"}} 
          type='checkbox'
@@ -73,6 +73,10 @@ export const CustomSelectButton = ({item, handleChange, name, isDeselect, isSele
 }
 
 const Wrapper = styled.span`
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+
   .iconChecks{
     color: #667382;
   }

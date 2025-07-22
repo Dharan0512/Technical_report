@@ -180,6 +180,31 @@ import{
   SKIP_NOTIFY_ONBOARD_PRODUCTS_ERROR,
   CREATE_ONBOARD_PARTNER_GROUPING_FINAL,
 
+  GET_ONBOARD_NOTIFICATION_TEMPLATE_BEGIN,
+  GET_ONBOARD_NOTIFICATION_TEMPLATE_SUCCESS,
+  GET_ONBOARD_NOTIFICATION_TEMPLATE_ERROR,
+
+  GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_BEGIN,
+  GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_SUCCESS,
+  GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_ERROR,
+
+
+  UPLOAD_ATTACHMENT_BEGIN,
+  UPLOAD_ATTACHMENT_PROGRESS,
+  UPLOAD_ATTACHMENT_SUCCESS,
+  UPLOAD_ATTACHMENT_ERROR,
+
+  SEND_NOTIFY_DRAFT,
+  SEND_NOTIFY_DRAFT_BEGIN,
+  SEND_NOTIFY_DRAFT_ERROR,
+
+  REDUCE_ELEMENT,
+  CLEAR_VALUES,
+
+      HANDLE_VALUE_CHANGE,
+  HANDLE_VALUE_CHANGE_CLEAR,
+  HANDLE_VALUE_CHANGE_REMOVE,
+
 } from "./onBoardingAction"
 
 const onBoardingReducer = (state, action) => {
@@ -1458,6 +1483,219 @@ const onBoardingReducer = (state, action) => {
       showAlert: true,
       setColor: "red",
     }
+  }
+
+  if(action.type === GET_ONBOARD_NOTIFICATION_TEMPLATE_BEGIN){
+      return{
+        ...state,
+        isTemplateLoading: true,
+        loadEmailTemplate: ""
+      }
+    }
+  if(action.type === GET_ONBOARD_NOTIFICATION_TEMPLATE_SUCCESS){
+    return{
+      ...state,
+        isTemplateLoading: false,
+        loadEmailTemplate: action.payload.data,
+        isNotificationTemplateProductsLoading: false
+    }
+  }
+  if(action.type === GET_ONBOARD_NOTIFICATION_TEMPLATE_ERROR){
+    return{
+      ...state,
+        isTemplateLoading: false,
+        loadEmailTemplate: ""
+    }
+  }
+
+  if(action.type === GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_BEGIN){
+      return{
+        ...state,
+        isNotificationTemplateProductsLoading: true,
+        onboardNotificationTemplateProductsList: []
+      }
+    }
+  if(action.type === GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_SUCCESS){
+    return{
+      ...state,
+        onboardNotificationTemplateProductsList: action.payload.data,
+        // isNotificationTemplateProductsLoading: false,
+    }
+  }
+  if(action.type === GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_ERROR){
+    return{
+      ...state,
+        onboardNotificationTemplateProductsList: [],
+        isNotificationTemplateProductsLoading: false,
+    }
+  }
+
+
+  if(action.type === UPLOAD_ATTACHMENT_BEGIN){
+    return{
+      ...state,
+      isAttachmentProgressLoading: true,
+
+    }
+  }
+  if(action.type === UPLOAD_ATTACHMENT_PROGRESS){
+    return{
+      ...state,
+      // progress: action.payload.progress
+      isAttachmentProgressLoading: true, 
+      progress: { ...state.progress, started: true,pc:action.payload.pc}
+    }
+  }
+
+  if(action.type === UPLOAD_ATTACHMENT_SUCCESS){
+    return{
+      ...state,
+      isAttachmentProgressLoading: false, 
+      attachmentedFileCollectionData:[...action.payload.data],
+      progress: { ...state.progress, started: false,pc:100 },
+    }
+  }
+
+
+  if(action.type === UPLOAD_ATTACHMENT_ERROR){
+    return{
+      ...state,
+      isAttachmentProgressLoading: false, 
+      showAlert: true,
+      setColor: "red",
+      alertMsg: [action.payload.errorMsg],
+      progress: { ...state.progress, started: false,pc:0 },
+    }
+  }
+
+  if(action.type === REDUCE_ELEMENT){
+    const updatedFileCollection = action.payload.attachmentedFileCollectionData.filter((_, index) => index !== action.payload.arrayData);
+    return{
+      ...state,
+      attachmentedFileCollectionData: updatedFileCollection
+    }
+  }
+
+  if(action.type === CLEAR_VALUES){
+    return{
+      ...state,
+      [action.payload.target]: []
+    }
+  }
+
+   if(action.type === SEND_NOTIFY_DRAFT_BEGIN){
+    return{
+      ...state,
+      isSendNotifyLoading: true,
+      isInProgress: false,
+    }
+  }
+  if(action.type === SEND_NOTIFY_DRAFT){
+    return{
+      ...state,
+      showAlert: true,
+      setColor: "green",
+      emailNotifyQuery:{},
+      emailNotifyQueryOption:{To:[],Cc:[],Bcc:[]},
+      isSendNotifyLoading: false,
+    }
+  }
+  if(action.type === SEND_NOTIFY_DRAFT_ERROR){
+    return{
+      ...state,
+      isSendNotifyLoading: false,
+      showAlert: true,
+      setColor: "red",
+      alertMsg: action.payload.errorMsg,
+    }
+  }
+
+    if(action.type === HANDLE_VALUE_CHANGE){
+    // console.log("action.payload ?",action.payload)
+    const key = Object.keys(action.payload)[0];
+    const isValueExist = action.payload[key]?.value !== undefined
+    const value = isValueExist ? action.payload[key]?.value : null;
+    const label = action.payload[key]?.label;
+
+    // return{
+    //   ...state,
+    //   emailNotifyQuery:{
+    //     ...state.emailNotifyQuery,
+    //     [key]:[...(Array.isArray(state.emailNotifyQuery[key])? state.emailNotifyQuery[key]: []),value]
+    //   },
+    //   emailNotifyQueryOption:{
+    //     ...state.emailNotifyQueryOption,
+    //     [key]:[
+    //       ...(Array.isArray(state.emailNotifyQueryOption[key]) ? state.emailNotifyQueryOption[key] : []),
+    //       { label, value }
+    //     ]
+    //   }
+    // }
+        // Check if the value already exists in emailNotifyQuery
+    const existingEmails = Array.isArray(state.emailNotifyQuery[key])
+      ? state.emailNotifyQuery[key]
+      : [];
+
+    if (!existingEmails.includes(value)) {
+      return {
+        ...state,
+        // Update emailNotifyQuery with the new value if it's not a duplicate
+        emailNotifyQuery: {
+          ...state.emailNotifyQuery,
+          [key]: [...existingEmails, value]
+        },
+        // Update emailNotifyQueryOption with the new object if it's not a duplicate
+        emailNotifyQueryOption: {
+          ...state.emailNotifyQueryOption,
+          [key]: [
+            ...(Array.isArray(state.emailNotifyQueryOption[key]) ? state.emailNotifyQueryOption[key] : []),
+            { label, value }
+          ]
+        }
+      };
+    } else {
+      // If the value already exists, return the unchanged state
+      return state;
+    }
+  }
+
+  if(action.type === HANDLE_VALUE_CHANGE_REMOVE){
+    const key = Object.keys(action.payload)[0];
+    const removedValue = action.payload[key];
+
+    return {
+      ...state,
+      // Remove the value from emailNotifyQuery
+      emailNotifyQuery: {
+        ...state.emailNotifyQuery,
+        [key]: Array.isArray(state.emailNotifyQuery[key])
+          ? state.emailNotifyQuery[key].filter((item) => item !== removedValue?.value)
+          : []
+      },
+      // Remove the corresponding object from emailNotifyQueryOption
+      emailNotifyQueryOption: {
+        ...state.emailNotifyQueryOption,
+        [key]: Array.isArray(state.emailNotifyQueryOption[key])
+          ? state.emailNotifyQueryOption[key].filter((item) => item !== removedValue)
+          : []
+      }
+    };
+  
+  }
+
+  if(action.type === HANDLE_VALUE_CHANGE_CLEAR){
+    const key = Object.keys(action.payload)[0];
+    const removedValue = action.payload[key];
+
+    return {
+      ...state,
+      emailNotifyQuery: {
+        ...state.emailNotifyQuery,
+        [key]:  []
+      },
+      emailNotifyQueryOption: {...state.emailNotifyQueryOption,
+        [key]: []} 
+    };
   }
 
 

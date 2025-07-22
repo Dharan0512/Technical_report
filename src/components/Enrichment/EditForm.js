@@ -71,21 +71,6 @@ const handleObjChangeOld = (field, value)=>{
     }
 }
 
-const handleObjChangeNew = (field, value) => {
-  if (value !== null && typeof value !== "undefined") {
-    setFormData({ ...formData, [field]: value });
-
-    // Mutate the matching field directly
-    fields.forEach((f) => {
-      if (f.name === field) {
-        f.value = value;
-      }
-    });
-  } else {
-    setFormData({ ...formData, [field]: "" });
-  }
-};
-
 const handleObjChange = (field, value) => {
   const newFormData = { ...formData, [field]: value ?? "" };
   setFormData(newFormData);

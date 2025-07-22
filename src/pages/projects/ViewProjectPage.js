@@ -89,13 +89,11 @@ const {id} = useParams()
     {key: "title", label: "Title", type: "text"},
   ];
 
-  const highLightRef = useRef(null);
-  const attentionPointsRef = useRef(null);
-
   const editProjectData = {
     ...requestInformation,
     ...partnerInformation,
   }
+  
   useEffect(()=>{
     getViewProjectDetailsById(id)
     getViewProjectMilestoneDetailsById(id)
@@ -105,9 +103,6 @@ const {id} = useParams()
     projectListFilterOption()
   },[newProjectRequestId])
 
-  // useEffect(()=>{
-  //   console.log("weather",weather);
-  // },[projectMilestoneDetails,weather])
   return (
     <>
     <Container fluid className='dashboard-container'>

@@ -186,11 +186,6 @@ const handleOnHold = ()=>{
                   <RequestController type={"cancel"} onChange={handleCancel} isDisabled={!hasProjectFullAccess}/>
                 }
                   
-                {/* {DeleteAccess &&
-                (
-                  <RequestController type={"delete"} onChange={handleDeleteEnrichmentRequest} isDisabled={requestInformation?.status === "Cancelled" ||  requestInformation?.status === "Completed"}/>
-                )
-                } */}
                 </>
                 )} 
                 <RequestController type={"auditLogs"} onChange={handleAuditLinks}/>

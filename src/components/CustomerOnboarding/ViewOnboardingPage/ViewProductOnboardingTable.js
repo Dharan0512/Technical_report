@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Card, Button, Dropdown, Table, Spinner } from "react-bootstrap";
 import {
   handleLeads,
@@ -14,8 +20,11 @@ import {
   IconCloudLockOpen,
   IconDots,
   IconHourglass,
+  IconList,
   IconLoader,
+  IconMail,
   IconSquareRoundedPlusFilled,
+  IconTelescope,
   IconTrash,
 } from "@tabler/icons-react";
 import { toast } from "react-toastify";
@@ -33,6 +42,8 @@ import CustomModal from "../../Common/Modal/CustomModal";
 import ModalHeader from "../../Common/Modal/ModalHeader";
 import CustomModalBody from "../../Common/Modal/CustomModalBody";
 import styled from "styled-components";
+import EmailDraft from "../../Common/Notify/EmailDraft";
+import OnboardEmailDraft from "../../Common/Notify/OnboardEmailDraft";
 const ViewProductOnboardingTable = ({ title, env }) => {
   const {
     isRequestedProductsLoading,
@@ -70,6 +81,13 @@ const ViewProductOnboardingTable = ({ title, env }) => {
 
     notifySkipOnboardProducts,
     isSkipNotifyLoading,
+    getNotificationTemplate,
+    getNotificationTemplateProducts,
+    onboardNotificationTemplateProductsList,
+    isNotificationTemplateProductsLoading,
+    isTemplateLoading,
+    handleReduceElement,
+    loadEmailTemplate,
   } = useBoardingContext();
   const { hasAnyPermission } = useAuthValidator();
   const hasProjectFullAccess = hasAnyPermission(["PROJECTS_FULLACCESS"]);
@@ -86,7 +104,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     }
   };
   const { id } = useParams();
-  const { cockpitClientDetails,requestInformation } = viewOnboardingData || {};
+  const { cockpitClientDetails, requestInformation } = viewOnboardingData || {};
   const userId = getUserId();
   const [selectedRow, setSelectedRow] = useState([]);
   const [range, setRange] = useState("0-7");
@@ -98,8 +116,11 @@ const ViewProductOnboardingTable = ({ title, env }) => {
 
   const [productNotifyModal, setProductNotifyModal] = useState(false);
   const [productName, setProductName] = useState("");
-  const [reqBody,setReqBody] = useState({});
-  const [rowIndex,setRowIndex] = useState("");
+  const [reqBody, setReqBody] = useState({});
+  const [rowIndex, setRowIndex] = useState("");
+  const [openNotifyModal, setOpenNotifyModal] = useState(false);
+  const [isAllProductsShowOnTemplate, setAllProductsShowOnTemplate] =
+    useState(false);
 
   const productsOnboardHeadPRD = [
     "REQ",
@@ -218,7 +239,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
         <>
           {isMessageSetupSuccess ||
           loadingMessageSetupRows[index] === "Done" ? (
-            <IconChecks color={isDisabled ? "grey":"green"} />
+            <IconChecks color={isDisabled ? "grey" : "green"} />
           ) : loadingMessageSetupRows[index] === true ? (
             <div>
               <SetupLoader />
@@ -280,16 +301,18 @@ const ViewProductOnboardingTable = ({ title, env }) => {
         )}
         {isGroupingSuccess ? (
           <>
-            {handleCheckWithAdd({
-              type: "2",
-              req: {
-                partnerCode: req?.partnerCode,
-                productId: req?.productId,
-                requestId: req?.requestId,
-                environment: env,
-              },
-              isDisabled: isDisabled,
-            })}
+            <div className="d-flex">
+              {handleCheckWithAdd({
+                type: "2",
+                req: {
+                  partnerCode: req?.partnerCode,
+                  productId: req?.productId,
+                  requestId: req?.requestId,
+                  environment: env,
+                },
+                isDisabled: isDisabled,
+              })}
+            </div>
           </>
         ) : loadingGroupSetupRows[index] === true ? (
           <div>
@@ -328,10 +351,10 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       return (
         <>
           {loadingScopeSetupRows[index] === "Done" || isScopePending ? (
-            <IconHourglass size={22} color={isDisabled?"grey":"orange"} />
+            <IconHourglass size={22} color={isDisabled ? "grey" : "orange"} />
           ) : isScopeSetupSuccess ? (
-            <IconChecks color={isDisabled?"grey":"green"} />
-          ) : (isDisabled === false && loadingScopeSetupRows[index] === true) ? (
+            <IconChecks color={isDisabled ? "grey" : "green"} />
+          ) : isDisabled === false && loadingScopeSetupRows[index] === true ? (
             <div>
               <SetupLoader />
             </div>
@@ -349,7 +372,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           )}
         </>
       );
-    });
+    }
+  );
 
   const NotifyButton = useCallback(
     ({
@@ -361,19 +385,29 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       index,
       productName,
       req,
-      isEventsAPI=false,
+      isEventsAPI = false,
     }) => {
       const handleNotifyButtonClick = () => {
-        setProductNotifyModal(true);
+        setRowIndex(index);
+        // setProductNotifyModal(true);
+        setAllProductsShowOnTemplate(false);
+        setOpenNotifyModal(true);
+        // api call for each product notify
+        console.log("product meta data", req);
+        getNotificationTemplate({
+          productId: index,
+          requestId: req?.requestId,
+          userId: req?.UserId,
+          id: req?.index,
+        });
         setProductName(productName);
         setReqBody(req);
-        setRowIndex(index)
       };
       return (
         <>
           {isNotifySuccess ? (
             <div className="text-center">
-              <IconChecks color="green"/>
+              <IconChecks color="green" />
             </div>
           ) : loader ? (
             <div className="text-center">
@@ -385,15 +419,18 @@ const ViewProductOnboardingTable = ({ title, env }) => {
               size="xl"
               className="btn btn-block"
               key={index}
-              onClick={()=>handleNotifyButtonClick(req)}
-              disabled={isEventsAPI ? !isEventsAPI : isDisabled || !hasProjectFullAccess}
+              onClick={() => handleNotifyButtonClick(req)}
+              disabled={
+                isEventsAPI ? true : isDisabled || !hasProjectFullAccess
+              }
             >
               {label}
             </Button>
           )}
         </>
       );
-    },[isRefreshScopeLoading]
+    },
+    [isRefreshScopeLoading]
   );
 
   const UATButton = useCallback(
@@ -434,8 +471,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     [loadingUatRows]
   );
 
-
-  const handleRefreshScopeAPI = async (env,index) => {
+  const handleRefreshScopeAPI = async (env, index) => {
     const filteredProducts = onboardingProductsList?.filter((item) => {
       const isPRDValid =
         env === "PRD" &&
@@ -458,12 +494,15 @@ const ViewProductOnboardingTable = ({ title, env }) => {
 
     try {
       const promises = filteredProducts.map((product) =>
-        getProductsScope({
-          requestId: product.requestId,
-          productId: product.productId,
-          environment: env,
-          userId: getUserId(),
-        },product?.id)
+        getProductsScope(
+          {
+            requestId: product.requestId,
+            productId: product.productId,
+            environment: env,
+            userId: getUserId(),
+          },
+          product?.id
+        )
       );
 
       await Promise.all(promises);
@@ -471,9 +510,19 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       console.error("❌ Error during batch API calls:", error);
     }
   };
+  const handleNotifyButton = async (env, props) => {
+    console.log("env", env, props);
+    setAllProductsShowOnTemplate(true);
+    setOpenNotifyModal(true);
+    getNotificationTemplateProducts({ requestId: id, userId: getUserId() });
+  };
 
   const handleSkipNotifyAPI = async (env) => {
     notifySkipOnboardProducts(reqBody);
+  };
+  const handleOnboardEmailClose = () => {
+    setOpenNotifyModal(false);
+    handleReduceElement("loadEmailTemplate", "");
   };
 
   useEffect(() => {
@@ -513,11 +562,11 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     hasTriggeredScopeRefresh.current = false;
   }, [env]);
 
-  useEffect(()=>{
-    if(onboardingProductsList[0]?.requestId !== Number(id)){
-        getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
+  useEffect(() => {
+    if (onboardingProductsList[0]?.requestId !== Number(id)) {
+      getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
     }
-  },[])
+  }, []);
   return (
     <>
       {blockModal && (
@@ -613,6 +662,18 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           </CustomModalBody>
         </CustomModal>
       )}
+      {openNotifyModal && (
+        <OnboardEmailDraft
+          onClose={handleOnboardEmailClose}
+          notifyProducts={onboardNotificationTemplateProductsList}
+          notifyProductsLoading={isNotificationTemplateProductsLoading}
+          isTemplateLoading={isTemplateLoading}
+          loadEmailTemplate={loadEmailTemplate}
+          apiURL={getNotificationTemplate}
+          meta={{ requestId: id, userId: getUserId(), productId: rowIndex }}
+          isAllProductEnable={isAllProductsShowOnTemplate}
+        />
+      )}
       <Card>
         <Card.Title>
           <div
@@ -625,10 +686,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
             <h3 className="titles" style={{ alignSelf: "flex-start" }}>
               {title}
             </h3>
-            <div
-              style={{ alignSelf: "flex-end", marginRight: "10px" }}
-              //   {...hoverProps}
-            ></div>
+            <div style={{ alignSelf: "flex-end", marginRight: "10px" }}></div>
             <div className="d-flex flex-end mb-3">
               <div
                 className={`status ${
@@ -638,22 +696,41 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                 {env === "PRD" ? "PROD" : "UAT"}
               </div>
             </div>
-            <Button
+            <div
               style={{
                 marginLeft: "auto",
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
               }}
-              variant="primary"
-              disabled={[30].includes(requestInformation?.statusId)}
-              onClick={() => handleRefreshScopeAPI(env)}
             >
-              {isRefreshScopeLoading && (
-                <Spinner size="sm" animation="border" />
-              )}
-              Refresh Scope
-            </Button>
+              <Button
+                variant="primary"
+                disabled={[30].includes(requestInformation?.statusId)}
+                onClick={() => handleNotifyButton(env, {})}
+                className="d-flex align-items-center justify-content-center gap-1"
+              >
+                <span>
+                  <IconMail size={17} />
+                </span>
+                Notify
+              </Button>
+              <Button
+                variant="primary"
+                disabled={[30].includes(requestInformation?.statusId)}
+                onClick={() => handleRefreshScopeAPI(env)}
+                className="d-flex align-items-center justify-content-center gap-1"
+              >
+                <span>
+                  {isRefreshScopeLoading ? (
+                    <Spinner size="sm" animation="border" />
+                  ) : (
+                    <IconTelescope size={17} />
+                  )}
+                </span>
+                Refresh Scope
+              </Button>
+            </div>
           </div>
         </Card.Title>
         <Card.Body>
@@ -730,360 +807,415 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                       )}
                     </>
                   )}
-                {onboardingProductsList?.filter((item)=>item?.requestId === Number(id))?.map((id, index) => {
-                // {onboardingProductsList?.map((id, index) => {
-                  return (
-                    <tr key={index} style={{ zIndex: 100 }} id={id?.id}>
-                      <td>
-                        {handleReqIconStatus({
-                          status:
-                            id.isSetRequired === "N" &&
-                            id.isScopeRequired === "N"
-                              ? "N"
-                              : id.status,
-                        })}
-                      </td>
-                      <td className="text-center">{id.productName}</td>
-                      <td
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="top"
-                        title={id.lead}
-                        style={{ position: "relative" }}
-                        className="text-center"
-                      >
-                        <div
-                          className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center"
-                          style={{
-                            zIndex: 0,
-                            // position: "absolute",
-                            // top: "10px",
-                            // margin:"5px"
-                          }}
-                        >
-                          {handleLeads(id.projectLeadName.split(","))}
-                        </div>
-                      </td>
-                      <td className="text-center">
-                        <b>
-                          <CustomLink>
-                          <Link
-                            to={`https://${REDIRECTDOMAIN}/v2/projects/show/${id.projectId}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="open project"
-                          >
-                              {id.projectId}
-                          </Link>
-                          </CustomLink>
-                        </b>
-                      </td>
-                      <td className="text-center">{id?.offerName}</td>
-                      <td className="text-center">{handleStatus(id.status)}</td>
-                      <td
-                        className="text-center"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="top"
-                        key={id.id}
-                        id={index}
-                        title={`${env === "PRD" ? id.prdMessageSetupAt: id.uatMessageSetupAt || ""}`}
-                      >
-                        <span>
-                          {SetupButton({
-                            label: "Setup",
-                            varient: "danger",
-                            req: {
-                              requestId: id.requestId,
-                              productId: id.productId,
-                              Environment: env,
-                              UserId: userId,
-                            },
-                            index: id.id,
-                            isDisabled:
-                              [30,40,60,70].includes(requestInformation?.statusId)
-                              ||
-                              id.isSetRequired === "N" ||
-                              id.status === "Cancelled" ||
-                              id.status === "Blocked" ||
-                              (env === "PRD"
-                                ? !applicativeCodeDetailsPRD?.apCode
-                                : !applicativeCodeDetailsUAT?.apCode),
-                            isMessageSetupSuccess:
-                              loadingMessageSetupRows[index] === "Done" ||
-                              env === "PRD"
-                                ? id.prdMessageSetupAt
-                                : id.uatMessageSetupAt || "",
-                          })}
-                        </span>
-                      </td>
-                      {/* grouping button */}
-                      <td
-                        className="text-center"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="top"
-                        key={id?.productId}
-                        id={id?.id}
-                        title={`${env === "PRD" ? id.prdPartnerGroupingAt : id.uatPartnerGroupingAt || ""}`}
-                      >
-                        <span className="">
-                          {GroupingButton({
-                            label: "Group",
-                            variant: "primary",
-                            index: id.id,
-                            req: {
-                              requestId: id.requestId,
-                              productId: id.productId,
-                              Environment: env,
-                              UserId: userId,
-                              partnerCode:
-                                env === "PRD"
-                                  ? applicativeCodeDetailsPRD?.apCode
-                                  : applicativeCodeDetailsUAT?.apCode,
-                            },
-                            isDisabled:
-                              [30,40,60,70].includes(requestInformation?.statusId) ||
-                              id.isSetRequired === "N" ||
-                              id.status === "Blocked" ||
-                              id.status === "Cancelled" ||
-                              (env === "PRD" && !id.prdMessageSetupAt) ||
-                              (env === "UAT" && !id.uatMessageSetupAt),
-                            isGroupingSuccess:
-                              loadingGroupSetupRows[index] === "Done" ||
-                              (env === "PRD"
-                                ? id.prdPartnerGroupingAt
-                                : id.uatPartnerGroupingAt),
-                          })}
-                        </span>
-                      </td>
-                      <td
-                        className="text-center"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="top"
-                        title={`${env === "PRD" ? !id.prdscopeCompletedAt ?
-                          id?.prdscopeRequestAt : id?.prdscopeCompletedAt  : !id.uatscopeCompletedAt ? id?.uatscopeRequestAt : id?.uatscopeCompletedAt  }`}
-                      >
-                        <span>
-                          
-                          {
-                            ((id.isScopeRequired === "N" ||
-                              [30,40,60,70].includes(requestInformation?.statusId) ||
-                            ![65,75].includes(id.statusId)) && 
-                            loadingScopeSetupRows[id.id] === true) ? (
-                          <div>
-                              <SetupLoader /> 
-                          </div>) : loadingScopeSetupRows[id.id] === "Done" ? (
-                            <div><IconChecks color={"green"} />
-                            </div>):
-                          ScopeButton({
-                            label: "Scope",
-                            varient: "danger",
-                            req: {
-                              requestId: id.requestId,
-                              productId: id.productId,
-                              Environment: env,
-                              UserId: userId,
-                            },
-                            index: id.id,
-                            isDisabled:
-                            [30,40,60,70].includes(requestInformation?.statusId) ||
-                              id.isScopeRequired === "N" ||
-                              id.status === "Cancelled" ||
-                              id.status === "Blocked" ||
-                              (env === "PRD"
-                                ? !cockpitClientDetails?.prdClientId
-                                : !cockpitClientDetails?.uatClientId),
-                            isScopeSetupSuccess:
-                              env === "PRD"
-                                ? id?.prdscopeRequestAt && id?.prdscopeCompletedAt
-                                : id?.uatscopeRequestAt && id?.uatscopeCompletedAt,
-                            isScopePending:  
-                              (env === "PRD" ? !id?.prdscopeCompletedAt &&
-                                id?.prdscopeRequestAt
-                                : !id?.uatscopeCompletedAt && id?.uatscopeRequestAt) 
-                          })
-                          }
-                          
-                        </span>
-                      </td>
-                      <td
-                      className="text-center"
-                      data-bs-toggle="tooltip"
-                      data-bs-placement="top"
-                      key={id?.productId}
-                      id={id?.id}
-                      title={`${env === "PRD" ? id?.prdNotificationSkippedAt : id?.uatNotificationSkippedAt || ""}`}
-                      >
-                        <span>
-                          {NotifyButton({
-                            productName: id.productName,
-                            label: "SKIP",
-                            variant: "warning",
-                            req: {
-                              requestId: id.requestId,
-                              productId: id.productId,
-                              Environment: env,
-                              UserId: userId,
-                            },
-                            isNotifySuccess:(env === "PRD"
-                                ? id.prdNotificationSkippedAt
-                                : id.uatNotificationSkippedAt),
-                            isDisabled:
-                            [30,40,60,70].includes(requestInformation?.statusId) ||
-                            //  id.isScopeRequired === "N" ||
-                              id.status === "Cancelled" ||
-                              id.status === "Blocked" 
-                              ||
-                              //  (env === "PRD" ?  !id?.prdscopeCompletedAt : !id?.uatscopeCompletedAt) || 
-                             (env === "PRD" ? id.isScopeRequired === "Y" && !id?.prdscopeCompletedAt : id.isScopeRequired === "Y" && !id?.uatscopeCompletedAt)
-                             ,
-                             index:id.id,
-                             isEventsAPI: (id.isScopeRequired === "N" && (env === "PRD"
-                                ? id.prdPartnerGroupingAt
-                                : id.uatPartnerGroupingAt))
-                          })}
-                        </span>
-                      </td>
-                      {env === "UAT" && (
-                        <td className="text-center"
-                        data-bs-toggle="tooltip"
-                        data-bs-placement="top"
-                        key={id?.productId}
-                        id={id?.id}
-                        title={`${id.uatNotificationSkippedAt || ""}`}
-                        >
-                          {UATButton({
-                            label: "Done",
-                            varient: "danger",
-                            req: {
-                              requestId: id.requestId,
-                              productId: id.productId,
-                              Environment: env,
-                              UserId: userId,
-                            },
-                            index: id.id,
-                            isDisabled: 
-                            [30,40,50,60,70].includes(requestInformation?.statusId) ||
-                              id.isScopeRequired === "N" ||
-                              id.status === "Cancelled" ||
-                              id.status === "Blocked" || 
-                              // (env === "PRD"
-                                // ? !cockpitClientDetails?.prdClientId
-                                // : !cockpitClientDetais?.uatClientId)
-                                 (env === "PRD"
-                                ? !id.prdNotificationSkippedAt
-                                : !id.uatNotificationSkippedAt 
-                              ),
-                            isUATSetupSuccess:
-                              loadingUatRows[index] === "Done" ||
-                              (env === "PRD"
-                                ? id.prdCompletedAt 
-                                : id.uatCompletedAt 
-                              ),
+                {onboardingProductsList
+                  ?.filter((item) => item?.requestId === Number(id))
+                  ?.map((id, index) => {
+                    // {onboardingProductsList?.map((id, index) => {
+                    return (
+                      <tr key={index} style={{ zIndex: 100 }} id={id?.id}>
+                        <td>
+                          {handleReqIconStatus({
+                            status:
+                              id.isSetRequired === "N" &&
+                              id.isScopeRequired === "N"
+                                ? "N"
+                                : id.status,
                           })}
                         </td>
-                      )}
-                      {env === "PRD" && (
-                        <td>
-                          {
-                            [65,75].includes(id.statusId) || 
-                            ![30,40,50,60,70].includes(requestInformation?.statusId)
-                            && (
-                              <Dropdown>
-                                <Dropdown.Toggle
-                                  variant="outline"
-                                  id="dropdown-basic"
-                                >
-                                  <IconDots
-                                    size={10}
-                                    role="button"
-                                    className="custom-dropdown product-list"
-                                  />
-                                </Dropdown.Toggle>
-                                <Dropdown.Menu
-                                  style={{
-                                    position: "absolute",
-                                    whiteSpace: "normal",
-                                  }}
-                                  className="small-width"
-
-                                >
-                                  {id.statusId !== 45 && (
+                        <td className="text-center">{id.productName}</td>
+                        <td
+                          data-bs-toggle="tooltip"
+                          data-bs-placement="top"
+                          title={id.lead}
+                          style={{ position: "relative" }}
+                          className="text-center"
+                        >
+                          <div
+                            className="avatar-list avatar-list-stacked d-flex justify-content-center align-content-center"
+                            style={{
+                              zIndex: 0,
+                              // position: "absolute",
+                              // top: "10px",
+                              // margin:"5px"
+                            }}
+                          >
+                            {handleLeads(id.projectLeadName.split(","))}
+                          </div>
+                        </td>
+                        <td className="text-center">
+                          <b>
+                            <CustomLink>
+                              <Link
+                                to={`https://${REDIRECTDOMAIN}/v2/projects/show/${id.projectId}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="open project"
+                              >
+                                {id.projectId}
+                              </Link>
+                            </CustomLink>
+                          </b>
+                        </td>
+                        <td className="text-center">{id?.offerName}</td>
+                        <td className="text-center">
+                          {handleStatus(id.status)}
+                        </td>
+                        <td
+                          className="text-center"
+                          data-bs-toggle="tooltip"
+                          data-bs-placement="top"
+                          key={id.id}
+                          id={index}
+                          title={`${
+                            env === "PRD"
+                              ? id.prdMessageSetupAt
+                              : id.uatMessageSetupAt || ""
+                          }`}
+                        >
+                          <span>
+                            {SetupButton({
+                              label: "Setup",
+                              varient: "danger",
+                              req: {
+                                requestId: id.requestId,
+                                productId: id.productId,
+                                Environment: env,
+                                UserId: userId,
+                              },
+                              index: id.id,
+                              isDisabled:
+                                [30, 40, 60, 70].includes(
+                                  requestInformation?.statusId
+                                ) ||
+                                id.isSetRequired === "N" ||
+                                id.status === "Cancelled" ||
+                                id.status === "Blocked" ||
+                                (env === "PRD"
+                                  ? !applicativeCodeDetailsPRD?.apCode
+                                  : !applicativeCodeDetailsUAT?.apCode),
+                              isMessageSetupSuccess:
+                                loadingMessageSetupRows[index] === "Done" ||
+                                env === "PRD"
+                                  ? id.prdMessageSetupAt
+                                  : id.uatMessageSetupAt || "",
+                            })}
+                          </span>
+                        </td>
+                        {/* grouping button */}
+                        <td
+                          className="text-center"
+                          data-bs-toggle="tooltip"
+                          data-bs-placement="top"
+                          key={id?.productId}
+                          id={id?.id}
+                          title={`${
+                            env === "PRD"
+                              ? id.prdPartnerGroupingAt
+                              : id.uatPartnerGroupingAt || ""
+                          }`}
+                        >
+                          <span className="">
+                            {GroupingButton({
+                              label: "Group",
+                              variant: "primary",
+                              index: id.id,
+                              req: {
+                                requestId: id.requestId,
+                                productId: id.productId,
+                                Environment: env,
+                                UserId: userId,
+                                partnerCode:
+                                  env === "PRD"
+                                    ? applicativeCodeDetailsPRD?.apCode
+                                    : applicativeCodeDetailsUAT?.apCode,
+                              },
+                              isDisabled:
+                                [30, 40, 60, 70].includes(
+                                  requestInformation?.statusId
+                                ) ||
+                                id.isSetRequired === "N" ||
+                                id.status === "Blocked" ||
+                                id.status === "Cancelled" ||
+                                (env === "PRD" && !id.prdMessageSetupAt) ||
+                                (env === "UAT" && !id.uatMessageSetupAt),
+                              isGroupingSuccess:
+                                loadingGroupSetupRows[index] === "Done" ||
+                                (env === "PRD"
+                                  ? id.prdPartnerGroupingAt
+                                  : id.uatPartnerGroupingAt),
+                            })}
+                          </span>
+                        </td>
+                        <td
+                          className="text-center"
+                          data-bs-toggle="tooltip"
+                          data-bs-placement="top"
+                          title={`${env === "PRD"? id?.prdscopeRequestAt? `Requested: ${id.prdscopeRequestAt}\n`: "": id?.uatscopeRequestAt? `Requested: ${id.uatscopeRequestAt}\n`: ""}${
+                            env === "PRD"
+                              ? id?.prdscopeCompletedAt
+                                ? `Completed: ${id.prdscopeCompletedAt}\n`
+                                : ""
+                              : id?.uatscopeCompletedAt
+                              ? `Completed: ${id.uatscopeCompletedAt}\n`
+                              : ""
+                          }
+`}
+                          //   env === "PRD" // Completed:
+                          //   ? !id?.prdscopeCompletedAt
+                          //   ? id?.prdscopeRequestAt
+                          // : id?.prdscopeCompletedAt
+                          // : !id?.uatscopeCompletedAt
+                          //   ? id?.uatscopeRequestAt
+                          // : id?.uatscopeCompletedAt
+                          // }
+                        >
+                          <span>
+                            {(id.isScopeRequired === "N" ||
+                              [30, 40, 60, 70].includes(
+                                requestInformation?.statusId
+                              ) ||
+                              ![65, 75].includes(id.statusId)) &&
+                            loadingScopeSetupRows[id.id] === true ? (
+                              <div>
+                                <SetupLoader />
+                              </div>
+                            ) : loadingScopeSetupRows[id.id] === "Done" ? (
+                              <div>
+                                <IconChecks color={"green"} />
+                              </div>
+                            ) : (
+                              ScopeButton({
+                                label: "Scope",
+                                varient: "danger",
+                                req: {
+                                  requestId: id.requestId,
+                                  productId: id.productId,
+                                  Environment: env,
+                                  UserId: userId,
+                                },
+                                index: id.id,
+                                isDisabled:
+                                  [30, 40, 60, 70].includes(
+                                    requestInformation?.statusId
+                                  ) ||
+                                  id.isScopeRequired === "N" ||
+                                  id.status === "Cancelled" ||
+                                  id.status === "Blocked" ||
+                                  (env === "PRD"
+                                    ? !cockpitClientDetails?.prdClientId
+                                    : !cockpitClientDetails?.uatClientId),
+                                isScopeSetupSuccess:
+                                  env === "PRD"
+                                    ? id?.prdscopeRequestAt &&
+                                      id?.prdscopeCompletedAt
+                                    : id?.uatscopeRequestAt &&
+                                      id?.uatscopeCompletedAt,
+                                isScopePending:
+                                  env === "PRD"
+                                    ? !id?.prdscopeCompletedAt &&
+                                      id?.prdscopeRequestAt
+                                    : !id?.uatscopeCompletedAt &&
+                                      id?.uatscopeRequestAt,
+                              })
+                            )}
+                          </span>
+                        </td>
+                        <td
+                          className="text-center"
+                          data-bs-toggle="tooltip"
+                          data-bs-placement="top"
+                          key={id?.productId}
+                          id={id?.id}
+                          title={`${
+                            env === "PRD"
+                              ? id?.prdNotificationSkippedAt
+                                ? id?.prdNotificationSkippedAt
+                                : id?.prdNotificationAt
+                              : id?.uatNotificationSkippedAt
+                              ? id?.uatNotificationSkippedAt
+                              : id?.uatNotificationAt || ""
+                          }`}
+                        >
+                          <span>
+                            {NotifyButton({
+                              productName: id.productName,
+                              label: "NOTIFY",
+                              variant: "warning",
+                              req: {
+                                requestId: id?.requestId,
+                                productId: id?.productId,
+                                Environment: env,
+                                UserId: userId,
+                                index: id?.id,
+                              },
+                              isNotifySuccess:
+                                env === "PRD"
+                                  ? id.prdNotificationSkippedAt ||
+                                    id.prdNotificationAt
+                                  : id.uatNotificationSkippedAt ||
+                                    id.uatNotificationAt,
+                              isDisabled:
+                                [30, 40, 60, 70].includes(
+                                  requestInformation?.statusId
+                                ) ||
+                                //  id.isScopeRequired === "N" ||
+                                id.status === "Cancelled" ||
+                                id.status === "Blocked" ||
+                                (env === "PRD"
+                                  ? id.isScopeRequired === "Y" &&
+                                    !id?.prdscopeCompletedAt
+                                  : id.isScopeRequired === "Y" &&
+                                    !id?.uatscopeCompletedAt),
+                              index: id.id,
+                              isEventsAPI:
+                                id.isScopeRequired === "N" ||
+                                (id.isScopeRequired === "Y" &&
+                                  (env === "PRD"
+                                    ? id.prdPartnerGroupingAt
+                                    : id.uatPartnerGroupingAt)),
+                            })}
+                          </span>
+                        </td>
+                        {env === "UAT" && (
+                          <td
+                            className="text-center"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            key={id?.productId}
+                            id={id?.id}
+                            title={`${id.uatNotificationSkippedAt || ""}`}
+                          >
+                            {UATButton({
+                              label: "Done",
+                              varient: "danger",
+                              req: {
+                                requestId: id.requestId,
+                                productId: id.productId,
+                                Environment: env,
+                                UserId: userId,
+                              },
+                              index: id.id,
+                              isDisabled:
+                                [30, 40, 50, 60, 70].includes(
+                                  requestInformation?.statusId
+                                ) ||
+                                id.isScopeRequired === "N" ||
+                                id.status === "Cancelled" ||
+                                id.status === "Blocked" ||
+                                (env === "PRD"
+                                  ? !id.prdNotificationSkippedAt
+                                  : !id.uatNotificationSkippedAt),
+                              isUATSetupSuccess:
+                                loadingUatRows[index] === "Done" ||
+                                (env === "PRD"
+                                  ? id.prdCompletedAt
+                                  : id.uatCompletedAt),
+                            })}
+                          </td>
+                        )}
+                        {env === "PRD" && (
+                          <td>
+                            {[65, 75].includes(id.statusId) ||
+                              (![30, 40, 50, 60, 70].includes(
+                                requestInformation?.statusId
+                              ) && (
+                                <Dropdown>
+                                  <Dropdown.Toggle
+                                    variant="outline"
+                                    id="dropdown-basic"
+                                  >
+                                    <IconDots
+                                      size={10}
+                                      role="button"
+                                      className="custom-dropdown product-list"
+                                    />
+                                  </Dropdown.Toggle>
+                                  <Dropdown.Menu
+                                    style={{
+                                      position: "absolute",
+                                      whiteSpace: "normal",
+                                    }}
+                                    className="small-width"
+                                  >
+                                    {id.statusId !== 45 && (
+                                      <Dropdown.Item
+                                        href="#"
+                                        className="small-width"
+                                        disabled={!hasProjectFullAccess}
+                                        onClick={() =>
+                                          handleFeatureOption(
+                                            "block",
+                                            id.productId,
+                                            id.requestId
+                                          )
+                                        }
+                                      >
+                                        <IconCloudLock
+                                          size={20}
+                                          color={
+                                            hasProjectFullAccess
+                                              ? "black"
+                                              : "grey"
+                                          }
+                                        />{" "}
+                                        &nbsp;Block
+                                      </Dropdown.Item>
+                                    )}
+                                    {id.statusId === 45 && (
+                                      <Dropdown.Item
+                                        href="#"
+                                        className="small-width"
+                                        disabled={!hasProjectFullAccess}
+                                        onClick={() =>
+                                          handleFeatureOption(
+                                            "Unblock",
+                                            id.productId,
+                                            id.requestId
+                                          )
+                                        }
+                                      >
+                                        <IconCloudLockOpen
+                                          size={25}
+                                          color={
+                                            hasProjectFullAccess
+                                              ? "black"
+                                              : "grey"
+                                          }
+                                        />{" "}
+                                        &nbsp;Unblock
+                                      </Dropdown.Item>
+                                    )}
                                     <Dropdown.Item
                                       href="#"
                                       className="small-width"
                                       disabled={!hasProjectFullAccess}
                                       onClick={() =>
                                         handleFeatureOption(
-                                          "block",
+                                          "cancel",
                                           id.productId,
                                           id.requestId
                                         )
                                       }
                                     >
-                                      <IconCloudLock
+                                      <IconTrash
                                         size={20}
                                         color={
                                           hasProjectFullAccess
                                             ? "black"
                                             : "grey"
                                         }
-                                      />{" "}
-                                      &nbsp;Block
+                                      />
+                                      &nbsp;&nbsp;Cancel
                                     </Dropdown.Item>
-                                  )}
-                                  {id.statusId === 45 && (
-                                    <Dropdown.Item
-                                      href="#"
-                                      className="small-width"
-                                      disabled={!hasProjectFullAccess}
-                                      onClick={() =>
-                                        handleFeatureOption(
-                                          "Unblock",
-                                          id.productId,
-                                          id.requestId
-                                        )
-                                      }
-                                    >
-                                      <IconCloudLockOpen
-                                        size={25}
-                                        color={
-                                          hasProjectFullAccess
-                                            ? "black"
-                                            : "grey"
-                                        }
-                                      />{" "}
-                                      &nbsp;Unblock
-                                    </Dropdown.Item>
-                                  )}
-                                  <Dropdown.Item
-                                    href="#"
-                                    className="small-width"
-                                    disabled={!hasProjectFullAccess}
-                                    onClick={() =>
-                                      handleFeatureOption(
-                                        "cancel",
-                                        id.productId,
-                                        id.requestId
-                                      )
-                                    }
-                                  >
-                                    <IconTrash
-                                      size={20}
-                                      color={
-                                        hasProjectFullAccess ? "black" : "grey"
-                                      }
-                                    />
-                                    &nbsp;&nbsp;Cancel
-                                  </Dropdown.Item>
-                                </Dropdown.Menu>
-                              </Dropdown>
-                              // )
-                            )
-                          }
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
+                                  </Dropdown.Menu>
+                                </Dropdown>
+                                // )
+                              ))}
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
               </tbody>
             </Table>
           </div>
@@ -1098,7 +1230,7 @@ const CustomLink = styled.span`
   position: relative; /* Enable absolute positioning for pseudo-element */
 
   &:hover::after {
-    content: '';
+    content: "";
     position: absolute;
     left: 0;
     bottom: -2px; /* Adjust to move the underline lower */

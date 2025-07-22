@@ -14,18 +14,14 @@ import { useEnrichmentContext } from "../../../context/enrichmentContext/enrichm
 import SkeletonLoading from "../SkeletonLoading";
 import CustomTextArea from "../FormFields/CustomTextArea";
 import styled from "styled-components";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFile, faFileCsv, faFileExcel, faFilePdf } from "@fortawesome/free-solid-svg-icons";
 import {
   IconDownload,
-  IconFileTypePng,
   IconFile,
   IconCloudUpload,
   IconPaperclip,
   IconSend2,
   IconSquareRoundedXFilled,
   IconUpload,
-  IconZoomInArea,
 } from "@tabler/icons-react";
 import { saveAs } from "file-saver";
 import { ModalClose } from "../../Enrichment/utils/modalClose";
@@ -35,6 +31,7 @@ import ModalHeader from "../Modal/ModalHeader";
 import { getUserId } from "../utils/localStorage";
 import MultiSelectCreatable from "../FormFields/MultiSelectCreatable";
 import { getArrayToString } from "../utils";
+import handleFileExtensionIcon from "../utils/handleFileExtensionIcon"
 // import DomainModal from "./DomainModal";
 const AUTOCLOSE = 3000;
 const notify = (message, type = null) => {
@@ -93,17 +90,16 @@ const EmailDraft = ({ onClose, to, cc, bcc, subject }) => {
 
   // const emailRegex = /^(?:[a-zA-Z0-9._%+-]+@gmail\.com|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(?:com|mx))(?:,[a-zA-Z0-9._%+-]+@gmail\.com|,[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(?:com|mx))*$/
   
-  // const emailRange = ['com', 'COM', 'com.mx', 'eu', 'pt', 'cn', 'com.ar', 'it', 'co', 'se', 'dk', 'co.uk', 'COM.AR', 'de', 'olc-group.com']
 
-const domains = [
-  'com', 'COM', 'com.mx', 'eu', 'pt', 'cn', 'com.ar', 'it', 'co', 'se', 'dk', 'co.uk', 'COM.AR', 'de', 'olc-group.com'
-];
+// const domains = [
+//   'com', 'COM', 'com.mx', 'eu', 'pt', 'cn', 'com.ar', 'it', 'co', 'se', 'dk', 'co.uk', 'COM.AR', 'de', 'olc-group.com'
+// ];
 
 // Create a regex pattern to match the domains
-const domainPattern = domains.map(domain => domain).join("|");
+// const domainPattern = domains.map(domain => domain).join("|");
 
 // Create the final email regex
-const emailRegex1 = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domainPattern}))(?:,[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domainPattern}))*$`);
+// const emailRegex1 = new RegExp(`^(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domainPattern}))(?:,[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?:${domainPattern}))*$`);
 const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$`)
 // const emailRegex =  new RegExp(`^(?![-A-Za-z0-9])(?=[A-Za-z0-9-]{1,})(?!.*[/?><|\\[\\]\\\\]).{2,}$`)
 
@@ -181,20 +177,20 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
     }
   };
 
-  const handleFileExtensionIcon = (extension) => {
-    switch (extension) {
-      case "pdf":
-        return <FontAwesomeIcon icon={faFilePdf} size="md" color="#ff0000" />;
-      case "xlsx":
-        return <FontAwesomeIcon icon={faFileExcel} size="xl" color="#006400" />;
-      case "csv":
-        return <FontAwesomeIcon icon={faFileCsv} size="xl" color="#006400" />;
-      case "png":
-        return <IconFileTypePng />;
-      default:
-        return <FontAwesomeIcon icon={faFile} size="xl" color="#006400" />;
-    }
-  };
+  // const handleFileExtensionIcon = (extension) => {
+  //   switch (extension) {
+  //     case "pdf":
+  //       return <FontAwesomeIcon icon={faFilePdf} size="md" color="#ff0000" />;
+  //     case "xlsx":
+  //       return <FontAwesomeIcon icon={faFileExcel} size="xl" color="#006400" />;
+  //     case "csv":
+  //       return <FontAwesomeIcon icon={faFileCsv} size="xl" color="#006400" />;
+  //     case "png":
+  //       return <IconFileTypePng />;
+  //     default:
+  //       return <FontAwesomeIcon icon={faFile} size="xl" color="#006400" />;
+  //   }
+  // };
   function truncateText(text, maxLength) {
     if (text.length > maxLength) {
       return text.substring(0, maxLength) + ".."; // Truncate and add ellipsis

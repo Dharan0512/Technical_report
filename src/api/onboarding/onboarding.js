@@ -118,7 +118,19 @@ export const onboardingApi = {
     },
     notifySkipOnboardProductsAPI:()=>{
         return `/api/onboarding/products/notify/skip`
-    }
+    },
+    getOnboardingNotifyTemplateAPI:(productId,requestId,userId)=>{
+        return `/api/onboarding/notification/${requestId}?ids=${productId}&userId=${userId}`
+    },
+    getOnboardingNotifyTemplateProductsAPI:(requestId,userId)=>{
+        return `/api/onboarding/notification/products/${requestId}?userId=${userId}`
+    },
+    uploadOnboardingNotifyAttachmentAPI: ()=>{
+      return `/api/onboarding/notify/upload`
+    },
+    sendNotifyDraftAPI:()=>{
+      return `/api/onboarding/notify/send`
+    },
 
 }
 

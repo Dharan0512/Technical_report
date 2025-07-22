@@ -189,6 +189,30 @@ import {
     SKIP_NOTIFY_ONBOARD_PRODUCTS_BEGIN,
     SKIP_NOTIFY_ONBOARD_PRODUCTS_SUCCESS,
     SKIP_NOTIFY_ONBOARD_PRODUCTS_ERROR,
+
+    GET_ONBOARD_NOTIFICATION_TEMPLATE_BEGIN,
+    GET_ONBOARD_NOTIFICATION_TEMPLATE_SUCCESS,
+    GET_ONBOARD_NOTIFICATION_TEMPLATE_ERROR,
+
+    GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_BEGIN,
+    GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_SUCCESS,
+    GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_ERROR,
+
+      UPLOAD_ATTACHMENT_BEGIN,
+  UPLOAD_ATTACHMENT_PROGRESS,
+  UPLOAD_ATTACHMENT_SUCCESS,
+  UPLOAD_ATTACHMENT_ERROR,
+
+    SEND_NOTIFY_DRAFT_BEGIN,
+  SEND_NOTIFY_DRAFT,
+  SEND_NOTIFY_DRAFT_ERROR,
+
+  REDUCE_ELEMENT,
+  CLEAR_VALUES,
+
+    HANDLE_VALUE_CHANGE,
+  HANDLE_VALUE_CHANGE_CLEAR,
+  HANDLE_VALUE_CHANGE_REMOVE,
 } from "./onBoardingAction"
 
 import serverHost from "../globalContext/appContext";
@@ -197,6 +221,8 @@ import { onboardingApi,onboardingFilterApi } from "../../api/onboarding";
 import { commonfilterListApi } from "../../api/common";
 import axios from "axios";
 import { useParams } from "react-router-dom";
+import { getUserId } from "../../components/Common/utils/localStorage";
+import { successNotify } from "../../helpers/notifyMessage";
 export const initialState = {
     showAlert: false,
     alertMsg: [],
@@ -288,6 +314,17 @@ export const initialState = {
 
     isRefreshScopeLoading: false,
     isSkipNotifyLoading: false,
+
+    onboardNotificationTemplateProductsList: [],
+    isNotificationTemplateProductsLoading: false,
+
+    isAttachmentProgressLoading: false, 
+    attachmentedFileCollectionData:[],
+    progress: {started: false,pc:0 },
+
+    isSendNotifyLoading: false,
+    emailNotifyQuery:{},
+    emailNotifyQueryOption:{To:[],Cc:[],Bcc:[]},
      
 };
 
@@ -316,6 +353,27 @@ const OnBoardingProvider = ({ children }) => {
       type: HANDLE_ALERT,
     });
   };
+
+  // manage to handle emailQuery values
+    const handleValueChange = (value,action)=>{
+    //select-option,pop-value,removed-value,clear
+    if(action.action === "select-option"){
+      dispatch({
+        type: HANDLE_VALUE_CHANGE,
+        payload: {[action.name]: value },
+      });
+    }else if(action.action === "clear"){
+      dispatch({
+        type: HANDLE_VALUE_CHANGE_CLEAR,
+        payload: { [action.name]: action.removedValue },
+      });
+    }else if(action.action === "pop-value" || action.action === "remove-value"){
+      dispatch({
+        type: HANDLE_VALUE_CHANGE_REMOVE,
+        payload: {[action.name]: action.removedValue },
+      });
+    }
+  }
 
     const handleOnboardingQueryChange = (action,value)=>{
     if(action.action === "select-option"){
@@ -987,10 +1045,100 @@ const OnBoardingProvider = ({ children }) => {
       });
       setTimeout(()=>{
         handleShowAlert();
-      },10)
+      },100)
     }
     }
   };
+
+
+  const getNotificationTemplate = async ({productId,requestId,userId}) => {
+    try {
+      dispatch({ type: GET_ONBOARD_NOTIFICATION_TEMPLATE_BEGIN,payload: {...state,}});
+
+      const response = await axiosInstance.get(
+        onboardingApi.getOnboardingNotifyTemplateAPI(productId,requestId,userId),
+        { crossdomain: true }
+      );
+
+      let data = response.data;
+
+      dispatch({
+        type: GET_ONBOARD_NOTIFICATION_TEMPLATE_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+
+     
+    } catch (error) {
+   if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      console.error("report product 0:", error);
+
+      const errorMsg = error.response.data;
+
+      dispatch({
+        type: GET_ONBOARD_NOTIFICATION_TEMPLATE_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  };
+
+  const getNotificationTemplateProducts = async ({requestId,userId}) => {
+    try {
+      dispatch({ type: GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_BEGIN,payload: {...state,}});
+
+      const response = await axiosInstance.get(
+        onboardingApi.getOnboardingNotifyTemplateProductsAPI(requestId,userId),
+        { crossdomain: true }
+      );
+      let data = response.data;
+      const productsIds = data?.map((id)=>id.id).join()
+
+      dispatch({
+        type: GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+
+       setTimeout(() => {
+        getNotificationTemplate({productId: productsIds,requestId,userId: userId})
+      }, 1000);
+    } catch (error) {
+   if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      console.error("report product 0:", error);
+
+      const errorMsg = error.response.data;
+
+      dispatch({
+        type: GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  };
+
 
   const getCockpitClientDetails = async (id,env)=>{
     if(env === "PRD"){
@@ -1020,6 +1168,10 @@ const OnBoardingProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
       }
+    }finally{
+       setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
     }
   }else{
     try {
@@ -1044,6 +1196,10 @@ const OnBoardingProvider = ({ children }) => {
         handleShowAlert();
       }, 1000);
       }
+    } finally{
+       setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
     }
   }
   }
@@ -2161,6 +2317,120 @@ const onboardingRequestCancel = async (body)=>{
   } 
 }
 
+  const uploadOnboardNotifyAttachment = async (formData)=>{
+    try {
+      dispatch({ type: UPLOAD_ATTACHMENT_BEGIN,payload: {...state,}});
+
+      const response = await axiosInstance.post(
+      onboardingApi.uploadOnboardingNotifyAttachmentAPI(),
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (progressEvent) =>
+          dispatch({
+            type: UPLOAD_ATTACHMENT_PROGRESS,
+            payload: { pc: (progressEvent.loaded / progressEvent.total) * 100 },
+          }),
+        crossdomain: true,
+      }
+    );
+
+      let data = response.data;
+
+      dispatch({
+        type: UPLOAD_ATTACHMENT_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+
+      // setTimeout(() => {
+      //   handleShowAlert();
+      // }, 1000);
+    } catch (error) {
+   if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      console.error("report product 0:", error);
+
+      const errorMsg = error.response.data;
+
+      dispatch({
+        type: UPLOAD_ATTACHMENT_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  }
+
+const sendNotifyEmailDraft = async (query)=>{
+    try {
+      dispatch({ type: SEND_NOTIFY_DRAFT_BEGIN,payload: {...state,}});
+
+      const response = await axiosInstance.post(
+        onboardingApi.sendNotifyDraftAPI(),query,
+      );
+      let data = response.data;
+      let message;
+      if(response.status === 200){
+        message = "Email sent successfully"
+        successNotify("Email sent successfully");
+        handleReduceElement("loadEmailTemplate","")
+      }
+      if(response.status === 201){
+        successNotify("Notification sent successfully");
+        handleReduceElement("loadEmailTemplate","")
+      }
+        dispatch({
+          type: SEND_NOTIFY_DRAFT,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      console.error("report product 0:", error);
+
+      const errorMsg = error.response.data;
+
+      dispatch({
+        type: SEND_NOTIFY_DRAFT_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+}
+
+    const handleReduceElement = (array,value) => {
+    if(typeof value === Number){
+      dispatch({ type: REDUCE_ELEMENT,payload: {...state,arrayData:value,target:array}});
+    }else{
+      dispatch({ type: CLEAR_VALUES,payload: {...state,arrayData:value,target:array}});
+    }
+  }
+
 const contextValue = useMemo(()=>({
         ...state,
         handleOnboardingQueryChange,
@@ -2223,6 +2493,14 @@ const contextValue = useMemo(()=>({
         notifySkipOnboardProducts,
         getOnboardingPartnersFormFilterList,
 
+        getNotificationTemplate,
+        getNotificationTemplateProducts,
+        uploadOnboardNotifyAttachment,
+        handleReduceElement,
+
+        sendNotifyEmailDraft,
+        handleValueChange,
+
     }),[
         state,
         handleOnboardingQueryChange,
@@ -2284,6 +2562,14 @@ const contextValue = useMemo(()=>({
         updateNewOnboardingRequest,
         notifySkipOnboardProducts,
         getOnboardingPartnersFormFilterList,
+
+        getNotificationTemplate,
+        getNotificationTemplateProducts,
+        uploadOnboardNotifyAttachment,
+        handleReduceElement,
+
+        sendNotifyEmailDraft,
+        handleValueChange,
     ]);
 
     

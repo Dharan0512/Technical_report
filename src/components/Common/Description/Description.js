@@ -114,9 +114,9 @@ const Description = ({
                       <span className="mt-1">&nbsp;&nbsp;{`${flag.toUpperCase().split(0, 2)}`}</span>
                     </div>
                 ) : null}
-                {!success && !warning && !(dd === "GLOBAL") ? <span className="mt-1">{dd}</span> : null}
+                {!success && !warning && !(dd === "GLOBAL") ? <span className="d-inline mt-1">{dd}</span> : null}
                 {status ? (
-                  <span className={`status status-${status[0]}`}>
+                  <span className={`d-inline status status-${status[0]}`}>
                     <span>{status[1]}</span>
                   </span>
                 ) : null}

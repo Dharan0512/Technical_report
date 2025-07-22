@@ -1,0 +1,670 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Button, Card, Col, Form, Modal, Row } from "react-bootstrap";
+import CustomModalTitle from "../Modal/CustomModalTitle";
+import CustomModalBody from "../Modal/CustomModalBody";
+import { EmailWrapper, FileUploadWrapper } from "./Wrapper";
+import {
+  IconDownload,
+  IconPaperclip,
+  IconSend2,
+  IconSquareRoundedXFilled,
+} from "@tabler/icons-react";
+import MultiSelectCreatable from "../FormFields/MultiSelectCreatable";
+import CustomTextArea from "../FormFields/CustomTextArea";
+import SkeletonLoading from "../SkeletonLoading";
+import { CustomSelectButton } from "../FormFields";
+import { getUserId } from "../utils/localStorage";
+import { errorNotify } from "../../../helpers/notifyMessage";
+import FileUploader from "./FileUploader";
+import handleFileExtensionIcon from "../utils/handleFileExtensionIcon";
+import { useBoardingContext } from "../../../context/customerOnboardingContext/onBoardingContext";
+import axios from "axios";
+import { saveAs } from "file-saver";
+import { getArrayToString } from "../utils";
+import SkipNotificationModal from "./SkipNotificationModal";
+const OnboardEmailDraft = ({
+  onClose,
+  notifyProducts,
+  notifyProductsLoading,
+  isTemplateLoading,
+  loadEmailTemplate,
+  apiURL,
+  meta,
+  isAllProductEnable,
+}) => {
+  const {
+    isAttachmentProgressLoading,
+    attachmentedFileCollectionData,
+    uploadOnboardNotifyAttachment,
+    progress,
+    handleReduceElement,
+    emailNotifyQuery,
+    viewOnboardingData,
+    isSendNotifyLoading,
+    showAlert,
+    setColor,
+    notifySkipOnboardProducts,
+    isSkipNotifyLoading,
+    sendNotifyEmailDraft,
+    handleValueChange,
+    emailNotifyQueryOption,
+  } = useBoardingContext();
+
+  const { requestInformation, partnerInformation, contacts, ecommerceRo } =
+    viewOnboardingData || {};
+
+  const parseContacts = (contactsString) => {
+    if (!contactsString) return [];
+
+    return contactsString
+      .split("\n")
+      .map((contact) => {
+        const match = contact.match(/(.*?) - (.*?) \((.*?)\)/);
+        if (match) {
+          const [, contactName, contactEmail, contactType] = match;
+          return {
+            contactName: contactName.trim(),
+            contactEmail: contactEmail.trim(),
+            contactType: contactType.trim(),
+          };
+        }
+        return null;
+      })
+      .filter(Boolean); // Remove null values
+  };
+  // notification
+  const [sendNotificationQuery, setSendNotificationQuery] = useState({
+    mappedId: meta?.requestId,
+    emailTo: getArrayToString(emailNotifyQuery?.To),
+    emailCc: getArrayToString(emailNotifyQuery?.Cc),
+    emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
+    subject: `${requestInformation?.customerName} - Onboarding Completed for ${partnerInformation?.partner}!`,
+    attachments: null,
+    userId: getUserId(),
+  });
+
+  const emailRegex = new RegExp(
+    `^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$`
+  );
+
+  const [notifyProductsList, setNotifyProductsList] = React.useState(
+    notifyProducts || []
+  );
+  const [handleAttachmentModal, setHandleAttachmentModal] =
+    React.useState(false);
+  const [commonSkipNotifyModal, setCommonSkipNotifyModal] =
+    React.useState(false);
+  const [selectedProducts, setSelectedProducts] = React.useState(
+    isAllProductEnable
+      ? notifyProducts?.map((id) => id.id).join()
+      : meta?.productId
+  );
+
+  // file uploading state
+  const [selectedFile, setSelectedFile] = React.useState(null);
+
+  const productChangeTimeoutRef = useRef(null);
+
+  const handleProductsChange = (name, productId, isClick) => {
+    if (productId.length === 1) {
+      errorNotify("at least need one product to notify.");
+      return;
+    }
+
+    const updatedProducts = notifyProductsList.map((product) => {
+      if (product.id === productId) {
+        return { ...product, isDeSelected: !isClick };
+      }
+      return product;
+    });
+    setNotifyProductsList(updatedProducts);
+
+    const enableProducts = updatedProducts.filter(
+      (id) => id.isDeSelected === false || !id.isDeSelected
+    );
+
+    const getProductsIds = enableProducts.map((id) => id.id);
+    const productIds = getProductsIds.join(",");
+    setSelectedProducts(productIds);
+
+    // Clear previous timeout
+    if (productChangeTimeoutRef.current) {
+      clearTimeout(productChangeTimeoutRef.current);
+    }
+    if (productIds.length === 0) {
+      errorNotify("Please select at least one product to notify.");
+      return;
+    } else {
+      // api call after 3 seconds once products are selected.
+      productChangeTimeoutRef.current = setTimeout(() => {
+        apiURL({
+          productId: productIds,
+          requestId: meta?.requestId,
+          userId: meta?.userId,
+        });
+      }, 2000);
+    }
+  };
+
+  const handleUploadAttachment = () => {
+    setHandleAttachmentModal((prevValue) => !prevValue);
+  };
+
+  // file handler
+  const handleFileChange = (event) => {
+    setSelectedFile(event.target.files);
+  };
+
+  const handleAttachments = async () => {
+    if (!selectedFile) {
+      errorNotify("Please select a file");
+      return;
+    }
+    const fd = new FormData();
+
+    fd.append("file", selectedFile[0]);
+    try {
+      uploadOnboardNotifyAttachment(fd);
+    } catch (error) {
+      errorNotify(error.response.data.message);
+    }
+  };
+
+  const removeUpload = () => {
+    // setImageSrc(null);
+    setSelectedFile(null);
+  };
+
+  const handleDownload = async (filePath) => {
+    try {
+      const response = await axios.get(
+        // "http://localhost:4000/api/apienrichment/notify/download",
+        `${process.env.REACT_APP_API_URL}/api/apienrichment/notify/download`,
+        {
+          responseType: "blob",
+          params: {
+            fileName: filePath,
+          },
+        }
+      );
+
+      const contentType = response.headers["content-type"];
+      const fileName = filePath.split("/")[filePath.split("/").length - 1];
+      saveAs(response.data, fileName);
+    } catch (error) {
+      console.error("Error downloading POL-POD Excel file:", error);
+      // Assuming error.response.data is a blob
+      const reader = new FileReader();
+      reader.onload = function () {
+        const text = reader.result; // This will be the blob data as a string
+
+        const jsonError = JSON.parse(text);
+        errorNotify(jsonError.errors[0]);
+      };
+      reader.readAsText(error.response.data);
+    }
+  };
+
+  const handleDelete = (index) => {
+    handleReduceElement("attachmentedFileCollectionData", index);
+  };
+
+  function truncateText(text, maxLength) {
+    if (text.length > maxLength) {
+      return text.substring(0, maxLength) + ".."; // Truncate and add ellipsis
+    }
+    return text;
+  }
+
+  function getFileExtension(filePath) {
+    // Use the split method to get the part after the last dot
+    return filePath.split(".").pop();
+  }
+  const handleUploadModalClose = () => {
+    setHandleAttachmentModal(false);
+    setSelectedFile(null);
+  };
+
+  const handleSentEmail = () => {
+    if (!emailNotifyQuery?.To) {
+      errorNotify("A recipient address is required");
+      return;
+    } else {
+      sendNotifyEmailDraft({
+        ...sendNotificationQuery,
+        productIds: selectedProducts,
+      });
+    }
+  };
+
+  const handleChange = (e, action) => {
+    const name = action?.name;
+    let value = e;
+    if (action?.action === "select-option") {
+      if (value?.length > 1) {
+        value?.forEach((obj) => {
+          handleValueChange(obj, { ...action, name: name });
+        });
+      } else {
+        // console.log("handleChange:",e,action,sendNotificationQuery);
+        const getValue =
+          Array.isArray(e) && value.length > 0 ? value[0] : value;
+        if (Array.isArray(getValue) && value.length === 0) {
+          // handleValueChange(null, { ...action, name: name });
+          return;
+        } else {
+          handleValueChange(getValue, { ...action, name: name });
+        }
+      }
+    } else {
+      handleValueChange(value, { ...action, name: name });
+    }
+  };
+
+  useEffect(() => {
+    if (attachmentedFileCollectionData) {
+      setSelectedFile(null);
+      setHandleAttachmentModal(false);
+      const filePathString = attachmentedFileCollectionData
+        .map((obj) => obj.filepath)
+        .join(",");
+      setSendNotificationQuery((prevState) => ({
+        ...prevState,
+        attachments: filePathString,
+      }));
+    }
+    console.log("emailNotifyQuery", emailNotifyQuery);
+    if (emailNotifyQuery) {
+      setSendNotificationQuery((prevState) => ({
+        ...prevState,
+        emailTo: getArrayToString(emailNotifyQuery?.To),
+        emailCc: getArrayToString(emailNotifyQuery?.Cc),
+        emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
+      }));
+    }
+
+    if (!isSendNotifyLoading && showAlert) {
+      console.log("setColor",setColor,showAlert);
+      if (setColor === "green") {
+        onClose();
+        // getEnrichmentRequestById(meta?.requestId);
+      }
+    }
+  }, [attachmentedFileCollectionData, emailNotifyQuery, showAlert]);
+
+  useEffect(() => {
+    if (Object.keys(emailNotifyQuery).length === 0) {
+      const getTechnicalEmailId = parseContacts(contacts)
+        .filter((contact) => contact.contactType === "Technical")
+        ?.map((id) => id?.contactEmail);
+      console.log("getTechnical email", getTechnicalEmailId);
+      if (!emailNotifyQuery?.To && getTechnicalEmailId?.length > 0) {
+        getTechnicalEmailId?.forEach((email) => {
+          handleValueChange(
+            { label: email, value: email },
+            { action: "select-option", name: "To" }
+          );
+        });
+      }
+      if (ecommerceRo?.roContactEmail) {
+        handleValueChange(
+          {
+            label: ecommerceRo?.roContactEmail,
+            value: ecommerceRo?.roContactEmail,
+          },
+          { action: "select-option", name: "Cc" }
+        );
+      }
+      handleChange(
+        {
+          label: `ho.api-ecommerce@cma-cgm.com`,
+          value: `ho.api-ecommerce@cma-cgm.com`,
+        },
+        { action: "select-option", name: "Cc" }
+      );
+    }
+  }, []);
+
+  const handleSkipNotifyAPI = (env) => {
+    notifySkipOnboardProducts({});
+  };
+
+  useEffect(() => {
+    setNotifyProductsList(notifyProducts);
+    if (isAllProductEnable) {
+      setSelectedProducts(notifyProducts?.map((id) => id.id).join());
+    } else {
+      setSelectedProducts(meta?.productId);
+    }
+    handleReduceElement("setColor","")
+    handleReduceElement("showAlert",false)
+
+  }, [notifyProducts]);
+  return (
+    <>
+      {commonSkipNotifyModal && (
+        <SkipNotificationModal
+          show={commonSkipNotifyModal}
+          onHide={() => setCommonSkipNotifyModal(false)}
+          productName={partnerInformation?.partner}
+          onConfirm={() => {
+            handleSkipNotifyAPI();
+          }}
+          isLoading={isSkipNotifyLoading}
+        />
+      )}
+      {handleAttachmentModal && (
+        <Modal
+          onClose={handleUploadModalClose}
+          show
+          className="modal-small"
+          centered
+        >
+          <CustomModalTitle
+            title={"UPLOAD FILE"}
+            redirectFun={handleUploadModalClose}
+          />
+          <CustomModalBody>
+            <FileUploader
+              selectedFile={selectedFile}
+              handleFileChange={handleFileChange}
+              handleAttachments={handleAttachments}
+              removeUpload={removeUpload}
+              getFileExtension={getFileExtension}
+              handleFileExtensionIcon={handleFileExtensionIcon}
+              truncateText={truncateText}
+              progress={progress}
+              isAttachmentProgressLoading={isAttachmentProgressLoading}
+            />
+          </CustomModalBody>
+        </Modal>
+      )}
+      <Modal show onHide={onClose} className="modal-lg">
+        <CustomModalTitle title={"NOTIFY DRAFT"} redirectFun={onClose} />
+        <CustomModalBody>
+          <EmailWrapper>
+            <Row>
+              <Col xs={1}></Col>
+              <Col xs={1}>
+                <div className="send-icon-wrapper">
+                  <Button
+                    variant="primary"
+                    className="send-icon"
+                    onClick={() => handleSentEmail()}
+                    disabled={
+                      notifyProductsLoading ||
+                      isTemplateLoading ||
+                      isSendNotifyLoading
+                    }
+                  >
+                    <h6>
+                      <IconSend2 size={30} />
+                    </h6>
+                    <h1>SEND</h1>
+                  </Button>
+                </div>
+              </Col>
+              <Col xs={9} style={{ marginLeft: "5%" }}>
+                <Row>
+                  <Col xs={1}>
+                    <div className="mt-3">
+                      <h6>To</h6>
+                    </div>
+                  </Col>
+                  <Col xs={10}>
+                    <MultiSelectCreatable
+                      defaultValue={
+                        emailNotifyQueryOption?.To.length > 0
+                          ? emailNotifyQueryOption?.To
+                          : null
+                      }
+                      validated={
+                        emailRegex.test(
+                          getArrayToString(emailNotifyQuery?.To)
+                        ) && emailNotifyQuery?.To?.length > 0
+                      }
+                      handleChange={handleChange}
+                      name={"To"}
+                    />
+                  </Col>
+                </Row>
+                <Row>
+                  <Col xs={1}>
+                    <div className="mt-3">
+                      <h6>Cc</h6>
+                    </div>
+                  </Col>
+                  <Col xs={10}>
+                    <MultiSelectCreatable
+                      defaultValue={
+                        emailNotifyQueryOption?.Cc.length > 0
+                          ? emailNotifyQueryOption?.Cc
+                          : null
+                      }
+                      validated={
+                        emailRegex.test(
+                          getArrayToString(emailNotifyQuery?.Cc)
+                        ) && emailNotifyQuery?.Cc?.length > 0
+                      }
+                      handleChange={handleChange}
+                      name={"Cc"}
+                    />
+                  </Col>
+                </Row>
+                <Row>
+                  <Col xs={1}>
+                    <div className="mt-3">
+                      <h6>Bcc</h6>
+                    </div>
+                  </Col>
+                  <Col xs={10}>
+                    <MultiSelectCreatable
+                      defaultValue={
+                        emailNotifyQueryOption?.Bcc.length > 0
+                          ? emailNotifyQueryOption?.Bcc
+                          : null
+                      }
+                      validated={
+                        emailRegex.test(
+                          getArrayToString(emailNotifyQuery?.Bcc)
+                        ) && emailNotifyQuery?.Bcc?.length > 0
+                      }
+                      handleChange={handleChange}
+                      name={"Bcc"}
+                    />
+                  </Col>
+                </Row>
+              </Col>
+            </Row>
+            <Row>
+              <Col xs={1}></Col>
+              <Col xs={1} className="mt-0">
+                <div
+                  className="skip-icon"
+                  style={{
+                    visibility: isAllProductEnable ? "hidden" : "visible",
+                  }}
+                >
+                  <Button
+                    variant="warning"
+                    size="md"
+                    disabled={
+                      notifyProductsLoading ||
+                      isTemplateLoading ||
+                      isSendNotifyLoading
+                    }
+                    data-bs-toggle="tooltip"
+                    onClick={() => setCommonSkipNotifyModal(true)}
+                    data-bs-placement="bottom"
+                    title={"Skip Notify"}
+                  >
+                    <span className="mx-1">SKIP</span>
+                  </Button>
+                </div>
+
+                <div className="attach-icon">
+                  <Button
+                    variant="primary"
+                    size="md"
+                    disabled={
+                      notifyProductsLoading ||
+                      isTemplateLoading ||
+                      isSendNotifyLoading
+                    }
+                    data-bs-toggle="tooltip"
+                    onClick={handleUploadAttachment}
+                    data-bs-placement="bottom"
+                    title={"Add Attachments"}
+                  >
+                    <span>
+                      <IconPaperclip
+                        size={30}
+                        className="paper-clip-rotate  mx-1"
+                      />
+                    </span>
+                  </Button>
+                </div>
+              </Col>
+              <Col xs={9} className="subject-header">
+                <CustomTextArea
+                  name={"Subject"}
+                  handleChange={handleChange}
+                  readOnly={true}
+                  actAs={"textarea"}
+                  data={` ${requestInformation?.customerName} - Onboarding Completed for ${partnerInformation?.partner}!`}
+                  // data={`Onboarding Completed for !`}
+                  validated={null}
+                />
+              </Col>
+            </Row>
+            <Row className="mt-3">
+              <Col xs={1}></Col>
+              {attachmentedFileCollectionData.map((file, index) => {
+                return (
+                  <>
+                    <Col xs={4}>
+                      {/* {`${handleFileExtensionIcon(file.fileExtension)} ${file.fileName}.${file.fileExtension}`} */}
+                      <Card
+                        className="px-3 pb-2 pt-2"
+                        style={{
+                          backgroundColor: "#CCCCCC",
+                          border: "2px solid lightgrey",
+                          cursor: "pointer",
+                        }}
+                        key={index}
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title={`${file.fileName}`}
+                      >
+                        <div
+                          className="row d-flex justify-content-between"
+                          style={{ alignItems: "center" }}
+                        >
+                          <div className="col-auto">
+                            {handleFileExtensionIcon(file.fileExtension)}
+                            <div
+                              className="top-0 end-0 me-1"
+                              style={{
+                                cursor: "pointer",
+                                position: "absolute",
+                              }}
+                              onClick={() => handleDelete(index)}
+                            >
+                              <IconSquareRoundedXFilled size={15} fill="red" />
+                            </div>
+                          </div>
+                          <div className="col">
+                            <span key={file.filepath}>
+                              <i>
+                                {truncateText(file.fileName, 3)}.
+                                {file.fileExtension}
+                              </i>
+                            </span>
+                          </div>
+                          <div
+                            className="col-auto"
+                            style={{ marginRight: "10px" }}
+                            onClick={() => handleDownload(file.filepath)}
+                          >
+                            <IconDownload
+                              color="#04246A"
+                              className="icon-eye"
+                              size={18}
+                            />
+                          </div>
+                        </div>
+                      </Card>
+                    </Col>
+                  </>
+                );
+              })}
+              <Col xs={1}></Col>
+            </Row>
+            {isAllProductEnable && (
+              <Row className="d-flex mt-3">
+                <Col xs={1}></Col>
+                <Col xs={10}>
+                  <h6 className="mt-2">PRODUCTS</h6>
+                  {notifyProductsLoading ? (
+                    <>
+                      <SkeletonLoading
+                        count={2}
+                        height={17}
+                        width={"80%"}
+                        style={{ marginTop: "10px" }}
+                        baseColor={"#f1f0f0"}
+                        highlightColor={"#e1e0e0"}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <Col className="d-flex gap-3 flex-wrap mt-2">
+                        {notifyProducts?.map((product, index) => {
+                          return (
+                            <>
+                              <span
+                                key={product?.id || index}
+                                className="d-flex"
+                                // style={{ flex: "0 0 33.33%", maxWidth: "33.33%" }}
+                              >
+                                <CustomSelectButton
+                                  item={product}
+                                  name={index}
+                                  handleChange={handleProductsChange}
+                                />
+                              </span>
+                            </>
+                          );
+                        })}
+                      </Col>
+                    </>
+                  )}
+                </Col>
+              </Row>
+            )}
+            <Row className="mt-5">
+              <Col xs={1}></Col>
+              <Col xs={4}>
+                {isTemplateLoading || notifyProductsLoading ? (
+                  <div style={{ marginLeft: "-14px" }}>
+                    <SkeletonLoading count={1} height={700} width={638} />
+                  </div>
+                ) : (
+                  <div style={{ marginLeft: "-14px" }}>
+                    <div
+                      style={{ width: "100%" }}
+                      dangerouslySetInnerHTML={{ __html: loadEmailTemplate }}
+                    ></div>
+                  </div>
+                )}
+              </Col>
+              <Col xs={3}></Col>
+            </Row>
+          </EmailWrapper>
+        </CustomModalBody>
+      </Modal>
+    </>
+  );
+};
+
+export default OnboardEmailDraft;
