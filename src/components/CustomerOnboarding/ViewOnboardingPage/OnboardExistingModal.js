@@ -289,7 +289,7 @@ useEffect(()=>{
         <CustomModalTitle title={"Business Partner Grouping"} redirectFun={isCloseModal}></CustomModalTitle>
         <CustomModalBody className="customer-grouping-modal" >
           <Row>
-          <Col xs={12} lg={8} md={12}>
+          <Col xs={12} lg={12} md={12} xl={8}>
           <div className="d-flex justify-content-between">
             <div className='d-flex'>
             <h5>Existing Message Grouping</h5>
@@ -489,8 +489,8 @@ useEffect(()=>{
           </div>
         </div>
             </Col>
-            <Col xs={1} lg={1} md={1} className="border-end" style={{marginLeft: "10px"}}></Col>
-            <Col xs={12} lg={3} md={12} style={{marginLeft:"15px",flex:"1 0 auto"}}>
+            <Col xs={1} lg={1} md={1} xl={1} className="border-end" style={{marginLeft: "10px"}}></Col>
+            <Col xs={12} lg={12} md={12} xl={3} style={{marginLeft:"15px",flex:"1 0 auto"}}>
               <h2>Add New Partners</h2>
               <i>Partner codes will be added to below choosed messages</i>
               <div className="d-flex justify-content-between mt-6">

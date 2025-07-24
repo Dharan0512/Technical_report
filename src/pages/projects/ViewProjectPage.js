@@ -124,7 +124,7 @@ const {id} = useParams()
       {/* Content Grid */}
       <CustomRow>
         {/* <CustomCol xs={12} md={8} lg={5}  xl={5} xxl={3}  > */}
-        <CustomCol lg={3}  md={12} >
+        <CustomCol xl={3} lg={4}  md={12} >
           <ViewProjectsInformationCard title={"Project Information"} requestInformation={{...requestInformation,...(tags&&({tags:tags}))}} loader={viewProjectsDetailsLoading} fieldMappings={customFields} defaultFieldMappings={defaultFieldMappings} editProjectData={editProjectData}/>
           <ViewProjectsInformationCard title={"Partner Information"} requestInformation={partnerInformation} fieldMappings={customFields} loader={viewProjectsDetailsLoading}
           defaultFieldMappings={defaultPartnerFieldMappings}
@@ -137,7 +137,7 @@ const {id} = useParams()
          
         </CustomCol>
         {/* middle and right columns */}
-        <CustomCol lg={7} md={12}>
+        <CustomCol xl={7} lg={8} md={12}>
         <CustomCard
         lg={3}
         // md={12}
@@ -164,7 +164,8 @@ const {id} = useParams()
       </CustomRow>
           <ProjectMilestone milestones={projectMilestoneDetails} loader={isProjectMilestoneLoading} editable={true} apiURL={updateViewProjectMilestone} skipApiURL={updateViewProjectSkipMilestone} reqId={id} processLoader={isProjectMilestoneProcessLoading} skipLoader={isProjectSkipMilestoneLoading} isAPINewDeploymentProject={requestInformation?.projectType?.id === "ND" && requestInformation?.channel?.id === "API"}/>
         </CustomCol>
-        <CustomCol lg={2} md={6} sm={12}>
+        {/* last columns */}
+        <CustomCol xl={2} lg={12} md={6} sm={12}>
           {/* Timeline */}
           <CustomStatusCard statusTitle={requestInformation?.status}/>
           <CustomStatusCard statusTitle={weather}/>

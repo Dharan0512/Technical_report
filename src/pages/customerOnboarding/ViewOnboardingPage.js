@@ -11,6 +11,9 @@ import ViewOnboardEcommerceRO from '../../components/CustomerOnboarding/ViewOnbo
 import ViewOnboardContacts from '../../components/CustomerOnboarding/ViewOnboardingPage/ViewOnboardContacts';
 import ProjectTimeline from '../../components/Projects/InformationCard/ProjectsTimeline';
 import CustomCard from '../../components/Common/BootStrap/Card';
+import { Container } from 'react-bootstrap';
+import CustomRow from '../../components/Common/BootStrap/Row';
+import CustomCol from '../../components/Common/BootStrap/Col';
 
 const ViewOnboardingPage = ({ids}) => {
 
@@ -37,6 +40,7 @@ const ViewOnboardingPage = ({ids}) => {
 
   return (
     <>
+<Container fluid className='dashboard-container'>
     <div className='d-flex'>
       <div className="col-12">
         <ViewOnboardTitle 
@@ -46,25 +50,23 @@ const ViewOnboardingPage = ({ids}) => {
         <Comments isOnBoardingComponent={true} isProjectModuleComponent={false}/>
       </div>
     </div>
-    {/* <div>
-      <TimelineProgress steps={dates} loader={isOnboardingDataLoading}/>
-    </div> */}
     <div>
-     <div className='customer-onboarding-grid-container'>
-        <div className='cust-onboard-grid-1' style={{display:"inline-grid"}}>
-          <ViewOnboardingInformationCard title={"ONBOARDING INFORMATION"} loaderCount={8} loaderCountHeight={20}/>
+     <CustomRow>
+      <CustomCol xl={4} lg={4}  md={12}>
+        <ViewOnboardingInformationCard title={"ONBOARDING INFORMATION"} loaderCount={8} loaderCountHeight={20}/>
           <ViewOnboardThirdPartyDetails title={"PLATFORM DETAILS"}/>
           <ViewOnboardContacts title={"CONTACTS"}/>
           <ViewOnboardEcommerceRO title={"ECOMMERCE RO"}/>
-        </div>
-        <div className="cust-onboard-grid-2" style={{display: "inline-grid"}}>
+      </CustomCol>
+      <CustomCol xl={8} lg={8} md={12} className={"gap-1 flex-wrap"} >
           <CustomCard>
             <ProjectTimeline dates={dates} isOnboardingModule={true}/>
           </CustomCard>
           <ViewCustomerAPCode />
-        </div>
-      </div>
+      </CustomCol>
+      </CustomRow>
     </div>
+</Container>
     </>
   )
 }

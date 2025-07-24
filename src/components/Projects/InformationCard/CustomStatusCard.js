@@ -32,12 +32,12 @@ const CustomStatusCard = ({ statusTitle }) => {
 
   return (
     <CustomCard style={{ backgroundColor: statusStyles.backgroundColor }}>
-      <CustomRow className="d-flex align-items-center justify-content-between">
+      <CustomRow className="d-inline-flex align-items-center justify-content-between">
         <CustomCardTitle
-          className="d-flex align-items-center justify-content-between mx-2 gap-3 mb-3 fw-bold"
+          className="d-inline-flex align-items-center justify-content-between mx-2 gap-3 mb-3 fw-bold"
           style={{
             userSelect: "none",
-            maxWidth: "100%",
+            // maxWidth: "100%",
             fontSize: "large",
             color: statusStyles.color, // font color = icon color
           }}
