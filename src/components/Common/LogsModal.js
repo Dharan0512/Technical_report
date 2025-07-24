@@ -412,7 +412,7 @@ return (
   ) : (
     <>
       <p>{truncateText(data.data, 50)}</p>
-      {data.data.length > 50 && (
+      {data?.data?.length > 50 && (
         <span
           data-bs-toggle="tooltip"
           data-bs-placement="top"
@@ -667,7 +667,7 @@ return (
   ) : (
     <>
       <p>{truncateText(data.data, 50)}</p>
-      {data.data.length > 50 && (
+      {data?.data?.length > 50 && (
         <span
           data-bs-toggle="tooltip"
           data-bs-placement="top"

@@ -656,7 +656,7 @@ const ViewCustomerAPCode = () => {
                 <Col>
                   <Card style={{ height: "92%" }}>
                     <CardTitle
-                      title={"APPLICATIVE PARNTER CODE"}
+                      title={"APPLICATIVE PARTNER CODE"}
                       env={"PROD"}
                     />
                     <Card.Body>
@@ -715,7 +715,7 @@ const ViewCustomerAPCode = () => {
               <Row>
                 <Col>
                   <Card style={{ height: "92%" }}>
-                    <CardTitle title={"APPLICATIVE PARNTER CODE"} env={"UAT"} />
+                    <CardTitle title={"APPLICATIVE PARTNER CODE"} env={"UAT"} />
                     <Card.Body>
                       {showUatNiyaButton && (
                         <CreateAPCodeModal

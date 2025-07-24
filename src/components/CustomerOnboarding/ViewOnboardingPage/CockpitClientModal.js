@@ -123,7 +123,7 @@ const CreateNewCockpitClientCreation = ({env})=>{
         country: requestInformation?.country,
         regionalOffice: ecommerceRo?.region,
         businessPartnerCode: partnerInformation?.partnerCode||"",
-        applicativePartnerCode: applicativeCodeDetailsPRD?.apCode || "",
+        applicativePartnerCode: env === "PRD" ? applicativeCodeDetailsPRD?.apCode : applicativeCodeDetailsUAT?.apCode,
         contacts: [JSON.parse(paraseContacts(contacts))]
       });
     const {id} = useParams();
