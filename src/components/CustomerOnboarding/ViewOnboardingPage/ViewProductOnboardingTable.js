@@ -734,12 +734,11 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           </div>
         </Card.Title>
         <Card.Body>
-          {/* <Table className="table card-table table-vcenter table-hover table-bordered" style={{display: "block",width:"100%"}} > */}
           <div
-          // className="table-container"
+          className="table-responsive"
           >
             <Table
-              className={`table card-table table-vcenter table-bordered `}
+              className={`table card-table table-vcenter table-bordered`}
               style={{ overflowX: "hidden" }}
             >
               <TableHead
