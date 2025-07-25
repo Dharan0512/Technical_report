@@ -13,7 +13,7 @@ const Description = ({
   link,
   url,
   icon = null,
-  colsize = 5,
+  colsize = 6,
   desc,
   descTitle,
   flag = null,

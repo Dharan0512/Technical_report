@@ -698,7 +698,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
           {/* <Table className="table card-table table-vcenter table-hover table-bordered" style={{display: "block",width:"100%"}} > */}
           <div
             // className="table-container custom-scrollbar"
-            className="table-container"
+            className="table-responsive"
             style={{
               minHeight: "300px",
               // overflowY: "scroll",
