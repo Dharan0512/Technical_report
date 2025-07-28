@@ -1986,7 +1986,7 @@ const getAllRequestsReasonType = async(query)=>{
     }
 }
 
-const getOnboardingAuditLogs = async (query,range)=>{ 
+const getOnboardingAuditLogs = async (query,range="0-11")=>{ 
       dispatch({ type: GET_ONBOARD_AUDIT_LOGS_BEGIN, payload: { ...state } });
     try {
       const filterResponse = await axiosInstance.get(
@@ -2015,7 +2015,7 @@ const getOnboardingAuditLogs = async (query,range)=>{
   }
 }
 
-const getOnboardingEmailLogs = async (query,range)=>{ 
+const getOnboardingEmailLogs = async (query,range="0-11")=>{ 
       dispatch({ type: GET_ONBOARD_EMAIL_LOGS_BEGIN, payload: { ...state } });
     try {
       const filterResponse = await axiosInstance.get(

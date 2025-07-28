@@ -417,7 +417,9 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
         {/* Uploaded Files */}
         {uploadedFiles.length > 0 && (
           <>
-            <h6 className="mb-2">Uploaded Files</h6>
+          <div>
+            <b className="mb-2">Uploaded Files</b>
+          </div>
             <ListGroup className="mb-3">
               {uploadedFiles.map((file) => (
                 <ListGroup.Item 

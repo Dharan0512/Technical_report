@@ -119,6 +119,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   const [reqBody, setReqBody] = useState({});
   const [rowIndex, setRowIndex] = useState("");
   const [openNotifyModal, setOpenNotifyModal] = useState(false);
+  const [isNotifyDisabled, setIsNotifyDisabled] = useState(true);
   const [isAllProductsShowOnTemplate, setAllProductsShowOnTemplate] =
     useState(false);
 
@@ -402,6 +403,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
         });
         setProductName(productName);
         setReqBody(req);
+        // setRowIndex(index)
       };
       return (
         <>
@@ -525,6 +527,18 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     handleReduceElement("loadEmailTemplate", "");
   };
 
+  const isAllProductNotified = (products = [], env = "PRD") => {
+    if (!Array.isArray(products) || products.length === 0) return false;
+
+    return products?.filter((item)=>[35,15,65].includes(item?.statusId)).every((product) => {
+      if (env === "PRD") {
+        return product.prdNotificationAt || product.prdNotificationSkippedAt;
+      } else {
+        return product.uatNotificationAt || product.uatNotificationSkippedAt;
+      }
+    });
+  };
+
   useEffect(() => {
     if (showApCodeAlert) {
       notify(alertMsg, setColor);
@@ -552,8 +566,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   }, [isSkipNotifyLoading]);
 
   useEffect(() => {
-    getOnboardingEmailLogs({ id }, "0-7");
-    getOnboardingAuditLogs({ id }, "0-7");
+    getOnboardingEmailLogs({ id }, "0-11");
+    getOnboardingAuditLogs({ id }, "0-11");
     // getAllRequestsReasonType({reasontype:"Cancel"})
   }, []);
 
@@ -566,7 +580,42 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     if (onboardingProductsList[0]?.requestId !== Number(id)) {
       getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
     }
+    console.log("onboardingProductsList", onboardingProductsList);
   }, []);
+
+  // When onboardingProductsList or requestInformation changes, re-evaluate
+  useEffect(() => {
+    // Only run logic if products are available
+    if (!onboardingProductsList || onboardingProductsList.length === 0) {
+      setIsNotifyDisabled(true);
+      return;
+    }
+
+    const isStatusBlocked = [30, 40, 60, 70].includes(
+      requestInformation?.statusId
+    );
+
+    const isAllValid = onboardingProductsList && onboardingProductsList
+  ?.filter((item) => [35,15,65].includes(item?.statusId))
+  .every((item) => {
+    if (env === "PRD") {
+      return (
+        item?.prdPartnerGroupingAt &&
+        (item?.isScopeRequired === "N" ||
+          (item?.isScopeRequired === "Y" && item?.prdscopeCompletedAt))
+      );
+    } else {
+      return (
+        item?.uatPartnerGroupingAt &&
+        (item?.isScopeRequired === "N" ||
+          (item?.isScopeRequired === "Y" && item?.uatscopeCompletedAt))
+      );
+    }
+  });
+
+
+    setIsNotifyDisabled(isStatusBlocked || !isAllValid);
+  }, [onboardingProductsList, requestInformation, env]);
   return (
     <>
       {blockModal && (
@@ -674,6 +723,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           isAllProductEnable={isAllProductsShowOnTemplate}
         />
       )}
+
       <Card>
         <Card.Title>
           <div
@@ -705,19 +755,43 @@ const ViewProductOnboardingTable = ({ title, env }) => {
               }}
             >
               <Button
-                variant="primary"
-                disabled={[30].includes(requestInformation?.statusId)}
+                variant={
+                  isAllProductNotified(onboardingProductsList, env)
+                    ? "success"
+                    : "primary"
+                }
+                disabled={isNotifyDisabled}
                 onClick={() => handleNotifyButton(env, {})}
                 className="d-flex align-items-center justify-content-center gap-1"
               >
-                <span>
-                  <IconMail size={17} />
-                </span>
-                Notify
+                {isAllProductNotified(onboardingProductsList, env) ? (
+                  <>
+                    <span>
+                      <IconChecks size={17} />
+                    </span>
+                    Notified
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      <IconMail size={17} />
+                    </span>
+                    Notify
+                  </>
+                )}
               </Button>
               <Button
                 variant="primary"
-                disabled={[30].includes(requestInformation?.statusId)}
+                disabled={
+                  [30].includes(requestInformation?.statusId) ||
+                  (env === "PRD"
+                    ? !onboardingProductsList?.find(
+                        (id) => id.prdscopeRequestAt
+                      )
+                    : !onboardingProductsList?.find(
+                        (id) => id.uatscopeRequestAt
+                      ))
+                }
                 onClick={() => handleRefreshScopeAPI(env)}
                 className="d-flex align-items-center justify-content-center gap-1"
               >
@@ -734,9 +808,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           </div>
         </Card.Title>
         <Card.Body>
-          <div
-          className="table-responsive"
-          >
+          <div className="table-responsive">
             <Table
               className={`table card-table table-vcenter table-bordered`}
               style={{ overflowX: "hidden" }}
@@ -871,7 +943,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                               : id.uatMessageSetupAt || ""
                           }`}
                         >
-                          <span>
+                          <div>
                             {SetupButton({
                               label: "Setup",
                               varient: "danger",
@@ -898,7 +970,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                   ? id.prdMessageSetupAt
                                   : id.uatMessageSetupAt || "",
                             })}
-                          </span>
+                          </div>
                         </td>
                         {/* grouping button */}
                         <td
@@ -913,7 +985,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                               : id.uatPartnerGroupingAt || ""
                           }`}
                         >
-                          <span className="">
+                          <div>
                             {GroupingButton({
                               label: "Group",
                               variant: "primary",
@@ -943,13 +1015,21 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                   ? id.prdPartnerGroupingAt
                                   : id.uatPartnerGroupingAt),
                             })}
-                          </span>
+                          </div>
                         </td>
                         <td
                           className="text-center"
                           data-bs-toggle="tooltip"
                           data-bs-placement="top"
-                          title={`${env === "PRD"? id?.prdscopeRequestAt? `Requested: ${id.prdscopeRequestAt}\n`: "": id?.uatscopeRequestAt? `Requested: ${id.uatscopeRequestAt}\n`: ""}${
+                          title={`${
+                            env === "PRD"
+                              ? id?.prdscopeRequestAt
+                                ? `Requested: ${id.prdscopeRequestAt}\n`
+                                : ""
+                              : id?.uatscopeRequestAt
+                              ? `Requested: ${id.uatscopeRequestAt}\n`
+                              : ""
+                          }${
                             env === "PRD"
                               ? id?.prdscopeCompletedAt
                                 ? `Completed: ${id.prdscopeCompletedAt}\n`
@@ -957,16 +1037,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                               : id?.uatscopeCompletedAt
                               ? `Completed: ${id.uatscopeCompletedAt}\n`
                               : ""
-                          }
-`}
-                          //   env === "PRD" // Completed:
-                          //   ? !id?.prdscopeCompletedAt
-                          //   ? id?.prdscopeRequestAt
-                          // : id?.prdscopeCompletedAt
-                          // : !id?.uatscopeCompletedAt
-                          //   ? id?.uatscopeRequestAt
-                          // : id?.uatscopeCompletedAt
-                          // }
+                          }`}
                         >
                           <span>
                             {(id.isScopeRequired === "N" ||
@@ -1028,11 +1099,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                           title={`${
                             env === "PRD"
                               ? id?.prdNotificationSkippedAt
-                                ? id?.prdNotificationSkippedAt
-                                : id?.prdNotificationAt
-                              : id?.uatNotificationSkippedAt
-                              ? id?.uatNotificationSkippedAt
-                              : id?.uatNotificationAt || ""
+                              : id?.uatNotificationSkippedAt || ""
                           }`}
                         >
                           <span>
@@ -1041,8 +1108,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                               label: "NOTIFY",
                               variant: "warning",
                               req: {
-                                requestId: id?.requestId,
-                                productId: id?.productId,
+                                requestId: id.requestId,
+                                productId: id.productId,
                                 Environment: env,
                                 UserId: userId,
                                 index: id?.id,
@@ -1060,6 +1127,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                 //  id.isScopeRequired === "N" ||
                                 id.status === "Cancelled" ||
                                 id.status === "Blocked" ||
+                                //  (env === "PRD" ?  !id?.prdscopeCompletedAt : !id?.uatscopeCompletedAt) ||
                                 (env === "PRD"
                                   ? id.isScopeRequired === "Y" &&
                                     !id?.prdscopeCompletedAt
@@ -1067,11 +1135,11 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                     !id?.uatscopeCompletedAt),
                               index: id.id,
                               isEventsAPI:
-                                id.isScopeRequired === "N" ||
-                                (id.isScopeRequired === "Y" &&
-                                  (env === "PRD"
-                                    ? id.prdPartnerGroupingAt
-                                    : id.uatPartnerGroupingAt)),
+                                env === "PRD"
+                                  ? id.isScopeRequired === "N" &&
+                                    !id.prdPartnerGroupingAt
+                                  : id.isScopeRequired === "N" &&
+                                    !id.uatPartnerGroupingAt,
                             })}
                           </span>
                         </td>
@@ -1101,6 +1169,9 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                 id.isScopeRequired === "N" ||
                                 id.status === "Cancelled" ||
                                 id.status === "Blocked" ||
+                                // (env === "PRD"
+                                // ? !cockpitClientDetails?.prdClientId
+                                // : !cockpitClientDetais?.uatClientId)
                                 (env === "PRD"
                                   ? !id.prdNotificationSkippedAt
                                   : !id.uatNotificationSkippedAt),

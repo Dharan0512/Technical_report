@@ -59,13 +59,13 @@ const ProjectAttentionPoints = ({
     >
       <CustomCardTitle>
         <div className="d-flex justify-content-between">
-          <h3 className="titles text-uppercase fw-bold">Attention Points</h3>
+          <h3 className="titles mb-2 text-uppercase fw-bold">Attention Points</h3>
           {loader && <Spinner size="sm" />}
           {showSaved && <span className="text text-green small">Saved</span>}
         </div>
       </CustomCardTitle>
 
-      <CustomCardBody className="m-0 mt-1 pt-0 flex-grow-1 d-flex flex-column">
+      <CustomCardBody className="m-0 p-3 mt-1 pt-0 flex-grow-1 d-flex flex-column">
         <QuillEditor
           style={{
             maxHeight: "14vh",

@@ -19,7 +19,7 @@ const ViewOnboardThirdPartyDetails = ({title}) => {
           <Description dt={"UO Code"} dd={partnerInformation?.uoCode || "-"} />
           <Description dt={"Category"} dd={partnerInformation?.category} />
           <Description dt={"Segment"} dd={partnerInformation?.segment} />
-          <Description dt={"Geographical Scope"} dd={partnerInformation?.geographicalScope} />
+          <Description dt={"Geographical Scope"} dd={partnerInformation?.geographicalScope || "-"} />
           <Description dt={"Global Account"} status={[partnerInformation?.globalAccount === "Y"?"green":"red",partnerInformation?.globalAccount]} />
         </DescriptonList>
       </>

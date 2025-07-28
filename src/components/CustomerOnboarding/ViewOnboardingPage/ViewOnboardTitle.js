@@ -45,11 +45,11 @@ const ViewOnboardTitle = ({title,id,isOnboardControl}) => {
   ]
   const handleAuditLinks = ()=>{
   setAuditLogModal(true)
-  getOnboardingAuditLogs({id},"0-7")
+  getOnboardingAuditLogs({id},"0-11")
 }
  const handleEmail = ()=>{
    setEmailLogModal(true)
-   getOnboardingEmailLogs({id},"0-7")
+   getOnboardingEmailLogs({id},"0-11")
  }
 
  const handleModelClose = ()=>{

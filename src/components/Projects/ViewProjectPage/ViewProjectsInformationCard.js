@@ -271,7 +271,7 @@ const ViewProjectsInformationCard = ({
       >
         <CustomCardTitle>
           <div className="d-flex justify-content-between">
-            <h3 className="titles text-uppercase fw-bold">{title}</h3>
+            <h3 className="titles mb-3 text-uppercase fw-bold">{title}</h3>
             {isHover  &&
               // (hasProjectFullAccess && requestInformation?.status !== "Completed" || !isOnboardingDataLoading ? (
               (hasProjectFullAccess && 

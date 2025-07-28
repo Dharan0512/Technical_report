@@ -69,7 +69,9 @@ const handlePageControlClick = (e) => {
   }
 
   useEffect(()=>{
-    handleApi(id);
+    if(isProjectModule){
+      handleApi(id);
+    }
   },[])
 
 return (
@@ -82,12 +84,12 @@ return (
         {isProjectModule ? 
         <Modal.Body style={{width:"96%"}}>
           
-           <div className='table-container' style={{background:"white"}}>
-            <Table className={`table ${loading ? "" : "table-bordered table-hover"} table-responsive`} style={{
+           <div className='table-responsive' style={{background:"white"}}>
+            <Table className={`table ${loading ? "" : "table-bordered table-hover"}`} style={{
               position: "relative",
              borderCollapse: "collapse",
               borderSpacing: 0,
-              overflowX:"scroll"
+              overflowX:"hidden"
             }}>
     <TableHead props={header} tableType={"AUDIT"}/>
     {type === "audit" && 
