@@ -1132,7 +1132,9 @@ useEffect(()=>{
       updateCustomColumnAPI={updateCustomColumn}
       />
     }
-      <div className="d-flex filtertable justify-content-between align-items-center mt-2 flex-wrap">
+      <div className=" filtertable mt-2"
+      id='table-header-wrapper'
+      >
   {/* Left - New Project Request */}
   <div className="filter-btn mt-1">
     <Button variant="danger" onClick={()=>setIsNewProjectModal(true)} disabled={isProjectListLoading}>
@@ -1182,7 +1184,7 @@ useEffect(()=>{
         aria-describedby="ProjectsTable_info"
         cellPadding={0}
         cellSpacing={0}
-        className="table card-table table-vcenter table-hover table-responsive"
+        className="table card-table table-vcenter table-hover"
         border={0}
     >
         {isProjectListLoading || isProjectFilterLoading ? (
@@ -1449,13 +1451,13 @@ useEffect(()=>{
 // Create a styled container to constrain the table
 const TableContainer = styled.div`
   width: 100%;
-  // overflow-x: auto;
   position: relative;
 `;
 
 const ResponsiveTable = styled(Table)`
   width: 100%;
-  min-width: 800px; // Set a minimum width for the table
-  table-layout: fixed; // This helps with consistent column widths
+  /* min-width: 800px; // Set a minimum width for the table */
+  table-layout: auto; // This helps with consistent column widths
+  /* overflow-x: auto; */
 `;
 export default ProjectsListTable

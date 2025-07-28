@@ -828,6 +828,15 @@ th {
   position: sticky;
 }
 
+#table-header-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+
 #enrichTable {
   width: 100%;
   table-layout: fixed;
@@ -1457,7 +1466,13 @@ h3.title {
 .table td {
   padding: 6px;
   font-variant-numeric: tabular-nums;
+  
 }
+
+/* .table td span,.table td {
+      overflow-wrap: break-word;
+    word-break: break-word;
+} */
 
 .table td {
   font-size: var(--ni-tiny-font-size);

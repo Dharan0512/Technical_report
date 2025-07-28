@@ -530,7 +530,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   const isAllProductNotified = (products = [], env = "PRD") => {
     if (!Array.isArray(products) || products.length === 0) return false;
 
-    return products?.filter((item)=>[35,15,65].includes(item?.statusId)).every((product) => {
+    return products?.filter((item)=>[5,35,15,65].includes(item?.statusId)).every((product) => {
       if (env === "PRD") {
         return product.prdNotificationAt || product.prdNotificationSkippedAt;
       } else {
@@ -596,7 +596,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     );
 
     const isAllValid = onboardingProductsList && onboardingProductsList
-  ?.filter((item) => [35,15,65].includes(item?.statusId))
+  ?.filter((item) => [5,35,15,65].includes(item?.statusId))
   .every((item) => {
     if (env === "PRD") {
       return (
@@ -1298,6 +1298,12 @@ const ViewProductOnboardingTable = ({ title, env }) => {
 const CustomLink = styled.span`
   text-decoration: none; /* Remove default underline */
   position: relative; /* Enable absolute positioning for pseudo-element */
+
+  a{
+    word-break: normal;
+    overflow-wrap: normal;
+
+  }
 
   &:hover::after {
     content: "";
