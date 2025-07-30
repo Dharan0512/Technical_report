@@ -222,7 +222,7 @@ import { commonfilterListApi } from "../../api/common";
 import axios from "axios";
 import { useParams } from "react-router-dom";
 import { getUserId } from "../../components/Common/utils/localStorage";
-import { successNotify } from "../../helpers/notifyMessage";
+import { errorNotify, successNotify } from "../../helpers/notifyMessage";
 export const initialState = {
     showAlert: false,
     alertMsg: [],
@@ -1051,7 +1051,7 @@ const OnBoardingProvider = ({ children }) => {
   };
 
 
-  const getNotificationTemplate = async ({productId,requestId,userId}) => {
+  const getNotificationTemplate = async ({productId,requestId,userId,onClose}) => {
     try {
       dispatch({ type: GET_ONBOARD_NOTIFICATION_TEMPLATE_BEGIN,payload: {...state,}});
 
@@ -1086,6 +1086,12 @@ const OnBoardingProvider = ({ children }) => {
           errorMsg,
         },
       });
+      if(error.response.status === 400){
+        errorNotify(errorMsg[0]);
+        if(typeof onClose === "function"){
+          onClose()
+        }
+      }
 
       setTimeout(() => {
         handleShowAlert();
@@ -1094,7 +1100,7 @@ const OnBoardingProvider = ({ children }) => {
   }
   };
 
-  const getNotificationTemplateProducts = async ({requestId,userId}) => {
+  const getNotificationTemplateProducts = async ({requestId,userId},onClose) => {
     try {
       dispatch({ type: GET_ONBOARD_NOTIFICATION_TEMPLATE_PRODUCTS_BEGIN,payload: {...state,}});
 
@@ -1120,7 +1126,6 @@ const OnBoardingProvider = ({ children }) => {
    if(!error.response){
         dispatch({type: ERR_NETWORK})
       }else{
-      console.error("report product 0:", error);
 
       const errorMsg = error.response.data;
 
@@ -1133,8 +1138,13 @@ const OnBoardingProvider = ({ children }) => {
       });
 
       setTimeout(() => {
+        errorNotify(errorMsg[0])
+      }, 500);
+      setTimeout(() => {
         handleShowAlert();
-      }, 1000);
+        onClose()
+      }, 500);
+
     }
   }
   };
@@ -2371,7 +2381,7 @@ const onboardingRequestCancel = async (body)=>{
   }
   }
 
-const sendNotifyEmailDraft = async (query)=>{
+const sendNotifyEmailDraft = async (query,meta,onClose)=>{
     try {
       dispatch({ type: SEND_NOTIFY_DRAFT_BEGIN,payload: {...state,}});
 
@@ -2384,10 +2394,14 @@ const sendNotifyEmailDraft = async (query)=>{
         message = "Email sent successfully"
         successNotify("Email sent successfully");
         handleReduceElement("loadEmailTemplate","")
+        getOnboardingRequestProductId(meta?.requestId,meta?.env)
+        onClose();
       }
       if(response.status === 201){
         successNotify("Notification sent successfully");
         handleReduceElement("loadEmailTemplate","")
+        getOnboardingRequestProductId(meta?.requestId,meta?.env)
+        onClose();
       }
         dispatch({
           type: SEND_NOTIFY_DRAFT,
@@ -2406,7 +2420,12 @@ const sendNotifyEmailDraft = async (query)=>{
       }else{
       console.error("report product 0:", error);
 
+      
+
       const errorMsg = error.response.data;
+      if(error.response.status === 400){
+        errorNotify(errorMsg[0])
+      }
 
       dispatch({
         type: SEND_NOTIFY_DRAFT_ERROR,

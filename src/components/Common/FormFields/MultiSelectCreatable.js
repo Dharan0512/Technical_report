@@ -140,7 +140,7 @@ const Wrapper = styled.div`
 
 .icons {
   position: absolute;
-  right: 13%;
+  right: 12%;
   display: flex;
   align-items: center;
   justify-content: center;

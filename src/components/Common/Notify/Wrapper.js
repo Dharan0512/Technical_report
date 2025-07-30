@@ -35,12 +35,12 @@ export const EmailWrapper = styled.div`
     justify-content: end;
   }
   .attach-icon button{
-    padding: 0.2rem 0.8rem;
+    padding: 0.2rem 0.9rem;
   }
 
   .subject-header {
     margin-top: 1rem;
-    margin-left: 2rem;
+    margin-left: 1rem;
   }
   .paper-clip-rotate {
     // rotate a icon 45dege

@@ -104,7 +104,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     }
   };
   const { id } = useParams();
-  const { cockpitClientDetails, requestInformation } = viewOnboardingData || {};
+  const { cockpitClientDetails, requestInformation,isAllProductsCompleted } = viewOnboardingData || {};
   const userId = getUserId();
   const [selectedRow, setSelectedRow] = useState([]);
   const [range, setRange] = useState("0-7");
@@ -119,7 +119,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   const [reqBody, setReqBody] = useState({});
   const [rowIndex, setRowIndex] = useState("");
   const [openNotifyModal, setOpenNotifyModal] = useState(false);
-  const [isNotifyDisabled, setIsNotifyDisabled] = useState(true);
+  const [isNotifyDisabled, setIsNotifyDisabled] = useState(false);
   const [isAllProductsShowOnTemplate, setAllProductsShowOnTemplate] =
     useState(false);
 
@@ -513,10 +513,11 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     }
   };
   const handleNotifyButton = async (env, props) => {
-    console.log("env", env, props);
     setAllProductsShowOnTemplate(true);
     setOpenNotifyModal(true);
-    getNotificationTemplateProducts({ requestId: id, userId: getUserId() });
+    getNotificationTemplateProducts({ requestId: id, userId: getUserId() },()=>{
+      handleOnboardEmailClose();
+    });
   };
 
   const handleSkipNotifyAPI = async (env) => {
@@ -530,11 +531,11 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   const isAllProductNotified = (products = [], env = "PRD") => {
     if (!Array.isArray(products) || products.length === 0) return false;
 
-    return products?.filter((item)=>[5,35,15,65].includes(item?.statusId)).every((product) => {
+    return products?.filter((item)=>[5,35,15,65].includes(item?.statusId)).find((product) => {
       if (env === "PRD") {
-        return product.prdNotificationAt || product.prdNotificationSkippedAt;
+        return product.prdscopeCompletedAt;
       } else {
-        return product.uatNotificationAt || product.uatNotificationSkippedAt;
+        return product.uatscopeCompletedAt;
       }
     });
   };
@@ -584,38 +585,38 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   }, []);
 
   // When onboardingProductsList or requestInformation changes, re-evaluate
-  useEffect(() => {
-    // Only run logic if products are available
-    if (!onboardingProductsList || onboardingProductsList.length === 0) {
-      setIsNotifyDisabled(true);
-      return;
-    }
+  // useEffect(() => {
+  //   // Only run logic if products are available
+  //   if (!onboardingProductsList || onboardingProductsList.length === 0) {
+  //     // setIsNotifyDisabled(true);
+  //     return;
+  //   }
 
-    const isStatusBlocked = [30, 40, 60, 70].includes(
-      requestInformation?.statusId
-    );
+  //   const isStatusBlocked = [30, 40, 60, 70].includes(
+  //     requestInformation?.statusId
+  //   );
 
-    const isAllValid = onboardingProductsList && onboardingProductsList
-  ?.filter((item) => [5,35,15,65].includes(item?.statusId))
-  .every((item) => {
-    if (env === "PRD") {
-      return (
-        item?.prdPartnerGroupingAt &&
-        (item?.isScopeRequired === "N" ||
-          (item?.isScopeRequired === "Y" && item?.prdscopeCompletedAt))
-      );
-    } else {
-      return (
-        item?.uatPartnerGroupingAt &&
-        (item?.isScopeRequired === "N" ||
-          (item?.isScopeRequired === "Y" && item?.uatscopeCompletedAt))
-      );
-    }
-  });
+  //   const isAllValid = onboardingProductsList && onboardingProductsList
+  // ?.filter((item) => [5,35,15,65].includes(item?.statusId))
+  // .find((item) => {
+  //   if (env === "PRD") {
+  //     return (
+  //       item?.prdPartnerGroupingAt &&
+  //       (item?.isScopeRequired === "N" ||
+  //         (item?.isScopeRequired === "Y" && item?.prdscopeCompletedAt))
+  //     );
+  //   } else {
+  //     return (
+  //       item?.uatPartnerGroupingAt &&
+  //       (item?.isScopeRequired === "N" ||
+  //         (item?.isScopeRequired === "Y" && item?.uatscopeCompletedAt))
+  //     );
+  //   }
+  // });
 
 
-    setIsNotifyDisabled(isStatusBlocked || !isAllValid);
-  }, [onboardingProductsList, requestInformation, env]);
+  //   // setIsNotifyDisabled(isStatusBlocked || !isAllValid);
+  // }, [onboardingProductsList, requestInformation, env]);
   return (
     <>
       {blockModal && (
@@ -719,7 +720,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           isTemplateLoading={isTemplateLoading}
           loadEmailTemplate={loadEmailTemplate}
           apiURL={getNotificationTemplate}
-          meta={{ requestId: id, userId: getUserId(), productId: rowIndex }}
+          meta={{ requestId: id, userId: getUserId(), productId: rowIndex,env: env }}
           isAllProductEnable={isAllProductsShowOnTemplate}
         />
       )}
@@ -756,29 +757,32 @@ const ViewProductOnboardingTable = ({ title, env }) => {
             >
               <Button
                 variant={
-                  isAllProductNotified(onboardingProductsList, env)
-                    ? "success"
-                    : "primary"
+                  "primary"
+                  // isAllProductNotified(onboardingProductsList, env)
+                  //   ? "success"
+                  //   : "primary"
                 }
-                disabled={isNotifyDisabled}
+                disabled={isNotifyDisabled || isAllProductsCompleted || !onboardingProductsList?.find(
+                        (id) => id.prdscopeCompletedAt
+                      )}
                 onClick={() => handleNotifyButton(env, {})}
                 className="d-flex align-items-center justify-content-center gap-1"
               >
-                {isAllProductNotified(onboardingProductsList, env) ? (
+                {/* {isAllProductNotified(onboardingProductsList, env) ? (
                   <>
                     <span>
                       <IconChecks size={17} />
                     </span>
                     Notified
                   </>
-                ) : (
+                ) : ( */}
                   <>
                     <span>
                       <IconMail size={17} />
                     </span>
                     Notify
                   </>
-                )}
+                {/* )} */}
               </Button>
               <Button
                 variant="primary"
@@ -1094,8 +1098,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                           className="text-center"
                           data-bs-toggle="tooltip"
                           data-bs-placement="top"
-                          key={id?.productId}
-                          id={id?.id}
+                          // key={id?.productId}
+                          // id={id?.id}
                           title={`${
                             env === "PRD"
                               ? id?.prdNotificationSkippedAt
@@ -1148,8 +1152,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                             className="text-center"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            key={id?.productId}
-                            id={id?.id}
+                            // key={id?.productId}
+                            // id={id?.id}
                             title={`${id.uatNotificationSkippedAt || ""}`}
                           >
                             {UATButton({

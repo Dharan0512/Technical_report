@@ -1504,7 +1504,9 @@ const onBoardingReducer = (state, action) => {
     return{
       ...state,
         isTemplateLoading: false,
-        loadEmailTemplate: ""
+        loadEmailTemplate: "",
+        showAlert: true,
+        setColor: "red"
     }
   }
 
@@ -1527,6 +1529,7 @@ const onBoardingReducer = (state, action) => {
       ...state,
         onboardNotificationTemplateProductsList: [],
         isNotificationTemplateProductsLoading: false,
+        showAlert: true
     }
   }
 

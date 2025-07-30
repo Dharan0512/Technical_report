@@ -3,7 +3,7 @@ import { Row, Col, Button, Card,Table } from "react-bootstrap";
 import TableHead from "../../Common/Tables/TableHead";
 import CreateAPCodeModel from "./CreateAPCodeModal";
 import SkeletonLoading from "../../Common/SkeletonLoading";
-import { IconSquareRoundedPlusFilled } from "@tabler/icons-react";
+import { IconEdit, IconEditCircle, IconSquareRoundedPlusFilled } from "@tabler/icons-react";
 import DescriptonList from "../../Common/Description/DescriptonList";
 import Description from "../../Common/Description/Description";
 import { useBoardingContext } from "../../../context/customerOnboardingContext/onBoardingContext";
@@ -124,8 +124,8 @@ const ViewCustomerAPCode = () => {
       <DescriptonList>
         {/* <Description dt={"Name"} dd={name} /> */}
 
-        <dt className={`col-${5}`}>{"Name"} :</dt>
-        <dd className={`col-${5}`}>
+        <dt className={`col-${6}`}>{"Name"} :</dt>
+        <dd className={`col-${6}`}>
           <a
             href="#"
             onClick={() => {
@@ -144,10 +144,11 @@ const ViewCustomerAPCode = () => {
           </div>
         )}
 
-        <Description
-          dt={"Created At"}
-          dd={reverseDate(cockpitClientDetailsPRD?.clientDetails?.creationDate)|| "-"}
-        />
+        <dt className={`col-${6}`}>{"Created At"} :</dt>
+        <dd className={`col-${6}`}>
+            {reverseDate(cockpitClientDetailsPRD?.clientDetails?.creationDate)|| "-"}
+        </dd>
+
       </DescriptonList>
     ) : cockpitDetailsPRDLoading ? (
       renderLoading()
@@ -188,8 +189,8 @@ const ViewCustomerAPCode = () => {
           dt={"Name"}
           dd={cockpitClientDetailsUAT?.clientDetails?.name}
         /> */}
-        <dt className={`col-${5}`}>{"Name"} :</dt>
-        <dd className={`col-${5}`}>
+        <dt className={`col-${6}`}>{"Name"} :</dt>
+        <dd className={`col-${6}`}>
           <a href="#" onClick={() => setCockpitUatModal(true)}>
             {cockpitClientDetailsUAT?.clientDetails?.name}
           </a>
@@ -433,7 +434,7 @@ const ViewCustomerAPCode = () => {
                   />
                 </DescriptonList>
               </div>
-              <div className="col-md-6">
+              <div className="col-md-5">
                 <DescriptonList>
                   <Description
                     dt={"Regional Office"}
@@ -458,11 +459,16 @@ const ViewCustomerAPCode = () => {
                   />
                 </DescriptonList>
               </div>
+              <div className="col-md-1">
+                <IconEdit
+                // onClick={handleEditForm} 
+                className={"icon-eye"} />
+              </div>
             </div>
             <div className="row">
-              <div className="col-md-6">
-                <dt>Contact Details</dt>
+              <div className="col-md-6 mb-2">
                 <DescriptonList>
+                <dt style={{color: "#031745"}}>Contact Details</dt>
                   {cockpitClientDetailsPRD?.clientDetails?.contacts?.map((item, index) => (
                     <div key={index}>
                       <dd>
@@ -566,8 +572,8 @@ const ViewCustomerAPCode = () => {
               </div>
             </div>
             <div className="row">
-              <div className="col-md-10">
-                <dt>Contact Details</dt>
+              <div className="col-md-10 mb-2">
+                <dt style={{color:"#031745"}}>Contact Details</dt>
                 <DescriptonList>
                   {cockpitClientDetailsUAT?.clientDetails?.contacts?.map((item, index) => (
                     <div key={item?.role}>
@@ -666,14 +672,6 @@ const ViewCustomerAPCode = () => {
                           env={"PRD"}
                         />
                       )}
-                      {/*
-                  {
-                    isInfo && isLoading === false
-                      ? renderDescription()
-                      : isLoading || setterLoader
-                      ? renderLoading()
-                      : renderButton()
-                  } */}
 
                       {renderPRDNiyaAPCodeDescription()
                         ? renderPRDNiyaAPCodeDescription()

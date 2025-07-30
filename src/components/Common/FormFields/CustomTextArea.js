@@ -3,31 +3,37 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Form } from 'react-bootstrap';
 import styled from 'styled-components';
 const CustomTextArea = ({name,handleChange,readOnly,data,defaultValue,actAs,validated}) => {
-
+  const [actAsForm,setActAs] = useState(actAs);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    if (actAs === "textarea" && inputRef.current) {
+    if(data?.length < 69){
+      setActAs("input")
+    }else{
+      setActAs("textarea")
+    }
+    if (actAsForm === "textarea" && inputRef.current) {
       inputRef.current.focus();
         const length = inputRef.current.value.length;
         inputRef.current.setSelectionRange(length, length);
     }
-    if (actAs === "input" && inputRef.current) {
+    if (actAsForm === "input" && inputRef.current) {
       inputRef.current.focus();
         const length = inputRef.current.value.length;
         inputRef.current.setSelectionRange(length, length);
     }
-  }, [actAs]);
+  }, [actAs,actAsForm]);
   useEffect(()=>{},[validated])
   return (
     <>
     <Wrapper>
-    <div className='mb-2'>
+    <div className={`mb-2 ${actAsForm==="input" ? "mt-4" : ""}`}>
      <Form.Control
       // as={textarea?"textarea":"input"}
-      as={actAs}
+      as={actAsForm}
       ref={inputRef}
       className="form-inputbox"
+      //  className={`form-inputbox ${actAs === "textarea" && data.length < 50 ? 'align-bottom' : ''}`}
       name={name}
       value={data}
       onChange={(e) => handleChange(e)}
@@ -44,52 +50,16 @@ const CustomTextArea = ({name,handleChange,readOnly,data,defaultValue,actAs,vali
       {validated !== null && !validated && data.length > 5 &&
       <IconCircleDashedX  size={20} stroke={2} color='red'/>
       }
-      </i>
+    </i>
       </div>
     </div>
-          {/* <div className="input-container mb-2">
-        <ul className="value-list">
-          {values.map((val, index) => (
-            <li key={index} className="value-item">
-              <span>{val}</span>
-              <button
-                type="button"
-                className="remove-btn"
-                onClick={() => handleRemove(index)}
-              >
-                ×
-              </button>
-            </li>
-          ))}
-          <li className="input-item">
-            <Form.Control
-              as={actAs} // Can be "textarea" or "input"
-              className="form-inputbox"
-              name={name}
-              value={data}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={handleKeyPress}
-              defaultValue={defaultValue}
-              readOnly={readOnly}
-              placeholder="Enter multiple values"
-            />
-          </li>
-        </ul>
-
-        <div className="icons">
-          {validated && <IconCircleDashedCheck size={20} stroke={2} color="green" />}
-          {validated !== null && !validated && values.length > 0 && (
-            <IconCircleDashedX size={20} stroke={2} color="red" />
-          )}
-        </div>
-      </div> */}
     </Wrapper>
     </>
   );  
 }
 
-const Wrapper = styled.span` 
-  .form-inputbox {
+const WrapperOld = styled.div` 
+  /* .form-inputbox {
     max-height: inherit;
     border: none;
     border-bottom: 1px solid grey;
@@ -97,22 +67,26 @@ const Wrapper = styled.span`
     overflow-wrap: break-word;
     overflow: hidden;
     resize: none;
+  } */
+  .form-inputbox {
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid grey; /* your custom bottom border */
+    padding-top: 12px;            /* pushes text down */
+    resize: vertical;             /* optional: control resizing */
+    outline: none;                /* remove default outline on focus */
   }
   .form-inputbox:focus {
     outline: none;
     box-shadow:none;
   }
-  .form-inputbox:value{
-    fontSize: 30px;
-    color: red;
-  }
   input[value]{
-    fontSize: 30px;
+    font-size: 30px;
   }
   
   .icons {
-        position: absolute;
-        right: 15%;
+        /* position: absolute; */
+        /* right: 15%; */
         display: flex;
         align-items: center;
         justify-content: center;
@@ -121,6 +95,7 @@ const Wrapper = styled.span`
         height: 20px;
         margin-top: -30px;
         transition: all .25s ease;
+        margin-left: 20px;
 }
 // .input-container {
 //     position: relative;
@@ -187,5 +162,75 @@ const Wrapper = styled.span`
 //   }
    
 `
+const WrapperOld2 = styled.div`
+  .form-inputbox {
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid grey;
+    padding-top: 12px;   /* Push text down */
+    padding-left: 4px;   /* Optional horizontal spacing */
+    resize: vertical;
+    outline: none;
+    line-height: 1.5;    /* Optional: improve readability */
+    overflow-y: auto;    /* Prevent overflow clipping */
+  }
+
+  .form-inputbox:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  /* Optional: Input-specific style (e.g., when not a textarea) */
+  input.form-inputbox {
+    /* font-size: 30px; */
+    padding-top: 0; /* don't push input text down */
+  }
+
+  .icons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -30px;
+    margin-left: 20px;
+    transition: all 0.25s ease;
+  }
+`;
+
+const Wrapper = styled.div`
+  .form-inputbox {
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid black;
+    padding-top: 12px;
+    padding-left: 4px;
+    line-height: 1.5;
+    overflow-y: auto;
+    resize: vertical;
+    outline: none;
+    width: 100%;
+    max-height: min-content;
+  }
+  .form-inputbox:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  textarea.form-inputbox.align-bottom {
+    display: flex;
+    align-items: flex-end; /* pushes content to bottom */
+    height: min-content; /* or whatever you use */
+    padding-bottom: 8px; /* space between text and border */
+    padding-top: 0;
+  }
+
+  input.form-inputbox {
+    /* font-size: 30px; */
+    padding-top: 0; /* don't push input text down */
+  }
+  
+  `;
 
 export default CustomTextArea

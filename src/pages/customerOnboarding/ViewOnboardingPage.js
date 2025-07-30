@@ -40,7 +40,7 @@ const ViewOnboardingPage = ({ids}) => {
 
   return (
     <>
-<Container fluid className='dashboard-container'>
+{/* <Container fluid className='dashboard-container'> */}
     <div className='d-flex'>
       <div className="col-12">
         <ViewOnboardTitle 
@@ -51,22 +51,31 @@ const ViewOnboardingPage = ({ids}) => {
       </div>
     </div>
     <div>
-     <CustomRow>
-      <CustomCol xl={4} lg={4}  md={12}>
-        <ViewOnboardingInformationCard title={"ONBOARDING INFORMATION"} loaderCount={8} loaderCountHeight={20}/>
+      <div className='customer-onboarding-grid-container'>
+         <div className='cust-onboard-grid-1' style={{display: 'inline-grid'}}>
+     {/* <CustomRow> */}
+      {/* <CustomCol xl={3} lg={4}  md={12}> */}
+        <div className='cust-onboard-grid-inline'>
+          <ViewOnboardingInformationCard title={"ONBOARDING INFORMATION"} loaderCount={8} loaderCountHeight={20}/>
           <ViewOnboardThirdPartyDetails title={"PLATFORM DETAILS"}/>
+        </div>
           <ViewOnboardContacts title={"CONTACTS"}/>
           <ViewOnboardEcommerceRO title={"ECOMMERCE RO"}/>
-      </CustomCol>
-      <CustomCol xl={8} lg={8} md={12} className={"gap-1 flex-wrap"} >
+         </div>
+
+      <div className="cust-onboard-grid-2" style={{display: "inline-grid"}}>
+      {/* </CustomCol> */}
+      {/* <CustomCol xl={9} lg={8} md={12} className={"gap-1 flex-wrap"} > */}
           <CustomCard>
             <ProjectTimeline dates={dates} isOnboardingModule={true}/>
           </CustomCard>
           <ViewCustomerAPCode />
-      </CustomCol>
-      </CustomRow>
+      {/* </CustomCol> */}
+          </div>
+      {/* </CustomRow> */}
+      </div>
     </div>
-</Container>
+{/* </Container> */}
     </>
   )
 }

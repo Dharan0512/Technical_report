@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Button, Card, Col, Form, Modal, Row } from "react-bootstrap";
+import { Button, Card, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import CustomModalTitle from "../Modal/CustomModalTitle";
 import CustomModalBody from "../Modal/CustomModalBody";
 import { EmailWrapper, FileUploadWrapper } from "./Wrapper";
@@ -52,6 +52,14 @@ const OnboardEmailDraft = ({
 
   const { requestInformation, partnerInformation, contacts, ecommerceRo } =
     viewOnboardingData || {};
+
+  const onCloseRef = useRef(() => {}); // default to no-op
+
+useEffect(() => {
+  if (typeof onClose === "function") {
+    onCloseRef.current = onClose;
+  }
+}, [onClose]);
 
   const parseContacts = (contactsString) => {
     if (!contactsString) return [];
@@ -141,6 +149,7 @@ const OnboardEmailDraft = ({
           productId: productIds,
           requestId: meta?.requestId,
           userId: meta?.userId,
+          onClose: onCloseRef.current ||  typeof onClose === "function" ? onClose : () => {},
         });
       }, 2000);
     }
@@ -233,7 +242,7 @@ const OnboardEmailDraft = ({
       sendNotifyEmailDraft({
         ...sendNotificationQuery,
         productIds: selectedProducts,
-      });
+      },meta,()=>{onClose()});
     }
   };
 
@@ -273,7 +282,6 @@ const OnboardEmailDraft = ({
         attachments: filePathString,
       }));
     }
-    console.log("emailNotifyQuery", emailNotifyQuery);
     if (emailNotifyQuery) {
       setSendNotificationQuery((prevState) => ({
         ...prevState,
@@ -283,13 +291,15 @@ const OnboardEmailDraft = ({
       }));
     }
 
-    if (!isSendNotifyLoading && showAlert) {
-      console.log("setColor",setColor,showAlert);
-      if (setColor === "green") {
+    if (!isTemplateLoading && showAlert) {
+      if (setColor === "red") {
         onClose();
-        // getEnrichmentRequestById(meta?.requestId);
       }
     }
+    // if(isTemplateLoading === false && showAlert){
+    //   // close modal using
+    //   onClose();
+    // }
   }, [attachmentedFileCollectionData, emailNotifyQuery, showAlert]);
 
   useEffect(() => {
@@ -297,7 +307,6 @@ const OnboardEmailDraft = ({
       const getTechnicalEmailId = parseContacts(contacts)
         .filter((contact) => contact.contactType === "Technical")
         ?.map((id) => id?.contactEmail);
-      console.log("getTechnical email", getTechnicalEmailId);
       if (!emailNotifyQuery?.To && getTechnicalEmailId?.length > 0) {
         getTechnicalEmailId?.forEach((email) => {
           handleValueChange(
@@ -326,7 +335,7 @@ const OnboardEmailDraft = ({
   }, []);
 
   const handleSkipNotifyAPI = (env) => {
-    notifySkipOnboardProducts({});
+    notifySkipOnboardProducts({...meta,environment: meta?.env});
   };
 
   useEffect(() => {
@@ -397,14 +406,20 @@ const OnboardEmailDraft = ({
                       isSendNotifyLoading
                     }
                   >
-                    <h6>
-                      <IconSend2 size={30} />
-                    </h6>
+                  <div>
+                      {isSendNotifyLoading ? 
+                      <div className="px-1">
+                        <Spinner size="lg" />
+                       </div>
+                      :
+                      <IconSend2 size={28} />
+                      }
+                  </div>
                     <h1>SEND</h1>
                   </Button>
                 </div>
               </Col>
-              <Col xs={9} style={{ marginLeft: "5%" }}>
+              <Col xs={9} style={{ marginLeft: "3%" }}>
                 <Row>
                   <Col xs={1}>
                     <div className="mt-3">
@@ -518,8 +533,8 @@ const OnboardEmailDraft = ({
                   >
                     <span>
                       <IconPaperclip
-                        size={30}
-                        className="paper-clip-rotate  mx-1"
+                        size={28}
+                        className="paper-clip-rotate mx-1"
                       />
                     </span>
                   </Button>
@@ -531,7 +546,7 @@ const OnboardEmailDraft = ({
                   handleChange={handleChange}
                   readOnly={true}
                   actAs={"textarea"}
-                  data={` ${requestInformation?.customerName} - Onboarding Completed for ${partnerInformation?.partner}!`}
+                  data={`${requestInformation?.customerName} - Onboarding Completed for ${partnerInformation?.partner}!`}
                   // data={`Onboarding Completed for !`}
                   validated={null}
                 />
@@ -618,7 +633,7 @@ const OnboardEmailDraft = ({
                     </>
                   ) : (
                     <>
-                      <Col className="d-flex gap-3 flex-wrap mt-2">
+                      <Col className={`d-flex gap-3 flex-wrap mt-2 ${[1,2,4,5,7,8].includes(notifyProducts) ? "justify-content-center": 'justify-content-start'}`}>
                         {notifyProducts?.map((product, index) => {
                           return (
                             <>
@@ -631,6 +646,10 @@ const OnboardEmailDraft = ({
                                   item={product}
                                   name={index}
                                   handleChange={handleProductsChange}
+                                  isLastElement={notifyProducts?.length === 1 || selectedProducts?.split(",").length === 1}
+                                  errorMsg={()=>{
+                                    errorNotify("At least need one product to notify")
+                                  }}
                                 />
                               </span>
                             </>

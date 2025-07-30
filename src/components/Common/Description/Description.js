@@ -6,6 +6,7 @@ import UtilsLoader from "../../Common/utilsLoader";
 import { useRoadmapContext } from "../../../context/roadmapContext/roadmapContext";
 import "../../../assets/css/Roadmap/spinner.css";
 import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
+import styled from "styled-components";
 const currentDomain = REDIRECTDOMAIN;
 const Description = ({
   dt,
@@ -52,8 +53,9 @@ const Description = ({
           ) :  */}
           {/* ( */}
             <div className="d-flex mb-2 lh-lg">
-              <dt className={`col-${colsize}`}>{dt} :</dt>
-              <dd className={`col-${12 - colsize}`}>
+              <DescriptionTermWrapper className={`col-${colsize} d-flex align-items-center`}>
+                <span className="text-align-center">{dt} :</span></DescriptionTermWrapper>
+              <DescriptionDetailsWrapper className={`col-${12 - colsize}`}>
                 {cIcon ? (
                   <span className="d-flex flex-row">
                     {carrierIcon.map((id, index) => {
@@ -116,9 +118,11 @@ const Description = ({
                 ) : null}
                 {!success && !warning && !(dd === "GLOBAL") ? <span className="d-inline mt-1">{dd}</span> : null}
                 {status ? (
-                  <span className={`d-inline status status-${status[0]}`}>
+                  <div className="mt-1">
+                  <span className={`status status-${status[0]}`}>
                     <span>{status[1]}</span>
                   </span>
+                  </div>
                 ) : null}
                 {link ? (
                   <a href={url}>
@@ -126,7 +130,7 @@ const Description = ({
                   </a>
                 ) : null}
                
-              </dd>
+              </DescriptionDetailsWrapper>
             </div>
           {/* ) */}
           {/* } */}
@@ -135,5 +139,14 @@ const Description = ({
     </>
   );
 };
+
+const DescriptionTermWrapper = styled.dt`
+  color: var(--theme-blue-hover);
+  font-size: 11px;
+`
+const DescriptionDetailsWrapper = styled.dd`
+  /* color: rgb(24,36,51); */
+  color: inherit;
+`
 
 export default Description;

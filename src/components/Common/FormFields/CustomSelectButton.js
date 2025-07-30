@@ -7,14 +7,19 @@ import { IconPlayerPauseFilled,IconReportAnalytics,IconX,IconChecks  } from '@ta
   form UI, custom select button api,
   used in the enrichment reports page
 */ 
-export const CustomSelectButton = ({item, handleChange, name, isDeselect, isSelectAll}) => {
+export const CustomSelectButton = ({item, handleChange, name, isDeselect, isSelectAll,isLastElement,errorMsg}) => {
   const [clicked, setClicked] = useState(false);
   const [DeSelectAll, setDeSelectAll] = useState(false)
   const [selectAll, setSelectAll] = useState(false)
 
   const handleClick = () => {
-    handleChange(name,item?.id,clicked);
-    setClicked(!clicked);
+    if(!isLastElement || clicked){
+      handleChange(name,item?.id,clicked);
+      setClicked(!clicked);
+    }else{
+      // error callback
+     errorMsg(); 
+    }
   };
   function truncateText(text, maxLength) {
     if (text?.length > maxLength) {
@@ -45,13 +50,13 @@ export const CustomSelectButton = ({item, handleChange, name, isDeselect, isSele
   return (
         <Wrapper>
         <Button 
-        size='md' 
-         variant={handleVariant()} 
-         style={{ display: "flex", width: '176px',justifyContent:"space-between", alignItems: "center"}} 
-         type='checkbox'
-         onClick={handleClick}
-         id={item?.id}
-         name={item?.productId}
+          size='md' 
+          variant={handleVariant()} 
+          style={{ display: "flex", width: '176px',justifyContent:"space-between", alignItems: "center"}} 
+          type='checkbox'
+          onClick={handleClick}
+          id={item?.id}
+          name={item?.productId}
          >
           <small>
           <TooltipWrapper>
