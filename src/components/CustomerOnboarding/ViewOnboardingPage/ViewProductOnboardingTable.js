@@ -581,7 +581,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     if (onboardingProductsList[0]?.requestId !== Number(id)) {
       getOnboardingRequestProductId(id, env === "UAT" ? "UAT" : "PRD");
     }
-    console.log("onboardingProductsList", onboardingProductsList);
   }, []);
 
   // When onboardingProductsList or requestInformation changes, re-evaluate
@@ -757,10 +756,9 @@ const ViewProductOnboardingTable = ({ title, env }) => {
             >
               <Button
                 variant={
-                  "primary"
-                  // isAllProductNotified(onboardingProductsList, env)
-                  //   ? "success"
-                  //   : "primary"
+                  isAllProductsCompleted
+                    ? "success"
+                    : "primary"
                 }
                 disabled={isNotifyDisabled || isAllProductsCompleted || !onboardingProductsList?.find(
                         (id) => id.prdscopeCompletedAt
@@ -768,21 +766,21 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                 onClick={() => handleNotifyButton(env, {})}
                 className="d-flex align-items-center justify-content-center gap-1"
               >
-                {/* {isAllProductNotified(onboardingProductsList, env) ? (
+                {isAllProductsCompleted ? (
                   <>
                     <span>
                       <IconChecks size={17} />
                     </span>
                     Notified
                   </>
-                ) : ( */}
+                ) : (
                   <>
                     <span>
                       <IconMail size={17} />
                     </span>
                     Notify
                   </>
-                {/* )} */}
+                )}
               </Button>
               <Button
                 variant="primary"

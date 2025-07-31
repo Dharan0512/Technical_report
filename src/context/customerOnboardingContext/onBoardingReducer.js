@@ -1594,6 +1594,7 @@ const onBoardingReducer = (state, action) => {
     }
   }
   if(action.type === SEND_NOTIFY_DRAFT){
+    const data = action.payload.data;
     return{
       ...state,
       showAlert: true,
@@ -1601,6 +1602,14 @@ const onBoardingReducer = (state, action) => {
       emailNotifyQuery:{},
       emailNotifyQueryOption:{To:[],Cc:[],Bcc:[]},
       isSendNotifyLoading: false,
+      viewOnboardingData: {
+        ...state.viewOnboardingData,
+      isAllProductsCompleted: data?.isAllProductsCompleted,
+      requestInformation: {
+        ...state.viewOnboardingData.requestInformation,
+        status: data.onboardingStatus,
+  }
+}
     }
   }
   if(action.type === SEND_NOTIFY_DRAFT_ERROR){
