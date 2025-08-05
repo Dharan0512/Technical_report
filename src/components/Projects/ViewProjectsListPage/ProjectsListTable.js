@@ -31,6 +31,9 @@ import NewProjectsForm from '../Form/NewProjectsForm';
 import CustomNestedAsyncSelect from '../../Common/Filters/CustomNestedAsyncSelect';
 import { Link, useLocation } from 'react-router-dom';
 import { getListFilterCustomStyles, getListFilterValueContainerStyles } from '../../../helpers/selectHelpers/getCustomStyles';
+import getFilterParamValue from '../../../utils/urlSupports/getFilterParamValue';
+import getFilterValuesFromQuery from '../../../utils/urlSupports/getFilterValuesFromQuery';
+import getFilterValuesForNestedDropDown from '../../../utils/urlSupports/getFilterValuesForNestedDropdowns';
 
 const AUTOCLOSE = 3000;
 const notifyError = (str) => { 
@@ -125,7 +128,7 @@ const ProjectsListTable = () => {
       // PARTNERCODELoading,
       trackListOption
       } = useProjectContext();
-      const {projectFilterPartner,ProjectSearchFilter} = useEnrichmentContext();
+      const {ProjectSearchFilter} = useEnrichmentContext();
 const [columnFilters, setColumnFilters] = useState([]);
 const [isCustomColumnModalOpen,setIsCustomColumnModal] = useState(false);
 const [activeTab, setActiveTab] = useState(
@@ -184,7 +187,6 @@ const loadOptions = (inputValue, callback,filterList) => {
   callback(filtered);
 };
 
-const projectIdList = projectIdListOption || [];
 // const typeFilterOptions = projectFilterTypeList?.map((type)=>{return{label:type.name,value:type.id}});
 // const leadFilterOptions = leadListOption?.map((type)=>({label:type.label,value:type.value}));
 
@@ -425,7 +427,6 @@ const customMilestoneField = (filter,handleOnChange) => {
         type="input"
         ref={milestoneInputRef}
         value={`${projectListColumnQuery.milestoneFromDate ? projectListColumnQuery.milestoneFromDate : ""} ${projectListColumnQuery.milestoneToDate ? projectListColumnQuery.milestoneToDate : ""}`}
-        // value={filter?.id === "updatedAt" ? `${projectListColumnQuery.fromDate} - ${projectListColumnQuery.toDate}`: filter?.id === "milestoneUpdatedAt" ? projectListColumnQuery.milestoneFromDate + " - " + projectListColumnQuery.milestoneToDate : ""}
         className="form-control-sm form-control form-inputbox"
         onChange={handleDateChange} // Trigger handleDateChange when the value changes
         placeholder=""
@@ -486,13 +487,14 @@ const columnFiltersConfig = useMemo(()=>[
       return result ? { value: result.id, label: result.name } : null;
     }
     return getValueLabelById(projectListColumnQuery?.lead) || null;
-  },value:null
+  },value:getFilterValuesFromQuery(projectListColumnQuery?.lead,leadFilterLabel,true)
+  ,values:null
   },
   { key: "crmId",filterKey:"crmId", label: "CRM Id", options: crmIdListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e,isLoading: crmIdLoading,value:null },
 
-  { key: "projectTypeId",filterKey:"type", label: "Type", options: typeFilterOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTypeIcon(e),value:null,isLoading: isProjectFilterLoading },
+  { key: "projectTypeId",filterKey:"type", label: "Type", options: typeFilterOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTypeIcon(e),value:getFilterValuesFromQuery(projectListColumnQuery?.type,typeFilterOptions,true),isLoading: isProjectFilterLoading },
   
-  { key: "priorityId",filterKey:"priority", label: "Priority", options: priorityOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handlePriorityIcon(e),value:null,isLoading: isProjectFilterLoading},
+  { key: "priorityId",filterKey:"priority", label: "Priority", options: priorityOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handlePriorityIcon(e),value:getFilterValuesFromQuery(projectListColumnQuery?.priority,priorityOptions,true),isLoading: isProjectFilterLoading},
   { key: "productId",filterKey:"product", label: "Product", options: projectProductsNestedFilterList, isSearchable: true, isMulti: true, inputSearch: false, 
     isLoading: isProjectFilterLoading,
     handleUI: (e,color) => (
@@ -508,37 +510,43 @@ const columnFiltersConfig = useMemo(()=>[
        />
       &nbsp;{e}
     </span>
-  ),value:null
+  ),value:getFilterValuesForNestedDropDown(projectListColumnQuery?.product,projectProductsNestedFilterList)
    },
-  { key: "channelId",filterKey:"channel", label: "Channel", options: channelOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleChannelIcon(e),value:null,isLoading: isProjectFilterLoading},
-  { key: "channelTypeId",filterKey:"channelType", label: "Channel Type", options: channelTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading },
-  { key: "messageTypeId",filterKey:"messageType", label: "Format", options: messageTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading },
-  { key: "platformId",filterKey:"platform", label: "Platform", options: ProjectPlatformSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: platformLoading },
+  { key: "channelId",filterKey:"channel", label: "Channel", options: channelOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleChannelIcon(e),value:projectListColumnQuery?.channel
+      ? {
+          value: projectListColumnQuery.channel,
+          label: projectListColumnQuery.channel,
+        }
+      : null,isLoading: isProjectFilterLoading},
+  { key: "channelTypeId",filterKey:"channelType", label: "Channel Type", options: channelTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.channelType,channelTypeOptions,true),isLoading: isProjectFilterLoading },
+  { key: "messageTypeId",filterKey:"messageType", label: "Format", options: messageTypeOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.messageType,messageTypeOptions,true),isLoading: isProjectFilterLoading },
 
-  { key: "partnerId",filterKey:"partner", label: "Partner", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: partnerLoading},
-
-  {key: "partnerTypeId",filterKey:"partnerType",label:"Partner Type",options:partnerTypeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerTypeLoading,value:null},
-  {key:"partnerCode",filterKey:"partnerCode",label:"Partner Code",options:partnerCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerCodeLoading,value:null},
-  {key: "uoCode",filterKey:"uoCode",label:"UO Code",options:UOCODEListOption || uoCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:uoCodeLoading,value:null},
+  { key: "platformId",filterKey:"platform", label: "Platform", options: ProjectPlatformSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.platform,ProjectPlatformSuggestions,true),isLoading: platformLoading },
 
 
-  { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading },
-  {key: "segmentId",filterKey:"Segment",label:"Segment",options:segmentOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading },
-    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTitleText(e), isLoading: titleLoading ,value:null},
-  { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e}),value:null,isLoading: isProjectFilterLoading },
+  { key: "partnerId",filterKey:"partner", label: "Partner", options: ProjectPartnerSuggestions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.partner,ProjectPartnerSuggestions,true),isLoading: partnerLoading},
+  {key: "partnerTypeId",filterKey:"partnerType",label:"Partner Type",options:partnerTypeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerTypeLoading,value:getFilterValuesFromQuery(projectListColumnQuery?.partnerType,partnerTypeListOption,true)},
+  {key:"partnerCode",filterKey:"partnerCode",label:"Partner Code",options:partnerCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerCodeLoading,value:getFilterValuesFromQuery(projectListColumnQuery?.partnerCode,partnerCodeListOption,true)},
+  {key: "uoCode",filterKey:"uoCode",label:"UO Code",options:UOCODEListOption || uoCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:uoCodeLoading,value:getFilterValuesFromQuery(projectListColumnQuery?.uoCode,UOCODEListOption || uoCodeListOption,true)},
 
-  { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e),value:null,isLoading: isProjectFilterLoading },
 
-  { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e),value:null,isLoading: isProjectFilterLoading  },
+  { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.category,cateogryOptions,true),isLoading: isProjectFilterLoading },
+  {key: "segmentId",filterKey:"Segment",label:"Segment",options:segmentOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.Segment,segmentOptions,true),isLoading: isProjectFilterLoading },
+    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTitleText(e), isLoading: titleLoading ,value:getFilterValuesFromQuery(projectListColumnQuery?.title,titleListOption,true)},
+  { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e}),value:getFilterValuesFromQuery(projectListColumnQuery?.shipcompCode,carriersOptions,true),isLoading: isProjectFilterLoading },
 
-  {key: "itRequestReference",filterKey:"Track",label:"EDI/API Track",options:trackListOption || [],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  (e)=> e, isLoading: TrackLoading,value:null },
+  { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e),value:getFilterValuesFromQuery(projectListColumnQuery?.tags,projectTagsOptions,true),isLoading: isProjectFilterLoading },
 
-  { key: "statusId",filterKey:"status", label: "Status", options: statusOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleStatus(e),value:null,isLoading: isProjectFilterLoading  },
-  { key: "milestoneId",filterKey:"milestoneIds", label: "Milestone", options: milestoneOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:null,isLoading: isProjectFilterLoading  },
+  { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e),value:getFilterValuesFromQuery(projectListColumnQuery?.region,regionOptions,true),isLoading: isProjectFilterLoading  },
 
-  {key: "strategicAccount",filterKey:"StrategicAccount",label:"SA",options:strategicOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleActiveNotActive(e),value:null,isLoading: isProjectFilterLoading },
+  {key: "itRequestReference",filterKey:"Track",label:"EDI/API Track",options:trackListOption || [],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  (e)=> e, isLoading: TrackLoading,value:getFilterValuesFromQuery(projectListColumnQuery?.Track,trackListOption,true)},
 
-  {key: "milestoneUpdatedAt",filterKey:"milestoneUpdatedAt",label:"Milestone At",options:[],isSearchable:false,isMulti:false,inputSearch:false,type:"date", handleUI:  (e)=>e,value:null},
+  { key: "statusId",filterKey:"status", label: "Status", options: statusOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleStatus(e),value:getFilterValuesFromQuery(projectListColumnQuery?.status,statusOptions,true),isLoading: isProjectFilterLoading  },
+  { key: "milestoneId",filterKey:"milestoneIds", label: "Milestone", options: milestoneOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.milestoneIds,milestoneOptions,true),isLoading: isProjectFilterLoading  },
+
+  {key: "strategicAccount",filterKey:"StrategicAccount",label:"SA",options:strategicOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleActiveNotActive(e),value:getFilterValuesFromQuery(projectListColumnQuery?.StrategicAccount,strategicOptions,true),isLoading: isProjectFilterLoading },
+
+  {key: "milestoneUpdatedAt",filterKey:"milestoneUpdatedAt",label:"Milestone At",options:[],isSearchable:false,isMulti:false,inputSearch:false,type:"date", handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.milestoneUpdatedAt,"",true)},
 
   {key: "teamId",filterKey:"team",label:"Team",options:projectTeamOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleTeamCountryIcon(e),defaultValue:()=>{
     const getValueLabelById = (id) => {
@@ -546,16 +554,15 @@ const columnFiltersConfig = useMemo(()=>[
       return result ? { value: result.id, label: result.name } : null;
     };
     return getValueLabelById(projectListColumnQuery?.team || findListPageRole())
-  },value:null,isLoading: isProjectFilterLoading },
+  },value:getFilterValuesFromQuery(String(projectListColumnQuery?.team),projectTeamOptions,true),isLoading: isProjectFilterLoading },
 
-  {key: "weather",filterKey:"weather",label:"Weather",options:weatherOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleWeatherIcon(e),value:null,isLoading: isProjectFilterLoading },
+  {key: "weather",filterKey:"weather",label:"Weather",options:weatherOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleWeatherIcon(e),value:getFilterValuesFromQuery(projectListColumnQuery?.weather,weatherOptions,true),isLoading: isProjectFilterLoading },
 
   { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, inputSearch: false, type: "date",handleUI:  (e)=>e,value:null },
   {key: "view",filterKey:"view",label:"view",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  ()=>  <HandleViewIcon/>,value:null},
 ],[isProjectFilterLoading,PROJECTIDListOption,leadFilterOptions,crmIdListOption,typeFilterOptions,priorityOptions,productOptions,channelOptions,channelTypeOptions,messageTypeOptions,ProjectPlatformSuggestions,ProjectPartnerSuggestions,segmentOptions,regionOptions,cateogryOptions,statusOptions,milestoneOptions,projectTagsOptions,carriersOptions,projectTeamOptions,weatherOptions,titleListOption,UOCODEListOption,uoCodeListOption,UOCODELoading,uoCodeLoading,partnerTypeListOption,partnerTypeLoading,partnerCodeListOption,partnerCodeLoading,trackListOption]);
 
 
-const components = { ValueContainer };
 
   const handleSearchableInput = (inputValue, filterKey) => {
     if(inputValue?.length === 1 && filterKey === "projectLead"){
@@ -1020,6 +1027,7 @@ const getTeamSelectedOptions =
     }else{
       getProjectListDetailsWithQuery(projectListColumnQuery);
     }
+    console.log("checking",getFilterValuesForNestedDropDown(projectListColumnQuery?.product,projectProductsNestedFilterList));
     // update when query modified
   },[projectListColumnQuery])
 
@@ -1306,6 +1314,7 @@ useEffect(()=>{
           name={filter?.filterKey}
           isLoading={filter?.isLoading || isProjectFilterLoading}
           value={filter?.value ? projectListColumnQuery?.status ? filter?.value :null : projectListColumnQuery?.status ? statusFilterLabelTemp : null } 
+          // value={filter?.value}
           menuIsOpen={openMenus[filter.key] || ""}
           onMenuOpen={() => toggleMenu(filter.key, true)}
           onMenuClose={() => toggleMenu(filter.key, false)}

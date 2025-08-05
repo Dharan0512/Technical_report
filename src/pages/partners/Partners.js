@@ -119,7 +119,7 @@ const Partners = () => {
       getPartnersFilterList({userId:getUserId()})
     }
   },[showAlert])
-  if(triggerPageNotFound){
+  if(false){
     return(
       <OopsPage/>
     )

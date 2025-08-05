@@ -21,7 +21,7 @@ const {handleDashboardQueryClear} = useDashboardContext()
       document.title = "Enrichment Reports - Niya | CMA CGM Group"
   },[])
 
-  if(triggerPageNotFound){
+  if(false){
     return(
       <OopsPage/>
     )

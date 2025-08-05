@@ -327,6 +327,7 @@ const projectReducer = (state, action) => {
       ...state,
       isProjectStatusLoading: true,
       productStatusDetails: [],
+      totalProjectsCount: 0,
     };
   }
   if (action.type === GET_PROJECT_STATUS_DETAILS_SUCCESS) {
@@ -371,7 +372,7 @@ const projectReducer = (state, action) => {
       projectsViewSelection: "",
       projectsColumnList: [],
       projectsTableDataList: [],
-      totalProjectsCount: 0,
+      // totalProjectsCount: 0,
     };
   }
   if (action.type === DISPLAY_ALL_PROJECT_LIST_DETAILS_SUCCESS) {
@@ -385,7 +386,7 @@ const projectReducer = (state, action) => {
       projectsViewSelection: view,
       // projectsColumnList: [...restColumns,"VIEW"],
       projectsColumnList: updatedColumns,
-      totalProjectsCount: count,
+      // totalProjectsCount: count,
       projectsTableDataList: data,
       isProjectListLoading: false,
     };
@@ -403,7 +404,7 @@ const projectReducer = (state, action) => {
       showAlert: true,
       isProjectListLoading: false,
       isCustomColumnOpen: action.payload.isCustomColumnErrorStatus,
-      totalProjectsCount: 0,
+      // totalProjectsCount: 0,
     };
   }
 

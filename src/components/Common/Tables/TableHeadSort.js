@@ -142,7 +142,7 @@ const StyledTH = styled.th`
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px; /* spacing between label and icon */
+    gap: 6px; //spacing between label and icon
     flex-wrap: wrap;
   }
 

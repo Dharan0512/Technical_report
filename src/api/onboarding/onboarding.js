@@ -38,6 +38,9 @@ export const onboardingApi = {
     getCockpitClientAPI: (id,env)=>{
         return `/api/onboarding/cockpitClient/${id}?environment=${env}`
     },
+    updateCockpitClientAPI:(id)=>{
+        return `/api/onboarding/update/cockpitClient/${id}`
+    },
     getRequestedProductsIdAPI: (id,env)=>{
         return `/api/onboarding/requested/products/${id}?environment=${env}`
     },

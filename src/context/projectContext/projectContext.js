@@ -693,8 +693,18 @@ const displayAllProjectDetails = async (query = {}, range = "0-49") => {
   }
   };
 
+  let initalLoadprojectListAbortController = null;
+
   // get all project list details
   const displayAllProjectListDetails = async (query = {}, range = "0-24") => {
+    if(initalLoadprojectListAbortController?.signal?.aborted === false){
+      try {
+        initalLoadprojectListAbortController.abort() 
+      } catch (error) {
+        console.warn('Abort Failed:',error);
+      }
+    }
+    initalLoadprojectListAbortController = new AbortController();
     dispatch({
       type: DISPLAY_ALL_PROJECT_LIST_DETAILS_BEGIN,
       payload: { ...state },
@@ -703,7 +713,7 @@ const displayAllProjectDetails = async (query = {}, range = "0-49") => {
     try {
       const response = await axiosInstance.get(
         projectApi.getAllProjectDetailsListAPI(),
-        { params: {userId: getUserId(),...query}|| {}, crossdomain: true, headers: { range: range } }
+        { params: {userId: getUserId(),...query}|| {}, crossdomain: true, headers: { range: range },signal: initalLoadprojectListAbortController.signal }
       );
       let data = response.data;
       dispatch({
@@ -714,6 +724,10 @@ const displayAllProjectDetails = async (query = {}, range = "0-49") => {
         },
       });
     } catch (error) {
+      if (axios.isCancel?.(error) || error.name === "CanceledError") {
+          console.log("Request cancelled");
+        return; // Don't dispatch error actions on abort
+      }
       if(!error.response){
         dispatch({type: ERR_NETWORK})
       }else{
@@ -774,7 +788,7 @@ const displayAllProjectDetails = async (query = {}, range = "0-49") => {
 
 const getProjectListDetailsWithQuery = async (query = {}, range = "0-24") => {
   // Abort previous request if still pending
-  if (projectListAbortController?.signal?.aborted === false) {
+  if (projectListAbortController) {
       try {
     projectListAbortController.abort();
   } catch (e) {

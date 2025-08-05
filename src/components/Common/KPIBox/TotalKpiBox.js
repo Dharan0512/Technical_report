@@ -129,6 +129,7 @@ useEffect(() => {
   const selectField = (name, label, value) =>
     handleProjectListQueryChange({ action: "select-option", option: undefined, name }, { label, value });
 
+
   switch (selectedOption) {
     case "All Projects":
       ["view", "team", "lead", "status"].forEach(clearField);
@@ -189,6 +190,7 @@ useEffect(() => {
       <FlexRow>
         <ContentBox>
           <h1>{animatedCount}</h1>
+          <div></div>
           <DropdownContainer>
             <StyledDropdownTitle
               onClick={() => setIsOpen(!isOpen)}
@@ -286,8 +288,13 @@ const WrapperText = styled.div`
 const ContentBox = styled.div`
   display: flex;
   flex-direction: row;
+  justify-content: space-around;
   align-items: baseline;
   gap: 2px;
+
+  * > h1{
+    display: inline-flex;
+  }
 `;
 
 const DropdownContainer = styled.div`
@@ -296,6 +303,7 @@ const DropdownContainer = styled.div`
   min-width: 100px;
   max-width: 100%;
   width: fit-content;
+  user-select: none;
 `;
 
 const StyledDropdownTitle = styled.h3`

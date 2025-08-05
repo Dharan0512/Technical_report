@@ -21,7 +21,7 @@ const Enrichment = () => {
     document.title = "Manage Enrichment - Niya | CMA CGM Group"
   },[location.pathname])
 
-  if(triggerPageNotFound){
+  if(false){
     return(
       <OopsPage/>
     )

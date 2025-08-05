@@ -5,8 +5,7 @@ import ProjectsListTable from '../../components/Projects/ViewProjectsListPage/Pr
 import useApiDashboardFilter from '../../CustomHooks/FilterHooks/useAPIDashboardFilter'
 const ViewProjectsListPage = () => {
   const {
-    getProjectListStatus,displayAllProjectListDetails
-  ,projectListFilterOption,projectListColumnQuery} = useProjectContext();
+  projectListFilterOption} = useProjectContext();
   const {teamsFilter} = useApiDashboardFilter("EDI");
 
   useEffect(()=>{

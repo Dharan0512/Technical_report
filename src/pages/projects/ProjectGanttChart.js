@@ -31,7 +31,7 @@ const ProjectGanttChart = () => {
      document.title = "Projects - Gantt Chart - Niya | CMA CGM Group"
    },[]) 
 
-   if(triggerPageNotFound){
+   if(false){
     return(
       <OopsPage/>
     )

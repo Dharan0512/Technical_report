@@ -302,7 +302,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
         )}
         {isGroupingSuccess ? (
           <>
-            <div className="d-flex">
+            <span className="d-inline-flex text-center" style={{marginLeft:"10%"}}>
               {handleCheckWithAdd({
                 type: "2",
                 req: {
@@ -313,7 +313,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                 },
                 isDisabled: isDisabled,
               })}
-            </div>
+            </span>
           </>
         ) : loadingGroupSetupRows[index] === true ? (
           <div>
@@ -389,12 +389,12 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       isEventsAPI = false,
     }) => {
       const handleNotifyButtonClick = () => {
-        setRowIndex(index);
+        if(env === "PRD"){
+          setRowIndex(req?.productId);
         // setProductNotifyModal(true);
-        setAllProductsShowOnTemplate(false);
-        setOpenNotifyModal(true);
+          setAllProductsShowOnTemplate(false);
+          setOpenNotifyModal(true);
         // api call for each product notify
-        console.log("product meta data", req);
         getNotificationTemplate({
           productId: index,
           requestId: req?.requestId,
@@ -403,6 +403,10 @@ const ViewProductOnboardingTable = ({ title, env }) => {
         });
         setProductName(productName);
         setReqBody(req);
+        }else if(env === "UAT"){
+          setRowIndex(req?.productId);
+          setProductNotifyModal(true)
+        }
         // setRowIndex(index)
       };
       return (
@@ -754,6 +758,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                 gap: "8px",
               }}
             >
+              {env === "PRD" && (
+
               <Button
                 variant={
                   isAllProductsCompleted
@@ -782,6 +788,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                   </>
                 )}
               </Button>
+
+              )}
               <Button
                 variant="primary"
                 disabled={
@@ -987,7 +995,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                               : id.uatPartnerGroupingAt || ""
                           }`}
                         >
-                          <div>
                             {GroupingButton({
                               label: "Group",
                               variant: "primary",
@@ -1017,7 +1024,6 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                   ? id.prdPartnerGroupingAt
                                   : id.uatPartnerGroupingAt),
                             })}
-                          </div>
                         </td>
                         <td
                           className="text-center"
@@ -1107,7 +1113,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                           <span>
                             {NotifyButton({
                               productName: id.productName,
-                              label: "NOTIFY",
+                              label: env=== "PRD" ? "NOTIFY" : "SKIP",
                               variant: "warning",
                               req: {
                                 requestId: id.requestId,

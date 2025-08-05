@@ -213,6 +213,10 @@ import {
     HANDLE_VALUE_CHANGE,
   HANDLE_VALUE_CHANGE_CLEAR,
   HANDLE_VALUE_CHANGE_REMOVE,
+
+  UPDATE_COCKPIT_REQUEST_BEGIN,
+  UPDATE_COCKPIT_REQUEST_SUCCESS,
+  UPDATE_COCKPIT_REQUEST_ERROR,
 } from "./onBoardingAction"
 
 import serverHost from "../globalContext/appContext";
@@ -274,6 +278,8 @@ export const initialState = {
     cockpitDetailsUATLoading: false,
     cockpitClientDetailsPRD: [],
     cockpitClientDetailsUAT: [],
+
+    isUpdateCockpitClientLoading: false,
 
     loadingMessageSetupRows: {},
 
@@ -831,7 +837,7 @@ const OnBoardingProvider = ({ children }) => {
       });
       setTimeout(()=>{
         handleShowAlert();
-      },[100])
+      },100)
     }
     }
   }
@@ -1390,6 +1396,53 @@ const OnBoardingProvider = ({ children }) => {
     }
     }
   };
+
+  const updateCockpitClientRequest = async(id,data,onClose)=>{
+    try {
+      dispatch({
+        type: UPDATE_COCKPIT_REQUEST_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.patch(
+        onboardingApi.updateCockpitClientAPI(id),
+        data
+      );
+      const responseData = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: UPDATE_COCKPIT_REQUEST_SUCCESS,
+          payload: {
+            ...state,
+            data: responseData,
+          },
+        });
+        successNotify("Cockpit details updated");
+        getCockpitClientDetails(id,data?.environment)
+        onClose();
+      }
+      setTimeout(() => {
+        handleShowAlert();
+      }, 100);
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_COCKPIT_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      errorNotify(errorMsg[0])
+      setTimeout(()=>{
+        handleShowAlert();
+      },1000)
+    }
+    }
+  }
 
   // const getOnboardingRequestProductId = async (id,env)=>{
   //     try {
@@ -2472,6 +2525,7 @@ const contextValue = useMemo(()=>({
         createExistingAPCode,
         createNewCockpitClient,
         createExistingCockpitClient,
+        updateCockpitClientRequest,
         getCockpitClientDetails,
 
         getOnboardingRequestProductId,
@@ -2542,6 +2596,7 @@ const contextValue = useMemo(()=>({
         createExistingAPCode,
         createNewCockpitClient,
         createExistingCockpitClient,
+        updateCockpitClientRequest,
         getCockpitClientDetails,
         getOnboardGroupingMessageCodeList,
 

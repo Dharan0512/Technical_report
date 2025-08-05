@@ -1086,6 +1086,16 @@ const App = () => {
                           </ProtectedRoute>
                         }
                       />
+                       {/* projects gantt chart */}
+                      <Route
+                        exact
+                        path={"/v2/projects/gantt"}
+                        element={
+                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                            <ProjectGanttChart/>
+                          </ProtectedRoute>
+                        }
+                      />
                        <Route
                         exact
                         path={"/v2/projects/reports"}
@@ -1177,16 +1187,7 @@ const App = () => {
                           </ProtectedRoute>
                         }
                       />
-                      {/* projects gantt chart */}
-                      <Route
-                        exact
-                        path={"/v2/projects/gantt"}
-                        element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
-                            <ProjectGanttChart/>
-                          </ProtectedRoute>
-                        }
-                      />
+                     
                     </Routes>
                   </div>
                 </div>

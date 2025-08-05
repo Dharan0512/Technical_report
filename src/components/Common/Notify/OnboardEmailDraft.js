@@ -86,7 +86,7 @@ useEffect(() => {
     emailTo: getArrayToString(emailNotifyQuery?.To),
     emailCc: getArrayToString(emailNotifyQuery?.Cc),
     emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
-    subject: `${requestInformation?.customerName} - Onboarding Completed for ${partnerInformation?.partner}!`,
+    subject: `Onboarding Completed for ${partnerInformation?.partner}!`,
     attachments: null,
     userId: getUserId(),
   });
@@ -115,7 +115,7 @@ useEffect(() => {
 
   const handleProductsChange = (name, productId, isClick) => {
     if (productId.length === 1) {
-      errorNotify("at least need one product to notify.");
+      errorNotify("At least one product must be selected for notification");
       return;
     }
 

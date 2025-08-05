@@ -1,9 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Row, Col, Button, Card,Table } from "react-bootstrap";
+import { Row, Col, Button, Card, Table } from "react-bootstrap";
 import TableHead from "../../Common/Tables/TableHead";
 import CreateAPCodeModel from "./CreateAPCodeModal";
 import SkeletonLoading from "../../Common/SkeletonLoading";
-import { IconEdit, IconEditCircle, IconSquareRoundedPlusFilled } from "@tabler/icons-react";
+import {
+  IconEdit,
+  IconEditCircle,
+  IconSquareRoundedPlusFilled,
+} from "@tabler/icons-react";
 import DescriptonList from "../../Common/Description/DescriptonList";
 import Description from "../../Common/Description/Description";
 import { useBoardingContext } from "../../../context/customerOnboardingContext/onBoardingContext";
@@ -15,6 +19,9 @@ import { getUserId } from "../../Common/utils/localStorage";
 import CustomModal from "../../Common/Modal/CustomModal";
 import CustomModalTitle from "../../Common/Modal/CustomModalTitle";
 import CustomModalBody from "../../Common/Modal/CustomModalBody";
+import UpdateClientModal from "./UpdateClientModal";
+import { isArray } from "lodash";
+
 const ViewCustomerAPCode = () => {
   const [activeTab, setActiveTab] = useState("1");
   const [showProdNiyaButton, setShowProdNiyaButton] = useState(false);
@@ -42,6 +49,8 @@ const ViewCustomerAPCode = () => {
     setColor,
     alertMsg,
     getOnboardingRequestProductId,
+    isUpdateCockpitClientLoading,
+    updateCockpitClientRequest,
   } = useBoardingContext();
 
   const { cockpitClientDetails, partnerInformation } = viewOnboardingData || {};
@@ -51,6 +60,9 @@ const ViewCustomerAPCode = () => {
   const [cockpitModalUat, setCockpitUatModal] = useState(false);
   const hasTriggeredScopeRefreshPRD = useRef(false);
   const hasTriggeredScopeRefreshUAT = useRef(false);
+
+  const [cockpitEditFormPRD, setCockpitEditFormPRD] = useState(false);
+  const [cockpitEditFormUAT, setCockpitEditFormUAT] = useState(false);
   const renderLoading = () => {
     // if (isLoading || setterLoader) {
     return (
@@ -104,7 +116,9 @@ const ViewCustomerAPCode = () => {
         />
         <Description
           dt={"AP Created/Updated Date"}
-          dd={reverseDate(applicativeCodeDetailsPRD?.createdAt?.split("T")[0] || "-")}
+          dd={reverseDate(
+            applicativeCodeDetailsPRD?.createdAt?.split("T")[0] || "-"
+          )}
         />
       </DescriptonList>
     ) : apCodeDetailsPRDLoading ? (
@@ -146,15 +160,14 @@ const ViewCustomerAPCode = () => {
 
         <dt className={`col-${6}`}>{"Created At"} :</dt>
         <dd className={`col-${6}`}>
-            {reverseDate(cockpitClientDetailsPRD?.clientDetails?.creationDate)|| "-"}
+          {reverseDate(cockpitClientDetailsPRD?.clientDetails?.creationDate) ||
+            "-"}
         </dd>
-
       </DescriptonList>
     ) : cockpitDetailsPRDLoading ? (
       renderLoading()
     ) : null;
   };
-
 
   const renderUATNiyaAPCodeDescription = () => {
     // if (!isInfo) {
@@ -174,7 +187,10 @@ const ViewCustomerAPCode = () => {
         <Description
           dt={"AP Created/Updated Date"}
           // dd={applicativeCodeDetailsUAT?.updatedAt}
-          dd={reverseDate(applicativeCodeDetailsUAT?.createdAt?.split("T")[0])||"-"}
+          dd={
+            reverseDate(applicativeCodeDetailsUAT?.createdAt?.split("T")[0]) ||
+            "-"
+          }
         />
       </DescriptonList>
     ) : apCodeDetailsUATLoading ? (
@@ -227,18 +243,24 @@ const ViewCustomerAPCode = () => {
     if (activeTab !== targetId) {
       if (targetId === "1") {
         if (cockpitPrdClientId) {
-          if((cockpitClientDetailsPRD?.clientDetails?.id === undefined) ||cockpitClientDetailsPRD?.clientDetails?.id !== cockpitPrdClientId){
+          if (
+            cockpitClientDetailsPRD?.clientDetails?.id === undefined ||
+            cockpitClientDetailsPRD?.clientDetails?.id !== cockpitPrdClientId
+          ) {
             getCockpitClientDetails(id, "PRD");
           }
         }
-         getOnboardingRequestProductId(id, "PRD");
+        getOnboardingRequestProductId(id, "PRD");
       } else if (targetId === "2") {
         if (cockpitUatClientId) {
-          if((cockpitClientDetailsUAT?.clientDetails?.id === undefined) || cockpitClientDetailsUAT?.clientDetails?.id !== cockpitUatClientId){
+          if (
+            cockpitClientDetailsUAT?.clientDetails?.id === undefined ||
+            cockpitClientDetailsUAT?.clientDetails?.id !== cockpitUatClientId
+          ) {
             getCockpitClientDetails(id, "UAT");
           }
         }
-         getOnboardingRequestProductId(id, "UAT");
+        getOnboardingRequestProductId(id, "UAT");
       }
     } else {
       return;
@@ -357,10 +379,29 @@ const ViewCustomerAPCode = () => {
   };
   function reverseDate(dateStr) {
     const temp = null;
-    return typeof dateStr === "string" ? dateStr.split('-').reverse().join('-'):"-";
-}
+    return typeof dateStr === "string"
+      ? dateStr.split("-").reverse().join("-")
+      : "-";
+  }
 
-// inital api page load 
+  const handleCockpitEditForm = (envType) => {
+    if(envType === "PRD"){
+      setCockpitEditFormPRD(true);
+    }else{
+      setCockpitEditFormUAT(true);
+    }
+  };
+
+  const handleTopologyOption = (opt)=>{
+    const mapOptions = opt?.map((element)=>{
+      return {value:element,label: element,isDisabled:element == "b2b" ? false : true}
+    })
+
+    return mapOptions || [];
+  }
+
+
+  // inital api page load
   useEffect(() => {
     getCockpitClientDetails(id, "PRD");
     getCockpitClientDetails(id, "UAT");
@@ -385,15 +426,67 @@ const ViewCustomerAPCode = () => {
     }
   }, [onboardingProductsList]);
 
-  useEffect(()=>{
-    if(showApCodeAlert && setColor==="green" && alertMsg && alertMsg[0] === "Cockpit client created successfully"){
-      setCockpitPrdModal(false)
-      setCockpitUatModal(false)
+  useEffect(() => {
+    if (
+      showApCodeAlert &&
+      setColor === "green" &&
+      alertMsg &&
+      alertMsg[0] === "Cockpit client created successfully"
+    ) {
+      setCockpitPrdModal(false);
+      setCockpitUatModal(false);
     }
-  },[showApCodeAlert])
+  }, [showApCodeAlert]);
 
   return (
     <>
+      {cockpitEditFormPRD && (
+        <UpdateClientModal
+          cockpitEditForm={cockpitEditFormPRD}
+          setCockpitEditForm={setCockpitEditFormPRD}
+          handleCockpitModalPRD={() => {}}
+          key={1}
+          data={cockpitClientDetailsPRD?.clientDetails}
+          meta={{requestId:id,env:"UAT",userId:getUserId()}}
+          clientTypeOptions={
+          //   [
+          //   { label: "B2B", value: "B2b" },
+          //   { label: "Community", value: "Community",isDisabled: true },
+          //   { label: "Extra", value: "Extra" },
+          // ]
+          handleTopologyOption(cockpitClientDetailsPRD?.clientDetails?.typologies)
+        }
+          clientStatusOptions={[
+            { label: "Active", value: "Active",isDisabled: false },
+            { label: "Deactivated", value: "Deactivated",isDisabled: true },
+            { label: "Pending", value: "Pending",isDisabled: true },
+          ]}
+          bpCode={partnerInformation?.partnerCode}
+          apCode={applicativeCodeDetailsPRD?.apCode}
+          isLoading={isUpdateCockpitClientLoading}
+          apiURL={updateCockpitClientRequest}
+        />
+      )}
+       {cockpitEditFormUAT && (
+        <UpdateClientModal
+          cockpitEditForm={cockpitEditFormUAT}
+          setCockpitEditForm={setCockpitEditFormUAT}
+          handleCockpitModalPRD={() => {}}
+          key={1}
+          data={cockpitClientDetailsUAT?.clientDetails}
+          meta={{requestId:id,env:"UAT",userId:getUserId()}}
+          clientTypeOptions={handleTopologyOption(cockpitClientDetailsUAT?.clientDetails?.typologies)}
+          clientStatusOptions={[
+            { label: "Active", value: "Active",isDisabled: false },
+            { label: "Deactivated", value: "Deactivated",isDisabled: true},
+            { label: "Pending", value: "Pending",isDisabled: true },
+          ]}
+          bpCode={partnerInformation?.partnerCode}
+          apCode={applicativeCodeDetailsUAT?.apCode}
+          isLoading={isUpdateCockpitClientLoading}
+          apiURL={updateCockpitClientRequest}
+        />
+      )}
       {cockpitModalPrd && (
         <CustomModal
           show
@@ -443,10 +536,10 @@ const ViewCustomerAPCode = () => {
                   />
                   <Description
                     dt={"Business Partner Code"}
-                    dd={
-                      `${cockpitClientDetailsPRD?.clientDetails
-                        ?.businessPartnerCode || "-"}`
-                    }
+                    dd={`${
+                      cockpitClientDetailsPRD?.clientDetails
+                        ?.businessPartnerCode || "-"
+                    }`}
                     colsize={6}
                   />
                   <Description
@@ -461,25 +554,31 @@ const ViewCustomerAPCode = () => {
               </div>
               <div className="col-md-1">
                 <IconEdit
-                // onClick={handleEditForm} 
-                className={"icon-eye"} />
+                  onClick={()=>handleCockpitEditForm("PRD")}
+                  className={"icon-eye"}
+                />
               </div>
             </div>
             <div className="row">
               <div className="col-md-6 mb-2">
                 <DescriptonList>
-                <dt style={{color: "#031745"}}>Contact Details</dt>
-                  {cockpitClientDetailsPRD?.clientDetails?.contacts?.map((item, index) => (
-                    <div key={index}>
-                      <dd>
-                      {`${item.name} - ${item.email} - (${item.role})`}
-                      </dd>
-                    </div>
-                  ))}
+                  <dt style={{ color: "#031745" }}>Contact Details</dt>
+                  {cockpitClientDetailsPRD?.clientDetails?.contacts?.map(
+                    (item, index) => (
+                      <div key={index}>
+                        <dd>
+                          {`${item.name} - ${item.email} - (${item.role})`}
+                        </dd>
+                      </div>
+                    )
+                  )}
                 </DescriptonList>
               </div>
             </div>
-            <div className="row" style={{ maxHeight: "300px", overflowY: "auto" }}>
+            <div
+              className="row"
+              style={{ maxHeight: "300px", overflowY: "auto" }}
+            >
               <Table className="table-vcenter">
                 <TableHead
                   props={["SL.NO", "API NAME", "ACTIVATION DATE"]}
@@ -545,7 +644,7 @@ const ViewCustomerAPCode = () => {
                   />
                 </DescriptonList>
               </div>
-              <div className="col-md-6">
+              <div className="col-md-5">
                 <DescriptonList>
                   <Description
                     dt={"Regional Office"}
@@ -570,22 +669,33 @@ const ViewCustomerAPCode = () => {
                   />
                 </DescriptonList>
               </div>
+               <div className="col-md-1">
+                  <IconEdit
+                      onClick={()=>handleCockpitEditForm("UAT")}
+                    className={"icon-eye"}
+                  />
+                  </div>
             </div>
             <div className="row">
               <div className="col-md-10 mb-2">
-                <dt style={{color:"#031745"}}>Contact Details</dt>
+                <dt style={{ color: "#031745" }}>Contact Details</dt>
                 <DescriptonList>
-                  {cockpitClientDetailsUAT?.clientDetails?.contacts?.map((item, index) => (
-                    <div key={item?.role}>
-                      <dd>
-                      {`${item?.name} - ${item?.email} - (${item?.role})`}
-                      </dd>
-                    </div>
-                  ))}
+                  {cockpitClientDetailsUAT?.clientDetails?.contacts?.map(
+                    (item, index) => (
+                      <div key={item?.role}>
+                        <dd>
+                          {`${item?.name} - ${item?.email} - (${item?.role})`}
+                        </dd>
+                      </div>
+                    )
+                  )}
                 </DescriptonList>
               </div>
             </div>
-            <div className="row" style={{ maxHeight: "300px", overflowY: "auto" }}>
+            <div
+              className="row"
+              style={{ maxHeight: "300px", overflowY: "auto" }}
+            >
               <Table className="table-vcenter">
                 <TableHead
                   props={["SL.NO", "API NAME", "ACTIVATION DATE"]}
@@ -596,9 +706,22 @@ const ViewCustomerAPCode = () => {
                     (apiItem, index) => (
                       <React.Fragment key={`platform-${index}`}>
                         <tr key={`${index}`}>
-                          <td className="text-center" style={{color: "#182433"}}>{index + 1}</td>
-                          <td className="text-center" style={{color: "#182433"}}>{apiItem?.apiName}</td>
-                          <td className="text-center" style={{color: "#182433"}}>
+                          <td
+                            className="text-center"
+                            style={{ color: "#182433" }}
+                          >
+                            {index + 1}
+                          </td>
+                          <td
+                            className="text-center"
+                            style={{ color: "#182433" }}
+                          >
+                            {apiItem?.apiName}
+                          </td>
+                          <td
+                            className="text-center"
+                            style={{ color: "#182433" }}
+                          >
                             {reverseDate(apiItem?.activationDate)}
                           </td>
                         </tr>

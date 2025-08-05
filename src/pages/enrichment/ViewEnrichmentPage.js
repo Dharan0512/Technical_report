@@ -28,7 +28,7 @@ const ViewEnrichmentPage = ({ ids }) => {
       window.scrollTo(0, 0);
       }
   },[id,isPageLoad])
-  if(triggerPageNotFound){
+  if(false){
     return(
       <OopsPage/>
     )

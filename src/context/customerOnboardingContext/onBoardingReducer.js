@@ -205,6 +205,10 @@ import{
   HANDLE_VALUE_CHANGE_CLEAR,
   HANDLE_VALUE_CHANGE_REMOVE,
 
+    UPDATE_COCKPIT_REQUEST_BEGIN,
+  UPDATE_COCKPIT_REQUEST_SUCCESS,
+  UPDATE_COCKPIT_REQUEST_ERROR,
+
 } from "./onBoardingAction"
 
 const onBoardingReducer = (state, action) => {
@@ -740,6 +744,25 @@ const onBoardingReducer = (state, action) => {
       showApCodeAlert: true,
       alertMsg: action.payload.errorMsg,
       setColor: "red"
+    }
+  }
+
+  if(action.type === UPDATE_COCKPIT_REQUEST_BEGIN){
+      return{
+        ...state,
+        isUpdateCockpitClientLoading: true,
+      }
+    }
+  if(action.type === UPDATE_COCKPIT_REQUEST_SUCCESS){
+    return{
+      ...state,
+        isUpdateCockpitClientLoading: false,
+    }
+  }
+  if(action.type === UPDATE_COCKPIT_REQUEST_ERROR){
+    return{
+      ...state,
+        isUpdateCockpitClientLoading: false,
     }
   }
 
