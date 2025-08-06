@@ -818,7 +818,9 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           </div>
         </Card.Title>
         <Card.Body>
-          <div className="table-responsive">
+          <div className="table-responsive" style={{
+              minHeight: "300px",
+            }}>
             <Table
               className={`table card-table table-vcenter table-bordered`}
               style={{ overflowX: "hidden" }}

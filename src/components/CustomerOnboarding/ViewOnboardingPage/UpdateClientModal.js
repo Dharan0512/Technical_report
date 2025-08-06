@@ -50,7 +50,7 @@ const UpdateClientModal = ({
     console.log("Form Submitted:", formData);
 
 
-    apiURL(meta?.requestId,formData,() => setCockpitEditForm(false))
+    apiURL(meta?.requestId,{...formData,typology:formData?.typology?.split(",")},() => setCockpitEditForm(false))
   };
 
   // Set default values once data and options are available

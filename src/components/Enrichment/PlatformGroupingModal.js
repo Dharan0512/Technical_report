@@ -111,7 +111,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids,isOnboarding=false }
       ...provided,
       // borderRadius: "none"
       height: "30px",
-      width: "240px",
+      width: "180px",
     }),
     indicatorSeparator: (provided) => ({
       ...provided,
@@ -427,7 +427,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids,isOnboarding=false }
             <Form>
               <div
                 className={`d-flex ${"justify-content-between"
-                }`}
+                } gap-6`}
               >
                 <Form.Group>
                   <label htmlFor="customerName" className="new-form">
@@ -730,7 +730,7 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids,isOnboarding=false }
           <Col
           xs={12} lg={3} md={12}
            style={{ marginLeft: "15px", flex: "1 0 auto" }}>
-            <h2>Platform Grouping</h2>
+            <h5>Platform Grouping</h5>
             <i>Partner codes will be added to the selected messages</i>
             <div className="d-flex justify-content-between mt-6">
               <div>

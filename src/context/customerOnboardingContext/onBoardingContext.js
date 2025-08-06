@@ -2134,7 +2134,7 @@ const getOnboardingReports = async(query,range)=>{
   }
 }
 
-const onboardingProductBlock = async (body)=>{
+const onboardingProductBlock = async (body,onClose)=>{
  try {
       dispatch({ type: ONBOARD_PRODUCTS_BLOCK_BEGIN, payload: { ...state } });
       const response = await axiosInstance.post(
@@ -2152,6 +2152,7 @@ const onboardingProductBlock = async (body)=>{
             completed: data.status === "Completed" ? true : false,
           },
         });
+        onClose();
         setTimeout(() => {
           handleShowAlert();
           // getOnboardingInformationById(body.requestId);
@@ -2175,7 +2176,7 @@ const onboardingProductBlock = async (body)=>{
   } 
 }
 
-const onboardingProductUnBlock = async (body)=>{
+const onboardingProductUnBlock = async (body,onClose)=>{
  try {
       dispatch({ type: ONBOARD_PRODUCTS_UNBLOCK_BEGIN, payload: { ...state } });
       const response = await axiosInstance.post(
@@ -2193,6 +2194,9 @@ const onboardingProductUnBlock = async (body)=>{
             completed: data.status === "Completed" ? true : false,
           },
         });
+        if (typeof onClose === "function") {
+          onClose();
+        }
         setTimeout(() => {
           handleShowAlert();
           // getOnboardingInformationById(body.requestId);
@@ -2216,7 +2220,7 @@ const onboardingProductUnBlock = async (body)=>{
   } 
 }
 
-const onboardingProductCancel = async (body)=>{
+const onboardingProductCancel = async (body,onClose)=>{
  try {
       dispatch({ type: ONBOARD_PRODUCTS_CANCEL_BEGIN, payload: { ...state } });
       const response = await axiosInstance.post(
@@ -2234,11 +2238,13 @@ const onboardingProductCancel = async (body)=>{
             completed: data.status === "Completed" ? true : false,
           },
         });
+        console.log("onClose function",onClose());
         setTimeout(() => {
           handleShowAlert();
           getOnboardingInformationById(body.requestId);
           getOnboardingRequestProductId(body.requestId, body.environment);
-        }, 100);
+          
+        }, 1000);
       }
     } catch (error) {
          if(!error.response){

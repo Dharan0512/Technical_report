@@ -316,7 +316,7 @@ const ReasonModal = ({
     return `${normalizedReason}edReason`;
   };
   // Handle form submission
-  const handleSubmit = () => {
+  const handleSubmit = (onClose) => {
     // Check minimum character requirement for reasons
     const reasonFieldName = getReasonFieldName();
     if (
@@ -327,7 +327,7 @@ const ReasonModal = ({
       return;
     }
 
-    // Prepare data for API calls
+    // Prepare form data for products action api calls
     const commonPayload = {
       ...formData,
       ...data,
@@ -386,7 +386,7 @@ const ReasonModal = ({
           services.onboardingProductBlock({
             ...commonPayload,
             environment: ids.env,
-          }),
+          },onClose),
         Blocked: () =>
           services.onboardingRequestBlock({
             userId: formData.userId,
@@ -412,7 +412,7 @@ const ReasonModal = ({
             ...commonPayload,
             environment: ids.env,
             effectiveDate: new Date().toISOString().split("T")[0],
-          }),
+          },onClose),
         CancelRequest: () =>
           services.onboardingRequestCancel({
             userId: formData.userId,
@@ -488,9 +488,6 @@ const ReasonModal = ({
 
   // Update state when module context changes
   useEffect(() => {
-    // setSelectedReason(getReasonsByPartyType(responsiblePartySelect));
-    // setSelectResponsibleParty(getResponsiblePartyOption());
-
     // Load reasons for the current action type if onboarding module
     if (module === "onboarding" || module === "project") {
       const reasonType =
@@ -659,7 +656,7 @@ const ReasonModal = ({
             variant="danger"
             key={1}
             name="submit-reason"
-            onClick={handleSubmit}
+            onClick={handleSubmit(onClose)}
             disabled={isLoading}
           >
             <span className="px-0 firstCharCapitalize">

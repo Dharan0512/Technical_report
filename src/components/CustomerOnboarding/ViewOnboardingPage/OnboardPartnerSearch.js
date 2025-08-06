@@ -578,20 +578,6 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
   };
 };
 
-const useAddPartnerGrouping = ({onSearch, notifyError,apiPartnerHit})=>{
-  const [formData,setFormData] = useState({});
-
-  const handleInputChange = ()=>{}
-  return{
-    state:{
-      formData,
-    },
-    handlers:{
-      handleInputChange,
-    }
-  }
-}
-
 
 const PartnerSearch = ({
   onSearch,
@@ -630,7 +616,7 @@ const PartnerSearch = ({
       ...provided,
       // borderRadius: "none"
       height: "30px",
-      width: "240px",
+      width: "200px",
     }),
     indicatorSeparator: (provided) => ({
       ...provided,
@@ -648,10 +634,10 @@ const PartnerSearch = ({
 
   return (
     <Row>
-      <Col xs={8}>
+      <Col xs={12} lg={8} md={12}>
     <div className="partner-search">
       <Form>
-        <div className="d-flex justify-content-between">
+        <div className="d-flex justify-content-between gap-6">
           <Form.Group>
             <label htmlFor="searchBy" className="new-form">
               Search-by
@@ -843,11 +829,11 @@ const PartnerSearch = ({
     </div>
       </Col>
        <Col
-          xs={2}
+          xs={1} lg={1} md={1}
            className="border-end"
           style={{ marginLeft: "10px" }}
           ></Col>
-          <Col xs={3} style={{ marginLeft: "15px", flex: "1 0 auto" }}>
+          <Col xs={12} lg={3} md={12} style={{ marginLeft: "15px", flex: "1 0 auto" }}>
            <h2>Partner Grouping</h2>
             <i>Partner codes will be added to the selected messages</i>
             <div className="d-flex mt-6">

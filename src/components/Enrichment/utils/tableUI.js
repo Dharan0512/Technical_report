@@ -498,7 +498,7 @@ const handleTagsIcon = (tags) => {
 
 //if the text is longer than 30 characters, it will show a tooltip with the full text and break it into a new line
 const handleTitleText = (text)=>{
-  const maxLength = 100; // Maximum length of the text
+  const maxLength = 55; // Maximum length of the text
   if (text?.length > maxLength) {
     return (
       <OverlayTrigger placement="top" overlay={<Tooltip>{text}</Tooltip>}>
@@ -506,7 +506,7 @@ const handleTitleText = (text)=>{
       </OverlayTrigger>
     );
   }
-  return <span style={{ maxWidth: "150px", wordWrap: "break-all", whiteSpace: "normal" }}>{text}</span>;
+  return <span style={{wordBreak: "break-word",wordWrap: "break-all", whiteSpace: "normal" }}>{text}</span>;
 }
 
 const handleReqIconStatus = ({ status }) => {

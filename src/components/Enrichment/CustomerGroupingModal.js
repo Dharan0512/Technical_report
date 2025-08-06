@@ -113,7 +113,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       ...provided,
       // borderRadius: "none"
       height: "30px",
-      width: "240px",
+      width: "200px",
     }),
     indicatorSeparator: (provided) => ({
       ...provided,
@@ -425,11 +425,11 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
       <Modal.Body className="customer-grouping-modal">
         {/* two seperate component */}
         <Row>
-          <Col xs={8}>
+          <Col xs={12} lg={8} md={12}>
             <Form>
               <div
                 className={`d-flex ${"justify-content-between"
-                }`}
+                } gap-6`}
               >
                 <Form.Group>
                   <label htmlFor="customerName" className="new-form">
@@ -739,13 +739,13 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
             </Form>
           </Col>
           <Col
-            xs={2}
+            xs={1} lg={1} md={1}
             className="border-end"
             style={{ marginLeft: "10px" }}
           ></Col>
-          <Col xs={3} style={{ marginLeft: "15px", flex: "1 0 auto" }}>
+          <Col xs={12} lg={3} md={12} style={{ marginLeft: "15px", flex: "1 0 auto" }}>
             <h2>Partner Grouping</h2>
-            <i>Partner codes will be added to the selected messages</i>
+            <i>Partner codes will be added to the selected messagess</i>
             <div className="d-flex justify-content-between mt-6">
               <div>
                 <strong>Messages</strong>

@@ -63,7 +63,7 @@ const ViewOnboardingPage = ({ids}) => {
           <ViewOnboardEcommerceRO title={"ECOMMERCE RO"}/>
          </div>
 
-      <div className="cust-onboard-grid-2" style={{display: "inline-grid"}}>
+      <div className="cust-onboard-grid-2">
       {/* </CustomCol> */}
       {/* <CustomCol xl={9} lg={8} md={12} className={"gap-1 flex-wrap"} > */}
           <CustomCard>
@@ -71,7 +71,7 @@ const ViewOnboardingPage = ({ids}) => {
           </CustomCard>
           <ViewCustomerAPCode />
       {/* </CustomCol> */}
-          </div>
+      </div>
       {/* </CustomRow> */}
       </div>
     </div>

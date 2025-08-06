@@ -215,13 +215,13 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
         break;
         // products level
       case 'Onboard Block':
-       onboardingProductBlock({...formData,environment: ids.env}) 
+       onboardingProductBlock({...formData,environment: ids.env},onClose) 
         break;
       case 'Onboard Unblock':
-       onboardingProductUnBlock({...formData,environment:ids.env}); 
+       onboardingProductUnBlock({...formData,environment:ids.env},onClose); 
         break;
       case 'Onboard Cancel':
-       onboardingProductCancel({...formData,environment:ids.env,effectiveDate: new Date().toISOString().split("T")[0]})
+       onboardingProductCancel({...formData,environment:ids.env,effectiveDate: new Date().toISOString().split("T")[0]},onClose)
         break;
       default:
         console.log("api",str)
@@ -364,20 +364,23 @@ useEffect(()=>{
 },[isDeleteEnrichmentRequestLoading])
 // onboarding
 useEffect(()=>{
-  if(!loader && setColor){
-    if(setColor === "green"){
-      onClose();
-      successNotify(alertMsg)
-    }
-    if(loaderSetColor === "red"){
-      errorNotify(alertMsg)
-    }
+  // if(!loader && setColor){
+  //   if(setColor === "green"){
+  //     onClose();
+  //     successNotify(alertMsg)
+  //   }
+  //   if(loaderSetColor === "red"){
+  //     errorNotify(alertMsg)
+  //   }
 
-  }
+  // }
+  let renderCount = 1
   if(isOnboardModule){
     getAllRequestsReasonType({reasontype:reason==="cancell"?"cancel":reason})
+    console.log(isOnboardModule,"isRender",renderCount);
+    renderCount++;
   }
-},[loaderSetColor])
+},[isOnboardModule])
 useEffect(()=>{
   // const reasonType = getReasonsByPartyType(responsiblePartySelect) 
   setSelectedReason(selectedReasons)
@@ -566,6 +569,7 @@ useEffect(()=>{
                 onChange={(e)=>{
                   handleFromDateInput(e)
                 }}
+                onClick={(e) => e.target.showPicker && e.target.showPicker()}
                 value={valueFrom}
               />
           </div>

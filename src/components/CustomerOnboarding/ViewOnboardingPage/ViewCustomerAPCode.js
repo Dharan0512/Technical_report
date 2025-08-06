@@ -222,10 +222,12 @@ const ViewCustomerAPCode = () => {
           />
         )}
         {cockpitClientDetailsUAT?.clientDetails?.status !== "Active" && (
+           <div className="mt-2">
           <Description
             dt={"Status"}
             status={["red", cockpitClientDetailsUAT?.clientDetails?.status]}
           />
+           </div>
         )}
         <Description
           dt={"Created At"}
@@ -880,7 +882,6 @@ const ViewCustomerAPCode = () => {
           </div>
           <div>
             <ViewProductOnboardingTable
-              // title={"Products to onboard"}
               title={"PRODUCTS TO ONBOARD"}
               env={activeTab === "1" ? "PRD" : "UAT"}
             />
