@@ -338,7 +338,7 @@ const NewPartnerForm = ({ onClose }) => {
           // "strategicAccount":strategicSelection?.value,
           levelofInfluence: levelOfInfluence?.value,
           userId: getUserId(),
-        });
+        },onClose);
       } else if (selectedPartnerType === "manual") {
         // console.log({
         //   name: partnerNameManualInput,
@@ -357,7 +357,7 @@ const NewPartnerForm = ({ onClose }) => {
           geoScope: geoScopeManualSelection?.value,
           gaFlag: gaFlagManualSelection?.value,
           userId: getUserId(),
-        });
+        },onClose);
       }
     }
   };
@@ -414,12 +414,12 @@ const NewPartnerForm = ({ onClose }) => {
   }, [partnerAutoSuggestionList]);
 
   useEffect(() => {
-    if (showAlert && !isPartnerCreationLoading && setColor === "red") {
-      notifyError(alertMsg);
-    }
+    // if (showAlert && !isPartnerCreationLoading && setColor === "red") {
+    //   notifyError(alertMsg);
+    // }
     if (showAlert && !isPartnerCreationLoading && setColor === "green") {
-      onClose();
-      notifySuccess(alertMsg);
+      // onClose();
+      // notifySuccess(alertMsg);
       setPartnerCodeInput("");
       setPartnerTypeSelection(null);
       setSegmentSelection(null);

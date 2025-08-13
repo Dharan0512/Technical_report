@@ -1,4 +1,3 @@
-
 // const EditProjectForm = ({onClose}) => {
 //   return (
 //     <div onClick={onClose}>EditProjectForm</div>
@@ -6,32 +5,58 @@
 // }
 
 // export default EditProjectForm
-import React, { useState, useEffect, useMemo } from 'react';
-import { Button, Col, Form, Modal, Row, Spinner } from 'react-bootstrap';
-import { useNavigate, useParams } from 'react-router-dom';
-import CustomModal from '../../Common/Modal/CustomModal';
-import CustomModalTitle from '../../Common/Modal/CustomModalTitle';
-import CustomModalBody from '../../Common/Modal/CustomModalBody';
-import CustomAsyncFormInputSelect from '../../Common/FormFields/CustomAsyncFormInputSelect';
-import useProjectFilter from '../../../CustomHooks/FilterHooks/useProjectFilter';
-import { formatDate, getCurrentDate} from '../../../utils/formatedDates';
-import { getUserId,getLeadName } from '../../Common/utils/localStorage';
-import { useProjectContext } from '../../../context/projectContext/projectContext';
-import { getOptionFromValue } from '../../../helpers/selectHelpers/formSelectHelpers';
+import React, { useState, useEffect, useMemo } from "react";
+import { Button, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
+import { useNavigate, useParams } from "react-router-dom";
+import CustomModal from "../../Common/Modal/CustomModal";
+import CustomModalTitle from "../../Common/Modal/CustomModalTitle";
+import CustomModalBody from "../../Common/Modal/CustomModalBody";
+import CustomAsyncFormInputSelect from "../../Common/FormFields/CustomAsyncFormInputSelect";
+import useProjectFilter from "../../../CustomHooks/FilterHooks/useProjectFilter";
+import { formatDate, getCurrentDate } from "../../../utils/formatedDates";
+import { getUserId, getLeadName } from "../../Common/utils/localStorage";
+import { useProjectContext } from "../../../context/projectContext/projectContext";
+import {
+  getOptionFromValue,
+  getSingleSelectValue,
+} from "../../../helpers/selectHelpers/formSelectHelpers";
 
-const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDuplicateProjectForm=false }) => {
+const EditProjectForm = ({
+  show,
+  handleClose,
+  onSubmit,
+  projectData = {},
+  isDuplicateProjectForm = false,
+}) => {
   const [currentStep, setCurrentStep] = useState(1);
   const { handlers } = useProjectFilter();
   const navigate = useNavigate();
-  const {id} = useParams()
+  const { id } = useParams();
   const [submitting, setSubmitting] = useState(false);
   const [formModified, setFormModified] = useState(false);
   const [initialLoad, setInitialLoad] = useState(true);
-  const [projectDatas,setProjectData] = useState(projectData || []);
-  const {viewProjectsDetails,updateNewProjectRequest,isUpdateProjectRequestLoading,duplicateNewProjectRequest,setColor,newProjectRequestId,alertMsg}=useProjectContext();
-  const {title,requestInformation,partnerInformation,dates,weather,highlights,attentionPoints,description,contacts} = viewProjectsDetails || {};
+  const [projectDatas, setProjectData] = useState(projectData || []);
+  const {
+    viewProjectsDetails,
+    updateNewProjectRequest,
+    isUpdateProjectRequestLoading,
+    duplicateNewProjectRequest,
+    setColor,
+    newProjectRequestId,
+    alertMsg,
+  } = useProjectContext();
+  const {
+    title,
+    requestInformation,
+    partnerInformation,
+    dates,
+    weather,
+    highlights,
+    attentionPoints,
+    description,
+    contacts,
+  } = viewProjectsDetails || {};
 
-  
   const [formData, setFormData] = useState({
     // Step One
     channelId: "",
@@ -125,47 +150,62 @@ const EditProjectForm = ({ show, handleClose, onSubmit, projectData = {},isDupli
     }
   }, [formData, initialLoad]);
 
-const formatDateString = (dateString) => {
-  if (!dateString) return "";
-  try {
-    const [day, monthStr, year] = dateString.split("-");
-    const monthMap = {
-      Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
-      Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11
-    };
-    const month = monthMap[monthStr];
-    if (month === undefined || isNaN(Number(day)) || isNaN(Number(year))) {
-      throw new Error("Invalid date parts");
+  const formatDateString = (dateString) => {
+    if (!dateString) return "";
+    try {
+      const [day, monthStr, year] = dateString.split("-");
+      const monthMap = {
+        Jan: 0,
+        Feb: 1,
+        Mar: 2,
+        Apr: 3,
+        May: 4,
+        Jun: 5,
+        Jul: 6,
+        Aug: 7,
+        Sep: 8,
+        Oct: 9,
+        Nov: 10,
+        Dec: 11,
+      };
+      const month = monthMap[monthStr];
+      if (month === undefined || isNaN(Number(day)) || isNaN(Number(year))) {
+        throw new Error("Invalid date parts");
+      }
+
+      const date = new Date(Number(year), month, Number(day));
+      const yyyy = date.getFullYear();
+      const mm = (date.getMonth() + 1).toString().padStart(2, "0");
+      const dd = date.getDate().toString().padStart(2, "0");
+
+      return `${yyyy}-${mm}-${dd}`;
+    } catch (error) {
+      console.error("Invalid date format:", dateString);
+      return "";
     }
-
-    const date = new Date(Number(year), month, Number(day));
-    const yyyy = date.getFullYear();
-    const mm = (date.getMonth() + 1).toString().padStart(2, "0");
-    const dd = date.getDate().toString().padStart(2, "0");
-
-    return `${yyyy}-${mm}-${dd}`;
-  } catch (error) {
-    console.error("Invalid date format:", dateString);
-    return "";
-  }
-};
+  };
 
   // Check if any changes have been made to the form
   const checkForChanges = () => {
     if (Object.keys(originalData).length === 0) return false;
-    
+
     // Check each field for changes
     for (const key of Object.keys(formData)) {
       // Skip fields that should not be compared
-      if (['createdAt', 'updatedAt'].includes(key)) continue;
-      
+      if (["createdAt", "updatedAt"].includes(key)) continue;
+
       // Special handling for arrays converted to comma-separated strings
-      if (Array.isArray(originalData[key]) && typeof formData[key] === 'string') {
-        const originalArray = originalData[key].map(item => item.value || item).join(',');
+      if (
+        Array.isArray(originalData[key]) &&
+        typeof formData[key] === "string"
+      ) {
+        const originalArray = originalData[key]
+          .map((item) => item.value || item)
+          .join(",");
         if (originalArray !== formData[key]) return true;
         continue;
       }
-      
+
       // Normal comparison
       if (formData[key] !== originalData[key]) {
         return true;
@@ -272,12 +312,12 @@ const formatDateString = (dateString) => {
         newErrors.priorityId = "Priority is required";
         isValid = false;
       }
-      
+
       if (!formData.projectLead) {
         newErrors.projectLead = "Project Lead is required";
         isValid = false;
       }
-      
+
       // if (!formData.workloadId) {
       //   newErrors.workloadId = "Work Load is required";
       //   isValid = false;
@@ -290,18 +330,24 @@ const formatDateString = (dateString) => {
       //   newErrors.requestedDate = "Requested On date is required";
       //   isValid = false;
       // }
-      
+
       // if (!formData.validatedDate) {
       //   newErrors.validatedDate = "Validated On date is required";
       //   isValid = false;
       // }
-      
-      if (!formData.estimatedStartDate && requestInformation?.status?.id === "20") {
+
+      if (
+        !formData.estimatedStartDate &&
+        requestInformation?.status?.id === "20"
+      ) {
         newErrors.estimatedStartDate = "Estimated Start date is required";
         isValid = false;
       }
 
-      if (!formData.estimatedEndDate && requestInformation?.status?.id === "20") {
+      if (
+        !formData.estimatedEndDate &&
+        requestInformation?.status?.id === "20"
+      ) {
         newErrors.estimatedEndDate = "Estimated End date is required";
         isValid = false;
       }
@@ -319,12 +365,14 @@ const formatDateString = (dateString) => {
       if (
         formData?.estimatedStartDate &&
         formData?.estimatedEndDate &&
-        new Date(formData?.estimatedStartDate) > new Date(formData?.estimatedEndDate)
+        new Date(formData?.estimatedStartDate) >
+          new Date(formData?.estimatedEndDate)
       ) {
-        newErrors.estimatedEndDate = "Estimated End Date must be after Estimated Start Date";
+        newErrors.estimatedEndDate =
+          "Estimated End Date must be after Estimated Start Date";
         isValid = false;
       }
-      
+
       // Validate EDI Track ID format if provided
       if (formData.ediTrackId && !/^EDI-\d{6}$/.test(formData.ediTrackId)) {
         newErrors.ediTrackId = "EDI Track ID must be in format 'EDI-123456'";
@@ -370,25 +418,29 @@ const formatDateString = (dateString) => {
       };
 
       const cleanObject = (obj) => {
-  return Object.fromEntries(
-    Object.entries(obj).filter(([_, value]) => value !== "")
-  );
-};
+        return Object.fromEntries(
+          Object.entries(obj).filter(([_, value]) => value !== "")
+        );
+      };
 
       // Call API function
       // if(requestInformation?.status?.value === "To be Started"){
-        // const {validatedDate,requestedDate,...rest} = submissionData; 
-        // await updateNewProjectRequest(id,rest);
+      // const {validatedDate,requestedDate,...rest} = submissionData;
+      // await updateNewProjectRequest(id,rest);
       // }else{
-      if(isDuplicateProjectForm){
-      if(requestInformation?.projectType?.id === "ND" ){
-        const {title,...rest} = submissionData; 
-        await duplicateNewProjectRequest(rest)
-      }else{
-        await duplicateNewProjectRequest(cleanObject(submissionData))
-      }
-      }else{
-        await updateNewProjectRequest(id,cleanObject(submissionData));
+      if (isDuplicateProjectForm) {
+        if (requestInformation?.projectType?.id === "ND") {
+          const { title, ...rest } = submissionData;
+          await duplicateNewProjectRequest(rest);
+        } else {
+          await duplicateNewProjectRequest(cleanObject(submissionData));
+        }
+      } else {
+        await updateNewProjectRequest(
+          id,
+          cleanObject(submissionData),
+          handleClose
+        );
       }
       // }
 
@@ -399,31 +451,48 @@ const formatDateString = (dateString) => {
       // Show error message
       setErrors((prev) => ({
         ...prev,
-        _form: "Failed to update project. Please try again. " + (error.message || ""),
+        _form:
+          "Failed to update project. Please try again. " +
+          (error.message || ""),
       }));
     } finally {
       setSubmitting(false);
     }
   };
 
-  useEffect(()=>{
-    setProjectData({...requestInformation,...partnerInformation,...dates,description,contacts})
-  },[viewProjectsDetails])
-    useEffect(()=>{
-    if(setColor === "green"){
+  useEffect(() => {
+    setProjectData({
+      ...requestInformation,
+      ...partnerInformation,
+      ...dates,
+      description,
+      contacts,
+    });
+  }, [viewProjectsDetails]);
+  useEffect(() => {
+    if (setColor === "green") {
       // helps to reload the page after edit.
-      if(isDuplicateProjectForm){
-        navigate(`/v2/projects/show/${newProjectRequestId || id}`)
+      if (isDuplicateProjectForm) {
+        navigate(`/v2/projects/show/${newProjectRequestId || id}`);
       }
-      handleClose()
-    } 
-   },[setColor,newProjectRequestId])
+      handleClose();
+    }
+  }, [setColor, newProjectRequestId]);
 
-   useEffect(()=>{
-      handlers.projectListSearchFilterOption({inputValue:"",filterKey:"partnerId"})
-      handlers.projectListSearchFilterOption({inputValue:"",filterKey:"platformId"})
-      handlers.projectListSearchFilterOption({inputValue:"",filterKey:"lead"})
-   },[])
+  useEffect(() => {
+    handlers.projectListSearchFilterOption({
+      inputValue: "",
+      filterKey: "partnerId",
+    });
+    handlers.projectListSearchFilterOption({
+      inputValue: "",
+      filterKey: "platformId",
+    });
+    handlers.projectListSearchFilterOption({
+      inputValue: "",
+      filterKey: "lead",
+    });
+  }, []);
   return (
     <CustomModal
       show={show}
@@ -439,7 +508,10 @@ const formatDateString = (dateString) => {
       backdrop="static"
     >
       {/* <CustomModalTitle title={`Edit Project: ${projectData.title || projectData.projectId || ''}`} redirectFun={handleClose} /> */}
-      <CustomModalTitle title={isDuplicateProjectForm ? "Duplicate Project" : `Edit Project`} redirectFun={handleClose} />
+      <CustomModalTitle
+        title={isDuplicateProjectForm ? "Duplicate Project" : `Edit Project`}
+        redirectFun={handleClose}
+      />
 
       <CustomModalBody>
         {/* Status indicator */}
@@ -510,7 +582,7 @@ const formatDateString = (dateString) => {
         >
           Cancel
         </Button> */}
-        
+
         {currentStep > 1 && (
           <Button
             variant="outline-primary"
@@ -526,9 +598,9 @@ const formatDateString = (dateString) => {
             Next
           </Button>
         ) : (
-          <Button 
+          <Button
             variant="danger"
-            onClick={handleSubmit} 
+            onClick={handleSubmit}
             disabled={submitting || !formModified}
           >
             {submitting || isUpdateProjectRequestLoading ? (
@@ -540,10 +612,14 @@ const formatDateString = (dateString) => {
                   role="status"
                   aria-hidden="true"
                 />
-                <span className="ms-2">{isDuplicateProjectForm ? "Duplicate" : "Update"}</span>
+                <span className="ms-2">
+                  {isDuplicateProjectForm ? "Duplicate" : "Update"}
+                </span>
               </>
             ) : (
-                <span className="ms-2">{isDuplicateProjectForm ? "Duplicate" : "Update"}</span>
+              <span className="ms-2">
+                {isDuplicateProjectForm ? "Duplicate" : "Update"}
+              </span>
             )}
           </Button>
         )}
@@ -555,11 +631,11 @@ const formatDateString = (dateString) => {
 // Helper function to determine badge color based on status
 const getStatusColor = (status) => {
   const statusMap = {
-    "ACTIVE": "success",
-    "PENDING": "warning",
-    "COMPLETED": "info",
+    ACTIVE: "success",
+    PENDING: "warning",
+    COMPLETED: "info",
     "ON HOLD": "secondary",
-    "CANCELLED": "danger",
+    CANCELLED: "danger",
   };
   return statusMap[status] || "primary";
 };
@@ -582,7 +658,7 @@ const FormField = ({
   isMulti,
   isMenuPlacement = "bottom",
   todayMaxDate = false,
-  isPartnerNotExist=false
+  isPartnerNotExist = false,
 }) => {
   const handleChange = (e) => {
     if (e && e.target !== undefined) {
@@ -591,7 +667,7 @@ const FormField = ({
       onChange(name, e); // direct value (e.g., from react-select or manual call)
     }
   };
-   const handleDateChange = (e) => {
+  const handleDateChange = (e) => {
     if (e && e.target !== undefined) {
       // const date = e.target.value || formatDate(e.target.value)
       const date = e.target.value;
@@ -769,7 +845,7 @@ const FormField = ({
           isInvalid={!!error}
           // value={convertMMDDYYYYtoYYYYMMDD(value)||""}
           value={value || ""}
-          defaultValue={value||""}
+          defaultValue={value || ""}
           onChange={handleDateChange}
           onClick={(e) => e.target.showPicker && e.target.showPicker()}
           disabled={disabled}
@@ -806,7 +882,7 @@ const FormField = ({
 };
 
 // Step One Component
-  const StepOne = ({
+const StepOne = ({
   formData,
   handleInputChange,
   handleSearchInputChange,
@@ -829,97 +905,104 @@ const FormField = ({
     leadFilterOptions,
     workloadsListOptions,
   } = useProjectFilter();
-  const {viewProjectsDetails} = useProjectContext();
-  const {projectLead,requestInformation} = viewProjectsDetails || {};
+  const { viewProjectsDetails } = useProjectContext();
+  const { projectLead, requestInformation } = viewProjectsDetails || {};
 
-  const [projectsProductsFilterList, setProjectsProductsFilterList] = useState(projectProductsFilterList);
+  const [projectsProductsFilterList, setProjectsProductsFilterList] = useState(
+    projectProductsFilterList
+  );
   const [projectTypeFilterList, setProjectTypeFilterList] = useState([]);
-  const isProjectStatusToBeStarted = requestInformation?.status?.value === "To Be Started" || requestInformation?.status.value === "To be Started";
+  const isProjectStatusToBeStarted =
+    requestInformation?.status?.value === "To Be Started" ||
+    requestInformation?.status.value === "To be Started";
 
-  const apiFilteredProducts = projectProductsFilterList?.filter(p => p?.isApi === "Y");
-  const ediFilteredProducts = projectProductsFilterList?.filter(p => p?.isEdi === "Y");
+  const apiFilteredProducts = projectProductsFilterList?.filter(
+    (p) => p?.isApi === "Y"
+  );
+  const ediFilteredProducts = projectProductsFilterList?.filter(
+    (p) => p?.isEdi === "Y"
+  );
 
-  const selectedChannelId = useMemo(
-  () => getOptionFromValue(projectChannelFilterOption, formData?.channelId),
-  [formData?.channelId, projectChannelFilterOption]
-);
+  // const selectedChannelId = useMemo(
+  //   () => getOptionFromValue(projectChannelFilterOption, formData?.channelId),
+  //   [formData?.channelId, projectChannelFilterOption]
+  // );
 
-const selectedProjectTypeId = useMemo(
-  () => getOptionFromValue(projectTypeFilterList, formData?.projectTypeId),
-  [formData?.projectTypeId, projectTypeFilterList]
-);
+  // const selectedProjectTypeId = useMemo(
+  //   () => getOptionFromValue(projectTypeFilterList, formData?.projectTypeId),
+  //   [formData?.projectTypeId, projectTypeFilterList]
+  // );
 
-const selectedChannelTypeId = useMemo(
-  () => getOptionFromValue(channelTypeOptions, formData?.channelTypeId),
-  [formData?.channelTypeId, channelTypeOptions]
-);
+  // const selectedChannelTypeId = useMemo(
+  //   () => getOptionFromValue(channelTypeOptions, formData?.channelTypeId),
+  //   [formData?.channelTypeId, channelTypeOptions]
+  // );
 
-const selectedPartnerId = useMemo(
-  () => getOptionFromValue(partnerListOption, formData?.partnerId),
-  [formData?.partnerId, partnerListOption]
-);
+  // const selectedPartnerId = useMemo(
+  //   () => getOptionFromValue(partnerListOption, formData?.partnerId),
+  //   [formData?.partnerId, partnerListOption]
+  // );
 
-const selectedPlatformId = useMemo(
-  () => 
-  {
-    const getOptionValue = getOptionFromValue(platformListOption, formData?.platformId, "true")
-      return getOptionValue?.length<1 ? [{label:requestInformation?.platform?.value,value:requestInformation?.platform?.id}] : getOptionValue;
-  },
-  [formData?.platformId, platformListOption]
-);
-const selectedPlatformIdOld = useMemo(
-  () => 
-    getOptionFromValue(platformListOption, formData?.platformId)
-  [formData?.platformId, platformListOption]
-);
+  // const selectedPlatformId = useMemo(() => {
+  //   const getOptionValue = getOptionFromValue(
+  //     platformListOption,
+  //     formData?.platformId,
+  //     "true"
+  //   );
+  //   return getOptionValue?.length < 1
+  //     ? [
+  //         {
+  //           label: requestInformation?.platform?.value,
+  //           value: requestInformation?.platform?.id,
+  //         },
+  //       ]
+  //     : getOptionValue;
+  // }, [formData?.platformId, platformListOption]);
+  // const selectedPlatformIdOld = useMemo(
+  //   () =>
+  //     getOptionFromValue(platformListOption, formData?.platformId)[
+  //       (formData?.platformId, platformListOption)
+  //     ]
+  // );
 
-const selectedProduct = useMemo(
-  () => getOptionFromValue(projectProductsFilterList, formData?.product),
-  [formData?.product, projectProductsFilterList]
-);
+  // const selectedProduct = useMemo(() => {
+  //   return getSingleSelectValue(projectProductsFilterList, formData?.product);
+  // }, [formData?.product, projectsProductsFilterList]);
 
-const selectedIntegrationType = useMemo(
-  () => getOptionFromValue(integrationTypeOptions, formData?.integrationTypeId),
-  [formData?.integrationTypeId, integrationTypeOptions]
-);
+  // const selectedIntegrationType = useMemo(
+  //   () =>
+  //     getOptionFromValue(integrationTypeOptions, formData?.integrationTypeId),
+  //   [formData?.integrationTypeId, integrationTypeOptions]
+  // );
 
-const selectedMessageType = useMemo(
-  () => getOptionFromValue(projectsMessageTypeOptions, formData?.messageTypeId),
-  [formData?.messageTypeId, projectsMessageTypeOptions]
-);
+  // const selectedMessageType = useMemo(
+  //   () =>
+  //     getOptionFromValue(projectsMessageTypeOptions, formData?.messageTypeId),
+  //   [formData?.messageTypeId, projectsMessageTypeOptions]
+  // );
 
-const selectedCarrier = useMemo(
-  () => getOptionFromValue(carrierTypeOptions, formData?.shipcompCode),
-  [formData?.shipcompCode, carrierTypeOptions]
-);
+  // const selectedCarrier = useMemo(
+  //   () => getOptionFromValue(carrierTypeOptions, formData?.shipcompCode),
+  //   [formData?.shipcompCode, carrierTypeOptions]
+  // );
 
-const selectedRegion = useMemo(
-  () => getOptionFromValue(projectsRegionOptions, formData?.region),
-  [formData?.region, projectsRegionOptions]
-);
+  // const selectedRegion = useMemo(
+  //   () => getOptionFromValue(projectsRegionOptions, formData?.region),
+  //   [formData?.region, projectsRegionOptions]
+  // );
 
-const selectedPriority = useMemo(
-  () => getOptionFromValue(projectFilterPrioritesList, formData?.priorityId),
-  [formData?.priorityId, projectFilterPrioritesList]
-);
+  // const selectedWorkload = useMemo(
+  //   () =>
+  //     getOptionFromValue(workloadsListOptions, Number(formData?.workloadId)),
+  //   [formData?.workloadId, workloadsListOptions]
+  // );
 
-const selectedWorkload = useMemo(
-  () =>
-    getOptionFromValue(
-      workloadsListOptions,
-      Number(formData?.workloadId)
-    ),
-  [formData?.workloadId, workloadsListOptions]
-);
-
-const selectedProjectLead = useMemo(
-  () =>
-    getOptionFromValue(
-      leadFilterOptions,
-      String(formData?.projectLead)
-    ) || formData?.projectLead,
-  [formData?.projectLead, leadFilterOptions]
-);
+  // const selectedProjectLead = useMemo(
+  //   () =>
+  //     getOptionFromValue(leadFilterOptions, String(formData?.projectLead)) ||
+  //     formData?.projectLead,
+  //   [formData?.projectLead, leadFilterOptions]
+  // );
 
   useEffect(() => {
     if (formData?.channelId === "API") {
@@ -930,7 +1013,7 @@ const selectedProjectLead = useMemo(
 
     if (formData?.channelId === "API") {
       const [, ...nonNDTypes] = projectTypeFilterOption || [];
-      setProjectTypeFilterList(nonNDTypes||[]);
+      setProjectTypeFilterList(nonNDTypes || []);
       if (formData?.projectTypeId === "ND") {
         handleInputChange("projectTypeId", nonNDTypes[0]?.value);
       }
@@ -941,10 +1024,9 @@ const selectedProjectLead = useMemo(
 
   useEffect(() => {
     if (!formData?.projectLead) {
-      handleInputChange("projectLead",projectLead?.id);
+      handleInputChange("projectLead", projectLead?.id);
     }
   }, []);
-  
 
   return (
     <div>
@@ -955,8 +1037,11 @@ const selectedProjectLead = useMemo(
             label="Channel"
             isReactSelect
             options={projectChannelFilterOption}
-            // value={getOptionFromValue(projectChannelFilterOption, formData?.channelId)}
-            value={selectedChannelId}
+            value={getSingleSelectValue(
+              projectChannelFilterOption,
+              formData?.channelId
+            )}
+            // value={selectedChannelId}
             onChange={handleInputChange}
             error={errors.channelId}
             required
@@ -970,7 +1055,10 @@ const selectedProjectLead = useMemo(
             label="Type"
             isReactSelect
             options={projectTypeFilterList}
-            value={selectedProjectTypeId}
+            value={getSingleSelectValue(
+              projectTypeFilterList,
+              formData?.projectTypeId
+            )}
             onChange={handleInputChange}
             error={errors.projectTypeId}
             required
@@ -980,7 +1068,8 @@ const selectedProjectLead = useMemo(
         </Col>
 
         <Col md={4}>
-          {(formData.projectTypeId === "EN" || formData.projectTypeId === "BG") && (
+          {(formData.projectTypeId === "EN" ||
+            formData.projectTypeId === "BG") && (
             <FormField
               label="Title"
               type="textarea"
@@ -989,7 +1078,8 @@ const selectedProjectLead = useMemo(
               onChange={handleInputChange}
               error={errors.title}
               required={
-                (formData?.channelId === "EDI" && formData?.projectTypeId === "EN") ||
+                (formData?.channelId === "EDI" &&
+                  formData?.projectTypeId === "EN") ||
                 formData?.projectTypeId === "BG"
               }
               name="title"
@@ -1005,7 +1095,10 @@ const selectedProjectLead = useMemo(
             label="Channel Type"
             isReactSelect
             options={channelTypeOptions}
-            value={selectedChannelTypeId}
+            value={getSingleSelectValue(
+              channelTypeOptions,
+              formData?.channelTypeId
+            )}
             onChange={handleInputChange}
             error={errors.channelTypeId}
             name="channelTypeId"
@@ -1018,7 +1111,8 @@ const selectedProjectLead = useMemo(
             label="Partner"
             isReactSelect
             options={partnerListOption}
-            value={selectedPartnerId}
+            // value={selectedPartnerId}
+            value={getSingleSelectValue(partnerListOption, formData?.partnerId)}
             onChange={handleInputChange}
             onInputChange={handleSearchInputChange}
             error={errors.partnerId}
@@ -1027,17 +1121,29 @@ const selectedProjectLead = useMemo(
             isMulti={false}
             searchInput
             isPartnerNotExist
-            disabled={isDuplicateProjectForm === true && false || isProjectStatusToBeStarted === true ? false : true}
+            disabled={
+              (isDuplicateProjectForm === true && false) ||
+              isProjectStatusToBeStarted === true
+                ? false
+                : true
+            }
           />
         </Col>
 
         <Col md={4}>
           {formData.channelTypeId && (
             <FormField
-              label={formData.channelTypeId === "D" ? "Third Party" : "Platform"}
+              label={
+                formData.channelTypeId === "D" ? "Third Party" : "Platform"
+              }
               isReactSelect
               options={platformListOption}
-              value={selectedPlatformId}
+              // value={selectedPlatformId}
+              value={getSingleSelectValue(
+                platformListOption,
+                formData?.platformId,
+                "true"
+              )}
               onChange={handleInputChange}
               onInputChange={handleSearchInputChange}
               required={formData?.channelTypeId === "P"}
@@ -1045,7 +1151,12 @@ const selectedProjectLead = useMemo(
               isMulti={false}
               searchInput
               name="platformId"
-              disabled={isDuplicateProjectForm === true && false || isProjectStatusToBeStarted === true ? false : true}
+              disabled={
+                (isDuplicateProjectForm === true && false) ||
+                isProjectStatusToBeStarted === true
+                  ? false
+                  : true
+              }
             />
           )}
         </Col>
@@ -1060,12 +1171,15 @@ const selectedProjectLead = useMemo(
             isMulti={false}
             options={projectsProductsFilterList}
             placeholder="Enter product"
-            value={selectedProduct}
+            value={getSingleSelectValue(
+              projectProductsFilterList,
+              formData?.product
+            )}
             onChange={handleInputChange}
             error={errors.product}
             name="product"
             required
-            disabled={isDuplicateProjectForm ? false:true}
+            disabled={isDuplicateProjectForm ? false : true}
           />
         </Col>
 
@@ -1075,7 +1189,10 @@ const selectedProjectLead = useMemo(
             isReactSelect
             isMulti={false}
             options={integrationTypeOptions}
-            value={selectedIntegrationType}
+            value={getSingleSelectValue(
+              integrationTypeOptions,
+              formData?.integrationTypeId
+            )}
             onChange={handleInputChange}
             error={errors.integrationTypeId}
             name="integrationTypeId"
@@ -1089,7 +1206,10 @@ const selectedProjectLead = useMemo(
             isReactSelect
             isMulti={false}
             options={projectsMessageTypeOptions}
-            value={selectedMessageType}
+            value={getSingleSelectValue(
+              projectsMessageTypeOptions,
+              formData?.messageTypeId
+            )}
             onChange={handleInputChange}
             error={errors.messageTypeId}
             name="messageTypeId"
@@ -1108,7 +1228,11 @@ const selectedProjectLead = useMemo(
             isReactSelect
             isMulti
             placeholder="Enter carrier"
-            value={selectedCarrier}
+            // value={selectedCarrier}
+            value={getOptionFromValue(
+              carrierTypeOptions,
+              formData?.shipcompCode
+            )}
             onChange={handleInputChange}
             error={errors.shipcompCode}
             name="shipcompCode"
@@ -1123,7 +1247,7 @@ const selectedProjectLead = useMemo(
             options={projectsRegionOptions}
             isReactSelect
             isMulti
-            value={selectedRegion}
+            value={getOptionFromValue(projectsRegionOptions, formData?.region)}
             onChange={handleInputChange}
             error={errors.region}
             name="region"
@@ -1153,7 +1277,10 @@ const selectedProjectLead = useMemo(
             isReactSelect
             isMulti={false}
             options={projectFilterPrioritesList}
-            value={selectedPriority}
+            value={getSingleSelectValue(
+              projectFilterPrioritesList,
+              formData?.priorityId
+            )}
             onChange={handleInputChange}
             error={errors.priorityId}
             required
@@ -1167,7 +1294,10 @@ const selectedProjectLead = useMemo(
             label="Workload"
             isReactSelect
             options={workloadsListOptions}
-            value={selectedWorkload}
+            value={getSingleSelectValue(
+              workloadsListOptions,
+              Number(formData?.workloadId)
+            )}
             onChange={handleInputChange}
             name="workloadId"
             isMenuPlacement="top"
@@ -1179,7 +1309,10 @@ const selectedProjectLead = useMemo(
             label="Project Lead"
             isReactSelect
             options={leadFilterOptions}
-            value={selectedProjectLead}
+            value={getSingleSelectValue(
+              workloadsListOptions,
+              Number(formData?.workloadId)
+            )}
             // defaultValue={{ value: getUserId(), label: getLeadName() }}
             onChange={handleInputChange}
             error={errors.projectLead}
@@ -1194,37 +1327,47 @@ const selectedProjectLead = useMemo(
   );
 };
 
-
-  const StepTwo = ({ formData, handleInputChange, errors,isDuplicateProjectForm }) => {
-    const {viewProjectsDetails} = useProjectContext();
-    const {requestInformation} = viewProjectsDetails;
-    return(
-      <>
-        <Row className='mt-2'>
-          <Col md={6}>
-            <FormField
-              label="Requested On"
-              type="date"
-              value={formData.requestedDate}
-              onChange={handleInputChange}
-              error={errors.requestedDate}
-              name="requestedDate"
-              disabled={!isDuplicateProjectForm && requestInformation?.status?.value !== "To be Started"}
-            />
-          </Col>
-          <Col md={6}>
-            <FormField
-              label="Validated On"
-              type="date"
-              value={formData.validatedDate}
-              onChange={handleInputChange}
-              error={errors.validatedDate}
-              name="validatedDate"
-              disabled={!isDuplicateProjectForm && requestInformation?.status?.value !== "To be Started"}
-            />
-          </Col>
-        </Row>
-           <Row>
+const StepTwo = ({
+  formData,
+  handleInputChange,
+  errors,
+  isDuplicateProjectForm,
+}) => {
+  const { viewProjectsDetails } = useProjectContext();
+  const { requestInformation } = viewProjectsDetails;
+  return (
+    <>
+      <Row className="mt-2">
+        <Col md={6}>
+          <FormField
+            label="Requested On"
+            type="date"
+            value={formData.requestedDate}
+            onChange={handleInputChange}
+            error={errors.requestedDate}
+            name="requestedDate"
+            disabled={
+              !isDuplicateProjectForm &&
+              requestInformation?.status?.value !== "To be Started"
+            }
+          />
+        </Col>
+        <Col md={6}>
+          <FormField
+            label="Validated On"
+            type="date"
+            value={formData.validatedDate}
+            onChange={handleInputChange}
+            error={errors.validatedDate}
+            name="validatedDate"
+            disabled={
+              !isDuplicateProjectForm &&
+              requestInformation?.status?.value !== "To be Started"
+            }
+          />
+        </Col>
+      </Row>
+      <Row>
         <Col md={6}>
           <FormField
             label="Estimate Start Date"
@@ -1234,7 +1377,11 @@ const selectedProjectLead = useMemo(
             error={errors.estimatedStartDate}
             name="estimatedStartDate"
             // only edi channel enable to edit
-            disabled={!isDuplicateProjectForm && formData?.channelId === "EDI" && requestInformation?.status?.id !== "20"}
+            disabled={
+              !isDuplicateProjectForm &&
+              formData?.channelId === "EDI" &&
+              requestInformation?.status?.id !== "20"
+            }
           />
         </Col>
         <Col md={6}>
@@ -1245,12 +1392,16 @@ const selectedProjectLead = useMemo(
             onChange={handleInputChange}
             error={errors.estimatedEndDate}
             name="estimatedEndDate"
-            disabled={!isDuplicateProjectForm && formData?.channelId === "EDI"  && requestInformation?.status?.id !== "20"}
+            disabled={
+              !isDuplicateProjectForm &&
+              formData?.channelId === "EDI" &&
+              requestInformation?.status?.id !== "20"
+            }
           />
         </Col>
       </Row>
 
-            <Row>
+      <Row>
         <Col md={6}>
           <FormField
             label="EDI/API Track ID"
@@ -1290,8 +1441,8 @@ const selectedProjectLead = useMemo(
           />
         </Col>
       </Row>
-      </>
-    )
-  }
+    </>
+  );
+};
 
 export default EditProjectForm;

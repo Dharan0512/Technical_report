@@ -206,25 +206,25 @@ const notifySuccess = (str) => {
     setSelectAllCheckbox(false);
   };
 
-  useEffect(()=>{
-    if(showAlert && isOnboardPartnerGroupingsetColor === "red"){
-      notifyError(alertMsg)
-    }
+  // useEffect(()=>{
+  //   if(showAlert && isOnboardPartnerGroupingsetColor === "red"){
+  //     notifyError(alertMsg)
+  //   }
 
 
-    if(!isOnboardPartnerGrouping && showAlert && isOnboardPartnerGroupingsetColor === "green"){
-      notifySuccess(alertMsg[0])
-      getOnboardExistingPartnersList(
-        {
-          partnerCode: req?.partnerCode,
-          productId: req?.productId,
-          requestId: req?.requestId,
-          environment: req?.environment,
-        },range
-      );
-      onClose()
-    }
-  },[isOnboardPartnerGroupingsetColor])
+  //   if(!isOnboardPartnerGrouping && showAlert && isOnboardPartnerGroupingsetColor === "green"){
+  //     notifySuccess(alertMsg[0])
+  //     getOnboardExistingPartnersList(
+  //       {
+  //         partnerCode: req?.partnerCode,
+  //         productId: req?.productId,
+  //         requestId: req?.requestId,
+  //         environment: req?.environment,
+  //       },range
+  //     );
+  //     onClose()
+  //   }
+  // },[isOnboardPartnerGroupingsetColor])
 
   useEffect(() => {
     const string = onboardProductMessageList
@@ -256,6 +256,7 @@ const notifySuccess = (str) => {
             onboardingPartnerGrouping={onboardingPartnerGrouping}
             onboardProductMessageList={onboardProductMessageList}
             selectedValue={messageListSelectedValue}
+            onClose={onClose}
         />
       </Modal.Body>
     </Modal>
@@ -270,7 +271,7 @@ OnboardPartnerSearch.propTypes = {
 };
 
 
-const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productGroupOptionList,api={},payload,loader={},onboardProductMessageList }) => {
+const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productGroupOptionList,api={},payload,loader={},onboardProductMessageList,onClose }) => {
   const [selectedPlatformOption, setSelectedPlatformOption] = useState({ value: "PA", label: 'Partner' });
   const [customerValue, setCustomerValue] = useState('');
   const [countryValue, setCountryValue] = useState('');
@@ -401,7 +402,7 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
     setFormData((prev) => ({ ...prev, [name]: values }));
   };
 
-  const handleGroupPartner = (exisitingProductListMessage) => {
+  const handleGroupPartner = () => {
     const {partnerCode,...others} = payload;
 
       if (selectedValues.length > 0 && formData.textarea.length > 1) {
@@ -409,7 +410,7 @@ const usePartnerSearch = ({ onSearch, onProductGroupSearch, notifyError,productG
           ...others,
           messages: selectedValues,
           partnerCodes: formData.textarea.split(',').filter(val => val.trim() !== '').join(','),
-        });
+        },0,onClose);
       } else {
         if (selectedValues.length === 0) {
           notifyError("Please select atleast one message");
@@ -596,6 +597,7 @@ const PartnerSearch = ({
   onboardProductMessageList,
   selectedValue,
   payload,
+  onClose,
 }) => {
   const { state, handlers } = usePartnerSearch({
     onSearch,
@@ -608,7 +610,8 @@ const PartnerSearch = ({
       onboardingPartnerGrouping
     },
     payload,
-    onboardProductMessageList
+    onboardProductMessageList,
+    onClose,
   });
 
     const customStyles = {

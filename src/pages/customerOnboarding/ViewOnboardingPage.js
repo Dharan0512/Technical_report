@@ -19,7 +19,7 @@ const ViewOnboardingPage = ({ids}) => {
 
 
   const {id} = useParams()
-  const {alertMsg,getOnboardingInformationById,viewOnboardingData,getAPCodeDetails,getOnboardingRequestProductId,isProductBlockLoading,isOnboardingDataLoading} = useBoardingContext();
+  const {alertMsg,getOnboardingInformationById,viewOnboardingData,getAPCodeDetails,getOnboardingRequestProductId,isProductBlockLoading} = useBoardingContext();
 
   const {requestInformation,dates} = viewOnboardingData || {};
   useEffect(()=>{

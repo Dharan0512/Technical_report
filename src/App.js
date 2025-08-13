@@ -62,8 +62,6 @@ import ViewEnrichmentPage from "./pages/enrichment/ViewEnrichmentPage";
 import ViewDashboard from "./pages/dashboard/ViewDashboard";
 import ViewAPIDashboard from "./pages/apiDashboard/ViewAPIDashboard";
 import { useEnrichmentContext } from "./context/enrichmentContext/enrichmentContext";
-import { useLoginContext } from "./context/loginContext/loginContext";
-import { ProtectedRoute,roles } from "./routes";
 import { getLocalStorageItems } from "./components/Common/utils";
 import ReportsEnrichment from "./pages/enrichment/ReportsEnrichment";
 import ProjectGanttChart from "./pages/projects/ProjectGanttChart";
@@ -80,8 +78,8 @@ import ViewProjectsListPage from "./pages/projects/ViewProjectsListPage";
 import ReportsOnboarding from "./pages/customerOnboarding/ReportsOnboarding";
 import ViewProjectPage from "./pages/projects/ViewProjectPage";
 import ReportsProjects from "./pages/projects/ReportsProjects";
-import { handleLeads } from "./components/Enrichment/utils";
 import { useSelector } from "react-redux";
+import { ProtectedRoute,definedRoles} from "./routes";
 
 function useAdjustRootFontSize() {
   useEffect(() => {
@@ -161,8 +159,8 @@ const App = () => {
   const [isL3DropdownOpen, setL3DropdownOpen] = useState(false);
   const { ClearEnrichmentData } = useEnrichmentContext();
   const loginStates = useSelector(state => state)
-  // const {permissions} = useLoginContext()
-  const {permissions} = loginStates?.login;
+
+  const {permissions,roles} = loginStates?.login;
   const { id } = useParams(); // to use view enrichment page
   const currentDomain = REDIRECTDOMAIN;
   // const query = new URLSearchParams(location.search);
@@ -279,15 +277,24 @@ const App = () => {
     setCurrentMenuItem(item.toLowerCase());
   };
   const hasPermission = (permission) => {
-    // console.log("set permission", permission, permissions,permission.some((role)=>permissions.includes(role)));
-    // return permission.some((role)=>permissions.includes(role))
-    if (permissions.length === 0) {
+
+    if (permissions?.length === 0) {
       const localStorePermissions = getLocalStorageItems("userDetails");
       return permission.some((role) => JSON.parse(localStorePermissions)?.permissions.includes(role));
     } else {
       return permission.some((role) => permissions.includes(role));
     }
   };
+
+  const hasRoles = (role) => {
+    if (definedRoles) {
+      const localStorePermissions = getLocalStorageItems("userDetails");
+      return role.some((role) => JSON.parse(localStorePermissions)?.roles.includes(role));
+    } else {
+      return role.some((role) => roles?.includes(role));
+    }
+  };
+
   // function adjustRootFontSize() {
   //   const baseFontSize = 15; // default px
   //   const scale = window.devicePixelRatio || 1; // e.g., 1.25 or 1.5
@@ -439,8 +446,11 @@ const App = () => {
             >
               <Nav className="nav sidebar-nav flex-column dropdown-title">
                 {
-                hasPermission([
-                  "PROJECTS_FULLACCESS",
+                hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
                   ]) && (
                 <NavDropdown
                   as={Link}
@@ -471,8 +481,11 @@ const App = () => {
                   className={`dropdown dropdown-navbar animated `}
                   >
                 {
-                hasPermission([
-                  "PROJECTS_FULLACCESS",
+                hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
                   ]) && (
                 <NavDropdown.Item
                   as={Link}
@@ -484,8 +497,11 @@ const App = () => {
                   )
                 }
                 {
-                hasPermission([
-                  "PROJECTS_FULLACCESS",
+                hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
                   ]) && (
                 <NavDropdown.Item
                   as={Link}
@@ -501,12 +517,11 @@ const App = () => {
                 }
               
                 {
-                 hasPermission([
-                  "SUPER-USER",
-                  "PROJECTS_MANAGER",
+                 hasRoles([
                   "PROJECTS_MANAGEMENT",
-                  "PROJECTS_FULLACCESS",
-                  "PROJECTS_READONLY",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
                 ]) && 
                  (
                 <NavDropdown
@@ -543,13 +558,12 @@ const App = () => {
                 >
                                       
                 {
-                 hasPermission([
-                  "SUPER-USER",
-                  "PROJECTS_FULLACCESS",
-                  "PROJECTS_MANAGER",
+                hasRoles([
                   "PROJECTS_MANAGEMENT",
-                  "PROJECTS_READONLY",
-                ]) && 
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) && 
                  (
                 <NavDropdown.Item
                     as={Link}
@@ -560,7 +574,12 @@ const App = () => {
                     Manage Projects 
                 </NavDropdown.Item>
                  )} 
-                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
+                  {hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) &&(
                   <NavDropdown.Item
                     as={Link}
                     // to={`https://${currentDomain}/projects/create`}
@@ -570,7 +589,12 @@ const App = () => {
                     New Projects 
                   </NavDropdown.Item>
                  )}
-                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
+                 {hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) &&(
                    <NavDropdown.Item
                    as={Link}
                    to="/v2/projects/gantt"
@@ -578,7 +602,12 @@ const App = () => {
                       Gantt Chart 
                   </NavDropdown.Item>
                  )}
-                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) &&(
+                 {hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) &&(
                    <NavDropdown.Item
                    as={Link}
                   //  to={`https://${currentDomain}/projects/reports`}
@@ -589,7 +618,9 @@ const App = () => {
                   </NavDropdown.Item>
                  )}
                  <NavDropdown.Divider/>
-                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
+                 {hasRoles([
+                  "ADMINISTRATOR",
+                  ]) &&(
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/tags`}
@@ -598,7 +629,9 @@ const App = () => {
                     Tags
                   </NavDropdown.Item>
                  )}
-                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
+                 {hasRoles([
+                  "ADMINISTRATOR",
+                  ]) &&(
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/productsetups`}
@@ -607,7 +640,9 @@ const App = () => {
                     Product Setup
                   </NavDropdown.Item>
                  )}
-                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
+                 {hasRoles([
+                  "ADMINISTRATOR",
+                  ]) &&(
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/milestonesetups`}
@@ -624,10 +659,11 @@ const App = () => {
                 {/* Partners modules */}
 
                 {
-                  hasPermission([
-                    "SUPER-USER",
-                    "PROJECTS_READONLY",
-                    "PROJECTS_FULLACCESS",
+                  hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
                   ]) && 
                   (
                     <NavDropdown
@@ -658,11 +694,12 @@ const App = () => {
                   id="basic-nav-dropdown"
                   className={`dropdown dropdown-navbar animated `}
                 >
-                {  hasPermission([
-                  "SUPER-USER",
-                  "PROJECTS_READONLY",
-                  "PROJECTS_FULLACCESS",
-                ]) && 
+                {   hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) && 
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/partners"
@@ -674,10 +711,12 @@ const App = () => {
                   </NavDropdown.Item>
                   }
 
-                { hasPermission([
-                  "SUPER-USER",
-                  "PROJECTS_FULLACCESS",
-                ]) && 
+                {  hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) && 
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/partners/show/new"
@@ -688,10 +727,12 @@ const App = () => {
                     New Partners
                   </NavDropdown.Item>
               }
-                { hasPermission([
-                  "SUPER-USER",
-                  "PROJECTS_FULLACCESS",
-                ]) && 
+                {  hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) && 
                   <NavDropdown.Item
                     as={Link}
                     to={`https://${currentDomain}/projects/partners/reports`}
@@ -705,7 +746,13 @@ const App = () => {
                 {/* Partners modules end*/}
 
                 {/* Customer onboarding modules */}
-                {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) && (
+                { hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ])
+                 && (
                 <NavDropdown
                   active={
                     window.location.pathname.split("/")[2] === "b2b-onboarding" ? true : false
@@ -734,7 +781,12 @@ const App = () => {
                   id="basic-nav-dropdown"
                   className={`dropdown dropdown-navbar animated `}
                 >
-                {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) && (
+                { hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) && (
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/b2b-onboarding"
@@ -747,7 +799,12 @@ const App = () => {
                     Manage Onboarding
                   </NavDropdown.Item>
                   )}
-                {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) && (
+                { hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) && (
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/b2b-onboarding/show/new"
@@ -759,7 +816,12 @@ const App = () => {
                     New Onboarding
                   </NavDropdown.Item>
                   )}
-                  {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) && (
+                  { hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) && (
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/b2b-onboarding/reports"
@@ -777,7 +839,12 @@ const App = () => {
 
                 {/* Enrichment onboarding modules */}
                  {
-                 hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) && 
+                  hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) && 
                  (
                 <NavDropdown
                   active={
@@ -809,7 +876,12 @@ const App = () => {
                   className={` dropdown dropdown-navbar animated `}
                 >
                                       
-                {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS","PROJECTS_READONLY"]) && (
+                { hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) && (
                 <NavDropdown.Item
                     as={Link}
                     to="/v2/enrichment"
@@ -821,7 +893,12 @@ const App = () => {
                 </NavDropdown.Item>
               )}
                  
-              {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
+              { hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) &&(
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/enrichment/show/new"
@@ -832,7 +909,12 @@ const App = () => {
                     New Enrichment 
                   </NavDropdown.Item>
                  )}
-                 {hasPermission(["SUPER-USER","PROJECTS_FULLACCESS"]) &&(
+                 { hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER"
+                  ]) &&(
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/enrichment/reports"
@@ -898,13 +980,13 @@ const App = () => {
                 {/* l3 support modules end */}
                 {/* Reports start */}
                 {
-                hasPermission([
-                  // "SUPER-USER",
-                  // "PROJECTS_READONLY",
-                  // "PROJECTS_FULLACCESS",
-                  "REPORTS-MANAGEMENT",
-                  "REPORTS-READONLY"
-                ]) && (
+                hasRoles([
+                  "PROJECTS_MANAGEMENT",
+                  "ADMINISTRATOR",
+                  "PROJECT_MANAGER",
+                  "SUPER_MANAGER",
+                  "REPORTS-MANAGEMENT"
+                  ]) && (
                 <Nav.Link
                   as={Link}
                   active={window.location.pathname === "/reports" ? true : false}
@@ -933,67 +1015,67 @@ const App = () => {
                       <Route exact path={"/v2/login"} element={<Login />} />
                       {/* EDI dashbaord */}
                       <Route exact path={"/v2/dashboard"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewDashboard/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/dashboard/active/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewDashboardListPage dashAPIURL={(dashboardListFilterQuery,range)=>getAllBacklogList(dashboardListFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/dashboard/tobestarted/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllToBeStartedList(dashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/dashboard/inprogress/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllInProgressList(dashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/dashboard/blocked/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewDashboardListPage dashAPIURL={(dashboardListFilterQuery,range)=>getAllBlockedList(dashboardListFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/dashboard/inuat/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllInUATList(dashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/dashboard/cancelled/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllCancelledList(dashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/dashboard/noupdate/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllNoUpdateList(dashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/dashboard/newrequest/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllNewRequestList(dashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/dashboard/deployedprojects/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllDeployedProjectsList(dashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/dashboard/upcomingdeliveries/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewDashboardListPage dashAPIURL={(dashboardFilterQuery,range)=>getAllUpComingDeliveriesList(dashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
@@ -1001,61 +1083,61 @@ const App = () => {
                       {/* EDI dashboard end */}
                       {/* API dashboard start*/}
                        <Route exact path={"/v2/api/dashboard"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewAPIDashboard/>
                           </ProtectedRoute>
                         }
                       />
                         <Route exact path={"/v2/api/dashboard/newrequest/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllNewRequestAPIList(apiDashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                         <Route exact path={"/v2/api/dashboard/completed/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllCompletedList(apiDashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/api/dashboard/active/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllBacklogAPIList(apiDashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/api/dashboard/tobeStarted/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllToBeStartedAPIList(apiDashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/api/dashboard/inprogress/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllInProgressAPIList(apiDashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/api/dashboard/blocked/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllBlockedAPIList(apiDashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/api/dashboard/cancelled/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllCancelledAPIList(apiDashboardFilterQuery,range)}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/api/dashboard/totalcustomer/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllTotalCustomerAPIList(apiDashboardFilterQuery,range)} isPartnerHeader={true}/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/api/dashboard/totalenrichment/projects/show"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewAPIDashboardListPage dashAPIURL={(apiDashboardFilterQuery,range)=>getAllTotalEnrichmentAPIList(apiDashboardFilterQuery,range)} isPartnerHeader={true}/>
                           </ProtectedRoute>
                         }
@@ -1066,13 +1148,13 @@ const App = () => {
                         exact
                         path={"/v2/projects"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewProjectsListPage/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/projects/show/new"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewProjectsListPage/>
                           </ProtectedRoute>
                         }
@@ -1081,7 +1163,7 @@ const App = () => {
                         exact
                         path={"/v2/projects/show/:id"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewProjectPage ids={id} />
                           </ProtectedRoute>
                         }
@@ -1091,7 +1173,7 @@ const App = () => {
                         exact
                         path={"/v2/projects/gantt"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ProjectGanttChart/>
                           </ProtectedRoute>
                         }
@@ -1100,26 +1182,26 @@ const App = () => {
                         exact
                         path={"/v2/projects/reports"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ReportsProjects />
                           </ProtectedRoute>
                         }
                       />
                       {/* Partners */}
                       <Route exact path={"/v2/partners"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <Partners/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/partners/show/new"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <Partners/>
                           </ProtectedRoute>
                         }
                       />
                       <Route exact path={"/v2/b2b-onboarding"} element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <CustomerOnboarding/>
                           </ProtectedRoute>
                         }
@@ -1128,7 +1210,7 @@ const App = () => {
                         exact
                         path={"/v2/b2b-onboarding/show/new"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <CustomerOnboarding/>
                           </ProtectedRoute>
                         }
@@ -1137,7 +1219,7 @@ const App = () => {
                         exact
                         path={"/v2/b2b-onboarding/show/:id"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewOnboardingPage ids={id} />
                           </ProtectedRoute>
                         }
@@ -1146,7 +1228,7 @@ const App = () => {
                         exact
                         path={"/v2/b2b-onboarding/reports"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ReportsOnboarding />
                           </ProtectedRoute>
                         }
@@ -1155,7 +1237,7 @@ const App = () => {
                         exact
                         path={"/v2/enrichment"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <Enrichment/>
                           </ProtectedRoute>
                         }
@@ -1164,7 +1246,7 @@ const App = () => {
                         exact
                         path={"/v2/enrichment/show/new"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <Enrichment />
                           </ProtectedRoute>
                         }
@@ -1173,7 +1255,7 @@ const App = () => {
                         exact
                         path={"/v2/enrichment/show/:id"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ViewEnrichmentPage ids={id} />
                           </ProtectedRoute>
                         }
@@ -1182,7 +1264,7 @@ const App = () => {
                         exact
                         path={"/v2/enrichment/reports"}
                         element={
-                          <ProtectedRoute requiredRoles={[roles.SUPER_USER]} perms={permissions}>
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ReportsEnrichment/>
                           </ProtectedRoute>
                         }

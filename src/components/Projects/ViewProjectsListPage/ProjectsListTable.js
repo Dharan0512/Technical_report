@@ -1027,7 +1027,6 @@ const getTeamSelectedOptions =
     }else{
       getProjectListDetailsWithQuery(projectListColumnQuery);
     }
-    console.log("checking",getFilterValuesForNestedDropDown(projectListColumnQuery?.product,projectProductsNestedFilterList));
     // update when query modified
   },[projectListColumnQuery])
 

@@ -766,9 +766,9 @@ const projectReducer = (state, action) => {
   if (action.type === UPDATE_PROJECT_REQUEST_SUCCESS) {
     return {
       ...state,
-      showAlert: true,
-      alertMsg: ["Project Request Updated Successfully"],
-      setColor: "green",
+      // showAlert: true,
+      // alertMsg: ["Project Request Updated Successfully"],
+      // setColor: "green",
       isUpdateProjectRequestLoading: false,
     };
   }

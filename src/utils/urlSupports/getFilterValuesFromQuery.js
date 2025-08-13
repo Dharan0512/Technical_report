@@ -1,7 +1,6 @@
 const getFilterValuesFromQuery = (queryValue="", options, isMulti = false) => {
   if (!queryValue || !options?.length) return isMulti ? [] : null;
   if(!queryValue || queryValue === undefined) return null;
-  console.log("queryValue",queryValue);
   let valuesArray;
   if(typeof queryValue === Number){
     valuesArray = isMulti ? queryValue : [queryValue];

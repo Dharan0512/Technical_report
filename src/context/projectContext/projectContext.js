@@ -1432,7 +1432,7 @@ const updateViewProjectSkipMilestone = async (body) => {
 
 
 
-const updateNewProjectRequest = async (id,data) => {
+const updateNewProjectRequest = async (id,data,onClose) => {
      try {
       dispatch({
         type: UPDATE_PROJECT_REQUEST_BEGIN,
@@ -1452,11 +1452,10 @@ const updateNewProjectRequest = async (id,data) => {
             data: responseData,
           },
         });
-        notifySuccess(responseData?.message)
+        getViewProjectDetailsById(id);
+        notifySuccess(responseData?.message);
+        onClose();
       }
-      setTimeout(() => {
-        handleShowAlert();
-      }, 100);
     } catch (error) {
       if(!error.response){
         dispatch({type: ERR_NETWORK})

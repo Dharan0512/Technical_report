@@ -38,6 +38,8 @@ import {
 } from "./partnerAction"
 import serverHost from "../globalContext/appContext";
 import { getUserId } from "../../components/Common/utils/localStorage";
+import { useProjectContext } from "../projectContext/projectContext";
+import { errorNotify, successNotify } from "../../helpers/notifyMessage";
 export const initialState = {
   triggerPageNotFound: false,
    isPartnerListLoading: false, 
@@ -65,6 +67,8 @@ const PartnerContext = React.createContext();
 
 const PartnerProvider = ({ children }) => {
   const [state, dispatch] = useReducer(partnerReducer, initialState);
+
+  const {projectListSearchFilterOption} = useProjectContext();
 
   const displayAllParntersList = async (query = {}, range = "0-19") => {
     dispatch({
@@ -293,7 +297,7 @@ const PartnerProvider = ({ children }) => {
 
   //create new Partner
 
-  const createNewPartner = async(body)=>{
+  const createNewPartner = async(body,onClose)=>{
     dispatch({
       type: CREATE_NEW_PARTNER_BEGIN,
       payload: { ...state },
@@ -304,7 +308,7 @@ const PartnerProvider = ({ children }) => {
         body 
       );
       let data = response.data;
-     if(response.status){
+     if(response.status === 201 || response.status === 206){
        dispatch({
          type: CREATE_NEW_PARTNER_SUCCESS,
          payload:{
@@ -312,6 +316,9 @@ const PartnerProvider = ({ children }) => {
            data
           }
         })
+        projectListSearchFilterOption({ inputValue: "", filterKey: "partnerId" });
+        onClose()
+        successNotify(data?.message)
         setTimeout(()=>{
           handleShowAlert()
         },2000)
@@ -328,6 +335,7 @@ const PartnerProvider = ({ children }) => {
         errorMsg,
       },
     });
+    errorNotify(errorMsg[0])
     setTimeout(()=>{
       handleShowAlert()
     },2000)
@@ -335,7 +343,7 @@ const PartnerProvider = ({ children }) => {
 }
 }
 
-const createNewPartnerManual = async(body)=>{
+const createNewPartnerManual = async(body,onClose)=>{
     dispatch({
       type: CREATE_NEW_PARTNER_MANUAL_BEGIN,
       payload: { ...state },
@@ -346,7 +354,7 @@ const createNewPartnerManual = async(body)=>{
         body 
       );
       let data = response.data;
-     if(response.status){
+     if(response.status === 201 || response.status === 206){
        dispatch({
          type: CREATE_NEW_PARTNER_MANUAL_SUCCESS,
          payload:{
@@ -354,6 +362,9 @@ const createNewPartnerManual = async(body)=>{
            data
           }
         })
+        successNotify(data?.message)
+        projectListSearchFilterOption({ inputValue: "", filterKey: "partnerId" });
+        onClose()
         setTimeout(()=>{
           handleShowAlert()
         },2000)
@@ -370,6 +381,7 @@ const createNewPartnerManual = async(body)=>{
         errorMsg,
       },
     });
+    errorNotify(errorMsg[0])
     setTimeout(()=>{
       handleShowAlert()
     },2000)

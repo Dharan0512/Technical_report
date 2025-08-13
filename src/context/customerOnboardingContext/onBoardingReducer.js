@@ -871,9 +871,9 @@ const onBoardingReducer = (state, action) => {
         ...state.loadingGroupSetupRows,
         [action.payload.groupRowId]: "Done",
       },
-      isOnboardPartnerGroupingsetColor: action.payload.setColor,
-      showAlert: true,
-      alertMsg: [successMsg],
+      // isOnboardPartnerGroupingsetColor: action.payload.setColor,
+      // showAlert: true,
+      // alertMsg: [successMsg],
       isOnboardPartnerGrouping: true,
       laraPartnerData: [],
       onboardingProductsList: updatedProductsList?.map((product) =>
@@ -889,9 +889,9 @@ const onBoardingReducer = (state, action) => {
         ...state.loadingGroupSetupRows,
         [action.payload.groupRowId]: false,
       },
-      isOnboardPartnerGroupingsetColor: "red",
-      showAlert: true,
-      alertMsg: action.payload.errorMessage[0],
+      // isOnboardPartnerGroupingsetColor: "red",
+      // showAlert: true,
+      // alertMsg: action.payload.errorMessage[0],
     };
   }
   if (action.type === CREATE_ONBOARD_PARTNER_GROUPING_FINAL) {

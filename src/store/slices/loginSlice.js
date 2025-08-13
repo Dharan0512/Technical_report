@@ -42,6 +42,7 @@ const initialState = {
     isLogedIn: false,
     userId: 0,
     permissions: [],
+    roles:[],
     userDetails: {}
 };
 
@@ -67,6 +68,7 @@ const loginSlice = createSlice({
       state.error = null;
       state.userDetails = {};
       state.permissions = [];
+      state.roles = [];
       state.isLogedIn = false;
       RemoveUserFromLocalStorage();
     },
@@ -89,6 +91,7 @@ const loginSlice = createSlice({
         state.user = action.payload;
         state.userId= action.payload.id;
         state.permissions = action.payload?.permissions;
+        state.roles = action.payload?.roles;
         state.userDetails = action.payload
         state.isLogedIn= true;
         state.showAlert= true;

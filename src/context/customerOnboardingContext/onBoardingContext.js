@@ -1573,7 +1573,7 @@ const getOnboardingRequestProductId = async (id, env) => {
   }
 
   //post request 
-  const onboardingPartnerGrouping = async(body,index,env)=>{
+  const onboardingPartnerGrouping = async(body,index,onClose=()=>{})=>{
     try {
         dispatch({ type: CREATE_ONBOARD_PARTNER_GROUPING_BEGIN,payload:{groupRowId: index} });
         const response = await axiosInstance.post(
@@ -1593,6 +1593,20 @@ const getOnboardingRequestProductId = async (id, env) => {
             setColor: "green",
             productId:body?.productId
           }})
+        if(response.status === 200){
+          successNotify(successMsg);
+           getOnboardExistingPartnersList(
+        {
+          // should be ap code
+          partnerCode: body?.environment === "PRD" ? state?.applicativeCodeDetailsPRD?.apCode : state?.applicativeCodeDetailsUAT?.apCode,
+          productId: body?.productId,
+          requestId: body?.requestId,
+          environment: body?.environment,
+          AffiliateNameContains: "",
+        },"0-7"
+      );
+          onClose()
+        }
       setTimeout(() => {
         handleShowAlert();
       }, 1000);
@@ -1608,6 +1622,9 @@ const getOnboardingRequestProductId = async (id, env) => {
             errorMessage,
             groupRowId:index
           }})
+        if(error.response.status === 400){
+          errorNotify(`${errorMessage[0]}`)
+        }
       setTimeout(() => {
         handleShowAlert();
       }, 1000);
@@ -1879,7 +1896,7 @@ const getOnboardingRequestProductId = async (id, env) => {
     }
   }
 
-  const deleteOnboardExistingPartnersList = async(body)=>{
+  const deleteOnboardExistingPartnersList = async(body,onClose)=>{
      dispatch({
       type: DELETE_EXISTING_GROUPED_PARTNERS_BEGIN,
       payload: { ...state },
@@ -1900,6 +1917,7 @@ const getOnboardingRequestProductId = async (id, env) => {
             successMsg
           },
         });
+        onClose();
         setTimeout(() => {
           handleShowAlert();
           getOnboardExistingPartnersList(
