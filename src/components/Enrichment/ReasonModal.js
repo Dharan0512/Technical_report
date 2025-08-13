@@ -154,7 +154,7 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
             ...data,
             reason: formData?.deleteedReason,
             environment: data?.env
-          })
+          },onClose)
         }else{
           errorNotify("Reason should be greater than 10 characters")
         }
