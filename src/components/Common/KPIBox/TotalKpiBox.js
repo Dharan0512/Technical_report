@@ -129,67 +129,67 @@ useEffect(() => {
   const selectField = (name, label, value) =>
     handleProjectListQueryChange({ action: "select-option", option: undefined, name }, { label, value });
 
-  [
-  "projectId",
-  "lead",
-  "crmId",
-  "type",
-  "priority",
-  "product",
-  "channel",
-  "channelType",
-  "messageType",
-  "platform",
-  "partner",
-  "partnerType",
-  "partnerCode",
-  "uoCode",
-  "category",
-  "Segment",
-  "title",
-  "shipcompCode",
-  "tags",
-  "region",
-  "Track",
-  "status",
-  "milestoneIds",
-  "StrategicAccount",
-  "milestoneUpdatedAt",
-  "team",
-  "weather",
-  "updatedAt",
-  "view"
-].forEach(clearField)
+//   [
+//   "projectId",
+//   "lead",
+//   "crmId",
+//   "type",
+//   "priority",
+//   "product",
+//   "channel",
+//   "channelType",
+//   "messageType",
+//   "platform",
+//   "partner",
+//   "partnerType",
+//   "partnerCode",
+//   "uoCode",
+//   "category",
+//   "Segment",
+//   "title",
+//   "shipcompCode",
+//   "tags",
+//   "region",
+//   "Track",
+//   "status",
+//   "milestoneIds",
+//   "StrategicAccount",
+//   "milestoneUpdatedAt",
+//   "team",
+//   "weather",
+//   "updatedAt",
+//   "view"
+// ].forEach(clearField)
   switch (selectedOption) {
     case "All Projects":
-      // ["view", "team", "lead", "status","priority"].forEach(clearField);
+      ["view", "team", "lead", "status","priority"].forEach(clearField);
       selectField("view", query.view, query.view);
       break;
 
     case "All Active":
       selectField("view", "All Active", "All Active");
-      // ["team", "lead"].forEach(clearField);
+      ["team", "lead"].forEach(clearField);
       selectField("status", query.status, query.status);
       break;
 
     case "My Projects":
-      // ["view", "team", "status"].forEach(clearField);
+      ["view", "team", "status"].forEach(clearField);
       selectField("lead", query?.lead, query?.lead);
       break;
 
     case "My Team":
-      // ["view", "lead", "status"].forEach(clearField);
+      ["view", "lead", "status"].forEach(clearField);
       selectField("team", query?.team, query?.team);
       break;
 
     case "My Active":
-      // ["view", "team"].forEach(clearField);
+      ["view", "team"].forEach(clearField);
       selectField("status", query?.status, query?.status);
       selectField("lead", query?.lead, query?.lead);
       break;
 
     case "My Team Active":
-      // ["view", "lead"].forEach(clearField);
+      ["view", "lead"].forEach(clearField);
       selectField("team", query?.team, query?.team);
       selectField("status", query?.status, query?.status);
       break;

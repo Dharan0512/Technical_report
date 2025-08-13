@@ -1073,6 +1073,7 @@ useEffect(()=>{
   projectListSearchFilterOption({inputValue:"",filterKey:"platformId"})
 
     displayAllProjectListDetails({...projectListColumnQuery})
+    loadFiltersFromLocalStorage()
 },[])
 
 useEffect(()=>{
@@ -1116,9 +1117,6 @@ useEffect(() => {
   }
 }, [projectsViewSelection]);
 
-useEffect(()=>{
-    loadFiltersFromLocalStorage()
-},[])
   return (
     <>
     {isNewProjectModalOpen && 
