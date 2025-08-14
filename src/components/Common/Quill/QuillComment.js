@@ -133,7 +133,7 @@ const QuillComment = ({
                 <strong>{name}</strong>
               </span>
               &nbsp;
-              <span className="text-muted">{dates}</span>
+              <span className="text-muted">&nbsp;&nbsp;{dates}</span>
 
               {hasProjectFullAccess && isHover && (
                 <button
