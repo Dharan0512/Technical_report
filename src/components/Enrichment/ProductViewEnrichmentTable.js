@@ -468,9 +468,10 @@ const ProductViewEnrichmentTable = ({ title }) => {
     }
   };
 
-  const handleSkipNotify = ()=>{
+  const handleSkipNotify = (e)=>{
+    e.stopPropagation();
     setSkipConfirmationModal(true);
-    skipNotifyEmail({mappedId: id,userId:getUserId()})
+    // skipNotifyEmail({mappedId: id,userId:getUserId()})
   }
   const handleNotify = () => {
     // setTimeout(()=>{
@@ -669,7 +670,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
                   )}
                   
                   </Button>
-                  <Button variant="danger"{...hoverPropsSkip} onClick={()=>handleSkipNotify()}>SKIP
+                  <Button variant="danger"{...hoverPropsSkip} onClick={(e)=>handleSkipNotify(e)}>SKIP
                   {isSkipLoading ? (
                     <span className="px-1">
                       <Spinner animation="border" size="sm" />

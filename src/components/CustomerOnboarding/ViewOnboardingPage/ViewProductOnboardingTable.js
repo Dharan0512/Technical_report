@@ -525,7 +525,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   };
 
   const handleSkipNotifyAPI = async (env) => {
-    notifySkipOnboardProducts(reqBody);
+    notifySkipOnboardProducts(reqBody,()=>setProductNotifyModal(false));
   };
   const handleOnboardEmailClose = () => {
     setOpenNotifyModal(false);
@@ -1140,7 +1140,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                 //  (env === "PRD" ?  !id?.prdscopeCompletedAt : !id?.uatscopeCompletedAt) ||
                                 (env === "PRD"
                                   ? id.isScopeRequired === "Y" &&
-                                    !id?.prdscopeCompletedAt
+                                    !id?.prdscopeCompletedAt || id.isSetRequired === "Y" &&
+                                    !id?.prdPartnerGroupingAt
                                   : id.isScopeRequired === "Y" &&
                                     !id?.uatscopeCompletedAt),
                               index: id.id,

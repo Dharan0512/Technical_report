@@ -999,7 +999,7 @@ const OnBoardingProvider = ({ children }) => {
   }
   };
 
-  const notifySkipOnboardProducts = async (body) => {
+  const notifySkipOnboardProducts = async (body,onClose) => {
     try {
       dispatch({
         type: SKIP_NOTIFY_ONBOARD_PRODUCTS_BEGIN,
@@ -1033,6 +1033,10 @@ const OnBoardingProvider = ({ children }) => {
             )
           },
         });
+      if(response?.status === 200){
+        successNotify("Onboard Product Notification Skipped Successfully");
+        onClose();
+      }
       setTimeout(() => {
         getOnboardingInformationById(body?.requestId) 
         handleShowAlert();
@@ -1049,6 +1053,9 @@ const OnBoardingProvider = ({ children }) => {
           errorMsg,
         },
       });
+      if(error.response.status > 300){
+        errorNotify(errorMsg[0]);
+      }
       setTimeout(()=>{
         handleShowAlert();
       },100)
