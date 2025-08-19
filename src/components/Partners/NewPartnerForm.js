@@ -82,7 +82,7 @@ const NewPartnerForm = ({ onClose }) => {
   ];
   const partnerType = [
     { value: "C", label: "Customer" },
-    { value: "P", label: "Partner" },
+    { value: "P", label: "Platform" },
   ];
   const globalScope = [
     { value: "Y", label: "Yes" },
