@@ -8,6 +8,7 @@ import {
   IconDownload,
   IconTrash,
 } from "@tabler/icons-react";
+import handleFileExtensionIcon from "../utils/handleFileExtensionIcon";
 import { FileUploadWrapper } from "./Wrapper";
 import { progress } from "framer-motion";
 
@@ -143,6 +144,7 @@ const FileUploaders = ({
 const FileUploader = ({
   attachments,
   uploadedFiles,
+  uploadedFileNotify,
   dragActive,
   error,
   uploading,
@@ -256,10 +258,13 @@ const FileUploader = ({
           }}
         >
           <div className="d-flex justify-content-between align-items-center">
+            <div className="me-2">
+               {handleFileExtensionIcon(file.fileExtension)}
+            </div>
             <div>
               <i>{formatFileName(file.fileName)}</i>
             </div>
-            <div className="d-flex gap-2">
+            <div className="d-inline-flex gap-1">
               <Button
                 size="sm"
                 variant="outline-success"
@@ -304,7 +309,7 @@ const FileUploader = ({
             className="btn btn-block"
             onClick={handleFileUpload}
             size="xl"
-            disabled={attachments?.length < 1}
+            disabled={uploadedFiles?.length < 1}
           >
             <IconUpload size={20} stroke={2} />
             <span className="px-1">Upload</span>

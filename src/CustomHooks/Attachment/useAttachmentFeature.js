@@ -10,6 +10,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
 
   const [attachments, setAttachments] = useState([]);
   const [uploadedFiles, setUploadedFiles] = useState([]);
+  const [uploadedFileNotify, setUploadedFileNotify] = useState([]);
   const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -242,12 +243,12 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
           // }));
           const newUploaded = response.data;
           console.log("newUploaded",newUploaded);
-          setAttachments(prev => [...prev, ...newUploaded]);
-          // setUploadedFiles(prev => [...prev, ...newUploaded]);
+          // setAttachments(prev => [...prev, ...newUploaded]);
+          setUploadedFiles(prev => [...prev, ...newUploaded]);
         }
       }
 
-      // setAttachments([]);
+      setAttachments([]);
       setUploadProgress({});
       if (response.data.failed?.length) {
         setError(`${response.data.failed.length} files failed to upload`);
@@ -260,7 +261,8 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
   };
 
   const uploadFilesToNotify = ()=>{
-    setUploadedFiles(attachments)
+    // setUploadedFiles(prev => [...prev,...attachments]);
+    setUploadedFileNotify(prev => [...prev,...uploadedFiles]);
   }
 
   const handleUploadModalClose = ()=>{
@@ -273,7 +275,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
 
   return {
     // States
-    attachments, uploadedFiles, dragActive, error, uploading, uploadProgress,
+    attachments, uploadedFiles, uploadedFileNotify, dragActive, error, uploading, uploadProgress,
     fileInputRef,
 
     // Handlers

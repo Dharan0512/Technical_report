@@ -586,11 +586,11 @@ const OnboardEmailDraft = ({
             </Row>
             <Row className="mt-3">
               <Col xs={1}></Col>
-              {attachmentedFileCollectionData?.map((file, index) => {
+              {/* {attachmentedFileCollectionData?.map((file, index) => {
                 return (
                   <>
                     <Col xs={4}>
-                      {/* {`${handleFileExtensionIcon(file.fileExtension)} ${file.fileName}.${file.fileExtension}`} */}
+                      {/* {`${handleFileExtensionIcon(file.fileExtension)} ${file.fileName}.${file.fileExtension}`}
                       <Card
                         className="px-3 pb-2 pt-2"
                         style={{
@@ -644,11 +644,14 @@ const OnboardEmailDraft = ({
                     </Col>
                   </>
                 );
-              })}
-              {attachmentFeature?.uploadedFiles.map((file, index) => {
+              })} */}
+                    <Col xs={10}>
+                     <Row>
+
+              {attachmentFeature?.uploadedFileNotify.map((file, index) => {
                  return (
                   <>
-                    <Col xs={4}>
+                   <Col key={index} xs={4}>
                       {/* {`${handleFileExtensionIcon(file.fileExtension)} ${file.fileName}.${file.fileExtension}`} */}
                       <Card
                         className="px-3 pb-2 pt-2"
@@ -700,10 +703,12 @@ const OnboardEmailDraft = ({
                           </div>
                         </div>
                       </Card>
-                    </Col>
+                   </Col>
                   </>
                 )
               })}
+                     </Row>
+                    </Col>
               <Col xs={1}></Col>
             </Row>
             {isAllProductEnable && (
