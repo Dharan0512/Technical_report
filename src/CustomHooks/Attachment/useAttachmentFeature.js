@@ -139,6 +139,23 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
     setError("");
   };
 
+  const removeNotifyFile = (file) => {
+    setAttachments(prev => prev.filter(f => f.fileName !== file.fileName));
+    setUploadProgress(prev => {
+      const newProgress = { ...prev };
+      delete newProgress[file.fileName];
+      return newProgress;
+    });
+    // setUploadedFileNotify(prev => {
+    //   const newProgress = { ...prev };
+    //   delete newProgress[file.fileName];
+    //   return newProgress;
+    // });
+    setUploadedFileNotify(prev => prev.filter(f => f.fileName !== file?.fileName));
+    setUploadedFiles(prev => prev.filter(f => f.fileName !== file?.fileName));
+    setError("");
+  };
+
   const removeUploadedFile = async (e, file) => {
     e.preventDefault();
     try {
@@ -282,7 +299,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
     handleDrag, handleDrop, handleChanges, openFileDialog,
     handleFiles, removeFile, removeUploadedFile, handleFileDownload,uploadFilesToNotify,handleUploadModalClose,
     // Helpers
-    formatFileSize, formatFileName,
+    formatFileSize, formatFileName, removeNotifyFile,
 
     // Context flags
     isDeleteAttachmentLoading, isAttachmentDownloadLoading

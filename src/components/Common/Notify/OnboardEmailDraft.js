@@ -268,11 +268,11 @@ const OnboardEmailDraft = ({
       errorNotify("A recipient address is required");
       return;
     } else {
-      // console.log("sendNotificationQuery", {...sendNotificationQuery,productIds: selectedProducts, atttachments: attachmentFeature?.uploadedFiles?.map((file) => file.filepath).join(",")});
+      // console.log("sendNotificationQuery", {...sendNotificationQuery,productIds: selectedProducts, attachments: attachmentFeature?.uploadedFileNotify?.map((file) => file.filepath).join(",")});
       sendNotifyEmailDraft({
         ...sendNotificationQuery,
         productIds: selectedProducts,
-        attachments: attachmentFeature?.uploadedFiles?.map((file) => file.filepath).join(",") || "",
+        attachments: attachmentFeature?.uploadedFileNotify?.map((file) => file.filepath).join(",") || "",
       },meta,()=>{onClose()});
     }
   };
@@ -301,37 +301,37 @@ const OnboardEmailDraft = ({
     }
   };
 
-  // useEffect(() => {
-  //   if (attachmentedFileCollectionData) {
-  //     setSelectedFile(null);
-  //     setHandleAttachmentModal(false);
-  //     const filePathString = attachmentedFileCollectionData
-  //       .map((obj) => obj.filepath)
-  //       .join(",");
-  //     setSendNotificationQuery((prevState) => ({
-  //       ...prevState,
-  //       attachments: filePathString,
-  //     }));
-  //   }
-  //   if (emailNotifyQuery) {
-  //     setSendNotificationQuery((prevState) => ({
-  //       ...prevState,
-  //       emailTo: getArrayToString(emailNotifyQuery?.To),
-  //       emailCc: getArrayToString(emailNotifyQuery?.Cc),
-  //       emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
-  //     }));
-  //   }
+  useEffect(() => {
+    // if (attachmentedFileCollectionData) {
+    //   setSelectedFile(null);
+    //   setHandleAttachmentModal(false);
+    //   const filePathString = attachmentedFileCollectionData
+    //     .map((obj) => obj.filepath)
+    //     .join(",");
+    //   setSendNotificationQuery((prevState) => ({
+    //     ...prevState,
+    //     attachments: filePathString,
+    //   }));
+    // }
+    if (emailNotifyQuery) {
+      setSendNotificationQuery((prevState) => ({
+        ...prevState,
+        emailTo: getArrayToString(emailNotifyQuery?.To),
+        emailCc: getArrayToString(emailNotifyQuery?.Cc),
+        emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
+      }));
+    }
 
-  //   // if (!isTemplateLoading && showAlert) {
-  //   //   if (setColor === "red") {
-  //   //     // onClose();
-  //   //   }
-  //   // }
-  //   // if(isTemplateLoading === false && showAlert){
-  //   //   // close modal using
-  //   //   onClose();
-  //   // }
-  // }, [attachmentedFileCollectionData, emailNotifyQuery, showAlert]);
+    // if (!isTemplateLoading && showAlert) {
+    //   if (setColor === "red") {
+    //     // onClose();
+    //   }
+    // }
+    // if(isTemplateLoading === false && showAlert){
+    //   // close modal using
+    //   onClose();
+    // }
+  }, [attachmentedFileCollectionData, emailNotifyQuery]);
 // console.log("attachmentFeature?.uploadedFiles",attachmentFeature);
   useEffect(() => {
     if (Object.keys(emailNotifyQuery).length === 0) {
@@ -677,7 +677,7 @@ const OnboardEmailDraft = ({
                                 cursor: "pointer",
                                 position: "absolute",
                               }}
-                              onClick={() => attachmentFeature?.removeFile(file)}
+                              onClick={() => attachmentFeature?.removeNotifyFile(file)}
                             >
                               <IconSquareRoundedXFilled size={15} fill="red" />
                             </div>
