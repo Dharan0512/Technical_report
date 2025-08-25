@@ -2288,7 +2288,7 @@ const onboardingProductCancel = async (body,onClose)=>{
   } 
 }
 
-const onboardingRequestBlock = async (body)=>{
+const onboardingRequestBlock = async (body,onClose)=>{
  try {
       dispatch({ type: ONBOARD_PRODUCTS_BLOCK_BEGIN, payload: { ...state } });
       const response = await axiosInstance.post(
@@ -2296,7 +2296,7 @@ const onboardingRequestBlock = async (body)=>{
         body
       );
       const data = response.data;
-      const successMsg = "REQUEST BLOCKED SUCCESSFULLY";
+      const successMsg = "Request Blocked Successfully";
       if (response.status === 200) {
         dispatch({
           type: ONBOARD_PRODUCTS_BLOCK_SUCCESS,
@@ -2306,11 +2306,13 @@ const onboardingRequestBlock = async (body)=>{
             completed: data.status === "Completed" ? true : false,
           },
         });
+        successNotify(successMsg);
         setTimeout(() => {
-          handleShowAlert();
-          // getOnboardingInformationById(body.requestId);
+          // handleShowAlert();
+          getOnboardingInformationById(body.requestId);
           getOnboardingRequestProductId(body.requestId, body.environment);
-        }, 1000);
+          onClose();
+        }, 10);
       }
     } catch (error) {
          if(!error.response){
@@ -2329,7 +2331,7 @@ const onboardingRequestBlock = async (body)=>{
   } 
 }
 
-const onboardingRequestUnBlock = async (body)=>{
+const onboardingRequestUnBlock = async (body,onClose)=>{
  try {
       dispatch({ type: ONBOARD_PRODUCTS_UNBLOCK_BEGIN, payload: { ...state } });
       const response = await axiosInstance.post(
@@ -2337,7 +2339,7 @@ const onboardingRequestUnBlock = async (body)=>{
         body
       );
       const data = response.data;
-      const successMsg = "PRODUCT UNBLOCKED SUCCESSFULLY";
+      const successMsg = "Request Unblocked Successfully";
       if (response.status === 200) {
         dispatch({
           type: ONBOARD_PRODUCTS_UNBLOCK_SUCCESS,
@@ -2347,10 +2349,12 @@ const onboardingRequestUnBlock = async (body)=>{
             completed: data.status === "Completed" ? true : false,
           },
         });
+        onClose();
+        successNotify(successMsg);
         setTimeout(() => {
           handleShowAlert();
           getOnboardingInformationById(body.requestId);
-          getOnboardingRequestProductId(body.requestId, body.environment);
+          getOnboardingRequestProductId(body?.requestId, body?.environment || "PRD");
         }, 1000);
       }
     } catch (error) {
@@ -2370,7 +2374,7 @@ const onboardingRequestUnBlock = async (body)=>{
   } 
 }
 
-const onboardingRequestCancel = async (body)=>{
+const onboardingRequestCancel = async (body,onClose)=>{
  try {
       dispatch({ type: ONBOARD_PRODUCTS_CANCEL_BEGIN, payload: { ...state } });
       const response = await axiosInstance.post(
@@ -2388,10 +2392,12 @@ const onboardingRequestCancel = async (body)=>{
             completed: data.status === "Completed" ? true : false,
           },
         });
+        successNotify(successMsg);
         setTimeout(() => {
           handleShowAlert();
           getOnboardingInformationById(body.requestId);
           getOnboardingRequestProductId(body.requestId, body.environment);
+          onClose();
         }, 1000);
       }
     } catch (error) {

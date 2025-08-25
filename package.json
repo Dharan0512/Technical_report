@@ -62,6 +62,17 @@
     "webfontloader": "^1.6.28",
     "xlsx": "^0.18.5"
   },
+    "overrides": {
+    "@babel/core": "7.23.3",
+    "@babel/traverse": "7.23.3",
+    "form-data": "4.0.4",
+    "body-parser": "1.20.3",
+    "http-proxy-middleware": "2.0.9",
+    "nth-check": "^2.0.1",
+    "path-to-regexp": "0.1.12",
+    "rollup": "^2.79.2",
+    "semver": "7.6.0"
+  },
   "scripts": {
     "start": "react-scripts start",
     "build": "GENERATE_SOURCEMAP=false react-scripts build",

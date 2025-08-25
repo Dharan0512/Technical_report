@@ -63,14 +63,14 @@ const ViewCustomerAPCode = () => {
 
   const [cockpitEditFormPRD, setCockpitEditFormPRD] = useState(false);
   const [cockpitEditFormUAT, setCockpitEditFormUAT] = useState(false);
-  const renderLoading = () => {
+  const renderLoading = (count = 3, height = 19, width = "80%") => {
     // if (isLoading || setterLoader) {
     return (
       <div className="mb-1">
         <SkeletonLoading
-          count={3}
-          height={19}
-          width={"80%"}
+          count={count}
+          height={height}
+          width={width}
           style={{ marginTop: "6px" }}
           baseColor={"#f1f0f0"}
           highlightColor={"#e1e0e0"}
@@ -140,14 +140,13 @@ const ViewCustomerAPCode = () => {
 
         <dt className={`col-${6}`}>{"Name"} :</dt>
         <dd className={`col-${6}`}>
-          <a
-            href="#"
-            onClick={() => {
-              setCockpitPrdModal(true);
-            }}
+          <button
+            type="button"
+            className="btn btn-link p-0"
+            onClick={() => setCockpitPrdModal(true)}
           >
             {name}
-          </a>
+          </button>
         </dd>
         {status === "Active" && (
           <Description dt={"Status"} status={["green", status]} />
@@ -207,9 +206,13 @@ const ViewCustomerAPCode = () => {
         /> */}
         <dt className={`col-${6}`}>{"Name"} :</dt>
         <dd className={`col-${6}`}>
-          <a href="#" onClick={() => setCockpitUatModal(true)}>
+          <button
+            type="button"
+            className="btn btn-link p-0"
+            onClick={() => setCockpitUatModal(true)}
+          >
             {cockpitClientDetailsUAT?.clientDetails?.name}
-          </a>
+          </button>
         </dd>
         {/* <Description
           dt={"Status"}
@@ -222,12 +225,12 @@ const ViewCustomerAPCode = () => {
           />
         )}
         {cockpitClientDetailsUAT?.clientDetails?.status !== "Active" && (
-           <div className="mt-2">
-          <Description
-            dt={"Status"}
-            status={["red", cockpitClientDetailsUAT?.clientDetails?.status]}
-          />
-           </div>
+          <div className="mt-2">
+            <Description
+              dt={"Status"}
+              status={["red", cockpitClientDetailsUAT?.clientDetails?.status]}
+            />
+          </div>
         )}
         <Description
           dt={"Created At"}
@@ -316,6 +319,10 @@ const ViewCustomerAPCode = () => {
         return (color = "green");
       case "Deactivated":
         return (color = "red");
+      case "Community":
+        return (color = "blue");
+      case "B2b":
+        return (color = "green");
       default:
         return (color = "grey");
     }
@@ -387,21 +394,22 @@ const ViewCustomerAPCode = () => {
   }
 
   const handleCockpitEditForm = (envType) => {
-    if(envType === "PRD"){
+    if (envType === "PRD") {
       setCockpitEditFormPRD(true);
-    }else{
+    } else {
       setCockpitEditFormUAT(true);
     }
   };
 
-  const handleTopologyOption = (opt)=>{
-    const mapOptions = opt?.map((element)=>{
-      return {value:element,label: element,isDisabled:element == "b2b" ? false : true}
-    })
+  const handleTopologyOption = (opt) => {
+    let mapOptions = [];
+    if (!opt.includes("B2b") || !opt.includes("b2b")) {
+     mapOptions = [{value:"b2b",label:"B2b",isDisabled:false},{value:"community",label:"Community",isDisabled:true}]; 
+    } 
+    // if false then add a b2b in the list
 
     return mapOptions || [];
-  }
-
+  };
 
   // inital api page load
   useEffect(() => {
@@ -449,19 +457,16 @@ const ViewCustomerAPCode = () => {
           handleCockpitModalPRD={() => {}}
           key={1}
           data={cockpitClientDetailsPRD?.clientDetails}
-          meta={{requestId:id,env:"UAT",userId:getUserId()}}
+          meta={{ requestId: id, env: "PRD", userId: getUserId() }}
           clientTypeOptions={
-          //   [
-          //   { label: "B2B", value: "B2b" },
-          //   { label: "Community", value: "Community",isDisabled: true },
-          //   { label: "Extra", value: "Extra" },
-          // ]
-          handleTopologyOption(cockpitClientDetailsPRD?.clientDetails?.typologies)
-        }
+            handleTopologyOption(
+              cockpitClientDetailsPRD?.clientDetails?.typologies || []
+            )
+          }
           clientStatusOptions={[
-            { label: "Active", value: "Active",isDisabled: false },
-            { label: "Deactivated", value: "Deactivated",isDisabled: true },
-            { label: "Pending", value: "Pending",isDisabled: true },
+            { label: "Active", value: "Active", isDisabled: false },
+            { label: "Deactivated", value: "Deactivated", isDisabled: true },
+            { label: "Pending", value: "Pending", isDisabled: true },
           ]}
           bpCode={partnerInformation?.partnerCode}
           apCode={applicativeCodeDetailsPRD?.apCode}
@@ -469,19 +474,21 @@ const ViewCustomerAPCode = () => {
           apiURL={updateCockpitClientRequest}
         />
       )}
-       {cockpitEditFormUAT && (
+      {cockpitEditFormUAT && (
         <UpdateClientModal
           cockpitEditForm={cockpitEditFormUAT}
           setCockpitEditForm={setCockpitEditFormUAT}
           handleCockpitModalPRD={() => {}}
           key={1}
           data={cockpitClientDetailsUAT?.clientDetails}
-          meta={{requestId:id,env:"UAT",userId:getUserId()}}
-          clientTypeOptions={handleTopologyOption(cockpitClientDetailsUAT?.clientDetails?.typologies)}
+          meta={{ requestId: id, env: "UAT", userId: getUserId() }}
+          clientTypeOptions={handleTopologyOption(
+            cockpitClientDetailsUAT?.clientDetails?.typologies || []
+          )}
           clientStatusOptions={[
-            { label: "Active", value: "Active",isDisabled: false },
-            { label: "Deactivated", value: "Deactivated",isDisabled: true},
-            { label: "Pending", value: "Pending",isDisabled: true },
+            { label: "Active", value: "Active", isDisabled: false },
+            { label: "Deactivated", value: "Deactivated", isDisabled: true },
+            { label: "Pending", value: "Pending", isDisabled: true },
           ]}
           bpCode={partnerInformation?.partnerCode}
           apCode={applicativeCodeDetailsUAT?.apCode}
@@ -503,106 +510,123 @@ const ViewCustomerAPCode = () => {
             env={"PROD"}
           />
           <CustomModalBody>
-            <div className="row">
-              <div className="col-md-6">
-                <DescriptonList>
-                  <Description
-                    dt={"Client Name"}
-                    dd={cockpitClientDetailsPRD?.clientDetails?.name}
-                  />
-                  <Description
-                    dt={"Business Profile"}
-                    dd={partnerInformation?.category}
-                  />
-                  <Description
-                    dt={"Country"}
-                    dd={cockpitClientDetailsPRD?.clientDetails?.country || "-"}
-                  />
-                  <Description
-                    dt={"Status"}
-                    status={[
-                      handleStatusColor(
-                        cockpitClientDetailsPRD?.clientDetails?.status
-                      ),
-                      cockpitClientDetailsPRD?.clientDetails?.status || "-",
-                    ]}
-                  />
-                </DescriptonList>
-              </div>
-              <div className="col-md-5">
-                <DescriptonList>
-                  <Description
-                    dt={"Regional Office"}
-                    dd={cockpitClientDetailsUAT?.clientDetails?.regionalOffice}
-                    colsize={6}
-                  />
-                  <Description
-                    dt={"Business Partner Code"}
-                    dd={`${
-                      cockpitClientDetailsPRD?.clientDetails
-                        ?.businessPartnerCode || "-"
-                    }`}
-                    colsize={6}
-                  />
-                  <Description
-                    dt={"Applicative Partner Code"}
-                    dd={
-                      cockpitClientDetailsPRD?.clientDetails
-                        ?.applicativePartnerCode
-                    }
-                    colsize={6}
-                  />
-                </DescriptonList>
-              </div>
-              <div className="col-md-1">
-                <IconEdit
-                  onClick={()=>handleCockpitEditForm("PRD")}
-                  className={"icon-eye"}
-                />
-              </div>
-            </div>
-            <div className="row">
-              <div className="col-md-6 mb-2">
-                <DescriptonList>
-                  <dt style={{ color: "#031745" }}>Contact Details</dt>
-                  {cockpitClientDetailsPRD?.clientDetails?.contacts?.map(
-                    (item, index) => (
-                      <div key={index}>
-                        <dd>
-                          {`${item.name} - ${item.email} - (${item.role})`}
-                        </dd>
-                      </div>
-                    )
-                  )}
-                </DescriptonList>
-              </div>
-            </div>
-            <div
-              className="row"
-              style={{ maxHeight: "300px", overflowY: "auto" }}
-            >
-              <Table className="table-vcenter">
-                <TableHead
-                  props={["SL.NO", "API NAME", "ACTIVATION DATE"]}
-                  tableType={null}
-                />
-                <tbody>
-                  {cockpitClientDetailsPRD?.clientDetails?.authorizedApis?.map(
-                    (apiItem, index) => (
-                      <React.Fragment key={`platform-${index}`}>
-                        <tr key={`${index}`}>
-                          <td className="text-center">{index + 1}</td>
-                          <td className="text-center">{apiItem?.apiName}</td>
-                          <td className="text-center">
-                            {reverseDate(apiItem?.activationDate)}
-                          </td>
-                        </tr>
-                      </React.Fragment>
-                    )
-                  )}
-                </tbody>
-              </Table>
-            </div>
+            {cockpitDetailsPRDLoading ? (
+              renderLoading(5, 37,"100%")
+            ) : (
+              <>
+                <div className="row">
+                  <div className="col-md-6">
+                    <DescriptonList>
+                      <Description
+                        dt={"Client Name"}
+                        dd={cockpitClientDetailsPRD?.clientDetails?.name}
+                      />
+                      <Description
+                        dt={"Business Profile"}
+                        dd={partnerInformation?.category}
+                      />
+                      <Description
+                        dt={"Country"}
+                        dd={
+                          cockpitClientDetailsPRD?.clientDetails?.country || "-"
+                        }
+                      />
+                      <Description
+                        dt={"Status"}
+                        status={[
+                          handleStatusColor(
+                            cockpitClientDetailsPRD?.clientDetails?.status
+                          ),
+                          cockpitClientDetailsPRD?.clientDetails?.status || "-",
+                        ]}
+                      />
+                    </DescriptonList>
+                  </div>
+                  <div className="col-md-5">
+                    <DescriptonList>
+                      <Description
+                        dt={"Regional Office"}
+                        dd={
+                          cockpitClientDetailsUAT?.clientDetails?.regionalOffice
+                        }
+                        colsize={6}
+                      />
+                      <Description
+                        dt={"Business Partner Code"}
+                        dd={`${
+                          cockpitClientDetailsPRD?.clientDetails
+                            ?.businessPartnerCode || "-"
+                        }`}
+                        colsize={6}
+                      />
+                      <Description
+                        dt={"Applicative Partner Code"}
+                        dd={
+                          cockpitClientDetailsPRD?.clientDetails
+                            ?.applicativePartnerCode
+                        }
+                        colsize={6}
+                      />
+                      <Description
+                        dt={"Typology"}
+                        dd={cockpitClientDetailsPRD?.clientDetails?.typologies?.join(", ")}
+                        colsize={6}
+                      />
+                    </DescriptonList>
+                  </div>
+                  <div className="col-md-1">
+                    <IconEdit
+                      onClick={() => handleCockpitEditForm("PRD")}
+                      className={"icon-eye"}
+                    />
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col-md-6 mb-2">
+                    <DescriptonList>
+                      <dt style={{ color: "#031745" }}>Contact Details</dt>
+                      {cockpitClientDetailsPRD?.clientDetails?.contacts?.map(
+                        (item, index) => (
+                          <div key={index}>
+                            <dd>
+                              {`${item.name} - ${item.email} - (${item.role})`}
+                            </dd>
+                          </div>
+                        )
+                      )}
+                    </DescriptonList>
+                  </div>
+                </div>
+                <div
+                  className="row"
+                  style={{ maxHeight: "300px", overflowY: "auto" }}
+                >
+                  <Table className="table-vcenter">
+                    <TableHead
+                      props={["SL.NO", "API NAME", "ACTIVATION DATE"]}
+                      tableType={null}
+                    />
+                    <tbody>
+                      {cockpitClientDetailsPRD?.clientDetails?.authorizedApis?.map(
+                        (apiItem, index) => (
+                          <React.Fragment key={`platform-${index}`}>
+                            <tr key={`${index}`}>
+                              <td className="text-center">{index + 1}</td>
+                              <td className="text-center">
+                                {apiItem?.apiName}
+                              </td>
+                              <td className="text-center">
+                                {reverseDate(apiItem?.activationDate)}
+                              </td>
+                            </tr>
+                          </React.Fragment>
+                        )
+                      )}
+                    </tbody>
+                  </Table>
+                </div>
+              </>
+            )}
           </CustomModalBody>
         </CustomModal>
       )}
@@ -620,119 +644,134 @@ const ViewCustomerAPCode = () => {
             env={"UAT"}
           />
           <CustomModalBody>
-            <div className="row">
-              <div className="col-md-6">
-                <DescriptonList>
-                  <Description
-                    dt={"Client Name"}
-                    dd={cockpitClientDetailsUAT?.clientDetails?.name}
-                  />
-                  <Description
-                    dt={"Business Profile"}
-                    dd={partnerInformation?.category}
-                  />
-                  <Description
-                    dt={"Country"}
-                    dd={cockpitClientDetailsUAT?.clientDetails?.country || "-"}
-                  />
-                  <Description
-                    dt={"Status"}
-                    status={[
-                      handleStatusColor(
-                        cockpitClientDetailsUAT?.clientDetails?.status
-                      ),
-                      cockpitClientDetailsUAT?.clientDetails?.status || "-",
-                    ]}
-                  />
-                </DescriptonList>
-              </div>
-              <div className="col-md-5">
-                <DescriptonList>
-                  <Description
-                    dt={"Regional Office"}
-                    dd={cockpitClientDetailsUAT?.clientDetails?.regionalOffice}
-                    colsize={6}
-                  />
-                  <Description
-                    dt={"Business Partner Code"}
-                    dd={
-                      cockpitClientDetailsUAT?.clientDetails
-                        ?.businessPartnerCode || "-"
-                    }
-                    colsize={6}
-                  />
-                  <Description
-                    dt={"Applicative Partner Code"}
-                    dd={
-                      cockpitClientDetailsUAT?.clientDetails
-                        ?.applicativePartnerCode || "-"
-                    }
-                    colsize={6}
-                  />
-                </DescriptonList>
-              </div>
-               <div className="col-md-1">
-                  <IconEdit
-                      onClick={()=>handleCockpitEditForm("UAT")}
-                    className={"icon-eye"}
-                  />
+            {cockpitDetailsUATLoading ? (
+              renderLoading(5, 37,"100%")
+            ) : (
+              <>
+                <div className="row">
+                  <div className="col-md-6">
+                    <DescriptonList>
+                      <Description
+                        dt={"Client Name"}
+                        dd={cockpitClientDetailsUAT?.clientDetails?.name}
+                      />
+                      <Description
+                        dt={"Business Profile"}
+                        dd={partnerInformation?.category}
+                      />
+                      <Description
+                        dt={"Country"}
+                        dd={
+                          cockpitClientDetailsUAT?.clientDetails?.country || "-"
+                        }
+                      />
+                      <Description
+                        dt={"Status"}
+                        status={[
+                          handleStatusColor(
+                            cockpitClientDetailsUAT?.clientDetails?.status
+                          ),
+                          cockpitClientDetailsUAT?.clientDetails?.status || "-",
+                        ]}
+                      />
+                    </DescriptonList>
                   </div>
-            </div>
-            <div className="row">
-              <div className="col-md-10 mb-2">
-                <dt style={{ color: "#031745" }}>Contact Details</dt>
-                <DescriptonList>
-                  {cockpitClientDetailsUAT?.clientDetails?.contacts?.map(
-                    (item, index) => (
-                      <div key={item?.role}>
-                        <dd>
-                          {`${item?.name} - ${item?.email} - (${item?.role})`}
-                        </dd>
-                      </div>
-                    )
-                  )}
-                </DescriptonList>
-              </div>
-            </div>
-            <div
-              className="row"
-              style={{ maxHeight: "300px", overflowY: "auto" }}
-            >
-              <Table className="table-vcenter">
-                <TableHead
-                  props={["SL.NO", "API NAME", "ACTIVATION DATE"]}
-                  tableType={null}
-                />
-                <tbody>
-                  {cockpitClientDetailsUAT?.clientDetails?.authorizedApis?.map(
-                    (apiItem, index) => (
-                      <React.Fragment key={`platform-${index}`}>
-                        <tr key={`${index}`}>
-                          <td
-                            className="text-center"
-                            style={{ color: "#182433" }}
-                          >
-                            {index + 1}
-                          </td>
-                          <td
-                            className="text-center"
-                            style={{ color: "#182433" }}
-                          >
-                            {apiItem?.apiName}
-                          </td>
-                          <td
-                            className="text-center"
-                            style={{ color: "#182433" }}
-                          >
-                            {reverseDate(apiItem?.activationDate)}
-                          </td>
-                        </tr>
-                      </React.Fragment>
-                    )
-                  )}
-                </tbody>
-              </Table>
-            </div>
+                  <div className="col-md-5">
+                    <DescriptonList>
+                      <Description
+                        dt={"Regional Office"}
+                        dd={
+                          cockpitClientDetailsUAT?.clientDetails?.regionalOffice
+                        }
+                        colsize={6}
+                      />
+                      <Description
+                        dt={"Business Partner Code"}
+                        dd={
+                          cockpitClientDetailsUAT?.clientDetails
+                            ?.businessPartnerCode || "-"
+                        }
+                        colsize={6}
+                      />
+                      <Description
+                        dt={"Applicative Partner Code"}
+                        dd={
+                          cockpitClientDetailsUAT?.clientDetails
+                            ?.applicativePartnerCode || "-"
+                        }
+                        colsize={6}
+                      />
+                      <Description
+                        dt={"Typology"}
+                        dd={cockpitClientDetailsUAT?.clientDetails?.typologies?.join(", ")}
+                        colsize={6}
+                      />
+                    </DescriptonList>
+                  </div>
+                  <div className="col-md-1">
+                    <IconEdit
+                      onClick={() => handleCockpitEditForm("UAT")}
+                      className={"icon-eye"}
+                    />
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col-md-10 mb-2">
+                    <dt style={{ color: "#031745" }}>Contact Details</dt>
+                    <DescriptonList>
+                      {cockpitClientDetailsUAT?.clientDetails?.contacts?.map(
+                        (item, index) => (
+                          <div key={item?.role}>
+                            <dd>
+                              {`${item?.name} - ${item?.email} - (${item?.role})`}
+                            </dd>
+                          </div>
+                        )
+                      )}
+                    </DescriptonList>
+                  </div>
+                </div>
+                <div
+                  className="row"
+                  style={{ maxHeight: "300px", overflowY: "auto" }}
+                >
+                  <Table className="table-vcenter">
+                    <TableHead
+                      props={["SL.NO", "API NAME", "ACTIVATION DATE"]}
+                      tableType={null}
+                    />
+                    <tbody>
+                      {cockpitClientDetailsUAT?.clientDetails?.authorizedApis?.map(
+                        (apiItem, index) => (
+                          <React.Fragment key={`platform-${index}`}>
+                            <tr key={`${index}`}>
+                              <td
+                                className="text-center"
+                                style={{ color: "#182433" }}
+                              >
+                                {index + 1}
+                              </td>
+                              <td
+                                className="text-center"
+                                style={{ color: "#182433" }}
+                              >
+                                {apiItem?.apiName}
+                              </td>
+                              <td
+                                className="text-center"
+                                style={{ color: "#182433" }}
+                              >
+                                {reverseDate(apiItem?.activationDate)}
+                              </td>
+                            </tr>
+                          </React.Fragment>
+                        )
+                      )}
+                    </tbody>
+                  </Table>
+                </div>
+              </>
+            )}
           </CustomModalBody>
         </CustomModal>
       )}

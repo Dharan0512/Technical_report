@@ -190,6 +190,8 @@ import {
 } from "../../api/enrichment";
 import { commonfilterListApi } from "../../api/common";
 import serverHost from "../globalContext/appContext";
+import { errorNotify, successNotify } from "../../helpers/notifyMessage";
+import { useParams } from "react-router-dom";
 
 export const initialState = {
   // main usage for headers,filter columns, edited context reducer
@@ -306,6 +308,8 @@ const EnrichmentProvider = ({ children }) => {
   /* 
         get all enrichment request
     */
+
+  const {id} = useParams();
 
   const handleValueChange = (value,action)=>{
     //select-option,pop-value,removed-value,clear
@@ -2416,7 +2420,7 @@ const sendNotifyEmailDraft = async (query)=>{
   }
 }
 
-const skipNotifyEmail = async (query)=>{
+const skipNotifyEmail = async (query,onClose)=>{
     try {
       dispatch({ type: SKIP_NOTIFICATION_BEGIN,payload: {...state,}});
 
@@ -2431,6 +2435,11 @@ const skipNotifyEmail = async (query)=>{
             data,
           },
         });
+      if(response?.status === 200){
+        // successNotify(data);
+        // displayEnrichmentProducts(id);
+        onClose();
+      }
 
       setTimeout(() => {
         handleShowAlert();
@@ -2442,6 +2451,7 @@ const skipNotifyEmail = async (query)=>{
       console.error("report product 0:", error);
 
       const errorMsg = error.response.data;
+      errorNotify(errorMsg);
 
       dispatch({
         type: SKIP_NOTIFICATION_ERROR,

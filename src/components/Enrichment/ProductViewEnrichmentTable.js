@@ -625,7 +625,7 @@ const ProductViewEnrichmentTable = ({ title }) => {
   <div className='d-flex justify-content-center mt-5'>
     <Button 
       variant='danger' 
-      onClick={() => skipNotifyEmail({ mappedId: id, userId: getUserId() })}
+      onClick={() => skipNotifyEmail({ mappedId: id, userId: getUserId() },()=>setSkipConfirmationModal(false))}
     >
       Confirm &nbsp;
       {isSkipLoading && (

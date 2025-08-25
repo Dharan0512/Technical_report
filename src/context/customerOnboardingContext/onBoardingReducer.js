@@ -1255,18 +1255,18 @@ const onBoardingReducer = (state, action) => {
     return {
       ...state,
       isProductBlockLoading: false,
-      alertMsg: action.payload.successMsg,
-      showAlert: true,
-      isProductControlColor: "green",
+      // alertMsg: action.payload.successMsg,
+      // showAlert: true,
+      // isProductControlColor: "green",
     };
   }
   if (action.type === ONBOARD_PRODUCTS_BLOCK_ERROR) {
     return {
       ...state,
       isProductBlockLoading: false,
-      alertMsg: action.payload.errorMsg[0],
-      showAlert: true,
-      isProductControlColor: "red",
+      // alertMsg: action.payload.errorMsg[0],
+      // showAlert: true,
+      // isProductControlColor: "red",
     };
   }
 
@@ -1305,18 +1305,18 @@ const onBoardingReducer = (state, action) => {
     return {
       ...state,
       isProductCancelLoading: false,
-      alertMsg: "Onboard Product Cancelled",
-      showAlert: true,
-      isProductControlColor: "green",
+      // alertMsg: "Onboard Product Cancelled",
+      // showAlert: true,
+      // isProductControlColor: "green",
     };
   }
   if (action.type === ONBOARD_PRODUCTS_CANCEL_ERROR) {
     return {
       ...state,
       isProductCancelLoading: false,
-      alertMsg: action.payload.errorMsg[0],
-      showAlert: true,
-      isProductControlColor: "red",
+      // alertMsg: action.payload.errorMsg[0],
+      // showAlert: true,
+      // isProductControlColor: "red",
     };
   }
 

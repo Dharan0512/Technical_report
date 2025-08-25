@@ -183,7 +183,7 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
             blockedReasonParty:formData.blockedReasonParty,
             blockedReason: formData.BlockedReason,
             effectiveDate: formData.effectiveDate,
-          })
+          },onClose)
         }else{
           onHoldEnrichmentRequest({reasonParty:formData.blockededReasonParty,reason:formData.blockededReason,updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
         }
@@ -195,7 +195,7 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
               userId: formData.userId,
               requestId:ids.reqId,
               comment: formData.resumeedReason
-            })
+            },onClose)
         }else{
           unBlockEnrichmentRequest({updatedAt:formData.effectiveDate,userId:formData.userId,requestId:id})
         }
@@ -208,7 +208,7 @@ const getReasonsByPartyType = useCallback((selectedPartyType)=>{
             CancelReasonParty:formData.canceledReasonParty,
             cancelledReason: formData.CanceledReason,
             effectiveDate: formData.effectiveDate,
-          })
+          },onClose)
         }else{
           cancelEnrichmentRequest( {reasonParty: formData.cancelrequestedReasonParty, reason: formData.cancelrequestedReason, userId: parseInt(formData.userId), requestId: id,updatedAt:formData.effectiveDate} )
         }

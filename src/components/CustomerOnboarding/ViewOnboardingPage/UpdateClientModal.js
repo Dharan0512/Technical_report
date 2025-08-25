@@ -34,34 +34,42 @@ const UpdateClientModal = ({
     defaultValues: {
       businessPartnerCode: "",
       applicativePartnerCode: "",
-      typology: "",
+      typology: [],
       // status: "",
-      environment:meta?.env,
-      userId:meta.userId
+      environment: meta?.env,
+      userId: meta.userId,
     },
   });
   const clientType = watch("typology");
   // const clientStatus = watch("status");
 
-
   const onSubmit = (formData) => {
-
- 
-    console.log("Form Submitted:", formData);
-
-
-    apiURL(meta?.requestId,{...formData,typology:formData?.typology?.split(",")},() => setCockpitEditForm(false))
+    const { status, ...rest } = formData;
+    const typologyString = Array.isArray(formData?.typology)
+      ? formData.typology
+      : formData.typology.split(",") || [];
+    
+    apiURL(meta?.requestId, { ...rest, typology: typologyString }, () =>
+      setCockpitEditForm(false)
+    );
   };
 
   // Set default values once data and options are available
   const handleSelectChange = (field, selectedOption) => {
-    console.log("field",field,selectedOption);
-    if(field === "typology"){
-      if(selectedOption?.value === "b2b"){
-        const removeCommunityType = without(data?.typologies,"community")
-        setValue(field,[selectedOption?.value,...removeCommunityType] || [])
+    if (field === "typology") {
+      if (selectedOption?.value?.toLowerCase() === "b2b") {
+        // normalize all to lowercase before filtering
+        const typologies = (data?.typologies || []).map((t) => t.toLowerCase());
+
+        // remove "community" regardless of case
+        const filtered = without(typologies, "community");
+
+        // add b2b back
+        const removeCommunityType = [...filtered, "b2b"];
+
+        setValue(field, removeCommunityType);
       }
-    }else{
+    } else {
       setValue(field, selectedOption?.value || "");
     }
   };
@@ -72,10 +80,9 @@ const UpdateClientModal = ({
         businessPartnerCode: bpCode || "",
         applicativePartnerCode: apCode || "",
         // typology: [...data.typologies || ""],
-        typology: data.typologies[0],
-        status: data.status || "",
-        environment:meta?.env,
-        userId:meta.userId
+        typology: data.typologies,
+        environment: meta?.env,
+        userId: meta.userId,
       });
     }
   }, [data, reset]);
@@ -97,12 +104,9 @@ const UpdateClientModal = ({
           <Form onSubmit={handleSubmit(onSubmit)}>
             {/* BP Code */}
             <div className="mb-3">
-              <label>
-                Business Partner Code 
-              </label>
+              <label>Business Partner Code</label>
               <input
                 type="text"
-                
                 disabled
                 className="form-control"
                 defaultValue={bpCode}
@@ -113,9 +117,7 @@ const UpdateClientModal = ({
 
             {/* AP Code */}
             <div className="mb-3">
-              <label>
-                Applicative Partner Code
-              </label>
+              <label>Applicative Partner Code</label>
               <input
                 type="text"
                 disabled
@@ -133,15 +135,16 @@ const UpdateClientModal = ({
               </label>
               <Select
                 options={clientTypeOptions}
-                value={clientTypeOptions.find(
+                value={data?.typologies?.includes("b2b") || data?.typologies?.includes("B2b") ? {value:"b2b",label:"B2b"} : clientTypeOptions.find(
                   (opt) => opt.value === clientType
                 )}
                 onChange={(selected) =>
                   handleSelectChange("typology", selected)
                 }
-                isDisabled={clientTypeOptions.find(
-                  (opt) => opt.value === "b2b" || opt.value === "B2b"
-                )}
+                isDisabled={
+                  data?.typologies.includes("B2b") ||
+                  data?.typologies.includes("b2b")
+                }
                 placeholder="Select Client Type"
                 styles={customStyles}
               />
@@ -171,14 +174,14 @@ const UpdateClientModal = ({
               )}
             </div> */}
             <div className="text-center">
-            <Button type="submit" className="btn btn-primar">
-              Submit
-              {isLoading && (
-                <div className="mx-2">
-                <Spinner animation="border" size="sm"/>
-                </div>
-              )}
-            </Button>
+              <Button type="submit" className="btn btn-primar">
+                Submit
+                {isLoading && (
+                  <div className="mx-2">
+                    <Spinner animation="border" size="sm" />
+                  </div>
+                )}
+              </Button>
             </div>
           </Form>
         </CustomModalBody>

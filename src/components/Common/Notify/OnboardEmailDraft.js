@@ -22,6 +22,8 @@ import axios from "axios";
 import { saveAs } from "file-saver";
 import { getArrayToString } from "../utils";
 import SkipNotificationModal from "./SkipNotificationModal";
+import AttachmentFeature from "../../Projects/InformationCard/AttachementFeature";
+import { useAttachmentFeature } from "../../../CustomHooks/Attachment/useAttachmentFeature";
 const OnboardEmailDraft = ({
   onClose,
   notifyProducts,
@@ -53,13 +55,35 @@ const OnboardEmailDraft = ({
   const { requestInformation, partnerInformation, contacts, ecommerceRo } =
     viewOnboardingData || {};
 
-  const onCloseRef = useRef(() => {}); // default to no-op
+//     const {
+//   attachments, uploadedFiles, dragActive, error, uploading, uploadProgress,
+//   fileInputRef, handleDrag, handleDrop, handleChanges, openFileDialog,
+//   removeFile, removeUploadedFile, handleFileDownload, handleFiles,
+//   formatFileSize, formatFileName,
+//   isProjectAttachmentDeleteLoading, isProjectAttachmentDownloading
+// } = useAttachmentFeature({ loader:false, attachedFiles:attachmentedFileCollectionData, apiURL });
 
-useEffect(() => {
-  if (typeof onClose === "function") {
-    onCloseRef.current = onClose;
-  }
-}, [onClose]);
+ const attachmentFeature = useAttachmentFeature({
+    loader: false,
+    attachedFiles: [], // Already uploaded from API
+    apiURL: ()=>{},
+    uploadAPIURL: "/api/onboarding/notify/upload",
+    deleteAttachmentAPIURL: ()=>{},
+    getAttachmentDownloadAPIURL: "api/apienrichment/notify/download",
+    isDeleteAttachmentLoading: false,
+    isAttachmentDownloadLoading: false,
+  });
+
+  console.log("getUploaded",attachmentFeature?.uploadedFiles);
+
+
+//   const onCloseRef = useRef(() => {}); // default to no-op
+
+// useEffect(() => {
+//   if (typeof onClose === "function") {
+//     onCloseRef.current = onClose;
+//   }
+// }, [onClose]);
 
   const parseContacts = (contactsString) => {
     if (!contactsString) return [];
@@ -112,6 +136,8 @@ useEffect(() => {
   const [selectedFile, setSelectedFile] = React.useState(null);
 
   const productChangeTimeoutRef = useRef(null);
+  
+
 
   const handleProductsChange = (name, productId, isClick) => {
     if (productId.length === 1) {
@@ -149,7 +175,9 @@ useEffect(() => {
           productId: productIds,
           requestId: meta?.requestId,
           userId: meta?.userId,
-          onClose: onCloseRef.current ||  typeof onClose === "function" ? onClose : () => {},
+          // onClose: onCloseRef.current ||  typeof onClose === "function" ? onClose : () => {},
+          onClose: ()=>{}
+
         });
       }, 2000);
     }
@@ -231,6 +259,7 @@ useEffect(() => {
   }
   const handleUploadModalClose = () => {
     setHandleAttachmentModal(false);
+    attachmentFeature?.handleUploadModalClose();
     setSelectedFile(null);
   };
 
@@ -239,9 +268,11 @@ useEffect(() => {
       errorNotify("A recipient address is required");
       return;
     } else {
+      // console.log("sendNotificationQuery", {...sendNotificationQuery,productIds: selectedProducts, atttachments: attachmentFeature?.uploadedFiles?.map((file) => file.filepath).join(",")});
       sendNotifyEmailDraft({
         ...sendNotificationQuery,
         productIds: selectedProducts,
+        attachments: attachmentFeature?.uploadedFiles?.map((file) => file.filepath).join(",") || "",
       },meta,()=>{onClose()});
     }
   };
@@ -270,38 +301,38 @@ useEffect(() => {
     }
   };
 
-  useEffect(() => {
-    if (attachmentedFileCollectionData) {
-      setSelectedFile(null);
-      setHandleAttachmentModal(false);
-      const filePathString = attachmentedFileCollectionData
-        .map((obj) => obj.filepath)
-        .join(",");
-      setSendNotificationQuery((prevState) => ({
-        ...prevState,
-        attachments: filePathString,
-      }));
-    }
-    if (emailNotifyQuery) {
-      setSendNotificationQuery((prevState) => ({
-        ...prevState,
-        emailTo: getArrayToString(emailNotifyQuery?.To),
-        emailCc: getArrayToString(emailNotifyQuery?.Cc),
-        emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
-      }));
-    }
+  // useEffect(() => {
+  //   if (attachmentedFileCollectionData) {
+  //     setSelectedFile(null);
+  //     setHandleAttachmentModal(false);
+  //     const filePathString = attachmentedFileCollectionData
+  //       .map((obj) => obj.filepath)
+  //       .join(",");
+  //     setSendNotificationQuery((prevState) => ({
+  //       ...prevState,
+  //       attachments: filePathString,
+  //     }));
+  //   }
+  //   if (emailNotifyQuery) {
+  //     setSendNotificationQuery((prevState) => ({
+  //       ...prevState,
+  //       emailTo: getArrayToString(emailNotifyQuery?.To),
+  //       emailCc: getArrayToString(emailNotifyQuery?.Cc),
+  //       emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
+  //     }));
+  //   }
 
-    if (!isTemplateLoading && showAlert) {
-      if (setColor === "red") {
-        onClose();
-      }
-    }
-    // if(isTemplateLoading === false && showAlert){
-    //   // close modal using
-    //   onClose();
-    // }
-  }, [attachmentedFileCollectionData, emailNotifyQuery, showAlert]);
-
+  //   // if (!isTemplateLoading && showAlert) {
+  //   //   if (setColor === "red") {
+  //   //     // onClose();
+  //   //   }
+  //   // }
+  //   // if(isTemplateLoading === false && showAlert){
+  //   //   // close modal using
+  //   //   onClose();
+  //   // }
+  // }, [attachmentedFileCollectionData, emailNotifyQuery, showAlert]);
+// console.log("attachmentFeature?.uploadedFiles",attachmentFeature);
   useEffect(() => {
     if (Object.keys(emailNotifyQuery).length === 0) {
       const getTechnicalEmailId = parseContacts(contacts)
@@ -374,17 +405,18 @@ useEffect(() => {
             redirectFun={handleUploadModalClose}
           />
           <CustomModalBody>
-            <FileUploader
-              selectedFile={selectedFile}
-              handleFileChange={handleFileChange}
+            {/* <FileUploader
+              selectedFile={attachments}
+              handleFileChange={handleFiles}
               handleAttachments={handleAttachments}
-              removeUpload={removeUpload}
+              removeUpload={removeFile}
               getFileExtension={getFileExtension}
               handleFileExtensionIcon={handleFileExtensionIcon}
               truncateText={truncateText}
               progress={progress}
               isAttachmentProgressLoading={isAttachmentProgressLoading}
-            />
+            /> */}
+             <FileUploader {...attachmentFeature} handleUploadModalClose={handleUploadModalClose}  />
           </CustomModalBody>
         </Modal>
       )}
@@ -554,7 +586,7 @@ useEffect(() => {
             </Row>
             <Row className="mt-3">
               <Col xs={1}></Col>
-              {attachmentedFileCollectionData.map((file, index) => {
+              {attachmentedFileCollectionData?.map((file, index) => {
                 return (
                   <>
                     <Col xs={4}>
@@ -612,6 +644,65 @@ useEffect(() => {
                     </Col>
                   </>
                 );
+              })}
+              {attachmentFeature?.uploadedFiles.map((file, index) => {
+                 return (
+                  <>
+                    <Col xs={4}>
+                      {/* {`${handleFileExtensionIcon(file.fileExtension)} ${file.fileName}.${file.fileExtension}`} */}
+                      <Card
+                        className="px-3 pb-2 pt-2"
+                        style={{
+                          backgroundColor: "#CCCCCC",
+                          border: "2px solid lightgrey",
+                          cursor: "pointer",
+                        }}
+                        key={index}
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title={`${file.fileName}`}
+                      >
+                        <div
+                          className="row d-flex justify-content-between"
+                          style={{ alignItems: "center" }}
+                        >
+                          <div className="col-auto">
+                            {handleFileExtensionIcon(file.fileExtension)}
+                            <div
+                              className="top-0 end-0 me-1"
+                              style={{
+                                cursor: "pointer",
+                                position: "absolute",
+                              }}
+                              onClick={() => attachmentFeature?.removeFile(file)}
+                            >
+                              <IconSquareRoundedXFilled size={15} fill="red" />
+                            </div>
+                          </div>
+                          <div className="col">
+                            <span key={file.filepath}>
+                              <i>
+                                {truncateText(file.fileName, 3)}.
+                                {file.fileExtension}
+                              </i>
+                            </span>
+                          </div>
+                          <div
+                            className="col-auto"
+                            style={{ marginRight: "10px" }}
+                            onClick={() => attachmentFeature?.handleFileDownload(file.filepath)}
+                          >
+                            <IconDownload
+                              color="#04246A"
+                              className="icon-eye"
+                              size={18}
+                            />
+                          </div>
+                        </div>
+                      </Card>
+                    </Col>
+                  </>
+                )
               })}
               <Col xs={1}></Col>
             </Row>

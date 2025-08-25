@@ -14,7 +14,7 @@ import {
 // import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import WebFont from "webfontloader";
 
-import "bootstrap/dist/css/bootstrap.css";
+// import "bootstrap/dist/css/bootstrap.css";
 import "@tabler/core/dist/css/tabler.css";
 import "@tabler/core/dist/css/tabler-flags.min.css";
 import "react-datepicker/dist/react-datepicker.css";
