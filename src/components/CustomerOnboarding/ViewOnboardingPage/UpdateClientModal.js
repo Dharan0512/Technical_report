@@ -48,7 +48,7 @@ const UpdateClientModal = ({
     const typologyString = Array.isArray(formData?.typology)
       ? formData.typology
       : formData.typology.split(",") || [];
-    
+
     apiURL(meta?.requestId, { ...rest, typology: typologyString }, () =>
       setCockpitEditForm(false)
     );
@@ -135,9 +135,17 @@ const UpdateClientModal = ({
               </label>
               <Select
                 options={clientTypeOptions}
-                value={data?.typologies?.includes("b2b") || data?.typologies?.includes("B2b") ? {value:"b2b",label:"B2b"} : clientTypeOptions.find(
-                  (opt) => opt.value === clientType
-                )}
+                // value={data?.typologies?.includes("b2b") || data?.typologies?.includes("B2b") ? {value:"b2b",label:"B2b"} : clientTypeOptions.find(
+                //   (opt) => opt.value === clientType
+                // )}
+                value={
+                  data?.typologies?.includes("b2b") ||
+                  data?.typologies?.includes("B2b")
+                    ? { value: "b2b", label: "B2b" }
+                    : data?.typologies?.includes("community") || data?.typologies?.includes("Community")
+                    ? { value: "community", label: "Community" }
+                    : clientTypeOptions.find((opt) => opt.value === clientType)
+                }
                 onChange={(selected) =>
                   handleSelectChange("typology", selected)
                 }

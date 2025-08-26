@@ -686,9 +686,9 @@ const PlatformGroupingModal = ({ itemsPerPage, onClose, ids,isOnboarding=false }
                             {id.addresses.map((address, addressIndex) => (
                               <div
                                 key={addressIndex}
-                                title={address.country.name}
+                                title={address?.country?.name}
                               >
-                                <small>{address.country.code}</small>
+                                <small>{address?.country?.code}</small>
                               </div>
                             ))}
                           </td>

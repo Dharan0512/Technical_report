@@ -55,6 +55,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     applicativeCodeDetailsUAT,
     cockpitClientDetailsPRD,
     cockpitClientDetailsUAT,
+    
     showApCodeAlert,
     alertMsg,
     setColor,
@@ -122,6 +123,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   const [isNotifyDisabled, setIsNotifyDisabled] = useState(false);
   const [isAllProductsShowOnTemplate, setAllProductsShowOnTemplate] =
     useState(false);
+
+  
 
   const productsOnboardHeadPRD = [
     "REQ",
@@ -366,7 +369,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
               className="btn btn-block"
               key={index}
               onClick={handleScopeButtonClick}
-              disabled={isDisabled || !hasProjectFullAccess}
+              disabled={isDisabled  || !hasProjectFullAccess || env === "PRD" ?  !cockpitClientDetailsPRD?.clientDetails?.typologies?.includes("b2b") || !cockpitClientDetailsPRD?.clientDetails?.typologies?.includes("B2b"): false }
             >
               {label}
             </Button>
