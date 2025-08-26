@@ -1660,6 +1660,7 @@ const enrichmentReducer = (state, action) => {
   }
 
   if(action.type === UPLOAD_ATTACHMENT_SUCCESS){
+    console.log("action.payload.data",action.payload.data,state.attachmentedFileCollectionData);
     return{
       ...state,
       isAttachmentProgressLoading: false, 
@@ -1750,7 +1751,7 @@ const enrichmentReducer = (state, action) => {
 
 
   if(action.type === REDUCE_ELEMENT){
-    const updatedFileCollection = action.payload.attachmentedFileCollectionData.filter((_, index) => index !== action.payload.arrayData);
+    const updatedFileCollection = action.payload.target?.filter((_, index) => index !== action.payload.arrayData);
     return{
       ...state,
       attachmentedFileCollectionData: updatedFileCollection

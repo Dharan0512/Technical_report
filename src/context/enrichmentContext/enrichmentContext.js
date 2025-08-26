@@ -2503,7 +2503,7 @@ const getNotifyDomainList = async () => {
 
 
   const handleReduceElement = (array,value) => {
-    if(typeof value == Number){
+    if(Array.isArray(array)){
       dispatch({ type: REDUCE_ELEMENT,payload: {...state,arrayData:value,target:array}});
     }else{
       dispatch({ type: CLEAR_VALUES,payload: {...state,arrayData:value,target:array}});

@@ -117,10 +117,29 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
     reader.readAsDataURL(file);
   };
 
-  const removeUpload = () => {
-    // setImageSrc(null);
+  // const removeUpload = () => {
+  //   // setImageSrc(null);
+  //   setSelectedFile(null);
+  // };
+const removeUpload = (indexToRemove) => {
+  if (!selectedFile) return; // nothing to remove
+
+  // Convert FileList (or single File) into array
+  const filesArray = Array.from(selectedFile);
+
+  // Filter out the one we want to remove
+  const updatedFiles = filesArray.filter((_, index) => index !== indexToRemove);
+
+  if (updatedFiles.length === 0) {
     setSelectedFile(null);
-  };
+  } else {
+    // Convert array back to FileList
+    const dataTransfer = new DataTransfer();
+    updatedFiles.forEach((file) => dataTransfer.items.add(file));
+    setSelectedFile(dataTransfer.files);
+  }
+};
+
   // end
   function getFileExtension(filePath) {
     // Use the split method to get the part after the last dot
@@ -135,13 +154,19 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
       notify("Please select a file", "red");
       return;
     }
+    console.log("selectedFile",selectedFile);
     const fd = new FormData();
     // for(let i =0; i<selectedFile.length; i++){
     //   fd.append(`file${i+1}`, selectedFile[i]);
     // }
-    fd.append("file", selectedFile[0]);
+    Array.from(selectedFile).forEach((file, index) => {
+      fd.append("files", file);
+    });
+    // fd.append("files", selectedFile[0]);
     try {
-      uploadNotifyAttachment(fd);
+      setTimeout(()=>{
+        uploadNotifyAttachment(fd);
+      },0)
     } catch (error) {
       notify(error.response.data.message, "red");
     }
@@ -177,20 +202,6 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
     }
   };
 
-  // const handleFileExtensionIcon = (extension) => {
-  //   switch (extension) {
-  //     case "pdf":
-  //       return <FontAwesomeIcon icon={faFilePdf} size="md" color="#ff0000" />;
-  //     case "xlsx":
-  //       return <FontAwesomeIcon icon={faFileExcel} size="xl" color="#006400" />;
-  //     case "csv":
-  //       return <FontAwesomeIcon icon={faFileCsv} size="xl" color="#006400" />;
-  //     case "png":
-  //       return <IconFileTypePng />;
-  //     default:
-  //       return <FontAwesomeIcon icon={faFile} size="xl" color="#006400" />;
-  //   }
-  // };
   function truncateText(text, maxLength) {
     if (text.length > maxLength) {
       return text.substring(0, maxLength) + ".."; // Truncate and add ellipsis
@@ -243,7 +254,7 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
   };
 
   const handleDelete = (index) => {
-    handleReduceElement("attachmentedFileCollectionData", index);
+    handleReduceElement(attachmentedFileCollectionData, index);
   };
 
   const handleSentEmail = () => {
@@ -251,8 +262,8 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
       notify("A recipient address is required", "red");
       return;
     }else {
-      // console.log("sendNotificationQuery",sendNotificationQuery)
-      sendNotifyEmailDraft(sendNotificationQuery);
+      console.log("sendNotificationQuery",sendNotificationQuery)
+      // sendNotifyEmailDraft(sendNotificationQuery);
     }
   };
 
@@ -326,7 +337,7 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
 
           <Modal.Body className="p-0">
             <FileUploadWrapper>
-              <div className="d-flex justify-content-center" style={{cursor:"pointer"}}>
+              <div className="d-flex justify-content-center flex-wrap mx-2" style={{cursor:"pointer"}}>
                 <Form onSubmit={handleAttachments} >
                     {selectedFile === null && (
                   <Row style={{width:"100"}}>
@@ -369,11 +380,11 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
                       </label>
                   </Row>
                     )}
-                    {selectedFile && (
+                    {/* {selectedFile && (
                       <>
                         <Row className="mt-4" style={{width:"110%"}}>
                           <div className="d-flex justify-content-center">
-                            {/* <div className="file-upload-content"> */}
+                            {/* <div className="file-upload-content"> 
                               <Card
                                 className="px-6 pb-2 pt-2"
                                 style={{
@@ -432,9 +443,57 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
                               </Button>
                             </div>
                           </div>
-                        </Row> */}
+                        </Row> 
                       </>
-                    )}
+                    )} */}
+                    {selectedFile && (
+  <>
+    <Row className="mt-4" style={{ width: "110%" }}>
+      <div className="d-flex justify-content-center flex-wrap gap-3">
+        {Array.from(selectedFile).map((file, index) => (
+          <Card
+            key={index}
+            className="px-6 pb-2 pt-2"
+            style={{
+              backgroundColor: "#CCCCCC",
+              border: "2px solid lightgrey",
+              cursor: "pointer",
+              paddingLeft: "1rem !important",
+              position: "relative"
+            }}
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title={file.name}
+          >
+            <div
+              className="row d-flex justify-content-between"
+              style={{ alignItems: "center" }}
+            >
+              <div className="col-auto">
+                {handleFileExtensionIcon(getFileExtension(file.name || "file"))}
+                <div
+                  className="top-0 end-0 me-1"
+                  style={{
+                    cursor: "pointer",
+                    position: "absolute"
+                  }}
+                  onClick={() => removeUpload(index)}
+                >
+                  <IconSquareRoundedXFilled size={20} fill="red" />
+                </div>
+              </div>
+              <div className="col">
+                <span style={{ display: "inline-block" }}>
+                  <i>{truncateText(file.name, 5)}</i>
+                </span>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </Row>
+  </>
+)}
                   <Row className="mt-2">
                     {progress.started && (
                       <>
@@ -628,7 +687,7 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
                     ) : (
                       ""
                     )}
-                    {attachmentedFileCollectionData.map((file, index) => {
+                    {attachmentedFileCollectionData?.map((file, index) => {
                       return (
                         <>
                           <Col xs={4}>
@@ -647,7 +706,7 @@ const emailRegex = new RegExp(`^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
                             >
                               <div
                                 className="row d-flex justify-content-between"
-                                style={{ alignItems: "center" }}
+                                style={{ alignItems: "start" }}
                               >
                                 <div className="col-auto">
                                   {handleFileExtensionIcon(file.fileExtension)}
