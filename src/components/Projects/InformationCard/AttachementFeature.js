@@ -37,6 +37,8 @@ import { getUserId } from '../../Common/utils/localStorage';
 import { useParams } from 'react-router-dom';
 import { useProjectContext } from '../../../context/projectContext/projectContext';
 import { toast } from 'react-toastify';
+import { errorNotify } from '../../../helpers/notifyMessage';
+import { saveAs } from 'file-saver';
 
 const AUTOCLOSE = 3000;
 const notifyError = (str) => { 
@@ -56,6 +58,7 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState({});
   const fileInputRef = useRef(null);
+  const [fileDownloadLoader, setFileDownloadLoader] = useState(false);
   
   // Configuration
   const maxFileSize = 6 * 1024 * 1024; // 6MB
@@ -78,6 +81,7 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
     'message/rfc822',
     'application/edi-x12',
     'application/edifact',
+    "msg"
   ];
 
   // Fetch already uploaded files on component mount
@@ -89,8 +93,10 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
 
   // File validation
   const validateFile = (file) => {
+
+    const extension = file.name.split('.').pop().toLowerCase();
     // Check file type
-    if (!allowedFileTypes.includes(file.type)) {
+    if ( !allowedFileTypes.includes(file?.type || extension)) {
       return `File type ${file.type} not allowed`;
     }
     
@@ -383,13 +389,50 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
     return <IconFile size={20} color="#5C6BC0" />; // Default fallback
   };
 
-  const handleFileDownload = (file) => {
-    getAttachmentDownload({
-      requestId: id, 
-      userId: getUserId(), 
-      fileName: file?.originalName, 
-      attachmentId: file?.id
-    });
+  const handleFileDownload = async (file) => {
+    console.log("file",file);
+    if(file?.mimeType === "msg"){
+          try {
+      setFileDownloadLoader(true)
+      const response = await 
+        axiosInstance.get("/api/projects/attachment/download",
+        {
+          responseType: "blob",
+          params: {
+        requestId: id, 
+        userId: getUserId(), 
+        fileName: file?.originalName, 
+        attachmentId: file?.id
+      },
+        }
+      );
+
+      const contentType = response.headers["content-type"];
+      const fileName = file?.originalName.split("/")[file?.originalName.split("/").length - 1];
+      saveAs(response.data, fileName);
+      setFileDownloadLoader(false)
+    } catch (error) {
+      console.error("Error downloading POL-POD Excel file:", error);
+      // Assuming error.response.data is a blob
+      const reader = new FileReader();
+      reader.onload = function () {
+        const text = reader.result; // This will be the blob data as a string
+
+        const jsonError = JSON.parse(text);
+        errorNotify(jsonError.errors[0]);
+      };
+      reader.readAsText(error.response.data);
+      setFileDownloadLoader(false)
+    }
+      
+    }else{
+      getAttachmentDownload({
+        requestId: id, 
+        userId: getUserId(), 
+        fileName: file?.originalName, 
+        attachmentId: file?.id
+      });
+    }
   };
 
   return (
@@ -440,7 +483,7 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
 
                   {/* Right side: Actions */}
                   <div className="d-flex align-items-center">
-                    {isProjectAttachmentDownloading[file?.id] ? (
+                    {isProjectAttachmentDownloading[file?.id] || fileDownloadLoader ? (
                       <Spinner
                         animation="border"
                         className="me-2"

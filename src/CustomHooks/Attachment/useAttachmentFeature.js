@@ -27,7 +27,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
     "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     "image/jpeg", "image/png", "text/csv", "text/plain",
-    "application/vnd.ms-outlook", "message/rfc822", "application/edi-x12", "application/edifact"
+    "application/vnd.ms-outlook", "message/rfc822", "application/edi-x12", "application/edifact", "msg"
   ];
 
   // // Fetch already uploaded files
@@ -39,7 +39,9 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
 
   // ✅ Validation
   const validateFile = (file) => {
-    if (!allowedFileTypes.includes(file.type)) return `File type ${file.type} not allowed`;
+    const extension = file.name.split('.').pop().toLowerCase();
+    console.log("extension",extension);
+    if (!allowedFileTypes.includes(file?.type || extension)) return `File type ${file.type} not allowed`;
     if (file.size > maxFileSize) return `File size exceeds ${formatFileSize(maxFileSize)}`;
     if (attachments.some(att => att.name === file.name)) return `File ${file.name} already in queue`;
     if (uploadedFiles.some(up => up.originalName === file.name)) return `File ${file.name} already uploaded`;
@@ -185,8 +187,6 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
     const handleFileDownload = async (filePath) => {
     try {
       const response = await 
-        // "http://localhost:4000/api/apienrichment/notify/download",
-        // `${process.env.REACT_APP_API_URL}api/onboarding/notify/download`,
         axiosInstance.get(getAttachmentDownloadAPIURL,
         {
           responseType: "blob",
