@@ -447,7 +447,7 @@ const App = () => {
               <Nav className="nav sidebar-nav flex-column dropdown-title">
                 {
                 hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -482,7 +482,7 @@ const App = () => {
                   >
                 {
                 hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -498,7 +498,7 @@ const App = () => {
                 }
                 {
                 hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -518,7 +518,7 @@ const App = () => {
               
                 {
                  hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -559,7 +559,7 @@ const App = () => {
                                       
                 {
                 hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -575,7 +575,7 @@ const App = () => {
                 </NavDropdown.Item>
                  )} 
                   {hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -590,7 +590,7 @@ const App = () => {
                   </NavDropdown.Item>
                  )}
                  {hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -603,7 +603,7 @@ const App = () => {
                   </NavDropdown.Item>
                  )}
                  {hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -660,7 +660,7 @@ const App = () => {
 
                 {
                   hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -695,7 +695,7 @@ const App = () => {
                   className={`dropdown dropdown-navbar animated `}
                 >
                 {   hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -712,7 +712,7 @@ const App = () => {
                   }
 
                 {  hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -728,7 +728,7 @@ const App = () => {
                   </NavDropdown.Item>
               }
                 {  hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -747,7 +747,7 @@ const App = () => {
 
                 {/* Customer onboarding modules */}
                 { hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -782,7 +782,7 @@ const App = () => {
                   className={`dropdown dropdown-navbar animated `}
                 >
                 { hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -800,7 +800,7 @@ const App = () => {
                   </NavDropdown.Item>
                   )}
                 { hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -817,7 +817,7 @@ const App = () => {
                   </NavDropdown.Item>
                   )}
                   { hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -840,7 +840,7 @@ const App = () => {
                 {/* Enrichment onboarding modules */}
                  {
                   hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -877,7 +877,7 @@ const App = () => {
                 >
                                       
                 { hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -894,7 +894,7 @@ const App = () => {
               )}
                  
               { hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -910,7 +910,7 @@ const App = () => {
                   </NavDropdown.Item>
                  )}
                  { hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER"
@@ -981,7 +981,7 @@ const App = () => {
                 {/* Reports start */}
                 {
                 hasRoles([
-                  "PROJECTS_MANAGEMENT",
+                  "PROJECT_MANAGEMENT",
                   "ADMINISTRATOR",
                   "PROJECT_MANAGER",
                   "SUPER_MANAGER",

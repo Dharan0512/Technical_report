@@ -32,9 +32,9 @@ const Enrichment = () => {
     <div>
         {/* <RoadmapFilters/> */}
         <Card className='mb-5 mt-3'>
-            <Container>
+            <div className='mx-7'>
                 <EnrichmentFilter/>
-            </Container>
+            </div>
         </Card>
         {/* <Card>
           <Container>
