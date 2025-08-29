@@ -27,7 +27,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
     "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     "image/jpeg", "image/png", "text/csv", "text/plain",
-    "application/vnd.ms-outlook", "message/rfc822", "application/edi-x12", "application/edifact", "msg"
+    "application/vnd.ms-outlook", "message/rfc822", "application/edi-x12", "application/edifact", "application/json", "msg"
   ];
 
   // // Fetch already uploaded files

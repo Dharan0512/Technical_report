@@ -92,8 +92,6 @@ function determineStatus(dates, stage) {
   }, [dates]);
 
   return (
-    // <div>{timelineData}</div>
-    // <Container>
       <CustomRow className={"mx-2"}>
         <CustomCol>
           <TimelineContainer>

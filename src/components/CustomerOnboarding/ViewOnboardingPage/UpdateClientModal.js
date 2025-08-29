@@ -61,13 +61,13 @@ const UpdateClientModal = ({
     if (field === "typology") {
       if (selectedOption?.value?.toLowerCase() === "b2b") {
         // normalize all to lowercase before filtering
-        const typologies = (data?.typologies || []).map((t) => t.toLowerCase());
+        const typologies = data?.typologies || [];
 
         // remove "community" regardless of case
-        const filtered = without(typologies, "community");
+        const filtered = without(typologies, "Community");
 
         // add b2b back
-        const removeCommunityType = [...filtered, "b2b"];
+        const removeCommunityType = [...filtered, "B2b"];
 
         setValue(field, removeCommunityType);
       }

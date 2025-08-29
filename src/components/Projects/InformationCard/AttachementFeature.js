@@ -81,6 +81,7 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
     'message/rfc822',
     'application/edi-x12',
     'application/edifact',
+    "application/json",
     "msg"
   ];
 
@@ -93,7 +94,7 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
 
   // File validation
   const validateFile = (file) => {
-
+    console.log("file",file);
     const extension = file.name.split('.').pop().toLowerCase();
     // Check file type
     if ( !allowedFileTypes.includes(file?.type || extension)) {

@@ -396,8 +396,10 @@ const ViewCustomerAPCode = () => {
   const handleCockpitEditForm = (envType) => {
     if (envType === "PRD") {
       setCockpitEditFormPRD(true);
-    } else {
+    } else if(envType === "UAT"){
       setCockpitEditFormUAT(true);
+    }else{
+      return;
     }
   };
 
@@ -708,12 +710,14 @@ const ViewCustomerAPCode = () => {
                       />
                     </DescriptonList>
                   </div>
+                  {cockpitEditFormUAT && (
                   <div className="col-md-1">
                     <IconEdit
-                      onClick={() => handleCockpitEditForm("UAT")}
-                      className={"icon-eye"}
+                      onClick={() => handleCockpitEditForm("UATT")}
+                      className={"icon-eye-disabled"}
                     />
                   </div>
+                  )}
                 </div>
                 <div className="row">
                   <div className="col-md-10 mb-2">
