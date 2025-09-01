@@ -262,8 +262,8 @@ const removeUpload = (indexToRemove) => {
       notify("A recipient address is required", "red");
       return;
     }else {
-      console.log("sendNotificationQuery",sendNotificationQuery)
-      // sendNotifyEmailDraft(sendNotificationQuery);
+      // console.log("sendNotificationQuery",sendNotificationQuery)
+      sendNotifyEmailDraft(sendNotificationQuery);
     }
   };
 
