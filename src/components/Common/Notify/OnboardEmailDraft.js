@@ -268,11 +268,11 @@ const OnboardEmailDraft = ({
       errorNotify("A recipient address is required");
       return;
     } else {
-      // console.log("sendNotificationQuery", {...sendNotificationQuery,productIds: selectedProducts, attachments: attachmentFeature?.uploadedFileNotify?.map((file) => file.filepath).join(",")});
+      // console.log("sendNotificationQuery", {...sendNotificationQuery,productIds: selectedProducts, attachments: attachmentFeature?.uploadedFileNotify?.map((file) => file.filepath).join(",") || null});
       sendNotifyEmailDraft({
         ...sendNotificationQuery,
         productIds: selectedProducts,
-        attachments: attachmentFeature?.uploadedFileNotify?.map((file) => file.filepath).join(",") || "",
+        attachments: attachmentFeature?.uploadedFileNotify?.map((file) => file.filepath).join(",") || null,
       },meta,()=>{onClose()});
     }
   };
