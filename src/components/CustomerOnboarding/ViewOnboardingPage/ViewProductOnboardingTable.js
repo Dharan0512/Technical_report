@@ -352,6 +352,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       const handleScopeButtonClick = () => {
         onboardingPartnerScope({ req }, index, env);
       };
+        const isB2B = cockpitClientDetailsPRD?.clientDetails?.typologies?.includes("b2b") 
+           || cockpitClientDetailsPRD?.clientDetails?.typologies?.includes("B2b");
       return (
         <>
           {loadingScopeSetupRows[index] === "Done" || isScopePending ? (
@@ -369,7 +371,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
               className="btn btn-block"
               key={index}
               onClick={handleScopeButtonClick}
-              disabled={isDisabled  || !hasProjectFullAccess || env === "PRD" ?  !cockpitClientDetailsPRD?.clientDetails?.typologies?.includes("b2b") || !cockpitClientDetailsPRD?.clientDetails?.typologies?.includes("B2b"): false }
+              disabled={isDisabled  || !hasProjectFullAccess || env === "PRD" ?  !isB2B : false }
             >
               {label}
             </Button>
@@ -378,6 +380,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       );
     }
   );
+  
 
   const NotifyButton = useCallback(
     ({

@@ -203,7 +203,7 @@ const UpdateClientModal = ({
             </div> */}
             <div className="text-center">
               <Button type="submit" className="btn btn-primar">
-                Submit
+                Update
                 {isLoading && (
                   <div className="mx-2">
                     <Spinner animation="border" size="sm" />

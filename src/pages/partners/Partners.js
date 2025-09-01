@@ -28,7 +28,7 @@ const Partners = () => {
   ]
   const partnerType =[
     {value:"C",label:"Customer"},
-    {value:"P",label:"Partner"},
+    {value:"P",label:"Platform"},
   ]
   // state management
   const [partnerSelectOption,setPartnerSelectOption] = useState([])
