@@ -380,7 +380,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       );
     }
   );
-  
+
 
   const NotifyButton = useCallback(
     ({
@@ -396,7 +396,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
     }) => {
       const handleNotifyButtonClick = () => {
         if(env === "PRD"){
-          setRowIndex(req?.productId);
+          setRowIndex(req?.index);
         // setProductNotifyModal(true);
           setAllProductsShowOnTemplate(false);
           setOpenNotifyModal(true);
@@ -410,7 +410,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
         setProductName(productName);
         setReqBody(req);
         }else if(env === "UAT"){
-          setRowIndex(req?.productId);
+          setRowIndex(req?.index);
           setProductNotifyModal(true)
         }
         // setRowIndex(index)
@@ -1150,7 +1150,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                     !id?.prdPartnerGroupingAt
                                   : id.isScopeRequired === "Y" &&
                                     !id?.uatscopeCompletedAt),
-                              index: id.id,
+                              index: id?.id,
                               isEventsAPI:
                                 env === "PRD"
                                   ? id.isScopeRequired === "N" &&

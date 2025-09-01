@@ -74,7 +74,7 @@ const OnboardEmailDraft = ({
     isAttachmentDownloadLoading: false,
   });
 
-  console.log("getUploaded",attachmentFeature?.uploadedFiles);
+  // console.log("getUploaded",attachmentFeature?.uploadedFiles);
 
 
 //   const onCloseRef = useRef(() => {}); // default to no-op

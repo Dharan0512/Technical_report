@@ -1148,7 +1148,6 @@ const onBoardingReducer = (state, action) => {
   }
 
   if (action.type === SKIP_GROUPING_SUCCESS) {
-    console.log("data",action.payload.data);
     return {
       ...state,
       isPlatformMessageLoading: false,
@@ -1568,7 +1567,6 @@ const onBoardingReducer = (state, action) => {
   }
   if (action.type === SEND_NOTIFY_DRAFT) {
     const data = action.payload.data;
-    console.log("data", data);
     return {
       ...state,
       showAlert: true,
