@@ -578,7 +578,7 @@ const OnboardEmailDraft = ({
                   handleChange={handleChange}
                   readOnly={true}
                   actAs={"textarea"}
-                  data={`${requestInformation?.customerName} - Onboarding Completed for ${partnerInformation?.partner}!`}
+                  data={`Onboarding Completed for ${partnerInformation?.partner}!`}
                   // data={`Onboarding Completed for !`}
                   validated={null}
                 />

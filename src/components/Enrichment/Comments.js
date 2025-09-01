@@ -298,7 +298,9 @@ const Comments = ({
                             color={updateColor}
                             avatar={updatedAvator}
                             name={item.createdBy}
-                            dates={item.updatedAt}
+                            dates={item?.effectivateDate 
+                            || item?.effectiveDate
+                            }
                             desc={item.comment}
                             type={item.type}
                             isOnboardingComponent={isOnBoardingComponent}
@@ -345,7 +347,7 @@ const Comments = ({
                             color={updateColor}
                             avatar={updatedAvator}
                             name={item.createdBy}
-                            dates={item.effectiveDate}
+                            dates={item?.effectiveDate}
                             desc={item.comment}
                             type={item.type}
                             isOnboardingComponent={isOnBoardingComponent}
