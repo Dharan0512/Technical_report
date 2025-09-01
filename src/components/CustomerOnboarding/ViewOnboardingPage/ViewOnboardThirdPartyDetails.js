@@ -4,6 +4,8 @@ import { Card } from 'react-bootstrap';
 import SkeletonLoading from '../../Common/SkeletonLoading';
 import DescriptonList from '../../Common/Description/DescriptonList';
 import Description from '../../Common/Description/Description';
+import { REDIRECTDOMAIN } from "../../../context/globalContext/redirectContext";
+
 
 const ViewOnboardThirdPartyDetails = ({title}) => {
 
@@ -11,11 +13,13 @@ const ViewOnboardThirdPartyDetails = ({title}) => {
     useBoardingContext();
   const { partnerInformation } = viewOnboardingData || {};
   const [isLoading, setIsLoading] = useState(true);
+  const currentDomain = REDIRECTDOMAIN;
   const renderContent = () => {
     return (
       <>
         <DescriptonList>
-          <Description dt={"Partner"} link={partnerInformation?.partner} url={`http://niya-uat.cma-cgm.com/projects/partners/show/${partnerInformation?.partnerId}`}/>
+          {/* <Description dt={"Partner"} link={partnerInformation?.partner} url={`http://${currentDomain}/projects/partners/show/${partnerInformation?.partnerId}`}/> */}
+          <Description dt={"Partner"} link={partnerInformation?.partner} url={`#`}/>
           <Description dt={"UO Code"} dd={partnerInformation?.uoCode || "-"} />
           <Description dt={"Category"} dd={partnerInformation?.category} />
           <Description dt={"Segment"} dd={partnerInformation?.segment} />
