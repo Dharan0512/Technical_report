@@ -1368,6 +1368,8 @@ const updateViewProjectMilestone = async (body) => {
         },
       });
 
+      notifyError(errorMsg[0]);
+
       setTimeout(() => {
         handleShowAlert();
       }, 1000);
