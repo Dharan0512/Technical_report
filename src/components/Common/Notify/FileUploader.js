@@ -1,5 +1,5 @@
 import React from "react";
-import { Row, Col, Form, Button, Spinner, Card } from "react-bootstrap";
+import { Row, Col, Form, Button, Spinner, Card, OverlayTrigger, Tooltip } from "react-bootstrap";
 import {
   IconFile,
   IconCloudUpload,
@@ -210,19 +210,26 @@ const FileUploader = ({
       <div className="d-flex flex-row gap-2 flex-wrap">
 
       {attachments?.map((file,index) => (
+         <OverlayTrigger
+          placement="top"
+          overlay={<Tooltip id={`tooltip-${index}`}>{file.name}</Tooltip>}
+        >
+
         <Card
           key={index}
           className="mt-2 px-3 py-2"
           style={{
             backgroundColor: "#CCCCCC",
             border: "2px solid lightgrey",
-            cursor: "pointer",
             paddingLeft: "1rem !important",
           }}
         >
           <div className="d-flex justify-content-between align-items-center">
+            <div className="me-2">
+               {handleFileExtensionIcon(file.mimeType)}
+            </div>
             <div>
-              <i>{formatFileName(file.fileName)}</i>
+              <i>{formatFileName(file.name)}</i>
             </div>
             <div>
               {uploading ? (
@@ -238,12 +245,18 @@ const FileUploader = ({
             </div>
           </div>
         </Card>
+        </OverlayTrigger>
       ))}
       </div>
 
       {/* Uploaded Files */}
       <div className="d-flex flex-row gap-2 flex-wrap">
       {uploadedFiles?.map((file, index) => (
+        <OverlayTrigger
+          placement="top"
+          overlay={<Tooltip id={`tooltip-${index}`}>{file.fileName}</Tooltip>}
+        >
+
         <Card
           key={index}
           className="mt-2 px-3 py-2"
@@ -256,6 +269,7 @@ const FileUploader = ({
             cursor: "pointer",
             paddingLeft: "1rem !important",
           }}
+
         >
           <div className="d-flex justify-content-between align-items-center">
             <div className="me-2">
@@ -292,6 +306,7 @@ const FileUploader = ({
             </div>
           </div>
         </Card>
+        </OverlayTrigger>
       ))}
       </div>
       {/* <Row className="mt-2">
