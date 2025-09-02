@@ -21,7 +21,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
   // Config
   const maxFileSize = 100 * 1024 * 1024; // 6MB
   const maxTotalSize = 25 * 1024 * 1024; // 25MB
-  const maxFileCount = 20;
+  const maxFileCount = 6;
   const allowedFileTypes = [
     "application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

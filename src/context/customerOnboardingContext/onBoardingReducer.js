@@ -1441,9 +1441,9 @@ const onBoardingReducer = (state, action) => {
     return {
       ...state,
       isSkipNotifyLoading: false,
-      alertMsg: ["Onboard Product Notification Skipped"],
-      showAlert: true,
-      setColor: "green",
+      // alertMsg: ["Onboard Product Notification Skipped"],
+      // showAlert: true,
+      // setColor: "green",
       onboardingProductsList: action?.payload?.updatedProductsList,
     };
   }

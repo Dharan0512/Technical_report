@@ -36,6 +36,7 @@ const STATUS_CONFIG = {
   "To be Started": { className: "status-blue" },
   "Uat Setup In Progress": { className: "status-orange" },
   "UAT setup In progress": { className: "status-orange" },
+  "Uat In Progress": { className: "status-orange" },
   "UAT Setup Completed": { className: "status-limegreen" },
   "Uat Completed": { className: "status-green" },
   "Prod Setup In Progress": { className: "status-yellow" },

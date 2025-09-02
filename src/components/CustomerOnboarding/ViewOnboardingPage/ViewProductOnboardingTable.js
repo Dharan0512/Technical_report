@@ -371,7 +371,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
               className="btn btn-block"
               key={index}
               onClick={handleScopeButtonClick}
-              disabled={isDisabled  || !hasProjectFullAccess || env === "PRD" ?  !isB2B : false }
+              disabled={isDisabled  || !hasProjectFullAccess || (env === "PRD" ?  !isB2B : false) }
             >
               {label}
             </Button>
@@ -735,6 +735,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           meta={{ requestId: id, userId: getUserId(), productId: String(rowIndex),environment: env }}
           productId={String(productId)}
           isAllProductEnable={isAllProductsShowOnTemplate}
+          productName={productName}
         />
       )}
 

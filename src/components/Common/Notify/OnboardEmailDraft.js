@@ -34,6 +34,7 @@ const OnboardEmailDraft = ({
   meta,
   productId,
   isAllProductEnable,
+  productName,
 }) => {
   const {
     isAttachmentProgressLoading,
@@ -111,7 +112,7 @@ const OnboardEmailDraft = ({
     emailTo: getArrayToString(emailNotifyQuery?.To),
     emailCc: getArrayToString(emailNotifyQuery?.Cc),
     emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
-    subject: `Onboarding Completed for ${partnerInformation?.partner}!`,
+    subject: isAllProductEnable ? `CMA CGM APIs Onboarding for ${partnerInformation?.partner}!` : `CMA CGM ${productName} Onboarding for ${partnerInformation?.partner}!`,
     attachments: null,
     userId: getUserId(),
   });
@@ -580,7 +581,7 @@ const OnboardEmailDraft = ({
                   handleChange={handleChange}
                   readOnly={true}
                   actAs={"textarea"}
-                  data={`Onboarding Completed for ${partnerInformation?.partner}!`}
+                  data={isAllProductEnable ? `CMA CGM APIs Onboarding for ${partnerInformation?.partner}!` : `CMA CGM ${productName} Onboarding for ${partnerInformation?.partner}!`}
                   // data={`Onboarding Completed for !`}
                   validated={null}
                 />

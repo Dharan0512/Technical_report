@@ -1038,7 +1038,8 @@ const OnBoardingProvider = ({ children }) => {
         onClose();
       }
       setTimeout(() => {
-        getOnboardingInformationById(body?.requestId) 
+        getOnboardingInformationById(body?.requestId);
+        getOnboardingRequestProductId(body?.requestId,body?.environment);
         handleShowAlert();
       }, 100);
     } catch (error) {
