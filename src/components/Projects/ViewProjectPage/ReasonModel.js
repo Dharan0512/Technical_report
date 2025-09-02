@@ -55,7 +55,7 @@ const ReasonModal = ({
   services = {},
   context = {},
   isLoading = false,
-  refreshData,
+  refreshData="",
   requestInformation,
 }) => {
   const { loadBlockCancelOptions, loadBlockCancelLoading } =
@@ -73,7 +73,7 @@ const ReasonModal = ({
     weather: ids?.weather,
   });
   const [limitReached, setLimitReached] = useState(false);
-  const [valueFrom, onChangeFrom] = useState(new Date());
+  const [valueFrom, onChangeFrom] = useState(getCurrentDate());
   const [charCount, setCharCount] = useState(0);
   const [responsiblePartySelect, setResponsibleParty] = useState("");
   const [showReasonField, setShowReasonField] = useState(false);
@@ -268,7 +268,7 @@ const ReasonModal = ({
   const handleFromDateInput = (e) => {
     const date = formatDate(e.target.value);
     onChangeFrom(e.target.value);
-    setFormData({ ...formData, [e.target.name]: date });
+    setFormData({ ...formData, [e.target.name]: date});
   };
 
   // Get modal title based on action type
@@ -345,14 +345,14 @@ const ReasonModal = ({
             reason: formData[getReasonFieldName()],
             updatedAt: formData.effectiveDate,
             userId: formData.userId,
-            requestId: ids.reqId || context.id,
+            requestId: ids.reqId || context?.id,
           }),
         Unblock: () => services.unblockEnrichProduct(formData),
         Resume: () =>
           services.unBlockEnrichmentRequest({
             updatedAt: formData.effectiveDate,
             userId: formData.userId,
-            requestId: ids.reqId || context.id,
+            requestId: ids.reqId || context?.id,
           }),
         Cancell: () => services.cancelEnrichmentProduct(formData),
         CancelRequest: () =>
@@ -360,14 +360,14 @@ const ReasonModal = ({
             reasonParty: formData[getReasonPartyFieldName()],
             reason: formData[getReasonFieldName()],
             userId: parseInt(formData.userId),
-            requestId: ids.reqId || context.id,
+            requestId: ids.reqId || context?.id,
             updatedAt: formData.effectiveDate,
           }),
         Delete: () =>
           services.deleteGroupLevelExistingList({
             ...data,
             reason: formData[getReasonFieldName()],
-            apCode: ids.layer ? context.platformApCode : context.code,
+            apCode: ids.layer ? context?.platformApCode : context?.code,
           }),
         deleteEnrichmentRequeset: () =>
           services.deleteEnrichmentRequest(
@@ -378,7 +378,7 @@ const ReasonModal = ({
               updatedAt: formData.effectiveDate,
               userId: formData.userId,
             },
-            ids.reqId || context.id
+            ids.reqId || context?.id
           ),
       },
       onboarding: {
@@ -516,12 +516,13 @@ const ReasonModal = ({
     // const reasonType = getReasonsByPartyType(responsiblePartySelect)
     setSelectedReason(getReasonsByPartyType(responsiblePartySelect));
     setSelectResponsibleParty(getResponsiblePartyOption());
+    
   }, [responsiblePartySelect, loadBlockCancelOptions]);
 
   return (
     <CustomModal
       show
-      onHide={onClose}
+      onHide={()=>onClose()}
       centered
       backdrop="static"
       className="modal-small"
@@ -644,8 +645,9 @@ const ReasonModal = ({
               type === "Delete" ||
               normalizedReason === "unblock" ||
               type === "Resume" || type === "Cancell"
-                ? new Date().toISOString().split("T")[0]
-                : valueFrom
+                // ? new Date().toISOString().split("T")[0]
+                ? getCurrentDate() 
+                : valueFrom || ""
             }
           />
         </div>
@@ -656,7 +658,7 @@ const ReasonModal = ({
             variant="danger"
             key={1}
             name="submit-reason"
-            onClick={handleSubmit(onClose)}
+            onClick={()=>handleSubmit(onClose)}
             disabled={isLoading}
           >
             <span className="px-0 firstCharCapitalize">

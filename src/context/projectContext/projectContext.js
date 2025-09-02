@@ -2107,6 +2107,9 @@ const projectRequestCancel = async (body)=>{
         });
         setTimeout(() => {
           handleShowAlert();
+          getViewProjectDetailsById(body?.requestId);
+          getViewProjectMilestoneDetailsById(body?.requestId)
+          displayProjectComments(body?.requestId)
           // getOnboardingInformationById(body.requestId);
           // getOnboardingRequestProductId(body.requestId, body.environment);
         }, 1000);
@@ -2147,6 +2150,7 @@ const projectRequestDelete = async (body)=>{
         });
         setTimeout(() => {
           handleShowAlert();
+          // getViewProjectMilestoneDetailsById(body?.requestId)
           // getOnboardingInformationById(body.requestId);
           // getOnboardingRequestProductId(body.requestId, body.environment);
         }, 100);
