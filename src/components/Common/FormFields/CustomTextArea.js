@@ -15,7 +15,7 @@ const CustomTextArea = ({
   const inputRef = useRef(null);
 
   useEffect(() => {
-    if (data?.length < 50) {
+    if (data?.length < 65) {
       setActAs("input");
     } else {
       setActAs("textarea");
