@@ -112,7 +112,7 @@ const OnboardEmailDraft = ({
     emailTo: getArrayToString(emailNotifyQuery?.To),
     emailCc: getArrayToString(emailNotifyQuery?.Cc),
     emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
-    subject: isAllProductEnable ? `CMA CGM APIs Onboarded for ${partnerInformation?.partner}!` : `CMA CGM ${productName} Onboarding for ${partnerInformation?.partner}`,
+    subject: isAllProductEnable ? `CMA CGM APIs Onboarded for ${partnerInformation?.partner}!` : `CMA CGM ${productName} API Onboarding for ${partnerInformation?.partner}`,
     attachments: null,
     userId: getUserId(),
   });
@@ -581,7 +581,7 @@ const OnboardEmailDraft = ({
                   handleChange={handleChange}
                   readOnly={true}
                   actAs={"textarea"}
-                  data={isAllProductEnable ? `CMA CGM APIs Onboarded for ${partnerInformation?.partner}!` : `CMA CGM ${productName} Onboarded for ${partnerInformation?.partner}`}
+                  data={isAllProductEnable ? `CMA CGM APIs Onboarded for ${partnerInformation?.partner}!` : `CMA CGM ${productName} API Onboarded for ${partnerInformation?.partner}`}
                   // data={`Onboarding Completed for !`}
                   validated={null}
                 />
