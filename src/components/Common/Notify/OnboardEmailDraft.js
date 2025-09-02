@@ -32,6 +32,7 @@ const OnboardEmailDraft = ({
   loadEmailTemplate,
   apiURL,
   meta,
+  productId,
   isAllProductEnable,
 }) => {
   const {
@@ -365,8 +366,9 @@ const OnboardEmailDraft = ({
     }
   }, []);
 
-  const handleSkipNotifyAPI = (env) => {
-    notifySkipOnboardProducts({...meta,environment: meta?.env});
+  const handleSkipNotifyAPI = () => {
+    // console.log("skip notify api called",{...meta,productId:productId});
+    notifySkipOnboardProducts({...meta,productId: productId},onClose);
   };
 
   useEffect(() => {

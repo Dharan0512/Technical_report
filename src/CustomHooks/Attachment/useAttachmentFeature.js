@@ -19,7 +19,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
   const { id } = useParams();
 
   // Config
-  const maxFileSize = 6 * 1024 * 1024; // 6MB
+  const maxFileSize = 100 * 1024 * 1024; // 6MB
   const maxTotalSize = 25 * 1024 * 1024; // 25MB
   const maxFileCount = 20;
   const allowedFileTypes = [
@@ -27,7 +27,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
     "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     "image/jpeg", "image/png", "text/csv", "text/plain",
-    "application/vnd.ms-outlook", "message/rfc822", "application/edi-x12", "application/edifact", "application/json", "msg"
+    "application/vnd.ms-outlook", "message/rfc822", "application/edi-x12", "application/edifact", "application/json", "msg", "application/x-zip-compressed", "application/zip", "application/x-yaml","text/yaml","yaml"
   ];
 
   // // Fetch already uploaded files

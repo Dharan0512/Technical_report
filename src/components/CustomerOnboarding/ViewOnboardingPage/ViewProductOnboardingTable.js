@@ -392,10 +392,12 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       index,
       productName,
       req,
+      productId,
       isEventsAPI = false,
     }) => {
       const handleNotifyButtonClick = () => {
         if(env === "PRD"){
+          setProductId(productId);
           setRowIndex(req?.index);
         // setProductNotifyModal(true);
           setAllProductsShowOnTemplate(false);
@@ -410,6 +412,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
         setProductName(productName);
         setReqBody(req);
         }else if(env === "UAT"){
+          setProductId(productId);
           setRowIndex(req?.index);
           setProductNotifyModal(true)
         }
@@ -531,7 +534,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
   };
 
   const handleSkipNotifyAPI = async (env) => {
-    notifySkipOnboardProducts(reqBody,()=>setProductNotifyModal(false));
+    notifySkipOnboardProducts({...reqBody,productId:productId},()=>setProductNotifyModal(false));
   };
   const handleOnboardEmailClose = () => {
     setOpenNotifyModal(false);
@@ -729,7 +732,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
           isTemplateLoading={isTemplateLoading}
           loadEmailTemplate={loadEmailTemplate}
           apiURL={getNotificationTemplate}
-          meta={{ requestId: id, userId: getUserId(), productId: rowIndex,env: env }}
+          meta={{ requestId: id, userId: getUserId(), productId: String(rowIndex),environment: env }}
+          productId={String(productId)}
           isAllProductEnable={isAllProductsShowOnTemplate}
         />
       )}
@@ -1151,6 +1155,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                                   : id.isScopeRequired === "Y" &&
                                     !id?.uatscopeCompletedAt),
                               index: id?.id,
+                              productId: id?.productId,
                               isEventsAPI:
                                 env === "PRD"
                                   ? id.isScopeRequired === "N" &&
