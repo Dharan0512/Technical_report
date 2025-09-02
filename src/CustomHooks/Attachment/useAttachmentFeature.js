@@ -21,7 +21,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
   // Config
   const maxFileSize = 100 * 1024 * 1024; // 6MB
   const maxTotalSize = 25 * 1024 * 1024; // 25MB
-  const maxFileCount = 6;
+  const maxFileCount = 10;
   const allowedFileTypes = [
     "application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -40,7 +40,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
   // ✅ Validation
   const validateFile = (file) => {
     const extension = file.name.split('.').pop().toLowerCase();
-    console.log("extension",extension);
+    // console.log("extension",extension);
     if (!allowedFileTypes.includes(file?.type || extension)) return `File type ${file.type} not allowed`;
     if (file.size > maxFileSize) return `File size exceeds ${formatFileSize(maxFileSize)}`;
     if (attachments.some(att => att.name === file.name)) return `File ${file.name} already in queue`;
@@ -93,7 +93,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
 
   // ✅ File Processing
   const handleFiles = (files) => {
-    console.log("handleFiles",files);
+    // console.log("handleFiles",files);
     setError("");
     if (uploadedFiles.length + files.length > maxFileCount) {
       setError(`Cannot upload more than ${maxFileCount} files`);
@@ -125,12 +125,12 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
 
     setAttachments(validFiles);
     setTimeout(() => uploadFilesDirectly(validFiles), 0);
-    console.log("handleFiles close",validFiles);
+    // console.log("handleFiles close",validFiles);
   };
 
   // ✅ File Actions
   const removeFile = (file) => {
-    console.log("removeFile",file);
+    // console.log("removeFile",file);
     setAttachments(prev => prev.filter(f => f.fileName !== file.fileName));
     setUploadProgress(prev => {
       const newProgress = { ...prev };
@@ -259,7 +259,7 @@ export const useAttachmentFeature = ({ loader=false, attachedFiles, apiURL, uplo
           //   uploadedAt: new Date()
           // }));
           const newUploaded = response.data;
-          console.log("newUploaded",newUploaded);
+          // console.log("newUploaded",newUploaded);
           // setAttachments(prev => [...prev, ...newUploaded]);
           setUploadedFiles(prev => [...prev, ...newUploaded]);
         }

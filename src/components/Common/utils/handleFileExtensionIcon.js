@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFile, faFileCsv, faFileExcel, faFilePdf } from "@fortawesome/free-solid-svg-icons";
-import { IconFileTypePng, IconFileZip } from '@tabler/icons-react';
+import { IconFileTypeJpg, IconFileTypePng, IconFileTypePpt, IconFileZip, IconJson } from '@tabler/icons-react';
 
 export default function handleHeaderWidth(extension) {
       switch (extension) {
@@ -14,6 +14,12 @@ export default function handleHeaderWidth(extension) {
         return <IconFileTypePng />;
       case "zip":
         return <IconFileZip/>;
+      case "json":
+        return <IconJson/>;
+      case "jpg":
+        return <IconFileTypeJpg/>;
+      case "ppt":
+        return <IconFileTypePpt/>;
       default:
         return <FontAwesomeIcon icon={faFile} size="xl" color="#006400" />;
     }

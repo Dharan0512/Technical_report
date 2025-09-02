@@ -778,8 +778,8 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                     : "primary"
                 }
                 disabled={isNotifyDisabled || isAllProductsCompleted || !onboardingProductsList?.find(
-                        (id) => id.prdscopeCompletedAt
-                      )}
+                        (id) => id?.prdscopeCompletedAt || id?.isScopeRequired === "N" && id?.prdPartnerGroupingAt
+                  )}
                 onClick={() => handleNotifyButton(env, {})}
                 className="d-flex align-items-center justify-content-center gap-1"
               >

@@ -154,7 +154,7 @@ const removeUpload = (indexToRemove) => {
       notify("Please select a file", "red");
       return;
     }
-    console.log("selectedFile",selectedFile);
+    // console.log("selectedFile",selectedFile);
     const fd = new FormData();
     // for(let i =0; i<selectedFile.length; i++){
     //   fd.append(`file${i+1}`, selectedFile[i]);

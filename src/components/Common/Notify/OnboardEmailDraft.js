@@ -106,16 +106,7 @@ const OnboardEmailDraft = ({
       })
       .filter(Boolean); // Remove null values
   };
-  // notification
-  const [sendNotificationQuery, setSendNotificationQuery] = useState({
-    mappedId: meta?.requestId,
-    emailTo: getArrayToString(emailNotifyQuery?.To),
-    emailCc: getArrayToString(emailNotifyQuery?.Cc),
-    emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
-    subject: isAllProductEnable ? `CMA CGM APIs Onboarded for ${partnerInformation?.partner}!` : `CMA CGM ${productName} API Onboarding for ${partnerInformation?.partner}`,
-    attachments: null,
-    userId: getUserId(),
-  });
+ 
 
   const emailRegex = new RegExp(
     `^(?!-)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$`
@@ -133,14 +124,26 @@ const OnboardEmailDraft = ({
       ? notifyProducts?.map((id) => id.id).join()
       : meta?.productId
   );
+  const [selectedProductName, setSelectedProductsName] = React.useState([]);
+
+   // notification send query
+  const [sendNotificationQuery, setSendNotificationQuery] = useState({
+    mappedId: meta?.requestId,
+    emailTo: getArrayToString(emailNotifyQuery?.To),
+    emailCc: getArrayToString(emailNotifyQuery?.Cc),
+    emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
+    subject: isAllProductEnable && selectedProductName?.length > 1 ? `CMA CGM APIs Onboarded for ${partnerInformation?.partner}!` : `CMA CGM ${productName || selectedProductName[0]} API Onboarding for ${partnerInformation?.partner}`,
+    attachments: null,
+    userId: getUserId(),
+  });
+
+
 
   // file uploading state
   const [selectedFile, setSelectedFile] = React.useState(null);
 
   const productChangeTimeoutRef = useRef(null);
   
-
-
   const handleProductsChange = (name, productId, isClick) => {
     if (productId.length === 1) {
       errorNotify("At least one product must be selected for notification");
@@ -160,7 +163,14 @@ const OnboardEmailDraft = ({
     );
 
     const getProductsIds = enableProducts.map((id) => id.id);
+    const getProductsName = enableProducts.map((id) => enableProducts?.length === 1 && id.name);
     const productIds = getProductsIds.join(",");
+
+    setSelectedProductsName(enableProducts?.length === 1 ? getProductsName : getProductsName);
+    setSendNotificationQuery((prevState) => ({
+      ...prevState,
+      subject: isAllProductEnable && getProductsName?.length > 1 ? `CMA CGM APIs Onboarded for ${partnerInformation?.partner}!` : `CMA CGM ${getProductsName[0] || productName} API Onboarded for ${partnerInformation?.partner}`
+    }))
     setSelectedProducts(productIds);
 
     // Clear previous timeout
@@ -189,64 +199,7 @@ const OnboardEmailDraft = ({
     setHandleAttachmentModal((prevValue) => !prevValue);
   };
 
-  // file handler
-  const handleFileChange = (event) => {
-    setSelectedFile(event.target.files);
-  };
 
-  const handleAttachments = async () => {
-    if (!selectedFile) {
-      errorNotify("Please select a file");
-      return;
-    }
-    const fd = new FormData();
-
-    fd.append("file", selectedFile[0]);
-    try {
-      uploadOnboardNotifyAttachment(fd);
-    } catch (error) {
-      errorNotify(error.response.data.message);
-    }
-  };
-
-  const removeUpload = () => {
-    // setImageSrc(null);
-    setSelectedFile(null);
-  };
-
-  const handleDownload = async (filePath) => {
-    try {
-      const response = await axios.get(
-        // "http://localhost:4000/api/apienrichment/notify/download",
-        `${process.env.REACT_APP_API_URL}/api/apienrichment/notify/download`,
-        {
-          responseType: "blob",
-          params: {
-            fileName: filePath,
-          },
-        }
-      );
-
-      const contentType = response.headers["content-type"];
-      const fileName = filePath.split("/")[filePath.split("/").length - 1];
-      saveAs(response.data, fileName);
-    } catch (error) {
-      console.error("Error downloading POL-POD Excel file:", error);
-      // Assuming error.response.data is a blob
-      const reader = new FileReader();
-      reader.onload = function () {
-        const text = reader.result; // This will be the blob data as a string
-
-        const jsonError = JSON.parse(text);
-        errorNotify(jsonError.errors[0]);
-      };
-      reader.readAsText(error.response.data);
-    }
-  };
-
-  const handleDelete = (index) => {
-    handleReduceElement("attachmentedFileCollectionData", index);
-  };
 
   function truncateText(text, maxLength) {
     if (text.length > maxLength) {
@@ -376,6 +329,8 @@ const OnboardEmailDraft = ({
     setNotifyProductsList(notifyProducts);
     if (isAllProductEnable) {
       setSelectedProducts(notifyProducts?.map((id) => id.id).join());
+      setSelectedProductsName(notifyProducts?.map((id) => id.name));
+      
     } else {
       setSelectedProducts(meta?.productId);
     }
@@ -581,7 +536,7 @@ const OnboardEmailDraft = ({
                   handleChange={handleChange}
                   readOnly={true}
                   actAs={"textarea"}
-                  data={isAllProductEnable ? `CMA CGM APIs Onboarded for ${partnerInformation?.partner}!` : `CMA CGM ${productName} API Onboarded for ${partnerInformation?.partner}`}
+                  data={isAllProductEnable && selectedProductName?.length > 1 ? `CMA CGM APIs Onboarded for ${partnerInformation?.partner}!` : `CMA CGM ${productName || selectedProductName[0]} API Onboarded for ${partnerInformation?.partner}`}
                   // data={`Onboarding Completed for !`}
                   validated={null}
                 />
