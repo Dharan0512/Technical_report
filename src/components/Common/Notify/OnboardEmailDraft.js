@@ -330,7 +330,12 @@ const OnboardEmailDraft = ({
     if (isAllProductEnable) {
       setSelectedProducts(notifyProducts?.map((id) => id.id).join());
       setSelectedProductsName(notifyProducts?.map((id) => id.name));
-      
+      if(notifyProducts?.length === 1){
+        setSendNotificationQuery((prevState) => ({
+          ...prevState,
+          subject: `CMA CGM ${notifyProducts[0]?.name} API Onboarded for ${partnerInformation?.partner}`
+        }));
+      }
     } else {
       setSelectedProducts(meta?.productId);
     }
