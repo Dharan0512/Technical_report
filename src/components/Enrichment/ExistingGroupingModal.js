@@ -173,6 +173,7 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
         handleReasonOpen()
       }
     }
+
   useEffect(() => {
     const endOffset = itemOffset + itemsPerPage;
     setPageCount(Math.ceil(15 / itemsPerPage));
@@ -318,27 +319,28 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
                               <input
                                 type="checkbox"
                                 className="form-check-input"
-                                name={id.partnerDescription.code}
+                                name={id?.partnerDescription?.code ?? `partner-${pIndex}` }
                                 id={pIndex}
                                 onClick={(e)=>handleCheckbox(e,id)}
-                                checked={deletePartner.split(",").includes(id.partnerDescription.code)}  
+                                checked={deletePartner.split(",").includes(id?.partnerDescription?.code ?? "")}  
                               ></input>
                             </td>
                             <td style={{width:"2%"}} className="text-center">
-                              {id.partnerDescription.code}</td>
+                              {id?.partnerDescription?.code ?? "-"}</td>
                             <td style={{width:"10%"}} className="text-center">
-                              {id.partnerDescription.fullName}</td>
+                              {id?.partnerDescription?.fullName ?? "-"}
+                            </td>
                             <td style={{width:"12%"}} className="text-center">
-                              {id.addresses.map((address, addressIndex) => (
+                              {id?.addresses?.map((address, addressIndex) => (
                                 <div key={addressIndex}>
-                                  {address.addressLine1}
+                                   {address?.addressLine1 ?? "-"}
                                 </div>
                               ))}
                             </td>
                             <td style={{width:"10%"}} className="text-center">
-                              {id.addresses.map((address, addressIndex) => (
+                              {(id?.addresses ?? []).map((address, addressIndex) => (
                                 <div key={addressIndex}>
-                                  {address.town.name}
+                                  {address?.town?.name ?? "Unknown Town"}
                                 </div>
                               ))}
                             </td>
@@ -349,13 +351,13 @@ const ExistingGroupingModal = ({ itemsPerPage, onClose,ids={},skip, isLayer1=fal
                                 className="text-center"
                                 >
                               {id.addresses.map((address, addressIndex) => (
-                                <div key={addressIndex} title={address.country.name}>
-                                  {address.country.code}
+                                <div key={addressIndex} title={address?.country?.name ?? "-"}>
+                                  {address?.country?.code ?? "-"}
                                 </div>
                               ))}
                             </td>
                             <td>
-                              <div key={pIndex} onClick={()=>handlePartnerDelete(id,id.partnerDescription.code)}>
+                              <div key={pIndex} onClick={()=>handlePartnerDelete(id,id?.partnerDescription?.code)}>
                                 <IconTrash role="button" size={20} color={deletePartner.length>11 ? "grey" : "darkred"}/>
                               </div>
                             </td>

@@ -496,21 +496,21 @@ const OnboardExistingModal = ({ req = {}, isCloseModal }) => {
                                   id={pIndex}
                                   onClick={(e) => handleCheckbox(e, id)}
                                   checked={deletePartner
-                                    .split(",")
-                                    .includes(id.partnerDescription.code)}
+                                    ?.split(",")
+                                    .includes(id.partnerDescription.code ?? "")}
                                 ></input>
                               </td>
                               <td
                                 style={{ width: "2%" }}
                                 className="text-center"
                               >
-                                {id.partnerDescription.code}
+                                {id?.partnerDescription?.code ?? "N/A"}
                               </td>
                               <td
                                 style={{ width: "10%" }}
                                 className="text-center"
                               >
-                                {id.partnerDescription.fullName}
+                                {id?.partnerDescription?.fullName ?? "N/A"}
                               </td>
                               <td
                                 style={{ width: "12%" }}
@@ -518,7 +518,7 @@ const OnboardExistingModal = ({ req = {}, isCloseModal }) => {
                               >
                                 {id.addresses.map((address, addressIndex) => (
                                   <div key={addressIndex}>
-                                    {address.addressLine1}
+                                    {address?.addressLine1 ?? "No Address"}
                                   </div>
                                 ))}
                               </td>
@@ -528,7 +528,7 @@ const OnboardExistingModal = ({ req = {}, isCloseModal }) => {
                               >
                                 {id.addresses.map((address, addressIndex) => (
                                   <div key={addressIndex}>
-                                    {address.town.name}
+                                     {address?.town?.name ?? "Unknown Town"}
                                   </div>
                                 ))}
                               </td>
@@ -538,12 +538,12 @@ const OnboardExistingModal = ({ req = {}, isCloseModal }) => {
                                 style={{ width: "2%" }}
                                 className="text-center"
                               >
-                                {id.addresses.map((address, addressIndex) => (
+                                {(id?.addresses ?? [] ).map((address, addressIndex) => (
                                   <div
                                     key={addressIndex}
-                                    title={address.country.name}
+                                    title={address?.country?.name ?? "Unknown Country"}
                                   >
-                                    {address.country.code}
+                                    {address?.country?.code ?? "N/A"}
                                   </div>
                                 ))}
                               </td>
@@ -553,7 +553,7 @@ const OnboardExistingModal = ({ req = {}, isCloseModal }) => {
                                   onClick={() =>
                                     handlePartnerDelete(
                                       id,
-                                      id.partnerDescription.code
+                                      id?.partnerDescription?.code ?? ""
                                     )
                                   }
                                 >
@@ -561,7 +561,7 @@ const OnboardExistingModal = ({ req = {}, isCloseModal }) => {
                                     role="button"
                                     size={20}
                                     color={
-                                      deletePartner.length > 11
+                                      deletePartner?.length > 11
                                         ? "grey"
                                         : "darkred"
                                     }

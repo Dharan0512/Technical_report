@@ -652,25 +652,25 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                             <input
                               type="checkbox"
                               className="form-check-input"
-                              id={id.partnerDescription.code}
+                              id={id?.partnerDescription?.code}
                               onChange={(e) =>
                                 handleCheckbox(e, id.partnerDescription.code)
                               }
-                              value={id.partnerDescription.code}
-                              checked={formData.textarea.includes(id.partnerDescription.code)}
+                              value={id?.partnerDescription?.code}
+                              checked={formData.textarea.includes(id?.partnerDescription?.code)}
                             ></input>
                           </td>
                           <td>
-                            <small>{id.partnerDescription.code}</small>
+                            <small>{id?.partnerDescription?.code}</small>
                           </td>
                           <td>
-                            <small>{id.partnerDescription.fullName}</small>
+                            <small>{id?.partnerDescription?.fullName}</small>
                           </td>
                           <td>
                             <small>
                               {id.addresses.map((address, addrIndex) => (
                                 <div key={addrIndex}>
-                                  {address.addressLine1}
+                                  {address?.addressLine1 ?? ""}
                                 </div>
                               ))}
                             </small>
@@ -679,7 +679,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                             <small>
                               {id.addresses.map((address, addressIndex) => (
                                 <div key={addressIndex}>
-                                  {address.town.name}
+                                  {address?.town?.name ?? ""}
                                 </div>
                               ))}
                             </small>
@@ -688,9 +688,9 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                             {id.addresses.map((address, addressIndex) => (
                               <div
                                 key={addressIndex}
-                                title={address.country.name}
+                                title={address?.country?.name ?? ""}
                               >
-                                <small>{address.country.code}</small>
+                                <small>{address?.country?.code ?? ""}</small>
                               </div>
                             ))}
                           </td>
