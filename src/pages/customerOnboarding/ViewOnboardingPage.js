@@ -57,7 +57,7 @@ const ViewOnboardingPage = ({ids}) => {
       {/* <CustomCol xl={3} lg={4}  md={12}> */}
         <div className='cust-onboard-grid-inline'>
           <ViewOnboardingInformationCard title={"ONBOARDING INFORMATION"} loaderCount={8} loaderCountHeight={20}/>
-          <ViewOnboardThirdPartyDetails title={"PLATFORM DETAILS"}/>
+          <ViewOnboardThirdPartyDetails title={"PARTNER DETAILS"}/>
         </div>
           <ViewOnboardContacts title={"CONTACTS"}/>
           <ViewOnboardEcommerceRO title={"ECOMMERCE RO"}/>
