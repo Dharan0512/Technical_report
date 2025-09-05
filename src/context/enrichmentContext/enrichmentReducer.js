@@ -713,9 +713,9 @@ const enrichmentReducer = (state, action) => {
   if(action.type === GET_ENRICHMENT_ID_DATA){
     return{
       ...state,
-    isEnrichmentInfoLoading: false,
       getEnrichmentIdData: action.payload.data,
       triggerPageNotFound:false,
+      isEnrichmentInfoLoading: false,
     }
   }
 

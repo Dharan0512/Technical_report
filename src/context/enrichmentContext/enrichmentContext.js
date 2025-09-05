@@ -963,12 +963,17 @@ const EnrichmentProvider = ({ children }) => {
         enrichmentApi.getEnrichmentById(id)
       );
       const data = response.data;
-      dispatch({
-        type: GET_ENRICHMENT_ID_DATA,
-        payload: {
-          data,
-        },
-      });
+      if(response.status === 200){
+        dispatch({
+          type: GET_ENRICHMENT_ID_DATA,
+          payload: {
+            data,
+          },
+        });
+        if(data?.customerApCode){
+          displayAPDetails(data?.customerApCode)
+        }
+      }
     } catch (error) {
       if(!error.response){
         dispatch({type: ERR_NETWORK_SHOW})

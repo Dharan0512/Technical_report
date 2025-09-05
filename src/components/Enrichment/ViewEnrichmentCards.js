@@ -289,14 +289,13 @@ export const EnrichmentInformationCard = ({ title }) => {
 export const CustomerApCode = ({ title }) => {
   const {
     getEnrichmentIdData,
-    displayAPDetails,
     displayCustomerAPCodeDetails,
+    isEnrichmentInfoLoading,
+    setterLoader,
   } = useEnrichmentContext();
-  const { id, customerBpCode, customerApCode, platformName, setterLoader } =
+  const { customerApCode } =
     getEnrichmentIdData;
   const [showButton, setShowButton] = useState(false);
-  const [isInfo, setIsInfo] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
 
   const handleModal = () => {
     setShowButton(true);
@@ -357,34 +356,34 @@ export const CustomerApCode = ({ title }) => {
     );
   };
 
-  useEffect(() => {
-    // for display button
-    if (!customerApCode && customerBpCode) {
-      setIsInfo(false);
-      // setIsLoading(false);
-    } else if (customerApCode && !isInfo) {
-      displayAPDetails(customerApCode);
-    }
-    if (Object.keys(displayCustomerAPCodeDetails).length > 1) {
-      setIsInfo(true);
-      setIsLoading(false);
-    }
-  }, [displayCustomerAPCodeDetails?.code, customerBpCode, setterLoader]);
+  // useEffect(() => {
+  //   // for display button
+  //   if (!customerApCode && customerBpCode) {
+  //     setIsInfo(false);
+  //     // setIsLoading(false);
+  //   } else if (customerApCode && !isInfo) {
+  //     // BUG displayAPDetails(customerApCode);
+  //   }
+  //   if (Object.keys(displayCustomerAPCodeDetails).length > 1) {
+  //     setIsInfo(true);
+  //     setIsLoading(false);
+  //   }
+  // }, [displayCustomerAPCodeDetails?.code, customerBpCode, setterLoader]);
 
   // // test
-  useEffect(() => {
-    if (displayCustomerAPCodeDetails.code !== customerApCode) {
-      setIsLoading(true);
-      setIsInfo(false);
-      setTimeout(()=>{
-        setIsLoading(false)
-      },3000)
-      displayAPDetails(customerApCode);
-    } else if (displayCustomerAPCodeDetails.code === customerApCode) {
-      setIsLoading(false);
-      setIsInfo(true);
-    }
-  }, [customerApCode]);
+  // useEffect(() => {
+  //   if (displayCustomerAPCodeDetails.code !== customerApCode) {
+  //     setIsLoading(true);
+  //     setIsInfo(false);
+  //     setTimeout(()=>{
+  //       setIsLoading(false)
+  //     },3000)
+  //     //BUG displayAPDetails(customerApCode);
+  //   } else if (displayCustomerAPCodeDetails.code === customerApCode) {
+  //     setIsLoading(false);
+  //     setIsInfo(true);
+  //   }
+  // }, [customerApCode]);
 
   return (
     <>
@@ -398,9 +397,10 @@ export const CustomerApCode = ({ title }) => {
           )}
           {/* {isInfo ? renderDescription() : renderButton()} */}
           {
-            isInfo && isLoading === false
+            // isInfo && isLoading === false
+            customerApCode && displayCustomerAPCodeDetails?.code
             ? renderDescription()
-            : isLoading || setterLoader
+            : isEnrichmentInfoLoading || setterLoader
             ? renderLoading()
             : renderButton()
           }
