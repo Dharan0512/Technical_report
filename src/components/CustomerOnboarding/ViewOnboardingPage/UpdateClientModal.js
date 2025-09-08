@@ -58,7 +58,6 @@ const UpdateClientModal = ({
   // Set default values once data and options are available
   const handleSelectChange = (field, selectedOption) => {
     if (field === "typology") {
-      console.log("selectedOption", selectedOption?.value);
       if (selectedOption?.value?.toLowerCase() === "b2b") {
         // normalize all to lowercase before filtering
         const typologies = data?.typologies || [];
@@ -75,9 +74,8 @@ const UpdateClientModal = ({
         // add back "B2b" only if b2b was selected
         const removeCommunityType =
           selectedOption?.value?.toLowerCase() === "b2b"
-            ? [...filtered, "B2b"]
+            ? [...filtered, "b2b"]
             : filtered;
-        console.log("filtered", filtered, removeCommunityType);
 
         setValue(field, removeCommunityType);
       }
