@@ -53,21 +53,31 @@ const UpdateClientModal = ({
     apiURL(meta?.requestId, { ...rest, typology: typologyString }, () =>
       setCockpitEditForm(false)
     );
-  }
+  };
 
   // Set default values once data and options are available
   const handleSelectChange = (field, selectedOption) => {
-    
     if (field === "typology") {
+      console.log("selectedOption", selectedOption?.value);
       if (selectedOption?.value?.toLowerCase() === "b2b") {
         // normalize all to lowercase before filtering
         const typologies = data?.typologies || [];
 
         // remove "community" regardless of case
-        const filtered = without(typologies, "Community");
-
+        // const filtered = without(typologies, "Community");
         // add b2b back
-        const removeCommunityType = [...filtered, "B2b"];
+        // const removeCommunityType = [...filtered, "B2b"];
+        // filter out "community" regardless of case
+        const filtered = typologies?.filter(
+          (t) => t.toLowerCase() !== "community"
+        );
+
+        // add back "B2b" only if b2b was selected
+        const removeCommunityType =
+          selectedOption?.value?.toLowerCase() === "b2b"
+            ? [...filtered, "B2b"]
+            : filtered;
+        console.log("filtered", filtered, removeCommunityType);
 
         setValue(field, removeCommunityType);
       }
@@ -137,32 +147,34 @@ const UpdateClientModal = ({
               </label>
               <Select
                 options={clientTypeOptions}
-                // value={data?.typologies?.includes("b2b") || data?.typologies?.includes("B2b") ? {value:"b2b",label:"B2b"} : clientTypeOptions.find(
-                //   (opt) => opt.value === clientType
-                // )}
                 // value={
-                //   data?.typologies?.includes("b2b") ||
-                //   data?.typologies?.includes("B2b")
-                //     ? { value: "b2b", label: "B2b" }
-                //     : data?.typologies?.includes("community") || data?.typologies?.includes("Community")
+                //   data?.typologies?.includes("community")
                 //     ? { value: "community", label: "Community" }
-                //     : {value:"Community",label:"Community"}
-                //     // clientTypeOptions.find((opt) => opt.value === clientType)
+                //     : data?.typologies?.includes("b2b") ||
+                //       data?.typologies?.includes("B2b")
+                //     ? { value: "b2b", label: "B2b" }
+                //     : clientTypeOptions.find((opt) => opt.value === clientType)
                 // }
-                value={
-  data?.typologies?.includes("community")
-    ? { value: "community", label: "Community" }
-    : data?.typologies?.includes("b2b") || data?.typologies?.includes("B2b")
-    ? { value: "b2b", label: "B2b" }
-    : clientTypeOptions.find((opt) => opt.value === clientType)
-}
-                defaultValue={
-                  data?.typologies?.includes("community") || data?.typologies?.includes("Community")
-                    ? { value: "community", label: "Community" }
-                    : data?.typologies?.includes("b2b") || data?.typologies?.includes("B2b")
-                    ? { value: "b2b", label: "B2b" }
-                    : clientTypeOptions.find((opt) => opt.value === clientType)
-                }
+                value={(() => {
+                  const typologies = watch("typology") || [];
+                  if (typologies.some((t) => t.toLowerCase() === "community")) {
+                    return { value: "community", label: "Community" };
+                  }
+                  if (typologies.some((t) => t.toLowerCase() === "b2b")) {
+                    return { value: "b2b", label: "B2b" };
+                  }
+                  return null;
+                })()}
+                // defaultValue={
+                //   data?.typologies?.includes("community") ||
+                //   data?.typologies?.includes("Community")
+                //     ? { value: "community", label: "Community" }
+                //     : data?.typologies?.includes("b2b") ||
+                //       data?.typologies?.includes("B2b")
+                //     ? { value: "b2b", label: "B2b" }
+                //     : clientTypeOptions.find((opt) => opt.value === clientType)
+                // }
+                
                 // value={watch("typology")}
 
                 isMulti={false}
