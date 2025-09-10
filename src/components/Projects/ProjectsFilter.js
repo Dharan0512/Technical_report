@@ -93,11 +93,8 @@ const ProjectsFilter = () => {
     })
   ]
 
-  const ProjectTagsFilterList = [
-    ...projectFilterTags.map((id)=>{
-      return {value: id.id, label: id.name}
-    })
-  ]
+  const ProjectTagsFilterList = projectFilterTags;
+  
 
   const leadFilterOptions = leadListOption?.map((type)=>({label:type.label,value:type.value}));
 
