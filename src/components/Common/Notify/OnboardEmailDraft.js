@@ -132,7 +132,7 @@ const OnboardEmailDraft = ({
     emailTo: getArrayToString(emailNotifyQuery?.To),
     emailCc: getArrayToString(emailNotifyQuery?.Cc),
     emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
-    subject: isAllProductEnable && selectedProductName?.length > 1 ? `CMA CGM APIs Onboarded for ${partnerInformation?.partner}!` : `CMA CGM ${productName || selectedProductName[0]} API Onboarding for ${partnerInformation?.partner}`,
+    subject: isAllProductEnable && selectedProductName?.length > 1 ? `CMA CGM APIs Onboarded for ${partnerInformation?.partner}!` : `CMA CGM ${productName || selectedProductName[0] || "Fetching..."} API Onboarding for ${partnerInformation?.partner}`,
     attachments: null,
     userId: getUserId(),
   });
@@ -224,11 +224,18 @@ const OnboardEmailDraft = ({
       return;
     } else {
       // console.log("sendNotificationQuery", {...sendNotificationQuery,productIds: selectedProducts, attachments: attachmentFeature?.uploadedFileNotify?.map((file) => file.filepath).join(",") || null});
-      sendNotifyEmailDraft({
-        ...sendNotificationQuery,
-        productIds: selectedProducts,
-        attachments: attachmentFeature?.uploadedFileNotify?.map((file) => file.filepath).join(",") || null,
-      },meta,()=>{onClose()});
+      console.log("load subject",sendNotificationQuery?.subject, sendNotificationQuery?.subject?.includes("undefined"));
+      if(sendNotificationQuery?.subject?.includes("undefined") || sendNotificationQuery?.subject?.includes("Fetching...")){
+        errorNotify("Subject is not valid, please select products properly");
+        return;
+      }else{
+        // console.log("send notify api called");
+        sendNotifyEmailDraft({
+          ...sendNotificationQuery,
+          productIds: selectedProducts,
+          attachments: attachmentFeature?.uploadedFileNotify?.map((file) => file.filepath).join(",") || null,
+        },meta,()=>{onClose()});
+      }
     }
   };
 
@@ -329,11 +336,17 @@ const OnboardEmailDraft = ({
     setNotifyProductsList(notifyProducts);
     if (isAllProductEnable) {
       setSelectedProducts(notifyProducts?.map((id) => id.id).join());
-      setSelectedProductsName(notifyProducts?.map((id) => id.name));
+      const names = notifyProducts?.map((id) => id.name);
+      setSelectedProductsName(names);
       if(notifyProducts?.length === 1){
         setSendNotificationQuery((prevState) => ({
           ...prevState,
           subject: `CMA CGM ${notifyProducts[0]?.name} API Onboarded for ${partnerInformation?.partner}`
+        }));
+      }else{
+        setSendNotificationQuery((prevState) => ({
+          ...prevState,
+          subject: `CMA CGM APIs Onboarded for ${partnerInformation?.partner}`
         }));
       }
     } else {
