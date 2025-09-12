@@ -224,7 +224,7 @@ const OnboardEmailDraft = ({
       return;
     } else {
       // console.log("sendNotificationQuery", {...sendNotificationQuery,productIds: selectedProducts, attachments: attachmentFeature?.uploadedFileNotify?.map((file) => file.filepath).join(",") || null});
-      console.log("load subject",sendNotificationQuery?.subject, sendNotificationQuery?.subject?.includes("undefined"));
+      // console.log("load subject",sendNotificationQuery?.subject, sendNotificationQuery?.subject?.includes("undefined"));
       if(sendNotificationQuery?.subject?.includes("undefined") || sendNotificationQuery?.subject?.includes("Fetching...")){
         errorNotify("Subject is not valid, please select products properly");
         return;
