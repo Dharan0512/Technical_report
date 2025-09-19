@@ -2411,6 +2411,7 @@ const onboardingRequestCancel = async (body,onClose)=>{
         type: ONBOARD_PRODUCTS_CANCEL_ERROR,
         payload: { ...state, errorMsg },
       });
+      errorNotify(errorMsg[0] || "Something went wrong, please try again");
       setTimeout(() => {
         handleShowAlert();
       }, 1000);

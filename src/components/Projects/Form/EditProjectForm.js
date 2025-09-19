@@ -1310,8 +1310,8 @@ const StepOne = ({
             isReactSelect
             options={leadFilterOptions}
             value={getSingleSelectValue(
-              workloadsListOptions,
-              Number(formData?.workloadId)
+              leadFilterOptions,
+              formData?.projectLead
             )}
             // defaultValue={{ value: getUserId(), label: getLeadName() }}
             onChange={handleInputChange}
