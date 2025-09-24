@@ -10,7 +10,7 @@ const CustomStatusCard = ({ statusTitle,isSkipped, openTemplate }) => {
 
   return (
 <>
-  <CustomCard style={{ backgroundColor: statusStyles.backgroundColor }}>
+  <CustomCard style={{ backgroundColor: statusStyles.backgroundColor }} className={isSkipped && "cursor-pointer"} onClick={isSkipped ? openTemplate:null}>
   <CustomRow
     className="d-flex align-items-center fw-bold mx-2"
     style={{
