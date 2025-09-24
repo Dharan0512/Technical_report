@@ -1,57 +1,43 @@
-import React, { useEffect } from 'react'
-import CustomCard, { CustomCardBody, CustomCardTitle } from '../../Common/BootStrap/Card'
+import CustomCard, { CustomCardTitle } from '../../Common/BootStrap/Card'
 import CustomRow from '../../Common/BootStrap/Row'
-import { handleStatus } from '../../Enrichment/utils'
-import { IconCircleFilled } from '@tabler/icons-react'
+import { IconRotateClockwise } from '@tabler/icons-react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCloud, faCloudRain, faExclamationCircle, faFlagCheckered, faMehBlank, faMinusCircle, faSun, faThunderstorm, faTimesCircle, faTrophy, faVial } from '@fortawesome/free-solid-svg-icons'
+import { faCloud, faCloudRain, faExclamationCircle, faFlagCheckered, faMehBlank, faSun, faThunderstorm, faTimesCircle, faTrophy, faVial } from '@fortawesome/free-solid-svg-icons'
 
-const CustomStatusCardOld = ({ statusTitle }) => {
-  useEffect(()=>{
-  },[statusTitle])
-  return (
-    <CustomCard style={handleStatusCardColor(statusTitle)}>
-      <CustomRow className="d-flex align-items-center justify-content-between">
-        <CustomCardTitle className="d-flex align-items-center justify-content-between mx-2 gap-3 mb-3 fw-bold" style={{userSelect:"none",maxWidth: "100%",fontSize:"large"}}>
-            <span style={{ whiteSpace: "nowrap",fontSize:"large" }} className='lh-2'>
-          {statusTitle?.value?.toUpperCase() || ""}
-            </span>
-            <span style={{ flexShrink: 0 }}
-            className='mx-2'
-            >
 
-          {handleStatusIcon(statusTitle?.value, "icon")}
-            </span>
-        </CustomCardTitle>
-      </CustomRow>
-    </CustomCard>
-  );
-};
-const CustomStatusCard = ({ statusTitle }) => {
+const CustomStatusCard = ({ statusTitle,isSkipped, openTemplate }) => {
   const statusStyles = handleStatusCardColor(statusTitle);
 
   return (
-    <CustomCard style={{ backgroundColor: statusStyles.backgroundColor }}>
-      <CustomRow className="d-inline-flex align-items-center justify-content-between">
-        <CustomCardTitle
-          className="d-inline-flex align-items-center justify-content-between mx-2 gap-3 mb-3 fw-bold"
-          style={{
-            userSelect: "none",
-            // maxWidth: "100%",
-            fontSize: "large",
-            color: statusStyles.color, // font color = icon color
-          }}
-        >
-          <span style={{ whiteSpace: "nowrap", fontSize: "large" }} className="lh-2">
-            {statusTitle?.value?.toUpperCase() || ""}
-          </span>
-          <span style={{ flexShrink: 0 }} className="mx-2">
-            {handleStatusIcon(statusTitle?.value, "icon")}
-          </span>
-        </CustomCardTitle>
-      </CustomRow>
-    </CustomCard>
-  );
+<>
+  <CustomCard style={{ backgroundColor: statusStyles.backgroundColor }}>
+  <CustomRow
+    className="d-flex align-items-center fw-bold mx-2"
+    style={{
+      minHeight: "50px", // card height
+      color: statusStyles.color,
+      fontSize: "large",
+      textAlign: "left",
+      gap: "10px",
+    }}
+  >
+    <span style={{ whiteSpace: "nowrap" }} className='d-flex justify-content-between align-items-center gap-2'>
+      {statusTitle?.label === "S"
+        ? "ACKNOWLEDGEMENT SKIPPED"
+        : statusTitle?.label === "Y"
+        ? "ACKNOWLEDGEMENT COMPLETED"
+        : statusTitle?.value?.toUpperCase()}
+
+    {isSkipped && openTemplate && (
+      <span style={{ flexShrink: 0 }} onClick={openTemplate} >
+        <IconRotateClockwise stroke={2} />
+      </span>
+    )}
+    </span>
+  </CustomRow>
+</CustomCard>
+</>
+  )
 };
 
 
@@ -174,6 +160,16 @@ const handleStatusCardColor = (status, mode = 'light') => {
     case 'Cloudy':
       backgroundColor = isDark ? '#d1d5db' : '#e5e7eb'; // light gray
       color = "#4b5563";
+      break;
+
+    case "S":
+      backgroundColor = isDark ? '#fef08a' : '#fef9c3'; // pale yellow
+      color = "#facc15";
+      break;
+
+    case "Y":
+      backgroundColor = isDark ? '#2FB344' : '#2FB344'; // minty green
+      color = "#FFFFFF";
       break;
   }
 

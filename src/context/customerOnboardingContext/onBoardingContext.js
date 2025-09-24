@@ -217,6 +217,18 @@ import {
   UPDATE_COCKPIT_REQUEST_BEGIN,
   UPDATE_COCKPIT_REQUEST_SUCCESS,
   UPDATE_COCKPIT_REQUEST_ERROR,
+
+  GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_BEGIN,
+  GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_SUCCESS,
+  GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_ERROR,
+
+  SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_BEGIN,
+  SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_SUCCESS,
+  SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_ERROR,
+
+  SEND_ACKNOWLEDGE_NOTIFY_DRAFT_BEGIN,
+  SEND_ACKNOWLEDGE_NOTIFY_DRAFT_SUCCESS,
+  SEND_ACKNOWLEDGE_NOTIFY_DRAFT_ERROR,
 } from "./onBoardingAction"
 
 import serverHost from "../globalContext/appContext";
@@ -894,6 +906,9 @@ const OnBoardingProvider = ({ children }) => {
           data,
         },
       });
+      if(response?.status === 200 && data?.requestInformation?.acknowledged === "N"){
+          getAcknowledgementTemplate({requestId:id,userId:getUserId(),onClose:()=>{}});
+      }
     } catch (error) {
       if(!error.response){
         dispatch({type: ERR_NETWORK_SHOW})
@@ -1063,6 +1078,7 @@ const OnBoardingProvider = ({ children }) => {
     }
     }
   };
+
 
 
   const getNotificationTemplate = async ({productId,requestId,userId,onClose}) => {
@@ -2534,6 +2550,105 @@ const sendNotifyEmailDraft = async (query,meta,onClose)=>{
   }
 }
 
+  const getAcknowledgementTemplate = async ({requestId,userId,onClose}) => {
+    try {
+      dispatch({ type: GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_BEGIN,payload: {...state,}});
+
+      const response = await axiosInstance.get(
+        onboardingApi.getOnboardingAcknowledgementTemplateAPI(requestId,userId),
+        { crossdomain: true }
+      );
+
+      let data = response.data;
+
+      dispatch({
+        type: GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_SUCCESS,
+        payload: {
+          ...state,
+          data,
+        },
+      });
+
+     
+    } catch (error) {
+   if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      console.error("report product 0:", error);
+
+      const errorMsg = error.response.data;
+
+      dispatch({
+        type: GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      if(error.response.status === 400){
+        errorNotify(errorMsg[0]);
+        if(typeof onClose === "function"){
+          onClose()
+        }
+      }
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  };
+
+const notifyAcknowledgeSkipOnboard = async (body,onClose) => {
+    try {
+      dispatch({
+        type: SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.post(
+        onboardingApi.notifySkipAcknoweldgementAPI(),
+        body
+      );
+      const responseData = response.data;
+        dispatch({
+          type: SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_SUCCESS,
+          payload: {
+            ...state,
+            data: responseData,
+          },
+        });
+      if(response?.status === 200){
+        successNotify("Onboard Acknowledgement Skip Successfully");
+        onClose();
+      }
+      setTimeout(() => {
+        getOnboardingInformationById(body?.requestId);
+        getOnboardingRequestProductId(body?.requestId,body?.environment);
+        handleShowAlert();
+      }, 100);
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      if(error.response.status > 300){
+        errorNotify(errorMsg[0]);
+      }
+      setTimeout(()=>{
+        handleShowAlert();
+      },100)
+    }
+    }
+  };
+
     const handleReduceElement = (array,value) => {
     if(typeof value === Number){
       dispatch({ type: REDUCE_ELEMENT,payload: {...state,arrayData:value,target:array}});
@@ -2541,6 +2656,65 @@ const sendNotifyEmailDraft = async (query,meta,onClose)=>{
       dispatch({ type: CLEAR_VALUES,payload: {...state,arrayData:value,target:array}});
     }
   }
+
+const sendAcknowledgeNotifyEmailDraft = async (query,meta,onClose)=>{
+    try {
+      dispatch({ type: SEND_ACKNOWLEDGE_NOTIFY_DRAFT_BEGIN,payload: {...state,}});
+
+      const response = await axiosInstance.post(
+        onboardingApi.sendAcknowledgeNotifyDraftAPI(),query,
+      );
+      let data = response.data;
+      if(response.status === 200){
+        successNotify("Acknowledge Email sent successfully");
+        handleReduceElement("loadEmailTemplate","")
+        getOnboardingInformationById(meta?.requestId);
+        onClose();
+      }
+      // if(response.status === 201){
+      //   successNotify("Acknowledge Email sent successfully");
+      //   handleReduceElement("loadEmailTemplate","")
+      //   getOnboardingRequestProductId(meta?.requestId,meta?.env)
+      //   onClose();
+      // }
+        dispatch({
+          type: SEND_ACKNOWLEDGE_NOTIFY_DRAFT_SUCCESS,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      console.error("report product 0:", error);
+
+      
+
+      const errorMsg = error.response.data;
+      if(error.response.status === 400){
+        errorNotify(errorMsg[0])
+      }
+
+      dispatch({
+        type: SEND_ACKNOWLEDGE_NOTIFY_DRAFT_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+}
 
 const contextValue = useMemo(()=>({
         ...state,
@@ -2613,6 +2787,9 @@ const contextValue = useMemo(()=>({
         sendNotifyEmailDraft,
         handleValueChange,
 
+        getAcknowledgementTemplate,
+        notifyAcknowledgeSkipOnboard,
+        sendAcknowledgeNotifyEmailDraft,
     }),[
         state,
         handleOnboardingQueryChange,
@@ -2683,6 +2860,10 @@ const contextValue = useMemo(()=>({
 
         sendNotifyEmailDraft,
         handleValueChange,
+
+        getAcknowledgementTemplate,
+        notifyAcknowledgeSkipOnboard,
+        sendAcknowledgeNotifyEmailDraft,
     ]);
 
     

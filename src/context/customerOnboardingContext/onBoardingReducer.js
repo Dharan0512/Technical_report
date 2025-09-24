@@ -158,6 +158,15 @@ import {
   UPDATE_COCKPIT_REQUEST_BEGIN,
   UPDATE_COCKPIT_REQUEST_SUCCESS,
   UPDATE_COCKPIT_REQUEST_ERROR,
+  GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_SUCCESS,
+  GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_BEGIN,
+  GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_ERROR,
+  SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_BEGIN,
+  SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_SUCCESS,
+  SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_ERROR,
+  SEND_ACKNOWLEDGE_NOTIFY_DRAFT_BEGIN,
+  SEND_ACKNOWLEDGE_NOTIFY_DRAFT_SUCCESS,
+  SEND_ACKNOWLEDGE_NOTIFY_DRAFT_ERROR,
 } from "./onBoardingAction";
 
 const onBoardingReducer = (state, action) => {
@@ -1579,7 +1588,7 @@ const onBoardingReducer = (state, action) => {
         requestInformation: {
           ...state.viewOnboardingData?.requestInformation,
           status: data?.onboardingStatus,
-          statusId: data?.onboardingStatusId
+          statusId: data?.onboardingStatusId,
         },
       },
       isSendNotifyLoading: false,
@@ -1684,6 +1693,69 @@ const onBoardingReducer = (state, action) => {
         [key]: [],
       },
       emailNotifyQueryOption: { ...state.emailNotifyQueryOption, [key]: [] },
+    };
+  }
+
+  if (action.type === GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_BEGIN) {
+    return {
+      ...state,
+      isAcknowledgeTemplateLoading: true,
+      loadAcknowledgeEmailTemplate: "",
+    };
+  }
+  if (action.type === GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_SUCCESS) {
+    return {
+      ...state,
+      loadAcknowledgeEmailTemplate: action.payload.data,
+      isAcknowledgeTemplateLoading: false,
+      // isNotificationTemplateProductsLoading: false,
+    };
+  }
+  if (action.type === GET_ONBOARD_ACKNOWELEDGEMENT_TEMPLATE_ERROR) {
+    return {
+      ...state,
+      loadAcknowledgeEmailTemplate: "",
+      isAcknowledgeTemplateLoading: false,
+      // showAlert: true,
+      // setColor: "red",
+    };
+  }
+
+  if (action.type === SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_BEGIN) {
+    return {
+      ...state,
+      isSkipNotifyLoading: true,
+    };
+  }
+  if (action.type === SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_SUCCESS) {
+    return {
+      ...state,
+      isSkipNotifyLoading: false,
+    };
+  }
+  if (action.type === SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_ERROR) {
+    return {
+      ...state,
+      isSkipNotifyLoading: false,
+    };
+  }
+
+  if (action.type === SEND_ACKNOWLEDGE_NOTIFY_DRAFT_BEGIN) {
+    return {
+      ...state,
+      isSendNotifyLoading: true,
+    };
+  }
+  if (action.type === SEND_ACKNOWLEDGE_NOTIFY_DRAFT_SUCCESS) {
+    return {
+      ...state,
+      isSendNotifyLoading: false,
+    };
+  }
+  if (action.type === SEND_ACKNOWLEDGE_NOTIFY_DRAFT_ERROR) {
+    return {
+      ...state,
+      isSendNotifyLoading: false,
     };
   }
 };

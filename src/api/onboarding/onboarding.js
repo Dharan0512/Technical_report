@@ -134,6 +134,15 @@ export const onboardingApi = {
     sendNotifyDraftAPI:()=>{
       return `/api/onboarding/notify/send`
     },
+    getOnboardingAcknowledgementTemplateAPI:(requestId,userId)=>{
+        return `/api/onboarding/acknowledge/notification/${requestId}?userId=${userId}`
+    },
+    notifySkipAcknoweldgementAPI:()=>{
+        return `/api/onboarding/acknowledge/notification/skip`
+    },
+    sendAcknowledgeNotifyDraftAPI:()=>{
+      return `/api/onboarding/acknowledge/notify/send`
+    },
 
 }
 

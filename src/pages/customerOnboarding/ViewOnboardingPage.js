@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Comments from '../../components/Enrichment/Comments';
 import ViewOnboardTitle from '../../components/CustomerOnboarding/ViewOnboardingPage/ViewOnboardTitle';
 import ViewOnboardingInformationCard from '../../components/CustomerOnboarding/ViewOnboardingPage/ViewOnboardingInformationCard';
@@ -14,14 +14,33 @@ import CustomCard from '../../components/Common/BootStrap/Card';
 import { Container } from 'react-bootstrap';
 import CustomRow from '../../components/Common/BootStrap/Row';
 import CustomCol from '../../components/Common/BootStrap/Col';
+import OnboardAcknowledgementEmailDraft from '../../components/Common/Notify/OnboardAcknowledgementEmailDraft';
+import { getUserId } from '../../components/Common/utils/localStorage';
+import CustomStatusCard from '../../components/Projects/InformationCard/CustomStatusCard';
 
 const ViewOnboardingPage = ({ids}) => {
 
 
   const {id} = useParams()
-  const {alertMsg,getOnboardingInformationById,viewOnboardingData,getAPCodeDetails,getOnboardingRequestProductId,isProductBlockLoading} = useBoardingContext();
+  const navigate = useNavigate();
+  const {alertMsg,getOnboardingInformationById,viewOnboardingData,getAPCodeDetails,getOnboardingRequestProductId,isProductBlockLoading,getAcknowledgementTemplate} = useBoardingContext();
+  const [openAcknowledgeEmailDraft,setOpenAcknowledgeEmailDraft] = React.useState(false);
 
   const {requestInformation,dates} = viewOnboardingData || {};
+  const {acknowledged} = requestInformation || {};
+
+  const handleTemplateOpen = ()=>{
+    setOpenAcknowledgeEmailDraft(true);
+    getAcknowledgementTemplate({requestId:id,userId:getUserId()});
+  }
+
+  const handleTemplateClose = ()=>{
+    setOpenAcknowledgeEmailDraft(false);
+  }
+
+  const handlePrevPage = ()=>{
+    navigate(-1)
+  }
   useEffect(()=>{
     getOnboardingInformationById(id);
     // if(!applicativeCodeDetailsPRD?.apCode){
@@ -40,7 +59,16 @@ const ViewOnboardingPage = ({ids}) => {
 
   return (
     <>
-{/* <Container fluid className='dashboard-container'> */}
+  {
+    (acknowledged === "N" || openAcknowledgeEmailDraft) && 
+  <OnboardAcknowledgementEmailDraft 
+  id={id} 
+  meta={{requestId:id,userId:getUserId()}} 
+  handlePrevPage={handlePrevPage} 
+  onClose={handleTemplateClose}
+  isCanSkip={openAcknowledgeEmailDraft ? false : true} //To control show skip button
+  />
+  }
     <div className='d-flex'>
       <div className="col-12">
         <ViewOnboardTitle 
@@ -53,10 +81,13 @@ const ViewOnboardingPage = ({ids}) => {
     <div>
       <div className='customer-onboarding-grid-container'>
          <div className='cust-onboard-grid-1' style={{display: 'inline-grid'}}>
-     {/* <CustomRow> */}
-      {/* <CustomCol xl={3} lg={4}  md={12}> */}
+
         <div className='cust-onboard-grid-inline'>
           <ViewOnboardingInformationCard title={"ONBOARDING INFORMATION"} loaderCount={8} loaderCountHeight={20}/>
+          {
+            (requestInformation?.acknowledged === "Y" || requestInformation?.acknowledged === "S")&&
+          <CustomStatusCard statusTitle={{label:requestInformation?.acknowledged,value:requestInformation?.acknowledged}} isSkipped={true} openTemplate={requestInformation?.acknowledged === "S" && handleTemplateOpen}/>
+          }
           <ViewOnboardThirdPartyDetails title={"PARTNER DETAILS"}/>
         </div>
           <ViewOnboardContacts title={"CONTACTS"}/>
@@ -64,18 +95,13 @@ const ViewOnboardingPage = ({ids}) => {
          </div>
 
       <div className="cust-onboard-grid-2">
-      {/* </CustomCol> */}
-      {/* <CustomCol xl={9} lg={8} md={12} className={"gap-1 flex-wrap"} > */}
           <CustomCard>
             <ProjectTimeline dates={dates} isOnboardingModule={true}/>
           </CustomCard>
           <ViewCustomerAPCode />
-      {/* </CustomCol> */}
       </div>
-      {/* </CustomRow> */}
       </div>
     </div>
-{/* </Container> */}
     </>
   )
 }

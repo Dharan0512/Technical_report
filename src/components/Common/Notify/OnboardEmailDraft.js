@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Button, Card, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
+import { Button, Card, Col, Modal, Row, Spinner } from "react-bootstrap";
 import CustomModalTitle from "../Modal/CustomModalTitle";
 import CustomModalBody from "../Modal/CustomModalBody";
-import { EmailWrapper, FileUploadWrapper } from "./Wrapper";
+import { EmailWrapper } from "./Wrapper";
 import {
   IconDownload,
   IconPaperclip,
@@ -18,11 +18,8 @@ import { errorNotify } from "../../../helpers/notifyMessage";
 import FileUploader from "./FileUploader";
 import handleFileExtensionIcon from "../utils/handleFileExtensionIcon";
 import { useBoardingContext } from "../../../context/customerOnboardingContext/onBoardingContext";
-import axios from "axios";
-import { saveAs } from "file-saver";
 import { getArrayToString } from "../utils";
 import SkipNotificationModal from "./SkipNotificationModal";
-import AttachmentFeature from "../../Projects/InformationCard/AttachementFeature";
 import { useAttachmentFeature } from "../../../CustomHooks/Attachment/useAttachmentFeature";
 const OnboardEmailDraft = ({
   onClose,
@@ -37,16 +34,11 @@ const OnboardEmailDraft = ({
   productName,
 }) => {
   const {
-    isAttachmentProgressLoading,
     attachmentedFileCollectionData,
-    uploadOnboardNotifyAttachment,
-    progress,
     handleReduceElement,
     emailNotifyQuery,
     viewOnboardingData,
     isSendNotifyLoading,
-    showAlert,
-    setColor,
     notifySkipOnboardProducts,
     isSkipNotifyLoading,
     sendNotifyEmailDraft,
@@ -54,16 +46,8 @@ const OnboardEmailDraft = ({
     emailNotifyQueryOption,
   } = useBoardingContext();
 
-  const { requestInformation, partnerInformation, contacts, ecommerceRo } =
+  const { partnerInformation, contacts, ecommerceRo } =
     viewOnboardingData || {};
-
-//     const {
-//   attachments, uploadedFiles, dragActive, error, uploading, uploadProgress,
-//   fileInputRef, handleDrag, handleDrop, handleChanges, openFileDialog,
-//   removeFile, removeUploadedFile, handleFileDownload, handleFiles,
-//   formatFileSize, formatFileName,
-//   isProjectAttachmentDeleteLoading, isProjectAttachmentDownloading
-// } = useAttachmentFeature({ loader:false, attachedFiles:attachmentedFileCollectionData, apiURL });
 
  const attachmentFeature = useAttachmentFeature({
     loader: false,
@@ -367,7 +351,12 @@ const OnboardEmailDraft = ({
             handleSkipNotifyAPI();
           }}
           isLoading={isSkipNotifyLoading}
-        />
+          description={`Do you confirm to skip notification for the <br />
+          <span style="display:block; text-align:center; font-weight:bold;">
+          <b>${productName} product?</b>
+          </span>`}
+/>
+
       )}
       {handleAttachmentModal && (
         <Modal

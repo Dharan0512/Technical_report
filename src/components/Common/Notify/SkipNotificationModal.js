@@ -14,6 +14,7 @@ const SkipNotificationModal = ({
   title = "Confirm Notification Skip",
   confirmButtonText = "Confirm",
   confirmButtonVariant = "danger",
+  description = "Do you confirm to skip notification for the"
 }) => {
   return (
     <CustomModal
@@ -26,20 +27,12 @@ const SkipNotificationModal = ({
     >
       <CustomModalTitle title={title} redirectFun={onHide} />
       <CustomModalBody>
-        <div className="d-flex justify-content-center align-items-center mt-2">
-          <span>
-            {`Do you confirm to skip notification for the`}
-            <br />
+        <div className="d-flex justify-content-center align-items-center">
             <span
-              style={{
-                display: "block",
-                textAlign: "center",
-                fontWeight: "bold",
-              }}
-            >
-              {`${productName} product?`}
-            </span>
-          </span>
+              dangerouslySetInnerHTML={{
+              __html: description
+            }}
+          />
         </div>
         <div
           className="d-flex justify-content-center mt-5"

@@ -1,6 +1,7 @@
 import React from 'react'
 import { IconCircleXFilled } from '@tabler/icons-react'
-const CustomModalTitle = ({title,redirectFun,env}) => {
+// isCloseBtnEnable = defualt true, in acknowledgement email draft we don't want to show close button
+const CustomModalTitle = ({title,redirectFun,env,isCloseBtn}) => {
   return (
 <>
 <div className="d-flex mt-4 justify-content-between align-items-start mb-4">
@@ -19,7 +20,7 @@ const CustomModalTitle = ({title,redirectFun,env}) => {
     )}
   </div>
 
-  {/* Close button on the far right */}
+  {isCloseBtn !== false &&
   <div className="model-title-close-btn">
     <IconCircleXFilled
       onClick={() => redirectFun()}
@@ -27,6 +28,7 @@ const CustomModalTitle = ({title,redirectFun,env}) => {
       id="close-btn"
     />
   </div>
+  }
 </div>
 </>
   )
