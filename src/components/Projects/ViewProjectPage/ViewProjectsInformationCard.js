@@ -148,7 +148,7 @@ const ViewProjectsInformationCard = ({
     const mergedFields = [...defaultFieldMappings];
 
     customFields.forEach((customField) => {
-      const existingIndex = mergedFields.findIndex(
+      const existingIndex = mergedFields?.findIndex(
         (field) => field.key === customField.key
       );
 

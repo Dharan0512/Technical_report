@@ -812,10 +812,10 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
       // console.log("name", name, "newValue", newValue, "type", type);
       switch (name) {
         case "partnerId":
-          // console.log("is anything there", newValue, type);
           setPartnerModal(true);
           setPartnerNameValue(newValue);
-          setFormData({ ...formData, partnerId: newValue.partnerId });
+          // added partner code and customer Name here
+          setFormData({ ...formData, partnerId: newValue.partnerId, customerName: newValue?.value });
           if (newValue.partnerCode) {
             getPartnerDetailsFromCockpit(
               {

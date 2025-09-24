@@ -20,6 +20,7 @@ const ViewOnboardThirdPartyDetails = ({title}) => {
         <DescriptonList>
           {/* <Description dt={"Partner"} link={partnerInformation?.partner} url={`http://${currentDomain}/projects/partners/show/${partnerInformation?.partnerId}`}/> */}
           <Description dt={"Partner"} link={partnerInformation?.partner} url={`#`}/>
+          <Description dt={"BP Code"} dd={partnerInformation?.partnerCode}/>
           <Description dt={"UO Code"} dd={partnerInformation?.uoCode || "-"} />
           <Description dt={"Category"} dd={partnerInformation?.category} />
           <Description dt={"Segment"} dd={partnerInformation?.segment} />

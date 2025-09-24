@@ -1730,6 +1730,8 @@ const onBoardingReducer = (state, action) => {
   if (action.type === SKIP_ACKNOWLEDGE_NOTIFY_ONBOARD_SUCCESS) {
     return {
       ...state,
+      emailNotifyQuery: {},
+      emailNotifyQueryOption: { To: [], Cc: [], Bcc: [] },
       isSkipNotifyLoading: false,
     };
   }
@@ -1750,6 +1752,8 @@ const onBoardingReducer = (state, action) => {
     return {
       ...state,
       isSendNotifyLoading: false,
+      emailNotifyQuery: {},
+      emailNotifyQueryOption: { To: [], Cc: [], Bcc: [] },
     };
   }
   if (action.type === SEND_ACKNOWLEDGE_NOTIFY_DRAFT_ERROR) {

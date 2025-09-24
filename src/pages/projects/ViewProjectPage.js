@@ -68,6 +68,7 @@ const defaultFieldMappings = [
 const defaultPartnerFieldMappings = [
   { key: "partner", label: "Partner", type: "text" },
   { key: "partnerId", label: "Partner Id", type: "text" },
+  { key: "partnerCode", label: "Partner Code", type: "text" },
   { key: "uoCode", label: "UO Code", type: "text" },
   { key: "category", label: "Category", type: "text" },
   { key: "segment", label: "Segment", type: "text" },

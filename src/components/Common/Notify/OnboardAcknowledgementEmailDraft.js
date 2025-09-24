@@ -52,7 +52,7 @@ const OnboardAcknowledgementEmailDraft = ({
     notifyAcknowledgeSkipOnboard,
   } = useBoardingContext();
 
-  const { requestInformation, partnerInformation, contacts, ecommerceRo } =
+  const { partnerInformation, contacts, ecommerceRo } =
     viewOnboardingData || {};
 
 //     const {
@@ -305,6 +305,7 @@ const OnboardAcknowledgementEmailDraft = ({
   }, [attachmentedFileCollectionData, emailNotifyQuery]);
 // console.log("attachmentFeature?.uploadedFiles",attachmentFeature);
   useEffect(() => {
+      console.log("contacts",contacts,emailNotifyQuery,Object.keys(emailNotifyQuery).length === 0);
     if (Object.keys(emailNotifyQuery).length === 0) {
       const getTechnicalEmailId = parseContacts(contacts)
         .filter((contact) => contact.contactType === "Technical")
@@ -334,7 +335,7 @@ const OnboardAcknowledgementEmailDraft = ({
         { action: "select-option", name: "Cc" }
       );
     }
-  }, []);
+  }, [contacts]);
 
 
 
@@ -352,7 +353,7 @@ const OnboardAcknowledgementEmailDraft = ({
           title="Confirm Skip"
           description={`Do you confirm to skip acknowledgement notification for <br/>
         <span style="display:block; text-align:center; font-weight:bold;">
-        <b>${partnerInformation?.partner} partner ?</b>
+        <b>${partnerInformation?.partner} ?</b>
         </span>`
         }
         />
