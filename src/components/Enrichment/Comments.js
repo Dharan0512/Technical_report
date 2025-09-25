@@ -325,8 +325,10 @@ const Comments = ({
                             color={updateColor}
                             avatar={updatedAvator}
                             name={item.createdBy}
-                            dates={item.effectiveDate}
+                            dates={item.effectivateDate}
                             desc={item.comment}
+                            isOnboardingComponent={false}
+                            isProjectComponent={false}
                             type={item.type}
                           />
                         );
