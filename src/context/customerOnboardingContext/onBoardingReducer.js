@@ -1684,7 +1684,6 @@ const onBoardingReducer = (state, action) => {
 
   if (action.type === HANDLE_VALUE_CHANGE_CLEAR) {
     const key = Object.keys(action.payload)[0];
-    const removedValue = action.payload[key];
 
     return {
       ...state,

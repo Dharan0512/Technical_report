@@ -23,7 +23,7 @@ const ViewOnboardingPage = ({ids}) => {
 
   const {id} = useParams()
   const navigate = useNavigate();
-  const {alertMsg,getOnboardingInformationById,viewOnboardingData,getAPCodeDetails,getOnboardingRequestProductId,isProductBlockLoading,getAcknowledgementTemplate} = useBoardingContext();
+  const {alertMsg,getOnboardingInformationById,viewOnboardingData,getAPCodeDetails,getOnboardingRequestProductId,isProductBlockLoading,getAcknowledgementTemplate,handleValueChange} = useBoardingContext();
   const [openAcknowledgeEmailDraft,setOpenAcknowledgeEmailDraft] = React.useState(false);
 
   const {requestInformation,dates} = viewOnboardingData || {};
@@ -46,6 +46,10 @@ const ViewOnboardingPage = ({ids}) => {
     // if(!applicativeCodeDetailsPRD?.apCode){
       getAPCodeDetails(id,"PRD");
       getAPCodeDetails(id,"UAT");
+      // clear acknowledge to,bcc,cc on open in acknowledgement email draft
+      handleValueChange([], { action: "clear", name: "To" });
+      handleValueChange([], { action: "clear", name: "Bcc" });
+      handleValueChange([], { action: "clear", name: "Cc" });
       // getOnboardingRequestProductId(id, "PRD");
   },[])
 
