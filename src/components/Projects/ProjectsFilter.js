@@ -15,6 +15,8 @@ import { useRoadmapContext } from "../../context/roadmapContext/roadmapContext";
 import { useProjectContext } from "../../context/projectContext/projectContext";
 import PartnerInputFilter from "../Partners/PartnerInputFilter";
 import { useAuthValidator } from "../../utils/validators";
+import CustomInputAsyncSelect from "../Common/Filters/CustomInputAsyncSelect";
+import _ from "lodash";
 
 const ProjectsFilter = () => {
   // const defaultOption = { value: "", label: "-" };
@@ -63,7 +65,7 @@ const ProjectsFilter = () => {
   const [selectedOption, setSelectedOption] = useState(null);
   const [inputValue, setInputValue] = useState("");
   const [suggestions, setSuggestions] = useState([]);
-  const {projectListFilterOption,teamListOptions,projectProductsFilterList,projectStatusFilterList,projectFilterMilestone,projectFilterTags,leadListOption,handleFilterQuery,projectListSearchFilterOption} = useProjectContext()
+  const {projectListFilterOption,teamListOptions,projectProductsFilterList,projectStatusFilterList,projectFilterMilestone,projectFilterTags,leadListOption,handleFilterQuery,projectListSearchFilterOption,UOCODEListOption, uoCodeListOption } = useProjectContext()
   const {ProjectSearchFilter,projectFilterPartner,isProjectFilterLoading} = useEnrichmentContext()
   // console.log("filters match", createFormTeamList);
   const ProjectTeams = [
@@ -138,14 +140,6 @@ const ProjectsFilter = () => {
           // it will throw error if it not included the label
         if(newValue.label === "Last 6 months" || newValue.label === "Last 1 year" || newValue.label === "Current year" ){
           
-          // handleChangeFilter({
-          //   value: type.action === "clear" ? "": newValue.value,
-          //   type: "fromDate"
-          // })
-          // handleChangeFilter({
-          //   value: type.action === "clear" ? "": newValue.label === "Current year" ?  lastDayOfCurrentYear:todayDate,
-          //   type: "toDate"
-          // })
           handleFilterQuery({
             value: type.action === "clear" ? "": newValue.value,
             type: "fromDate"
@@ -157,14 +151,6 @@ const ProjectsFilter = () => {
         } 
 
         if(newValue.label === "Next 6 months" || newValue.label === "Next 12 months" || newValue.label === "Next 1 year"){
-          // handleChangeFilter({
-          //   value: type.action === "clear" ? "": newValue.label==="Next 1 year"? newValue.value :todayDate,
-          //   type: "fromDate"
-          // })
-          // handleChangeFilter({
-          //   value: type.action === "clear" ? "": newValue.label === "Next 1 year" ?  lastDayofNextYear:newValue.value,
-          //   type: "toDate"
-          // })
           handleFilterQuery({
             value: type.action === "clear" ? "": newValue.label==="Next 1 year"? newValue.value :todayDate,
             type: "fromDate"
@@ -308,10 +294,10 @@ const ProjectsFilter = () => {
       })
       handleFilterQuery({value: type.action === "clear"?"":multiFilter.trim().replace(/,$/, ''), type: type.name})
     }else if(type.name==="uoCode"){
-      if(newValue.length > 9 && newValue.length < 11){
-        handleFilterQuery({value: type.action === "clear"?"":newValue, type: type.name})
+      if(newValue?.value?.length === 10){
+        handleFilterQuery({value: type.action === "clear"?"":newValue?.value, type: type.name})
       }else{
-              handleFilterQuery({
+        handleFilterQuery({
         value:
           type.action === "clear"
             ? ""
@@ -326,19 +312,6 @@ const ProjectsFilter = () => {
       });
       }
     } else {
-      // handleChangeFilter({
-      //   value:
-      //     type.action === "clear"
-      //       ? ""
-      //       : type.name === "status" || type.name === "sort"
-      //       ? newValue.value
-      //       : typeof newValue.value === "number"
-      //       ? type.name === "team" || type.name === "plaform"
-      //         ? newValue.value
-      //         : newValue.label
-      //       : newValue.label,
-      //   type: type.name,
-      // });
       handleFilterQuery({
         value:
           type.action === "clear"
@@ -485,6 +458,7 @@ const ProjectsFilter = () => {
     handleFilterQuery({ value: "D", type: "sortBy" });
     handleFilterQuery({ value: "desc", type: "sort" });
     projectListSearchFilterOption({inputValue:"",filterKey:"lead"})
+    projectListSearchFilterOption({inputValue:"",filterKey:"uoCode"})
   }, []);
 
   useEffect(() => {
@@ -675,14 +649,13 @@ const ProjectsFilter = () => {
       </Row>
       <Row>
         <Col>
-          <PartnerInputFilter
-            placeholder={"Search.."} 
-            name={"uoCode"}
-            minLength={10}
-            selectedOption={uoCodeSelectOption}
-            isSearchable={true}
-            handleFilterChange={handleChange}
-            isDropdownIndicator={false}
+            <Select
+            onChange={(newValue, type) => handleChange(newValue, type)}
+            options={UOCODEListOption || uoCodeListOption || []}
+            placeholder={"Select"}
+            name="uoCode"
+            styles={customStyles}
+            isClearable
           />
         </Col>
         <Col>
