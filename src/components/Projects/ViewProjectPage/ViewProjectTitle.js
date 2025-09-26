@@ -188,40 +188,6 @@ const ViewProjectTitle = ({
     setDuplicateForm(false);
   };
 
-  const handleTitle = (title) => {
-    if (title?.length > 15) {
-      return (
-        <TooltipWrapper>
-          {title?.substring(0, 15) + "..."}
-          <Tooltip>{title} /</Tooltip>
-        </TooltipWrapper>
-      );
-    } else {
-      return title;
-    }
-  };
-
-  const handleProduct = (product) => {
-    if (product?.length > 15) {
-      const getInitials = (str) => {
-        return str
-          .split(" - ")
-          .map((word) => word.charAt(0))
-          .join("")
-          .toUpperCase();
-      };
-      return (
-        <TooltipWrapper>
-          {getInitials(product)}
-          <Tooltip>{product}</Tooltip>
-        </TooltipWrapper>
-      );
-      // return product?.substring(0, 15) + "...";
-    } else {
-      return product;
-    }
-  };
-
 
   const getFlagCode = (value) => {
     if (!value) return null;
@@ -258,9 +224,6 @@ const ViewProjectTitle = ({
 
   const [isTitleExpanded, setIsTitleExpanded] = useState(false);
 
-const toggleTitleExpand = () => {
-  setIsTitleExpanded((prev) => !prev);
-};
   const titleRef = useRef(null);
   const [isHasMoreWidth, setIsHasMoreWidth] = useState(false);
 
@@ -387,7 +350,7 @@ const toggleTitleExpand = () => {
                       { reqId: projectId,weather:"sunny" }
                     )
                   }
-                  isDisabled={!hasProjectFullAccess}
+                  isDisabled={!isEDIProject || !hasProjectFullAccess}
                 />
               ) : requestInformation?.status?.value === "Cancelled" ||
                 requestInformation?.status?.value === "Completed" || hasEDIGoLive || hasEDIGoLiveCompleted || !isEDIProject ? (
