@@ -271,46 +271,12 @@ const OnboardAcknowledgementEmailDraft = ({
     notifyAcknowledgeSkipOnboard({...meta,mappedId:meta?.requestId},()=>{onClose()});
   };
 
-
   useEffect(() => {
-    // if (attachmentedFileCollectionData) {
-    //   setSelectedFile(null);
-    //   setHandleAttachmentModal(false);
-    //   const filePathString = attachmentedFileCollectionData
-    //     .map((obj) => obj.filepath)
-    //     .join(",");
-    //   setSendNotificationQuery((prevState) => ({
-    //     ...prevState,
-    //     attachments: filePathString,
-    //   }));
-    // }
     if (emailNotifyQuery) {
-      setSendNotificationQuery((prevState) => ({
-        ...prevState,
-        emailTo: getArrayToString(emailNotifyQuery?.To),
-        emailCc: getArrayToString(emailNotifyQuery?.Cc),
-        emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
-      }));
-    }
-
-    // if (!isTemplateLoading && showAlert) {
-    //   if (setColor === "red") {
-    //     // onClose();
-    //   }
-    // }
-    // if(isTemplateLoading === false && showAlert){
-    //   // close modal using
-    //   onClose();
-    // }
-  }, [attachmentedFileCollectionData, emailNotifyQuery]);
-// console.log("attachmentFeature?.uploadedFiles",attachmentFeature);
-  useEffect(() => {
-      console.log("contacts",contacts,emailNotifyQuery,Object.keys(emailNotifyQuery).length === 0);
-    if (Object.keys(emailNotifyQuery).length === 0) {
       const getTechnicalEmailId = parseContacts(contacts)
         .filter((contact) => contact.contactType === "Technical")
         ?.map((id) => id?.contactEmail);
-      if (!emailNotifyQuery?.To && getTechnicalEmailId?.length > 0) {
+      if (getTechnicalEmailId?.length > 0) {
         getTechnicalEmailId?.forEach((email) => {
           handleValueChange(
             { label: email, value: email },
@@ -337,6 +303,16 @@ const OnboardAcknowledgementEmailDraft = ({
     }
   }, [contacts]);
 
+useEffect(() => {
+    if (emailNotifyQuery) {
+      setSendNotificationQuery((prevState) => ({
+        ...prevState,
+        emailTo: getArrayToString(emailNotifyQuery?.To),
+        emailCc: getArrayToString(emailNotifyQuery?.Cc),
+        emailBcc: getArrayToString(emailNotifyQuery?.Bcc),
+      }));
+    }
+  }, [attachmentedFileCollectionData, emailNotifyQuery]);
 
 
   return (

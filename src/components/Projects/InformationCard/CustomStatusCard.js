@@ -163,8 +163,8 @@ const handleStatusCardColor = (status, mode = 'light') => {
       break;
 
     case "S":
-      backgroundColor = isDark ? '#fef08a' : '#fef9c3'; // pale yellow
-      color = "#facc15";
+      backgroundColor = isDark ? '#667382' : '#667382'; // pale yellow
+      color = "#FFFFFF";
       break;
 
     case "Y":

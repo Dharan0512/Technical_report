@@ -343,7 +343,6 @@ export const initialState = {
     isSendNotifyLoading: false,
     emailNotifyQuery:{},
     emailNotifyQueryOption:{To:[],Cc:[],Bcc:[]},
-     
 };
 
 const axiosInstance = serverHost;
