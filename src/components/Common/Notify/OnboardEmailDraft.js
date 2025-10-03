@@ -280,11 +280,11 @@ const OnboardEmailDraft = ({
   }, [attachmentedFileCollectionData, emailNotifyQuery]);
 // console.log("attachmentFeature?.uploadedFiles",attachmentFeature);
   useEffect(() => {
-    if (Object.keys(emailNotifyQuery).length === 0) {
+    if (emailNotifyQuery) {
       const getTechnicalEmailId = parseContacts(contacts)
         .filter((contact) => contact.contactType === "Technical")
         ?.map((id) => id?.contactEmail);
-      if (!emailNotifyQuery?.To && getTechnicalEmailId?.length > 0) {
+      if (getTechnicalEmailId?.length > 0) {
         getTechnicalEmailId?.forEach((email) => {
           handleValueChange(
             { label: email, value: email },
@@ -309,7 +309,7 @@ const OnboardEmailDraft = ({
         { action: "select-option", name: "Cc" }
       );
     }
-  }, []);
+  }, [contacts]);
 
   const handleSkipNotifyAPI = () => {
     // console.log("skip notify api called",{...meta,productId:productId});
