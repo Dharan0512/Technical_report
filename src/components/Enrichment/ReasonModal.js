@@ -458,7 +458,7 @@ useEffect(()=>{
                   {!limitReached && (
                     <div className="mt-1">
                   <i>
-                    {`Enter the reason for ${reason === "cancell"?"cancel":reason} ${type ==="Blocked" || type ==="CancelRequest" ? 'request' : 'product'}, should contain 10 character`}
+                    {`Enter the reason for ${reason === "cancell"?"cancel":reason} ${type ==="Blocked" || type ==="CancelRequest" ? 'request' : type === "Delete" ? "partner" : 'product'}, should contain 10 character`}
                   </i>
                 </div>
               )}

@@ -516,16 +516,34 @@ const projectReducer = (state, action) => {
     };
   }
 
+  // if (action.type === GET_PROJECTLIST_SEARCH_OPTION_SUCCESS) {
+  //   console.log("action.payload.data", action.payload.data?.length);
+  //   return {
+  //     ...state,
+  //     [`${action.payload.filterKey}ListOption`]:
+  //       action.payload.data?.map((e) => ({ value: e.id, label: e.value })) ||
+  //       [],
+  //     [`${action.payload.filterKey}Loading`]: false,
+  //     // isProjectFilterLoading:false,
+  //   };
+  // }
+
   if (action.type === GET_PROJECTLIST_SEARCH_OPTION_SUCCESS) {
-    return {
-      ...state,
-      [`${action.payload.filterKey}ListOption`]:
-        action.payload.data?.map((e) => ({ value: e.id, label: e.value })) ||
-        [],
-      [`${action.payload.filterKey}Loading`]: false,
-      // isProjectFilterLoading:false,
-    };
-  }
+  const rawData = action.payload.data || [];
+  const maxOptions = 1000; // limit to first 1000 options for performance
+  const slicedData = rawData.length > maxOptions ? rawData.slice(0, maxOptions) : rawData;
+
+  // console.log("action.payload.data length:", rawData.length);
+
+  return {
+    ...state,
+    [`${action.payload.filterKey}ListOption`]: slicedData.map((e) => ({
+      value: e.id,
+      label: e.value,
+    })),
+    [`${action.payload.filterKey}Loading`]: false,
+  };
+}
 
   if (action.type === GET_PROJECTLIST_SEARCH_OPTION_ERROR) {
     return {

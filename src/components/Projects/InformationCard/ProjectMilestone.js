@@ -332,7 +332,7 @@ export default function ProjectMilestone({
                     {/* Date Section */}
                     <div
                       style={{ minWidth: "160px" }}
-                      className="d-flex align-items-center justify-content-end"
+                      className="d-flex align-items-center justify-content-start"
                     >
                       {(milestone.completed !== "Y" &&
                         milestone.isSkipped !== "N") ||
@@ -400,12 +400,12 @@ export default function ProjectMilestone({
                         //   Skipped
                         // </span>
                         <span
-  className="px-2 py-1 bg-secondary text-white fw-medium"
-  style={{ borderRadius: "4px", fontSize: "0.85rem" }}
->
-  <IconPlayerSkipForward size={12} className="me-1" />
-  Skipped
-</span>
+                          className="px-2 py-1 bg-secondary text-white fw-medium"
+                          style={{ borderRadius: "4px", fontSize: "0.85rem" }}
+                        >
+                          <IconPlayerSkipForward size={12} className="me-1" />
+                          Skipped
+                        </span>
                       ) : milestone.inprogress === "Y" ? (
                         <div
                           className="d-inline-flex align-items-center px-2 py-1 bg-warning text-white border border-warning-subtle"

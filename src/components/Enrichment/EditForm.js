@@ -5,6 +5,9 @@ import ModalHeader from '../Common/Modal/ModalHeader';
 import { useEnrichmentContext } from '../../context/enrichmentContext/enrichmentContext';
 import { formatDate, formatDateForNewEnrichmentLOA, formatISOdate } from '../../utils/formatedDates';
 import { getUserId } from '../Common/utils/localStorage';
+import CustomModal from '../Common/Modal/CustomModal';
+import CustomModalTitle from '../Common/Modal/CustomModalTitle';
+import CustomModalBody from '../Common/Modal/CustomModalBody';
 // Usage
 const EditForm = ({onClose}) => {
     const {getEnrichmentIdData,showAlert,setColor,loaScopeFilterOption,enrichmentFilterListOption,isLoading,updateEnrichmentRequest} = useEnrichmentContext()
@@ -102,14 +105,16 @@ useEffect(()=>{
 },[isLoading])
   return (
     <>
-    <Modal show onHide={onClose} centered backdrop="static" size='lg'>
-        <ModalHeader title={"Edit Form"} onClose={onClose}/>
-        <Modal.Body>
+    {/* <Modal show onHide={onClose} centered backdrop="static" size='lg'> */}
+     <CustomModal show onHide={onClose} centered backdrop="static" size="lg">
+      <CustomModalTitle title="Edit Form" redirectFun={onClose}></CustomModalTitle>
+        <CustomModalBody>
             {loaScopeOptionList && (
                 <DynamicEditForm fields={fields} formData={formData} handleObjChange={handleObjChange} handleSubmit={handleSubmit}/>
             )}
-        </Modal.Body>
-    </Modal>
+        </CustomModalBody>
+    {/* </Modal> */}
+      </CustomModal> 
     </>
   )
 }

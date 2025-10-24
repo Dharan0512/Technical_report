@@ -561,8 +561,7 @@ const columnFiltersConfig = useMemo(()=>[
   { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, inputSearch: false, type: "date",handleUI:  (e)=>e,value:null },
   {key: "view",filterKey:"view",label:"view",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  ()=>  <HandleViewIcon/>,value:null},
 ],[isProjectFilterLoading,PROJECTIDListOption,leadFilterOptions,crmIdListOption,typeFilterOptions,priorityOptions,productOptions,channelOptions,channelTypeOptions,messageTypeOptions,ProjectPlatformSuggestions,ProjectPartnerSuggestions,segmentOptions,regionOptions,cateogryOptions,statusOptions,milestoneOptions,projectTagsOptions,carriersOptions,projectTeamOptions,weatherOptions,titleListOption,UOCODEListOption,uoCodeListOption,UOCODELoading,uoCodeLoading,partnerTypeListOption,partnerTypeLoading,partnerCodeListOption,partnerCodeLoading,trackListOption]);
-
-
+// console.log(PROJECTIDListOption,"PROJECTIDListOption",columnFiltersConfig[0]?.options);
 
   const handleSearchableInput = (inputValue, filterKey) => {
     if(inputValue?.length === 1 && filterKey === "projectLead"){
@@ -590,6 +589,7 @@ const columnFiltersConfig = useMemo(()=>[
 };
 
 const handleOnChange = (value, action, filterKey) => {
+  console.log("outer layer handleChange",value,action,filterKey);
   if(filterKey !== undefined){
 
   let updatedFilters = JSON.parse(localStorage.getItem("projectFilters")) || [];
@@ -1059,6 +1059,7 @@ const getTeamSelectedOptions =
   // },[trackListOption,uoCodeListOption])
 
 useEffect(()=>{
+  projectListSearchFilterOption({inputValue:"",filterKey:"PROJECTID"})
   projectListSearchFilterOption({inputValue:"",filterKey:"lead"})
   projectListSearchFilterOption({inputValue:"",filterKey:"title"})
   projectListSearchFilterOption({inputValue:"",filterKey:"track"})
@@ -1072,8 +1073,8 @@ useEffect(()=>{
   projectListSearchFilterOption({inputValue:"",filterKey:"partnerId"})
   projectListSearchFilterOption({inputValue:"",filterKey:"platformId"})
 
-    displayAllProjectListDetails({...projectListColumnQuery})
-    loadFiltersFromLocalStorage()
+  displayAllProjectListDetails({...projectListColumnQuery})
+  loadFiltersFromLocalStorage()
 },[])
 
 useEffect(()=>{
@@ -1323,12 +1324,13 @@ useEffect(() => {
           />
         ):
         filter.inputSearch ? (
-          <CustomInputAsyncSelect filterList={filter.options || []} handleSearchInput={handleSearchableInput} meta={filter}
+          <CustomInputAsyncSelect filterList={filter?.options || []} handleSearchInput={handleSearchableInput} meta={filter}
           handleOnChange={handleOnChange}
           defaultValue={filter?.defaultValue}
+          enableTextFilter={filter?.key === "id" ? true : false}
           />
         ):(
-        <CustomAsyncSelect filterList={filter.options} handleOnChange={handleOnChange} meta={filter} />
+        <CustomAsyncSelect filterList={filter?.options} handleOnChange={handleOnChange} meta={filter} />
       )}
       </th>
     ))}

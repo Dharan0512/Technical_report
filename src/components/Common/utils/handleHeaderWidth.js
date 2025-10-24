@@ -446,5 +446,33 @@ export function handleHeaderWidth(data, tableType) {
           return { minWidth: "40px", maxWidth: "60px",width:"60px" };
       }
     }
+    case "Onboarding Product Setup List Page": {
+      switch (data) {
+        case "id":
+          return { minWidth: "50px", width: "40px", maxWidth: "60px" };
+        case "api Id":
+          return { minWidth: "150px", width: "120px", maxWidth: "200px" };
+        case "name":
+          return { minWidth: "150px", width: "100px", maxWidth: "200px" };
+        case "product Id":
+          return { minWidth: "50px", width: "60px", maxWidth: "80px" };
+        case "setup":
+          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
+        case "scope":
+          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
+        case "project":
+          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
+        case "uat":
+          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
+        case "project Lead":
+          return { minWidth: "100px", width: "80px", maxWidth: "120px" };
+        case "version":
+          return { minWidth: "50px", width: "50px", maxWidth: "60px" }
+        case "package":
+          return { minWidth: "100px", width: "60px", maxWidth: "100px" };
+        case " ":
+          return { minWidth: "30px", width: "50px",maxWidth: "50px" }
+      }
+    }
   }
 }

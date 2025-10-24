@@ -783,7 +783,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
                 onClick={() => handleNotifyButton(env, {})}
                 className="d-flex align-items-center justify-content-center gap-1"
               >
-                {isAllProductsCompleted ? (
+                {isAllProductsCompleted && requestInformation?.status === "Completed"  ? (
                   <>
                     <span>
                       <IconChecks size={17} />

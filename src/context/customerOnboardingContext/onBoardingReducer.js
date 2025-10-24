@@ -167,6 +167,23 @@ import {
   SEND_ACKNOWLEDGE_NOTIFY_DRAFT_BEGIN,
   SEND_ACKNOWLEDGE_NOTIFY_DRAFT_SUCCESS,
   SEND_ACKNOWLEDGE_NOTIFY_DRAFT_ERROR,
+
+
+  GET_DYNAMIC_ONBOARDING_LIST_SUCCESS,
+  GET_DYNAMIC_ONBOARDING_LIST_BEGIN,
+  GET_DYNAMIC_ONBOARDING_LIST_ERROR,
+  GET_SEARCH_OPTION_BEGIN,
+  GET_SEARCH_OPTION_SUCCESS,
+  GET_SEARCH_OPTION_ERROR,
+  GET_SEARCH_OPTION_CLEAR,
+
+  HANDLE_DYNAMIC_FILTER_CHANGE,
+HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR,
+HANDLE_DYNAMIC_INPUT_CHANGE,
+
+DELETE_ONBOARDING_PRODUCT_SETUP_BEGIN,
+DELETE_ONBOARDING_PRODUCT_SETUP_SUCCESS,
+DELETE_ONBOARDING_PRODUCT_SETUP_ERROR,
 } from "./onBoardingAction";
 
 const onBoardingReducer = (state, action) => {
@@ -295,6 +312,58 @@ const onBoardingReducer = (state, action) => {
       isOnboardingListLoading: false,
     };
   }
+
+  if (action.type === GET_DYNAMIC_ONBOARDING_LIST_BEGIN) {
+  return {
+    ...state,
+    ...action.payload,
+  };
+}
+
+if (action.type === GET_DYNAMIC_ONBOARDING_LIST_SUCCESS) {
+  return {
+    ...state,
+    ...action.payload,
+  };
+}
+
+if (action.type === GET_DYNAMIC_ONBOARDING_LIST_ERROR) {
+  return {
+    ...state,
+    ...action.payload,
+  };
+}
+// onboarding product filters
+  if (action.type === GET_SEARCH_OPTION_BEGIN) {
+    return {
+      ...state,
+      [`${action.payload.filterKey}Option`]: [],
+      [`is${action.payload.filterKey}Loading`]: true,
+    };
+  }
+  if (action.type === GET_SEARCH_OPTION_SUCCESS) {
+    return {
+      ...state,
+      // [`${action.payload.filterKey}Option`]: action.payload.data?.map((e) => ({ value: e.id, label: e.value })) || [],
+      [`${action.payload.filterKey}Option`]: action.payload.data?.map((e) => ({ value: e.value, label: e.name })) || [],
+      [`is${action.payload.filterKey}Loading`]: false,
+    };
+  }
+  if (action.type === GET_SEARCH_OPTION_ERROR) {
+    return {
+      ...state,
+      [`${action.payload.filterKey}Option`]: [],
+      [`is${action.payload.filterKey}Loading`]: false,
+    };
+  }
+  if (action.type === GET_SEARCH_OPTION_CLEAR) {
+    return {
+      ...state,
+      [`${action.payload.filterKey}Option`]: [],
+      [`is${action.payload.filterKey}Loading`]: false,
+    };
+  }
+
 
   //onboarding countries filter
   if (action.type === GET_COUNTRY_FILTER_LIST_BEGIN) {
@@ -1761,6 +1830,103 @@ const onBoardingReducer = (state, action) => {
       isSendNotifyLoading: false,
     };
   }
+
+if (action.type === HANDLE_DYNAMIC_FILTER_CHANGE) {
+  const { key, name, value } = action.payload;
+  console.log("HANDLE_DYNAMIC_FILTER_CHANGE →", key, name, value);
+
+  return {
+    ...state,
+    [key]: {
+      ...(state[key] || {}),
+      // join all values into a single comma-separated string
+      [name]: Array.isArray(value)
+        ? value.map((v) => v.value ?? v).join(",")
+        : value?.value ?? value,
+    },
+  };
+}
+
+if (action.type === HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR) {
+  const { key, name } = action.payload;
+  console.log("HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR →", key, name);
+
+  const updatedQuery = { ...(state[key] || {}) };
+  delete updatedQuery[name];
+
+  return {
+    ...state,
+    [key]: updatedQuery,
+  };
+}
+
+if (action.type === HANDLE_DYNAMIC_INPUT_CHANGE) {
+  const { key, name, value } = action.payload;
+  console.log("HANDLE_DYNAMIC_INPUT_CHANGE →", key, name, value);
+
+  return {
+    ...state,
+    [key]: {
+      ...(state[key] || {}),
+      [name]: value,
+    },
+  };
+}
+
+if(action.type === DELETE_ONBOARDING_PRODUCT_SETUP_BEGIN){
+  return{
+    ...state,
+    isDeleteOnboardingProductSetupLoading: true,
+  }
+}
+if(action.type === DELETE_ONBOARDING_PRODUCT_SETUP_SUCCESS){
+  return{
+    ...state,
+    isDeleteOnboardingProductSetupLoading: false,
+  }
+}
+if(action.type === DELETE_ONBOARDING_PRODUCT_SETUP_ERROR){
+  return{
+    ...state,
+    isDeleteOnboardingProductSetupLoading: false,
+  }
+}
+
+
+
+// if (action.type === HANDLE_DYNAMIC_FILTER_CHANGE) {
+//   const { key, name, value } = action.payload;
+//   console.log("key, name, value",key, name, value);
+//   return {
+//     ...state,
+//     [key]: {
+//       ...(state[key] || {}),
+//       [name]: value?.value,
+//     },
+//   };
+// }
+
+// if (action.type === HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR) {
+//   const { key, name } = action.payload;
+//   const updatedQuery = { ...(state[key] || {}) };
+//   delete updatedQuery[name];
+//   return {
+//     ...state,
+//     [key]: updatedQuery,
+//   };
+// }
+
+// if (action.type === HANDLE_DYNAMIC_INPUT_CHANGE) {
+//   const { key, name, value } = action.payload;
+//   return {
+//     ...state,
+//     [key]: {
+//       ...(state[key] || {}),
+//       [name]: value?.value,
+//     },
+//   };
+// }
+
 };
 
 export default onBoardingReducer;

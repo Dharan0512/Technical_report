@@ -126,7 +126,9 @@ const ViewProjectTitle = ({
   const {weather} = viewProjectsDetails;
   const hasEDIGoLive = milestoneInformation[milestoneInformation?.length -2]?.inprogress === "Y"
   const hasEDIGoLiveCompleted = milestoneInformation[milestoneInformation?.length -2]?.completed === "Y"
-  const isEDIProject = requestInformation?.channel?.id === "EDI"
+  const isEDIProject = requestInformation?.channel?.id === "EDI" 
+  const isAPINotNewDeploymentProjectAndisEDIProject = requestInformation?.channel?.id === "API" && requestInformation?.projectType?.id !== "ND" || requestInformation?.channel?.id === "EDI" 
+  // const isEDIProjectAndBlockAPINewDeployment = requestInformation?.channel?.id === "EDI" 
   const [showModal, setShowModal] = React.useState(false);
   const [duplicateForm, setDuplicateForm] = React.useState(false);
   const projectId = id?.split(" - ")[1];
@@ -350,10 +352,10 @@ const ViewProjectTitle = ({
                       { reqId: projectId,weather:"sunny" }
                     )
                   }
-                  isDisabled={!isEDIProject || !hasProjectFullAccess}
+                  isDisabled={!isAPINotNewDeploymentProjectAndisEDIProject || !hasProjectFullAccess}
                 />
               ) : requestInformation?.status?.value === "Cancelled" ||
-                requestInformation?.status?.value === "Completed" || hasEDIGoLive || hasEDIGoLiveCompleted || !isEDIProject ? (
+                requestInformation?.status?.value === "Completed" || hasEDIGoLive || hasEDIGoLiveCompleted ? (
                 <RequestController
                   type={"onHold"}
                   onChange={() =>
@@ -364,6 +366,7 @@ const ViewProjectTitle = ({
                       { reqId: projectId, id: "weather",weather:weather?.id}
                     )
                   }
+                  // isDisabled={!isEDIProject || !hasProjectFullAccess}
                   isDisabled={true}
                 />
               ) : (
@@ -380,12 +383,13 @@ const ViewProjectTitle = ({
                   isDisabled={
                     !hasProjectFullAccess ||
                     requestInformation?.status?.value === "Cancelled" ||
-                    requestInformation?.status?.value === "Completed" || hasEDIGoLive || !isEDIProject
+                    !isAPINotNewDeploymentProjectAndisEDIProject
                   }
+
                 />
               )}
               {requestInformation?.status === "Cancelled" ||
-              requestInformation?.status === "Completed" || hasEDIGoLive || hasEDIGoLiveCompleted || !isEDIProject ? (
+              requestInformation?.status === "Completed" || hasEDIGoLive || hasEDIGoLiveCompleted ? (
                 <RequestController
                   type={"cancel"}
                   onChange={() =>
@@ -396,7 +400,7 @@ const ViewProjectTitle = ({
                       { reqId: projectId,weather:weather?.id }
                     )
                   }
-                  isDisabled={true}
+                  isDisabled={true }
                 />
               ) : (
                 <RequestController
@@ -410,6 +414,7 @@ const ViewProjectTitle = ({
                     )
                   }
                   isDisabled={
+                     !isAPINotNewDeploymentProjectAndisEDIProject  ||
                     requestInformation?.status?.value === "Cancelled" ||
                     requestInformation?.status?.value === "Completed"
                   }
@@ -437,7 +442,6 @@ const ViewProjectTitle = ({
               )}
 
               <ActionButtons isTitleExpanded={isTitleExpanded} shouldShowIconOnly={isTitleExpanded || !isHasMoreWidth} handleDuplicateProjectsOpen={handleDuplicateProjectsOpen}/>
-              {/* <ActionButtons isTitleExpanded={isTitleExpanded} shouldShowIconOnly={true} handleDuplicateProjectsOpen={handleDuplicateProjectsOpen}/> */}
             </ActionSection>
           </TitleWrapper>
         </CustomCardBody>

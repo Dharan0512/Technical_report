@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import AsyncSelect from "react-select/async";
 import Select, { components } from "react-select";
 import { useProjectContext } from "../../../context/projectContext/projectContext";
@@ -304,7 +304,7 @@ valueContainer: (provided) => ({
 
 
 
-const CustomInputAsyncSelect = ({ filterList, handleSearchInput, handleOnChange, meta,defaultValue }) => {
+const CustomInputAsyncSelect = ({ filterList, handleSearchInput, handleOnChange, meta,defaultValue, enableTextFilter=false, }) => {
   const [selectedOptions, setSelectedOptions] = useState([]);
   const[defaultValueTemp, setDefaultValue] = useState([]);
   const selectRef = useRef(null);
@@ -340,13 +340,58 @@ const handleChange = (value,action,filterKey) => {
 }
 
   // Load options asynchronously
-  const loadOptions = (inputValue) =>
-    new Promise((resolve) => {
-      setTimeout(() => {
-        resolve(filterOptions(inputValue));
-      }, 300); // Reduced timeout for better responsiveness
-    });
+  // const loadOptions = (inputValue) =>
+  //   new Promise((resolve) => {
+  //     setImmediate(() => {
+  //       resolve(filterOptions(inputValue));
+  //     }, 0); // Reduced timeout for better responsiveness
+  //   });
+  const loadOptionsOld = (inputValue) =>
+  // Filter options immediately and return as Promise
+  Promise.resolve(filterOptions(inputValue));
+
+
+
+const loadOptions = useCallback((inputValue) => {
+  return new Promise((resolve) => {
+    const filtered = filterList.filter((opt) =>
+      opt.label.toLowerCase().includes(inputValue.toLowerCase())
+    );
+    resolve(filtered);
+  });
+}, [filterList]);
     
+const loadOptionsWithText = useCallback(
+  async (inputValue) => {
+    // Step 1: Make the first option as the typed text (search keyword)
+    const firstOption =
+      inputValue && inputValue.trim() !== ""
+        ? [{ label: inputValue, value: inputValue }]
+        : [];
+
+    // Step 2: Get filtered list (or API results)
+    const filtered =
+      filterList?.filter((opt) =>
+        opt.label.toLowerCase().includes(inputValue.toLowerCase())
+      ) || [];
+
+    // Step 3: Merge and remove duplicates if any
+    const mergedOptions = [
+      ...firstOption,
+      ...filtered.filter(
+        (item) =>
+          !firstOption.some(
+            (first) => first.value.toLowerCase() === item.value.toLowerCase()
+          )
+      ),
+    ];
+
+    // Step 4: Return combined result
+    return mergedOptions;
+  },
+  [filterList]
+);
+
   // Focus the input whenever it needs to be focused
   useEffect(() => {
     if (selectRef.current && selectRef.current.focus) {
@@ -359,36 +404,38 @@ const handleChange = (value,action,filterKey) => {
       // Set a small timeout to let React finish rendering
       setTimeout(focusInput, 10);
     }
-  }, [selectedOptions,filterList]); // Re-focus when selections change
+  }, [selectedOptions]);// Re-focus when selections change
+
 
   useEffect(()=>{
     if(defaultValue){
       setDefaultValue(defaultValue)
     }
   },[defaultValue])
-
+// console.log("meta data",filterList,meta?.value);
 
   return (
     <AsyncSelect
     //   ref={selectRef}
       classNamePrefix="react-select"
-      isMulti
+      key={meta.filterKey}
+      isMulti={meta?.isMulti}
       isClearable
-      cacheOptions
+      cacheOptions={true}
       defaultOptions={filterList}
       onChange={(value,action)=>handleChange(value,action,meta.filterKey)}
       onInputChange={(inputValue) => {
         handleSearchInput(inputValue,meta.filterKey)
       }}
-      loadOptions={loadOptions}
-      options={filterList}
+      loadOptions={enableTextFilter ? loadOptionsWithText : loadOptions}
+      // options={filterList}
       components={{ ValueContainer }}
       styles={customStyles}
       placeholder={"--"}
       hideSelectedOptions={false}
       defaultValue={defaultValueTemp}
       // value={meta?.value||defaultValueTemp}
-      value={meta?.value}
+      value={meta?.value || selectedOptions || defaultValueTemp}
       getOptionLabel={(e) => e.label}
       getOptionValue={(e) => e.value}
       blurInputOnSelect={false} // Prevents losing focus when selecting
@@ -396,6 +443,26 @@ const handleChange = (value,action,filterKey) => {
       openMenuOnFocus={true} // Opens menu when component receives focus
       menuShouldBlockScroll={true}
       name={meta?.filterKey === "updatedAt" ? "fromDate" : meta?.filterKey}
+      onKeyDown={(e) => {
+    // ⌨️ Press Enter to select text as value
+    if (e.key === "Enter" && enableTextFilter) {
+      e.preventDefault();
+      const inputValue = e.target.value?.trim();
+      if (inputValue) {
+        const newOption = { label: inputValue, value: inputValue };
+
+        // Merge with existing selections
+        const newValue = meta?.value
+          ? Array.isArray(meta.value)
+            ? [...meta.value, newOption]
+            : [meta.value, newOption]
+          : [newOption];
+
+        // Trigger your existing change handler
+        handleChange(newValue, { action: "select-option", name: meta?.filterKey, option: newValue }, meta?.filterKey);
+      }
+    }
+  }}
     />
   );
 };

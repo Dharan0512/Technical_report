@@ -229,6 +229,23 @@ import {
   SEND_ACKNOWLEDGE_NOTIFY_DRAFT_BEGIN,
   SEND_ACKNOWLEDGE_NOTIFY_DRAFT_SUCCESS,
   SEND_ACKNOWLEDGE_NOTIFY_DRAFT_ERROR,
+
+  GET_DYNAMIC_ONBOARDING_LIST_SUCCESS,
+  GET_DYNAMIC_ONBOARDING_LIST_BEGIN,
+  GET_DYNAMIC_ONBOARDING_LIST_ERROR,
+
+  GET_SEARCH_OPTION_BEGIN,
+  GET_SEARCH_OPTION_SUCCESS,
+  GET_SEARCH_OPTION_ERROR,
+
+HANDLE_DYNAMIC_FILTER_CHANGE,
+HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR,
+HANDLE_DYNAMIC_INPUT_CHANGE,
+
+DELETE_ONBOARDING_PRODUCT_SETUP_BEGIN,
+DELETE_ONBOARDING_PRODUCT_SETUP_SUCCESS,
+DELETE_ONBOARDING_PRODUCT_SETUP_ERROR,
+
 } from "./onBoardingAction"
 
 import serverHost from "../globalContext/appContext";
@@ -239,6 +256,7 @@ import axios from "axios";
 import { useParams } from "react-router-dom";
 import { getUserId } from "../../components/Common/utils/localStorage";
 import { errorNotify, successNotify } from "../../helpers/notifyMessage";
+import { onboardingProductSetupAPI } from "../../api/onboarding/onboarding";
 export const initialState = {
     showAlert: false,
     alertMsg: [],
@@ -343,6 +361,14 @@ export const initialState = {
     isSendNotifyLoading: false,
     emailNotifyQuery:{},
     emailNotifyQueryOption:{To:[],Cc:[],Bcc:[]},
+
+    isInitalOnboardingProductSetupListLoading: false,
+    isOnboardingProductSetupListLoading: false,
+    onboardingProductSetupListData: [],
+    onboardingProductSetupListDataCount: 0,
+
+    onboardingProductListQuery:{},
+    isDeleteOnboardingProductSetupLoading: false,
 };
 
 const axiosInstance = serverHost;
@@ -447,9 +473,148 @@ const OnBoardingProvider = ({ children }) => {
       });
     }
   };
-    
 
-      
+  const displayDynamicOnboardingRequest = async ({
+  query = {},
+  loadingKey = "isOnboardingListLoading",
+  dataKey = "onboardingListData",
+  apiFn = onboardingApi.getOnboardingListAPI,
+},range) => {
+  // Set loading state
+  dispatch({
+    type: GET_DYNAMIC_ONBOARDING_LIST_BEGIN,
+    payload: {
+      ...state,
+      [loadingKey]: true,
+      [dataKey]: [],
+    },
+  });
+
+  try {
+    const response = await axiosInstance.get(apiFn(), {
+      params: query || {},
+      crossdomain: true,
+      headers: { range },
+    });
+
+    const data = response.data;
+
+    // Success dispatch
+    dispatch({
+      type: GET_DYNAMIC_ONBOARDING_LIST_SUCCESS,
+      payload: {
+        ...state,
+        [loadingKey]: false,
+        [dataKey]: data?.data,
+        [`${dataKey}Count`]: data?.count,
+      },
+    });
+  } catch (error) {
+    const errorMsg = error?.response?.data || error.message;
+
+    // Error dispatch
+    dispatch({
+      type: GET_DYNAMIC_ONBOARDING_LIST_ERROR,
+      payload: {
+        ...state,
+        [loadingKey]: false,
+        errorMsg,
+      },
+    });
+  }
+};
+
+
+const displayOnboardingListSearchFilterOption = async(query,range="0-49")=>{
+    dispatch({ type: GET_SEARCH_OPTION_BEGIN,payload:{
+      ...state,
+      filterKey: query?.filterName,
+    } });
+     try {
+      const response = await axiosInstance.get(
+        onboardingProductSetupAPI.optionSearchFilterList(),
+        { params: {userId: getUserId(),...query}|| {}, crossdomain: true, headers: { range: range } }
+      );
+      let data = response.data;
+      dispatch({
+        type: GET_SEARCH_OPTION_SUCCESS,
+        payload: {
+          ...state,
+          data,
+          filterKey: query?.filterName
+        },
+      });
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      // console.error("Error fetching enrichment request:", error);
+      const errorMsg = error.response.data;
+      dispatch({
+        type: GET_SEARCH_OPTION_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+    }
+  }
+}
+
+  const handleDynamicOnboardingListQueryChangeOld = (key,action,value)=>{
+    if(action.action === "select-option"){
+      dispatch({
+        type: HANDLE_DYNAMIC_FILTER_CHANGE,
+        payload: { [action.name]: value,key:key },
+      });
+    }else if(action.action === "clear"){
+      dispatch({
+        type: HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR,
+        payload: { [action.name]: value,key:key },
+      });
+    }else if(action.action === "remove-value"){
+      dispatch({
+        type: HANDLE_DYNAMIC_FILTER_CHANGE,
+        payload: { [action.name]: value,key:key },
+      });
+    }else if(action.action === "deselect-option"){
+      dispatch({
+        type: HANDLE_DYNAMIC_FILTER_CHANGE,
+        payload: { [action.name]: value,key:key },
+      });
+    }
+    else if(action.action === "input-change"){
+      dispatch({
+        type: HANDLE_DYNAMIC_INPUT_CHANGE,
+        payload: { [action.name]: value },
+      });
+    }
+  }
+
+  const handleDynamicOnboardingListQueryChange = (key, action, value) => {
+  const payload = { key, name: action.name, value };
+
+  switch (action.action) {
+    case "select-option":
+    case "remove-value":
+    case "deselect-option":
+      dispatch({ type: HANDLE_DYNAMIC_FILTER_CHANGE, payload });
+      break;
+
+    case "clear":
+      dispatch({ type: HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR, payload });
+      break;
+
+    case "input-change":
+      dispatch({ type: HANDLE_DYNAMIC_INPUT_CHANGE, payload });
+      break;
+
+    default:
+      break;
+  }
+};
+
+          
   const getOnboardingPartnersFilterList = async (query={},range="0-9")=>{
         dispatch({
             type: GET_PARTNER_SUGGESTIONS_LIST_BEGIN,
@@ -785,7 +950,6 @@ const OnBoardingProvider = ({ children }) => {
             data: responseData,
           },
         });
-
       }
       setTimeout(() => {
         handleShowAlert();
@@ -808,6 +972,160 @@ const OnBoardingProvider = ({ children }) => {
     }
     }
   };
+
+  const createOnboardingProductsRequest = async(data,handleClose)=>{
+        try {
+      dispatch({
+        type: CREATE_NEW_ONBOARDING_REQUEST_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.post(
+        onboardingProductSetupAPI?.getOnboardingProductDetailsAPI(),
+        data
+      );
+      const responseData = response.data;
+      if (response.status === 201) {
+        dispatch({
+          type: CREATE_NEW_ONBOARDING_REQUEST_SUCCESS,
+          payload: {
+            ...state,
+            setColor: "green",
+            data: responseData,
+          },
+        });
+        displayOnboardingListSearchFilterOption({filterName:"APIID",filter:""})
+        displayOnboardingListSearchFilterOption({filterName:"NAME",filter:""})
+        displayDynamicOnboardingRequest({
+          query: { userId: getUserId() },
+          loadingKey: "isOnboardingProductSetupListLoading",
+          dataKey: "onboardingProductSetupListData",
+          apiFn: onboardingProductSetupAPI.getOnboardingProductDetailsAPI,
+        })
+        successNotify("Onboarding Products Created");
+        handleClose()
+      }
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: CREATE_NEW_ONBOARDING_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      console.log("errorMeg",errorMsg);
+      errorNotify(errorMsg[0]);
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+    }
+  }
+
+    const updateOnboardingProductsRequest = async(id,data,handleClose)=>{
+    try {
+      dispatch({
+        type: UPDATE_ONBOARDING_REQUEST_BEGIN,
+        payload: { ...state },
+      });
+
+      const response = await axiosInstance.patch(
+        onboardingProductSetupAPI.updateOnboardingProductSetupAPI(id),
+        data
+      );
+      const responseData = response.data;
+      if (response.status === 200) {
+        dispatch({
+          type: UPDATE_ONBOARDING_REQUEST_SUCCESS,
+          payload: {
+            ...state,
+            data: responseData,
+          },
+        });
+
+        handleClose();
+
+         displayDynamicOnboardingRequest({
+          query: { userId: getUserId() },
+          loadingKey: "isOnboardingProductSetupListLoading",
+          dataKey: "onboardingProductSetupListData",
+          apiFn: onboardingProductSetupAPI.getOnboardingProductDetailsAPI,
+        })
+      }
+      setTimeout(() => {
+        handleShowAlert();
+      }, 100);
+    } catch (error) {
+      if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: UPDATE_ONBOARDING_REQUEST_ERROR,
+        payload: {
+          ...state,
+          errorMsg,
+        },
+      });
+      setTimeout(()=>{
+        handleShowAlert();
+      },100)
+    }
+    }
+  }
+
+    const deleteOnboardingProductsSetup = async(body,onClose)=>{
+     dispatch({
+      type: DELETE_ONBOARDING_PRODUCT_SETUP_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.delete(
+        onboardingProductSetupAPI?.deleteOnboardingProductSetupAPI(body?.id),
+        { params: body }
+      );
+      const data = response.data;
+      const successMsg = "Product Setup Deleted Successfully"
+      if (response.status === 200) {
+        dispatch({
+          type: DELETE_ONBOARDING_PRODUCT_SETUP_SUCCESS,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+         displayDynamicOnboardingRequest({
+          query: { userId: getUserId() },
+          loadingKey: "isOnboardingProductSetupListLoading",
+          dataKey: "onboardingProductSetupListData",
+          apiFn: onboardingProductSetupAPI.getOnboardingProductDetailsAPI,
+        })
+        successNotify(successMsg);
+        onClose();
+      }
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DELETE_ONBOARDING_PRODUCT_SETUP_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      errorNotify(errorMsg);
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  }
 
   const updateNewOnboardingRequest = async(id,data)=>{
     try {
@@ -2719,6 +3037,7 @@ const contextValue = useMemo(()=>({
         ...state,
         handleOnboardingQueryChange,
         displayAllOnboardingRequest,
+        displayDynamicOnboardingRequest,
         getCountryFilterList,
         getEcomROFilterList,
         getOnboardingStatusFilterList,
@@ -2789,10 +3108,21 @@ const contextValue = useMemo(()=>({
         getAcknowledgementTemplate,
         notifyAcknowledgeSkipOnboard,
         sendAcknowledgeNotifyEmailDraft,
+
+        displayOnboardingListSearchFilterOption,
+        handleDynamicOnboardingListQueryChange,
+        createOnboardingProductsRequest,
+        deleteOnboardingProductsSetup,
+        updateOnboardingProductsRequest,
     }),[
         state,
         handleOnboardingQueryChange,
         displayAllOnboardingRequest,
+        displayDynamicOnboardingRequest,
+        displayOnboardingListSearchFilterOption,
+        handleDynamicOnboardingListQueryChange,
+
+
         getCountryFilterList,
         getEcomROFilterList,
         getOnboardingStatusFilterList,
@@ -2863,6 +3193,10 @@ const contextValue = useMemo(()=>({
         getAcknowledgementTemplate,
         notifyAcknowledgeSkipOnboard,
         sendAcknowledgeNotifyEmailDraft,
+
+        createOnboardingProductsRequest,
+        updateOnboardingProductsRequest,
+        deleteOnboardingProductsSetup,
     ]);
 
     

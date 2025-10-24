@@ -376,27 +376,13 @@ valueContainer: (provided) => ({
   overflow: "hidden",
   flexWrap: "nowrap",
 }),
-//   clearIndicator: (provided) => ({
-//   ...provided,
-//       position: "absolute",
-//   right: "6px", // slight space from right edge
-//   top: "50%",
-//   transform: "translateY(-50%)",
-//   cursor: "pointer",
-//   zIndex: 2,
-//   backgroundColor: "white", // optional: to prevent overlap issues
-//   padding: "2px",
-//   display: "flex",
-//   alignItems: "center",
-//   justifyContent: "center",
-// }),
 
 };
 
 const ValueContainer = getListFilterValueContainerStyles;
 const customStyles = getListFilterCustomStyles;
 
-const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
+const CustomAsyncSelect = ({ filterList, handleOnChange,meta,}) => {
   const [selectedOptions, setSelectedOptions] = useState([]);
   const[defaultValueTemp, setDefaultValue] = useState([]);
   const selectRef = useRef(null);
@@ -422,8 +408,8 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
       }, 0); // minimal delay for responsiveness
     });
 
-  const firstChunk = filterList?.slice(0, 1000) || [];
-  const restChunk = filterList?.slice(1000) || [];
+  const firstChunk = Array.isArray(filterList) ? filterList.slice(0, 1000) : [];
+  // const restChunk = filterList?.slice(1000) || [];
 
   const defaultList = firstChunk.slice(0, 100); // Initial default dropdown
   const handleChange = (value,action,filterKey) => {
@@ -456,8 +442,8 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
     //   ref={selectRef}
       classNamePrefix="react-select"
       isMulti={filterList?.length > 2 ? meta?.isMulti: false}
-      isClearable
-      cacheOptions
+      key={meta?.filterKey}
+      cacheOptions={true}
       defaultOptions={filterList}
     //   value={selectedOptions}
       onChange={(value,action)=>handleChange(value,action,meta?.key)}
@@ -467,8 +453,9 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta }) => {
       isLoading={meta?.isLoading}
       // isLoading={true}
       placeholder={"--"}
+      isClearable
       // value={meta?.value || selectedOptions}
-      value={meta?.value}
+      // value={isShowValue ? meta?.value ?? null : undefined}
       hideSelectedOptions={false}
       getOptionLabel={(e) => e.label}
       getOptionValue={(e) => e.value}

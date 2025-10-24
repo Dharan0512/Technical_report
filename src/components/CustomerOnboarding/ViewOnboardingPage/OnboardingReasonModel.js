@@ -266,7 +266,8 @@ const handleTitle = (type)=>{
                 id='effectiveDate'
                 type='date'
                 name='effectiveDate'
-                disabled={reason==="cancell" || reason === "delete"}
+                // disabled={reason==="cancell" || reason === "delete"}
+                disabled={reason==="cancell" || reason === "delete" || reason === "block" || reason === "unblock"}
                 max={getCurrentDate()}
                 onChange={(e)=>{
                   handleFromDateInput(e)

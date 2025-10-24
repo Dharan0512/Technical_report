@@ -131,9 +131,9 @@ const QuillComment = ({
             <span>
               <span className="text-reset">
                 <strong>{name}</strong>
-              </span>
               &nbsp;
               <span className="text-muted">&nbsp;&nbsp;{dates}</span>
+            </span>
 
               {hasProjectFullAccess && isHover && (
                 <button
@@ -161,7 +161,7 @@ const QuillComment = ({
             </span>
 
             <span
-              className={`d-block text-muted ${
+              className={`d-block mt-2 text-muted ${
                 isExpanded ? "" : "text-truncate"
               }`}
             >

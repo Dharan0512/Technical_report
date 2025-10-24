@@ -2410,7 +2410,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
                                       backgroundColor: "#e0e0e0",
                                       borderBottomLeftRadius: "10px",
                                       borderBottomRightRadius: "10px",
-                                      height: "100px",
+                                      height: "100%",
                                       width: "100%",
                                       marginLeft: "0%",
                                       marginRight: "1%",

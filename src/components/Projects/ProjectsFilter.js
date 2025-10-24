@@ -637,7 +637,7 @@ const ProjectsFilter = () => {
         <Col>Product</Col>
         <Col>Tags</Col>
         <Col>Status</Col>
-        {hasPermission("SUPER-USER","PROJECTS_MANAGER") && (
+        {hasPermission("SUPER-USER","PROJECT_MANAGER","PROJECT_MANAGEMENT","ADMINISTRATOR") && (
         <Col>Lead</Col>
         )}
         {selected && (
@@ -689,7 +689,7 @@ const ProjectsFilter = () => {
             isMulti
           />
         </Col>
-        {hasPermission("SUPER-USER","PROJECTS_MANAGER") && (
+        {hasPermission("SUPER-USER","PROJECT_MANAGER","PROJECT_MANAGEMENT","ADMINISTRATOR") && (
         <Col>
           <Select
             defaultValue={defaultOption}

@@ -143,6 +143,23 @@ export const onboardingApi = {
     sendAcknowledgeNotifyDraftAPI:()=>{
       return `/api/onboarding/acknowledge/notify/send`
     },
+ 
+
+}
+
+export const onboardingProductSetupAPI = {
+    getOnboardingProductDetailsAPI: (id,env)=>{
+        return `/api/onboarding/productsetups`
+    },
+    optionSearchFilterList: ()=>{
+        return `api/onboarding/productsetups/filters`
+    },
+    deleteOnboardingProductSetupAPI: (id)=>{
+        return `/api/onboarding/productsetups/${id}`
+    },
+    updateOnboardingProductSetupAPI: (id)=>{
+        return `/api/onboarding/productsetups/${id}`
+    }
 
 }
 

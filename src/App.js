@@ -80,6 +80,7 @@ import ViewProjectPage from "./pages/projects/ViewProjectPage";
 import ReportsProjects from "./pages/projects/ReportsProjects";
 import { useSelector } from "react-redux";
 import { ProtectedRoute,definedRoles} from "./routes";
+import ViewProductsSetupPage from "./pages/customerOnboarding/ViewProductsSetupPage";
 
 function useAdjustRootFontSize() {
   useEffect(() => {
@@ -833,6 +834,31 @@ const App = () => {
                     Onboarding Reports
                   </NavDropdown.Item>
                   )}
+                  <NavDropdown.Divider/>
+                 {/* {hasRoles([
+                  "ADMINISTRATOR",
+                  ]) &&(
+                  <NavDropdown.Item
+                    as={Link}
+                    to={`https://${currentDomain}/projects/productsetups`}
+                    target="_top"
+                  >
+                    Lara Message Setup 
+                  </NavDropdown.Item>
+                 )} */}
+                 {hasRoles([
+                  "ADMINISTRATOR",
+                  ]) &&(
+                  <NavDropdown.Item
+                    as={Link}
+                    to="/v2/b2b-onboarding/productsetups"
+                    className={
+                      location.pathname === "/v2/b2b-onboarding/productsetups" ? "active" : ""
+                    }
+                  >
+                    API Project Setup
+                  </NavDropdown.Item>
+                 )}
                 </NavDropdown>
                 )}
                 {/* Customer onboarding modules end */}
@@ -1230,6 +1256,15 @@ const App = () => {
                         element={
                           <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ReportsOnboarding />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        exact
+                        path={"/v2/b2b-onboarding/productsetups"}
+                        element={
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
+                            <ViewProductsSetupPage />
                           </ProtectedRoute>
                         }
                       />

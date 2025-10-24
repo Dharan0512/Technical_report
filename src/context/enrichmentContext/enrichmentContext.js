@@ -252,6 +252,7 @@ export const initialState = {
   isPlatformGroupLoading: false,
   isAddPartnerLoading: false,
   isEnrichmentRequestLoading: false,
+  isDeleteEnrichmentRequestLoading: false,
   isPageLoad: false,
   getEnrichmentIdData: [],
   displayCustomerAPCodeDetails: {},
