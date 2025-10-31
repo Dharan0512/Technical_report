@@ -457,7 +457,7 @@ const handleEditProductSetupClose = ()=>{
 
   useEffect(()=>{
 
-  },[isAPIIDLoading, isNAMELoading])
+  },[isAPIIDLoading, isNAMELoading,selectedProductSetup,onboardingProductSetupListData,isOnboardingProductSetupListLoading])
 
   return (
     <>

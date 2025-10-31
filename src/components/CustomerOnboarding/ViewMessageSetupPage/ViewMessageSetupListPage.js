@@ -122,7 +122,8 @@ const paginationRange = usePagination({totalCount, pageSize, currentPage});
 
 
 
-const carrierDropdownOptions = [{value:"0001",label:"CMA"},{value:"0002",label:"ANL"},{value:"0011",label:"CHENG LE"},{value:"0015",label:"APL"}]
+const carrierDropdownOptions = [{value:"0001",label:"CMA CGM"}
+  ,{value:"0002",label:"ANL"},{value:"0011",label:"CHENG LE"},{value:"0015",label:"APL"}]
 
 const getCarrierDropDownOptions =carrierDropdownOptions;
 

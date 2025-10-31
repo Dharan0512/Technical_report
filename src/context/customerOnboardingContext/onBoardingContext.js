@@ -510,9 +510,9 @@ const OnBoardingProvider = ({ children }) => {
       type: GET_DYNAMIC_ONBOARDING_LIST_SUCCESS,
       payload: {
         ...state,
-        [loadingKey]: false,
         [dataKey]: data?.data,
         [`${dataKey}Count`]: data?.count,
+        [loadingKey]: false,
       },
     });
   } catch (error) {

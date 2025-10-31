@@ -469,7 +469,7 @@ const normalizedInitial = {
   userId: normalizeValue(getUserId()),
 };
 
-  // useEffect(() => {
+  useEffect(() => {
   //   if (isEditForm) {
   //     //   setFormData(()=>({
 
@@ -498,7 +498,7 @@ const normalizedInitial = {
   //       getSelectedOptionsByValue(LEADOption, productData?.projectLead)
   //     );
   //   }
-  // }, [productData]);
+  }, [productData])
   return (
     <CustomModal
       show={show}

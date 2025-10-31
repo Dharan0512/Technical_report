@@ -343,7 +343,7 @@ const NewOnboardingMessageSetup = ({
 
   const getChannelTypeDropDownOptions = [{value:"API",label:"API"}]
   const getDirectionDropDownOptions = [{value:"O",label:"Outbound"},{value:"I",label:"Inbound"}];
-  const getCarrierDropdownOptions = [{value:"0001",label:"CMA"},{value:"0002",label:"ANL"},{value:"0011",label:"CHENG LE"},{value:"0015",label:"APL"}]
+  const getCarrierDropdownOptions = [{value:"0001",label:"CMA CGM"},{value:"0002",label:"ANL"},{value:"0011",label:"CHENG LE"},{value:"0015",label:"APL"}]
   const validateStep = () => {
     const newErrors = {};
     let isValid = true;
