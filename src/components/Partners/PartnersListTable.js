@@ -27,7 +27,7 @@ const PartnersListTable = () => {
     "CATEGORY",
     "PARTNER CODE",
     "UO CODE",
-    "LOF",
+    "LOI",
     "SEGMENT",
     "GA",
     "ACTIVE",
