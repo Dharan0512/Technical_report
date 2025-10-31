@@ -90,7 +90,7 @@ const ViewOnboardingPage = ({ids}) => {
           <ViewOnboardingInformationCard title={"ONBOARDING INFORMATION"} loaderCount={8} loaderCountHeight={20}/>
           {
             (requestInformation?.acknowledged === "Y" || requestInformation?.acknowledged === "S")&&
-          <CustomStatusCard statusTitle={{label:requestInformation?.acknowledged,value:requestInformation?.acknowledged}} isSkipped={requestInformation?.acknowledged === "S" && true} openTemplate={requestInformation?.acknowledged === "S" && handleTemplateOpen}/>
+          <CustomStatusCard statusTitle={{label:requestInformation?.acknowledged,value:requestInformation?.acknowledged}} isSkipped={requestInformation?.acknowledged === "S" && requestInformation?.statusId !== 50} openTemplate={requestInformation?.acknowledged === "S" && handleTemplateOpen}/>
           }
           <ViewOnboardThirdPartyDetails title={"PARTNER DETAILS"}/>
         </div>
