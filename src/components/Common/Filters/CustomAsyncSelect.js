@@ -451,6 +451,7 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta,}) => {
       components={{ ValueContainer }}
       styles={customStyles}
       isLoading={meta?.isLoading}
+      isDisabled={meta?.isDisabled}
       // isLoading={true}
       placeholder={"--"}
       isClearable
