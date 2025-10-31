@@ -313,26 +313,26 @@ const NewOnboardingProductSetup = ({
     updateOnboardingProductsSetupAndMessageSetupRequest,
   } = useBoardingContext();
   const [formData, setFormData] = useState({
-    apiId: isEditForm ? productData?.apiId : "",
-    name: isEditForm ? productData?.name : "",
-    productId: isEditForm ? productData?.productId : "",
+    apiId: isEditForm ? productData?.apiId : null,
+    name: isEditForm ? productData?.name : null,
+    productId: isEditForm ? productData?.productId : null,
     setupRequired: isEditForm ? productData?.setupRequired : null,
     scopeRequired: isEditForm ? productData?.scopeRequired : null,
     projectRequired: isEditForm ? productData?.projectRequired : null,
     uatRequired: isEditForm ? productData?.uatRequired : null,
     lead: isEditForm
       ? getSelectedOptionsByValue(LEADOption, productData?.projectLead)
-      : "",
-    version: isEditForm ? productData?.version : "",
+      : null,
+    version: isEditForm ? productData?.version : null,
     package: isEditForm
       ? getSelectedOptionsByValue(PACKAGEOption, productData?.package)
-      : "",
+      : null,
     referentials: isEditForm
       ? getSelectedOptionsByMultiValue(
           REFERENTIALOption,
           productData?.referentials
         )
-      : "",
+      : null,
     userId: getUserId(),
   });
 

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Button, Spinner, Table } from "react-bootstrap";
+import { Button, Col, Row, Spinner, Table } from "react-bootstrap";
 import styled from "styled-components";
 
 import TableHeadSort from "../../Common/Tables/TableHeadSort";
@@ -444,7 +444,6 @@ const handleEditProductSetupClose = ()=>{
         dataKey: "onboardingLaraMessageSetupListData",
         apiFn: onboardingLaraMessageSetupAPI.getOnboardingLaraMessageSetupsDetailsAPI,
     })
-    console.log("onboarding Message",onboardingMessageSetupListQuery,isonboardingMessageSetupListQueryLoading);
   }, [onboardingMessageSetupListQuery]);
 
   return (
@@ -517,7 +516,7 @@ const handleEditProductSetupClose = ()=>{
     <Button variant="danger" 
     onClick={()=>setIsNewProjectModal(true)} 
     disabled={isOnboardingProductSetupListLoading}>
-      <IconPlaylistAdd size={22} /> &nbsp; New Product Request
+      <IconPlaylistAdd size={22} /> &nbsp; New Message Setup
     </Button>
   </div>
 </div>
@@ -597,8 +596,11 @@ const handleEditProductSetupClose = ()=>{
           {columnFiltersConfig?.map((column, colIdx) => (
             <td key={colIdx} className="text-center border-end">
               {column.key === "view" ? (
-                  <div className="d-inline-flex m-0 p-0">
-                    <IconEdit
+                  <div className="d-flex">
+                     <Row>
+                    <Col
+                     className="mx-1">
+                       <IconEdit
                       className="icon-eye mx-1"
                       onClick={(e)=>handleEditProductSetup(e,item)} 
                       style={{
@@ -609,7 +611,9 @@ const handleEditProductSetupClose = ()=>{
                         // top: "13px",
                       }}
                     />
-                    <IconTrash
+                    </Col>
+                    <Col className="mx-1">
+                       <IconTrash
                       className="icon-eye mx-1"
                       style={{
                         zIndex: 0,
@@ -621,6 +625,8 @@ const handleEditProductSetupClose = ()=>{
                       }}
                       onClick={(e)=>handleDeleteProductSetup(e,item)}
                     />
+                    </Col>
+                     </Row>
                   </div>
               ) : (
                 (typeof column.handleUI === "function" &&

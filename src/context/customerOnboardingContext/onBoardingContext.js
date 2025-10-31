@@ -495,7 +495,6 @@ const OnBoardingProvider = ({ children }) => {
       [dataKey]: [],
     },
   });
-  console.log("isOnboardingList",query,apiFn);
 
   try {
     const response = await axiosInstance.get(apiFn(), {

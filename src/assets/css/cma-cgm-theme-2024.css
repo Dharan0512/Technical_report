@@ -564,7 +564,7 @@ a:hover {
   border-radius: 4px;
 }
 
-table {
+.table {
   border-collapse: collapse;
   border-color: var(--border-color) !important;
   table-layout: fixed;

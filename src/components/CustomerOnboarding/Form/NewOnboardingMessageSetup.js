@@ -328,10 +328,10 @@ const NewOnboardingMessageSetup = ({
     product: isEditForm ? 
     productData?.productName
     : null,
-    application: isEditForm ? productData?.application : "",
-    message: isEditForm ? productData?.message : "",
-    groupCode: isEditForm ? productData?.groupCode : "",
-    groupDescription: isEditForm ? productData?.groupDescription : "",
+    application: isEditForm ? productData?.application : null,
+    message: isEditForm ? productData?.message : null,
+    groupCode: isEditForm ? productData?.groupCode : null,
+    groupDescription: isEditForm ? productData?.groupDescription : null,
     direction: isEditForm ? productData?.direction : null,
     carriers: isEditForm ? productData?.shipcompCode : null,
     invSendingMode: isEditForm ? productData?.invSendingMode || null : null,
@@ -632,6 +632,7 @@ const normalizedInitial = {
               isReactSelect={true}
               required
               isMulti={true}
+              isMenuPlacement="top"
             />
           </Col>
           <Col md={4}>
