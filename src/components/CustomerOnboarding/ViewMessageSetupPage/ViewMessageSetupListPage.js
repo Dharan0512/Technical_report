@@ -226,6 +226,7 @@ const columnFiltersConfig = useMemo(
         isMulti: false,
         inputSearch: false,
         handleUI: (e) => e,
+        isDisabled: true,
         value: false,
         isLoading: isLEADLoading,
       },
