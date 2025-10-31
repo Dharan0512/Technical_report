@@ -5,7 +5,7 @@ import { getUserId } from '../../components/Common/utils/localStorage';
 import { onboardingProductSetupAPI } from '../../api/onboarding/onboarding';
 
 const ViewProductsSetupPage = () => {
-  const {displayDynamicOnboardingRequest,displayOnboardingListSearchFilterOption} = useBoardingContext(); 
+  const {displayOnboardingListSearchFilterOption} = useBoardingContext(); 
   useEffect(()=>{
     // get Products setup list
     // displayDynamicOnboardingRequest({
@@ -17,13 +17,13 @@ const ViewProductsSetupPage = () => {
 
     // displayOnboardingListSearchFilterOption({filterName:"ID",filter:""})
         document.title = "Manage Product Setup - Niya | CMA CGM Group"
-    displayOnboardingListSearchFilterOption({filterName:"APIID",filter:""})
-    displayOnboardingListSearchFilterOption({filterName:"PRODUCTID",filter:""})
-    displayOnboardingListSearchFilterOption({filterName:"PRODUCTIDFORM",filter:""})
-    displayOnboardingListSearchFilterOption({filterName:"NAME",filter:""})
-    displayOnboardingListSearchFilterOption({filterName:"PACKAGE",filter:""})
-    displayOnboardingListSearchFilterOption({filterName:"LEAD",filter:""})
-    displayOnboardingListSearchFilterOption({filterName:"REFERENTIAL",filter:""})
+    displayOnboardingListSearchFilterOption({filterName:"APIID",filter:""},"0-49",onboardingProductSetupAPI.optionSearchFilterList())
+    displayOnboardingListSearchFilterOption({filterName:"PRODUCTID",filter:""},"0-49",onboardingProductSetupAPI.optionSearchFilterList())
+    displayOnboardingListSearchFilterOption({filterName:"PRODUCTIDFORM",filter:""},"0-49",onboardingProductSetupAPI.optionSearchFilterList())
+    displayOnboardingListSearchFilterOption({filterName:"NAME",filter:""},"0-49",onboardingProductSetupAPI.optionSearchFilterList())
+    displayOnboardingListSearchFilterOption({filterName:"PACKAGE",filter:""},"0-49",onboardingProductSetupAPI.optionSearchFilterList())
+    displayOnboardingListSearchFilterOption({filterName:"LEAD",filter:""},"0-49",onboardingProductSetupAPI.optionSearchFilterList())
+    displayOnboardingListSearchFilterOption({filterName:"REFERENTIAL",filter:""},"0-49",onboardingProductSetupAPI.optionSearchFilterList())
   },[])
   return (
     <>

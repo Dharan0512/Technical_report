@@ -15,6 +15,8 @@ import {
 } from "../../../helpers/selectHelpers/formSelectHelpers";
 import { useBoardingContext } from "../../../context/customerOnboardingContext/onBoardingContext";
 import { getUserId } from "../../Common/utils/localStorage";
+import { onboardingProductSetupAPI } from "../../../api/onboarding/onboarding";
+import { isEqual } from "lodash";
 
 // Custom form field component with validation
 const FormField = ({
@@ -304,11 +306,11 @@ const NewOnboardingProductSetup = ({
     PACKAGEOption,
     LEADOption,
     REFERENTIALOption,
-    createOnboardingProductsRequest,
+    createOnboardingProductsSetupAndMessageSetupRequest,
     isNewOnboardingRequestLoading,
     isUpdateOnboardingRequestLoading,
     PRODUCTIDFORMOption,
-    updateOnboardingProductsRequest,
+    updateOnboardingProductsSetupAndMessageSetupRequest,
   } = useBoardingContext();
   const [formData, setFormData] = useState({
     apiId: isEditForm ? productData?.apiId : "",
@@ -325,7 +327,7 @@ const NewOnboardingProductSetup = ({
     package: isEditForm
       ? getSelectedOptionsByValue(PACKAGEOption, productData?.package)
       : "",
-    referentialApiDetails: isEditForm
+    referentials: isEditForm
       ? getSelectedOptionsByMultiValue(
           REFERENTIALOption,
           productData?.referentials
@@ -418,42 +420,85 @@ const NewOnboardingProductSetup = ({
       return;
     } else {
       if (isEditForm) {
-        updateOnboardingProductsRequest(productData?.id, formData, handleClose);
+        updateOnboardingProductsSetupAndMessageSetupRequest(productData?.id, formData, handleClose,onboardingProductSetupAPI?.updateOnboardingProductSetupAPI);
       } else {
-        createOnboardingProductsRequest(formData, handleClose);
+        createOnboardingProductsSetupAndMessageSetupRequest(formData, handleClose,onboardingProductSetupAPI?.createOnboardingProductAPI);
       }
     }
   };
-  useEffect(() => {
-    if (isEditForm) {
-      //   setFormData(()=>({
+  // helper to normalize values
+const normalizeValue = (val) => {
+  if (val === null || val === undefined) return "";
+  if (Array.isArray(val)) return val.map(String).join(","); // join multi-select values
+  if (typeof val === "object" && val?.value !== undefined) return String(val.value); // react-select single
+  if (typeof val === "boolean") return val ? "true" : "false";
+  return String(val);
+};
 
-      //     apiId: isEditForm ? productData?.apiId :"",
-      //     name: isEditForm ? productData?.name :"",
-      //   productId: isEditForm ? productData?.productId :"",
-      // setupRequired: isEditForm ? productData?.setupRequired :null,
-      // scopeRequired: isEditForm ? productData?.scopeRequired : null,
-      // projectRequired: isEditForm ? productData?.projectRequired : null,
-      // uatRequired: isEditForm ? productData?.uatRequired : null,
-      // lead: isEditForm ? productData?.projectLead :"",
-      // version: isEditForm ? productData?.version :"",
-      // package: isEditForm ? productData?.package :"",
-      // referentialApiDetails:"",
-      // userId: getUserId(),
-      //   }))
-      console.log("Set form data in edit form:", productData);
-      // console.log("options:",PRODUCTIDFORMOption, LEADOption, PACKAGEOption, REFERENTIALOption);
-      const getOption = getSingleSelectValue(
-        PRODUCTIDFORMOption,
-        productData?.productId
-      );
-      const getLeadOption = getSingleSelectValue(LEADOption, productData?.lead);
-      console.log(
-        "getProductIdOption:",
-        getSelectedOptionsByValue(LEADOption, productData?.projectLead)
-      );
-    }
-  }, [productData]);
+// build normalized form (current user edits)
+const normalizedForm = {
+  apiId: normalizeValue(formData.apiId),
+  name: normalizeValue(formData.name),
+  productId: normalizeValue(formData.productId),
+  setupRequired: normalizeValue(formData.setupRequired),
+  scopeRequired: normalizeValue(formData.scopeRequired),
+  projectRequired: normalizeValue(formData.projectRequired),
+  uatRequired: normalizeValue(formData.uatRequired),
+  lead: normalizeValue(formData.lead),
+  version: normalizeValue(formData.version),
+  package: normalizeValue(formData.package),
+  referentials: normalizeValue(formData.referentials),
+  userId: normalizeValue(formData.userId),
+};
+
+// build normalized initial (original data)
+const normalizedInitial = {
+  apiId: normalizeValue(productData?.apiId),
+  name: normalizeValue(productData?.name),
+  productId: normalizeValue(productData?.productId),
+  setupRequired: normalizeValue(productData?.setupRequired),
+  scopeRequired: normalizeValue(productData?.scopeRequired),
+  projectRequired: normalizeValue(productData?.projectRequired),
+  uatRequired: normalizeValue(productData?.uatRequired),
+  lead: normalizeValue(getSelectedOptionsByValue(LEADOption, productData?.projectLead)),
+  version: normalizeValue(productData?.version),
+  package: normalizeValue(getSelectedOptionsByValue(PACKAGEOption, productData?.package)),
+  referentials: normalizeValue(
+    getSelectedOptionsByMultiValue(REFERENTIALOption, productData?.referentials)
+  ),
+  userId: normalizeValue(getUserId()),
+};
+
+  // useEffect(() => {
+  //   if (isEditForm) {
+  //     //   setFormData(()=>({
+
+  //     //     apiId: isEditForm ? productData?.apiId :"",
+  //     //     name: isEditForm ? productData?.name :"",
+  //     //   productId: isEditForm ? productData?.productId :"",
+  //     // setupRequired: isEditForm ? productData?.setupRequired :null,
+  //     // scopeRequired: isEditForm ? productData?.scopeRequired : null,
+  //     // projectRequired: isEditForm ? productData?.projectRequired : null,
+  //     // uatRequired: isEditForm ? productData?.uatRequired : null,
+  //     // lead: isEditForm ? productData?.projectLead :"",
+  //     // version: isEditForm ? productData?.version :"",
+  //     // package: isEditForm ? productData?.package :"",
+  //     // referentialApiDetails:"",
+  //     // userId: getUserId(),
+  //     //   }))
+  //     console.log("Set form data in edit form:", productData);
+  //     // console.log("options:",PRODUCTIDFORMOption, LEADOption, PACKAGEOption, REFERENTIALOption);
+  //     const getOption = getSingleSelectValue(
+  //       PRODUCTIDFORMOption,
+  //       productData?.productId
+  //     );
+  //     const getLeadOption = getSingleSelectValue(LEADOption, productData?.lead);
+  //     console.log(
+  //       "getProductIdOption:",
+  //       getSelectedOptionsByValue(LEADOption, productData?.projectLead)
+  //     );
+  //   }
+  // }, [productData]);
   return (
     <CustomModal
       show={show}
@@ -617,15 +662,13 @@ const NewOnboardingProductSetup = ({
               options={REFERENTIALOption}
               value={getMultiSelectValue(
                 REFERENTIALOption,
-                formData?.referentialApiDetails,
+                formData?.referentials,
                 true
               )}
-              // value={getOptionFromValue(partnerListOption, formData?.partnerId)}
               onChange={handleInputChange}
-              // onInputChange={handleSearchInputChange}
-              error={errors.referentialApiDetails}
+              error={errors.referentials}
               isMenuPlacement="top"
-              name="referentialApiDetails"
+              name="referentials"
               isMulti={true}
               // isPartnerNotExist={true}
               // searchInput={true}
@@ -655,7 +698,7 @@ const NewOnboardingProductSetup = ({
           variant="danger"
           size={"lg"}
           onClick={handleSubmit}
-          disabled={isNewOnboardingRequestLoading}
+          disabled={isEditForm && isEqual(normalizedForm,normalizedInitial)}
         >
           {isEditForm ? "Update" : "Create"}
           {(isNewOnboardingRequestLoading ||

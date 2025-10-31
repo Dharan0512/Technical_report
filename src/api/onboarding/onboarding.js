@@ -151,6 +151,9 @@ export const onboardingProductSetupAPI = {
     getOnboardingProductDetailsAPI: (id,env)=>{
         return `/api/onboarding/productsetups`
     },
+    createOnboardingProductAPI: (id,env)=>{
+        return `/api/onboarding/productsetups`
+    },
     optionSearchFilterList: ()=>{
         return `api/onboarding/productsetups/filters`
     },
@@ -159,6 +162,25 @@ export const onboardingProductSetupAPI = {
     },
     updateOnboardingProductSetupAPI: (id)=>{
         return `/api/onboarding/productsetups/${id}`
+    }
+
+}
+
+export const onboardingLaraMessageSetupAPI = {
+    getOnboardingLaraMessageSetupsDetailsAPI: (id,env)=>{
+        return `/api/onboarding/larasetups`
+    },
+    createOnboardingLaraMessageSetupsAPI: (id,env)=>{
+        return `/api/onboarding/larasetups`
+    },
+    optionSearchFilterList: ()=>{
+        return `api/onboarding/larasetups/filters`
+    },
+    deleteOnboardingProductSetupAPI: (id)=>{
+        return `/api/onboarding/larasetups/${id}`
+    },
+    updateOnboardingLaraMessageSetupAPI: (id)=>{
+        return `/api/onboarding/larasetups/${id}`
     }
 
 }

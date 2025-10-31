@@ -81,6 +81,7 @@ import ReportsProjects from "./pages/projects/ReportsProjects";
 import { useSelector } from "react-redux";
 import { ProtectedRoute,definedRoles} from "./routes";
 import ViewProductsSetupPage from "./pages/customerOnboarding/ViewProductsSetupPage";
+import ViewLaraMessageSetupPaga from "./pages/customerOnboarding/ViewLaraMessageSetupPaga";
 
 function useAdjustRootFontSize() {
   useEffect(() => {
@@ -846,9 +847,23 @@ const App = () => {
                     Lara Message Setup 
                   </NavDropdown.Item>
                  )} */}
+                 {(hasRoles([
+                  "ADMINISTRATOR",
+                  ])|| hasPermission(["PROJECTS_FULLACCESS"])) &&(
+                  <NavDropdown.Item
+                    as={Link}
+                    to="/v2/b2b-onboarding/messagesetups"
+                    className={
+                      location.pathname === "/v2/b2b-onboarding/messagesetups" ? "active" : ""
+                    }
+                  >
+                    Lara Message Setup 
+                  </NavDropdown.Item>
+                 )}
+
                  {hasRoles([
                   "ADMINISTRATOR",
-                  ]) &&(
+                  ])  &&(
                   <NavDropdown.Item
                     as={Link}
                     to="/v2/b2b-onboarding/productsetups"
@@ -856,7 +871,7 @@ const App = () => {
                       location.pathname === "/v2/b2b-onboarding/productsetups" ? "active" : ""
                     }
                   >
-                    API Project Setup
+                    API Product Setup
                   </NavDropdown.Item>
                  )}
                 </NavDropdown>
@@ -1256,6 +1271,15 @@ const App = () => {
                         element={
                           <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ReportsOnboarding />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        exact
+                        path={"/v2/b2b-onboarding/messagesetups"}
+                        element={
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
+                            <ViewLaraMessageSetupPaga />
                           </ProtectedRoute>
                         }
                       />

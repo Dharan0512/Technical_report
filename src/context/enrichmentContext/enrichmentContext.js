@@ -1113,6 +1113,7 @@ const EnrichmentProvider = ({ children }) => {
           errorMsg,
         },
       });
+      errorNotify(errorMsg)
     }
     }
   };

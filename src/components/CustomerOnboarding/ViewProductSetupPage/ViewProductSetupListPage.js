@@ -20,6 +20,7 @@ import CustomModal from "../../Common/Modal/CustomModal";
 import CustomModalTitle from "../../Common/Modal/CustomModalTitle";
 import CustomModalBody from "../../Common/Modal/CustomModalBody";
 import CustomModalFooter from "../../Common/Modal/CustomModalFooter";
+import { handleActiveNotActive,handleProductSquare } from "../../Enrichment/utils/tableUI";
 
 const ViewProductSetupListPage = () => {
   const [currentSortColumn, setCurrentSortColumn] = useState(null);
@@ -185,7 +186,7 @@ const getVersionDropDownOptions =versionDropdownOptions();
         isSearchable: true,
         isMulti: false,
         inputSearch: true,
-        handleUI: (e) => e,
+        handleUI: (e) => handleActiveNotActive(e),
         value: false,
         isLoading: false,
       },
@@ -198,7 +199,7 @@ const getVersionDropDownOptions =versionDropdownOptions();
         isMulti: false,
         inputSearch: true,
         isLoading: false,
-        handleUI: (e) => e,
+        handleUI: (e) => handleActiveNotActive(e),
         value: false,
       },
       {
@@ -209,7 +210,7 @@ const getVersionDropDownOptions =versionDropdownOptions();
         isSearchable: false,
         isMulti: false,
         inputSearch: true,
-        handleUI: (e) => e,
+        handleUI: (e) => handleActiveNotActive(e),
         value: false,
         isLoading: false,
       },
@@ -221,7 +222,7 @@ const getVersionDropDownOptions =versionDropdownOptions();
         isSearchable: false,
         isMulti: false,
         inputSearch: true,
-        handleUI: (e) => e,
+        handleUI: (e) => handleActiveNotActive(e),
         value: false,
         isLoading: false,
       },

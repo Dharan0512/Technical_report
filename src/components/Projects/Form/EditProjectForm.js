@@ -1,10 +1,3 @@
-// const EditProjectForm = ({onClose}) => {
-//   return (
-//     <div onClick={onClose}>EditProjectForm</div>
-//   )
-// }
-
-// export default EditProjectForm
 import React, { useState, useEffect, useMemo } from "react";
 import { Button, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import { useNavigate, useParams } from "react-router-dom";
@@ -14,7 +7,6 @@ import CustomModalBody from "../../Common/Modal/CustomModalBody";
 import CustomAsyncFormInputSelect from "../../Common/FormFields/CustomAsyncFormInputSelect";
 import useProjectFilter from "../../../CustomHooks/FilterHooks/useProjectFilter";
 import { formatDate, getCurrentDate } from "../../../utils/formatedDates";
-import { getUserId, getLeadName } from "../../Common/utils/localStorage";
 import { useProjectContext } from "../../../context/projectContext/projectContext";
 import {
   getOptionFromValue,
@@ -922,87 +914,6 @@ const StepOne = ({
   const ediFilteredProducts = projectProductsFilterList?.filter(
     (p) => p?.isEdi === "Y"
   );
-
-  // const selectedChannelId = useMemo(
-  //   () => getOptionFromValue(projectChannelFilterOption, formData?.channelId),
-  //   [formData?.channelId, projectChannelFilterOption]
-  // );
-
-  // const selectedProjectTypeId = useMemo(
-  //   () => getOptionFromValue(projectTypeFilterList, formData?.projectTypeId),
-  //   [formData?.projectTypeId, projectTypeFilterList]
-  // );
-
-  // const selectedChannelTypeId = useMemo(
-  //   () => getOptionFromValue(channelTypeOptions, formData?.channelTypeId),
-  //   [formData?.channelTypeId, channelTypeOptions]
-  // );
-
-  // const selectedPartnerId = useMemo(
-  //   () => getOptionFromValue(partnerListOption, formData?.partnerId),
-  //   [formData?.partnerId, partnerListOption]
-  // );
-
-  // const selectedPlatformId = useMemo(() => {
-  //   const getOptionValue = getOptionFromValue(
-  //     platformListOption,
-  //     formData?.platformId,
-  //     "true"
-  //   );
-  //   return getOptionValue?.length < 1
-  //     ? [
-  //         {
-  //           label: requestInformation?.platform?.value,
-  //           value: requestInformation?.platform?.id,
-  //         },
-  //       ]
-  //     : getOptionValue;
-  // }, [formData?.platformId, platformListOption]);
-  // const selectedPlatformIdOld = useMemo(
-  //   () =>
-  //     getOptionFromValue(platformListOption, formData?.platformId)[
-  //       (formData?.platformId, platformListOption)
-  //     ]
-  // );
-
-  // const selectedProduct = useMemo(() => {
-  //   return getSingleSelectValue(projectProductsFilterList, formData?.product);
-  // }, [formData?.product, projectsProductsFilterList]);
-
-  // const selectedIntegrationType = useMemo(
-  //   () =>
-  //     getOptionFromValue(integrationTypeOptions, formData?.integrationTypeId),
-  //   [formData?.integrationTypeId, integrationTypeOptions]
-  // );
-
-  // const selectedMessageType = useMemo(
-  //   () =>
-  //     getOptionFromValue(projectsMessageTypeOptions, formData?.messageTypeId),
-  //   [formData?.messageTypeId, projectsMessageTypeOptions]
-  // );
-
-  // const selectedCarrier = useMemo(
-  //   () => getOptionFromValue(carrierTypeOptions, formData?.shipcompCode),
-  //   [formData?.shipcompCode, carrierTypeOptions]
-  // );
-
-  // const selectedRegion = useMemo(
-  //   () => getOptionFromValue(projectsRegionOptions, formData?.region),
-  //   [formData?.region, projectsRegionOptions]
-  // );
-
-  // const selectedWorkload = useMemo(
-  //   () =>
-  //     getOptionFromValue(workloadsListOptions, Number(formData?.workloadId)),
-  //   [formData?.workloadId, workloadsListOptions]
-  // );
-
-  // const selectedProjectLead = useMemo(
-  //   () =>
-  //     getOptionFromValue(leadFilterOptions, String(formData?.projectLead)) ||
-  //     formData?.projectLead,
-  //   [formData?.projectLead, leadFilterOptions]
-  // );
 
   useEffect(() => {
     if (formData?.channelId === "API") {

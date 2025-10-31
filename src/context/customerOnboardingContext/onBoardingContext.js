@@ -256,7 +256,7 @@ import axios from "axios";
 import { useParams } from "react-router-dom";
 import { getUserId } from "../../components/Common/utils/localStorage";
 import { errorNotify, successNotify } from "../../helpers/notifyMessage";
-import { onboardingProductSetupAPI } from "../../api/onboarding/onboarding";
+import { onboardingLaraMessageSetupAPI, onboardingProductSetupAPI } from "../../api/onboarding/onboarding";
 export const initialState = {
     showAlert: false,
     alertMsg: [],
@@ -369,6 +369,12 @@ export const initialState = {
 
     onboardingProductListQuery:{},
     isDeleteOnboardingProductSetupLoading: false,
+
+    onboardingLaraMessageSetupListData: [],
+    isOnboardingLaraMessageSetupListLoading: false,
+
+    onboardingMessageSetupListQuery: {},
+    isonboardingMessageSetupListQueryLoading: false,
 };
 
 const axiosInstance = serverHost;
@@ -489,6 +495,7 @@ const OnBoardingProvider = ({ children }) => {
       [dataKey]: [],
     },
   });
+  console.log("isOnboardingList",query,apiFn);
 
   try {
     const response = await axiosInstance.get(apiFn(), {
@@ -525,14 +532,14 @@ const OnBoardingProvider = ({ children }) => {
 };
 
 
-const displayOnboardingListSearchFilterOption = async(query,range="0-49")=>{
+const displayOnboardingListSearchFilterOption = async(query,range="0-49",apiFun)=>{
     dispatch({ type: GET_SEARCH_OPTION_BEGIN,payload:{
       ...state,
       filterKey: query?.filterName,
     } });
      try {
       const response = await axiosInstance.get(
-        onboardingProductSetupAPI.optionSearchFilterList(),
+        apiFun,
         { params: {userId: getUserId(),...query}|| {}, crossdomain: true, headers: { range: range } }
       );
       let data = response.data;
@@ -973,7 +980,7 @@ const displayOnboardingListSearchFilterOption = async(query,range="0-49")=>{
     }
   };
 
-  const createOnboardingProductsRequest = async(data,handleClose)=>{
+  const createOnboardingProductsSetupAndMessageSetupRequest = async(data,handleClose,apiFn)=>{
         try {
       dispatch({
         type: CREATE_NEW_ONBOARDING_REQUEST_BEGIN,
@@ -981,7 +988,7 @@ const displayOnboardingListSearchFilterOption = async(query,range="0-49")=>{
       });
 
       const response = await axiosInstance.post(
-        onboardingProductSetupAPI?.getOnboardingProductDetailsAPI(),
+        apiFn(),
         data
       );
       const responseData = response.data;
@@ -994,13 +1001,19 @@ const displayOnboardingListSearchFilterOption = async(query,range="0-49")=>{
             data: responseData,
           },
         });
-        displayOnboardingListSearchFilterOption({filterName:"APIID",filter:""})
-        displayOnboardingListSearchFilterOption({filterName:"NAME",filter:""})
+        displayOnboardingListSearchFilterOption({filterName:"APIID",filter:""},"0-24",onboardingProductSetupAPI.optionSearchFilterList())
+        displayOnboardingListSearchFilterOption({filterName:"NAME",filter:""},"0-24",onboardingProductSetupAPI.optionSearchFilterList())
         displayDynamicOnboardingRequest({
           query: { userId: getUserId() },
           loadingKey: "isOnboardingProductSetupListLoading",
           dataKey: "onboardingProductSetupListData",
           apiFn: onboardingProductSetupAPI.getOnboardingProductDetailsAPI,
+        })
+        displayDynamicOnboardingRequest({
+        query: { userId: getUserId() },
+        loadingKey: "isOnboardingLaraMessageSetupListLoading",
+        dataKey: "onboardingLaraMessageSetupListData",
+        apiFn: onboardingLaraMessageSetupAPI.getOnboardingLaraMessageSetupsDetailsAPI,
         })
         successNotify("Onboarding Products Created");
         handleClose()
@@ -1029,7 +1042,7 @@ const displayOnboardingListSearchFilterOption = async(query,range="0-49")=>{
     }
   }
 
-    const updateOnboardingProductsRequest = async(id,data,handleClose)=>{
+    const updateOnboardingProductsSetupAndMessageSetupRequest = async(id,data,handleClose,apiFn)=>{
     try {
       dispatch({
         type: UPDATE_ONBOARDING_REQUEST_BEGIN,
@@ -1037,7 +1050,7 @@ const displayOnboardingListSearchFilterOption = async(query,range="0-49")=>{
       });
 
       const response = await axiosInstance.patch(
-        onboardingProductSetupAPI.updateOnboardingProductSetupAPI(id),
+        apiFn(id),
         data
       );
       const responseData = response.data;
@@ -1049,14 +1062,21 @@ const displayOnboardingListSearchFilterOption = async(query,range="0-49")=>{
             data: responseData,
           },
         });
-
+        console.log("responseData",responseData);
+        successNotify(responseData);
         handleClose();
-
+        
          displayDynamicOnboardingRequest({
           query: { userId: getUserId() },
           loadingKey: "isOnboardingProductSetupListLoading",
           dataKey: "onboardingProductSetupListData",
           apiFn: onboardingProductSetupAPI.getOnboardingProductDetailsAPI,
+        })
+         displayDynamicOnboardingRequest({
+        query: { userId: getUserId() },
+        loadingKey: "isOnboardingLaraMessageSetupListLoading",
+        dataKey: "onboardingLaraMessageSetupListData",
+        apiFn: onboardingLaraMessageSetupAPI.getOnboardingLaraMessageSetupsDetailsAPI,
         })
       }
       setTimeout(() => {
@@ -1106,6 +1126,53 @@ const displayOnboardingListSearchFilterOption = async(query,range="0-49")=>{
           loadingKey: "isOnboardingProductSetupListLoading",
           dataKey: "onboardingProductSetupListData",
           apiFn: onboardingProductSetupAPI.getOnboardingProductDetailsAPI,
+        })
+        successNotify(successMsg);
+        onClose();
+      }
+    } catch (error) {
+    if(!error.response){
+        dispatch({type: ERR_NETWORK})
+      }else{
+      const errorMsg = error.response.data;
+      dispatch({
+        type: DELETE_ONBOARDING_PRODUCT_SETUP_ERROR,
+        payload: { ...state, errorMsg },
+      });
+      errorNotify(errorMsg);
+      setTimeout(() => {
+        handleShowAlert();
+      }, 1000);
+    }
+  }
+  }
+
+
+  const deleteOnboardingLaraMessageSetup = async(body, onClose)=>{
+         dispatch({
+      type: DELETE_ONBOARDING_PRODUCT_SETUP_BEGIN,
+      payload: { ...state },
+    });
+    try {
+      const response = await axiosInstance.delete(
+        onboardingLaraMessageSetupAPI?.deleteOnboardingProductSetupAPI(body?.id),
+        { params: body }
+      );
+      const data = response.data;
+      const successMsg = "Product Setup Deleted Successfully"
+      if (response.status === 200) {
+        dispatch({
+          type: DELETE_ONBOARDING_PRODUCT_SETUP_SUCCESS,
+          payload: {
+            ...state,
+            data,
+          },
+        });
+          displayDynamicOnboardingRequest({
+        query: { userId: getUserId() },
+        loadingKey: "isOnboardingLaraMessageSetupListLoading",
+        dataKey: "onboardingLaraMessageSetupListData",
+        apiFn: onboardingLaraMessageSetupAPI.getOnboardingLaraMessageSetupsDetailsAPI,
         })
         successNotify(successMsg);
         onClose();
@@ -3111,9 +3178,10 @@ const contextValue = useMemo(()=>({
 
         displayOnboardingListSearchFilterOption,
         handleDynamicOnboardingListQueryChange,
-        createOnboardingProductsRequest,
+        createOnboardingProductsSetupAndMessageSetupRequest,
         deleteOnboardingProductsSetup,
-        updateOnboardingProductsRequest,
+        deleteOnboardingLaraMessageSetup,
+        updateOnboardingProductsSetupAndMessageSetupRequest,
     }),[
         state,
         handleOnboardingQueryChange,
@@ -3194,9 +3262,11 @@ const contextValue = useMemo(()=>({
         notifyAcknowledgeSkipOnboard,
         sendAcknowledgeNotifyEmailDraft,
 
-        createOnboardingProductsRequest,
-        updateOnboardingProductsRequest,
+        createOnboardingProductsSetupAndMessageSetupRequest,
+        updateOnboardingProductsSetupAndMessageSetupRequest,
         deleteOnboardingProductsSetup,
+
+        deleteOnboardingLaraMessageSetup,
     ]);
 
     

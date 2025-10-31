@@ -473,6 +473,34 @@ export function handleHeaderWidth(data, tableType) {
         case " ":
           return { minWidth: "30px", width: "50px",maxWidth: "50px" }
       }
+
     }
+    case "Onboarding Message Setup List Page": {
+       switch (data) {
+        case "id":
+          return { minWidth: "50px", width: "40px", maxWidth: "60px" };
+        case "Channel":
+          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
+        case "Product":
+          return { minWidth: "150px", width: "100px", maxWidth: "200px" };
+        case "Application":
+          return { minWidth: "50px", width: "60px", maxWidth: "80px" };
+        case "Direction":
+          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
+        case "Message":
+          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
+        case "Group Code":
+          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
+        case "Group Description":
+          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
+        case "EINV Sending Mode":
+          return { minWidth: "100px", width: "80px", maxWidth: "120px" };
+        case "Carrier":
+          return { minWidth: "100px", width: "80px", maxWidth: "120px" };
+        case " ":
+          return { minWidth: "30px", width: "50px",maxWidth: "50px" }
+      }
+    }
+
   }
 }
