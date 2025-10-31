@@ -106,7 +106,7 @@ function useAdjustRootFontSize() {
 
       // document.documentElement.style.fontSize = `${adjustedFontSize+2}px`;
 
-      console.log("innerWidth:", window.innerWidth);
+      // console.log("innerWidth:", window.innerWidth);
     }
 
     adjustRootFontSize(); // on mount

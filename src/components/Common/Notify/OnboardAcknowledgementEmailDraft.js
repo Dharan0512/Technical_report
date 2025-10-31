@@ -232,7 +232,7 @@ const OnboardAcknowledgementEmailDraft = ({
       }else{
         // console.log("send notify api called");
         const attachmentsPath = attachmentFeature?.uploadedFileNotify?.map((file) => file.filepath).join(",") || null;
-      console.log("load subject",sendNotificationQuery?.subject,sendNotificationQuery,attachmentsPath);
+      // console.log("load subject",sendNotificationQuery?.subject,sendNotificationQuery,attachmentsPath);
         sendAcknowledgeNotifyEmailDraft({
           ...sendNotificationQuery,
           productIds: selectedProducts,

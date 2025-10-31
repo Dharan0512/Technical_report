@@ -589,7 +589,6 @@ const columnFiltersConfig = useMemo(()=>[
 };
 
 const handleOnChange = (value, action, filterKey) => {
-  console.log("outer layer handleChange",value,action,filterKey);
   if(filterKey !== undefined){
 
   let updatedFilters = JSON.parse(localStorage.getItem("projectFilters")) || [];

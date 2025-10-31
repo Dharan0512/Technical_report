@@ -1061,7 +1061,7 @@ const displayOnboardingListSearchFilterOption = async(query,range="0-49",apiFun)
             data: responseData,
           },
         });
-        console.log("responseData",responseData);
+        // console.log("responseData",responseData);
         successNotify(responseData);
         handleClose();
         
@@ -2663,7 +2663,7 @@ const onboardingProductCancel = async (body,onClose)=>{
             completed: data.status === "Completed" ? true : false,
           },
         });
-        console.log("onClose function",onClose());
+        // console.log("onClose function",onClose());
         setTimeout(() => {
           handleShowAlert();
           getOnboardingInformationById(body.requestId);

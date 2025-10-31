@@ -1833,7 +1833,7 @@ if (action.type === GET_DYNAMIC_ONBOARDING_LIST_ERROR) {
 
 if (action.type === HANDLE_DYNAMIC_FILTER_CHANGE) {
   const { key, name, value } = action.payload;
-  console.log("HANDLE_DYNAMIC_FILTER_CHANGE →", key, name, value);
+  // console.log("HANDLE_DYNAMIC_FILTER_CHANGE →", key, name, value);
 
   return {
     ...state,
@@ -1849,7 +1849,7 @@ if (action.type === HANDLE_DYNAMIC_FILTER_CHANGE) {
 
 if (action.type === HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR) {
   const { key, name } = action.payload;
-  console.log("HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR →", key, name);
+  // console.log("HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR →", key, name);
 
   const updatedQuery = { ...(state[key] || {}) };
   delete updatedQuery[name];
@@ -1862,7 +1862,7 @@ if (action.type === HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR) {
 
 if (action.type === HANDLE_DYNAMIC_INPUT_CHANGE) {
   const { key, name, value } = action.payload;
-  console.log("HANDLE_DYNAMIC_INPUT_CHANGE →", key, name, value);
+  // console.log("HANDLE_DYNAMIC_INPUT_CHANGE →", key, name, value);
 
   return {
     ...state,
