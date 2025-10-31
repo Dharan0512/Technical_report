@@ -396,7 +396,7 @@ const NewOnboardingProductSetup = ({
     return isValid;
   };
   const handleInputChange = (field, value) => {
-    console.log("handleInputChange:", field, value);
+    // console.log("handleInputChange:", field, value);
     let formattedValue;
 
     if (Array.isArray(value)) {
@@ -411,11 +411,11 @@ const NewOnboardingProductSetup = ({
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
     }
-    console.log("formData", formData, field, value);
+    // console.log("formData", formData, field, value);
   };
 
   const handleSubmit = () => {
-    console.log("Submitting formData:", formData, validateStep());
+    // console.log("Submitting formData:", formData, validateStep());
     if (!validateStep()) {
       return;
     } else {
