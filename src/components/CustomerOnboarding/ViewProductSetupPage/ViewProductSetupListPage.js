@@ -20,7 +20,7 @@ import CustomModal from "../../Common/Modal/CustomModal";
 import CustomModalTitle from "../../Common/Modal/CustomModalTitle";
 import CustomModalBody from "../../Common/Modal/CustomModalBody";
 import CustomModalFooter from "../../Common/Modal/CustomModalFooter";
-import { handleActiveNotActive,handleProductSquare } from "../../Enrichment/utils/tableUI";
+import { handleActiveNotActive,handleLeads } from "../../Enrichment/utils/tableUI";
 
 const ViewProductSetupListPage = () => {
   const [currentSortColumn, setCurrentSortColumn] = useState(null);
@@ -234,6 +234,7 @@ const getVersionDropDownOptions =versionDropdownOptions();
         isSearchable: true,
         isMulti: false,
         inputSearch: false,
+        // handleUI: (e) => handleLeads(e?.split(",")),
         handleUI: (e) => e,
         value: false,
         isLoading: isLEADLoading,
@@ -301,7 +302,7 @@ const getVersionDropDownOptions =versionDropdownOptions();
   };
 
   const handleOnChange = (value, action, filterKey) => {
-    console.log("value",value,action);
+    // console.log("value",value,action);
     if(action?.removedValues?.length === 0){
       return;
     }
@@ -419,7 +420,7 @@ const handleDeleteProductSetup = (e,productId)=>{
   setIsDeleteProductSetupModal(true);
   e.preventDefault();
   setSelectedProductSetup(productId)
-  console.log("Delete Product Setup",productId);
+  // console.log("Delete Product Setup",productId);
 }
 
 const handleDeleteProductSetupClose = ()=>{

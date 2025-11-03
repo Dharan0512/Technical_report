@@ -52,8 +52,8 @@ const OnboardingReports = () => {
   const [formData,setFormData] = useState({
     CustomerName: null,
     PlatfromName: null,
-    Products: reportProductListId,
-    Teams: teamsIdList,
+    Products: reportProductListId || null,
+    Teams: teamsIdList || null,
     Scope: "All",
   });
   const productList = reportProductList || [];
@@ -99,7 +99,7 @@ const OnboardingReports = () => {
   const ReportScopeField = { id: "Others", name: "Scope", label: "Scope",editable: true,placeHolder: "option",options: [{label: "Active Requests",value: "Active"},{label: "All Requests",value: "All"}],defaultValue: {label: "All Requests",value: "All"}};
 
   const handleGenerateReport = async ()=>{
-          if(formData.Products !== null){
+      if(formData.Products && formData?.Teams){
       try {
         // setValidated(false)
         setIsLoading(true)
@@ -139,8 +139,12 @@ const OnboardingReports = () => {
         setIsLoading(false)
       }
     }else{
+      if(formData?.Products?.length === 0){
           notify("Please select one Products","red")
-        }
+      }else if(formData?.Teams?.length === 0){
+          notify("Please select one Teams","red")
+      }
+   }
   }
 
 
@@ -155,8 +159,8 @@ const OnboardingReports = () => {
 
   // Avoid updating if the value is already null
     setFormData((prevFormData) => {
-      if (prevFormData[type] === null) return prevFormData;
-      return { ...prevFormData, [type]: null };
+      // if (prevFormData[type] === null) return prevFormData;
+      return { ...prevFormData, [type]: "" };
     });
 };
 
@@ -219,6 +223,7 @@ const handleProductsChange = (type, value, isDelete) => {
     return newFormData;
   });
 };
+
   const handleInputChange = (value, meta,type) => {
     if (value.length > 3) {
       ProjectSearchFilter(value, type);
@@ -232,13 +237,19 @@ const handleProductsChange = (type, value, isDelete) => {
   }, []);
 
   useEffect(() => {
-    if (formData.Teams !== teamsIdList) {
+    if (formData.Teams === null && teamsIdList?.length > 0) {
       setFormData((prevData) => ({
         ...prevData,
         Teams: teamsIdList,
       }));
     }
-  }, [teamsIdList]);
+    if (reportProductListId?.length > 0 && formData?.Products === null) {
+      setFormData((prevData) => ({
+        ...prevData,
+        Products: reportProductListId,
+      }));
+    }
+  }, [teamsIdList,reportProductListId]);
 
   return (
     <div>
@@ -305,14 +316,14 @@ const handleProductsChange = (type, value, isDelete) => {
         {
           isDisabledTeams ?
           <Button variant="primary"
-          onClick={()=>handleAllSelect("Team",teamsIdList,2)}
+          onClick={()=>handleAllSelect("Teams",teamsIdList,2)}
           style={{height: '2rem'}}
           >
             Select-All
           </Button>
             :
           <Button variant="danger" 
-          onClick={()=>handleDeSelect("Team",null,2)}
+          onClick={()=>handleDeSelect("Teams",null,2)}
           style={{height: '2rem'}}
           >De-Select</Button>
         }

@@ -571,9 +571,16 @@ a:hover {
 }
 
 td {
-  white-space: nowrap;
-  /* text-overflow: ellipsis; */
-  overflow: hidden;
+  /* white-space: nowrap; */
+  /* word-wrap: break-word;    breaks long words */
+  overflow-wrap: break-word;
+}
+
+.btn-link {
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  text-align: left;
 }
 
 .table, .table th {
