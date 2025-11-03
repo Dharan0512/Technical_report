@@ -247,7 +247,7 @@ export function handleHeaderWidth(data, tableType) {
         case "":
           return { width: "2%" };
         case "PARTNER CODE":
-          return { width: "2%" };
+          return { width: "10%" };
         case "NAME":
           return { width: "10%" };
         case "ADDRESS":

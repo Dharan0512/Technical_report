@@ -660,7 +660,7 @@ const CustomerGroupingModal = ({ itemsPerPage, onClose, ids }) => {
                               checked={formData.textarea.includes(id?.partnerDescription?.code)}
                             ></input>
                           </td>
-                          <td>
+                          <td className="display-code">
                             <small>{id?.partnerDescription?.code}</small>
                           </td>
                           <td>

@@ -410,7 +410,7 @@ const CustomerOnboarding = () => {
         <Row className="mt-1">
            <Col>
               <PartnerFilter
-                placeholder={"Team"} 
+                placeholder={"Select"} 
                 name={"Team"}
                 filterOptions={teamsIdFilterOptions}
                 handleFilterChange={handleFilterChange}
@@ -423,7 +423,7 @@ const CustomerOnboarding = () => {
             </Col>
             <Col>
               <InputTypeFilter
-                placeholder={"PartnerName"} 
+                placeholder={"Search"} 
                 name={"PartnerName"}
                 filterOptions={partnerFilterOptions}
                 handleInputChange={handleInputChange} 
@@ -436,7 +436,7 @@ const CustomerOnboarding = () => {
             </Col>
             <Col>
               <PartnerFilter
-                placeholder={"PartnerType"} 
+                placeholder={"Select"} 
                 name={"PartnerTypeId"}
                 filterOptions={partnerTypeFilterOptions}
                 handleFilterChange={handleFilterChange}
@@ -449,7 +449,7 @@ const CustomerOnboarding = () => {
             </Col>
             <Col>
               <PartnerFilter
-                placeholder={"Country"} 
+                placeholder={"Select"} 
                 name={"CountryId"} 
                 filterOptions={countryFilterOptions}
                 handleFilterChange={handleFilterChange}
@@ -461,7 +461,7 @@ const CustomerOnboarding = () => {
             </Col>
             <Col>
               <PartnerFilter
-                placeholder={"ECommerce RO"} 
+                placeholder={"Select"} 
                 name={"EcommerceRO"} 
                 filterOptions={eComRoFilterOptions}
                 handleFilterChange={handleFilterChange}
@@ -474,7 +474,7 @@ const CustomerOnboarding = () => {
             </Col>
             <Col>
               <PartnerFilter
-                placeholder={"Status"} 
+                placeholder={"Select"} 
                 filterOptions={onboardingStatusFilterOptions}
                 name={"StatusId"}
                 handleFilterChange={handleFilterChange}
@@ -487,7 +487,7 @@ const CustomerOnboarding = () => {
             </Col>
             <Col>
               <PartnerFilter
-                placeholder={"Req on period"} 
+                placeholder={"Select"} 
                 filterOptions={sortDateDefault}
                 name={"SelectDate"}
                 handleFilterChange={handleSortDateChange}

@@ -12,34 +12,33 @@ const InputTypeFilter = ({
   handleInputChange,
   selectedOption,
   name,
-  isMulti=false,
-  isSearchable=false,  
+  isMulti = false,
+  isSearchable = false,
   isDropdownIndicator = true,
   isDisabled = false,
-  isLoading=false,
+  isLoading = false,
 }) => {
-
   const customStyles = {
     valueContainer: (provided) => ({
       ...provided,
       width: "80px",
-      whiteSpace: "nowrap", /* Prevent text from wrapping */
-      overflow: "hidden", /* Hide overflow text */
+      whiteSpace: "nowrap" /* Prevent text from wrapping */,
+      overflow: "hidden" /* Hide overflow text */,
       textOverflow: "ellipsis",
     }),
     menu: (provided, state) => ({
       ...provided,
       zIndex: 10,
-      transition: "background-color 0.3s ease"
+      transition: "background-color 0.3s ease",
     }),
     placeholder: (provided) => ({
-    ...provided,
-    fontSize: "15px",
-    fontWeight: 200,
-  }),
-      control: (provided) => ({
       ...provided,
-      minHeight: '45px', // Increase the height by 5px (default is 40px)
+      fontSize: "11px",
+      fontWeight: 200,
+    }),
+    control: (provided) => ({
+      ...provided,
+      minHeight: "45px", // Increase the height by 5px (default is 40px)
     }),
   };
 
@@ -52,7 +51,7 @@ const InputTypeFilter = ({
             value={selectedOption}
             onChange={(value, action) => handleFilterChange(value, action)}
             onInputChange={(value, meta) => handleInputChange(value, meta)}
-            options={filterOptions ? filterOptions: []}
+            options={filterOptions ? filterOptions : []}
             placeholder={placeholder}
             isClearable
             isSearchable={isSearchable}
@@ -60,7 +59,11 @@ const InputTypeFilter = ({
             name={name}
             styles={customStyles}
             // components={{ DropdownIndicator: () => null, IndicatorSeparator: null }}
-            components={isDropdownIndicator ? {} :{ DropdownIndicator: () => null, IndicatorSeparator: null }}
+            components={
+              isDropdownIndicator
+                ? {}
+                : { DropdownIndicator: () => null, IndicatorSeparator: null }
+            }
             isDisabled={isDisabled}
             isLoading={isLoading}
           />

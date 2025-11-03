@@ -576,6 +576,10 @@ td {
   overflow-wrap: break-word;
 }
 
+.display-code{
+  overflow-wrap: normal !important;
+}
+
 .btn-link {
   white-space: normal !important;
   overflow-wrap: break-word;

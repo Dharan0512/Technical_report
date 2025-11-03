@@ -413,7 +413,7 @@ const handleDeleteProductSetup = (e,productId)=>{
   setIsDeleteProductSetupModal(true);
   e.preventDefault();
   setSelectedProductSetup(productId)
-  console.log("Delete Product Setup",productId);
+  // console.log("Delete Product Setup",productId);
 }
 
 const handleDeleteProductSetupClose = ()=>{

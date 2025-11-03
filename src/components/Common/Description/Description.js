@@ -142,7 +142,8 @@ const Description = ({
 
 const DescriptionTermWrapper = styled.dt`
   color: var(--theme-blue-hover);
-  font-size: 11px;
+  /* dynamic  */
+  font-size: 14px;
 `
 const DescriptionDetailsWrapper = styled.dd`
   /* color: rgb(24,36,51); */

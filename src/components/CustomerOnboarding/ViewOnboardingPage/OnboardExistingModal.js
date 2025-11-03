@@ -501,8 +501,8 @@ const OnboardExistingModal = ({ req = {}, isCloseModal }) => {
                                 ></input>
                               </td>
                               <td
-                                style={{ width: "2%" }}
-                                className="text-center"
+                                style={{ width: "12%" }}
+                                className="text-center display-code"
                               >
                                 {id?.partnerDescription?.code ?? "N/A"}
                               </td>
