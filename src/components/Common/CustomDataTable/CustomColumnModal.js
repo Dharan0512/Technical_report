@@ -74,6 +74,9 @@ const CustomColumnModal = ({
     if (Array.from(selectedColumns).length > 15) {
       notifyError("A maximum of fifteen columns can be viewed at a time.");
       return;
+    }else if(Array.from(selectedColumns).length < 6){
+      notifyError("A minimum of six columns can be viewed at a time.");
+      return;
     } else {
       updateCustomColumnAPI(Array.from(selectedColumns));
     }
@@ -117,7 +120,7 @@ const CustomColumnModal = ({
         errorNotify("A maximum of 15 columns can be viewed at a time.");
         return prev; // Don't update
       }
-      updated.add(item.id);
+        updated.add(item.id);
     } else {
       updated.delete(item.id);
     }
