@@ -45,7 +45,7 @@ const Login = () => {
     // logoutUser,
     // userDetails,
   // } = useLoginContext();
-  const {isLoading,showAlert,alertText,isLogedIn,userDetails
+  const {isLoading,showAlert,alertText,isLogedIn,userDetails,loggedInTime
 } = loginStates?.login;
   let navigate = useNavigate();
   const errors = {
@@ -294,6 +294,7 @@ const Login = () => {
       // notify("User Login Successfully");
       localStorage.setItem("auth", "Active");
       localStorage.setItem("userDetails", JSON.stringify(userDetails));
+      localStorage.setItem("loggedInTime", JSON.stringify(loggedInTime));
 
       const storedRedirectPath = localStorage.getItem("redirectPath");
       const redirect = new URLSearchParams(location.search).get("redirect");

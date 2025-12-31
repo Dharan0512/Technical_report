@@ -33,7 +33,7 @@ const TableHead = ({ props, tableType=null,children=null}) => {
 
 const StickyTableHead = styled.thead`
   position: sticky;
-  top: ${props => props?.hasChildren ? "58px" : "0px"};
+  top: ${props => props?.hasChildren ? "58px" : "-9px"};
   z-index: 9;
   background: #fff; // Add a background color to ensure content doesn't show through
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1); // Optional: adds a subtle shadow for visual separation

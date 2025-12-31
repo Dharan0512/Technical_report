@@ -94,7 +94,7 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
 
   // File validation
   const validateFile = (file) => {
-    console.log("file",file);
+    // console.log("file",file);
     const extension = file.name.split('.').pop().toLowerCase();
     // Check file type
     if ( !allowedFileTypes.includes(file?.type || extension)) {
@@ -391,7 +391,7 @@ const AttachmentFeature = ({loader, attachedFiles, apiURL}) => {
   };
 
   const handleFileDownload = async (file) => {
-    console.log("file",file);
+    // console.log("file",file);
     if(file?.mimeType === "msg"){
           try {
       setFileDownloadLoader(true)

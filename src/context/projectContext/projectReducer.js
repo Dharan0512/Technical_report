@@ -134,6 +134,35 @@ PROJECT_PRODUCTS_DELETE_BEGIN,
 PROJECT_PRODUCTS_DELETE_SUCCESS,
 PROJECT_PRODUCTS_DELETE_ERROR,
 GET_PROJECTLIST_OPTION_SUCCESS,
+GET_PROJECTLIST_OPTION_LIST_SUCCESS,
+
+GET_DYNAMIC_PROJECTS_SETUPS_LIST_BEGIN,
+GET_DYNAMIC_PROJECTS_SETUPS_LIST_SUCCESS,
+GET_DYNAMIC_PROJECTS_SETUPS_LIST_ERROR,
+
+
+UPDATE_PROJECTS_SETUPS_REQUEST_BEGIN,
+UPDATE_PROJECTS_SETUPS_REQUEST_SUCCESS,
+UPDATE_PROJECTS_SETUPS_REQUEST_ERROR,
+
+CREATE_NEW_PROJECTS_SETUPS_BEGIN,
+CREATE_NEW_PROJECTS_SETUPS_SUCCESS,
+CREATE_NEW_PROJECTS_SETUPS_ERROR,
+
+
+DELETE_PROJECTS_SETUP_BEGIN,
+DELETE_PROJECTS_SETUP_SUCCESS,
+DELETE_PROJECTS_SETUP_ERROR,
+
+HANDLE_DYNAMIC_FILTER_CHANGE,
+HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR,
+HANDLE_DYNAMIC_INPUT_CHANGE,
+HANDLE_DYNAMIC_FILTER_CHANGE_ALL_CLEAR,
+
+
+    GET_DYNAMIC_PROJECTS_SETUPS_FILTER_OPTIONS_LIST_BEGIN,
+    GET_DYNAMIC_PROJECTS_SETUPS_FILTER_OPTIONS_LIST_SUCCESS,
+    GET_DYNAMIC_PROJECTS_SETUPS_FILTER_OPTIONS_LIST_ERROR,
 } from "./projectAction";
 
 const projectReducer = (state, action) => {
@@ -251,7 +280,7 @@ const projectReducer = (state, action) => {
   if (action.type === GET_PROJECTLIST_OPTION) {
     return {
       ...state,
-      // isProjectFilterLoading: true,
+      isProjectFilterLoading: true,
       // isProjectListLoading: true,
       projectFilterTypeList: action.payload.type,
       projectFilterPrioritesList: action.payload.priorities,
@@ -530,10 +559,23 @@ const projectReducer = (state, action) => {
 
   if (action.type === GET_PROJECTLIST_SEARCH_OPTION_SUCCESS) {
   const rawData = action.payload.data || [];
-  const maxOptions = 1000; // limit to first 1000 options for performance
+  const maxOptions = 5000; // limit to first 1000 options for performance
   const slicedData = rawData.length > maxOptions ? rawData.slice(0, maxOptions) : rawData;
 
-  // console.log("action.payload.data length:", rawData.length);
+  return {
+    ...state,
+    [`${action.payload.filterKey}ListOption`]: slicedData.map((e) => ({
+      value: e.id,
+      label: e.value,
+    })),
+    [`${action.payload.filterKey}Loading`]: false,
+  };
+}
+
+if(action.type === GET_PROJECTLIST_OPTION_LIST_SUCCESS){
+    const rawData = action.payload.data || [];
+  const maxOptions = 5000; // limit to first 1000 options for performance
+  const slicedData = rawData.length > maxOptions ? rawData.slice(0, maxOptions) : rawData;
 
   return {
     ...state,
@@ -552,6 +594,30 @@ const projectReducer = (state, action) => {
       // isProjectFilterLoading:false,
     };
   }
+
+  
+    if(action.type === GET_DYNAMIC_PROJECTS_SETUPS_FILTER_OPTIONS_LIST_BEGIN){
+      return{
+          ...state,
+          [`${action.payload.filterName}Loading`]: true,
+      }
+    }
+    if(action.type === GET_DYNAMIC_PROJECTS_SETUPS_FILTER_OPTIONS_LIST_SUCCESS){
+      return{
+          ...state,
+          [`${action.payload.filterName}ListOption`]: action.payload.data?.map((e) => ({
+      value: e.value,
+      label: e.name,
+    })),
+      }
+    }
+    if(action.type === GET_DYNAMIC_PROJECTS_SETUPS_FILTER_OPTIONS_LIST_ERROR){
+      return{
+          ...state,
+          [`${action.payload.filterName}Loading`]: false,
+          // [`${action.payload.filterKey}ListOption`]: [],
+      }
+    }
 
   if (action.type === CREATE_NEW_PROJECTS_REQUEST_BEGIN) {
     return {
@@ -1230,9 +1296,9 @@ if(action.type === PROJECT_PRODUCTS_DELETE_BEGIN){
 if(action.type === PROJECT_PRODUCTS_DELETE_SUCCESS){
   return{
     ...state,
-    alertMsg: ["Project Deleted Successfully"],
-    setColor:"green",
-    showAlert: true,
+    // alertMsg: ["Project Deleted Successfully"],
+    // setColor:"green",
+    // showAlert: true,
     isProjectBlockLoading: false,
   }
 }
@@ -1243,6 +1309,145 @@ if(action.type === PROJECT_PRODUCTS_DELETE_ERROR){
   }
 }
 
+if(action.type === GET_DYNAMIC_PROJECTS_SETUPS_LIST_BEGIN){
+    return{
+    ...state,
+    ...action.payload,
+    isProjectsSetupsListLoading: true,
+    }
+}
+if(action.type === GET_DYNAMIC_PROJECTS_SETUPS_LIST_SUCCESS){
+    return{
+        ...state,
+    ...action.payload,
+    isProjectsSetupsListLoading: false,
+    }
+}
+if(action.type === GET_DYNAMIC_PROJECTS_SETUPS_LIST_ERROR){
+    return{
+        ...state,
+        ...action.payload,
+        isProjectsSetupsListLoading: false,
+    }
+}
+
+
+if(action.type === UPDATE_PROJECTS_SETUPS_REQUEST_BEGIN){
+    return{
+        ...state,
+        ...action.payload,
+        // isProjectsSetupsEditLoading: true
+    }
+}
+if(action.type === UPDATE_PROJECTS_SETUPS_REQUEST_SUCCESS){
+    return{
+        ...state,
+        ...action.payload,
+        // isProjectsSetupsEditLoading: false,
+    }
+}
+if(action.type === UPDATE_PROJECTS_SETUPS_REQUEST_ERROR){
+    return{
+        ...state,
+        ...action.payload,
+        // isProjectsSetupsEditLoading: false,
+    }
+}
+
+if(action.type === CREATE_NEW_PROJECTS_SETUPS_BEGIN){
+    return{
+        ...state,
+        ...action.payload,
+        isProjectsSetupsCreateLoading: true,
+    }
+}
+if(action.type === CREATE_NEW_PROJECTS_SETUPS_SUCCESS){
+    return{
+        ...state,
+        ...action.payload,
+        isProjectsSetupsCreateLoading: false,
+    }
+}
+if(action.type === CREATE_NEW_PROJECTS_SETUPS_ERROR){
+    return{
+        ...state,
+        ...action.payload,
+        isProjectsSetupsCreateLoading: false,
+    }
+}
+
+
+if(action.type === DELETE_PROJECTS_SETUP_BEGIN){
+    return{
+        ...state,
+        ...action.payload,
+        isProjectsSetupsDeleteLoading: true,
+    }
+}
+if(action.type === DELETE_PROJECTS_SETUP_SUCCESS){
+    return{
+        ...state,
+        ...action.payload,
+        isProjectsSetupsDeleteLoading: false,
+    }
+}
+if(action.type === DELETE_PROJECTS_SETUP_ERROR){
+    return{
+        ...state,
+        isProjectsSetupsDeleteLoading: false,
+    }
+}
+
+if (action.type === HANDLE_DYNAMIC_FILTER_CHANGE) {
+  const { key, name, value } = action.payload;
+  // console.log("HANDLE_DYNAMIC_FILTER_CHANGE →", key, name, value);
+
+  return {
+    ...state,
+    [key]: {
+      ...(state[key] || {}),
+      // join all values into a single comma-separated string
+      [name]: Array.isArray(value)
+        ? value.map((v) => v.value ?? v).join(",")
+        : value?.value ?? value,
+    },
+  };
+}
+
+if (action.type === HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR) {
+  const { key, name } = action.payload;
+  // console.log("HANDLE_DYNAMIC_FILTER_CHANGE_CLEAR →", key, name);
+
+  const updatedQuery = { ...(state[key] || {}) };
+  delete updatedQuery[name];
+
+  return {
+    ...state,
+    [key]: updatedQuery,
+  };
+}
+
+if (action.type === HANDLE_DYNAMIC_FILTER_CHANGE_ALL_CLEAR) {
+  const { key} = action.payload;
+  // console.log("HANDLE_DYNAMIC_FILTER_CHANGE_ALL_CLEAR →", state);
+  return {
+    ...state,
+    [key]: null,
+  };
+}
+
+if (action.type === HANDLE_DYNAMIC_INPUT_CHANGE) {
+  const { key, name, value } = action.payload;
+  // console.log("HANDLE_DYNAMIC_INPUT_CHANGE →", key, name, value);
+
+  return {
+    ...state,
+    [key]: {
+      ...(state[key] || {}),
+      [name]: value,
+    },
+  };
+}
 
 };
 

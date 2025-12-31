@@ -17,6 +17,7 @@ import {
   IconCloudRain,
   IconCloudBolt,
 } from "@tabler/icons-react";
+import { useNavigate } from "react-router-dom";
 
 const AUTOCLOSE = 3000;
 const notify = (str) => {
@@ -58,6 +59,8 @@ const ReasonModal = ({
   refreshData="",
   requestInformation,
 }) => {
+
+   const navigate = useNavigate();
   const { loadBlockCancelOptions, loadBlockCancelLoading } =
     useBoardingContext();
   // Normalize reason text to ensure consistency in field names
@@ -468,7 +471,9 @@ const ReasonModal = ({
             ...data,
             reason: formData[getReasonFieldName()],
             requestId: ids.reqId,
-          }),
+          },    {
+      onSuccess: () => navigate("/v2/projects"),
+    }),
       },
     };
 

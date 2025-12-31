@@ -94,3 +94,44 @@ export const projectApi = {
         return `/api/projects/request/tags/${id}`
     }
 }
+
+export const projectSetupAPI =  {
+
+    // tags setup
+    projectTagsList: ()=>{
+        return `/api/projects/tagsSetups`
+    },
+    projectTagsListById: (id)=>{
+        return `/api/projects/tagsSetups/${id}`
+    },
+
+    // milestone setup
+    projectMilestoneList: ()=>{
+        return `/api/projects/milestoneSetups`
+    },
+    projectMilestoneListById: (id)=>{
+        return `/api/projects/milestoneSetups/${id}`
+    },
+    projectMilestoneFilters: ()=>{
+        return `/api/projects/milestoneSetups/filters`
+    },
+
+    // product setup
+    projectProductList: ()=>{
+        return `/api/projects/productSetups`
+    },
+    projectProductListById: (id)=>{
+        return `/api/projects/productSetups/${id}`
+    },
+
+    // setup filters
+    projectProductFilters: ()=>{
+        return `/api/projects/productSetups/filters`
+    }
+}
+
+export const projectSetupFiltersAPI =  {
+    projectTagsList: ()=>{
+        return `/api/projects/tagsSetups/filters`
+    },
+}

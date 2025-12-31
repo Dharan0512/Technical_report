@@ -467,6 +467,7 @@ const handleEditProductSetupClose = ()=>{
           isEditForm={true}
           productData={selectedProductSetup}
           title="Edit Message Setup"
+          metaData={{query:onboardingMessageSetupListQuery}}
         />
       )
     }

@@ -29,11 +29,10 @@ export const getOptionFromValue = (options = [], selectedValue,) => {
 export const getOptionFromLabel = (options = [], selectedValue,name) => {
 
   if (!selectedValue) return [];
-
   if (Array.isArray(selectedValue)) {
     return selectedValue
-      .map((val) => options.find((option) => option.label === val))
-      .filter(Boolean);
+      .map((val) => options?.find((option) => option.label === val))
+      .filter(Boolean) || [];
   }
 
   if (typeof selectedValue === "string") {

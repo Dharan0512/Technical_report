@@ -152,7 +152,7 @@ const {contacts,dates,ecommerceRo,partnerInformation,requestInformation,cockpitC
     }
   );
   const countryOptions = countryFilterSuggestionsList?.map((id) => {
-    return { value: id?.countryCode, label: id?.countryName };
+    return { value: id?.id, label: id?.name};
   });
   const defaultCountry = countryOptions?.find(
   (country) => country.value === requestInformation?.country

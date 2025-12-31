@@ -151,7 +151,7 @@ const FormField = ({
   const renderError = () => {
     if (!error) return null;
     return (
-      <Form.Control.Feedback type="invalid" className="d-block pt-2">
+      <Form.Control.Feedback type="invalid" className={`d-block ${isReactSelect ? "pt-3": ""}`}>
         {error}
       </Form.Control.Feedback>
     );

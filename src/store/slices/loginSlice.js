@@ -43,7 +43,8 @@ const initialState = {
     userId: 0,
     permissions: [],
     roles:[],
-    userDetails: {}
+    userDetails: {},
+    loggedInTime: "",
 };
 
 // slice in redux means grouped with states,reducers,action for the spcific feature of app
@@ -70,6 +71,7 @@ const loginSlice = createSlice({
       state.permissions = [];
       state.roles = [];
       state.isLogedIn = false;
+      state.loggedInTime = "";
       RemoveUserFromLocalStorage();
     },
     clearError(state) {
@@ -96,7 +98,8 @@ const loginSlice = createSlice({
         state.isLogedIn= true;
         state.showAlert= true;
         state.isLoading = false;
-        state.alertType = "success"
+        state.loggedInTime = new Date().toISOString();
+        state.alertType = "success";
       })
     builder.addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;

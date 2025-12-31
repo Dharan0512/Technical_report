@@ -420,9 +420,9 @@ const NewOnboardingProductSetup = ({
       return;
     } else {
       if (isEditForm) {
-        updateOnboardingProductsSetupAndMessageSetupRequest(productData?.id, formData, handleClose,onboardingProductSetupAPI?.updateOnboardingProductSetupAPI);
+        updateOnboardingProductsSetupAndMessageSetupRequest(productData?.id, formData, handleClose,onboardingProductSetupAPI?.updateOnboardingProductSetupAPI,metaData);
       } else {
-        createOnboardingProductsSetupAndMessageSetupRequest(formData, handleClose,onboardingProductSetupAPI?.createOnboardingProductAPI);
+        createOnboardingProductsSetupAndMessageSetupRequest(formData, handleClose,onboardingProductSetupAPI?.createOnboardingProductAPI,metaData);
       }
     }
   };

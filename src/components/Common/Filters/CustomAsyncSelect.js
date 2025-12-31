@@ -455,7 +455,7 @@ const CustomAsyncSelect = ({ filterList, handleOnChange,meta,}) => {
       // isLoading={true}
       placeholder={"--"}
       isClearable
-      // value={meta?.value || selectedOptions}
+      value={meta?.value || selectedOptions}
       // value={isShowValue ? meta?.value ?? null : undefined}
       hideSelectedOptions={false}
       getOptionLabel={(e) => e.label}

@@ -83,7 +83,7 @@ const CockpitClientModal = ({onClose,env}) => {
                 <CreateNewCockpitClientCreation env={env}/>
               </div>
               {/* existing */}
-              <div className={`tab-pane ${activeTab === "2"? "active" : ""}`} key={"2"}>
+              <div className={`w-100 tab-pane ${activeTab === "2"? "active" : ""}`} key={"2"}>
                 <ExistingCockpitClientCreation env={env}/>
               </div>
             </div>
@@ -167,7 +167,7 @@ const CreateNewCockpitClientCreation = ({env})=>{
           dd={contacts}/>
       </DescriptonList>
         </div>
-        <div className='d-flex justify-content-center'>
+        <div className='d-flex justify-content-center pt-4'>
             <Button type='button' variant='danger' onClick={handleSubmit}>
               <span className='px-2'>
               Create New
@@ -181,28 +181,49 @@ const CreateNewCockpitClientCreation = ({env})=>{
 }
 
 const ExistingCockpitClientCreation = ({env})=>{
-  const [ApCode, setApCode] = useState("");
-  const {createExistingCockpitClient,isExistingCockpitClientLoading,cockpitClientDetailsUAT} = useBoardingContext()
+  const [cockpitClientCode, setCockpitClientCode] = useState("");
+  const {createExistingCockpitClient,isExistingCockpitClientLoading} = useBoardingContext()
   const {id} = useParams();
   const userId = getUserId();
+
+const handleInputValueChange = (e) => {
+  const value = e.target.value.toUpperCase();
+
+  // Allow ONLY letters and numbers
+  const allowedPattern = /^[A-Z0-9]*$/;
+
+  // Block special characters
+  if (!allowedPattern.test(value)) {
+    errorNotify("Special characters are not allowed");
+    return; 
+  }
+
+  // Length validation
+  if (value.length > 24) {
+    errorNotify("Cockpit Client id should be maximum 24 characters");
+    return;
+  }
+
+  setCockpitClientCode(value);
+};
  
   const handleSubmit = (e)=>{
     e.preventDefault()
-    createExistingCockpitClient({clientId:ApCode,requestId:id,userId,environment:env==="UAT"?"UAT":"PRD"})
+    createExistingCockpitClient({clientId:cockpitClientCode,requestId:id,userId,environment:env==="UAT"?"UAT":"PRD"})
     // - if the request is successed close the modal otherwise stay there
     // onclose() 
   }
 
   return(
     <>
-      <Row>
+      {/* <Row className='mt-3 d-flex w-100'>
         <div className="mt-3">
           <label>
             Existing Client Id
             <span style={{ color: 'red' }}>&nbsp;*</span>
           </label>
           <Form>
-            <Form.Control as={"input"} id="existingApcode" name="apcode" value={ApCode} onChange={(e)=>setApCode(e.target.value.toLocaleUpperCase())}>
+            <Form.Control as={"input"} id="existingApcode" name="apcode" value={cockpitClientCode} onChange={(e)=>setCockpitClientCode(e.target.value.toLocaleUpperCase())}>
             </Form.Control>
           </Form>
         </div>
@@ -215,7 +236,46 @@ const ExistingCockpitClientCreation = ({env})=>{
              {isExistingCockpitClientLoading ? <Spinner animation="border" /> : null}
              </button>
         </div>
-      </Row>
+      </Row> */}
+    <Row className="mt-3 d-flex w-100">
+  <div> {/* Centers form and limits width for good layout */}
+    <Form onSubmit={handleSubmit}>
+      {/* Input Field */}
+      <Form.Group controlId="existingApcode" className="mb-3">
+        <Form.Label>
+           Existing Client Id
+          <span style={{ color: "red" }}>&nbsp;*</span>
+        </Form.Label>
+
+        <Form.Control
+          type="text"
+          name="apcode"
+          value={cockpitClientCode}
+          onChange={handleInputValueChange}
+          // onChange={(e) => setCockpitClientCode(e.target.value.toUpperCase())}
+          // maxLength={10}
+          placeholder="Enter AP Code"
+          className="w-100"
+        />
+      </Form.Group>
+
+      {/* Centered Button */}
+      <div className="d-flex justify-content-center mt-5">
+        <Button
+          variant="danger"
+          type="submit"
+          disabled={isExistingCockpitClientLoading}
+          className="px-4 py-2"
+        >
+          <span className="px-2">Add Existing</span>
+          {isExistingCockpitClientLoading && (
+            <Spinner animation="border" size="sm" />
+          )}
+        </Button>
+      </div>
+    </Form>
+  </div>
+</Row>
     </>
   ) 
 }

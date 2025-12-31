@@ -833,6 +833,7 @@ const EnrichmentProvider = ({ children }) => {
           ...state
         } 
       });
+      errorNotify(error?.response?.error || "Error fetching platform details");
       setTimeout(()=>{
         handleShowAlert() //clear all the loaders
       },1000)

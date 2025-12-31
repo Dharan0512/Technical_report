@@ -663,7 +663,7 @@ const displayOnboardingListSearchFilterOption = async(query,range="0-49",apiFun)
     try {
       const response = await axiosInstance.get(
         commonfilterListApi.optionSearchFilter(query?.input,"Partner"),
-        { params:{WithPartnerCode:"Y"}, crossdomain: true,range:range}
+        { params:{WithPartnerCode:"N"}, crossdomain: true,range:range}
       );
       let data = response.data;
      if(response.status){
@@ -1041,7 +1041,7 @@ const displayOnboardingListSearchFilterOption = async(query,range="0-49",apiFun)
     }
   }
 
-    const updateOnboardingProductsSetupAndMessageSetupRequest = async(id,data,handleClose,apiFn)=>{
+    const updateOnboardingProductsSetupAndMessageSetupRequest = async(id,data,handleClose,apiFn,metaData)=>{
     try {
       dispatch({
         type: UPDATE_ONBOARDING_REQUEST_BEGIN,
@@ -1065,14 +1065,16 @@ const displayOnboardingListSearchFilterOption = async(query,range="0-49",apiFun)
         successNotify(responseData);
         handleClose();
         
+        // already applied filter used render here
          displayDynamicOnboardingRequest({
-          query: { userId: getUserId() },
+          query: { ...metaData?.query, userId: getUserId() },
           loadingKey: "isOnboardingProductSetupListLoading",
           dataKey: "onboardingProductSetupListData",
           apiFn: onboardingProductSetupAPI.getOnboardingProductDetailsAPI,
         })
+        // already applied filter used render here
          displayDynamicOnboardingRequest({
-        query: { userId: getUserId() },
+        query: { ...metaData?.query, userId: getUserId() },
         loadingKey: "isOnboardingLaraMessageSetupListLoading",
         dataKey: "onboardingLaraMessageSetupListData",
         apiFn: onboardingLaraMessageSetupAPI.getOnboardingLaraMessageSetupsDetailsAPI,
@@ -2577,6 +2579,7 @@ const onboardingProductBlock = async (body,onClose)=>{
             completed: data.status === "Completed" ? true : false,
           },
         });
+        successNotify(successMsg)
         onClose();
         setTimeout(() => {
           handleShowAlert();
@@ -2619,6 +2622,7 @@ const onboardingProductUnBlock = async (body,onClose)=>{
             completed: data.status === "Completed" ? true : false,
           },
         });
+        successNotify(successMsg);
         if (typeof onClose === "function") {
           onClose();
         }
@@ -2663,12 +2667,12 @@ const onboardingProductCancel = async (body,onClose)=>{
             completed: data.status === "Completed" ? true : false,
           },
         });
-        // console.log("onClose function",onClose());
+        successNotify(successMsg);
+        onClose();
         setTimeout(() => {
           handleShowAlert();
           getOnboardingInformationById(body.requestId);
           getOnboardingRequestProductId(body.requestId, body.environment);
-          
         }, 1000);
       }
     } catch (error) {

@@ -327,65 +327,6 @@ const ViewCustomerAPCode = () => {
         return (color = "grey");
     }
   };
-  const clientData = {
-    clientName: "A ONE FREIGHT FORWARDERS INC",
-    businessProfile: "Freight Forwarders",
-    country: "US",
-    status: "Active",
-    regionalOffice: "North America",
-    businessPartnerCode: "0007701577",
-    applicativePartnerCode: "API0000781",
-    creationDate: "2024-12-11",
-    contact: {
-      name: "Britin Bhandari",
-      email: "britin@aoneff.com",
-      role: "Technical",
-    },
-    authorizedApis: [
-      {
-        slNo: 1,
-        apiName: "COMMERCIAL.PRODUCT.V2",
-        activationDate: "2025-01-17",
-        quota: "-",
-      },
-      {
-        slNo: 2,
-        apiName: "REFERENTIAL.GOODS.CODIFICATION.V2",
-        activationDate: "2025-01-17",
-        quota: "-",
-      },
-      {
-        slNo: 3,
-        apiName: "REFERENTIAL.LOCATION.V3",
-        activationDate: "2025-01-17",
-        quota: "-",
-      },
-      {
-        slNo: 4,
-        apiName: "REFERENTIAL.PACKAGING.V2",
-        activationDate: "2025-01-17",
-        quota: "-",
-      },
-      {
-        slNo: 5,
-        apiName: "REFERENTIAL.SHIPPING.COMPANY.V1",
-        activationDate: "2025-01-17",
-        quota: "-",
-      },
-      {
-        slNo: 6,
-        apiName: "SHIPPING.BOOKING.REQUEST.V1",
-        activationDate: "2025-01-17",
-        quota: "-",
-      },
-      {
-        slNo: 7,
-        apiName: "VESSEL.OPERATION.ROUTE.V2",
-        activationDate: "2025-01-17",
-        quota: "-",
-      },
-    ],
-  };
   function reverseDate(dateStr) {
     const temp = null;
     return typeof dateStr === "string"

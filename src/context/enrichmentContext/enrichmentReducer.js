@@ -648,9 +648,6 @@ const enrichmentReducer = (state, action) => {
     return{
       ...state,
       isProductDetailLoading: false,
-      showAlert: true,
-      setColor: "red",
-      alertMsg: ["Please try again"],
     }
   }
 

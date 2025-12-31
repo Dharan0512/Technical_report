@@ -118,7 +118,7 @@ const NewOnboardingForm = ({ onClose, isEditForm = false }) => {
     }
   );
   const countryOptions = countryFilterSuggestionsList?.map((id) => {
-    return { value: id?.countryCode, label: id?.countryName };
+    return { value: id?.id, label: id?.name};
   });
   const eComROOptions = eComROFilterSuggestionsList?.map((id) => {
     return { value: id?.ro, label: id?.ro, email: id.roApiContactEmail };

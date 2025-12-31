@@ -99,7 +99,7 @@ const OnboardingReports = () => {
   const ReportScopeField = { id: "Others", name: "Scope", label: "Scope",editable: true,placeHolder: "option",options: [{label: "Active Requests",value: "Active"},{label: "All Requests",value: "All"}],defaultValue: {label: "All Requests",value: "All"}};
 
   const handleGenerateReport = async ()=>{
-      if(formData.Products && formData?.Teams){
+      if(formData?.Products && formData?.Teams){
       try {
         // setValidated(false)
         setIsLoading(true)
@@ -211,18 +211,90 @@ const handleAllSelect = (type, value, flag) => {
         handleSuggestionsClear()
       }
   };
-const handleProductsChange = (type, value, isDelete) => {
+const handleProductsChangeOld = (type, value, isDelete) => {
       setFormData((prevFormData) => {
-     const newFormData = { ...prevFormData };
+      const newFormData = { ...prevFormData };
+    //  console.log("getType",newFormData[type],newFormData[type]?.length,value);
     if (!isDelete && !isDisabled) {
       newFormData[type] = newFormData[type]?.split(",").filter((item) => item !== value.toString()).join(",");
     } else {
-      newFormData[type] = newFormData[type] ? `${newFormData[type]},${value}` : value;
+      // const removeDuplicates = [...new Set(newFormData[type])];
+      newFormData[type] = newFormData[type] ?`${newFormData[type]},${value}` : value;
       // setIsDisabled(!isDisabled)
+      // if (Array.isArray(newFormData[type])) {
+      //     const removeDuplicates = [...new Set([...newFormData[type], value])];
+      //     newFormData[type] = removeDuplicates;
+      // } else {
+      //     newFormData[type] = value;
+      // }
     }
     return newFormData;
   });
 };
+
+
+const handleProductsChange = (type, value, isDelete) => {
+  setFormData((prevFormData) => {
+    const newFormData = { ...prevFormData };
+
+    // 🧩 Normalize: always treat as string, then split
+    const rawValue = newFormData[type];
+    const currentValues = typeof rawValue === "string"
+      ? rawValue.split(",").filter(Boolean)
+      : Array.isArray(rawValue)
+      ? rawValue.map(String)
+      : rawValue
+      ? [String(rawValue)]
+      : [];
+
+    const valueStr = String(value);
+
+    if (!isDelete && !isDisabled) {
+      // Remove value
+      newFormData[type] = currentValues
+        .filter((item) => item !== valueStr)
+        .join(",");
+    } else {
+      // Add value (unique)
+      const updated = new Set([...currentValues, valueStr]);
+      newFormData[type] = [...updated].join(",");
+    }
+
+    return newFormData;
+  });
+};
+
+const handleTeamsChange = (type, value, isDelete) => {
+  setFormData((prevFormData) => {
+    const newFormData = { ...prevFormData };
+
+    // 🧩 Normalize: always treat as string, then split
+    const rawValue = newFormData[type];
+    const currentValues = typeof rawValue === "string"
+      ? rawValue.split(",").filter(Boolean)
+      : Array.isArray(rawValue)
+      ? rawValue.map(String)
+      : rawValue
+      ? [String(rawValue)]
+      : [];
+
+    const valueStr = String(value);
+
+    if (!isDelete && !isDisabled) {
+      // Remove value
+      newFormData[type] = currentValues
+        .filter((item) => item !== valueStr)
+        .join(",");
+    } else {
+      // Add value (unique)
+      const updated = new Set([...currentValues, valueStr]);
+      newFormData[type] = [...updated].join(",");
+    }
+
+    return newFormData;
+  });
+};
+
 
   const handleInputChange = (value, meta,type) => {
     if (value.length > 3) {
@@ -329,14 +401,14 @@ const handleProductsChange = (type, value, isDelete) => {
         }
       </Col>
     </Row>
-    <Row style={{marginLeft:"0px",gap: "20px"}}>
+    <Row style={{marginLeft:"1rem",gap:"1em",display:"flex"}}>
       {isLoading ?
-      <SkeletonLoading count={1} height={50} style={{marginTop: '0.6rem',marginLeft: '14px'}} baseColor={"#f0f0f0"} highlightColor={"#e0e0e0"}/>
+      <SkeletonLoading count={1} height={50} style={{marginTop: '0.6rem'}} baseColor={"#f0f0f0"} highlightColor={"#e0e0e0"}/>
       :
-       (teamsList.map((item, index) => {
+       (teamsList?.map((item, index) => {
           return (
-            <Col>
-              <CustomSelectButton item={item} name="Teams" handleChange={handleProductsChange} isDeselect={isDisabledTeams} isSelectAll={isSelectAllTeams}/>
+            <Col key={index}>
+              <CustomSelectButton item={item} name="Teams" handleChange={handleTeamsChange} isDeselect={isDisabledTeams} isSelectAll={isSelectAllTeams}/>
             </Col>
           );
         }))
@@ -346,11 +418,11 @@ const handleProductsChange = (type, value, isDelete) => {
     </Row>
       <Row>
         <TitleHeader title={"PARTNER DETAILS "} />
-         <Row style={{ gap: "20px", width: "65%", marginLeft: "0", display: "flex", justifyContent: "space-between" }}>
+         <Row style={{ gap: "20px", width: "80%", marginLeft: "1em", display: "flex", justifyContent: "space-between" }}>
         <Col style={{ display: "flex", flexDirection: "column" }}>
             <label htmlFor="CustomerName">Customer</label>
         </Col>
-        <Col style={{ display: "flex", flexDirection: "column" }}>
+        <Col style={{ gap: "20px",display: "flex", flexDirection: "column" }}>
             <label htmlFor="PlatformName">Segment</label>
         </Col>
         <Col style={{ display: "flex", flexDirection: "column" }}>
@@ -358,7 +430,7 @@ const handleProductsChange = (type, value, isDelete) => {
         </Col>
       </Row>
     </Row>
-    <Row style={{ gap: "20px", width: "65%", marginLeft: "0", display: "flex", justifyContent: "space-between" }}>
+    <Row style={{ gap: "20px", width: "80%", marginLeft: "1em", display: "flex", justifyContent: "space-between" }}>
       <Col>
         <Select
           options={optionsField}
@@ -410,7 +482,7 @@ const handleProductsChange = (type, value, isDelete) => {
       </Col>
     </Row>
      <TitleHeader title={"CREATED DATE RANGE"} />
-       <Row style={{ gap: "20px", width: "50%", marginLeft: "10px" }}>
+       <Row style={{ gap: "20px", width: "53%", marginLeft: "10px" }}>
         <Col>
             <label htmlFor="fromDate">FromDate</label>
         </Col>
@@ -418,7 +490,7 @@ const handleProductsChange = (type, value, isDelete) => {
             <label htmlFor="toDate">ToDate</label>
         </Col>
       </Row>
-      <Row style={{ gap: "20px", width: "50%", marginLeft: "10px" }}>
+      <Row style={{ gap: "20px", width: "53%", marginLeft: "10px" }}>
         {/* customer details */}
         <Col>
           <Form.Control

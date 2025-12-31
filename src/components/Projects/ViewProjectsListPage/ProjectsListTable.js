@@ -479,7 +479,7 @@ const customMilestoneField = (filter,handleOnChange) => {
   )
 
 const columnFiltersConfig = useMemo(()=>[
-  { key: "id",filterKey:"projectId", label: "Id", options: PROJECTIDListOption || [], isSearchable: true, isMulti: true, inputSearch: true, handleUI: (e)=>e,isLoading:projectIdLoading,value:null},
+  { key: "id",filterKey:"projectId", label: "Id", options: PROJECTIDListOption || [], isSearchable: true, isMulti: true, inputSearch: true, handleUI: (e)=>e,isLoading:projectIdLoading,value:projectListColumnQuery?.productId && {label:projectListColumnQuery?.productId,value:projectListColumnQuery?.projectId}},
   { key: "projectLead",filterKey:"lead", label: "Lead", options: leadFilterOptions, isSearchable: true, isMulti: false, inputSearch: true, handleUI:  (e)=>handleLeads([e]),isLoading: leadLoading,
     defaultValue:()=>{
     const getValueLabelById = (id)=>{
@@ -532,10 +532,10 @@ const columnFiltersConfig = useMemo(()=>[
 
   { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.category,cateogryOptions,true),isLoading: isProjectFilterLoading },
   {key: "segmentId",filterKey:"Segment",label:"Segment",options:segmentOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.Segment,segmentOptions,true),isLoading: isProjectFilterLoading },
-    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTitleText(e), isLoading: titleLoading ,value:getFilterValuesFromQuery(projectListColumnQuery?.title,titleListOption,true)},
-  { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e}),value:getFilterValuesFromQuery(projectListColumnQuery?.shipcompCode,carriersOptions,true),isLoading: isProjectFilterLoading },
+    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: false, searchByinput:true, handleUI:  (e)=>handleTitleText(e), isLoading: titleLoading ,value:getFilterValuesFromQuery(projectListColumnQuery?.title,titleListOption,true)},
 
-  { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e),value:getFilterValuesFromQuery(projectListColumnQuery?.tags,projectTagsOptions,true),isLoading: isProjectFilterLoading },
+      { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e),value:getFilterValuesFromQuery(projectListColumnQuery?.tags,projectTagsOptions,true),isLoading: isProjectFilterLoading },
+  { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e}),value:getFilterValuesFromQuery(projectListColumnQuery?.shipcompCode,carriersOptions,true),isLoading: isProjectFilterLoading },
 
   { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e),value:getFilterValuesFromQuery(projectListColumnQuery?.region,regionOptions,true),isLoading: isProjectFilterLoading  },
 
@@ -560,7 +560,7 @@ const columnFiltersConfig = useMemo(()=>[
 
   { key: "updatedAt",filterKey:"updatedAt", label: "Updated At", options: [], isSearchable: false, isMulti: false, inputSearch: false, type: "date",handleUI:  (e)=>e,value:null },
   {key: "view",filterKey:"view",label:"view",options:[],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  ()=>  <HandleViewIcon/>,value:null},
-],[isProjectFilterLoading,PROJECTIDListOption,leadFilterOptions,crmIdListOption,typeFilterOptions,priorityOptions,productOptions,channelOptions,channelTypeOptions,messageTypeOptions,ProjectPlatformSuggestions,ProjectPartnerSuggestions,segmentOptions,regionOptions,cateogryOptions,statusOptions,milestoneOptions,projectTagsOptions,carriersOptions,projectTeamOptions,weatherOptions,titleListOption,UOCODEListOption,uoCodeListOption,UOCODELoading,uoCodeLoading,partnerTypeListOption,partnerTypeLoading,partnerCodeListOption,partnerCodeLoading,trackListOption]);
+],[isProjectFilterLoading,PROJECTIDListOption,leadFilterOptions,crmIdListOption,typeFilterOptions,priorityOptions,productOptions,channelOptions,channelTypeOptions,messageTypeOptions,ProjectPlatformSuggestions,ProjectPartnerSuggestions,segmentOptions,regionOptions,cateogryOptions,statusOptions,milestoneOptions,projectTagsOptions,carriersOptions,projectTeamOptions,weatherOptions,titleListOption,UOCODEListOption,uoCodeListOption,UOCODELoading,uoCodeLoading,partnerTypeListOption,partnerTypeLoading,partnerCodeListOption,partnerCodeLoading,trackListOption,projectListColumnQuery]);
 // console.log(PROJECTIDListOption,"PROJECTIDListOption",columnFiltersConfig[0]?.options);
 
   const handleSearchableInput = (inputValue, filterKey) => {
@@ -712,12 +712,15 @@ const BrokenShipLoaderComponent = ()=>{
     setCurrentSortColumn(null)
     setCurrentSortDirection(null)
     setActiveTab("1")
-    displayAllProjectListDetails({currentView:"Default",lead:projectListColumnQuery?.lead,team:projectListColumnQuery?.team})
+    // why lead and team: 
+    // displayAllProjectListDetails({currentView:"Default",lead:projectListColumnQuery?.lead,team:projectListColumnQuery?.team})
+    displayAllProjectListDetails({...projectListColumnQuery, currentView:"Default"})
   }else if(id === "2" && activeTab !== "2"){
     // call as customView: custom 
     setActiveTab("2")
 
-    displayAllProjectListDetails({currentView: "Custom",lead:projectListColumnQuery?.lead,team:projectListColumnQuery?.team})
+    // displayAllProjectListDetails({currentView: "Custom",lead:projectListColumnQuery?.lead,team:projectListColumnQuery?.team})
+    displayAllProjectListDetails({...projectListColumnQuery, currentView:"Custom"})
   }
   }
 
@@ -926,6 +929,7 @@ useEffect(() => {
     normalizedApiColumns.includes(filter.label.toUpperCase()),
   );
   setColumnFilters(filteredColumnFiltersConfig);
+  console.log("filters",projectListColumnQuery);
 }, [
   projectsColumnList,columnFiltersConfig
 ]);
@@ -937,7 +941,7 @@ useEffect(()=>{
   if(setColor==="green"){
     notifySuccess(alertMsg[0])
     // api call
-    displayAllProjectListDetails({currentView: "Custom"})
+    displayAllProjectListDetails({...projectListColumnQuery,currentView: "Custom"})
     setIsCustomColumnModal(false)
   }
   if(setColor === "red"){
@@ -1328,7 +1332,12 @@ useEffect(() => {
           defaultValue={filter?.defaultValue}
           enableTextFilter={filter?.key === "id" ? true : false}
           />
-        ):(
+        
+        // ) : filter.searchByinput ? (
+        // <CustomSearchByInputAsyncSelect filterList={filter?.options} handleSearchInput={handleSearchableInput} meta={filter}
+        // handleOnChange={handleOnChange}
+        // />
+        ) :(
         <CustomAsyncSelect filterList={filter?.options} handleOnChange={handleOnChange} meta={filter} />
       )}
       </th>

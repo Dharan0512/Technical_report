@@ -206,6 +206,7 @@ const customStyles = {
     overflowY: "auto",
     width: "auto",
     minWidth: "180px",
+    // maxWidth: "auto",
     maxWidth: "400px",
     zIndex: 10,
     whiteSpace: 'nowrap',

@@ -82,6 +82,9 @@ import { useSelector } from "react-redux";
 import { ProtectedRoute,definedRoles} from "./routes";
 import ViewProductsSetupPage from "./pages/customerOnboarding/ViewProductsSetupPage";
 import ViewLaraMessageSetupPaga from "./pages/customerOnboarding/ViewLaraMessageSetupPaga";
+import ProjectTagsPage from "./pages/projects/ProjectTagsPage";
+import ProjectMilestonePage from "./pages/projects/ProjectMilestonePage";
+import ProjectProductSetupPage from "./pages/projects/ProjectProductSetupPage";
 
 function useAdjustRootFontSize() {
   useEffect(() => {
@@ -200,12 +203,12 @@ const App = () => {
     setCount(count + 1);
   };
 
-  const { getRemainingTime } = useIdleTimer({
+  const { isIdle } = useIdleTimer({
     onIdle,
     onActive,
     onAction,
     timeout: 60 * 60 * 1000,
-    // timeout: 10000,
+    // timeout: 10 * 1000,
     throttle: 500,
   });
   //-----------------------
@@ -625,8 +628,9 @@ const App = () => {
                   ]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to={`https://${currentDomain}/projects/tags`}
-                    target="_top"
+                    // to={`https://${currentDomain}/projects/tags`}
+                    to={`/v2/projects/tags`}
+                    // target="_top"
                   >
                     Tags
                   </NavDropdown.Item>
@@ -636,8 +640,9 @@ const App = () => {
                   ]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to={`https://${currentDomain}/projects/productsetups`}
-                    target="_top"
+                    // to={`https://${currentDomain}/projects/productsetups`}
+                    to={`/v2/projects/productsetups`}
+                    // target="_top"
                   >
                     Product Setup
                   </NavDropdown.Item>
@@ -647,8 +652,9 @@ const App = () => {
                   ]) &&(
                   <NavDropdown.Item
                     as={Link}
-                    to={`https://${currentDomain}/projects/milestonesetups`}
-                    target="_top"
+                    // to={`https://${currentDomain}/projects/milestonesetups`}
+                    to={`/v2/projects/milestonesetups`}
+                    // target="_top"
                   >
                     Milestone Setup
                   </NavDropdown.Item>
@@ -1225,6 +1231,33 @@ const App = () => {
                         element={
                           <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ReportsProjects />
+                          </ProtectedRoute>
+                        }
+                      />
+                       <Route
+                        exact
+                        path={"/v2/projects/tags"}
+                        element={
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
+                            <ProjectTagsPage />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        exact
+                        path={"/v2/projects/productsetups"}
+                        element={
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
+                            <ProjectProductSetupPage />
+                          </ProtectedRoute>
+                        }
+                      />
+                       <Route
+                        exact
+                        path={"/v2/projects/milestonesetups"}
+                        element={
+                          <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
+                            <ProjectMilestonePage />
                           </ProtectedRoute>
                         }
                       />

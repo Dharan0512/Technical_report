@@ -7,8 +7,7 @@ import { motion } from "framer-motion";
 import CustomInputAsyncSelect from "../../Common/Filters/CustomInputAsyncSelect";
 import CustomAsyncSelect from "../../Common/Filters/CustomAsyncSelect";
 import { useBoardingContext } from "../../../context/customerOnboardingContext/onBoardingContext";
-import { Link } from "react-router-dom";
-import { IconEdit, IconEditCircle, IconEye, IconPlaylistAdd, IconTrash } from "@tabler/icons-react";
+import { IconEdit,  IconPlaylistAdd, IconTrash } from "@tabler/icons-react";
 import { onboardingProductSetupAPI } from "../../../api/onboarding/onboarding";
 import { getUserId } from "../../Common/utils/localStorage";
 import usePagination from "../../../CustomHooks/usePagination";
@@ -20,7 +19,7 @@ import CustomModal from "../../Common/Modal/CustomModal";
 import CustomModalTitle from "../../Common/Modal/CustomModalTitle";
 import CustomModalBody from "../../Common/Modal/CustomModalBody";
 import CustomModalFooter from "../../Common/Modal/CustomModalFooter";
-import { handleActiveNotActive,handleLeads } from "../../Enrichment/utils/tableUI";
+import { handleActiveNotActive} from "../../Enrichment/utils/tableUI";
 
 const ViewProductSetupListPage = () => {
   const [currentSortColumn, setCurrentSortColumn] = useState(null);
@@ -479,6 +478,7 @@ const handleEditProductSetupClose = ()=>{
           isEditForm={true}
           productData={selectedProductSetup}
           title="Edit Product Setup"
+          metaData={{query:onboardingProductListQuery}}
         />
       )
     }

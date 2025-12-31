@@ -349,7 +349,7 @@ const NewOnboardingMessageSetup = ({
     let isValid = true;
 
     if (!formData.channelType) {
-      newErrors.apiId = "Channel Type is required";
+      newErrors.channelType = "Channel Type is required";
       isValid = false;
     }
 
@@ -392,7 +392,7 @@ const NewOnboardingMessageSetup = ({
     return isValid;
   };
   const handleInputChange = (field, value) => {
-    console.log("handleInputChange:", field, value);
+    // console.log("handleInputChange:", field, value);
     let formattedValue;
 
     if (Array.isArray(value)) {
@@ -407,7 +407,7 @@ const NewOnboardingMessageSetup = ({
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
     }
-    console.log("formData", formData, field, value);
+    // console.log("formData", formData, field, value);
   };
 
   const normalizeValue = (val) => {
@@ -447,9 +447,9 @@ const normalizedInitial = {
                 PRODUCTOption,
                 formData?.product,
                 false
-              )?.value}, handleClose,onboardingLaraMessageSetupAPI?.updateOnboardingLaraMessageSetupAPI);
+              )?.value}, handleClose,onboardingLaraMessageSetupAPI?.updateOnboardingLaraMessageSetupAPI,metaData);
         }else{
-             updateOnboardingProductsSetupAndMessageSetupRequest(productData?.id, formData, handleClose,onboardingLaraMessageSetupAPI?.updateOnboardingLaraMessageSetupAPI);
+             updateOnboardingProductsSetupAndMessageSetupRequest(productData?.id, formData, handleClose,onboardingLaraMessageSetupAPI?.updateOnboardingLaraMessageSetupAPI,metaData);
         }
       } else {
         createOnboardingProductsSetupAndMessageSetupRequest(formData, handleClose,onboardingLaraMessageSetupAPI.createOnboardingLaraMessageSetupsAPI);

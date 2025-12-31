@@ -379,7 +379,7 @@ export function handleHeaderWidth(data, tableType) {
         case "STATUS":
           return { width: "10%" };
         case "":
-          return { width: "5%" };
+          return { width: "15%" };
       }
     }
     case "Projects List Page": {
@@ -395,9 +395,9 @@ export function handleHeaderWidth(data, tableType) {
         case "TYPE":
           return { minWidth: "80px", width: "40px", maxWidth: "120px" };
         case "PRIORITY":
-          return { minWidth: "80px",width: "40px", maxWidth: "120px" };
+          return { minWidth: "80px", width: "40px", maxWidth: "120px" };
         case "PRODUCT":
-          return { minWidth: "100px", width: "60px",maxWidth: "200px" };
+          return { minWidth: "100px", width: "60px", maxWidth: "200px" };
         case "CHANNEL":
           return { minWidth: "100px", width: "40px", maxWidth: "200px" };
         case "CHANNEL TYPE":
@@ -405,13 +405,13 @@ export function handleHeaderWidth(data, tableType) {
         case "FORMAT":
           return { minWidth: "100px", width: "40px", maxWidth: "200px" };
         case "PLATFORM":
-          return { minWidth: "100px",width: "70px", maxWidth: "200px" };
+          return { minWidth: "100px", width: "70px", maxWidth: "200px" };
         case "PARTNER":
-          return { minWidth: "100px",width: "70px", maxWidth: "200px" };
+          return { minWidth: "100px", width: "70px", maxWidth: "200px" };
         case "CATEGORY":
-          return { minWidth: "100px",width: "50px", maxWidth: "200px" };
+          return { minWidth: "100px", width: "50px", maxWidth: "200px" };
         case "SEGMENT":
-          return { minWidth: "100px",width: "40px", maxWidth: "200px" };
+          return { minWidth: "100px", width: "40px", maxWidth: "200px" };
         case "CARRIER":
           return { minWidth: "100px", width: "50px", maxWidth: "200px" };
         case "REGION":
@@ -419,7 +419,7 @@ export function handleHeaderWidth(data, tableType) {
         case "TAGS":
           return { minWidth: "100px", width: "40px", maxWidth: "200px" };
         case "EDI/API TRACK":
-          return { minWidth: "100px",width: "40px", maxWidth: "200px" };
+          return { minWidth: "100px", width: "40px", maxWidth: "200px" };
         case "STATUS":
           return { minWidth: "100px", width: "50px", maxWidth: "200px" };
         case "MILESTONE":
@@ -441,66 +441,176 @@ export function handleHeaderWidth(data, tableType) {
         case "UPDATED AT":
           return { minWidth: "100px", width: "40px", maxWidth: "200px" };
         case "VIEW":
-          return { minWidth: "40px", width: "10px",maxWidth: "2%" };
+          return { minWidth: "40px", width: "10px", maxWidth: "2%" };
         default:
-          return { minWidth: "40px", maxWidth: "60px",width:"60px" };
+          return { minWidth: "40px", maxWidth: "60px", width: "60px" };
       }
     }
     case "Onboarding Product Setup List Page": {
-      switch (data) {
-        case "id":
-          return { minWidth: "50px", width: "40px", maxWidth: "60px" };
-        case "api Id":
-          return { minWidth: "150px", width: "120px", maxWidth: "200px" };
-        case "name":
-          return { minWidth: "150px", width: "100px", maxWidth: "200px" };
-        case "product Id":
-          return { minWidth: "50px", width: "60px", maxWidth: "80px" };
-        case "setup":
-          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
-        case "scope":
-          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
-        case "project":
-          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
-        case "uat":
-          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
-        case "project Lead":
-          return { minWidth: "100px", width: "80px", maxWidth: "120px" };
-        case "version":
-          return { minWidth: "50px", width: "50px", maxWidth: "60px" }
-        case "package":
-          return { minWidth: "100px", width: "60px", maxWidth: "100px" };
-        case " ":
-          return { minWidth: "30px", width: "50px",maxWidth: "50px" }
-      }
+  switch (data) {
+    case "id":
+      return { minWidth: "4%", width: "4%", maxWidth: "4%" };
 
-    }
-    case "Onboarding Message Setup List Page": {
-       switch (data) {
-        case "id":
-          return { minWidth: "50px", width: "40px", maxWidth: "60px" };
-        case "Channel":
-          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
-        case "Product":
-          return { minWidth: "150px", width: "100px", maxWidth: "200px" };
-        case "Application":
-          return { minWidth: "50px", width: "60px", maxWidth: "80px" };
-        case "Direction":
-          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
-        case "Message":
-          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
-        case "Group Code":
-          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
-        case "Group Description":
-          return { minWidth: "100px", width: "80px", maxWidth: "150px" };
-        case "EINV Sending Mode":
-          return { minWidth: "100px", width: "80px", maxWidth: "120px" };
-        case "Carrier":
-          return { minWidth: "100px", width: "80px", maxWidth: "120px" };
-        case " ":
-          return { minWidth: "30px", width: "50px",maxWidth: "50px" }
-      }
-    }
+    case "api Id":
+      return { minWidth: "12%", width: "12%", maxWidth: "12%" };
+
+    case "name":
+      return { minWidth: "14%", width: "14%", maxWidth: "14%" };
+
+    case "product Id":
+      return { minWidth: "6%", width: "6%", maxWidth: "6%" };
+
+    case "setup":
+      return { minWidth: "8%", width: "8%", maxWidth: "8%" };
+
+    case "scope":
+      return { minWidth: "8%", width: "8%", maxWidth: "8%" };
+
+    case "project":
+      return { minWidth: "8%", width: "8%", maxWidth: "8%" };
+
+    case "uat":
+      return { minWidth: "7%", width: "7%", maxWidth: "7%" };
+
+    case "project Lead":
+      return { minWidth: "10%", width: "10%", maxWidth: "10%" };
+
+    case "version":
+      return { minWidth: "5%", width: "5%", maxWidth: "5%" };
+
+    case "package":
+      return { minWidth: "8%", width: "8%", maxWidth: "8%" };
+
+    case " ":
+      return { minWidth: "10%", width: "10%", maxWidth: "10%" };
+  }
+}
+
+   case "Onboarding Message Setup List Page": {
+  switch (data) {
+    case "id":
+      return { minWidth: "4%", width: "4%", maxWidth: "4%" };
+
+    case "Channel":
+      return { minWidth: "9%", width: "9%", maxWidth: "9%" };
+
+    case "Product":
+      return { minWidth: "12%", width: "12%", maxWidth: "12%" };
+
+    case "Application":
+      return { minWidth: "6%", width: "6%", maxWidth: "6%" };
+
+    case "Direction":
+      return { minWidth: "8%", width: "8%", maxWidth: "8%" };
+
+    case "Message":
+      return { minWidth: "12%", width: "12%", maxWidth: "12%" };
+
+    case "Group Code":
+      return { minWidth: "9%", width: "9%", maxWidth: "9%" };
+
+    case "Group Description":
+      return { minWidth: "14%", width: "14%", maxWidth: "14%" };
+
+    case "EINV Sending Mode":
+      return { minWidth: "10%", width: "10%", maxWidth: "10%" };
+
+    case "Carrier":
+      return { minWidth: "8%", width: "8%", maxWidth: "8%" };
+
+    case " ":
+      return { minWidth: "8%", width: "8%", maxWidth: "8%" };
+  }
+}
+
+
+case "Projects Tags Setup List Page": {
+  switch (data) {
+    case "Id":
+      return { minWidth: "8%", width: "8%", maxWidth: "8%" };
+
+    case "Name":
+      return { minWidth: "32%", width: "32%", maxWidth: "32%" };
+
+    case "Active":
+      return { minWidth: "20%", width: "20%", maxWidth: "20%" };
+
+    case "Project Count":
+      return { minWidth: "25%", width: "25%", maxWidth: "25%" };
+
+    case " ":
+      return { minWidth: "15%", width: "15%", maxWidth: "15%" };
+  }
+}
+
+   case "Projects Milestone Setup List Page": {
+  switch (data) {
+    case "Id":
+      return { minWidth: "6%", width: "6%", maxWidth: "6%" };
+
+    case "Project Type":
+      return { minWidth: "15%", width: "15%", maxWidth: "15%" };
+
+    case "Channel":
+      return { minWidth: "15%", width: "15%", maxWidth: "15%" };
+
+    case "Name":
+      return { minWidth: "17%", width: "17%", maxWidth: "17%" };
+
+    case "Short Name":
+      return { minWidth: "15%", width: "15%", maxWidth: "15%" };
+
+    case "HO Status":
+      return { minWidth: "14%", width: "14%", maxWidth: "14%" };
+
+    case "Can Skip":
+      return { minWidth: "10%", width: "10%", maxWidth: "10%" };
+
+    case " ":
+      return { minWidth: "8%", width: "8%", maxWidth: "8%" };
+
+    default:
+      return { minWidth: "10%", width: "10%", maxWidth: "10%" };
+  }
+}
+
+
+    case "Projects Product Setup List Page": {
+  switch (data) {
+    case "Id":
+      return { minWidth: "6%", width: "6%", maxWidth: "6%" };
+
+    case "Name":
+      return { minWidth: "14%", width: "14%", maxWidth: "14%" };
+
+    case "HO Name":
+      return { minWidth: "13%", width: "13%", maxWidth: "13%" };
+
+    case "Short Name":
+      return { minWidth: "9%", width: "9%", maxWidth: "9%" };
+
+    case "Order":
+      return { minWidth: "5%", width: "5%", maxWidth: "5%" };
+
+    case "EDI":
+      return { minWidth: "4%", width: "4%", maxWidth: "4%" };
+
+    case "EDI_Team":
+      return { minWidth: "7%", width: "7%", maxWidth: "7%" };
+
+    case "API":
+      return { minWidth: "6%", width: "6%", maxWidth: "6%" };
+
+    case "API_Message":
+      return { minWidth: "14%", width: "14%", maxWidth: "14%" };
+
+    case "":
+      return { minWidth: "6%", width: "6%", maxWidth: "6%" };
+
+    default:
+      return { minWidth: "6%", width: "6%", maxWidth: "6%" };
+  }
+}
 
   }
 }

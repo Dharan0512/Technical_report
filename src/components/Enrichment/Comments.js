@@ -1,8 +1,7 @@
 import React, { useEffect, useState} from "react";
 import { Offcanvas, Button, Form } from "react-bootstrap";
 import {
-  IconArrowBadgeLeftFilled,
-  IconSquareRoundedArrowLeftFilled,
+  IconMessageFilled,
   IconSquareRoundedArrowRightFilled,
 } from "@tabler/icons-react";
 // import QuillComment from "../Roadmaps/QuillComment";
@@ -14,7 +13,6 @@ import PerfectScrollbar from "react-perfect-scrollbar";
 import "react-perfect-scrollbar/dist/css/styles.css";
 import striptags from "striptags";
 import { useEnrichmentContext } from "../../context/enrichmentContext/enrichmentContext";
-import DatePickerQuill from "../Common/DatePickerQuill";
 import { getCurrentDate } from "../../utils/formatedDates";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -26,11 +24,6 @@ const AUTOCLOSE = 3000;
 const notifyError = (str)=>{toast.error(str,{theme:"colored",autoClose: AUTOCLOSE})}
 const notifySuccess= (str)=>{toast.success(str,{theme:"colored",autoClose: AUTOCLOSE})}
 const Comments = ({
-  // isCommentLoading,
-  // showCommentAlert,
-  // displayComments,
-  // commentList,
-  // addComments,
   isOnBoardingComponent=false,
   isProjectModuleComponent=false,
 }) => {
@@ -157,9 +150,9 @@ const Comments = ({
 
   return (
     <div>
-      <IconSquareRoundedArrowLeftFilled
+      <IconMessageFilled
         size={39}
-        color="maroon"
+        color="#bd0000"
         id="close-btn"
         onClick={handleButtonClick}
       />
