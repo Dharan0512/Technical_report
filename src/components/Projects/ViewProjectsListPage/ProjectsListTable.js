@@ -34,6 +34,8 @@ import { getListFilterCustomStyles, getListFilterValueContainerStyles } from '..
 import getFilterParamValue from '../../../utils/urlSupports/getFilterParamValue';
 import getFilterValuesFromQuery from '../../../utils/urlSupports/getFilterValuesFromQuery';
 import getFilterValuesForNestedDropDown from '../../../utils/urlSupports/getFilterValuesForNestedDropdowns';
+import { getOptionFromValue, getSelectedOptionsByMultiValue } from '../../../helpers/selectHelpers/formSelectHelpers';
+import { useProjectListQuerySync } from '../../../CustomHooks/ListQuerySync/useProjectListQuerySync';
 
 const AUTOCLOSE = 3000;
 const notifyError = (str) => { 
@@ -187,60 +189,6 @@ const loadOptions = (inputValue, callback,filterList) => {
   callback(filtered);
 };
 
-// const typeFilterOptions = projectFilterTypeList?.map((type)=>{return{label:type.name,value:type.id}});
-// const leadFilterOptions = leadListOption?.map((type)=>({label:type.label,value:type.value}));
-
-// const priorityOptions = projectFilterPrioritesList?.map(p => ({
-  // label: p.name,
-  // value: p.id
-// }));
-// const productOptions = projectProductsFilterList?.map(p => ({
-  // label: p.name,
-  // value: p.id
-// }));
-// const channelOptions = projectChannelFilterList?.map(p => ({
-  // label: p.name,
-  // value: p.id
-// }));
-
-// const channelTypeOptions = channelTypeOptionList?.map(p=>({
-  // value: p.id,
-  // label: p.name
-// }))
-
-// const segmentOptions = segmentListOptions?.map(s => ({
-  // value: s.id,
-  // label: s.name
-// }))
-
-// const messageTypeOptions = messageListOptions?.map(e =>({
-  // value: e.id,
-  // label: e.name
-// }))
-// const regionOptions = projectRegionFilterList?.map(r => ({
-  // label: r.name,
-  // value: r.id
-// }));
-
-// const cateogryOptions = cateogryListOptions?.map(r => ({
-//   label: r.name,
-//   value: r.id
-// }))
-// const statusOptions = projectStatusFilterList?.map(s => ({
-//   label: s.name,
-//   value: s.id
-// }));
-
-// const milestoneOptions = projectFilterMilestone?.map(m => ({
-//   label: m.name,
-//   value: m.id
-// }));
-
-// const ProjectPlatformSuggestions = platformListOption;
-
-// const ProjectPartnerSuggestions = partnerListOption;
-
-// const projectTeamOptions = teamListOptions?.map(t => ({label: t.name,value:t.id}))
 const typeFilterOptions = React.useMemo(() => 
   projectFilterTypeList?.map(type => ({
     label: type.name,
@@ -487,7 +435,12 @@ const columnFiltersConfig = useMemo(()=>[
       return result ? { value: result.id, label: result.name } : null;
     }
     return getValueLabelById(projectListColumnQuery?.lead) || null;
-  },value:getFilterValuesFromQuery(projectListColumnQuery?.lead,leadFilterLabel,true)
+  },value:
+
+  getSelectedOptionsByMultiValue(leadFilterOptions, projectListColumnQuery?.lead) || null
+  // getFilterValuesFromQuery(projectListColumnQuery?.lead,leadFilterLabel,true),
+
+  
   ,values:null
   },
   { key: "crmId",filterKey:"crmId", label: "CRM Id", options: crmIdListOption, isSearchable: true, isMulti: true, inputSearch: true, handleUI:  (e)=>e,isLoading: crmIdLoading,value:null },
@@ -528,24 +481,16 @@ const columnFiltersConfig = useMemo(()=>[
   {key: "partnerTypeId",filterKey:"partnerType",label:"Partner Type",options:partnerTypeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerTypeLoading,value:getFilterValuesFromQuery(projectListColumnQuery?.partnerType,partnerTypeListOption,true)},
   {key:"partnerCode",filterKey:"partnerCode",label:"Partner Code",options:partnerCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:partnerCodeLoading,value:getFilterValuesFromQuery(projectListColumnQuery?.partnerCode,partnerCodeListOption,true)},
   {key: "uoCode",filterKey:"uoCode",label:"UO Code",options:UOCODEListOption || uoCodeListOption,isSearchable:true,isMulti:true,inputSearch:true, handleUI:  (e)=>e,isLoading:uoCodeLoading,value:getFilterValuesFromQuery(projectListColumnQuery?.uoCode,UOCODEListOption || uoCodeListOption,true)},
-
-
   { key: "categoryId",filterKey:"category", label: "Category", options: cateogryOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.category,cateogryOptions,true),isLoading: isProjectFilterLoading },
   {key: "segmentId",filterKey:"Segment",label:"Segment",options:segmentOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.Segment,segmentOptions,true),isLoading: isProjectFilterLoading },
-    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: false, searchByinput:true, handleUI:  (e)=>handleTitleText(e), isLoading: titleLoading ,value:getFilterValuesFromQuery(projectListColumnQuery?.title,titleListOption,true)},
-
-      { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e),value:getFilterValuesFromQuery(projectListColumnQuery?.tags,projectTagsOptions,true),isLoading: isProjectFilterLoading },
+    { key: "title",filterKey:"title", label: "Title", options: titleListOption, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTitleText(e), isLoading: titleLoading ,value:getFilterValuesFromQuery(projectListColumnQuery?.title,titleListOption,true)},
+   { key: "tags",filterKey:"tags", label: "Tags", options: projectTagsOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleTagsIcon(e),value:getFilterValuesFromQuery(projectListColumnQuery?.tags,projectTagsOptions,true),isLoading: isProjectFilterLoading },
   { key: "shipcompCode",filterKey:"shipcompCode", label: "carrier", options: carriersOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCarrierIcon({carrier:e}),value:getFilterValuesFromQuery(projectListColumnQuery?.shipcompCode,carriersOptions,true),isLoading: isProjectFilterLoading },
-
   { key: "region",filterKey:"region", label: "Region", options: regionOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleCountryIcon(e),value:getFilterValuesFromQuery(projectListColumnQuery?.region,regionOptions,true),isLoading: isProjectFilterLoading  },
-
   {key: "itRequestReference",filterKey:"Track",label:"EDI/API Track",options:trackListOption || [],isSearchable:true,isMulti:false,inputSearch:false, handleUI:  (e)=> e, isLoading: TrackLoading,value:getFilterValuesFromQuery(projectListColumnQuery?.Track,trackListOption,true)},
-
   { key: "statusId",filterKey:"status", label: "Status", options: statusOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>handleStatus(e),value:getFilterValuesFromQuery(projectListColumnQuery?.status,statusOptions,true),isLoading: isProjectFilterLoading  },
   { key: "milestoneId",filterKey:"milestoneIds", label: "Milestone", options: milestoneOptions, isSearchable: true, isMulti: true, inputSearch: false, handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.milestoneIds,milestoneOptions,true),isLoading: isProjectFilterLoading  },
-
   {key: "strategicAccount",filterKey:"StrategicAccount",label:"SA",options:strategicOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleActiveNotActive(e),value:getFilterValuesFromQuery(projectListColumnQuery?.StrategicAccount,strategicOptions,true),isLoading: isProjectFilterLoading },
-
   {key: "milestoneUpdatedAt",filterKey:"milestoneUpdatedAt",label:"Milestone At",options:[],isSearchable:false,isMulti:false,inputSearch:false,type:"date", handleUI:  (e)=>e,value:getFilterValuesFromQuery(projectListColumnQuery?.milestoneUpdatedAt,"",true)},
 
   {key: "teamId",filterKey:"team",label:"Team",options:projectTeamOptions,isSearchable:true,isMulti:true,inputSearch:false, handleUI:  (e)=>handleTeamCountryIcon(e),defaultValue:()=>{
@@ -698,6 +643,204 @@ const BrokenShipLoaderComponent = ()=>{
   )
 }
 
+const CLEAR_ALL_FILTER_KEYS = [
+  "projectId",
+  "lead",
+  "crmId",
+  "type",
+  "priority",
+  "product",
+  "channel",
+  "channelType",
+  "messageType",
+  "platform",
+  "partner",
+  "partnerType",
+  "partnerCode",
+  "uoCode",
+  "category",
+  "Segment",
+  "title",
+  "tags",
+  "shipcompCode",
+  "region",
+  "Track",
+  "status",
+  "milestoneIds",
+  "StrategicAccount",
+  "milestoneUpdatedAt",
+  "team",
+  "weather",
+  "updatedAt"
+];
+
+const handleClearAllFilterOld = async ()=>{
+  const AllProjects = localStorage?.getItem("userSelectedProjectOption") === "All Projects";
+  const AllActive = localStorage?.getItem("userSelectedProjectOption") === "All Active";
+
+  if(AllProjects){
+    const queryKeyCount = Object.keys(projectListColumnQuery)?.length
+    if(queryKeyCount > 0 && ["All Projects","All Active",].includes(localStorage?.getItem("userSelectedProjectOption"))){
+      // for filters clearance
+      setLeadFilterLabel(null)
+      setTeamFilterLabelTemp(null)
+      setColumnFilters(prevConfig =>
+      prevConfig.map(meta => ({
+      ...meta,
+      value: null
+      }))
+      );
+
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'fromDate'} ,"updatedAt")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'lead'} ,"lead")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'team'} ,"team")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'toDate'} ,"updatedAt")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'milestoneFromDate'} ,"milestoneUpdatedAt")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'milestoneToDate'} ,"milestoneUpdatedAt")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'status'} ,"statusId")
+      handleOnChange(null ,{action: 'clear', option: {}, name: 'product'} ,"product")
+      handleOnChange(null,{actin:"clear",name:'category'},"categoryId")
+      // getProjectListDetailsWithQuery({}, range)
+      handleProjectListAllClearChange()
+    }
+  }else if(AllActive){
+    const queryKeyCount = Object.keys(projectListColumnQuery)?.length
+    // console.log("queryKeyCount",queryKeyCount,projectListColumnQuery);
+  //   if(queryKeyCount > 0 && ["All Active"].includes(localStorage?.getItem("userSelectedProjectOption"))){
+  //     setLeadFilterLabel(null)
+  // }
+    // map all the values with setCustomFilter map the all the values with filterKey and change the value as null
+
+    // handleProjectListAllClearChange()
+  }else{
+    // handleProjectListAllClearChange()
+  }
+  }
+const clearField = (filterKey) => {
+  handleOnChange(
+    null,
+    { action: "clear", option: {}, name: filterKey },
+    filterKey
+  );
+};
+const selectField = (filterKey, value, label) => {
+  if (!value) return;
+
+  handleOnChange(
+    { value, label },
+    { action: "select-option", name: filterKey },
+    filterKey
+  );
+};
+const clearAllExcept = (allowedKeys = []) => {
+  CLEAR_ALL_FILTER_KEYS
+    .filter(key => !allowedKeys.includes(key))
+    .forEach(clearField);
+};
+
+
+const applyKPIBoxLogic = (selectedOption, query) => {
+  switch (selectedOption) {
+
+    case "All Projects": {
+      // handled outside — do nothing here
+      break;
+    }
+
+    case "All Active": {
+      const keep = ["view", "status"];
+      clearAllExcept(keep);
+
+      selectField("view", "All Active", "All Active");
+      selectField("status", query?.status, query?.status);
+      break;
+    }
+
+    case "My Projects": {
+      const keep = ["lead"];
+      clearAllExcept(keep);
+
+      selectField("lead", query?.lead, query?.lead);
+      break;
+    }
+
+    case "My Team": {
+      const keep = ["team"];
+      clearAllExcept(keep);
+
+      selectField("team", query?.team, query?.team);
+      break;
+    }
+
+    case "My Active": {
+      // 🔥 your explicit requirement
+      const keep = ["lead", "status"];
+      clearAllExcept(keep);
+
+      selectField("lead", query?.lead, query?.lead);
+      selectField("status", query?.status, query?.status);
+      break;
+    }
+
+    case "My Team Active": {
+      const keep = ["team", "status"];
+      clearAllExcept(keep);
+
+      selectField("team", query?.team, query?.team);
+      selectField("status", query?.status, query?.status);
+      break;
+    }
+
+    default: {
+      if (
+        [
+          "ECOM_HO",
+          "ECOM_HO_B2B",
+          "ECOM_HO_WEB",
+          "ECOM_HKG_B2B",
+          "ECOM_MDR_B2B",
+          "ECOM_US_B2B",
+        ].includes(selectedOption)
+      ) {
+        const keep = ["team"];
+        clearAllExcept(keep);
+
+        selectField("team", query?.team, query?.team);
+      }
+      break;
+    }
+  }
+};
+
+const handleClearAllFilter = () => {
+  const selectedOption =
+    localStorage?.getItem("userSelectedProjectOption");
+
+  if (!Object.keys(projectListColumnQuery || {}).length) return;
+
+  //  UI helpers can always reset
+  setLeadFilterLabel(null);
+  setTeamFilterLabelTemp(null);
+
+  //  UI filter components reset
+  setColumnFilters(prev =>
+    prev.map(meta => ({ ...meta, value: null }))
+  );
+
+  //  FULL RESET — ONLY FOR ALL PROJECTS
+  if (selectedOption === "All Projects") {
+    CLEAR_ALL_FILTER_KEYS.forEach(clearField);
+
+    // reducer-wide query reset — allowed ONLY here
+    handleProjectListAllClearChange();
+    return;
+  }
+
+  //  NO reducer reset for KPI views
+  applyKPIBoxLogic(selectedOption, projectListColumnQuery);
+};
+
+
 
 
   const fetchDataFromApi = async ({ rangeValue }) => {
@@ -714,13 +857,18 @@ const BrokenShipLoaderComponent = ()=>{
     setActiveTab("1")
     // why lead and team: 
     // displayAllProjectListDetails({currentView:"Default",lead:projectListColumnQuery?.lead,team:projectListColumnQuery?.team})
-    displayAllProjectListDetails({...projectListColumnQuery, currentView:"Default"})
+    handleClearAllFilter()
+    displayAllProjectListDetails({sort:null, sortBy:null, currentView:"Default"})
   }else if(id === "2" && activeTab !== "2"){
     // call as customView: custom 
     setActiveTab("2")
 
     // displayAllProjectListDetails({currentView: "Custom",lead:projectListColumnQuery?.lead,team:projectListColumnQuery?.team})
-    displayAllProjectListDetails({...projectListColumnQuery, currentView:"Custom"})
+    // displayAllProjectListDetails({...projectListColumnQuery, currentView:"Custom"})
+    handleClearAllFilter()
+
+    
+    displayAllProjectListDetails({sort:null, sortBy:null,currentView:"Custom"})
   }
   }
 
@@ -830,32 +978,7 @@ const BrokenShipLoaderComponent = ()=>{
     }
   }
 
-  const handleClearAllFilter = async ()=>{
-    const queryKeyCount = Object.keys(projectListColumnQuery)?.length
-    if(queryKeyCount > 0 && ["All Projects","All Active",].includes(localStorage?.getItem("projectSelectedTeam"))){
-      setLeadFilterLabel(null)
-      setTeamFilterLabelTemp(null)
-      setColumnFilters(prevConfig =>
-      prevConfig.map(meta => ({
-      ...meta,
-      value: null
-      }))
-      );
-      handleOnChange(null ,{action: 'clear', option: {}, name: 'fromDate'} ,"updatedAt")
-      handleOnChange(null ,{action: 'clear', option: {}, name: 'lead'} ,"lead")
-      handleOnChange(null ,{action: 'clear', option: {}, name: 'team'} ,"team")
-      handleOnChange(null ,{action: 'clear', option: {}, name: 'toDate'} ,"updatedAt")
-      handleOnChange(null ,{action: 'clear', option: {}, name: 'milestoneFromDate'} ,"milestoneUpdatedAt")
-      handleOnChange(null ,{action: 'clear', option: {}, name: 'milestoneToDate'} ,"milestoneUpdatedAt")
-      handleOnChange(null ,{action: 'clear', option: {}, name: 'status'} ,"statusId")
-      handleOnChange(null ,{action: 'clear', option: {}, name: 'product'} ,"product")
-      handleOnChange(null,{actin:"clear",name:'category'},"categoryId")
-      // getProjectListDetailsWithQuery({}, range)
-      handleProjectListAllClearChange()
-    }
-    // map all the values with setCustomFilter map the all the values with filterKey and change the value as null
-   
-  }
+  
 
   const renderTooltip = (props) => (
   <Tooltip id="button-tooltip" {...props}>
@@ -929,7 +1052,7 @@ useEffect(() => {
     normalizedApiColumns.includes(filter.label.toUpperCase()),
   );
   setColumnFilters(filteredColumnFiltersConfig);
-  console.log("filters",projectListColumnQuery);
+  // console.log("filters",projectListColumnQuery);
 }, [
   projectsColumnList,columnFiltersConfig
 ]);
@@ -950,6 +1073,7 @@ useEffect(()=>{
 },[showAlert])
 
 
+/*
  useEffect(()=>{
   // clear all the filters if the projectSelectedTeam is All Projects or All Active
     setTeamFilterLabelTemp(null);
@@ -1032,7 +1156,20 @@ const getTeamSelectedOptions =
     }
     // update when query modified
   },[projectListColumnQuery])
-
+*/
+useProjectListQuerySync({
+  projectListColumnQuery,
+  statusOptions,
+  leadFilterOptions,
+  projectTeamOptions,
+  columnFilters,
+  currentSortColumn,
+  currentSortDirection,
+  setStatusFilterLabelTemp,
+  setLeadFilterLabel,
+  setTeamFilterLabelTemp,
+  getProjectListDetailsWithQuery,
+});
   useEffect(()=>{
     setTeamFilterLabelTemp(selectedTeamOption)
   },[selectedTeamOption])
@@ -1262,7 +1399,7 @@ useEffect(() => {
           required
           menuShouldBlockScroll={true}
           menuPosition="fixed"
-          isDisabled={["My Projects","My Active"].includes(localStorage.getItem("projectSelectedTeam")) }
+          isDisabled={["My Projects","My Active"].includes(localStorage.getItem("userSelectedProjectOption")) }
           />
         ): filter.key === "teamId" ? (
           <Select
@@ -1294,7 +1431,7 @@ useEffect(() => {
           required
           menuShouldBlockScroll={true}
           menuPosition="fixed"
-          isDisabled={["My Team","My Team Active","ECOM_HO","ECOM_HO_B2B","ECOM_HO_WEB","ECOM_HKG_B2B","ECOM_MDR_B2B","ECOM_US_B2B"].includes(localStorage.getItem("projectSelectedTeam"))}
+          isDisabled={["My Team","My Team Active","ECOM_HO","ECOM_HO_B2B","ECOM_HO_WEB","ECOM_HKG_B2B","ECOM_MDR_B2B","ECOM_US_B2B"].includes(localStorage.getItem("userSelectedProjectOption"))}
           />
         ): filter.key === "statusId" ? (
           <Select
@@ -1323,14 +1460,14 @@ useEffect(() => {
           menuShouldBlockScroll={true}
           menuPosition="fixed"
           // isDisabled={!projectListColumnQuery.view && (projectListColumnQuery?.status) || ["My Active","All Active","My Team Active"].includes(localStorage.getItem("projectSelectedTeam"))}
-          isDisabled={["My Active","All Active","My Team Active"].includes(localStorage.getItem("projectSelectedTeam"))}
+          isDisabled={["My Active","All Active","My Team Active"].includes(localStorage.getItem("userSelectedProjectOption"))}
           />
         ):
         filter.inputSearch ? (
           <CustomInputAsyncSelect filterList={filter?.options || []} handleSearchInput={handleSearchableInput} meta={filter}
           handleOnChange={handleOnChange}
           defaultValue={filter?.defaultValue}
-          enableTextFilter={filter?.key === "id" ? true : false}
+          enableTextFilter={filter?.key === "id" || filter?.key === "title" ? true : false}
           />
         
         // ) : filter.searchByinput ? (

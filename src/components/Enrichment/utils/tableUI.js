@@ -102,7 +102,7 @@ const STATUS_CONFIG = {
       {char}
     </Tooltip>
   );
-const handleLeads = (data, zindex = 0, showEllipsis = true) => {
+const handleLeadsOld = (data, zindex = 0, showEllipsis = true) => {
   if(!Array.isArray(data)) return null; 
   const renderTooltip = (char) => (
     <Tooltip id={`tooltip-${char}`} placement="bottom" overlay={char}>
@@ -141,6 +141,59 @@ const handleLeads = (data, zindex = 0, showEllipsis = true) => {
     return null;
   });
 };
+
+const handleLeads = (data, zIndex = 0, showEllipsis = true) => {
+  if (!Array.isArray(data) || data.length === 0) return null;
+
+  const getInitials = (name = "") => {
+    if (typeof name !== "string") return "";
+    const parts = name.trim().split(/\s+/);
+    return (
+      (parts[0]?.[0] || "") +
+      (parts[1]?.[0] || "")
+    ).toUpperCase();
+  };
+
+  const renderTooltip = (text, key) => (
+    <Tooltip id={`lead-tooltip-${key}`}>
+      {text}
+    </Tooltip>
+  );
+
+  return data.map((name, index) => {
+    if (typeof name !== "string") return null;
+
+    const shouldRender =
+      data.length === 1 || index < 2;
+
+    if (!shouldRender) return null;
+
+    const initials =
+      data.length > 2 && index === 1 && showEllipsis
+        ? `${getInitials(name)}...`
+        : getInitials(name);
+
+    return (
+      <OverlayTrigger
+        key={`lead-${index}`}
+        placement="top"
+        overlay={renderTooltip(name, index)}
+        container={document.body} // 🔑 prevents z-index clipping
+      >
+        <span
+          className="avatar avatar-sm round icon-eye"
+          style={{
+            position: "relative", // 🔑 required for z-index
+            zIndex: zIndex || 0,
+          }}
+        >
+          {initials}
+        </span>
+      </OverlayTrigger>
+    );
+  });
+};
+
 
 
 const handleStatus = (data) => {
@@ -412,6 +465,7 @@ const renderCountryTooltip = (code) => (
   </Tooltip>
 );
 const handleCountryIcon = (data) => {
+  if(!data) return null;
   if (data === "WWW") {
     return (
       <small>
@@ -423,8 +477,8 @@ const handleCountryIcon = (data) => {
     );
   }
 
+  // Non-Country codes
   if (data?.length >= 3) {
-    // return <h6>{data}</h6>;
     return <span>{data}</span>;
   }
 

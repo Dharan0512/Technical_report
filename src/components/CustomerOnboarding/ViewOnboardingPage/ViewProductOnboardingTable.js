@@ -578,6 +578,7 @@ const ViewProductOnboardingTable = ({ title, env }) => {
       notify(alertMsg[0], setColor);
     }
   }, [isSkipNotifyLoading]);
+  // }, []);
 
   useEffect(() => {
     getOnboardingEmailLogs({ id }, "0-11");

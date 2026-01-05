@@ -757,6 +757,7 @@ const ProjectProvider = ({ children }) => {
 
   // get all project list details
   const displayAllProjectListDetails = async (query = {}, range = "0-24") => {
+    // console.log("displayAllProjectListDetails",query);
     if (initalLoadprojectListAbortController?.signal?.aborted === false) {
       try {
         initalLoadprojectListAbortController.abort();
@@ -2399,7 +2400,7 @@ const ProjectProvider = ({ children }) => {
     },
     range
   ) => {
-    console.log("apiFun", apiFn);
+    // console.log("apiFun", apiFn);
     // Set loading state
     dispatch({
       type: GET_DYNAMIC_PROJECTS_SETUPS_LIST_BEGIN,

@@ -769,11 +769,13 @@ const deboucedProjectSearchFilterBpCode = _.debounce(ProjectSearchFilterBpCode,5
     handleObjChange("platformProductDetails", platformInformationById);
   }
 }, [platformInformationById]);
+
   useEffect(()=>{
     if(setColor==="red" && showAlert){
       errorNotify("Please try again")
     }
   },[showAlert])
+
   return (
     <>
       <Modal
@@ -867,23 +869,6 @@ const deboucedProjectSearchFilterBpCode = _.debounce(ProjectSearchFilterBpCode,5
                         redirectUrl={`https://${currentDomain}/v2/partners/show/new`}
                         isLoading={isProjectFilterLoading}
                       />
-                      {/* <AsyncSelect
-                        onChange={(newValue, type) =>
-                          handleObjChange("name", newValue, type)
-                        }
-                        onInputChange={(inputValue, { action }) => {
-                          if (action === "input-change") {
-                            loadOptions(inputValue, setSuggestions)
-                          }
-                        }}
-                        options={suggestions}
-                        value={nameLabel}
-                        name="customerName"
-                        placeholder="Search..."
-                        isSearchable
-                        isClearable
-                        required
-                      /> */}
                     </Form.Group>
                     {validated.name &&
                       formData.customerDetails.name.length < 1 &&

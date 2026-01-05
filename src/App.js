@@ -622,14 +622,18 @@ const App = () => {
                     Reports
                   </NavDropdown.Item>
                  )}
+                  {hasRoles([
+                  "ADMINISTRATOR",
+                  ]) &&(
                  <NavDropdown.Divider/>
+                  )}
                  {hasRoles([
                   "ADMINISTRATOR",
                   ]) &&(
                   <NavDropdown.Item
                     as={Link}
                     // to={`https://${currentDomain}/projects/tags`}
-                    to={`/v2/projects/tags`}
+                    to={`/v2/projects/tagsetups`}
                     // target="_top"
                   >
                     Tags
@@ -841,7 +845,11 @@ const App = () => {
                     Onboarding Reports
                   </NavDropdown.Item>
                   )}
-                  <NavDropdown.Divider/>
+                  {(hasRoles([
+                  "ADMINISTRATOR",
+                  ]) || hasPermission(["PROJECTS_FULLACCESS"])) &&(
+                 <NavDropdown.Divider/>
+                  )}
                  {/* {hasRoles([
                   "ADMINISTRATOR",
                   ]) &&(
@@ -1236,7 +1244,7 @@ const App = () => {
                       />
                        <Route
                         exact
-                        path={"/v2/projects/tags"}
+                        path={"/v2/projects/tagsetups"}
                         element={
                           <ProtectedRoute requiredRoles={[definedRoles.PROJECT_MANAGEMENT]} perms={permissions}>
                             <ProjectTagsPage />

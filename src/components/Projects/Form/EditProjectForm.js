@@ -650,6 +650,7 @@ const FormField = ({
   isMulti,
   isMenuPlacement = "bottom",
   todayMaxDate = false,
+  todayMinDate = false, // min date as 2022 - due to business requirement
   isPartnerNotExist = false,
 }) => {
   const handleChange = (e) => {
@@ -659,13 +660,29 @@ const FormField = ({
       onChange(name, e); // direct value (e.g., from react-select or manual call)
     }
   };
-  const handleDateChange = (e) => {
+  const handleDateChangeOld = (e) => {
     if (e && e.target !== undefined) {
       // const date = e.target.value || formatDate(e.target.value)
       const date = e.target.value;
       onChange(name, date);
     }
   };
+  const MIN_VALID_YEAR = 2022;
+
+const handleDateChange = (e) => {
+  if (!e?.target?.value) return;
+
+  let date = e.target.value; // yyyy-mm-dd
+  const year = new Date(date).getFullYear();
+
+  // 🚫 Prevent duplicated legacy/invalid dates (ex: 1901)
+  if (year < MIN_VALID_YEAR) {
+    // Option 1: auto-correct to today
+    date = getCurrentDate(); 
+  }
+
+  onChange(name, date);
+};
 
   const handleInputChange = (e) => {
     if (e && e.target !== undefined) {
@@ -843,6 +860,7 @@ const FormField = ({
           disabled={disabled}
           required={required}
           max={todayMaxDate && getCurrentDate()}
+          min={todayMinDate &&getCurrentDate(new Date(2022, 0, 1))} // min date as 2022 - due to business requirement
           style={{ height: "49px" }}
         />
         {renderError()}
@@ -1256,6 +1274,7 @@ const StepTwo = ({
             value={formData.requestedDate}
             onChange={handleInputChange}
             error={errors.requestedDate}
+            todayMinDate={true}
             name="requestedDate"
             disabled={
               !isDuplicateProjectForm &&
@@ -1271,6 +1290,7 @@ const StepTwo = ({
             onChange={handleInputChange}
             error={errors.validatedDate}
             name="validatedDate"
+            todayMinDate={true}
             disabled={
               !isDuplicateProjectForm &&
               requestInformation?.status?.value !== "To be Started"
@@ -1287,6 +1307,7 @@ const StepTwo = ({
             onChange={handleInputChange}
             error={errors.estimatedStartDate}
             name="estimatedStartDate"
+            todayMinDate={true}
             // only edi channel enable to edit
             disabled={
               !isDuplicateProjectForm &&
@@ -1303,6 +1324,7 @@ const StepTwo = ({
             onChange={handleInputChange}
             error={errors.estimatedEndDate}
             name="estimatedEndDate"
+            todayMinDate={true}
             disabled={
               !isDuplicateProjectForm &&
               formData?.channelId === "EDI" &&

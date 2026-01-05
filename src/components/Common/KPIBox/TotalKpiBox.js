@@ -17,7 +17,7 @@ const TotalKpiBox = ({
   const { handleProjectListQueryChange, projectListColumnQuery } =
     useProjectContext();
   const [isOpen, setIsOpen] = useState(false);
-  const getSelectedTeamFromLocalstorage = localStorage.getItem("projectSelectedTeam")
+  const getSelectedTeamFromLocalstorage = localStorage.getItem("userSelectedProjectOption")
   const [selectedOption, setSelectedOption] = useState(getSelectedTeamFromLocalstorage || initialTitle);
   const [totalNumber, setTotalNumber] = useState(totalCount);
   const [teamOptions, setAllOptions] = useState([
@@ -104,7 +104,7 @@ const TotalKpiBox = ({
   }, [totalCount]);
 
   const handleOptionClick = (option,e) => {
-    localStorage.setItem("projectSelectedTeam",option)
+    localStorage.setItem("userSelectedProjectOption",option)
     setSelectedOption(option);
     setIsOpen(false);
     e.stopPropagation(); // Prevent the dropdown from closing immediately
