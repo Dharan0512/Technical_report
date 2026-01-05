@@ -155,6 +155,7 @@ import { toast } from "react-toastify";
 import axios from "axios";
 import { projectSetupAPI } from "../../api/project/projects";
 import { errorNotify, successNotify } from "../../helpers/notifyMessage";
+import { getTodayDate } from "../../utils/formatedDates";
 
 const AUTOCLOSE = 3000;
 const notifyError = (str) => {
@@ -1404,6 +1405,7 @@ const ProjectProvider = ({ children }) => {
   };
 
   const updateViewProjectMilestone = async (body) => {
+    
     try {
       dispatch({
         type: UPDATE_PROJECT_MILESTONE_BEGIN,
@@ -1414,6 +1416,12 @@ const ProjectProvider = ({ children }) => {
         projectApi.updateProjectsMilestoneDetailsAPI(),
         { userId: getUserId(), ...body }
       );
+
+      const actualStartDate =
+      body?.milestoneId === 30 ? getTodayDate() : undefined;
+
+      const actualEndDate = 
+      body?.milestoneId === 80 ? getTodayDate() : undefined;
 
       const responseData = response.data;
       if (response.status === 201) {
@@ -1427,6 +1435,8 @@ const ProjectProvider = ({ children }) => {
             setColor: "green",
             data: responseData,
             key: body?.milestoneId,
+            actualStartDate,
+            actualEndDate
             // successMsg: responseData?.message,
             // attentionPoints: responseData?.attentionPoints
           },

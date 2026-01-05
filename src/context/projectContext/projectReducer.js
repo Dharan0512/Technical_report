@@ -791,22 +791,37 @@ if(action.type === GET_PROJECTLIST_OPTION_LIST_SUCCESS){
       isProjectMilestoneProcessLoading: {[action.payload.key]:true},
     };
   }
-  if (action.type === UPDATE_PROJECT_MILESTONE_SUCCESS) {
-    const { highlight, message, status } = action.payload.data;
-    const innerHtmlHightlight = highlight.replace(/\r\n/g, "<br/>")
-    return {
-      ...state,
-      viewProjectsDetails: {
-        ...(state.viewProjectsDetails || {}),
-        highlights: `${innerHtmlHightlight}`,
-        requestInformation: {
-          ...(state.viewProjectsDetails?.requestInformation || {}),
-          status: {id:status,value:status},
-        }
+
+if (action.type === UPDATE_PROJECT_MILESTONE_SUCCESS) {
+  const { highlight, status } = action.payload.data;
+
+  return {
+    ...state,
+    viewProjectsDetails: {
+      ...(state.viewProjectsDetails || {}),
+      highlights: highlight?.replace(/\r\n/g, "<br/>"),
+      requestInformation: {
+        ...(state.viewProjectsDetails?.requestInformation || {}),
+        status: { id: status, value: status },
       },
-      isProjectMilestoneProcessLoading: {[action.payload.key]:false},
-    };
-  }
+      dates: {
+        ...(state.viewProjectsDetails?.dates || {}),
+        ...(action.payload.actualStartDate && {
+          actualStartDate: action.payload.actualStartDate,
+        }),
+        ...(action.payload.actualEndDate && {
+          actualEndDate: action.payload.actualEndDate,
+        }),
+      },
+    },
+    isProjectMilestoneProcessLoading: {
+      ...state.isProjectMilestoneProcessLoading,
+      [action.payload.key]: false,
+    },
+  };
+}
+
+
   if (action.type === UPDATE_PROJECT_MILESTONE_ERROR) {
     return {
       ...state,

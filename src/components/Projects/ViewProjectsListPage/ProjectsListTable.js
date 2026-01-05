@@ -671,7 +671,11 @@ const CLEAR_ALL_FILTER_KEYS = [
   "milestoneUpdatedAt",
   "team",
   "weather",
-  "updatedAt"
+  "updatedAt",
+  "fromDate",
+  "toDate",
+  "milestoneFromDate",
+  "milestoneToDate"
 ];
 
 const handleClearAllFilterOld = async ()=>{
