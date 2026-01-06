@@ -7,7 +7,10 @@ import CustomModalBody from "../../Common/Modal/CustomModalBody";
 import CustomAsyncFormInputSelect from "../../Common/FormFields/CustomAsyncFormInputSelect";
 import { getCurrentDate } from "../../../utils/formatedDates";
 import {
+  getOptionFromLabel,
   getOptionFromValue,
+  getSelectedOptionsByLabels,
+  getSelectedOptionsByValue,
 } from "../../../helpers/selectHelpers/formSelectHelpers";
 import { getUserId, getLeadName } from "../../Common/utils/localStorage";
 import { useProjectContext } from "../../../context/projectContext/projectContext";
@@ -286,8 +289,9 @@ const FormField = ({
 const StepOne = ({ formData, handleInputChange,handleSearchInputChange, errors }) => {
   const {
     projectTypeFilterOption,
-    projectProductsFilterList,
+   projectProductsFilterList
   } = useProjectFilter();
+  const {projectListSearchFilterOption} = useProjectContext()
 
   const YesNoOptions = [{value: "Y",label:"Yes"},{label:"No",value:"N"}];
   const [projectsProductsFilterList, setProjectsProductsFilterList] = useState(
@@ -331,7 +335,8 @@ const StepOne = ({ formData, handleInputChange,handleSearchInputChange, errors }
       label: getLeadName(),
       value: getUserId(),
     });
-    }
+    }  
+    projectListSearchFilterOption({inputValue:"",filterKey:"lead"})
   },[])
 
 
@@ -565,8 +570,11 @@ const StepOne = ({ formData, handleInputChange,handleSearchInputChange, errors }
   );
 };
 
-const StepTwo = ({ formData, handleInputChange, errors }) => {
+const StepTwo = ({ formData, handleInputChange, errors
+  ,handleChange
+ }) => {
 
+  const {leadListOption,leadLoading} = useProjectContext();
   const YesNoOptions = [{value: "Y",label:"Yes"},{label:"No",value:"N"}];
   return (
     <div>
@@ -586,11 +594,18 @@ const StepTwo = ({ formData, handleInputChange, errors }) => {
         <Col md={4}>
           <FormField
             label="API Project Lead Id"
-            type={"textarea"}
-            value={formData?.apiProjectLead}
-            onChange={handleInputChange}
             error={errors.apiProjectLead}
             name="apiProjectLead"
+            isReactSelect={true}
+            isMulti={false}
+            options={leadListOption}
+            // value={formData.priorityId}
+            // value={getSelectedOptionsByLabels(
+            //   leadListOption,
+            //   formData?.apiProjectLead,true
+            // )}
+            onChange={handleChange}
+            required
           />
         </Col>
         <Col md={4}>
@@ -708,6 +723,7 @@ const ProjectModal = ({ show, handleClose, onSubmit,loader,title,metaData, isEdi
   // Meta
   userId: getUserId()         // required | number
   });
+  
 
   const PRODUCT_FORM_SCHEMA = {
   // Product Details
@@ -813,6 +829,20 @@ const ProjectModal = ({ show, handleClose, onSubmit,loader,title,metaData, isEdi
     //   setErrors((prev) => ({ ...prev, [field]: "" }));
     // }
   };
+
+  const handleChange = (field,value)=>{
+   
+        let formattedValue;
+ console.log("field",field,value,formData[field]);
+    if (Array.isArray(value)) {
+      // Convert array of {label, value} objects to comma-separated string
+      formattedValue = value.map((item) => item.value).join(",");
+    } else {
+      formattedValue = value?.value || value;
+    }
+
+    setFormData((prev) => ({ ...prev, [field]: formattedValue }));
+  }
 
   const handleSearchInputChange = (field, value) => {
     handlers.debouceProjectListSearchFilterOption(value,field)
@@ -1060,6 +1090,7 @@ useEffect(()=>{
               formData={formData}
               handleInputChange={handleInputChange}
               errors={errors}
+              handleChange={handleChange}
             />
           )}
         </Form>
