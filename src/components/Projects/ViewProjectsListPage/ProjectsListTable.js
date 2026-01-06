@@ -946,7 +946,7 @@ const handleClearAllFilter = () => {
         // setValidated(false)
         setIsLoading(true)
         const response = await axios.get(
-          `${process.env.REACT_APP_API_URL}/api/projects/list/export`,
+          `${process.env.REACT_APP_API_URL}api/projects/list/export`,
           {
             responseType: "blob", // Ensure response is treated as a blob
             params: {userId:getUserId(),...projectListColumnQuery},
