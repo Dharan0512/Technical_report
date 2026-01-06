@@ -68,7 +68,18 @@ const ReasonModal = ({onClose,type,reason="",data={},limit=1000,ids,isOnboardMod
     //   padding: '12px', // Adjust the padding for the clear button
     // })
   };
-  const [formData, setFormData] = useState({productId:ids?.prodId.toString(),requestId:ids?.reqId.toString(),userId:getUserId()});
+  const shouldAddEffectiveDate =
+  ["cancell", "delete","Resume","Block"].includes(reason) ||
+  ["Delete", "Resume", "Blocked","resume","onHold","cancel"].includes(type);
+
+  const [formData, setFormData] = useState({
+  productId: ids?.prodId.toString(),
+  requestId: ids?.reqId.toString(),
+  userId: getUserId(),
+  ...(shouldAddEffectiveDate && {
+    effectiveDate: new Date().toISOString().split("T")[0],
+  }),
+});
   const [limitReached, setLimitReached] = useState(false);
   const [valueFrom, onChangeFrom] = useState(new Date());
 
@@ -480,14 +491,15 @@ useEffect(()=>{
                 id='effectiveDate'
                 type='date'
                 name='effectiveDate'
-                disabled={reason==="cancell" || reason === "delete" || type === "Delete"}
+                disabled={shouldAddEffectiveDate}
+                value={shouldAddEffectiveDate ? new Date().toISOString().split("T")[0] : valueFrom
+                }
                 max={getCurrentDate()}
                 onChange={(e)=>{
                   handleFromDateInput(e)
                 }}
                 onClick={(e)=>e.target.showPicker && e.target.showPicker()}
-                value={reason==="cancell" || reason === "delete" ? new Date().toISOString().split("T")[0] : valueFrom
-                }
+                
               />
             </div>
            {/* ) */}
@@ -569,8 +581,10 @@ useEffect(()=>{
                 onChange={(e)=>{
                   handleFromDateInput(e)
                 }}
+                 disabled={shouldAddEffectiveDate}
+                value={shouldAddEffectiveDate ? new Date().toISOString().split("T")[0] : valueFrom
+                }
                 onClick={(e) => e.target.showPicker && e.target.showPicker()}
-                value={valueFrom}
               />
           </div>
            )}

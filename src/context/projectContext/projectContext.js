@@ -1316,9 +1316,9 @@ const ProjectProvider = ({ children }) => {
       } else {
         // console.error("Error fetching enrichment request:", error);
         const errorMsg = error.response.data;
-        console.log("Error Msg", errorMsg);
+        
         if (errorMsg[0] === "Request Id not Found") {
-          window.location.href = "/projects";
+          window.location.href = "/v2/projects";
         }
         dispatch({
           type: DISPLAY_PROJECT_DETAILS_ERROR,
