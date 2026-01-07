@@ -1,15 +1,30 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<udm.DeploymentPackage version="deployment_version-version_suffix" application="CMACGM-ASIA/MIDDLEWARE/JavaScript/NIYA-V2-REACT">
-	<orchestrator />
-	<enableAutomaticOrchestrators>false</enableAutomaticOrchestrators>
-	<application />
-	<satisfiesReleaseNotes>false</satisfiesReleaseNotes>
-	<satisfiesPerformanceTested>false</satisfiesPerformanceTested>
-	<deployables>
-		<file.Folder name="NIYA-V2-REACT.zip" file="dist/dist.zip">
+<?xml version="1.0" encoding="UTF-8"?>
+<udm.DeploymentPackage version="deployment_version-version_suffix" application="customer-sales-and-service/India-Agency/NIYA/Niya-v2-React">
+  <orchestrator>
+    <value>sequential-by-container</value>
+  </orchestrator>
+  <application />
+  <satisfiesReleaseNotes>false</satisfiesReleaseNotes>
+  <satisfiesPerformanceTested>false</satisfiesPerformanceTested>
+  <deployables>
+    <cmd.CommandAnywhere name="/100.niyav2react-placeholder-cmd">
+      <tags > 
+		    <value>niya-v2-react</value>
+	    </tags>
+      <commandLine>/apache/A2C_Script/NIYA_REACT_PLACEHOLDER_REPLACE_SCRIPT.sh {{HOST}}</commandLine>
+      <order>100</order>
+      <rerunCommand>false</rerunCommand>
+      <undoOrder>49</undoOrder>
+      <runUndoCommandOnUpgrade>true</runUndoCommandOnUpgrade>
+    </cmd.CommandAnywhere>
+    <file.File name="niya-v2-react" file="build.zip">
+			<tags>
+				<value>niya-v2-react</value>
+			</tags>
 			<scanPlaceholders>true</scanPlaceholders>
-			<targetPath>/tmp</targetPath>
-		</file.Folder>
-	</deployables>
-	<applicationDependencies />
+			<targetPath>{{PLACEHOLDER_TARGET_PATH}}</targetPath>
+			<targetPathShared>true</targetPathShared>
+		</file.File>
+  </deployables>
+  <applicationDependencies />
 </udm.DeploymentPackage>

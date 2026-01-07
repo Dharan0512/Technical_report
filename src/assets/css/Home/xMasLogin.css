@@ -1,0 +1,9 @@
+
+.side-image{
+    background-image: url("../../images/themes/apiEdiBanner.jpg");
+    background-position: center;
+    background-size: auto;
+    background-repeat: no-repeat;
+    border-radius: 10px 0 0 10px;
+    position: relative;
+}

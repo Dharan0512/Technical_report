@@ -1,0 +1,252 @@
+.gantt-container {
+  height: calc(100vh - 50px - 200px);
+  width: 100%
+}
+
+.gantt_grid_data .gantt_cell,
+.gantt_modal_box, .gantt_tooltip {
+  color: var(--theme-blue);
+  font-size: 12px;
+}
+
+.gantt_grid .gantt_grid_scale .gantt_grid_head_cell,
+.gantt_task .gantt_task_scale .gantt_scale_cell {
+  color: var(--theme-blue-table-head);
+  font-family: var(--font-roboto-medium);
+  position: static;
+}
+
+.gantt_tooltip {
+  white-space: normal;
+}
+
+.gantt_task_scale,
+.gantt_grid_scale {
+  margin-bottom: 0.15rem;
+}
+
+.gantt_grid_data .gantt_row.gantt_selected,
+.gantt_grid_data .gantt_row.odd.gantt_selected,
+.gantt_task_row.gantt_selected {
+  background-color: var(--theme-blue-light-hover);
+}
+
+.gantt_task_line.gantt_bar_task{
+    height: 20px !important;
+    line-height: 18px !important;
+    margin-top: 5px !important;
+}
+
+.gantt_data_area,.gantt_grid_data{
+  margin-top: 10px;
+} 
+
+.gantt_row .gantt-task-done .gantt_row_task{
+    /* height: 25px !important; */
+    /* line-height: 27px !important; */
+    position: relative;
+}
+.gantt_task_row, .gantt_task_row.odd{
+     /* height: 25px !important; */
+    line-height: 27px !important;
+    position: relative;
+}
+
+/* .gantt_grid_scale, */
+.gantt_tree_content{
+    line-height: 30px !important;
+}
+
+.gantt_task_line.gantt_task_inline_color.gantt_selected{
+  align-items: center;
+  /* margin-top: 5px; */
+}
+
+.gantt_data_area .gantt_task_row:last-child{
+  border-radius: none;
+}
+
+body,html{
+  margin: unset;
+}
+.delayHighlight{
+  background-color: #f5d3d34b;
+}
+
+.delayInStart{
+  background-color: #dbefff8a;
+}
+/* .veritical_line{
+  background-color: #04246a4d;
+} */
+
+.svgicon-delayed{
+  fill: #f1c40f;
+}
+
+/* test */
+
+/* 
+.mt-3 {
+  display: flex;
+justify-content: flex-end;
+  align-items: center;
+  margin-top: 10px; 
+}
+
+
+.pageControl {
+  display: flex;
+  align-items: center;
+}
+
+
+.switchPage.previousPage {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  margin-right: 5px;
+  cursor: pointer;
+}
+
+
+.switchPage.previousPage[disabled] {
+  background-color: #ccc; 
+  cursor: not-allowed;
+}
+
+
+.switchPage.nextPage {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  margin-left: 5px; 
+  cursor: pointer;
+}
+
+.pages {
+  display: flex;
+}
+
+
+.pageNumber {
+  background-color: #f8f9fa; 
+  color: #333; /
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+
+.pageNumber.active {
+  background-color: #007bff; 
+  color: white;
+  font-weight: bold;
+}
+*/
+
+
+/* test */
+
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 10px; /* Adjust the margin as needed */
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+}
+
+.pagination-button.switchPage.previousPage {
+  background-color: #04246A;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-right: 5px; /* Adjust the margin as needed */
+  cursor: pointer;
+}
+
+.pagination-button.switchPage.previousPage[disabled] {
+  background-color: #ccc; /* Grey color for disabled button */
+  cursor: not-allowed;
+}
+
+.pagination-button.switchPage.nextPage {
+  background-color: #04246A;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-left: 5px; /* Adjust the margin as needed */
+  cursor: pointer;
+}
+
+.pagination-button.switchPage.nextPage[disabled] {
+  background-color: #ccc; /* Grey color for disabled button */
+  cursor: not-allowed;
+}
+
+.pagination-pages {
+  display: flex;
+}
+
+.pagination-button.pageNumber {
+  background-color: #f8f9fa; /* Background color for page number buttons */
+  color: #333; /* Text color for page number buttons */
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 6px 12px;
+  margin-right: 5px; /* Adjust the margin as needed */
+  cursor: pointer;
+}
+
+.pagination-button.pageNumber.active {
+  background-color: #007bff; /* Active page number button color */
+  color: white;
+  font-weight: bold;
+}
+
+div.gantt_grid_scale:after, div.gantt_scale_line:last-child:after{
+    z-index: -1 !important;
+}
+
+.timeline-status-cleared {
+    color: red;
+}
+
+/* .gantt_task .gantt_task_scale .gantt_scale_line .gantt_scale_cell{
+      border-right: 2px solid #b1b0b0 !important;
+} */
+
+.december-cell, .gantt_scale_cell {
+  border-right-width: 2px; /* Adjust the thickness as needed */
+  border-right-color: #b1b0b0; /* Adjust the border color as needed */
+  border-right-style: solid; /* Use 'solid' for a solid border */
+}
+
+.year-scale, .gantt_scale_cell{
+      border-right: 2px solid #b1b0b0 !important;
+
+}
+
+/* .gantt_task_line { */
+    /* border-radius: 10px; */
+  /* border-top-left-radius: 10px;  */
+  /* border-bottom-left-radius: 10px; */
+  /* border-top-right-radius: 10px;  */
+  /* border-bottom-right-radius: 10px; */
+/* } */
+
+.gantt_data_area .gantt_task_row:last-child, .gantt_grid_data .gantt_row:last-child {
+    /* border-bottom: 1px solid #d7d7d7; */
+    border-bottom: none;
+}

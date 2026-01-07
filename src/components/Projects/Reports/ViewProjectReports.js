@@ -1,0 +1,1002 @@
+import React, { useState, useEffect, useRef } from "react";
+import { Row, Col, Button, Form, Spinner } from "react-bootstrap";
+import Select from "react-select";
+import { saveAs } from "file-saver";
+import axios from "axios";
+import TitleHeader from "../../Common/Title/TitleHeader";
+import { CustomSelectButton } from "../../Common/FormFields";
+import SkeletonLoading from "../../Common/SkeletonLoading";
+import CustomCard, {
+  CustomCardBody,
+  CustomCardTitle,
+} from "../../Common/BootStrap/Card";
+import CustomCol from "../../Common/BootStrap/Col";
+import { useProjectContext } from "../../../context/projectContext/projectContext";
+import useProjectFilter from "../../../CustomHooks/FilterHooks/useProjectFilter";
+import { errorNotify } from "../../../helpers/notifyMessage";
+import { IconChecks, IconFile, IconFileText, IconX } from "@tabler/icons-react";
+import { useEnrichmentContext } from "../../../context/enrichmentContext/enrichmentContext";
+import CustomRow from "../../Common/BootStrap/Row";
+import { CustomTeamListButton } from "./CustomTeamListButton";
+
+// Dropdown indicator custom component
+const DropdownIndicatorCustoms = (props) => {
+  return (
+    <div {...props.innerProps}>
+      <i className="bi bi-caret-down-fill" style={{ marginRight: "10px" }}></i>
+    </div>
+  );
+};
+
+// Custom styles for react-select
+const customStyles = {
+  control: (provided) => ({
+    ...provided,
+    minHeight: "38px",
+    borderRadius: "4px",
+    border: "1px solid #ced4da",
+    boxShadow: "none",
+  }),
+  indicatorSeparator: () => ({
+    display: "none",
+  }),
+  dropdownIndicator: (provided) => ({
+    ...provided,
+    padding: "0",
+  }),
+};
+
+const ViewProjectReports = () => {
+  // States
+  const [isLoading, setIsLoading] = useState(false);
+  //   selected products hover
+  const [isHover, setIsHover] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [selectedFilterType, setSelectedFilterType] = useState("EDI");
+  const [selectedProducts, setSelectedProducts] = useState([]);
+
+  // const [teamsList, setTeamsList] = useState([]);
+  // const [isDisabledTeams, setIsDisabledTeams] = useState(false);
+  // const [isSelectAllTeams, setIsSelectAllTeams] = useState(true);
+  const [teamsIdList, setTeamsIdList] = useState([]);
+
+  const [teamsList, setTeamsList] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [isDisabledTeams, setIsDisabledTeams] = useState(true);
+  const hasInitializedTeams = useRef(false);
+  //   common project search filter
+  const { ProjectSearchFilter, projectFilterPartner } = useEnrichmentContext();
+  const {
+    projectProductsNestedFilterList,
+    projectAPIProductsNestedFilterList,
+    projectEDIProductsNestedFilterList,
+    projectTeamOptions,
+    geoScopeListOptions,
+    segmentListOptions,
+    teamListOptions,
+    loaders,
+    platformListOption,
+    partnerListOption,
+  } = useProjectFilter();
+  const geoScopeOption = geoScopeListOptions?.map((item) => {
+    return { value: item.id, label: item.name };
+  });
+  const segmentOption = segmentListOptions?.map((item) => {
+    return { value: item.id, label: item.name };
+  });
+  const reportTypeOption = [
+    { label: "Snapshot Report", value: "S" },
+    { label: "Detailed Report", value: "D" },
+    { label: "B2B HO Report", value: "B" },
+    { label: "KPI Report", value: "K" },
+  ];
+  const reportScopeOption = [
+    { label: "Active Projects", value: "Active" },
+    { label: "Backlogs", value: "Backlogs" },
+    { label: "All Projects", value: "All" },
+  ];
+
+  const [formData, setFormData] = useState({
+    Products: null,
+    Teams: null,
+    Customer: null,
+    Segment: null,
+    GeoScope: null,
+    FromDate: null,
+    ToDate: null,
+    ActivityType: null,
+    ActivityID: null,
+    ReportType: null,
+    ReportStatus: null,
+    Channel: "EDI",
+  });
+
+
+  // Get current date in YYYY-MM-DD format
+  const getCurrentDate = () => {
+    const today = new Date();
+    const year = today.getFullYear();
+    let month = today.getMonth() + 1;
+    let day = today.getDate();
+
+    month = month < 10 ? `0${month}` : month;
+    day = day < 10 ? `0${day}` : day;
+
+    return `${year}-${month}-${day}`;
+  };
+
+  // Get formatted date for file name
+  const formattedDate = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+
+  // Fetch products from API
+  const fetchProducts = async () => {
+    setIsLoading(true);
+    try {
+      // For demo, using the provided JSON data
+
+      //   setProducts(productsData);
+      filterProductsByType("EDI");
+    } catch (error) {
+      console.error("Error fetching products:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Filter products by EDI or API
+  const filterProductsByType = (type) => {
+    if (!products || products.length === 0) return;
+
+    const filtered = products.filter((product) =>
+      type === "EDI" ? product.edi === "Y" : product.api === "Y"
+    );
+
+    setFilteredProducts(products);
+  };
+
+  // Handle filter type change (EDI/API)
+  const handleFilterTypeChange = (type) => {
+    setSelectedFilterType(type);
+    setSelectedProducts([]);
+    handleObjChange("Channel", type);
+    setFormData((prev) => ({ ...prev, Products: null }));
+  };
+
+  const handleProductsChange = (product, isSelected) => {
+    let updatedSelected = [...selectedProducts];
+
+    const isParent = !!product.subProducts;
+    const mainProductId = product.mainProductId || product.id;
+
+    if (isSelected) {
+      // ADDING products
+      if (isParent) {
+        const parent = filteredProducts.find(
+          (p) => p.mainProductId === mainProductId || p.id === mainProductId
+        );
+        if (parent) {
+          if (
+            !updatedSelected.some(
+              (p) => p.mainProductId === parent.mainProductId
+            )
+          ) {
+            updatedSelected.push({
+              mainProductId: parent.mainProductId,
+              mainProductName: parent.mainProductName,
+            });
+          }
+          parent.subProducts.forEach((sub) => {
+            if (!updatedSelected.some((p) => p.id === sub.id)) {
+              updatedSelected.push({
+                ...sub,
+                mainProductId: parent.mainProductId,
+              });
+            }
+          });
+        }
+      } else {
+        if (!updatedSelected.some((p) => p.id === product.id)) {
+          updatedSelected.push(product);
+        }
+      }
+    } else {
+      // REMOVING products
+      if (!product.id) {
+        // It's a parent (hovering and clicking main product)
+        updatedSelected = updatedSelected.filter(
+          (p) =>
+            p.mainProductId !== mainProductId &&
+            (!p.id ||
+              !filteredProducts
+                .find((d) => d.mainProductId === mainProductId)
+                ?.subProducts.some((sp) => sp.id === p.id))
+        );
+      } else {
+        // It's a child
+        updatedSelected = updatedSelected.filter((p) => p.id !== product.id);
+      }
+    }
+
+    setSelectedProducts(updatedSelected);
+
+    const productIds = updatedSelected.map((p) => p.id || p.mainProductId);
+    setFormData((prev) => ({ ...prev, Products: productIds }));
+  };
+
+
+  const handleTeamProductsChange = (name, id, wasSelected) => {
+    const newSelected = wasSelected
+      ? selectedIds.filter((val) => val !== id)
+      : [...selectedIds, id];
+    setSelectedIds(newSelected);
+    setFormData((prev) => ({
+      ...prev,
+      Teams: newSelected?.join(","),
+    }));
+    setIsDisabledTeams(newSelected.length === teamsList.length && false);
+  };
+
+  // Handle object change for dropdowns
+  const handleObjChange = (field, value, action) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value?.value || value || null,
+    }));
+  };
+
+  // Handle input change for search fields
+  const handleInputChange = (value, meta, type) => {
+    // Implement search logic if needed
+    if (value.length > 3) {
+      ProjectSearchFilter(value, type);
+    }
+  };
+
+
+  const handleAllSelect = (type, value, flag) => {
+    const allIds = teamsList.map((item) => item.id);
+    setSelectedIds(allIds);
+    setIsDisabledTeams(false);
+    setFormData((prev) => ({
+      ...prev,
+      [type]: allIds?.join(","),
+    }));
+  };
+
+  const handleDeSelect = (type, value, flag) => {
+    setSelectedIds([]);
+    setIsDisabledTeams(true);
+    setFormData((prev) => ({
+      ...prev,
+      Teams: null,
+    }));
+  };
+
+  // Generate report
+  const handleGenerateReport = async () => {
+    if (formData.Products !== null && formData.ReportType !== null) {
+      if (Array.isArray(formData?.Products)) {
+        if (formData.Products.length > 1) {
+          formData.Products = formData.Products.join(",");
+        } else {
+          formData.Products = formData.Products[0];
+        }
+      }
+
+      try {
+        setIsLoading(true);
+        const response = await axios.get(
+          `${process.env.REACT_APP_API_URL}/api/projects/reports`,
+          {
+            responseType: "blob",
+            params: formData,
+            crossdomain: true,
+            headers: {
+              range: "0-999",
+            },
+          }
+        );
+
+        const blob = new Blob([response.data], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        let filename = "project_reports.xlsx";
+        const contentDisposition = response.headers["content-disposition"];
+        if (contentDisposition) {
+          const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+          const matches = contentDisposition.match(filenameRegex);
+          if (matches && matches[1]) {
+            filename = matches[1].replace(/['"]/g, "");
+          }
+        }
+
+        saveAs(blob, filename);
+
+        setIsLoading(false);
+      } catch (error) {
+        console.error("Error downloading Excel file:", error);
+
+        // Check for timeout status (usually 408 or custom backend timeout like 504)
+        const timeoutStatusCodes = [408, 504];
+
+        if (
+          error.code === "ECONNABORTED" ||
+          timeoutStatusCodes.includes(error.response?.status)
+        ) {
+          errorNotify("Please select date. The process timed out.");
+        } else if (error.response && error.response.data) {
+          const reader = new FileReader();
+          reader.onload = function () {
+            const text = reader.result;
+            try {
+              const jsonError = JSON.parse(text);
+              errorNotify(jsonError.errors?.[0] || "An error occurred");
+            } catch (e) {
+              errorNotify("Error parsing error response", e);
+            }
+          };
+          reader.readAsText(error.response.data);
+        } else {
+          errorNotify("An unknown network error occurred.");
+        }
+
+        setIsLoading(false);
+      }
+    } else {
+      // Notify user to select at least one product
+      if (!formData.Products) {
+        errorNotify("Please select at least one Product");
+      } else if (!formData.ReportType) {
+        errorNotify("Please select Report Type");
+      } else {
+        errorNotify("Something went wrong, please contact admin");
+      }
+    }
+  };
+
+  const handleSearch = (e) => {
+    const searchValue = e.target.value.toLowerCase();
+
+    const filtered = products
+      .map((product) => {
+        const filteredSubProducts = product.subProducts.filter((sub) =>
+          sub.name.toLowerCase().includes(searchValue)
+        );
+
+        const matchesMainProduct = product.mainProductName
+          .toLowerCase()
+          .includes(searchValue);
+
+        if (matchesMainProduct || filteredSubProducts.length > 0) {
+          return {
+            ...product,
+            subProducts:
+              filteredSubProducts.length > 0 || !matchesMainProduct
+                ? filteredSubProducts
+                : product.subProducts,
+          };
+        }
+
+        return null;
+      })
+      .filter(Boolean); // removes null entries
+
+    if (searchValue?.length > 0) {
+      setFilteredProducts(filtered);
+    } else {
+      filterProductsByType(selectedFilterType);
+    }
+  };
+
+  useEffect(() => {
+    const hasProducts =
+      projectProductsNestedFilterList &&
+      projectProductsNestedFilterList?.length > 0;
+    const hasEDIProducts =
+      projectEDIProductsNestedFilterList &&
+      projectEDIProductsNestedFilterList?.length > 0;
+    const hasAPIProducts =
+      projectAPIProductsNestedFilterList &&
+      projectAPIProductsNestedFilterList?.length > 0;
+    const hasTeams = teamListOptions && teamListOptions?.length > 0;
+
+    if (selectedFilterType === "EDI") {
+      if (hasEDIProducts) {
+        setFilteredProducts(projectEDIProductsNestedFilterList);
+        setProducts(projectEDIProductsNestedFilterList);
+      }
+    }
+    if (selectedFilterType === "API") {
+      if (hasAPIProducts) {
+        setProducts(projectAPIProductsNestedFilterList);
+        setFilteredProducts(projectAPIProductsNestedFilterList);
+      }
+    }
+
+    //   if (hasTeams) {
+    //     setTeamsList(teamListOptions);
+    //     setTeamsIdList(teamListOptions.map((team) => team.id)); // Use raw list, not mapped one
+    //     handleAllSelect("Team", teamListOptions?.map((team)=>team.id), 2)
+    //   }
+    //     if (!hasInitializedTeams && hasTeams && Array.isArray(teamListOptions) && teamListOptions.length > 0) {
+    //   const allTeamIds = teamListOptions.map((team) => team.id);
+    //   setTeamsList(teamListOptions);
+    //   setSelectedIds(allTeamIds); // default select-all
+    //   setIsDisabledTeams(true);   // lock button state to "Select-All" initially
+    //   handleAllSelect("Team", allTeamIds, 2); // trigger parent handler if needed
+    // }
+  }, [projectAPIProductsNestedFilterList, projectEDIProductsNestedFilterList]);
+
+  useEffect(() => {
+    if (Array.isArray(teamListOptions) && teamListOptions.length > 0) {
+      setTeamsList(teamListOptions);
+      const allIds = teamListOptions.map((team) => team.id);
+      setSelectedIds(allIds);
+      setIsDisabledTeams(false); // Already selected
+      setFormData((prev) => ({
+        ...prev,
+        Teams: allIds.join(","),
+      }));
+    }
+  }, [teamListOptions]);
+
+  useEffect(() => {
+    if (
+      projectEDIProductsNestedFilterList?.length &&
+      filteredProducts?.length &&
+      selectedFilterType === "EDI"
+    ) {
+      let updatedSelected = [];
+      projectEDIProductsNestedFilterList.forEach((product) => {
+        const isParent = !!product.subProducts;
+        const mainProductId = product.mainProductId || product.id;
+
+        if (isParent) {
+          const parent = filteredProducts.find(
+            (p) => p.mainProductId === mainProductId
+          );
+          if (parent) {
+            if (
+              !updatedSelected.some(
+                (p) => p.mainProductId === parent.mainProductId
+              )
+            ) {
+              updatedSelected.push({
+                mainProductId: parent.mainProductId,
+                mainProductName: parent.mainProductName,
+              });
+            }
+            parent.subProducts.forEach((sub) => {
+              if (!updatedSelected.some((p) => p.id === sub.id)) {
+                updatedSelected.push({
+                  ...sub,
+                  mainProductId: parent.mainProductId,
+                });
+              }
+            });
+          }
+        } else {
+          if (!updatedSelected.some((p) => p.id === product.id)) {
+            updatedSelected.push(product);
+          }
+        }
+      });
+      setSelectedProducts(updatedSelected);
+      const productIds = updatedSelected.map((p) => p.id || p.mainProductId);
+      setFormData((prev) => ({ ...prev, Products: productIds }));
+    }
+  }, [projectEDIProductsNestedFilterList, filteredProducts]);
+
+  useEffect(() => {
+    if (
+      projectAPIProductsNestedFilterList?.length &&
+      filteredProducts?.length &&
+      selectedFilterType === "API"
+    ) {
+      let updatedSelected = [];
+
+      projectAPIProductsNestedFilterList.forEach((product) => {
+        const isParent = !!product.subProducts;
+        const mainProductId = product.mainProductId || product.id;
+
+        if (isParent) {
+          const parent = filteredProducts.find(
+            (p) => p.mainProductId === mainProductId
+          );
+          if (parent) {
+            if (
+              !updatedSelected.some(
+                (p) => p.mainProductId === parent.mainProductId
+              )
+            ) {
+              updatedSelected.push({
+                mainProductId: parent.mainProductId,
+                mainProductName: parent.mainProductName,
+              });
+            }
+            parent.subProducts.forEach((sub) => {
+              if (!updatedSelected.some((p) => p.id === sub.id)) {
+                updatedSelected.push({
+                  ...sub,
+                  mainProductId: parent.mainProductId,
+                });
+              }
+            });
+          }
+        } else {
+          if (!updatedSelected.some((p) => p.id === product.id)) {
+            updatedSelected.push(product);
+          }
+        }
+      });
+
+      setSelectedProducts(updatedSelected);
+      const productIds = updatedSelected.map((p) => p.id || p.mainProductId);
+      setFormData((prev) => ({ ...prev, Products: productIds }));
+    }
+  }, [projectAPIProductsNestedFilterList, filteredProducts]);
+
+  // Filter products when selected filter type changes
+  useEffect(() => {
+    if (selectedFilterType === "EDI") {
+      setProducts(projectEDIProductsNestedFilterList);
+      setFilteredProducts(projectEDIProductsNestedFilterList);
+    }
+    if (selectedFilterType === "API") {
+      setProducts(projectAPIProductsNestedFilterList);
+      setFilteredProducts(projectAPIProductsNestedFilterList);
+    }
+  }, [selectedFilterType]);
+
+  return (
+    <CustomRow className="d-flex flex-row">
+      {/* Left Sidebar */}
+      <CustomCol xl={3} lg={4} md={12} sm={12}>
+        <CustomCard className={"h-70"}>
+          <CustomCardBody className={"h-90 pt-0"} >
+            {/* Product Selection */}
+            <Row className="justify-content-between">
+              <Col>
+                <TitleHeader title={"PRODUCT"} />
+              </Col>
+              <Col className="mt-4">
+                <Form.Check
+                  inline
+                  type="radio"
+                  label="EDI"
+                  name="productFilter"
+                  id="edi-filter"
+                  checked={selectedFilterType === "EDI"}
+                  onChange={() => handleFilterTypeChange("EDI")}
+                />
+                <Form.Check
+                  inline
+                  type="radio"
+                  label="API"
+                  name="productFilter"
+                  id="api-filter"
+                  checked={selectedFilterType === "API"}
+                  onChange={() => handleFilterTypeChange("API")}
+                />
+              </Col>
+            </Row>
+
+            <Row className="mt-2">
+              <Col md={12}>
+                <Form.Control
+                  type="text"
+                  placeholder="Search"
+                  className="mb-3"
+                  onChange={handleSearch}
+                />
+
+                {false ? (
+                  <SkeletonLoading count={5} height={400} />
+                ) : (
+                  <div
+                    className="product-list"
+                    style={{
+                      height: "100vh",
+                      borderRight: "1px solid #dee2e6",
+                      borderRadius: "4px",
+                    }}
+                  >
+                    {filteredProducts.map((product) => (
+                      <div key={product.mainProductId} className="product-item">
+                        <Form.Check
+                          type="checkbox"
+                          id={`product-${product.mainProductId}`}
+                          label={product.mainProductName}
+                          onChange={(e) =>
+                            handleProductsChange(product, e.target.checked)
+                          }
+                          checked={selectedProducts.some(
+                            (p) => p.mainProductId === product.mainProductId
+                          )}
+                        />
+
+                        {product.subProducts &&
+                          product.subProducts.length > 0 && (
+                            <div className="sub-products ml-4">
+                              {product?.subProducts.map((subProduct) => (
+                                <Form.Check
+                                  key={subProduct.id}
+                                  type="checkbox"
+                                  id={`subproduct-${subProduct.id}`}
+                                  label={subProduct.name}
+                                  className="ml-3"
+                                  style={{ marginLeft: "20px" }}
+                                  onChange={(e) =>
+                                    handleProductsChange(
+                                      subProduct,
+                                      e.target.checked
+                                    )
+                                  }
+                                  checked={selectedProducts.some(
+                                    (p) => p.id === subProduct.id
+                                  )}
+                                />
+                              ))}
+                            </div>
+                          )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Col>
+            </Row>
+          </CustomCardBody>
+        </CustomCard>
+      </CustomCol>
+
+      {/* Right Side */}
+      <CustomCol xl={9} lg={8} md={12} sm={12} className={"d-flex flex-column"}>
+        {/* Selected Products Card */}
+        <CustomCard className={"w-100 h-10"}>
+          <Row>
+            <Col>
+              <TitleHeader title={"SELECTED PRODUCTS"} />
+            </Col>
+          </Row>
+          <Row md={8}>
+            <div
+              className="selected-products-container"
+              style={{ padding: "15px", minHeight: "100px", width: "100%" }}
+            >
+              {selectedProducts?.length === 10 ? (
+                <div className="d-flex justify-content-start align-content-end">
+                  <i className="text-secondary">Please select product</i>
+                </div>
+              ) : (
+                <div className="selected-products-list d-flex flex-wrap">
+                  {selectedProducts.map((product) => {
+                    const isMainProduct = !!product.mainProductName;
+                    const isSubProduct =
+                      !!product.id && !!product.mainProductId;
+                    const productKey = product.id || product.mainProductId;
+                    const isHoveringMain = isHover === product.mainProductId;
+                    const shouldShowIcon = isMainProduct
+                      ? isHover === product.mainProductId
+                      : isHover === product.id ||
+                        isHover === product.mainProductId;
+
+                    const handleRemoveClick = () => {
+                      if (isMainProduct && isHoveringMain) {
+                        handleProductsChange(
+                          { mainProductId: product.mainProductId },
+                          false
+                        );
+                      } else {
+                        handleProductsChange(product, false);
+                      }
+                    };
+
+                    const hoverKey = isMainProduct
+                      ? product.mainProductId
+                      : product.id;
+
+                    return (
+                      <Button
+                        variant={shouldShowIcon ? "secondary" : "primary"}
+                        key={productKey}
+                        className="selected-product-item m-1 p-2"
+                        style={{ display: "flex", alignItems: "center" }}
+                        onMouseEnter={() => setIsHover(hoverKey)}
+                        onMouseLeave={() => setIsHover(null)}
+                        onClick={handleRemoveClick}
+                      >
+                        <span>{product.name || product.mainProductName}</span>
+                        <span>
+                          {shouldShowIcon ? (
+                            <IconX
+                              color="white"
+                              className="icon-highlight cursor-pointer mx-2"
+                            />
+                          ) : (
+                            <IconChecks className="icon-highlight mx-2 cursor-pointer" />
+                          )}
+                        </span>
+                      </Button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </Row>
+        </CustomCard>
+
+        {/* Team Selection */}
+        <CustomCard className={"mb-4 mt-0"}>
+          <Row>
+            <Col>
+              <TitleHeader title={"TEAM"} />
+            </Col>
+            <Col className="text-end mt-3 mx-4">
+              {isDisabledTeams ? (
+                <Button
+                  variant="primary"
+                  onClick={() => handleAllSelect("Teams", teamsIdList, 2)}
+                  style={{ height: "2rem" }}
+                >
+                  Select-All
+                </Button>
+              ) : (
+                <Button
+                  variant="danger"
+                  onClick={() => handleDeSelect("Teams", null, 2)}
+                  style={{ height: "2rem" }}
+                >
+                  De-Select
+                </Button>
+              )}
+            </Col>
+          </Row>
+          <CustomCardBody className={"d-flex flex-wrap pt-0"}>
+            {/* {loaders.isProjectFilterLoading ? ( */}
+            {false ? (
+              <SkeletonLoading
+                count={1}
+                height={50}
+                style={{ marginLeft: "10px", width: "64vw" }}
+                baseColor={"#f0f0f0"}
+                highlightColor={"#e0e0e0"}
+              />
+            ) : (
+              teamsList?.map((item, index) => (
+                <Col key={index} className="mb-2">
+                  <CustomTeamListButton
+                    key={item.id}
+                    item={item}
+                    name="Teams"
+                    handleChange={handleTeamProductsChange}
+                    selectedIds={selectedIds}
+                  />
+                </Col>
+              ))
+            )}
+          </CustomCardBody>
+        </CustomCard>
+
+        {/* Partner Details */}
+        <CustomCard>
+          <Row>
+            <Col>
+              <TitleHeader title={"PARTNER DETAILS"} />
+            </Col>
+          </Row>
+
+          <Row>
+            {false ? (
+              <SkeletonLoading
+                count={1}
+                height={40}
+                style={{ marginTop: "0.6rem", marginLeft: "14px" }}
+                baseColor={"#f0f0f0"}
+                highlightColor={"#e0e0e0"}
+              />
+            ) : (
+              <CustomCardBody className={"mt-0 pt-0"}>
+                <Row
+                  style={{
+                    gap: "20px",
+                    width: "50vw",
+                    marginLeft: "10px",
+                    display: "flex",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <Col>
+                    <label htmlFor="Customer">Customer</label>
+                  </Col>
+                  <Col>
+                    <label htmlFor="Platform">Platform</label>
+                  </Col>
+                  <Col>
+                    <label htmlFor="Segment">Segment</label>
+                  </Col>
+                  <Col>
+                    <label htmlFor="GeoGraphical Scope">
+                      Geographical Scope
+                    </label>
+                  </Col>
+                </Row>
+                <Row
+                  style={{
+                    gap: "20px",
+                    width: "50vw",
+                    marginLeft: "10px",
+                    display: "flex",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  {["Customer", "Platform", "Segment", "GeoScope"].map(
+                    (fieldName) => (
+                      <Col key={fieldName}>
+                        <Select
+                          options={
+                            fieldName === "Segment"
+                              ? segmentOption
+                              : fieldName === "GeoScope"
+                              ? geoScopeOption
+                              : fieldName === "Customer"
+                              ? partnerListOption
+                              : platformListOption
+                          }
+                          components={{
+                            DropdownIndicator: DropdownIndicatorCustoms,
+                          }}
+                          placeholder={`Select ${fieldName}`}
+                          name={fieldName}
+                          isClearable={true}
+                          isSearchable={true}
+                          styles={customStyles}
+                          onChange={(newValue, { action }) =>
+                            handleObjChange(fieldName, newValue, action)
+                          }
+                          onInputChange={(newValue, meta) =>
+                            handleInputChange(
+                              newValue,
+                              meta,
+                              fieldName === "Customer" ? "Partner" : "Platform"
+                            )
+                          }
+                        />
+                      </Col>
+                    )
+                  )}
+                </Row>
+              </CustomCardBody>
+            )}
+          </Row>
+        </CustomCard>
+        {/* Activity Date range */}
+        <CustomCard>
+          <TitleHeader title={"CREATED DATE RANGE"} />
+          <CustomCardBody className={"mt-0 pt-0"}>
+            <Row style={{ gap: "20px", width: "30vw", marginLeft: "10px" }}>
+              <Col>
+                <label htmlFor="fromDate">FromDate</label>
+              </Col>
+              <Col>
+                <label htmlFor="toDate">ToDate</label>
+              </Col>
+            </Row>
+            <Row style={{ gap: "20px", width: "30vw", marginLeft: "10px" }}>
+              {/* customer details */}
+              <Col>
+                <Form.Control
+                  as="input"
+                  className="form-inputbox"
+                  type="date"
+                  name={"FromDate"}
+                  onClick={(e) => e.target.showPicker && e.target.showPicker()}
+                  // value={formData[field.name]}
+                  // defaultValue={
+                  //   getCurrentDate()
+                  // }
+                  onChange={(e) => handleObjChange("FromDate", e.target.value)}
+                  required
+                  max={getCurrentDate()}
+                />
+              </Col>
+              {/* partner details */}
+              <Col>
+                <Form.Control
+                  as="input"
+                  className="form-inputbox"
+                  // id={field.id}
+                  type="date"
+                  name={"ToDate"}
+                  // value={formData[field.name]}
+                  // defaultValue={
+                  //   getCurrentDate()
+                  // }
+                  onClick={(e) => e.target.showPicker && e.target.showPicker()}
+                  onChange={(e) => handleObjChange("ToDate", e.target.value)}
+                  required
+                  max={getCurrentDate()}
+                />
+              </Col>
+            </Row>
+          </CustomCardBody>
+        </CustomCard>
+        {/* Others */}
+        <CustomCard>
+          <TitleHeader title={"Others"} />
+          <CustomCardBody className={"mt-0 pt-0"}>
+            <Row style={{ gap: "20px", width: "30vw", marginLeft: "10px" }}>
+              <Col>
+                <label htmlFor="reportType">
+                  Report Type
+                  <span style={{ color: "red" }}>&nbsp;*</span>
+                </label>
+              </Col>
+              <Col>
+                <label htmlFor="reportScope">
+                  Report Scope
+                  <span style={{ color: "red" }}></span>
+                </label>
+              </Col>
+            </Row>
+            <Row style={{ gap: "20px", width: "30vw", marginLeft: "10px" }}>
+              <Col>
+                <Select
+                  options={reportTypeOption}
+                  components={{ DropdownIndicator: DropdownIndicatorCustoms }}
+                  placeholder="Select Type"
+                  name="reportType"
+                  isSearchable={true}
+                  isClearable={true}
+                  styles={customStyles}
+                  onChange={(newValue, { action }) =>
+                    handleObjChange("ReportType", newValue, action)
+                  }
+                  menuPlacement="top"
+                />
+              </Col>
+              <Col>
+                <Select
+                  options={reportScopeOption}
+                  components={{ DropdownIndicator: DropdownIndicatorCustoms }}
+                  placeholder="Select Scope"
+                  name="reportScope"
+                  isSearchable={true}
+                  styles={customStyles}
+                  isClearable
+                  onChange={(newValue, { action }) =>
+                    handleObjChange("ReportScope", newValue, action)
+                  }
+                  menuPlacement="top"
+                />
+              </Col>
+            </Row>
+          </CustomCardBody>
+        </CustomCard>
+        {/* Generate reports */}
+        <CustomCol>
+          {isLoading ? (
+            <div className="text-end">
+              <Button variant="danger" onClick={handleGenerateReport}>
+                <IconFileText />
+                Generate Report
+                <span className="px-2">
+                  <Spinner size="sm" animation="border" />
+                </span>
+              </Button>
+            </div>
+          ) : (
+            <div className="text-end">
+              <Button variant="danger" onClick={handleGenerateReport}>
+                <IconFileText />
+                Generate Report
+              </Button>
+            </div>
+          )}
+        </CustomCol>
+      </CustomCol>
+    </CustomRow>
+  );
+};
+
+export default ViewProjectReports;
